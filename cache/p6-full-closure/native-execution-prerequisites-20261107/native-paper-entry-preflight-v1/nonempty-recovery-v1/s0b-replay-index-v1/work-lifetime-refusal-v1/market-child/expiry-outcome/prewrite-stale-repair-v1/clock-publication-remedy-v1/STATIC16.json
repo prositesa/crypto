@@ -1,0 +1,182 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "e122f12d051a109fb59463abd949ee39379c304835fa9e15849d58f5f4f19f0e",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "c9d71b3ac2bebc2ed0e325bc0426c4c5ef115f638961d69132f04f6e9b6de604",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "c9d71b3ac2bebc2ed0e325bc0426c4c5ef115f638961d69132f04f6e9b6de604",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "SIM114",
+        "end_location": {
+          "column": 35,
+          "row": 2340
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": " or type(value) is staticmethod",
+              "end_location": {
+                "column": 37,
+                "row": 2337
+              },
+              "location": {
+                "column": 37,
+                "row": 2337
+              }
+            },
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 2341
+              },
+              "location": {
+                "column": 1,
+                "row": 2339
+              }
+            }
+          ],
+          "message": "Combine `if` branches"
+        },
+        "location": {
+          "column": 9,
+          "row": 2337
+        },
+        "message": "Combine `if` branches using logical `or` operator",
+        "name": "if-with-same-arms",
+        "noqa_row": 2337,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/if-with-same-arms"
+      },
+      {
+        "cell": null,
+        "code": "SIM114",
+        "end_location": {
+          "column": 35,
+          "row": 2342
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": " or type(value) is classmethod",
+              "end_location": {
+                "column": 41,
+                "row": 2339
+              },
+              "location": {
+                "column": 41,
+                "row": 2339
+              }
+            },
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 2343
+              },
+              "location": {
+                "column": 1,
+                "row": 2341
+              }
+            }
+          ],
+          "message": "Combine `if` branches"
+        },
+        "location": {
+          "column": 9,
+          "row": 2339
+        },
+        "message": "Combine `if` branches using logical `or` operator",
+        "name": "if-with-same-arms",
+        "noqa_row": 2339,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/if-with-same-arms"
+      }
+    ]
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "c9d71b3ac2bebc2ed0e325bc0426c4c5ef115f638961d69132f04f6e9b6de604",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "068d26c04a4b9efaf51ec49aef3109b1b3a7d6190577134138bf843994d76a20",
+    "stderr": "Found 3 errors (3 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "7ba0deeef0bf50c4594ff37b09b41f4ce0f3de4a60d776eacc7c2b247747ac8b",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "7ba0deeef0bf50c4594ff37b09b41f4ce0f3de4a60d776eacc7c2b247747ac8b",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "7ba0deeef0bf50c4594ff37b09b41f4ce0f3de4a60d776eacc7c2b247747ac8b",
+    "stderr": ""
+  }
+]

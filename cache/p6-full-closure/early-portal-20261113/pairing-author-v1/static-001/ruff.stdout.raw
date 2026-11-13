@@ -1,0 +1,301 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_dash\pairing.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import asyncio
+12 | | import inspect
+13 | | import os
+14 | | import socket
+15 | | import stat
+16 | | import struct
+17 | | import sys
+18 | | from dataclasses import dataclass, field
+19 | | from pathlib import Path
+20 | | from types import CodeType, FunctionType
+21 | | from typing import Final
+22 | |
+23 | | from trader_dash.devices import CustodyBusyError, CustodyHeldError, DeviceCustody
+24 | | from trader_domain.portal_pairing_wire import (
+25 | |     FRAME_HEADER_BYTES, PairingReply, PairingRequest, PairingWireError,
+26 | |     PairReply, PairRequest, UnpairReply, UnpairRequest,
+27 | |     decode_request, encode_reply, payload_size,
+28 | | )
+   | |_^
+29 |
+30 |   PORTAL_UID: Final = 1002
+   |
+help: Organize imports
+   |
+24 | from trader_domain.portal_pairing_wire import (
+   -     FRAME_HEADER_BYTES, PairingReply, PairingRequest, PairingWireError,
+   -     PairReply, PairRequest, UnpairReply, UnpairRequest,
+   -     decode_request, encode_reply, payload_size,
+25 +     FRAME_HEADER_BYTES,
+26 +     PairingReply,
+27 +     PairingRequest,
+28 +     PairingWireError,
+29 +     PairReply,
+30 +     PairRequest,
+31 +     UnpairReply,
+32 +     UnpairRequest,
+33 +     decode_request,
+34 +     encode_reply,
+35 +     payload_size,
+36 | )
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:314:20
+    |
+312 |             try:
+313 |                 self._endpoint.close()
+314 |             except BaseException:
+    |                    ^^^^^^^^^^^^^
+315 |                 BaseException.add_note(primary, "PAIRING_START_CLEANUP_HELD")
+316 |             raise
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_dash\pairing.py:378:101
+    |
+376 |             raise TimeoutError
+377 |
+378 |     async def _serve(self, peer: socket.socket, stamp: tuple[int, int, int], deadline: float) -> None:
+    |                                                                                                     ^^
+379 |         primary: BaseException | None = None
+380 |         try:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader_dash\pairing.py:439:101
+    |
+437 |                 results = await asyncio.gather(*owned, return_exceptions=True)
+438 |                 for result in results:
+439 |                     if isinstance(result, BaseException) and not isinstance(result, asyncio.CancelledError):
+    |                                                                                                     ^^^^^^^^
+440 |                         self._failure = self._failure or result
+441 |         finally:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:445:20
+    |
+443 |             try:
+444 |                 self._endpoint.close()
+445 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+446 |                 if self._failure is None:
+447 |                     self._failure = error
+    |
+
+line-too-long: Line too long (101 > 100)
+  --> src\trader_domain\portal_pairing_wire.py:19:101
+   |
+17 | MAX_FRAME_BYTES: Final = 1024
+18 | MAX_MILLISECONDS: Final = 2**63 - 1
+19 | _Digest = Annotated[str, Field(strict=True, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")]
+   |                                                                                                     ^
+20 | _Code = Annotated[str, Field(strict=True, min_length=8, max_length=8, pattern=r"^[A-Z2-7]{8}$")]
+21 | _Milliseconds = Annotated[int, Field(strict=True, ge=0, le=MAX_MILLISECONDS)]
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\dash\test_pairing.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | import asyncio
+11 | | import os
+12 | | import socket
+13 | | import sys
+14 | | from typing import TYPE_CHECKING
+15 | |
+16 | | import pytest
+17 | |
+18 | | from tests.unit.dash import test_devices as original
+19 | | from trader_dash import pairing
+20 | | from trader_dash.devices import DeviceCustody
+21 | | from trader_domain.clock import ManualClock, NS_PER_MS
+22 | | from trader_domain.portal_pairing_wire import PairingWireError, PairRequest, encode_request
+   | |___________________________________________________________________________________________^
+23 |
+24 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+20 | from trader_dash.devices import DeviceCustody
+   - from trader_domain.clock import ManualClock, NS_PER_MS
+21 + from trader_domain.clock import NS_PER_MS, ManualClock
+22 | from trader_domain.portal_pairing_wire import PairingWireError, PairRequest, encode_request
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\dash\test_pairing.py:104:27
+    |
+102 |     async def run() -> None:
+103 |         first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+104 |         first.setblocking(False)
+    |                           ^^^^^
+105 |         second.setblocking(False)
+106 |         frame = encode_request(PairRequest(v=1, verb="pair"))
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\dash\test_pairing.py:105:28
+    |
+103 |         first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+104 |         first.setblocking(False)
+105 |         second.setblocking(False)
+    |                            ^^^^^
+106 |         frame = encode_request(PairRequest(v=1, verb="pair"))
+107 |         try:
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\dash\test_pairing.py:136:101
+    |
+136 | def test_production_start_rejects_actual_wrong_identity_before_endpoint_effect(tmp_path: Path) -> None:
+    |                                                                                                     ^^^
+137 |     async def run() -> None:
+138 |         if os.getresuid() == (pairing.PORTAL_UID,) * 3 and os.getresgid() == (pairing.PORTAL_UID,) * 3:
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\dash\test_pairing.py:138:101
+    |
+136 | def test_production_start_rejects_actual_wrong_identity_before_endpoint_effect(tmp_path: Path) -> None:
+137 |     async def run() -> None:
+138 |         if os.getresuid() == (pairing.PORTAL_UID,) * 3 and os.getresgid() == (pairing.PORTAL_UID,) * 3:
+    |                                                                                                     ^^^
+139 |             pytest.skip("actual production identity needs separate native positive qualification")
+140 |         with _custody(tmp_path) as custody:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\domain\test_portal_pairing_wire.py:3:1
+   |
+ 1 |   """Closed operator wire DATA, no native process or device authority."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | from typing import cast
+ 6 | |
+ 7 | | import pytest
+ 8 | |
+ 9 | | from trader_domain.canonical_json import canonical_bytes
+10 | | from trader_domain.portal_pairing_wire import (
+11 | |     MAX_FRAME_BYTES, PairingWireError, PairReply, PairRequest, UnpairReply,
+12 | |     UnpairRequest, decode_reply, decode_request, encode_reply, encode_request, payload_size,
+13 | | )
+   | |_^
+14 |
+15 |   DIGEST = "a" * 64
+   |
+help: Organize imports
+   |
+10 | from trader_domain.portal_pairing_wire import (
+   -     MAX_FRAME_BYTES, PairingWireError, PairReply, PairRequest, UnpairReply,
+   -     UnpairRequest, decode_reply, decode_request, encode_reply, encode_request, payload_size,
+11 +     MAX_FRAME_BYTES,
+12 +     PairingWireError,
+13 +     PairReply,
+14 +     PairRequest,
+15 +     UnpairReply,
+16 +     UnpairRequest,
+17 +     decode_reply,
+18 +     decode_request,
+19 +     encode_reply,
+20 +     encode_request,
+21 +     payload_size,
+22 | )
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\unit\domain\test_portal_pairing_wire.py:67:5
+   |
+65 |     b'{ "v":1,"verb":"pair"}',
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+67 |     b'[]', b'null', b'{', b'\xff',
+   |     ^^^^^
+68 | ])
+69 | def test_noncanonical_duplicate_or_invalid_json_is_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+   -     b'[]', b'null', b'{', b'\xff',
+67 +     b"[]", b'null', b'{', b'\xff',
+68 | ])
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\unit\domain\test_portal_pairing_wire.py:67:12
+   |
+65 |     b'{ "v":1,"verb":"pair"}',
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+67 |     b'[]', b'null', b'{', b'\xff',
+   |            ^^^^^^^
+68 | ])
+69 | def test_noncanonical_duplicate_or_invalid_json_is_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+   -     b'[]', b'null', b'{', b'\xff',
+67 +     b'[]', b"null", b'{', b'\xff',
+68 | ])
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\unit\domain\test_portal_pairing_wire.py:67:21
+   |
+65 |     b'{ "v":1,"verb":"pair"}',
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+67 |     b'[]', b'null', b'{', b'\xff',
+   |                     ^^^^
+68 | ])
+69 | def test_noncanonical_duplicate_or_invalid_json_is_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+   -     b'[]', b'null', b'{', b'\xff',
+67 +     b'[]', b'null', b"{", b'\xff',
+68 | ])
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> tests\unit\domain\test_portal_pairing_wire.py:67:27
+   |
+65 |     b'{ "v":1,"verb":"pair"}',
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+67 |     b'[]', b'null', b'{', b'\xff',
+   |                           ^^^^^^^
+68 | ])
+69 | def test_noncanonical_duplicate_or_invalid_json_is_refused(body: bytes) -> None:
+   |
+help: Replace single quotes with double quotes
+   |
+66 |     b'{"v":1,"v":1,"verb":"pair"}',
+   -     b'[]', b'null', b'{', b'\xff',
+67 +     b'[]', b'null', b'{', b"\xff",
+68 | ])
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\unit\domain\test_portal_pairing_wire.py:95:26
+   |
+95 | @pytest.mark.parametrize("field,value", [
+   |                          ^^^^^^^^^^^^^
+96 |     ("v", True), ("verb", "LIVE"), ("code", "PRIVATE-BAD-CODE"),
+97 |     ("issued_ms", -1), ("expires_ms", 999),
+   |
+help: Use a `tuple` for the first argument
+
+Found 17 errors.
+[*] 7 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,218 @@
+--- checkpoint-001/tests/unit/dash/test_pairing.py
++++ checkpoint-002/tests/unit/dash/test_pairing.py
+@@ -8,6 +8,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import errno
+ import os
+ import socket
+ import sys
+@@ -18,7 +19,7 @@
+ from tests.unit.dash import test_devices as original
+ from trader_dash import pairing
+ from trader_dash.devices import DeviceCustody
+-from trader_domain.clock import ManualClock, NS_PER_MS
++from trader_domain.clock import NS_PER_MS, ManualClock
+ from trader_domain.portal_pairing_wire import PairingWireError, PairRequest, encode_request
+ 
+ if TYPE_CHECKING:
+@@ -58,7 +59,8 @@
+ 
+ @pytest.mark.parametrize("kind", ["file", "symlink", "socket"])
+ def test_existing_endpoint_is_never_adopted_or_unlinked(
+-    endpoint: pairing._Endpoint, kind: str,
++    endpoint: pairing._Endpoint,
++    kind: str,
+ ) -> None:
+     foreign: socket.socket | None = None
+     if kind == "file":
+@@ -101,8 +103,8 @@
+ def test_one_original_frame_requires_eof_with_bounded_socket_io(ending: str) -> None:
+     async def run() -> None:
+         first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+-        first.setblocking(False)
+-        second.setblocking(False)
++        first.setblocking(False)  # noqa: FBT003 -- Native socketpair mechanics.
++        second.setblocking(False)  # noqa: FBT003 -- Native socketpair mechanics.
+         frame = encode_request(PairRequest(v=1, verb="pair"))
+         try:
+             body = frame[:-1] if ending == "truncated" else frame
+@@ -122,6 +124,7 @@
+         finally:
+             first.close()
+             second.close()
++
+     asyncio.run(run())
+ 
+ 
+@@ -133,9 +136,14 @@
+     return DeviceCustody.create_owned(root, clock, random_bytes=original.RandomData())
+ 
+ 
+-def test_production_start_rejects_actual_wrong_identity_before_endpoint_effect(tmp_path: Path) -> None:
++def test_production_start_rejects_actual_wrong_identity_before_endpoint_effect(
++    tmp_path: Path,
++) -> None:
+     async def run() -> None:
+-        if os.getresuid() == (pairing.PORTAL_UID,) * 3 and os.getresgid() == (pairing.PORTAL_UID,) * 3:
++        if (
++            os.getresuid() == (pairing.PORTAL_UID,) * 3
++            and os.getresgid() == (pairing.PORTAL_UID,) * 3
++        ):
+             pytest.skip("actual production identity needs separate native positive qualification")
+         with _custody(tmp_path) as custody:
+             before = original._dc_files(tmp_path / "custody-DATA")
+@@ -146,6 +154,7 @@
+             assert original._dc_files(tmp_path / "custody-DATA") == before
+             assert server._acceptor is None
+             assert server._endpoint.parent_fd is None
++
+     asyncio.run(run())
+ 
+ 
+@@ -154,8 +163,10 @@
+         with _custody(tmp_path) as custody:
+             server = pairing.PortalPairingServer(custody)
+             error = RuntimeError("ORIGINAL_WORKER_FAILURE_DATA")
++
+             async def fail() -> None:
+                 raise error
++
+             task = asyncio.create_task(fail())
+             task.add_done_callback(server._done)
+             with pytest.raises(RuntimeError) as observed:
+@@ -169,4 +180,133 @@
+             assert closing.value is error
+             assert server._closed
+             assert server._endpoint.listener is None
++
+     asyncio.run(run())
++
++
++def test_replaced_endpoint_refuses_and_foreign_path_survives_close(
++    endpoint: pairing._Endpoint,
++) -> None:
++    endpoint.open()
++    listener = endpoint.listener
++    assert listener is not None
++    retained = endpoint.path.with_name("original-retained-DATA.sock")
++    endpoint.path.rename(retained)
++    endpoint.path.write_bytes(b"FOREIGN_ENTRY_DATA")
++    try:
++        with pytest.raises(pairing.PairingHeldError):
++            endpoint.check()
++        with pytest.raises(pairing.PairingHeldError):
++            endpoint.close()
++        observed = (endpoint.path.read_bytes(), listener.fileno(), endpoint.parent_fd)
++    finally:
++        endpoint.path.unlink()
++        retained.unlink()
++    healthy = pairing._Endpoint(endpoint.path, os.geteuid(), os.getegid())
++    try:
++        healthy.open()
++        healthy.check()
++    finally:
++        healthy.close()
++    assert observed == (b"FOREIGN_ENTRY_DATA", -1, None)
++
++
++def test_reused_listener_descriptor_is_never_closed_as_owned(
++    endpoint: pairing._Endpoint,
++) -> None:
++    endpoint.open()
++    listener = endpoint.listener
++    assert listener is not None
++    original_descriptor = listener.fileno()
++    foreign = endpoint.path.with_name("foreign-descriptor-DATA")
++    foreign.write_bytes(b"FOREIGN_DESCRIPTOR_DATA")
++    descriptor = os.open(foreign, os.O_RDONLY)
++    try:
++        os.dup2(descriptor, original_descriptor)
++        before = os.fstat(original_descriptor)
++        with pytest.raises(pairing.PairingHeldError):
++            endpoint.close()
++        after = os.fstat(original_descriptor)
++        assert (after.st_dev, after.st_ino) == (before.st_dev, before.st_ino)
++        assert os.read(original_descriptor, 64) == b"FOREIGN_DESCRIPTOR_DATA"
++        assert listener.fileno() == -1
++        assert not endpoint.path.exists()
++    finally:
++        os.close(original_descriptor)
++        os.close(descriptor)
++        foreign.unlink()
++
++
++@pytest.mark.parametrize("worker_first", [False, True])
++def test_unknown_endpoint_cleanup_failure_preserves_the_actual_original_primary(
++    tmp_path: Path,
++    worker_first: bool,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        with _custody(tmp_path) as custody:
++            server = pairing.PortalPairingServer(custody)
++            original_error = RuntimeError("ORIGINAL_WORKER_DATA")
++            cleanup_error = RuntimeError("ORIGINAL_CLEANUP_DATA")
++            if worker_first:
++
++                async def fail() -> None:
++                    raise original_error
++
++                task = asyncio.create_task(fail())
++                task.add_done_callback(server._done)
++                with pytest.raises(RuntimeError):
++                    await task
++
++            def cleanup() -> None:
++                raise cleanup_error
++
++            with monkeypatch.context() as changed:
++                changed.setattr(server._original_endpoint, "close", cleanup)
++                with pytest.raises(RuntimeError) as observed:
++                    await server.close()
++            expected = original_error if worker_first else cleanup_error
++            assert observed.value is expected
++            assert server._closed
++            assert server._close_task is not None
++            assert server._close_task.done()
++            if worker_first:
++                assert "PAIRING_ENDPOINT_CLEANUP_HELD" in getattr(original_error, "__notes__", ())
++
++    asyncio.run(run())
++
++
++def test_changed_parent_metadata_holds_but_retires_the_original_directory_fd(
++    endpoint: pairing._Endpoint,
++) -> None:
++    endpoint.open()
++    descriptor = endpoint.parent_fd
++    listener = endpoint.listener
++    assert descriptor is not None
++    assert listener is not None
++    original_directory = os.fstat(descriptor)
++    endpoint.path.parent.chmod(0o700)
++    try:
++        with pytest.raises(pairing.PairingHeldError):
++            endpoint.close()
++        try:
++            current = os.fstat(descriptor)
++        except OSError as error:
++            original_retired = error.errno == errno.EBADF
++        else:
++            # A separately reused descriptor number is not the original owner.
++            original_retired = (current.st_dev, current.st_ino) != (
++                original_directory.st_dev,
++                original_directory.st_ino,
++            )
++        observed = (listener.fileno(), endpoint.parent_fd, original_retired)
++    finally:
++        endpoint.path.parent.chmod(pairing.DIRECTORY_MODE)
++        endpoint.path.unlink()
++    healthy = pairing._Endpoint(endpoint.path, os.geteuid(), os.getegid())
++    try:
++        healthy.open()
++        healthy.check()
++    finally:
++        healthy.close()
++    assert observed == (-1, None, True)

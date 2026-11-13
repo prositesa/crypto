@@ -1,0 +1,88 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "fix",
+    "exit": 0,
+    "sha256": "6f152cbad337af94cebda6bc451e5e7f27cab8bf2510b50230d0f3bf396a8c12",
+    "stderr": "Found 87 errors (87 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "6cf39ab4d1fe006f72d029d4bf69e82ff78806805a2abc17364cd9988b7e562c",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "6cf39ab4d1fe006f72d029d4bf69e82ff78806805a2abc17364cd9988b7e562c",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 33,
+          "row": 2487
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 26,
+          "row": 2487
+        },
+        "message": "Undefined name `raw_get`",
+        "name": "undefined-name",
+        "noqa_row": 2487,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      }
+    ]
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "fix",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "fix",
+    "exit": 0,
+    "sha256": "4d0677e29ea16032ead6b1c91af29e581a579c7a9e81797cc8a15df353e0b1ca",
+    "stderr": "Found 38 errors (38 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "0427ff23ba52adcaba4499e7f2da2ace85a69456be3e9c04f6982c1fe7169c40",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "0427ff23ba52adcaba4499e7f2da2ace85a69456be3e9c04f6982c1fe7169c40",
+    "stderr": "",
+    "findings": []
+  }
+]

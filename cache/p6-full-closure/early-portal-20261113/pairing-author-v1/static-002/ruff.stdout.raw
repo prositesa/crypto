@@ -1,0 +1,12 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:363:20
+    |
+361 |             try:
+362 |                 self._original_endpoint.close()
+363 |             except BaseException:
+    |                    ^^^^^^^^^^^^^
+364 |                 BaseException.add_note(primary, "PAIRING_START_CLEANUP_HELD")
+365 |                 raise primary from None
+    |
+
+Found 1 error.

@@ -1,0 +1,12 @@
+pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead
+   --> tests\unit\dash\test_pairing.py:295:13
+    |
+293 |             current = os.fstat(descriptor)
+294 |         except OSError as error:
+295 |             assert error.errno == errno.EBADF
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+296 |             original_retired = True
+297 |         else:
+    |
+
+Found 1 error.

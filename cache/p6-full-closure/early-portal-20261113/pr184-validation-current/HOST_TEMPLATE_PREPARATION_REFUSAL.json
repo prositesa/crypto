@@ -1,0 +1,6 @@
+{
+  "result": "Earlier functions.exec ReferenceError p6 is not defined before nested tool invocation",
+  "cause": "Unescaped Markdown backticks ended a JavaScript String.raw template",
+  "project_or_PR_effect_from_refused_call": "NONE",
+  "correction": "Avoid nested literal backticks in tool template source; this Python workflow was parsed before execution"
+}

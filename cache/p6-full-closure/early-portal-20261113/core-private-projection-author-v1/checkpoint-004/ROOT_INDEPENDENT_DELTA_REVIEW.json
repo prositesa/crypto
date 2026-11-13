@@ -1,0 +1,51 @@
+{
+  "status": "CLOSED0_SOURCE_DELTA_REVIEW_ONLY",
+  "reviewer": "Root01a1d35d-6f16, source author is /root/p6_transport_continuation",
+  "reviewed_utc": "2026-11-13T10:05:49.210598+00:00",
+  "checkpoint_sha256": "e6eee2ce19b5a847af85ca0d029be0cf5c8ac020bf0f510d1f5e9071a672749c",
+  "prior_integrated_source_review_sha256": "675e10a2de075fa7f11b4f6ebf3602c5bad31a6c79691e144bda64a2ca406462",
+  "source": {
+    "src/trader_domain/brain_portal_view.py": {
+      "sha256": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+      "bytes": 8086
+    },
+    "src/trader/sys/service/brain_portal_view.py": {
+      "sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+      "bytes": 16591
+    },
+    "tests/unit/service/test_brain_portal_view.py": {
+      "sha256": "3c5c9cf0087e998d3948d095f08bbc1245e3078cce039e7069ea117fabc31765",
+      "bytes": 24303
+    },
+    "tests/unit/domain/test_brain_portal_view.py": {
+      "sha256": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160",
+      "bytes": 12907
+    }
+  },
+  "whole_old5903_service_byte_inverse_exact": true,
+  "domain2_bytes_exact": true,
+  "old21_service_test_byte_prefix_and_AST_exact": true,
+  "dispositions": [
+    {
+      "id": "COREVIEW-01",
+      "result": "CLOSED_SOURCE_ONLY",
+      "reason": "One explicit known refusal tuple includes real OSError during postcheck; fixed note added to retained actual primary and bare raise preserves it. Unexpected RuntimeError remains outside outer redaction tuple. New real-path-rename and unchanged-path controls restore profile/path then read healthy before identity/note oracles."
+    },
+    {
+      "id": "COREVIEW-02",
+      "result": "CLOSED_SOURCE_ONLY",
+      "reason": "Exact retained definition loop precedes dynamic signin_view/files.check resolution; two returned-original-boundmethod property controls assert no getter call and restored same-owner healthy construction."
+    },
+    {
+      "id": "COREVIEW-03",
+      "result": "CLOSED_SOURCE_ONLY",
+      "reason": "Direct AccountBook.__init__ is retained in original definition table before AccountBook.of use. New forwarding-original-ctor control requires refusal before substituted call and restored same-owner healthy read."
+    }
+  ],
+  "runtime": "ALL90_UNRUN; no measured failure or cure",
+  "remaining": [
+    "Current pregate then first healthy2, causal5 and actual affected qualification",
+    "Unhooked Admin/private wire/portal UID1002/HTTP/metadata/current capability/default integration",
+    "Actual native acceptance, final train, whole gates, integrated runtime review, verified merges and release"
+  ]
+}

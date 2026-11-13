@@ -1,0 +1,256 @@
+{
+  "format": "p6.native-canary-verdict.focused-addendum.v1",
+  "utc": "2026-11-13T10:29:59.705708+00:00",
+  "state": "READ_ONLY_CONCRETE_NEXT_LEASE_PROPOSAL_NOT_IMPLEMENTATION_REVIEW_OR_ACCEPTANCE",
+  "base": {
+    "root_reported_commit": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+    "root_reported_tree": "71533974501857f4f70ec7e470b641d2d705f62b",
+    "source_seven": "FROZEN_UNCHANGED",
+    "auto02_result": "Root owns repaired failed1/affected qualification; no result inferred here."
+  },
+  "inputs": {
+    "source": {
+      "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+      "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "src/trader_domain/brain_canary.py": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+      "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+      "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "src/trader/agent/brain/budget.py": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+      "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+      "src/trader/agent/brain/cycle.py": "0510dd0f306b3f3ff2dc500a330f9a7d1a29e6f094bb78c89736cbed0ee5c1a0",
+      "src/trader/agent/brain/pool.py": "15299da00efa77d36176aa8ba5badc8c46cbdc687f695a0c850122a12dbfaace",
+      "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "src/trader/sys/service/brain_canary.py": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+      "src/trader/sys/service/brain_canary_schedule.py": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "tests/unit/brain/test_records.py": "479a672a6950857ae033bd3ef7d808ec42a44d9131af083071b8046a37ce0db8",
+      "tests/unit/brain/test_record_v2.py": "628003906b2e035b857c6312a40a0a95abf904f2824224f9c3dbec0497c878b9",
+      "tests/unit/brain/record_builders.py": "9adf62622ff513ae0dedbcfa46061febb5abd5b5bc268e07b0cd7ebb8ce3cdd9",
+      "tests/unit/brain/test_journal.py": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e",
+      "tests/unit/brain/test_canary_context_current.py": "a67f3207b8133becfd5beede7cb1a8e7645004c455f9ee676b4f158a128bacf5"
+    },
+    "canonical_effective_inputs": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+      ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+    },
+    "prior_proposal_sha256": "7d5169b927dcfb2cb17bac0099248631699a039f0c1667620b9a1e7a78a3e2fe",
+    "actual_definition_artifact_sha256": "a1de4de7e7fef009d0e1908f3f113e874ee453674e36aa70a07a4b9b01d87deb",
+    "fixed_seven_before": {
+      "src/trader/sys/service/brain_canary_schedule.py": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+      "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55"
+    }
+  },
+  "effective_scope": {
+    "reused_contract": "The prior 7d516 proposal and preflights8e1f/220d remain intact. This addendum qualifies only the missing durable native acceptance fact for B6/B7 backoff; it does not remap startup/scheduling or implement them.",
+    "plan_refs": [
+      "PLAN904 fixed echo/backoff15min-to6h",
+      "PLAN961 canaries counted and zero QUOTA parked calls",
+      "PLAN963 fsync/chain/checkpoint/replay and JOURNAL_BROKEN",
+      "PLAN1363-1374 HB4 bounded native attempts/transitions, no switch/loop"
+    ],
+    "engineering_reset_rule": "Root explicitly selects reset only on an actual current native accepted canary result. Reconstructed historical echo alone stays DATA and cannot reset this chain.",
+    "no_superseding_waiver_found": "Targeted existing effective-plan/precedence/amendment lines introduce no waiver of native currentness or paid-call/budget authority."
+  },
+  "actual_source_facts": [
+    {
+      "ref": "runtime.py:2224 receive / 2278 AiCall construction / 2298 append",
+      "fact": "An original pending debit/session/result is revalidated, then unchanged AiCallRecord is fsynced before _probe, _state, original pending deletion, CallReceipt and original Future completion. CallReceipt.journal_hash means that AiCall entry and must stay so."
+    },
+    {
+      "ref": "runtime.py:2373 _probe /2311 _probe_current",
+      "fact": "Strict original job nonce and deadline are checked once; only good and the exact native currentness predicate enters the accepted branch. The branch adds decision canary only for generation>0 and then transitions the actual account to OK. Generation0 accepted is not DECISION permission. Unknown owner/journal/schema errors propagate; expected explicit holds return false only as already coded."
+    },
+    {
+      "ref": "brain_records.py:685-754 AiCallRecord / brain_wire.py:457-500 BrainCallResult",
+      "fact": "PROBE check stays NOT_CHECKED even for OK. OK validates output SHA, not echo/currentness. AiCall contains the native result and original request facts; it cannot be overloaded with ACCEPTED, PARSED, or fake ABSTAIN to express canary acceptance."
+    },
+    {
+      "ref": "runtime.py:2216 _expire /2490 cancel",
+      "fact": "Expiry/cancel/DELIVERY_UNCERTAIN are original bookkeeping paths, not original received AiCall results. A done/cancel Future is not native debt/slot retirement. This bounded new result kind must not fabricate timeout AiCall or change those methods."
+    },
+    {
+      "ref": "runtime.py:504 CoreInvocationProducer.produce / brain_wire.py:625 InvocationMetadataV1",
+      "fact": "The original native debit entry is uniquely resolved by exact debit equality. Its actual record_hash is already in AiInvocation.context.dispatch_record_hash. PROBE context.scope_record_hash is deliberately None (no decision scope); source HUMAN TEST/SIGNIN hash is joined through the existing deterministic canary cycle IDs, never invented in that field."
+    },
+    {
+      "ref": "brain_records.py:1609-1638 /1706 _record_of",
+      "fact": "Current reader revision6 registers24 exact native kind/version pairs. Unknown kinds refuse UNKNOWN_KIND; wrong native version/type refuses BAD_RECORD. RECORD_MODELS contains every enum kind; exact native class is revalidated again by journal._native_record."
+    },
+    {
+      "ref": "journal.py:111 _needs_modern_checkpoint /328 _check_checkpoint /372 _checkpoint",
+      "fact": "Any kind outside the unchanged LegacyRecordKind18 switches to modern CHECKPOINT/version2, even when that new kind itself has version1. JournalKindCount already accepts all RecordKind. Thus a new kind needs registry/model changes and compatibility controls, but no checkpoint algorithm edit."
+    },
+    {
+      "ref": "providers_state.py:_project/provider_state_digest; budget.py:_debits/_calls; accounts.py:AccountBook.of; cycle.py:_entries; pool.py:_replay",
+      "fact": "These consumers freshly read native records/full chains, then select known fact types. The new accepted kind must be readable yet ignored by financial debit counts/provider-state/account/pool/cycle projections. Production checkpoint state_digest currently covers only provider-state rows; adding an outcome history record must not silently change that digest contract."
+    },
+    {
+      "ref": "record_capability_sha256 usage targeted source/scripts search",
+      "fact": "The current compiled capability function is defined, but no production source/script use binds it to installation/rollback. A revision7 digest is reader compatibility DATA, not a release or rollback grant. Real release/old-reader compatibility remains an explicit prerequisite, not claimed complete."
+    }
+  ],
+  "recommended_minimum_record": {
+    "engineering_choice": "Append new RecordKind.CANARY_VERDICT, first concrete format CanaryVerdictRecordV1, independent strict JournalRecord envelope with exact Literal[1]. This follows existing new-kind/version1 precedent without reopening LegacyRecordKind18 or rewriting any prior kind.",
+    "reader_revision": "7 (current6 ->7); native pairs24 ->25, append-only old pair order; exact new pair (CANARY_VERDICT,1).",
+    "fields": [
+      [
+        "kind",
+        "Literal[RecordKind.CANARY_VERDICT]"
+      ],
+      [
+        "v",
+        "Literal[1], native int only; no bool/string/version coercion"
+      ],
+      [
+        "at_utc_ns",
+        "existing UtcNs; actual Core Clock after native _probe returns"
+      ],
+      [
+        "request_id",
+        "existing RequestId of the original debit/result, not a fresh ID"
+      ],
+      [
+        "dispatch_record_hash",
+        "existing Sha256Hex naming the exact original AiDispatch JournalEntry"
+      ],
+      [
+        "call_record_hash",
+        "existing Sha256Hex naming this original AiCall JournalEntry"
+      ],
+      [
+        "verdict",
+        "closed native enum ACCEPTED_CURRENT | REJECTED"
+      ]
+    ],
+    "meaning": "ACCEPTED_CURRENT means the original native _probe accepted its original nonce/deadline/current exact STATUS/session/install/account/model/context and completed its existing accepted branch. It does not mean a persistent grant. REJECTED means that same original normal evaluation returned without accepting. Unknown exceptions/no result/missing record are not fabricated REJECTED rows.",
+    "not_fields": "No readiness/permission token, new model/account/default, echo/nonce/prompt bytes, synthetic HUMAN, cached STATUS, alternate call result, slot-retired/refund flag, next-at timestamp or new request/cycle ID. Provider/account/model/context/source/CLI version/usage/deadline are resolved from the original referenced native records; do not duplicate them.",
+    "failure_classification": "Two verdicts are sufficient for the selected reset policy. Keep actual reason/outcome/output in AiCall; do not add guessed BAD_ECHO vs STALE_CONTEXT reason taxonomy or broadly catch errors merely to force one record."
+  },
+  "recommended_exact_producer_path": {
+    "flow": [
+      "Keep original receive authentication/typed validation and original AiCall construction+append exactly.",
+      "For actual canary schema PROBE, call the original _probe once. Narrow additive change: _probe returns True only after its original accepted branch effects finish; otherwise returns False. Original strict decode/currentness/expected catches and original effects stay exact and in the same order; _probe_current is byte-fixed.",
+      "Use the actual returned native disposition within this synchronous receive stack only; resolve one exact earlier AiDispatch entry matching pending.debit and exact request facts from the same original journal. Use the original entry returned by the immediately preceding AiCall append, not latest-provider-result adjacency or a caller hash.",
+      "Fsync one CANARY_VERDICT referencing those actual two hashes. No await, Future callback, external readiness callback or service-provided accepted boolean is a producer. Keep native _state, pending deletion, notification, CallReceipt/AiCall hash and original Future flow unchanged after that append."
+    ],
+    "schema_scope": "Name CANARY_VERDICT only for original purposePROBE with output_schema_id brain.canary.v1. STATUS/VERSION are explicitly refused by CoreInvocationProducer as STARTUP_PROBE_OWNER_REQUIRED and are not canaries. Preserve any original non-canary legacy PROBE behavior without relabelling it or changing that admission.",
+    "why_after_native_branch": "Adding a blocking fsync between the existing final currentness/deadline fence and its original grant would enlarge that gap or require a second predicate evaluation. Recording after the actual branch completes keeps the existing fence/effect flow contiguous and makes ACCEPTED_CURRENT an actual native outcome rather than predicted future permission. AiCall is already durable before the original effects; the new verdict is durable before any future scheduler/backoff effect.",
+    "narrow_helper_option": "If a small private native writer helper is needed for receive complexity, it belongs in BrainRuntime and consumes only original pending+actual AiCall entry+the local returned enum/disposition. It must not be exposed as a service override, accepted callback or permission API. The separate history reader never produces acceptance.",
+    "deferral": "Legacy non-CALL_INVOKE canary completions can retain historical native disposition, but are not promoted to qualified production trigger lineage. The scheduler must additionally require the actual PROBE AiInvocation and recognized durable HUMAN TEST/SIGNIN source; missing provenance is HOLD."
+  },
+  "crash_and_error_ordering": [
+    {
+      "window": "Original AiDispatch fsynced; no AiCall received",
+      "result": "Debit remains counted; no verdict or fabricated result. Genuine expiry/debt/Root owner rules unchanged. Future backoff may treat elapsed original attempt as failure DATA only under a separately qualified source policy; this component does not implement it."
+    },
+    {
+      "window": "Original AiCall fsynced; before/during _probe or before new verdict fsync",
+      "result": "Recovered prefix has the real completion but missing durable disposition. UNKNOWN/HOLD for reset. Even persisted ProviderState.OK or reconstructable exact echo does not fill the gap. Never replay _probe or re-create an original STATUS object."
+    },
+    {
+      "window": "Original accepted branch effects completed; CANARY_VERDICT fsync fails",
+      "result": "No success acknowledgment/reset. Original BrainJournal.append latches broken; runtime.available checks journal.broken. Original debit/AiCall and any earlier OK transition remain preserved; do not roll back/refund or catch as benign rejection. New record is not reported durable unless append returns."
+    },
+    {
+      "window": "CANARY_VERDICT durable; before original _state/pending deletion/Future completion",
+      "result": "Disposition can later be projected as a historical native fact only. It does not prove current physical process/slot retirement; existing Automatic._busy native bookkeeping still controls admission. No second dispatch or refund of the original request."
+    },
+    {
+      "window": "Crash/restart or later account/status/model/install change after durable ACCEPTED_CURRENT",
+      "result": "New runtime starts without restored canaries/current STATUS. Historical record may reset its past failure chain at its ordered point, never reset later failures by stale replay or grant a new live call. Every actual future consume uses current native admission/STATUS/model/debt/budget."
+    },
+    {
+      "window": "Unexpected owner/schema/clock/journal exception",
+      "result": "Propagate original error. Do not record false acceptance or substitute REJECTED/availability for corruption. Do not change receive late-result/unsolicited-result or _expire behavior to make the projection complete."
+    }
+  ],
+  "minimum_history_consumer": {
+    "path": "NEW src/trader/agent/brain/canary_history.py",
+    "owner": "Actual exact held BrainJournal only, fresh native replay/read_entry/chain validation; no supplied ready map, status DTO, projected success callback or fake publisher.",
+    "join_checks": [
+      "Resolve both referenced hashes in the same verified prefix. Require exact AiDispatch then AiCall then CANARY_VERDICT order; one original dispatch/call/verdict per request. Reject duplicate, dangling, reversed or cross-request references as inconsistent source, never pick latest matching provider.",
+      "Cross-check all original debit/call facts: request/cycle/episode/symbol/role/purpose/round/attempt/schema/pack+ref/prompt digest/deadline and result provider/account/model; require canary PROBE, NOT_CHECKED and original native output hash validation.",
+      "ACCEPTED_CURRENT additionally requires original call outcomeOK, nonempty native answer and original call received/recorded times no later than original deadline. Historical currentness is attested by the native record producer, not recomputed from old ProviderState or a restored STATUS row.",
+      "Qualifying a scheduler trigger also joins the unique actual AiInvocation(context.kind PROBE, probe_only true, dispatch_record_hash, call ID/schema/deadline/request context) and recognized existing HUMAN TEST or SIGNIN_START deterministic scope ID. Do not put fake HUMAN/decision scope into PROBE.scope_record_hash, which remains None.",
+      "Expose immutable historical rows/ordered facts only. Missing verdict or legacy/unknown trigger provenance is UNKNOWN/HOLD, never reconstructed success. Pure7d516 echo proof stays a separately qualified communication DATA check."
+    ],
+    "digest_contract": "Do not replace or extend production provider_state_digest in this bounded goal; the chain and modern checkpoint counts already cover added verdict bytes. A future composite derived-table digest is separate versioned design work if required."
+  },
+  "proposed_exact_source_lease": [
+    [
+      "src/trader_domain/brain_records.py",
+      "Add only new enum/model/closed registration/revision7 documentation; preserve every old class/field/codec/legacy kind and golden byte."
+    ],
+    [
+      "src/trader/agent/brain/runtime.py",
+      "Imports plus only receive/_probe local disposition capture+native verdict append and, only if needed, one private exact-reference writer. _probe_current/_one/_expire/cancel/budget/debt/account/model/status business flow remain fixed."
+    ],
+    [
+      "NEW src/trader/agent/brain/canary_history.py",
+      "Original held-journal historical projection and strict two-hash correlation, no scheduling or permission."
+    ],
+    [
+      "NEW tests/unit/brain/test_canary_verdict_runtime.py",
+      "Real Journal/completed native STATUS/original publisher/InvocationProducer DATA controls, no runtime guard or status receipt injection."
+    ],
+    [
+      "NEW tests/unit/brain/test_canary_verdict_journal.py",
+      "Exact model/line/golden, native journal reopen/checkpoint/dayroll/consumer/negative-join controls."
+    ],
+    [
+      "tests/unit/brain/record_builders.py",
+      "Append one new model sample only; old17 golden source records and old sample payloads exact."
+    ],
+    [
+      "tests/unit/brain/test_records.py",
+      "Only exact enumeration/pair compatibility pins for appended new kind; old golden payloads and semantics stay exact; additive dedicated controls live in new tests."
+    ],
+    [
+      "tests/unit/brain/test_record_v2.py",
+      "Only legitimate reader6->7 and pairs24->25 compatibility pins; old v1/v2 refusal/goldens preserved."
+    ]
+  ],
+  "explicitly_not_leased_or_implemented": "All seven AUTO02 files remain frozen now. No current source lease exists for this proposal. No backoff timer/source, quota expiry, idle24h, startup/current-account STATUS, version activation, installation/rollback writer, provider runner, wire changes or phase closure is included.",
+  "meaningful_qualification_controls": [
+    "Real original completed STATUS + actual CoreInvocationProducer/publisher + valid exact echo -> one debit/invocation/AiCall and one ACCEPTED_CURRENT referencing exact entry hashes; receipt still names AiCall; original budget/slot/pending/result semantics proven before verdict oracles.",
+    "Original wrong echo/malformed JSON/outcomeABSTAIN; correct echo after actual signed_inFalse revokes completed receipt; deadline-late original result still correlated/accounted but REJECTED; unchanged positive; actual current install/model/account source changes where reachable without bypass; preserve original expected error propagation.",
+    "Spare account generation0 accepted original branch records ACCEPTED_CURRENT while _canaries remains absent/DECISION blocked; active generation>0 positive remains original allowed case.",
+    "Actual native received unknown/wrong session/foreign request remains unsolicited with no AiCall/verdict, and delivery uncertain/Future cancel/native expiry creates no fabricated AiCall/verdict or refund. Late original completion semantics remain exact.",
+    "Native fsync ordering and injected I/O failure at original call/new verdict: preserved actual prefix, original debit and completion, JOURNAL_BROKEN, no reset/Ready replay; accepted branch-before-verdict crash gap is UNKNOWN. No manufactured replay success or broad catch.",
+    "Strict newkind/version1 roundtrip/golden and bool/string/version/unknownfield/float/nativeclass refusals. Old17 pinned GOLDEN_TIP and every old concrete record body unchanged; appended sample exercises existing complete-kind tests.",
+    "Actual mixed legacy18/newV1/existingV2 journal append/checkpoint/reopen/dayroll uses CHECKPOINT2 with exact count includes CANARY_VERDICT; old legacy-only remains CHECKPOINT1. Rehashed wrong counts/state/legacy routing rejected on actual reopen, bytes preserved.",
+    "Actual original budget/provider/account/pool/cycle projections with new verdict present remain exactly unchanged, including one debit only and unchanged provider_state_digest. Changed package/grant/record inputs require affected architecture/consumer gates despite unchanged function AST.",
+    "History rejects canonical/hash-valid dangling/cross-request/wrong order/duplicate/hash joins and acceptedABSTAIN/late/schema mismatches. Unknown legacy or missing verdict stays HOLD. Historical valid verdict never populates live _canaries/_status_completed or activates/switches account.",
+    "Immutable revision6 compiled reader refuses actual newkind as UNKNOWN_KIND; unsupported version remains BAD_RECORD. Preserve old-reader refusal as expected incompatibility, not a rollback pass; real installer/release binding stays HOLD until actual owning release path qualifies it."
+  ],
+  "remaining_dependencies": [
+    "Root source claim/release after current AUTO02 repaired/affected scope, followed by exact-source independent integrated review and authoritative native gates; no old unchanged3120 replay by default, but changed shared record reader requires its actual affected consumers.",
+    "Before any production release that writes new kind, actual deployed/rollback readers must be compatible and release owner must bind the new capability. The current capability function alone does not supply that integration.",
+    "Complete source-bound backoff failure chain/one-per-provider due wait, known quota expiry/idle24h triggers and no-debit deferral handling remain separate bounded goals; this record supplies current native acceptance data only.",
+    "Startup/version genuine fresh STATUS producer/native counterpart remains open as in7d516; no cached status, fake HUMAN sign-in, inferred OK+NOT_CHECKED or new permission is supplied here.",
+    "HB4/mutations/native owner/release/deploy/verified merge/current HANDOFF/shared memory and full Phase6 closure remain Root-owned and incomplete."
+  ],
+  "operations_and_limitations": {
+    "performed": "Read-only known source/plan queries plus UTF-8 AST extraction and SHA256 pinning; wrote only this focused cache addendum and actual-definition artifact. No imports, static reruns, tests, native/provider/paid calls, Git, source or docs edits.",
+    "lookup_refusals_preserved": "Initial read-only guesses for separate replay/codec/checkpoint/admin/installation and a few test filenames were absent; one rg literal wildcard was invalid under Windows. These yielded no source content/execution and did not validate those components. Actual codec/replay/checkpoint definitions were then resolved in brain_records.py/journal.py and actual existing filenames; no operational evidence is inferred from failed lookups.",
+    "delegation": "All four team slots were actually running when checked; no spare child was spawned or falsely counted as active review.",
+    "source_fixed_after": {
+      "src/trader/sys/service/brain_canary_schedule.py": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+      "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55"
+    },
+    "next": "Root may claim the eight explicit paths for one native durable canary-verdict goal, source/static authoring then actual controls/compatibility/affected gates. Until that release all source remains on HOLD."
+  }
+}

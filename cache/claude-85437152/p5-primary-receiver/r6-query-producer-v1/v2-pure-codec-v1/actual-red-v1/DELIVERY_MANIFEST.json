@@ -1,0 +1,25 @@
+{
+  "format": "root.pure-v2-actual-negative-remedy.v1",
+  "owner": "/root/recovery_source",
+  "root_claim": "0a6fd0cd30c1fabcb4ce7b1ac9c7160c0d97e9e4",
+  "status": "TEST_ONLY_STATIC_PASS_ACTUAL_FAILED1_RERUN_PENDING_ROOT",
+  "source_basis_reported": "65e6ae90a0973699c13dda447693a4ed357a626f plusRootdocs/claim0a6",
+  "test_path": "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+  "old_test_sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+  "new_test_sha256": "0c2bfc3bdb8119adfd102fa34a66982b8abbc419ddb42ca0b1133c60f19fc87a",
+  "production_pins_unchanged": {
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965",
+    "src/trader/store/repos/paper_risk.py": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de"
+  },
+  "patch_sha256": "028eda26cc00d01d7d86da7cb191df7eda2a96e5e0a41380276dc0fa987a6765",
+  "cause_sha256": "264cb098e19bd38cf71803cf5231a1f221b555ffa40d8ae8b3ee1b9c9f2537bb",
+  "static_sha256": "a7974a10d7c48c121dd3d41bbcbc8ce4ed295ef0d6038d65bdd37c903aee8c54",
+  "mypy_result_sha256": "57937b1ef4a070fd26987439f8f214520973282fb8435b21b7ebe652855c67f6",
+  "proof": "Remove onlyoriginalInvalidCommitimport and restorelastnegativeWithitems/removeexacttypeassert restores ENTIRE prior05d8 moduleAST andrawbytes; allpositiveprefix andnegativecall/payload identical.",
+  "actual_failed_selector": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_query_terminal_h1_uses_v2_and_original_own_step",
+  "runtime": "No rerun performed byagent. Existing1480PASS8FAIL/CLEAN remainsactualRED. Root runs literalfailed1 only;7architecture Rootowned.",
+  "E2_state": "Paused preserved WIP76f4; no E2source/nativehook/current-gate acceptance from this repair.",
+  "physical_changes_by_agent": false
+}

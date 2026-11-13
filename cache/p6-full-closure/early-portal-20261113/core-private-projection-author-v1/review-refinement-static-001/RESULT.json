@@ -1,0 +1,30 @@
+{
+  "status": "SOURCE_ONLY_64DOMAIN21SERVICE_ALL_UNRUN",
+  "before_after": {
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader/sys/service/brain_portal_view.py": "56e6e70374613bd6ada250adc78d91414211b7ea4f4f2bc6cabb3c2640cc6376",
+    "tests/unit/service/test_brain_portal_view.py": "8b7852782bcaee9c1a1901cec762500b70118ad7eba9ad669adacc77112153e3",
+    "tests/unit/domain/test_brain_portal_view.py": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160"
+  },
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "review_refinements": "Definitions checked before available getter. Exact AccountBook._at and ProviderBook.rebuild/_healthy retained. Known OSError normalized at constructor/read; actualClock identity checked before attribute resolution. Current native owner types precede fieldreads. Six new source-control cases; old79 tests held."
+}

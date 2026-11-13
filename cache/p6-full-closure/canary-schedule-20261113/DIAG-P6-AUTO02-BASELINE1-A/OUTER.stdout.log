@@ -1,0 +1,39 @@
+path, owned_status_files) as (rig, other, channel):
+            target = await _paced_human_job(rig)
+            async with _owner(rig) as owner:
+                await _other_probe_before_hidden_queue(rig, owner, other, channel)
+                assert target.future in owner._watching
+                issued_other = await _hold_other_human_send(rig, channel)
+                _published_hidden_queue_snapshot(rig, target, issued_other, channel)
+                assert not target.future.done()
+                assert target.future.cancel()
+                # Only the actual original Future callback wakes the native
+                # automatic pump. Cancellation leaves original _queued owned.
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
+                admitted_while_hidden = data.P in owner._calls
+                seen_while_hidden = data.P in owner._seen
+                _published_hidden_queue_snapshot(rig, target, issued_other, channel)
+                assert target.future.cancelled()
+                await _finish_two_provider_original_work(rig, owner, other, channel)
+                _two_provider_final_accounting(rig, target)
+                assert rig.channel.sent.empty()
+                assert channel.sent.empty()
+                assert owner._task is not None
+                assert not owner._task.done()
+                # Every original/automatic call and the actual cancelled-row
+                # retirement is complete before either captured final oracle.
+>               assert not admitted_while_hidden
+E               assert not True
+
+tests/unit/service/test_brain_canary_schedule.py:1061: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source
+1 failed in 5.30s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T10:04:08.887832+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140488, "steps": {"snapshot": {"exit": 0, "seconds": 27.1, "tail": "{\"files\": 2496, \"directories\": 203, \"skipped\": 0}", "files": 2496, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source", "kind": "failed", "fingerprint": "72f696623f2acaf80669f9e2c115f582af1a04b71316ffaee725018e45d4d5ef", "lines": ["E               assert not True"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source
+RED DIAG-P6-AUTO02-BASELINE1-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED ed005d744 DIAG-P6-AUTO02-BASELINE1-A (DIAGNOSTIC, not qualifying)

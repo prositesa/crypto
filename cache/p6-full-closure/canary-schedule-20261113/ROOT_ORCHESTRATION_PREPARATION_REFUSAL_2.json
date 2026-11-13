@@ -1,0 +1,10 @@
+{
+  "kind": "FUNCTIONS_EXEC_JAVASCRIPT_PARSE_REFUSAL",
+  "reported_before_compaction": true,
+  "exact_failure_time": "NOT_CAPTURED",
+  "result": "SyntaxError before JavaScript evaluation and before nested tool or OS invocation",
+  "project_source_effect": "NONE_FROM_REJECTED_CALL",
+  "correction": "Write workflow with apply_patch and String.raw, parse Python AST before invoking it; avoid manually escaped large multiline shell strings",
+  "qualification": "Host preparation outcome, no product/native test or source acceptance",
+  "recorded_utc": "2026-11-13T10:02:41.152229+00:00"
+}

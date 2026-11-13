@@ -1,0 +1,84 @@
+{
+  "SOURCE_FREEZE_sha256": "a71efbfd0350885fd41c7d145245077cbd3c900d09639fc65bfcf2165f62d1b5",
+  "accepted_plan_sha256": "cf323b6d88f88d7e884a6fa349b5fbe776b5ea4761752bcc74bd4fcded4e2e3c",
+  "bounded_no_additional_findings": [
+    "Work constructor now performs genuine-current sameowner clock check BEFORE immutable Work capture/registry issuance; only unit-bearing DECISION branch gains this required proof.",
+    "Initial record is inserted under actual repository publication mutex. Probe records only after same-whole-predecessor CAS succeeds under that mutex; losing probe keeps latest unchanged. Invalidate uses latest financial fields and updates one latest record in same mutex.",
+    "WeakKeyDictionary values contain only weak MethodType origin plus one _OwnedClock. Strong origin tuple is controller-owned; global registry does not retain repository/controller via its value. _OwnedClock source/snapshot are DATA, no growing publication history.",
+    "Origin copy and controller copy fail exact original weak issuance identity before useful callbacks. Own field/member and defining module/class changes addressed by existing snapshot/issued guards within covered roles.",
+    "NativePaperWork _issued/_check_lifetime/check/check_prewrite/stale_decision/check_returned exact original AST. Metadata predicate financial/noFULL/kind/horizon conditions exact after sole oldclock-comparison/newchecker inverse. No Store/Runtime or physical receipt path changed.",
+    "Healthy quality/probe/invalidate cases all use actual sameissued Work. Invalidated clock is restored by actual service calibration only after actual noFULL Stale, before original recollection. Copies/foreign/donors/retiredWork controls are authored, runtime UNRUN; supplier-before-probe donor0 controls are needed for CLK-IR01."
+  ],
+  "dependency_source_pins": {
+    "src/trader/admin/ctl/clock_service.py": {
+      "bytes": 30118,
+      "sha256": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441"
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "bytes": 10384,
+      "sha256": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c"
+    },
+    "src/trader/risk/clock_source.py": {
+      "bytes": 6315,
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "bytes": 32728,
+      "sha256": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c"
+    },
+    "src/trader_domain/clock.py": {
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    }
+  },
+  "findings": [
+    {
+      "author_response": "Author acknowledged estimator gap and is preparing one bounded source/control repair; Root independently requested concrete configured Clock/timeSource dispatch disposition. Frozen failed batch retained; no source acceptance.",
+      "cause": "New publication authority records a successful original controller operation but does not yet authenticate every actual consumed producer/supplier dispatch. Code/globals dictionary identity alone does not freeze the consumed global or concrete callback.",
+      "id": "CLK-IR01",
+      "other_consumed_roles_to_include_with_same_repair": "Actual ClockSourceView/ClockProbeInstalled constructors also dispatch clock_source _copy_clock_snapshot/_copy_clock_view, and original policy validation/model_validate. Their required original defining code/operands belong to the same concrete producer census; do not compare mutable aliases to themselves.",
+      "status": "OPEN",
+      "subcases": [
+        {
+          "actual_path": "memory_store.py probe_once -> retained ClockOffsetEstimator.probe_once_async -> _probe_start/_probe_finish/_allowance_ns",
+          "concrete_donor": "Temporarily replace domain _ProbeStart alias with callback returning an exact valid original _ProbeStart; original method code/globals dict unchanged, donor executes, valid sample can be recorded, restoration occurs before later Work proof. No code executed by reviewer.",
+          "guard_gap": "functions list pins estimator method code/globals identity; operands list built only from five dependencies, so actual domain _ProbeStart/OffsetSample/_offset_allowance_ns value lookups escape it.",
+          "required_delta": "Capture/check actual consumed original estimator helper operands/functions/classes before dispatch; retain same algorithm and genuine original donor0/restoration control."
+        },
+        {
+          "actual_path": "ClockOffsetEstimator._probe_start/_probe_finish -> fixed configured Clock.monotonic_ns/now_utc_ns",
+          "concrete_donor": "Temporary actual Clock method donation preserves object identity; original estimator invokes it before any existing Work latest-publication check.",
+          "guard_gap": "Controller/prober pin original Clock object identity only; configured concrete class/own method/code/descriptor lookup is not captured by this candidate.",
+          "required_delta": "Bounded original fixed collaborator callback/lookup witness before getters/invocation, preserving supported DI/protocol and original outcomes, no new API/allowlist."
+        },
+        {
+          "actual_path": "Controller.probe_once -> actual _Provider.server_time_ms -> same _sync RestTimeSource.server_time_ms -> _rest.fetch_server_time",
+          "concrete_donor": "On actual existing provider (or actual bound RestTimeSource), temporary own server_time_ms donor returns valid server-time DATA; object identities remain same, original probe may publish, donor restoration hides provenance before Work latest check.",
+          "guard_gap": "Direct supported controller method does not enter NativePaperClockBundle.require_current_metadata. _Provider allows operation=None; own server_time_ms donation bypasses its body, and original fallthrough has mutable RestTimeSource callback. Bundle pins source/rest identities but not these callback lookups.",
+          "required_delta": "Authenticate original actual consumed supplier call chain or identify a concrete already-enforced source guard BEFORE this direct publication path. No risk-to-admin import, new recorder/registration or policy invention is authorized."
+        }
+      ]
+    }
+  ],
+  "format": "root.clock-publication-independent-source-control-batch-review.v1",
+  "frozen_source_pins": {
+    "memory_store": "5757a224da0f239d7c40948a33878531c2426bd068bf0d2df9592385e736defb",
+    "native_paper": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "primary_test": "a79de16421b15fe800beb6c7299034e1d82120c17925ef2bf0fcbb603b9428a2"
+  },
+  "patch_sha256": "110fe28ef2914a699e7714f86af3f237834538678273a2a24cca9105d03f55c5",
+  "read_preparation_failure": {
+    "action": "Read supplied conceptual paper_clock path as admin/ctl/paper_clock.py",
+    "correction": "rg --files src/trader identified actual sys/service/paper_clock.py; then exact source read and hash recorded.",
+    "result": "FileNotFoundError retained as source-read preparation failure, not product failure or absent inventory"
+  },
+  "reused_Root_consumer_disposition": "paper_clock canonical method capture happens after completion; virtual_account _NativeClockGraph checks specific links/storage not exact old6 keyset, so added origin field alone needs no fence waiver. Original class is exact supported Memory/Native/Durable, ordinary own __dict__ descriptor assumption retained.",
+  "reused_independent_original_input_sha256": "255048e773cadf6f6d04cf70c50a42d5ec0ad3f2480a03745ec29b3f58e605b3",
+  "reviewed_delivery_bytes_before_after_exact": true,
+  "reviewer": "/root/postcommit_controls independent from author maintenance_recovery",
+  "reviewer_only_write": "This source-review cache JSON; author owns candidates, Root owns integration/gates/operations.",
+  "runtime": "UNRUN; no test/product import/probe/SSH/native or source mutation by reviewer",
+  "static_evidence": "STATIC12 exact final checks Ruff/format/AST all3PASS; formatting action test predecessor83a9 is not itself final identity but final format/check a79 pins are present. Final Mypy4 was running at freeze; no final pass inferred.",
+  "status": "OPEN1_CLK_IR01_SOURCE_ONLY_RUNTIME_UNRUN",
+  "utc": "2026-11-13T10:04:07.081412+00:00"
+}

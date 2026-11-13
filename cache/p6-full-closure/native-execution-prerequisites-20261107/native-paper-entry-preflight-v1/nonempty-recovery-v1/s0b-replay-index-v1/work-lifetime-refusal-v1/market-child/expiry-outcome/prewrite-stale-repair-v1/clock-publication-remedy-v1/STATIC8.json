@@ -1,0 +1,78 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "exit": 0,
+    "sha256": "e30ef158f566fae39f3a4aa0607abc64851dc50c61ad05aef400bc0e280112e7",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "findings": []
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "exit": 1,
+    "sha256": "7d6fdd8caa3feb2d76f4ec9b9281d01f39914df5e3d5b9820fb5494b4690feae",
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 39,
+          "row": 1067
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 1067
+        },
+        "message": "Too many statements (53 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1067,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 93,
+          "row": 1362
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 1362
+        },
+        "message": "Too many statements (58 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1362,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 23,
+          "row": 1367
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 15,
+          "row": 1367
+        },
+        "message": "Too many statements (55 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1367,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      }
+    ]
+  }
+]

@@ -1,0 +1,439 @@
+{
+  "status": "SOURCE_ONLY_NEW4_LEASE_AND_BASE_HASH_PROOF",
+  "first_coherent_checkpoint_sha256": "c1bbdbc81b16c566ea783dde29bbf24f03b1fb31c0b43c11a4cefc30a0b2685e",
+  "initial_absence": "All4 paths observed absent in actual task worktree before first write; removal of four additive files is the in-memory path-set inverse to the claimed source base. No Git/tree/commit identity inferred by author.",
+  "only_written_product_or_test_paths": [
+    "src/trader_domain/portal_pairing_wire.py",
+    "src/trader_dash/pairing.py",
+    "tests/unit/domain/test_portal_pairing_wire.py",
+    "tests/unit/dash/test_pairing.py"
+  ],
+  "base_cc5_original_device5_byte_exact": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+  },
+  "new4": {
+    "src/trader_domain/portal_pairing_wire.py": {
+      "sha256": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+      "bytes": 4716,
+      "lines": 154
+    },
+    "src/trader_dash/pairing.py": {
+      "sha256": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+      "bytes": 20950,
+      "lines": 549
+    },
+    "tests/unit/domain/test_portal_pairing_wire.py": {
+      "sha256": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+      "bytes": 4748,
+      "lines": 155
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "sha256": "5f42b76e7e5b605c2af1086a5a3cbb4f48f54920f4005f83393c1ae2a02e4964",
+      "bytes": 11451,
+      "lines": 312
+    }
+  },
+  "source_declarations": {
+    "src/trader_domain/portal_pairing_wire.py": [
+      {
+        "kind": "ClassDef",
+        "name": "PairingWireError",
+        "line": 26
+      },
+      {
+        "kind": "ClassDef",
+        "name": "_Closed",
+        "line": 33
+      },
+      {
+        "kind": "ClassDef",
+        "name": "PairRequest",
+        "line": 51
+      },
+      {
+        "kind": "ClassDef",
+        "name": "UnpairRequest",
+        "line": 56
+      },
+      {
+        "kind": "ClassDef",
+        "name": "PairReply",
+        "line": 62
+      },
+      {
+        "kind": "ClassDef",
+        "name": "UnpairReply",
+        "line": 76
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "payload_size",
+        "line": 86
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_body",
+        "line": 95
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_decode",
+        "line": 104
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "decode_request",
+        "line": 118
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "decode_reply",
+        "line": 125
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_encode",
+        "line": 132
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "encode_request",
+        "line": 149
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "encode_reply",
+        "line": 153
+      }
+    ],
+    "src/trader_dash/pairing.py": [
+      {
+        "kind": "ClassDef",
+        "name": "PairingHeldError",
+        "line": 53
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_require",
+        "line": 60
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_native_process",
+        "line": 65
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_identity",
+        "line": 73
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_socket_identity",
+        "line": 77
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_peer_identity",
+        "line": 85
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "_close_socket",
+        "line": 94
+      },
+      {
+        "kind": "ClassDef",
+        "name": "_Operation",
+        "line": 109
+      },
+      {
+        "kind": "ClassDef",
+        "name": "_Endpoint",
+        "line": 145
+      },
+      {
+        "kind": "AsyncFunctionDef",
+        "name": "_exact",
+        "line": 296
+      },
+      {
+        "kind": "AsyncFunctionDef",
+        "name": "_frame",
+        "line": 309
+      },
+      {
+        "kind": "ClassDef",
+        "name": "PortalPairingServer",
+        "line": 317
+      }
+    ]
+  },
+  "literal_cases": {
+    "tests/unit/domain/test_portal_pairing_wire.py": {
+      "literal_cases": 35,
+      "selectors": [
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_pair_request_and_private_reply_are_exact_canonical_roundtrips",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_exact_digest_revocation_reports_only_original_change",
+          "literal_cases": 2,
+          "parameters": [
+            "changed"
+          ]
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals",
+          "literal_cases": 12,
+          "parameters": [
+            "fields"
+          ]
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_noncanonical_duplicate_or_invalid_json_is_refused",
+          "literal_cases": 7,
+          "parameters": [
+            "body"
+          ]
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_exact_length_and_cap_are_required",
+          "literal_cases": 6,
+          "parameters": [
+            "frame"
+          ]
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_multiple_frames_and_cross_direction_verbs_are_refused",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_bypass_constructed_reply_is_revalidated_before_private_serialization",
+          "literal_cases": 5,
+          "parameters": [
+            "field",
+            "value"
+          ]
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_encoder_rejects_wrong_model_type_and_header_boundary_is_exact",
+          "literal_cases": 1,
+          "parameters": []
+        }
+      ]
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "literal_cases": 16,
+      "selectors": [
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_owned_endpoint_tracks_distinct_kernel_and_path_identities_and_retires",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_existing_endpoint_is_never_adopted_or_unlinked",
+          "literal_cases": 3,
+          "parameters": [
+            "kind"
+          ]
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_real_non_deploy_kernel_peer_is_refused",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_one_original_frame_requires_eof_with_bounded_socket_io",
+          "literal_cases": 4,
+          "parameters": [
+            "ending"
+          ]
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_production_start_rejects_actual_wrong_identity_before_endpoint_effect",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_actual_failed_worker_is_retained_and_rethrown_at_owned_shutdown",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_replaced_endpoint_refuses_and_foreign_path_survives_close",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_reused_listener_descriptor_is_never_closed_as_owned",
+          "literal_cases": 1,
+          "parameters": []
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_unknown_endpoint_cleanup_failure_preserves_the_actual_original_primary",
+          "literal_cases": 2,
+          "parameters": [
+            "worker_first"
+          ]
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_changed_parent_metadata_holds_but_retires_the_original_directory_fd",
+          "literal_cases": 1,
+          "parameters": []
+        }
+      ]
+    }
+  },
+  "source_contract": [
+    "Closed v1 canonical JSON/4byteBE/1024body cap/one request plusEOF. Explicit pair or unpair with exact64lowerhex selector only. No UID/auth/pair flag or browsercode input. Replies revalidate before dump(warnings=error),code reprFalse; no token/CSRF returned.",
+    "start/currentness require actual Linux real/effective/saved UID/GID1002. Original DeviceCustody exact object,type,original1002uids/gids,fixed/data/portal anchor and existing nativeSystemClock/os.urandom predicate checked; no fake native source or default factory inferred. Peer actual socket SO_PEERCRED UID1003 only before decode and mutation/private reply,original peer/FDstamp rechecked.",
+    "Production endpoint fixed/run/trader-portal/pair.sock. Parent1002:1004mode0750 protected FD+path anchor; socket1002:1004mode0660,original bind inode checked across metadata changes. Existing entry alwaysrefused,no adoption/unlink/bootstrap. Listener-FD inode distinct from filesystem inode. Endpoint mechanics can be exercised on actual ordinary-owned paths but grants no production admission.",
+    "At most4 accepted clients;accepted sockets assigned to actual tasks before awaiting;mutations serialized by native asyncioLock. Absolute1s asyncdeadline from acceptance covers frame/EOF,lockwait and reply;explicit clock/currentness check after encoding before send. Synchronous original durable commit can outlast IOdeadline;no rollback/internalretry and no late success ACK after subsequent check.",
+    "Original DeviceCustody.issue_pairing/revoke invoked only,with original method definition/code/global bindings checked. Hash-only device policy and global pairing lockout unchanged. Success reply created after original commit;lost reply remains uncertain. No invented revokeall,targetlookup,Core/runner/HTTP/paid/LIVE verb.",
+    "Close shuts admission,cancels+awaits actual owned tasks,retains unknown worker error,closes ownedFDs and unlinks only exact original pathname. Metadata permission changes cause HOLD while FD ownership retirement uses original dev/ino separately. Reused descriptor detached rather than closing foreign object. Cleanup caller cancellation leaves retained shielded close task to reawait;factory owner still must join close for actual completion.",
+    "Primary errors preserved with fixed secondary cleanup notes and immediate original rethrow;no ambient sys.exception or fabricated success. One narrowly annotated BLE001 handler implements this exact original-primary path. Specific SLF001 annotations read original inherited custody facts;no scanner/dependency/grant waiver."
+  ],
+  "native_and_component_limits": [
+    "No tests or product imports by author. All literal controls UNRUN. Source/compileAST/static only.",
+    "Real1002/1003positive,wrongUID cross-process isolation,actual simultaneous accepted-client/serialized commit/lostreply lifecycle/close cancellation still require governed actual Linux component/native fixture qualification. Ordinary-uid endpoint/socketpair/Task tests are mechanics DATA only.",
+    "IMAGErun-dir creation/service lifecycle,deployed SSHstdib client/ForceCommand pair/unpair,HTTPSinitialpair/hashCSRF/SSE/Core/default factory remain separate Root integration. EARLY_PORTAL SCOPE-NET grants still absent and must be added explicitly;no architecture files edited.",
+    "SameUID concurrent pathname/heap interference remains conditional/unmeasured. Source checks do not claim arbitrary in-process memory/transitive-module immutability or native accept/deploy."
+  ],
+  "retained_static_history": {
+    "static-001": {
+      "sha256": "ab9d619c92098e1df8b8fb9f8e292ba1b51dc3ed1d4739eed9a86b9bcb116ea7",
+      "status": "INITIAL_SOURCE_STATIC_ONLY",
+      "checks": [
+        {
+          "check": "ruff",
+          "returncode": 1
+        },
+        {
+          "check": "format",
+          "returncode": 1
+        },
+        {
+          "check": "mypy",
+          "returncode": 1
+        }
+      ]
+    },
+    "static-002": {
+      "sha256": "b6aaeab5c74b4d633f0184af62148b56e54d6de080701b09b406b43aa02b38ff",
+      "status": "SOURCE_STATIC_ONLY",
+      "checks": [
+        {
+          "check": "ruff",
+          "returncode": 1
+        },
+        {
+          "check": "format",
+          "returncode": 0
+        },
+        {
+          "check": "mypy",
+          "returncode": 0
+        }
+      ]
+    },
+    "static-003": {
+      "sha256": "070ec6d1add8b8dd60df3dd01807e69069a25f009efa611ff107140284c7f36f",
+      "status": "SOURCE_STATIC_ONLY",
+      "checks": [
+        {
+          "check": "ruff",
+          "returncode": 1
+        },
+        {
+          "check": "format",
+          "returncode": 0
+        },
+        {
+          "check": "mypy",
+          "returncode": 0
+        }
+      ]
+    },
+    "static-004": {
+      "sha256": "208ba682ae6f1950c75ded025da7dba348989beb15a2113e3f052c4132ea420b",
+      "status": "SOURCE_STATIC_ONLY",
+      "checks": [
+        {
+          "check": "ruff",
+          "returncode": 0
+        },
+        {
+          "check": "format",
+          "returncode": 0
+        },
+        {
+          "check": "mypy",
+          "returncode": 0
+        }
+      ]
+    },
+    "static-005": {
+      "sha256": "076d9e82160f8deacdc904e0459a8c284951f57da5c1ed9c95b02a9544c68397",
+      "status": "SOURCE_STATIC_RED",
+      "checks": [
+        {
+          "check": "ruff",
+          "returncode": 1
+        },
+        {
+          "check": "format",
+          "returncode": 0
+        },
+        {
+          "check": "mypy",
+          "returncode": 0
+        }
+      ]
+    },
+    "static-006": {
+      "sha256": "55364848ea292d2fb8184f2f74220b65b836b3ebc932bde47d182c8fb1ee7b94",
+      "status": "SOURCE_STATIC_RED",
+      "checks": [
+        {
+          "check": "ruff",
+          "returncode": 1
+        },
+        {
+          "check": "format",
+          "returncode": 0
+        },
+        {
+          "check": "mypy",
+          "returncode": 0
+        }
+      ]
+    },
+    "static-007": {
+      "sha256": "b3aebd7ff801fcfc214167ff13b245d7da17dba75570065d5f90e8df67e48910",
+      "status": "FINAL_SOURCE_STATIC_ONLY_PASS",
+      "checks": [
+        {
+          "check": "ruff",
+          "returncode": 0
+        },
+        {
+          "check": "format",
+          "returncode": 0
+        },
+        {
+          "check": "mypy",
+          "returncode": 0
+        }
+      ]
+    }
+  },
+  "author_operations": "Only leased4 source/test writes plus canonical ignored evidence. Authorized Ruffcheck/format/strictMypy+AST/compile;no tests,product import,Git,docs,IMAGE,sharedcustody,architecture,SSH/Docker/native/provider/credential/browser operations."
+}

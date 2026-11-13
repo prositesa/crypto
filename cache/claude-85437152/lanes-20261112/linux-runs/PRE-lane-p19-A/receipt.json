@@ -1,0 +1,66 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p19",
+ "label": "PRE-lane-p19-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-lane-p19-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/domain/test_backup_model.py",
+  "tests/unit/domain/test_resume_gap.py",
+  "tests/unit/domain/test_resume_model.py",
+  "tests/unit/sys/power/test_alive.py",
+  "tests/unit/sys/power/test_alive_kill.py",
+  "tests/unit/sys/power/test_alive_loop.py",
+  "tests/unit/sys/power/test_battery.py",
+  "tests/unit/sys/power/test_crash_log.py",
+  "tests/unit/sys/power/test_outage.py",
+  "tests/unit/sys/power/test_private_record.py",
+  "tests/unit/sys/power/test_restart.py",
+  "tests/unit/sys/preflight/test_data_volume.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T09:57:39Z",
+  "head": "88dd9bdbd4b41bd955743cc646ed65c17cf880bd",
+  "tree": "5b012facba5aff98c258f618545039840ac176cb",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "d813e14eac34f42534a7178e2962c98193a3f43325a4100a20e4f0e58fa67fe9"
+ },
+ "after": {
+  "utc": "2026-11-13T10:06:58Z",
+  "head": "88dd9bdbd4b41bd955743cc646ed65c17cf880bd",
+  "tree": "5b012facba5aff98c258f618545039840ac176cb",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "d813e14eac34f42534a7178e2962c98193a3f43325a4100a20e4f0e58fa67fe9"
+ },
+ "scope": {
+  "base": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/domain/test_backup_model.py",
+   "tests/unit/domain/test_resume_gap.py",
+   "tests/unit/domain/test_resume_model.py",
+   "tests/unit/sys/power/test_alive.py",
+   "tests/unit/sys/power/test_alive_kill.py",
+   "tests/unit/sys/power/test_alive_loop.py",
+   "tests/unit/sys/power/test_battery.py",
+   "tests/unit/sys/power/test_crash_log.py",
+   "tests/unit/sys/power/test_outage.py",
+   "tests/unit/sys/power/test_private_record.py",
+   "tests/unit/sys/power/test_restart.py",
+   "tests/unit/sys/preflight/test_data_volume.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-lane-p19-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,30 @@
+{
+  "status": "SOURCE_STATIC_ONLY",
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 1,
+      "stdout": "blind-except: Do not catch blind exception: `BaseException`\n   --> src\\trader_dash\\pairing.py:363:20\n    |\n361 |             try:\n362 |                 self._original_endpoint.close()\n363 |             except BaseException:\n    |                    ^^^^^^^^^^^^^\n364 |                 BaseException.add_note(primary, \"PAIRING_START_CLEANUP_HELD\")\n365 |                 raise primary from None\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "sources": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "32150a50f3a896ab59a602b1363d3d85007345db662368b855b3e29250fac226",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+    "tests/unit/dash/test_pairing.py": "a816ea84fe7dbfa2f299a49b298c772c1dd607c296d0496511c79cf3e8b3f062"
+  },
+  "runtime": "UNRUN"
+}

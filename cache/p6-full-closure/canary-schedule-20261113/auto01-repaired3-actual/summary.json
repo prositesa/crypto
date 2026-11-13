@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-AUTO01-REPAIRED3-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T09:43:29.725958+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132024,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.6,
+   "tail": "{\"files\": 2496, \"directories\": 203, \"skipped\": 0}",
+   "files": 2496,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 8.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

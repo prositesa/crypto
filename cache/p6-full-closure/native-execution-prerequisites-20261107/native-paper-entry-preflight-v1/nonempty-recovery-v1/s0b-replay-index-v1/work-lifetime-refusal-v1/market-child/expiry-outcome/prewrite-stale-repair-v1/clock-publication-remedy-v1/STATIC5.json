@@ -1,0 +1,66 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "fix",
+    "exit": 0,
+    "sha256": "db346ce7f11886b9e732c843c57d99ca854b6836cfc212874046c1342a2dbba4",
+    "stderr": "Found 75 errors (75 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "3f20dcf4b72a23de46f676a80b4cb282d2d00194b41a1b42e42776b5c55d27f0",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "3f20dcf4b72a23de46f676a80b4cb282d2d00194b41a1b42e42776b5c55d27f0",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 302,
+          "row": 2613
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 2613
+        },
+        "message": "Line too long (301 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 2613,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      }
+    ]
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "fix",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": "",
+    "findings": []
+  }
+]

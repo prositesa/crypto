@@ -1,0 +1,375 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\pairing.py:25:24
+    |
+24  | from trader_domain.portal_pairing_wire import (
+    -     FRAME_HEADER_BYTES, PairingReply, PairingRequest, PairingWireError,
+    -     PairReply, PairRequest, UnpairReply, UnpairRequest,
+    -     decode_request, encode_reply, payload_size,
+25  +     FRAME_HEADER_BYTES,
+26  +     PairingReply,
+27  +     PairingRequest,
+28  +     PairingWireError,
+29  +     PairReply,
+30  +     PairRequest,
+31  +     UnpairReply,
+32  +     UnpairRequest,
+33  +     decode_request,
+34  +     encode_reply,
+35  +     payload_size,
+36  | )
+--------------------------------------------------------------------------------
+120 |         namespace = function.__globals__
+    -         return cls(name, function, function.__code__, namespace,
+    -                    tuple((key, namespace.get(key, _ABSENT)) for key in function.__code__.co_names))
+121 +         return cls(
+122 +             name,
+123 +             function,
+124 +             function.__code__,
+125 +             namespace,
+126 +             tuple((key, namespace.get(key, _ABSENT)) for key in function.__code__.co_names),
+127 +         )
+128 |
+--------------------------------------------------------------------------------
+159 |             sticky = info.st_uid == 0 and bool(info.st_mode & stat.S_ISVTX)
+    -             _require(condition=stat.S_ISDIR(info.st_mode) and info.st_uid in {0, self.uid}
+    -                      and (not info.st_mode & 0o022 or sticky))
+160 +             _require(
+161 +                 condition=stat.S_ISDIR(info.st_mode)
+162 +                 and info.st_uid in {0, self.uid}
+163 +                 and (not info.st_mode & 0o022 or sticky)
+164 +             )
+165 |         info = parent.lstat()
+    -         _require(condition=(info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+    -                  == (self.uid, self.gid, DIRECTORY_MODE))
+166 +         _require(
+167 +             condition=(info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+168 +             == (self.uid, self.gid, DIRECTORY_MODE)
+169 +         )
+170 |         if self.parent_fd is not None:
+    -             _require(condition=_identity(info) == self.parent_identity
+    -                      and _identity(os.fstat(self.parent_fd)) == self.parent_identity)
+171 +             _require(
+172 +                 condition=_identity(info) == self.parent_identity
+173 +                 and _identity(os.fstat(self.parent_fd)) == self.parent_identity
+174 +             )
+175 |
+176 |     def open(self) -> None:
+177 |         _require(condition=self.parent_fd is None and self.listener is None)
+178 |         self._parent()
+    -         self.parent_fd = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY
+    -                                  | os.O_NOFOLLOW | os.O_CLOEXEC)
+179 +         self.parent_fd = os.open(
+180 +             self.path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+181 +         )
+182 |         self.parent_identity = _identity(os.fstat(self.parent_fd))
+--------------------------------------------------------------------------------
+197 |         self._parent()
+    -         _require(condition=stat.S_ISSOCK(self.path.lstat().st_mode)
+    -                  and self.path.lstat().st_uid == self.uid)
+198 +         _require(
+199 +             condition=stat.S_ISSOCK(self.path.lstat().st_mode)
+200 +             and self.path.lstat().st_uid == self.uid
+201 +         )
+202 |         self._configure_path()
+--------------------------------------------------------------------------------
+214 |         changed = self.path.lstat()
+    -         _require(condition=_identity(changed)[:3] == original[:3]
+    -                  and stat.S_ISSOCK(changed.st_mode) and changed.st_gid == self.gid)
+215 +         _require(
+216 +             condition=_identity(changed)[:3] == original[:3]
+217 +             and stat.S_ISSOCK(changed.st_mode)
+218 +             and changed.st_gid == self.gid
+219 +         )
+220 |         self.path_identity = _identity(changed)
+--------------------------------------------------------------------------------
+224 |         changed = self.path.lstat()
+    -         _require(condition=_identity(changed)[:4] == self.path_identity[:4]
+    -                  and stat.S_ISSOCK(changed.st_mode)
+    -                  and stat.S_IMODE(changed.st_mode) == SOCKET_MODE)
+225 +         _require(
+226 +             condition=_identity(changed)[:4] == self.path_identity[:4]
+227 +             and stat.S_ISSOCK(changed.st_mode)
+228 +             and stat.S_IMODE(changed.st_mode) == SOCKET_MODE
+229 +         )
+230 |         self.path_identity = _identity(changed)
+--------------------------------------------------------------------------------
+238 |         info = self.path.lstat()
+    -         _require(condition=_identity(info) == self.path_identity
+    -                  and stat.S_ISSOCK(info.st_mode)
+    -                  and (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+    -                  == (self.uid, self.gid, SOCKET_MODE)
+    -                  and _socket_identity(listener) == self.listener_identity
+    -                  and listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) == 1)
+239 +         _require(
+240 +             condition=_identity(info) == self.path_identity
+241 +             and stat.S_ISSOCK(info.st_mode)
+242 +             and (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+243 +             == (self.uid, self.gid, SOCKET_MODE)
+244 +             and _socket_identity(listener) == self.listener_identity
+245 +             and listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) == 1
+246 +         )
+247 |
+--------------------------------------------------------------------------------
+253 |                 info = self.path.lstat()
+    -                 _require(condition=_identity(info) == self.path_identity
+    -                          and stat.S_ISSOCK(info.st_mode))
+254 +                 _require(
+255 +                     condition=_identity(info) == self.path_identity and stat.S_ISSOCK(info.st_mode)
+256 +                 )
+257 |                 self.path.unlink()
+--------------------------------------------------------------------------------
+279 |
+    - _EXPECTED: Final = (OSError, TimeoutError, PairingHeldError, PairingWireError,
+    -                    CustodyHeldError, CustodyBusyError)
+280 + _EXPECTED: Final = (
+281 +     OSError,
+282 +     TimeoutError,
+283 +     PairingHeldError,
+284 +     PairingWireError,
+285 +     CustodyHeldError,
+286 +     CustodyBusyError,
+287 + )
+288 |
+--------------------------------------------------------------------------------
+328 |         _native_process()
+    -         _require(condition=type(self) is PortalPairingServer and not self._closing
+    -                  and self._custody is self._original_custody
+    -                  and type(self._custody) is _CUSTODY)
+329 +         _require(
+330 +             condition=type(self) is PortalPairingServer
+331 +             and not self._closing
+332 +             and self._custody is self._original_custody
+333 +             and type(self._custody) is _CUSTODY
+334 +         )
+335 |         _ISSUE.check()
+336 |         _REVOKE.check()
+337 |         self._endpoint.check()
+    -         _require(condition=_peer_identity(peer) == stamp
+    -                  and _socket_identity(peer) == self._clients.get(peer))
+338 +         _require(
+339 +             condition=_peer_identity(peer) == stamp
+340 +             and _socket_identity(peer) == self._clients.get(peer)
+341 +         )
+342 |
+--------------------------------------------------------------------------------
+407 |             issued = _ISSUE.function(self._custody)
+    -             return PairReply(v=1, verb="pair.result", code=issued.code,
+    -                              issued_ms=issued.issued_ms, expires_ms=issued.expires_ms)
+408 +             return PairReply(
+409 +                 v=1,
+410 +                 verb="pair.result",
+411 +                 code=issued.code,
+412 +                 issued_ms=issued.issued_ms,
+413 +                 expires_ms=issued.expires_ms,
+414 +             )
+415 |         if type(request) is UnpairRequest:
+--------------------------------------------------------------------------------
+424 |
+    -     async def _serve(self, peer: socket.socket, stamp: tuple[int, int, int], deadline: float) -> None:
+425 +     async def _serve(
+426 +         self, peer: socket.socket, stamp: tuple[int, int, int], deadline: float
+427 +     ) -> None:
+428 |         primary: BaseException | None = None
+--------------------------------------------------------------------------------
+487 |                 for result in results:
+    -                     if isinstance(result, BaseException) and not isinstance(result, asyncio.CancelledError):
+488 +                     if isinstance(result, BaseException) and not isinstance(
+489 +                         result, asyncio.CancelledError
+490 +                     ):
+491 |                         self._failure = self._failure or result
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_domain\portal_pairing_wire.py:19:21
+    |
+18  | MAX_MILLISECONDS: Final = 2**63 - 1
+    - _Digest = Annotated[str, Field(strict=True, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")]
+19  + _Digest = Annotated[
+20  +     str, Field(strict=True, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+21  + ]
+22  | _Code = Annotated[str, Field(strict=True, min_length=8, max_length=8, pattern=r"^[A-Z2-7]{8}$")]
+--------------------------------------------------------------------------------
+34  |     model_config = ConfigDict(
+    -         frozen=True, strict=True, extra="forbid", revalidate_instances="always",
+    -         hide_input_in_errors=True, allow_inf_nan=False,
+35  +         frozen=True,
+36  +         strict=True,
+37  +         extra="forbid",
+38  +         revalidate_instances="always",
+39  +         hide_input_in_errors=True,
+40  +         allow_inf_nan=False,
+41  |     )
+--------------------------------------------------------------------------------
+137 |         native = kind.model_validate(
+    -             {name: getattr(value, name) for name in kind.model_fields}, strict=True,
+138 +             {name: getattr(value, name) for name in kind.model_fields},
+139 +             strict=True,
+140 |         )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_pairing.py:61:33
+    |
+60  | def test_existing_endpoint_is_never_adopted_or_unlinked(
+    -     endpoint: pairing._Endpoint, kind: str,
+61  +     endpoint: pairing._Endpoint,
+62  +     kind: str,
+63  | ) -> None:
+--------------------------------------------------------------------------------
+125 |             second.close()
+126 +
+127 |     asyncio.run(run())
+--------------------------------------------------------------------------------
+137 |
+    - def test_production_start_rejects_actual_wrong_identity_before_endpoint_effect(tmp_path: Path) -> None:
+138 + def test_production_start_rejects_actual_wrong_identity_before_endpoint_effect(
+139 +     tmp_path: Path,
+140 + ) -> None:
+141 |     async def run() -> None:
+    -         if os.getresuid() == (pairing.PORTAL_UID,) * 3 and os.getresgid() == (pairing.PORTAL_UID,) * 3:
+142 +         if (
+143 +             os.getresuid() == (pairing.PORTAL_UID,) * 3
+144 +             and os.getresgid() == (pairing.PORTAL_UID,) * 3
+145 +         ):
+146 |             pytest.skip("actual production identity needs separate native positive qualification")
+--------------------------------------------------------------------------------
+155 |             assert server._endpoint.parent_fd is None
+156 +
+157 |     asyncio.run(run())
+--------------------------------------------------------------------------------
+164 |             error = RuntimeError("ORIGINAL_WORKER_FAILURE_DATA")
+165 +
+166 |             async def fail() -> None:
+167 |                 raise error
+168 +
+169 |             task = asyncio.create_task(fail())
+--------------------------------------------------------------------------------
+181 |             assert server._endpoint.listener is None
+182 +
+183 |     asyncio.run(run())
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\domain\test_portal_pairing_wire.py:11:21
+    |
+10  | from trader_domain.portal_pairing_wire import (
+    -     MAX_FRAME_BYTES, PairingWireError, PairReply, PairRequest, UnpairReply,
+    -     UnpairRequest, decode_reply, decode_request, encode_reply, encode_request, payload_size,
+11  +     MAX_FRAME_BYTES,
+12  +     PairingWireError,
+13  +     PairReply,
+14  +     PairRequest,
+15  +     UnpairReply,
+16  +     UnpairRequest,
+17  +     decode_reply,
+18  +     decode_request,
+19  +     encode_reply,
+20  +     encode_request,
+21  +     payload_size,
+22  | )
+--------------------------------------------------------------------------------
+50  |
+    - @pytest.mark.parametrize("fields", [
+    -     {"v": 1, "verb": "pair", "uid": 1003},
+    -     {"v": 1, "verb": "pair", "authenticated": True},
+    -     {"v": 1, "verb": "pair", "paired": True},
+    -     {"v": 1, "verb": "pair", "code": CODE},
+    -     {"v": 1, "verb": "brain.test"},
+    -     {"v": 1, "verb": "unpair"},
+    -     {"v": 1, "verb": "unpair", "device_digest": "A" * 64},
+    -     {"v": 1, "verb": "unpair", "device_digest": "a" * 63},
+    -     {"v": True, "verb": "pair"},
+    -     {"v": 1.0, "verb": "pair"},
+    -     {"v": "1", "verb": "pair"},
+    -     {"v": 2, "verb": "pair"},
+    - ])
+51  + @pytest.mark.parametrize(
+52  +     "fields",
+53  +     [
+54  +         {"v": 1, "verb": "pair", "uid": 1003},
+55  +         {"v": 1, "verb": "pair", "authenticated": True},
+56  +         {"v": 1, "verb": "pair", "paired": True},
+57  +         {"v": 1, "verb": "pair", "code": CODE},
+58  +         {"v": 1, "verb": "brain.test"},
+59  +         {"v": 1, "verb": "unpair"},
+60  +         {"v": 1, "verb": "unpair", "device_digest": "A" * 64},
+61  +         {"v": 1, "verb": "unpair", "device_digest": "a" * 63},
+62  +         {"v": True, "verb": "pair"},
+63  +         {"v": 1.0, "verb": "pair"},
+64  +         {"v": "1", "verb": "pair"},
+65  +         {"v": 2, "verb": "pair"},
+66  +     ],
+67  + )
+68  | def test_foreign_authority_and_non_native_inputs_are_data_free_refusals(fields: object) -> None:
+--------------------------------------------------------------------------------
+74  |
+    - @pytest.mark.parametrize("body", [
+    -     b'{"verb":"pair","v":1}',
+    -     b'{ "v":1,"verb":"pair"}',
+    -     b'{"v":1,"v":1,"verb":"pair"}',
+    -     b'[]', b'null', b'{', b'\xff',
+    - ])
+75  + @pytest.mark.parametrize(
+76  +     "body",
+77  +     [
+78  +         b'{"verb":"pair","v":1}',
+79  +         b'{ "v":1,"verb":"pair"}',
+80  +         b'{"v":1,"v":1,"verb":"pair"}',
+81  +         b"[]",
+82  +         b"null",
+83  +         b"{",
+84  +         b"\xff",
+85  +     ],
+86  + )
+87  | def test_noncanonical_duplicate_or_invalid_json_is_refused(body: bytes) -> None:
+--------------------------------------------------------------------------------
+91  |
+    - @pytest.mark.parametrize("frame", [
+    -     b"", b"\x00" * 3, b"\x00" * 4,
+    -     (MAX_FRAME_BYTES + 1).to_bytes(4, "big"),
+    -     b"\x00\x00\x00\x02{}extra", b"\x00\x00\x00\x03{}",
+    - ])
+92  + @pytest.mark.parametrize(
+93  +     "frame",
+94  +     [
+95  +         b"",
+96  +         b"\x00" * 3,
+97  +         b"\x00" * 4,
+98  +         (MAX_FRAME_BYTES + 1).to_bytes(4, "big"),
+99  +         b"\x00\x00\x00\x02{}extra",
+100 +         b"\x00\x00\x00\x03{}",
+101 +     ],
+102 + )
+103 | def test_exact_length_and_cap_are_required(frame: bytes) -> None:
+--------------------------------------------------------------------------------
+118 |
+    - @pytest.mark.parametrize("field,value", [
+    -     ("v", True), ("verb", "LIVE"), ("code", "PRIVATE-BAD-CODE"),
+    -     ("issued_ms", -1), ("expires_ms", 999),
+    - ])
+119 + @pytest.mark.parametrize(
+120 +     "field,value",
+121 +     [
+122 +         ("v", True),
+123 +         ("verb", "LIVE"),
+124 +         ("code", "PRIVATE-BAD-CODE"),
+125 +         ("issued_ms", -1),
+126 +         ("expires_ms", 999),
+127 +     ],
+128 + )
+129 | def test_bypass_constructed_reply_is_revalidated_before_private_serialization(
+    -     field: str, value: object,
+130 +     field: str,
+131 +     value: object,
+132 | ) -> None:
+133 |     values: dict[str, object] = {
+    -         "v": 1, "verb": "pair.result", "code": CODE, "issued_ms": 1000, "expires_ms": 601000,
+134 +         "v": 1,
+135 +         "verb": "pair.result",
+136 +         "code": CODE,
+137 +         "issued_ms": 1000,
+138 +         "expires_ms": 601000,
+139 |     }
+    |
+
+4 files would be reformatted

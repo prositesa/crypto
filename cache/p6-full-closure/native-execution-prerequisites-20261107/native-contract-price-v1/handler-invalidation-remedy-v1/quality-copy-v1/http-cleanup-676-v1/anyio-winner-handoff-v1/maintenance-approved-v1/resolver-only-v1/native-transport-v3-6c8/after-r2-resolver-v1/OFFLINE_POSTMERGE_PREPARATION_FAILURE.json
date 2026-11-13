@@ -1,0 +1,8 @@
+{
+  "utc": "2026-11-13T10:14:47.066346+00:00",
+  "stage": "Root post-merge retained standalone-row proof",
+  "tool_chunk": "4ca74f",
+  "failure_type": "AttributeError",
+  "cause": "Assumed manifest lock row is a mapping; actual frozen schema is list of package records. Original merge+its verify exited0. Failure stopped before safebox/manifest writes or source adoption.",
+  "correction": "Use actual list row schema keyed by exact package name for comparison; retain original row and file bytes unchanged. No merge replay or validation relaxation."
+}

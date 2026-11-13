@@ -1,0 +1,219 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "da0c9ead6a83c2b7b98be33379f122804c665f5f1e85dfd9526ae12c93226c73",
+    "stderr": "Found 107 errors (107 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "34877af999986e5c33ed198f2831cf448b23147886b9474b8b917cf6dcbbd61e",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "34877af999986e5c33ed198f2831cf448b23147886b9474b8b917cf6dcbbd61e",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLW2901",
+        "end_location": {
+          "column": 18,
+          "row": 2337
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 2337
+        },
+        "message": "`for` loop variable `value` overwritten by assignment target",
+        "name": "redefined-loop-name",
+        "noqa_row": 2337,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/redefined-loop-name"
+      },
+      {
+        "cell": null,
+        "code": "RUF021",
+        "end_location": {
+          "column": 57,
+          "row": 2489
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "(storage is not None\n        and any(type(key) is not str for key in storage))",
+              "end_location": {
+                "column": 57,
+                "row": 2489
+              },
+              "location": {
+                "column": 9,
+                "row": 2488
+              }
+            }
+          ],
+          "message": "Parenthesize the `and` subexpression"
+        },
+        "location": {
+          "column": 9,
+          "row": 2488
+        },
+        "message": "Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear",
+        "name": "parenthesize-chained-operators",
+        "noqa_row": 2488,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/parenthesize-chained-operators"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 39,
+          "row": 2811
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2811
+        },
+        "message": "Too many statements (54 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 2811,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 76,
+          "row": 2829
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 66,
+          "row": 2829
+        },
+        "message": "Undefined name `_estimator`",
+        "name": "undefined-name",
+        "noqa_row": 2829,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      }
+    ]
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "25a5a32782b6b97de4f216caa429d80648dc8f5c928d86760e5c02d9ddffe0ca",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "b7cb5e40f1119913ec470fb2d82eb76410ece1ad4dd8eaf2228abc464d8e887c",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "9ca1d73f361e17cb28253d710ff1d8a7ebe72bbe76d93555b3a161d0f24853de",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "9ca1d73f361e17cb28253d710ff1d8a7ebe72bbe76d93555b3a161d0f24853de",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "B023",
+        "end_location": {
+          "column": 30,
+          "row": 1231
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 26,
+          "row": 1231
+        },
+        "message": "Function definition does not bind loop variable `name`",
+        "name": "function-uses-loop-variable",
+        "noqa_row": 1231,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+      },
+      {
+        "cell": null,
+        "code": "B023",
+        "end_location": {
+          "column": 28,
+          "row": 1232
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 1232
+        },
+        "message": "Function definition does not bind loop variable `original`",
+        "name": "function-uses-loop-variable",
+        "noqa_row": 1232,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 72,
+          "row": 1248
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 61,
+          "row": 1248
+        },
+        "message": "Undefined name `monkeypatch`",
+        "name": "undefined-name",
+        "noqa_row": 1248,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      }
+    ]
+  }
+]

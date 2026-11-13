@@ -1,0 +1,36 @@
+{
+  "status": "SOURCE_STATIC_RED",
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 1,
+      "stdout": "pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead\n   --> tests\\unit\\dash\\test_pairing.py:295:13\n    |\n293 |             current = os.fstat(descriptor)\n294 |         except OSError as error:\n295 |             assert error.errno == errno.EBADF\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n296 |             original_retired = True\n297 |         else:\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "sources_before": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+    "tests/unit/dash/test_pairing.py": "ae6164ee0e50d7d047213cea1e05e95a22dddbeab230d35f279e10c2a26c33c2"
+  },
+  "sources_after": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+    "tests/unit/dash/test_pairing.py": "ae6164ee0e50d7d047213cea1e05e95a22dddbeab230d35f279e10c2a26c33c2"
+  },
+  "runtime": "UNRUN"
+}

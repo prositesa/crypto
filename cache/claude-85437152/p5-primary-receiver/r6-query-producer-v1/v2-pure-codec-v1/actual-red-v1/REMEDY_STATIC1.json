@@ -1,0 +1,45 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "-"
+      ],
+      "exit": 0
+    }
+  ],
+  "test_before": "0c2bfc3bdb8119adfd102fa34a66982b8abbc419ddb42ca0b1133c60f19fc87a",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "test_after": "0c2bfc3bdb8119adfd102fa34a66982b8abbc419ddb42ca0b1133c60f19fc87a",
+  "entire_old_module_AST_inverse": true,
+  "entire_old_module_byte_inverse": true,
+  "original_positive_prefix_AST_exact": true,
+  "negative_call_payload_AST_exact": true,
+  "only_delta": "original InvalidCommit import and final negative exact type+anchored code",
+  "physical_test_unchanged": true
+}

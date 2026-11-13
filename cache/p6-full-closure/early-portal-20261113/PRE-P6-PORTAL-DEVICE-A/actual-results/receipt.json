@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-portal-slot-fix-pg",
+ "label": "PRE-P6-PORTAL-DEVICE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-PORTAL-DEVICE-A",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/dash/test_device_sources.py",
+  "tests/unit/dash/test_devices.py",
+  "tests/unit/domain/test_portal_devices.py",
+  "tests/unit/domain/test_portal_security.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T09:27:09Z",
+  "head": "cc5f2684ed50518ff891cb483dadd519442f0ab4",
+  "tree": "7b7bfe537bcd60fc04a0c25b87fcfb294b367217",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "2b71933b3e33f8f0ab6a3fcf7191fb6854786ca55ad96da02e173e096368d30d"
+ },
+ "after": {
+  "utc": "2026-11-13T10:09:58Z",
+  "head": "cc5f2684ed50518ff891cb483dadd519442f0ab4",
+  "tree": "7b7bfe537bcd60fc04a0c25b87fcfb294b367217",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "2b71933b3e33f8f0ab6a3fcf7191fb6854786ca55ad96da02e173e096368d30d"
+ },
+ "scope": {
+  "base": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/unit/dash/test_device_sources.py",
+   "tests/unit/dash/test_devices.py",
+   "tests/unit/domain/test_portal_devices.py",
+   "tests/unit/domain/test_portal_security.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-PORTAL-DEVICE-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

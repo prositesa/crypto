@@ -1,0 +1,81 @@
+--- checkpoint002/src/trader/sys/service/brain_portal_view.py
++++ checkpoint003/src/trader/sys/service/brain_portal_view.py
+@@ -107,8 +107,8 @@
+             ),
+         ),
+         (BrainJournal, ("replay", "tip")),
+-        (AccountBook, ("of", "accounts", "account", "current", "waiting", "digest")),
+-        (ProviderBook, ("__init__", "state_record")),
++        (AccountBook, ("of", "accounts", "account", "current", "waiting", "_at", "digest")),
++        (ProviderBook, ("__init__", "rebuild", "_healthy", "state_record")),
+     )
+     for name in names
+ )
+@@ -131,6 +131,7 @@
+ 
+     def check(self, clock: object) -> None:
+         self.definition.check()
++        _require(condition=clock is self.owner)
+         bound: object = getattr(clock, "now_utc_ns", _ABSENT)
+         _require(
+             condition=clock is self.owner
+@@ -229,21 +230,29 @@
+     """Read-only original-owner producer; construction authenticates no IPC caller."""
+ 
+     def __init__(self, runtime: BrainRuntime, files: SettingsFile) -> None:
+-        _require(condition=type(runtime) is BrainRuntime and type(files) is SettingsFile)
+-        self._runtime, self._files = runtime, files
+-        self._journal, self._clock = runtime.journal, runtime.clock
+-        _require(condition=type(self._journal) is BrainJournal)
+-        self._clock_operation = _ClockOperation.of(self._clock)
+-        signin: object = runtime.signin_view
+-        check: object = files.check
+-        _require(condition=type(signin) is MethodType and type(check) is MethodType)
+-        self._signin_operation = cast("MethodType", signin)
+-        self._files_check = cast("MethodType", check)
+-        self._check()
++        try:
++            _require(condition=type(runtime) is BrainRuntime and type(files) is SettingsFile)
++            self._runtime, self._files = runtime, files
++            self._journal, self._clock = runtime.journal, runtime.clock
++            _require(condition=type(self._journal) is BrainJournal)
++            self._clock_operation = _ClockOperation.of(self._clock)
++            signin: object = runtime.signin_view
++            check: object = files.check
++            _require(condition=type(signin) is MethodType and type(check) is MethodType)
++            self._signin_operation = cast("MethodType", signin)
++            self._files_check = cast("MethodType", check)
++            self._check()
++        except (OSError, JournalBrokenError, SettingsRefusedError, ValueError, TypeError):
++            raise PrivateProjectionRefusedError from None
+ 
+     def _check(self) -> None:
+-        _require(
+-            condition=self._runtime.journal is self._journal
++        for definition in _DEFINITIONS:
++            definition.check()
++        _require(
++            condition=type(self._runtime) is BrainRuntime
++            and type(self._files) is SettingsFile
++            and type(self._journal) is BrainJournal
++            and self._runtime.journal is self._journal
+             and self._runtime.clock is self._clock
+             and _owner_field(self._files, "_journal") is self._journal
+             and _owner_field(self._journal, "_clock") is self._clock
+@@ -254,8 +263,6 @@
+             and self._files_check.__func__ is SettingsFile.check
+         )
+         self._clock_operation.check(self._clock)
+-        for definition in _DEFINITIONS:
+-            definition.check()
+         bound: object = self._runtime.signin_view
+         _require(
+             condition=type(bound) is MethodType
+@@ -350,6 +357,7 @@
+             )
+             return self._read(query)
+         except (
++            OSError,
+             JournalBrokenError,
+             SettingsRefusedError,
+             RuntimeRefusedError,

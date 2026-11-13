@@ -1,0 +1,96 @@
+{
+  "format": "p6.auto02-baseline-source-proof.v1",
+  "state": "PASS_SOURCE_ONLY",
+  "base_test_sha256": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070",
+  "current_test_sha256": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+  "all24oldfunction_helpers_assertion_AST_exact": true,
+  "old_import_aliases_retained": true,
+  "only_import_prefix_additions_and_new_body_nodes": true,
+  "exact_byte_inverse_after_proven_import_prefix_restoration": true,
+  "new_insertions": [
+    {
+      "start_line": 786,
+      "end_line_exclusive": 1051,
+      "sha256": "a387a86789d01e041ba357a399bedc965708ce1ea235e9f6d08e5c2c79ea7530"
+    }
+  ],
+  "new_selector": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+  "no_manual_auto_consume_or_event_set_in_control": true,
+  "fixed_other_six_source_hashes": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55"
+  },
+  "all_literal_selectors": [
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_done_dispatches_one_original_accounted_probe_without_retry",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_disabled_signin_waits_for_actual_human_model_and_enable",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_spare_signin_probes_original_account_at_generation_zero_without_switch",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_day_rollover_preserves_original_signin_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_and_shared_human_debt_do_not_cancel_retry_or_refund",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_general_positive_status_cannot_replace_revoked_original_receipt",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_admission_precedes_native_done_notification",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_substituted_source_operation_is_refused_before_consumption",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_is_deterministic_and_domain_separated",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_refuses_non_sha256",
+      "literal_cases": 7
+    }
+  ],
+  "all_literal_cases": 25,
+  "reserved_request_param_absent": true,
+  "native_result": "NEW_CONTROL_UNRUN; sourcefinding conditionalUNMEASURED; no oldRED inferred"
+}

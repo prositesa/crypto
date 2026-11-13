@@ -1,0 +1,67 @@
+private-member-access: Private member accessed: `_anchors`
+   --> src\trader_dash\pairing.py:343:28
+    |
+341 |         _REVOKE.check()
+342 |         _require(
+343 |             condition=bool(self._custody._anchors)
+    |                            ^^^^^^^^^^^^^^^^^^^^^^
+344 |             and self._custody._anchors[-1].path == _STATE_ROOT
+345 |             and self._custody._uids == (PORTAL_UID,) * 3
+    |
+
+private-member-access: Private member accessed: `_anchors`
+   --> src\trader_dash\pairing.py:344:17
+    |
+342 |         _require(
+343 |             condition=bool(self._custody._anchors)
+344 |             and self._custody._anchors[-1].path == _STATE_ROOT
+    |                 ^^^^^^^^^^^^^^^^^^^^^^
+345 |             and self._custody._uids == (PORTAL_UID,) * 3
+346 |             and self._custody._gids == (PORTAL_UID,) * 3
+    |
+
+private-member-access: Private member accessed: `_uids`
+   --> src\trader_dash\pairing.py:345:17
+    |
+343 |             condition=bool(self._custody._anchors)
+344 |             and self._custody._anchors[-1].path == _STATE_ROOT
+345 |             and self._custody._uids == (PORTAL_UID,) * 3
+    |                 ^^^^^^^^^^^^^^^^^^^
+346 |             and self._custody._gids == (PORTAL_UID,) * 3
+347 |         )
+    |
+
+private-member-access: Private member accessed: `_gids`
+   --> src\trader_dash\pairing.py:346:17
+    |
+344 |             and self._custody._anchors[-1].path == _STATE_ROOT
+345 |             and self._custody._uids == (PORTAL_UID,) * 3
+346 |             and self._custody._gids == (PORTAL_UID,) * 3
+    |                 ^^^^^^^^^^^^^^^^^^^
+347 |         )
+348 |         try:
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader_dash\pairing.py:349:29
+    |
+347 |         )
+348 |         try:
+349 |             _native_sources(self._custody._clock, self._custody._random_bytes)
+    |                             ^^^^^^^^^^^^^^^^^^^^
+350 |         except _SourceChangedError:
+351 |             raise PairingHeldError from None
+    |
+
+private-member-access: Private member accessed: `_random_bytes`
+   --> src\trader_dash\pairing.py:349:51
+    |
+347 |         )
+348 |         try:
+349 |             _native_sources(self._custody._clock, self._custody._random_bytes)
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+350 |         except _SourceChangedError:
+351 |             raise PairingHeldError from None
+    |
+
+Found 6 errors.

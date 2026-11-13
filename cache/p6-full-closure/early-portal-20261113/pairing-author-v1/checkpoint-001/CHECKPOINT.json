@@ -1,0 +1,59 @@
+{
+  "status": "FIRST_COHERENT_FOUR_FILE_SOURCE_WIP_COMPILE_AST_ONLY_RUNTIME_AND_STATIC_UNRUN",
+  "lease": "Root9a61c1e80/claimfb7 codex/p6-portal-pairing",
+  "preflight_sha256": "ce4a3fe2776b48b26fbea4706296164850464332bd70ddaa765bb51dadc3450d",
+  "files": {
+    "src/trader_domain/portal_pairing_wire.py": {
+      "sha256": "9388f362a4bedba0728f047f6a2400bdd057bd4ef90f6b491f95aadcd4cb6fb2",
+      "bytes": 4869
+    },
+    "src/trader_dash/pairing.py": {
+      "sha256": "cd19c4cebf8fd6289b8dc1fca084eb78dae5c06b6df4a68aeadac465afa8f0aa",
+      "bytes": 16557
+    },
+    "tests/unit/domain/test_portal_pairing_wire.py": {
+      "sha256": "94297a47318329102abcba8285ecfd3bffde43ad8610a9abf4b67bd1883eff45",
+      "bytes": 4320
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "sha256": "a86d43d807e656157f4d9c89ea2416b329120f5af2e2e413df0d11f1309226a6",
+      "bytes": 6650
+    }
+  },
+  "base_device_cc5": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+  },
+  "selectors": {
+    "tests/unit/domain/test_portal_pairing_wire.py": [
+      "test_pair_request_and_private_reply_are_exact_canonical_roundtrips",
+      "test_exact_digest_revocation_reports_only_original_change",
+      "test_foreign_authority_and_non_native_inputs_are_data_free_refusals",
+      "test_noncanonical_duplicate_or_invalid_json_is_refused",
+      "test_exact_length_and_cap_are_required",
+      "test_multiple_frames_and_cross_direction_verbs_are_refused",
+      "test_bypass_constructed_reply_is_revalidated_before_private_serialization",
+      "test_encoder_rejects_wrong_model_type_and_header_boundary_is_exact"
+    ],
+    "tests/unit/dash/test_pairing.py": [
+      "test_owned_endpoint_tracks_distinct_kernel_and_path_identities_and_retires",
+      "test_existing_endpoint_is_never_adopted_or_unlinked",
+      "test_real_non_deploy_kernel_peer_is_refused",
+      "test_one_original_frame_requires_eof_with_bounded_socket_io",
+      "test_production_start_rejects_actual_wrong_identity_before_endpoint_effect",
+      "test_actual_failed_worker_is_retained_and_rethrown_at_owned_shutdown"
+    ]
+  },
+  "known_refinements_before_final": [
+    "Endpoint bind/chown/chmod source needs exact path identity checked across every metadata mutation,never capture a substituted endpoint as owned.",
+    "Close/admission failure cleanup and caller-cancellation ordering need bounded primary-error preservation audit.",
+    "Simplify explicit closed codec verb dispatch instead of Pydantic field introspection;Ruff/format/strictMypy all4 still UNRUN.",
+    "Unit controls cover ordinary-owned endpoint mechanics,real wrongUID,strict wire and actual failed Task;NO real1002/1003 positive/server mutation acceptance or SSH/IMAGE/HTTP hookup.",
+    "No scanner grants or dependency changes. Root owns future SCOPE-NET integration and native acceptance."
+  ],
+  "actual_runtime": "UNRUN_BY_AUTHOR",
+  "phase6_closed": false
+}

@@ -1,0 +1,38 @@
+{
+  "utc": "2026-11-13T10:37:35.794307+00:00",
+  "source_head": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "tree": "264ca7e2b5048f50c7699e3b2002c10c0e1f7268",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "exit": 1,
+  "outcomes": {
+    "failed": 8,
+    "passed": 1480
+  },
+  "seconds": 4148.2,
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "git_metadata_count": 2588,
+  "public_raw_count": 2587,
+  "failed_ids": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_query_terminal_h1_uses_v2_and_original_own_step",
+    "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+  ],
+  "collection_errors": 0,
+  "exact_label_container_absence": {
+    "tool_chunk": "f55ab1",
+    "exit": 0,
+    "stdout": ""
+  },
+  "raw_sha256": {
+    "ACTUAL_receipt.json": "3c727bb1046c23d1df4fe284f9a85cbd139d612a213ddfff6f1d4bb5782c3411",
+    "ACTUAL_summary.json": "379a38304ab78a760cdb88e1de8bf5cc185a09822a34e6710e3dd742e6c1ea7b",
+    "ACTUAL_pytest-A.log": "d443e56d0191f4dc80fda7f28b3157e0b8bf4079079492aaedf730759544fc96"
+  },
+  "disposition": "Owner recovery_source fixes TEST-only precise typednegative expectation; originalH1positive path succeeded. Root owns7 actualarchitecture RED causes; preserve1480passes, no wholeRED upgrade. Clock4 sourcecoauthorrepair and HTTPdependency artifact tasks continue disjoint."
+}

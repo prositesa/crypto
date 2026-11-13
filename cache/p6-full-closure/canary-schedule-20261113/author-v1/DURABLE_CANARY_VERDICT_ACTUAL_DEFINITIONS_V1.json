@@ -1,0 +1,333 @@
+{
+  "format": "p6.native-canary-verdict.actual-definitions.v1",
+  "utc": "2026-11-13T10:27:04.496456+00:00",
+  "state": "READ_ONLY_SOURCE_DEFINITIONS_NOT_EXECUTION_OR_ACCEPTANCE",
+  "base_commit_reported_by_root": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+  "base_tree_reported_by_root": "71533974501857f4f70ec7e470b641d2d705f62b",
+  "fixed_seven_before": {
+    "src/trader/sys/service/brain_canary_schedule.py": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55"
+  },
+  "definitions": {
+    "src/trader/agent/brain/runtime.py": {
+      "file_sha256": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "definitions": {
+        "CallReceipt": {
+          "first_line": 257,
+          "last_line": 261,
+          "source": "@dataclass(frozen=True, slots=True, repr=False)\nclass CallReceipt:\n    result: BrainCallResult\n    parsed: Parsed | Abstain | None\n    journal_hash: str\n",
+          "ast_sha256": "b30a07c819637bf2dadc36a37eabefee8010d17eeb6c12a17fb17e858db5464f"
+        },
+        "_Pending": {
+          "first_line": 271,
+          "last_line": 277,
+          "source": "@dataclass(slots=True, repr=False)\nclass _Pending:\n    queued: _Queued\n    session: Session\n    debit: AiDispatchRecord\n    check: OutputCheck | None\n    completed_status: _CompletedStatus | None = None\n",
+          "ast_sha256": "73fa877f01ed7c747a76a5dd667b7715b74366b362858ac9b5a7053a95c9ccd0"
+        },
+        "CoreInvocationProducer._intent": {
+          "first_line": 367,
+          "last_line": 384,
+          "source": "    @staticmethod\n    def _intent(job: BrainJob) -> InvocationIntent:\n        intent = job.invocation\n        if type(intent) is not InvocationIntent:\n            raise RuntimeRefusedError(\"EXPLICIT_INVOCATION_REQUIRED\")\n        intent.__post_init__()\n        request = _request(job.request)\n        if (\n            request.role not in INVOCATION_ROLES[intent.kind]\n            or request.output_schema_id != INVOCATION_SCHEMAS[intent.kind]\n            or (request.purpose is CallPurpose.PROBE) != intent.probe_only\n        ):\n            raise RuntimeRefusedError(\"INVOCATION_INTENT_REFUSED\")\n        # STATUS/VERSION are local startup probes, never budgeted canary jobs.\n        # Their actual producer belongs to the runner's startup owner.\n        if intent.kind in {InvocationKind.STATUS, InvocationKind.VERSION}:\n            raise RuntimeRefusedError(\"STARTUP_PROBE_OWNER_REQUIRED\")\n        return intent\n",
+          "ast_sha256": "e21a1eec54f57a3a2e2c8fb05201a8d54ecc3f8ee2473ae1aa34f8b9724316d6"
+        },
+        "CoreInvocationProducer.produce": {
+          "first_line": 504,
+          "last_line": 556,
+          "source": "    def produce(\n        self, job: BrainJob, session: Session, debit: AiDispatchRecord\n    ) -> BrainInvocationV1:\n        \"\"\"Fsync context after its debit; an uncertain delivery never mints a second id.\"\"\"\n        self._debit_holds(job, session, debit)\n        entries = self._entries()\n        scope = self._scope(job, entries)\n        matches = [\n            entry\n            for entry in entries\n            if type(entry.record) is AiDispatchRecord and entry.record == debit\n        ]\n        if len(matches) != 1 or any(\n            type(entry.record) is AiInvocationRecord and entry.record.request_id == debit.request_id\n            for entry in entries\n        ):\n            raise RuntimeRefusedError(\"DURABLE_INVOCATION_DEBIT_REQUIRED\")\n        intent = self._intent(job)\n        request = _request(job.request)\n        digest, debit_hash = request_sha256(request), matches[0].record_hash\n        schema = (\n            canary_schema_bytes()\n            if intent.kind is InvocationKind.PROBE\n            else schema_bytes(request.output_schema_id)\n        )\n        context = InvocationMetadataV1(\n            v=1,\n            provider_id=job.provider_id,\n            runner_uid=session.peer_uid,\n            start_nonce=session.hello.start_nonce,\n            call_id=invocation_id_of(debit_hash, digest, intent.kind),\n            episode_id=job.episode_id,\n            kind=intent.kind,\n            probe_only=intent.probe_only,\n            request_sha256=digest,\n            dispatch_record_hash=debit_hash,\n            scope_record_hash=scope,\n            issued_utc_ns=self.clock.now_utc_ns(),\n            deadline_utc_ns=request.deadline_utc_ns,\n            output_schema_id=request.output_schema_id,\n            schema_sha256=canonical_sha256(loads_strict(schema)),\n        )\n        frame = BrainInvocationV1(\n            context=context, request=request, output_schema_json=schema.decode(\"ascii\")\n        )\n        invocation = self.journal.append(\n            AiInvocationRecord(\n                at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context\n            )\n        )\n        if self._publisher is not None:\n            self._publisher.publish_invocation(frame, matches[0], invocation)\n        return frame\n",
+          "ast_sha256": "aef89772a09c64fc47d55d68f2652a3f272f66c6a09584713d6903d6b045e4f1"
+        },
+        "BrainRuntime.available": {
+          "first_line": 1298,
+          "last_line": 1300,
+          "source": "    @property\n    def available(self) -> bool:\n        return not self._closed and not self._broken and not self.journal.broken\n",
+          "ast_sha256": "b2a1ee608dff1707e935b2de8e8fdd9c1384f423e1ea5fad5195bcb11a1f4dc9"
+        },
+        "BrainRuntime._one": {
+          "first_line": 2089,
+          "last_line": 2166,
+          "source": "    async def _one(self, queued: _Queued) -> bool:\n        request = queued.job.request\n        try:\n            session, debit, check = self._prepare(queued)\n            self._installation_check(queued.job.provider_id)\n            debit = self.budget.reserve(debit)\n            self._installation_waiting.discard(queued.job.provider_id)\n        except (InstallationHeldError, _StatusCapacityError):\n            return False\n        except BudgetRefusedError as error:\n            if error.retry_utc_ns is not None and error.retry_utc_ns <= request.deadline_utc_ns:\n                queued.retry_utc_ns = error.retry_utc_ns\n                return False\n            self._refuse(queued, error.reason.value)\n            return True\n        except (RuntimeRefusedError, ValueError) as error:\n            if (\n                queued.job.provider_id in self._installation_waiting\n                and isinstance(error, RuntimeRefusedError)\n                and error.code\n                in {\n                    \"RUNNER_CONTEXT_UNAVAILABLE\",\n                    \"SIGNED_IN_CONTEXT_REQUIRED\",\n                    \"CURRENT_CANARY_REQUIRED\",\n                }\n            ):\n                return False\n            self._refuse(\n                queued,\n                error.code if type(error) is RuntimeRefusedError else \"DISPATCH_CONTEXT_REFUSED\",\n            )\n            return True\n        if request.purpose is CallPurpose.PROBE:\n            self._canaries.discard((debit.provider_id, debit.account_id, debit.model_id))\n            self.book.rebuild()\n            previous = self.book.state_record(debit.provider_id, debit.account_id)\n            if previous is None or previous.state is not ProviderBookState.CHECKING:\n                self.journal.append(\n                    ProviderStateRecord(\n                        at_utc_ns=self.clock.now_utc_ns(),\n                        provider_id=debit.provider_id,\n                        account_id=debit.account_id,\n                        previous=None if previous is None else previous.state,\n                        state=ProviderBookState.CHECKING,\n                        until_utc_ns=None,\n                        disabled_reason=None,\n                        cause=None,\n                        consecutive_faults=0,\n                    )\n                )\n                self.book.rebuild()\n        self._pending[request.request_id] = _Pending(\n            queued,\n            session,\n            debit,\n            check,\n            self._status_completed.get((session.provider_id, request.account_id)),\n        )\n        try:\n            verb = (\n                LinkVerb.PROBE_CANARY\n                if request.purpose is CallPurpose.PROBE\n                else LinkVerb.CALL_REQUEST\n            )\n            frame = (\n                LinkFrame(verb, request)\n                if self._invocations is None\n                else LinkFrame(\n                    LinkVerb.CALL_INVOKE,\n                    self._invocations.produce(queued.job, session, debit),\n                )\n            )\n            self._installation_check(queued.job.provider_id)\n            await self._send(session, frame)\n        except (OSError, RuntimeError, TimeoutError):\n            # No fabricated result/refund: keep uncertain debit and slot through its deadline.\n            self._refuse(queued, \"DELIVERY_UNCERTAIN\")\n        return True\n",
+          "ast_sha256": "0f634043977eb0c8bff628044e432035cf9ab6b10c8c233f75ddc96e47453452"
+        },
+        "BrainRuntime._expire": {
+          "first_line": 2216,
+          "last_line": 2222,
+          "source": "    def _expire(self, now: int) -> None:\n        for key, pending in tuple(self._pending.items()):\n            if now > pending.debit.deadline_utc_ns:\n                self._refuse(pending.queued, \"DEADLINE_ELAPSED\")\n                del self._pending[key]\n                if self._canary_event is not None:\n                    self._canary_event.set()\n",
+          "ast_sha256": "eed589a4e80b1135ee0474d3f590eabb0def650ea1399d7143fca8581651bc1e"
+        },
+        "BrainRuntime.receive": {
+          "first_line": 2224,
+          "last_line": 2309,
+          "source": "    def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:\n        if (\n            self._sessions.get(session.provider_id) is not session\n            or type(result) is not BrainCallResult\n        ):\n            raise RuntimeRefusedError(\"CURRENT_SESSION_REQUIRED\")\n        native = BrainCallResult.model_validate(\n            result.model_dump(mode=\"python\", warnings=\"error\"), strict=True\n        )\n        pending = self._pending.get(native.request_id)\n        if (\n            pending is None\n            or pending.session is not session\n            or (native.provider_id, native.account_id, native.model)\n            != (session.provider_id, pending.debit.account_id, pending.debit.model_id)\n        ):\n            self.security(\n                SecurityEventKind.UNSOLICITED_RESULT,\n                uid=session.peer_uid,\n                provider=session.provider_id,\n                request_id=native.request_id,\n            )\n            return None\n        if (\n            native.cli_version != session.hello.cli_version\n            or (\n                native.model_reported is not None\n                and native.model_reported != pending.debit.model_id\n            )\n            or native.started_utc_ns < pending.debit.at_utc_ns\n            or native.received_utc_ns > self.clock.now_utc_ns()\n        ):\n            self.security(\n                SecurityEventKind.FRAME_REFUSED,\n                uid=session.peer_uid,\n                provider=session.provider_id,\n                request_id=native.request_id,\n            )\n            self._canaries.discard((native.provider_id, native.account_id, native.model))\n            return None\n        parsed = None if pending.check is None else pending.check.check(native)\n        answered = (\n            native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION\n        )\n        check = (\n            CheckStatus.NOT_CHECKED\n            if not answered\n            else CheckStatus.PARSED\n            if type(parsed) is Parsed\n            else CheckStatus.ABSTAIN\n        )\n        reason = parsed.reason if type(parsed) is Abstain and answered else None\n        message = parsed.message if type(parsed) is Abstain and answered else None\n        debit = pending.debit\n        record = AiCallRecord(\n            at_utc_ns=self.clock.now_utc_ns(),\n            request_id=debit.request_id,\n            cycle_id=debit.cycle_id,\n            episode_id=debit.episode_id,\n            symbol=debit.symbol,\n            role=debit.role,\n            purpose=debit.purpose,\n            round_no=debit.round_no,\n            attempt=debit.attempt,\n            output_schema_id=debit.output_schema_id,\n            pack_sha256=debit.pack_sha256,\n            pack_ref=debit.pack_ref,\n            prompt_sha256=debit.prompt_sha256,\n            deadline_utc_ns=debit.deadline_utc_ns,\n            result=native,\n            check=check,\n            check_reason=reason,\n            check_message=message,\n        )\n        entry = self.journal.append(record)\n        if debit.purpose is CallPurpose.PROBE:\n            self._probe(pending, native)\n        self._state(native)\n        del self._pending[native.request_id]\n        if self._canary_event is not None:\n            self._canary_event.set()\n        receipt = CallReceipt(native, parsed, entry.record_hash)\n        if not pending.queued.future.done():\n            pending.queued.future.set_result(receipt)\n        self._wake.set()\n        return receipt\n",
+          "ast_sha256": "76f55ad87b2e40a40b63da2f112962db9e8643131b22d2e013a62466bc9cd0ee"
+        },
+        "BrainRuntime._probe_current": {
+          "first_line": 2311,
+          "last_line": 2371,
+          "source": "    def _probe_current(self, pending: _Pending) -> bool:\n        \"\"\"A completed probe grants readiness only in its original still-current context.\"\"\"\n        debit, session, status = pending.debit, pending.session, pending.completed_status\n        key = (debit.provider_id, debit.account_id)\n        available = self.available\n        if (\n            not available\n            or status is None\n            or self._status_completed.get(key) is not status\n            or self._sessions.get(debit.provider_id) is not session\n        ):\n            return False\n        try:\n            self._installation_check(debit.provider_id)\n            self._completed_status(session, debit.account_id)\n            self._eligible_state(debit.provider_id, debit.account_id)\n            activation, generation = self._probe_context(debit.provider_id, debit.account_id)\n        except BudgetRefusedError as error:\n            if error.reason is not BrainReason.CLI_ERROR:\n                raise\n            return False\n        except RuntimeRefusedError as error:\n            if error.code not in {\n                \"INSTALLATION_UNAVAILABLE\",\n                \"STATUS_OPERATION_IN_PROGRESS\",\n                \"SIGNED_IN_CONTEXT_REQUIRED\",\n                \"ACTIVE_ACCOUNT_REQUIRED\",\n                \"PROVIDER_DISABLED\",\n            }:\n                raise\n            return False\n        group = (\n            \"forecaster\"\n            if debit.role in {Role.FORECASTER, Role.SCREENER}\n            else \"final\"\n            if debit.role is Role.FINAL\n            else \"advisor\"\n        )\n        spec = self._specs.get(debit.provider_id)\n        context = canonical_sha256(\n            (\n                debit.provider_id,\n                debit.account_id,\n                activation,\n                generation,\n                session.hello.start_nonce,\n                session.hello.tree_sha256,\n                debit.model_id,\n            )\n        )\n        return (\n            self.available\n            and self._sessions.get(debit.provider_id) is session\n            and self._status_completed.get(key) is status\n            and self._models.get((debit.provider_id, group)) == debit.model_id\n            and spec is not None\n            and model_accepted(spec, debit.model_id)\n            and (debit.context_ref, debit.context_generation, debit.context_sha256)\n            == (\"core:\" + activation[:59], generation, context)\n            and self.clock.now_utc_ns() <= debit.deadline_utc_ns\n        )\n",
+          "ast_sha256": "c8da98c7b7fe6b7b1c0a7fdd2a3e49b5161a507381d9fe7b0d1d797f1c162174"
+        },
+        "BrainRuntime._probe": {
+          "first_line": 2373,
+          "last_line": 2395,
+          "source": "    def _probe(self, pending: _Pending, result: BrainCallResult) -> None:\n        good = False\n        if (\n            result.outcome is CallOutcome.OK\n            and result.output_json is not None\n            and result.received_utc_ns <= pending.debit.deadline_utc_ns\n            and self.clock.now_utc_ns() <= pending.debit.deadline_utc_ns\n        ):\n            try:\n                answer = loads_strict(result.output_json.encode())\n                good = (\n                    type(answer) is dict\n                    and set(answer) == {\"ok\", \"echo\"}\n                    and answer[\"ok\"] is True\n                    and answer[\"echo\"] == pending.queued.job.probe_echo\n                )\n            except ValueError:\n                good = False\n        if good and self._probe_current(pending):\n            if pending.debit.context_generation > 0:\n                # Only a canary in an activation's context admits DECISION calls.\n                self._canaries.add((result.provider_id, result.account_id, result.model))\n            self._transition(result, ProviderBookState.OK)\n",
+          "ast_sha256": "98b377b592c0594295acd980317f2ea9ef7334cecc60980a0f96814d698deb04"
+        },
+        "BrainRuntime._set_state": {
+          "first_line": 2416,
+          "last_line": 2445,
+          "source": "    def _set_state(\n        self,\n        provider: ProviderId,\n        account: str,\n        state: ProviderBookState,\n        *,\n        until: int | None = None,\n        disabled: DisabledReason | None = None,\n        cause: BrainReason | None = None,\n        faults: int = 0,\n    ) -> None:\n        \"\"\"One PROVIDER_STATE record per TRANSITION, never one per failure or admin repeat.\"\"\"\n        self.book.rebuild()\n        old = self.book.state_record(provider, account)\n        if old is not None and old.state is state:\n            return\n        self.journal.append(\n            ProviderStateRecord(\n                at_utc_ns=self.clock.now_utc_ns(),\n                provider_id=provider,\n                account_id=account,\n                previous=None if old is None else old.state,\n                state=state,\n                until_utc_ns=until,\n                disabled_reason=disabled,\n                cause=cause,\n                consecutive_faults=faults,\n            )\n        )\n        self.book.rebuild()\n",
+          "ast_sha256": "756317f7c932980e61eadba1cd4a2e54e0bf09e664125140c3535131358cb23e"
+        },
+        "BrainRuntime._state": {
+          "first_line": 2447,
+          "last_line": 2487,
+          "source": "    def _state(self, result: BrainCallResult) -> None:\n        reason = result.reason\n        if reason is None:\n            return\n        effect = reason.state_effect\n        if effect is StateEffect.QUOTA:\n            self._transition(result, ProviderBookState.QUOTA, until=result.quota_until_utc_ns)\n        elif effect is StateEffect.SIGN_IN_NEEDED:\n            self._transition(result, ProviderBookState.SIGN_IN_NEEDED)\n        elif effect is StateEffect.DISABLE:\n            disabled = {\n                BrainReason.ACCOUNT_BLOCKED: DisabledReason.BLOCKED,\n                BrainReason.LOCKDOWN_VIOLATION: DisabledReason.LOCKDOWN,\n                BrainReason.VERSION_MISMATCH: DisabledReason.VERSION,\n                BrainReason.AUTH_METHOD_REFUSED: DisabledReason.AUTH_METHOD,\n            }.get(reason, DisabledReason.POLICY)\n            self._transition(result, ProviderBookState.DISABLED, disabled=disabled)\n        elif effect is StateEffect.FAULT:\n            faults = 0\n            for entry in reversed(self.journal.replay()):\n                row = entry.record\n                if isinstance(row, AiCallRecord) and (\n                    row.result.provider_id,\n                    row.result.account_id,\n                ) == (result.provider_id, result.account_id):\n                    if (\n                        row.result.reason is None\n                        or row.result.reason.state_effect is not StateEffect.FAULT\n                    ):\n                        break\n                    faults += 1\n            if faults >= _FAULT_TRIP:\n                self._transition(\n                    result,\n                    ProviderBookState.ERROR,\n                    until=self.clock.now_utc_ns()\n                    + min(3600, 900 * 2 ** min(2, faults - _FAULT_TRIP)) * NS_PER_S,\n                    faults=faults,\n                )\n        if effect is not StateEffect.NONE:\n            self._canaries.discard((result.provider_id, result.account_id, result.model))\n",
+          "ast_sha256": "08e36bc1a7ec766197e5fb7d6e092ad43dab03da6afc55351c3d2b9285120382"
+        }
+      }
+    },
+    "src/trader_domain/brain_records.py": {
+      "file_sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+      "definitions": {
+        "RecordKind": {
+          "first_line": 207,
+          "last_line": 230,
+          "source": "class RecordKind(StrEnum):\n    \"\"\"The kinds of journal record (brain plan task B4).\"\"\"\n\n    CYCLE_STARTED = \"CYCLE_STARTED\"\n    CYCLE_SKIPPED = \"CYCLE_SKIPPED\"\n    CYCLE_ABORTED = \"CYCLE_ABORTED\"\n    AI_CALL = \"AI_CALL\"\n    POOL = \"POOL\"\n    CANDIDATE = \"CANDIDATE\"\n    DECISION = \"DECISION\"\n    PREDICTION = \"PREDICTION\"\n    OUTCOME_LABEL = \"OUTCOME_LABEL\"\n    SCORE = \"SCORE\"\n    WEIGHT_SNAPSHOT = \"WEIGHT_SNAPSHOT\"\n    CALIBRATION_SNAPSHOT = \"CALIBRATION_SNAPSHOT\"\n    PROVIDER_STATE = \"PROVIDER_STATE\"\n    BRAIN_ADMIN = \"BRAIN_ADMIN\"\n    SECURITY_EVENT = \"SECURITY_EVENT\"\n    DAY_ANCHOR = \"DAY_ANCHOR\"\n    CHECKPOINT = \"CHECKPOINT\"\n    AI_DISPATCH = \"AI_DISPATCH\"\n    CYCLE_FINISHED = \"CYCLE_FINISHED\"\n    AI_INVOCATION = \"AI_INVOCATION\"\n    ACCOUNT_OPERATION = \"ACCOUNT_OPERATION\"\n",
+          "ast_sha256": "ee024162b83d93c1e8d3485e8f0ff21b176201597727ffe3ac349a3b7d337772"
+        },
+        "RecordModel": {
+          "first_line": 384,
+          "last_line": 393,
+          "source": "class RecordModel(BaseModel):\n    \"\"\"Base of every record and record part: frozen, strict, no unknown field, no float.\"\"\"\n\n    model_config = ConfigDict(\n        frozen=True,\n        extra=\"forbid\",\n        strict=True,\n        allow_inf_nan=False,\n        hide_input_in_errors=True,\n    )\n",
+          "ast_sha256": "79af8529ce98c1b88ac0465d283ae9ed8873212b07e7f1facf579e1fe51323c2"
+        },
+        "JournalRecord": {
+          "first_line": 396,
+          "last_line": 410,
+          "source": "class JournalRecord(RecordModel):\n    \"\"\"Strict common record data; an exact native kind/model is still required by the owner.\n\n    This base has no wire version default. Concrete legacy BrainRecord remains\n    Literal1; only the new terminal record uses Literal2. Capability is a reader\n    compatibility fact, never authentication or rollback approval.\n    \"\"\"\n\n    kind: RecordKind\n    at_utc_ns: UtcNs\n    v: StrictInt\n\n    def body(self) -> dict[str, object]:\n        \"\"\"The record as canonical-JSON-ready data (what the chain hashes).\"\"\"\n        return self.model_dump(mode=\"python\")\n",
+          "ast_sha256": "e38e89d318112a1eb231bfff3e9d244cdea273db1bc6a8c990a48540effe4924"
+        },
+        "BrainRecord": {
+          "first_line": 413,
+          "last_line": 416,
+          "source": "class BrainRecord(JournalRecord):\n    \"\"\"The unchanged version1 envelope of all18 accepted legacy concrete kinds.\"\"\"\n\n    v: Literal[1] = RECORD_VERSION\n",
+          "ast_sha256": "a5a00f80a7e85cb1e2531fbc65d3af166ef0073fc314606d60220dfcc8f63353"
+        },
+        "AiDispatchRecord": {
+          "first_line": 596,
+          "last_line": 655,
+          "source": "class AiDispatchRecord(BrainRecord):\n    \"\"\"Core fsyncs this debit BEFORE sending a v1 request; no prompt/credential bytes.\n\n    A dispatch may have executed when delivery is uncertain. Replay never refunds\n    it or fabricates a completed answer. v1 AI_CALL records and wire stay exact;\n    worker req2 cannot be represented by this record and must be refused.\n    \"\"\"\n\n    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH\n    request_id: RequestId\n    cycle_id: CycleId\n    episode_id: EpisodeId | None\n    symbol: PackSymbol | None\n    provider_id: ProviderId\n    account_id: AccountId\n    model_id: ModelId\n    role: Role\n    purpose: CallPurpose\n    round_no: RoundNo\n    attempt: AttemptNo\n    output_schema_id: SchemaId\n    pack_sha256: Sha256Hex | None\n    pack_ref: PackRef | None\n    prompt_sha256: Sha256Hex\n    charter_sha256: Sha256Hex | None\n    context_ref: Annotated[StrictStr, Field(pattern=r\"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$\")]\n    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]\n    context_sha256: Sha256Hex\n    deadline_utc_ns: UtcNs\n\n    @model_validator(mode=\"after\")\n    def _consistent(self) -> Self:\n        in_episode = self.role in _DISCUSSION_ROLES\n        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):\n            raise ValueError(\"dispatch episode scope differs\")\n        if (\n            self.episode_id is not None\n            and self.symbol is not None\n            and self.episode_id != episode_id_of(self.cycle_id, self.symbol)\n        ):\n            raise ValueError(\"dispatch episode differs\")\n        if (self.round_no != 0) != in_episode:\n            raise ValueError(\"dispatch round differs\")\n        scope = self.cycle_id if self.episode_id is None else self.episode_id\n        if self.request_id != request_id_of(\n            scope, self.role, self.provider_id, self.attempt, round_no=self.round_no\n        ):\n            raise ValueError(\"dispatch v1 request differs\")\n        decision = self.purpose is CallPurpose.DECISION\n        if decision != (self.pack_sha256 is not None) or decision != (\n            self.charter_sha256 is not None\n        ):\n            raise ValueError(\"decision needs pack and actual charter binding\")\n        if (self.pack_sha256 is None) != (self.pack_ref is None) or (\n            self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)\n        ):\n            raise ValueError(\"dispatch pack differs\")\n        if self.deadline_utc_ns < self.at_utc_ns:\n            raise ValueError(\"dispatch deadline elapsed\")\n        return self\n",
+          "ast_sha256": "91ecdbd15fdf295d0a6f20028f2c4fdcda2e0a1a66bc366da0f777622dfbc152"
+        },
+        "AiInvocationRecord": {
+          "first_line": 658,
+          "last_line": 682,
+          "source": "class AiInvocationRecord(JournalRecord):\n    \"\"\"P6 invocation context fsynced after its unchanged budget debit, before send.\n\n    New kind/version2 leaves every historical record's bytes and meaning intact.\n    Only metadata/digests are persisted; prompts and schema bytes stay on wire.\n    The producer verifies the referenced native debit and lifecycle entries.\n    \"\"\"\n\n    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION\n    v: Literal[2] = TERMINAL_RECORD_VERSION\n    request_id: RequestId\n    context: InvocationMetadataV1\n\n    @field_validator(\"v\", mode=\"before\")\n    @classmethod\n    def _native_v2(cls, value: object) -> object:\n        if type(value) is not int or value != TERMINAL_RECORD_VERSION:\n            raise ValueError(\"native invocation record version2 required\")\n        return value\n\n    @model_validator(mode=\"after\")\n    def _consistent(self) -> Self:\n        if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:\n            raise ValueError(\"invocation record envelope differs\")\n        return self\n",
+          "ast_sha256": "830fb7664dc41783880b49da75286fcc99d0ae7d0f33ab49586a9297bf62d523"
+        },
+        "AiCallRecord": {
+          "first_line": 685,
+          "last_line": 751,
+          "source": "class AiCallRecord(BrainRecord):\n    \"\"\"One call to one brain: the request's facts, the runner's result and core's check of it.\n\n    The prompt itself is not kept, only its digest (``prompt_sha256``); the answer is kept as the\n    CLI gave it (``result.output_json``).\n    \"\"\"\n\n    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL\n    request_id: RequestId\n    cycle_id: CycleId\n    episode_id: EpisodeId | None\n    symbol: PackSymbol | None\n    role: Role\n    purpose: CallPurpose\n    round_no: RoundNo\n    attempt: AttemptNo\n    output_schema_id: SchemaId\n    pack_sha256: Sha256Hex | None\n    pack_ref: PackRef | None\n    prompt_sha256: Sha256Hex\n    deadline_utc_ns: UtcNs\n    result: BrainCallResult\n    check: CheckStatus\n    check_reason: BrainReason | None\n    check_message: MessageText | None\n\n    @model_validator(mode=\"after\")\n    def _consistent(self) -> Self:\n        if self.result.request_id != self.request_id:\n            raise ValueError(\"the result belongs to another request\")\n        self._scope_holds()\n        if (self.purpose is CallPurpose.DECISION) != (self.pack_sha256 is not None):\n            raise ValueError(\"a DECISION call names its pack; a PROBE call has none\")\n        if (self.pack_sha256 is None) != (self.pack_ref is None) or (\n            self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)\n        ):\n            raise ValueError(\"pack_ref is the short reference of pack_sha256\")\n        self._check_holds()\n        return self\n\n    def _scope_holds(self) -> None:\n        in_episode = self.role in _DISCUSSION_ROLES\n        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):\n            raise ValueError(\"a discussion call names its episode and symbol; a forecast none\")\n        if self.episode_id is not None and self.symbol is not None:\n            if self.episode_id != episode_id_of(self.cycle_id, self.symbol):\n                raise ValueError(\"episode_id is not the id of the cycle and symbol\")\n            if self.round_no == 0:\n                raise ValueError(\"a discussion call is in round 1, 2 or 3\")\n        elif self.round_no != 0:\n            raise ValueError(\"a forecast call is round 0\")\n        scope = self.episode_id if self.episode_id is not None else self.cycle_id\n        expected = request_id_of(\n            scope, self.role, self.result.provider_id, self.attempt, round_no=self.round_no\n        )\n        if self.request_id != expected:\n            raise ValueError(\"request_id is not the id of its scope, role, provider and attempt\")\n\n    def _check_holds(self) -> None:\n        answered = self.result.outcome is CallOutcome.OK and self.purpose is CallPurpose.DECISION\n        if (self.check is CheckStatus.NOT_CHECKED) == answered:\n            raise ValueError(\"an answer of a DECISION call is checked; nothing else is\")\n        if self.check is CheckStatus.ABSTAIN:\n            if self.check_reason is None:\n                raise ValueError(\"a check that abstains names its reason\")\n        elif self.check_reason is not None or self.check_message is not None:\n            raise ValueError(\"only a check that abstains has a reason and a message\")\n",
+          "ast_sha256": "b138777228483cc5b96f4c543a5e52b38d605defe8e95a2d4fa2f7daf1b5ad3c"
+        },
+        "ProviderStateRecord": {
+          "first_line": 1283,
+          "last_line": 1307,
+          "source": "class ProviderStateRecord(BrainRecord):\n    \"\"\"One TRANSITION of a provider's (or account's) state; never one record per failure.\"\"\"\n\n    kind: Literal[RecordKind.PROVIDER_STATE] = RecordKind.PROVIDER_STATE\n    provider_id: ProviderId\n    account_id: AccountId | None\n    previous: ProviderBookState | None\n    state: ProviderBookState\n    until_utc_ns: UtcNs | None\n    disabled_reason: DisabledReason | None\n    cause: BrainReason | None\n    consecutive_faults: Count\n\n    @model_validator(mode=\"after\")\n    def _consistent(self) -> Self:\n        if self.previous is self.state:\n            raise ValueError(\"a record is a transition: the state changes\")\n        if (self.state is ProviderBookState.DISABLED) != (self.disabled_reason is not None):\n            raise ValueError(\"a DISABLED state, and only it, names its reason\")\n        timed = {ProviderBookState.QUOTA, ProviderBookState.ERROR}\n        if self.until_utc_ns is not None and self.state not in timed:\n            raise ValueError(\"only QUOTA and ERROR last until a time\")\n        if self.state is ProviderBookState.ERROR and self.until_utc_ns is None:\n            raise ValueError(\"an ERROR has a cooldown\")\n        return self\n",
+          "ast_sha256": "88d347f5b6e2898ea0d36ee1887e758893c2960ac945e49ec3b642991d09da50"
+        },
+        "KindCount": {
+          "first_line": 1436,
+          "last_line": 1449,
+          "source": "class KindCount(RecordModel):\n    \"\"\"Version1 checkpoint counts; the accepted legacy member set stays closed.\"\"\"\n\n    kind: LegacyRecordKind\n    count: Count\n\n    @field_validator(\"kind\", mode=\"before\")\n    @classmethod\n    def _native_kind(cls, value: object, info: ValidationInfo) -> object:\n        # Keep version1's strict native Enum boundary. JSON has only strings;\n        # its exact Literal18 validator still owns the accepted member set.\n        if info.mode == \"python\" and type(value) is not RecordKind:\n            raise ValueError(\"native version1 record kind required\")\n        return value\n",
+          "ast_sha256": "e6a15ff314515b98896e1f3920fb872fb3bfaf4d9875dde9b7ccd3c1fada96d6"
+        },
+        "JournalKindCount": {
+          "first_line": 1452,
+          "last_line": 1456,
+          "source": "class JournalKindCount(RecordModel):\n    \"\"\"Version2 checkpoint counts including actual terminal records.\"\"\"\n\n    kind: RecordKind\n    count: Count\n",
+          "ast_sha256": "818c921dd46e70a70b61279b5ede2cb273903589a2dbf0721f38ef222fd736ee"
+        },
+        "CheckpointRecord": {
+          "first_line": 1459,
+          "last_line": 1473,
+          "source": "class CheckpointRecord(BrainRecord):\n    \"\"\"The daily checkpoint: the records of the day by kind, and the hash of the derived tables.\"\"\"\n\n    kind: Literal[RecordKind.CHECKPOINT] = RecordKind.CHECKPOINT\n    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]\n    records: Count\n    kind_counts: tuple[KindCount, ...]\n    state_sha256: Sha256Hex\n\n    @model_validator(mode=\"after\")\n    def _consistent(self) -> Self:\n        _sorted_unique([item.kind.value for item in self.kind_counts], \"kind_counts\")\n        if sum(item.count for item in self.kind_counts) != self.records:\n            raise ValueError(\"the counts by kind sum to records\")\n        return self\n",
+          "ast_sha256": "225b2aefcdca6804268a140ccee53f5c4766be554c9489c011702a41522c1f57"
+        },
+        "CheckpointRecordV2": {
+          "first_line": 1476,
+          "last_line": 1498,
+          "source": "class CheckpointRecordV2(JournalRecord):\n    \"\"\"An explicit version2 checkpoint after actual version2 history begins.\"\"\"\n\n    kind: Literal[RecordKind.CHECKPOINT] = RecordKind.CHECKPOINT\n    v: Literal[2] = 2\n    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]\n    records: Count\n    kind_counts: tuple[JournalKindCount, ...]\n    state_sha256: Sha256Hex\n\n    @field_validator(\"v\", mode=\"before\")\n    @classmethod\n    def _native_v2(cls, value: object) -> object:\n        if type(value) is not int or value != TERMINAL_RECORD_VERSION:\n            raise ValueError(\"checkpoint requires native version2\")\n        return value\n\n    @model_validator(mode=\"after\")\n    def _consistent(self) -> Self:\n        _sorted_unique([item.kind.value for item in self.kind_counts], \"kind_counts\")\n        if sum(item.count for item in self.kind_counts) != self.records:\n            raise ValueError(\"the counts by kind sum to records\")\n        return self\n",
+          "ast_sha256": "62ca0f4c441fd1270ca37911aae132308eb2f14175fae3d6863d9b9c2a6e49e3"
+        },
+        "record_capability_sha256": {
+          "first_line": 1631,
+          "last_line": 1638,
+          "source": "def record_capability_sha256() -> str:\n    \"\"\"Identity of compiled closed kind/version pairs; no release/rollback authority.\"\"\"\n    return canonical_sha256(\n        {\n            \"reader_revision\": RECORD_READER_REVISION,\n            \"kind_versions\": tuple(sorted((kind.value, version) for kind, version in RECORD_PAIRS)),\n        }\n    )\n",
+          "ast_sha256": "32b5bc3719f7d2250f900a5a4b6fc2671c0fff0cfe601919393bfb855e7a3065"
+        },
+        "JournalEntry": {
+          "first_line": 1682,
+          "last_line": 1703,
+          "source": "@dataclass(frozen=True, slots=True)\nclass JournalEntry:\n    \"\"\"One line of the journal: the hash before it, the record, and its own hash.\"\"\"\n\n    prev_hash: str\n    record: JournalRecord\n    record_hash: str\n\n    @classmethod\n    def seal(cls, prev_hash: str, record: JournalRecord) -> Self:\n        \"\"\"The entry of ``record`` after ``prev_hash``, its hash computed (``chain``).\"\"\"\n        return cls(prev_hash, record, chain(prev_hash, record))\n\n    def line(self) -> bytes:\n        \"\"\"The canonical JSON bytes of the entry (one journal line, without its newline).\"\"\"\n        return canonical_bytes(\n            {\n                \"prev_hash\": self.prev_hash,\n                \"record\": self.record.body(),\n                \"record_hash\": self.record_hash,\n            }\n        )\n",
+          "ast_sha256": "c56027a247d99a892efd9d97da70a8324454f2bf2bf91bfe81561fc9ddc2acb8"
+        },
+        "_record_of": {
+          "first_line": 1706,
+          "last_line": 1724,
+          "source": "def _record_of(tree: object, position: int) -> JournalRecord:\n    if not isinstance(tree, dict):\n        raise ChainError(position, ChainFault.BAD_RECORD, \"the record is not an object\")\n    kind_value = tree.get(\"kind\")\n    kind = next((item for item in RecordKind if item.value == kind_value), None)\n    if kind is None:\n        raise ChainError(position, ChainFault.UNKNOWN_KIND, \"not a record kind\")\n    version = tree.get(\"v\")\n    if type(version) is not int:\n        raise ChainError(position, ChainFault.BAD_RECORD, \"native version required\")\n    model = RECORD_PAIRS.get((kind, version))\n    if model is None:\n        raise ChainError(position, ChainFault.BAD_RECORD, \"unsupported native kind/version pair\")\n    try:\n        return model.model_validate_json(canonical_bytes(tree))\n    except ValidationError as exc:\n        first = exc.errors()[0]\n        where = \".\".join(str(part) for part in first[\"loc\"]) or \"record\"\n        raise ChainError(position, ChainFault.BAD_RECORD, f\"{where}: {first['type']}\") from None\n",
+          "ast_sha256": "654c057427b6c61fa9531ba0cf75c546a7b92b784ce3161ccc0433bd066c75f1"
+        },
+        "read_entry": {
+          "first_line": 1727,
+          "last_line": 1757,
+          "source": "def read_entry(line: bytes, *, position: int = 0) -> JournalEntry:\n    \"\"\"The entry of one journal line, checked against its own hash.\n\n    Raises:\n        ChainError: the line is too large, not strict JSON, not an entry, holds a record its\n            model refuses, is not the canonical spelling of its entry, or its hash does not match.\n    \"\"\"\n    if len(line) > MAX_LINE_BYTES:\n        raise ChainError(position, ChainFault.TOO_LARGE, f\"{len(line)} bytes > {MAX_LINE_BYTES}\")\n    try:\n        tree = loads_strict(line)\n    except CanonicalJsonError as exc:\n        raise ChainError(position, ChainFault.NOT_JSON, str(exc)) from None\n    if not isinstance(tree, dict) or set(tree) != _ENTRY_KEYS:\n        raise ChainError(\n            position, ChainFault.BAD_ENTRY, \"keys are not prev_hash, record, record_hash\"\n        )\n    prev_hash, record_hash = tree[\"prev_hash\"], tree[\"record_hash\"]\n    if not isinstance(prev_hash, str) or not isinstance(record_hash, str):\n        raise ChainError(position, ChainFault.BAD_ENTRY, \"the hashes are text\")\n    record = _record_of(tree[\"record\"], position)\n    written = JournalEntry(prev_hash, record, record_hash)\n    if written.line() != line:\n        raise ChainError(position, ChainFault.NOT_CANONICAL, \"not the canonical line of its record\")\n    try:\n        computed = chain(prev_hash, record)\n    except ValueError:\n        raise ChainError(position, ChainFault.BAD_ENTRY, \"prev_hash is not a SHA-256\") from None\n    if record_hash != computed:\n        raise ChainError(position, ChainFault.HASH_MISMATCH, \"record_hash does not match\")\n    return written\n",
+          "ast_sha256": "abaaf8c38726c6b16a6cfef9ac376413bf0a032efa42a3575f2154d84cf8703f"
+        }
+      },
+      "registry_definitions": {
+        "TERMINAL_RECORD_VERSION": "TERMINAL_RECORD_VERSION: Final = 2",
+        "RECORD_VERSION": "RECORD_VERSION: Final = 1",
+        "RECORD_MODELS": "RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(\n    {\n        RecordKind.CYCLE_STARTED: CycleStartedRecord,\n        RecordKind.CYCLE_SKIPPED: CycleSkippedRecord,\n        RecordKind.CYCLE_ABORTED: CycleAbortedRecord,\n        RecordKind.AI_CALL: AiCallRecord,\n        RecordKind.POOL: PoolRecord,\n        RecordKind.CANDIDATE: CandidateRecord,\n        RecordKind.DECISION: DecisionRecord,\n        RecordKind.PREDICTION: PredictionRecord,\n        RecordKind.OUTCOME_LABEL: OutcomeLabelRecord,\n        RecordKind.SCORE: ScoreRecord,\n        RecordKind.WEIGHT_SNAPSHOT: WeightSnapshotRecord,\n        RecordKind.CALIBRATION_SNAPSHOT: CalibrationSnapshotRecord,\n        RecordKind.PROVIDER_STATE: ProviderStateRecord,\n        RecordKind.BRAIN_ADMIN: BrainAdminRecord,\n        RecordKind.SECURITY_EVENT: SecurityEventRecord,\n        RecordKind.DAY_ANCHOR: DayAnchorRecord,\n        RecordKind.CHECKPOINT: CheckpointRecord,\n        RecordKind.AI_DISPATCH: AiDispatchRecord,\n        RecordKind.CYCLE_FINISHED: CycleFinishedRecord,\n        RecordKind.AI_INVOCATION: AiInvocationRecord,\n        RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,\n    }\n)",
+        "RECORD_READER_REVISION": "RECORD_READER_REVISION: Final = 6",
+        "RECORD_PAIRS": "RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = MappingProxyType(\n    {\n        **{(kind, model.model_fields[\"v\"].default): model for kind, model in RECORD_MODELS.items()},\n        (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,\n        (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,\n        (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,\n    }\n)"
+      }
+    },
+    "src/trader/agent/brain/journal.py": {
+      "file_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "definitions": {
+        "_native_record": {
+          "first_line": 96,
+          "last_line": 108,
+          "source": "def _native_record(record: object) -> JournalRecord:\n    \"\"\"Revalidate native B0 records even when an unsafe model constructor was used.\"\"\"\n    if (\n        not isinstance(record, JournalRecord)\n        or type(record.kind) is not RecordKind\n        or type(record.v) is not int\n        or type(record) is not RECORD_PAIRS.get((record.kind, record.v))\n    ):\n        raise ValueError(\"a native brain journal record is required\")\n    try:\n        return read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record\n    except (ChainError, TypeError, ValueError):\n        raise ValueError(\"a native brain journal record is required\") from None\n",
+          "ast_sha256": "74108be9669ea3dfe77f47284aadb1a61181fdddb85c023c793989b9b6b67014"
+        },
+        "_needs_modern_checkpoint": {
+          "first_line": 111,
+          "last_line": 117,
+          "source": "def _needs_modern_checkpoint(entries: list[JournalEntry]) -> bool:\n    \"\"\"Keep legacy18 closed; existing modern counts also carry new version1 kinds.\"\"\"\n    legacy_kinds = get_args(LegacyRecordKind)\n    return any(\n        entry.record.v == TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds\n        for entry in entries\n    )\n",
+          "ast_sha256": "897e0f4b005b17ea14305ac78231577d6059ec3d212279f6d6761047b0a427c2"
+        },
+        "_kind_counts_v2": {
+          "first_line": 127,
+          "last_line": 128,
+          "source": "def _kind_counts_v2(counts: Counter[RecordKind]) -> tuple[JournalKindCount, ...]:\n    return tuple(JournalKindCount(kind=kind, count=counts[kind]) for kind in sorted(counts))\n",
+          "ast_sha256": "3281fe893a59657b307ddd309b4e3a0b0ea151b6a1824f217598e2d1a27fb7d8"
+        },
+        "BrainJournal.replay": {
+          "first_line": 180,
+          "last_line": 183,
+          "source": "    def replay(self) -> tuple[JournalEntry, ...]:\n        \"\"\"An immutable snapshot of the verified, durably recovered native entries.\"\"\"\n        self._healthy()\n        return tuple(self._entries)\n",
+          "ast_sha256": "ee59b09739d8eecae491e9a2bc853253414b3e9a7c991bd07bfc1a67095fa834"
+        },
+        "BrainJournal.append": {
+          "first_line": 185,
+          "last_line": 204,
+          "source": "    def append(self, record: JournalRecord) -> JournalEntry:\n        \"\"\"Durably append one strict application record before its downstream effect.\n\n        DAY_ANCHOR/CHECKPOINT are journal-owned. Invalid caller inputs produce no\n        line; I/O or strategy failures latch this owner and never return success.\n        \"\"\"\n        self._healthy()\n        native = _native_record(record)\n        if native.kind in {RecordKind.DAY_ANCHOR, RecordKind.CHECKPOINT}:\n            raise ValueError(\"journal boundary records are journal-owned\")\n        now = self._now()\n        day = native.at_utc_ns // _DAY_NS\n        if day != now // _DAY_NS or (self._day is not None and day < self._day):\n            raise ValueError(\"a record belongs to the current journal day\")\n        try:\n            self._day_for(day, now)\n            return self._append(native)\n        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.\n            self._broken = True\n            raise JournalBrokenError from None\n",
+          "ast_sha256": "dd965e4e78de543d44b2d6d466b9a51fbc2dfc40e7cd63471575ee70347188d5"
+        },
+        "BrainJournal._restore": {
+          "first_line": 265,
+          "last_line": 290,
+          "source": "    def _restore(self) -> None:\n        # Resolve names through the held directory descriptor, never a second pathname lookup.\n        names = os.listdir(self._directory())  # noqa: PTH208 - descriptor-relative traversal.\n        daily = sorted((_name_day(name), name) for name in names)\n        for index, (day, name) in enumerate(daily):\n            old_tip = self.tip\n            previous_count = self._day_count\n            fd = os.open(name, _READ_FLAGS, dir_fd=self._directory())\n            try:\n                info = os.fstat(fd)\n                if not _private_file(info):\n                    raise JournalBrokenError\n                entries = self._read(fd, old_tip)\n                self._restore_day(day, entries, old_tip, previous_count)\n                if index < len(daily) - 1 and entries[-1].record.kind is not RecordKind.CHECKPOINT:\n                    raise JournalBrokenError\n                _sync(fd)\n                self._identity = (info.st_dev, info.st_ino)\n                self._size = info.st_size\n            finally:\n                os.close(fd)\n            self._name = name\n        _sync(self._directory())\n        if self._name is not None:\n            self._file_fd = os.open(self._name, _APPEND_FLAGS, dir_fd=self._directory())\n            self._held_file()\n",
+          "ast_sha256": "89bb6917727579081c9d1753099b865feba9cc270e32ed6b186d0970b2bedb60"
+        },
+        "BrainJournal._read": {
+          "first_line": 292,
+          "last_line": 302,
+          "source": "    @staticmethod\n    def _read(fd: int, start: str) -> tuple[JournalEntry, ...]:\n        lines: list[bytes] = []\n        with os.fdopen(os.dup(fd), \"rb\") as stream:\n            while line := stream.readline(MAX_LINE_BYTES + 2):\n                if not line.endswith(b\"\\n\") or len(line) > MAX_LINE_BYTES + 1:\n                    raise JournalBrokenError\n                lines.append(line[:-1])\n        if not lines:\n            raise JournalBrokenError\n        return verify_chain(lines, start=start)\n",
+          "ast_sha256": "473ecd6a97f614c6c33fae79fa03c5498fceb5435fbcffa4c34d6bdd7d1d1e1a"
+        },
+        "BrainJournal._restore_day": {
+          "first_line": 304,
+          "last_line": 326,
+          "source": "    def _restore_day(\n        self, day: int, entries: tuple[JournalEntry, ...], previous_tip: str, previous_count: int\n    ) -> None:\n        anchor = entries[0].record\n        if not isinstance(anchor, DayAnchorRecord) or (\n            anchor.utc_day != day\n            or anchor.at_utc_ns // _DAY_NS != day\n            or anchor.previous_last_hash != previous_tip\n            or anchor.previous_records != previous_count\n        ):\n            raise JournalBrokenError\n        self._day = day\n        self._counts.clear()\n        self._day_count = 0\n        for index, entry in enumerate(entries):\n            record = entry.record\n            if index and isinstance(record, DayAnchorRecord):\n                raise JournalBrokenError\n            if isinstance(record, (CheckpointRecord, CheckpointRecordV2)):\n                self._check_checkpoint(record)\n            elif record.at_utc_ns // _DAY_NS != day:\n                raise JournalBrokenError\n            self._published(entry)\n",
+          "ast_sha256": "6101462db78742fb42bdfb53c3b932b5df8b48e2cb33a572af4d4aaf28a2eca0"
+        },
+        "BrainJournal._check_checkpoint": {
+          "first_line": 328,
+          "last_line": 339,
+          "source": "    def _check_checkpoint(self, record: CheckpointRecord | CheckpointRecordV2) -> None:\n        needs_v2 = _needs_modern_checkpoint(self._entries)\n        if needs_v2 != isinstance(record, CheckpointRecordV2):\n            raise JournalBrokenError\n        expected_counts = _kind_counts_v2(self._counts) if needs_v2 else _kind_counts(self._counts)\n        if (\n            record.utc_day != self._day\n            or record.records != self._day_count\n            or record.kind_counts != expected_counts\n            or record.state_sha256 != self._state_digest(tuple(self._entries))\n        ):\n            raise JournalBrokenError\n",
+          "ast_sha256": "5f63730c48c98131b3eab7c1b33847bc326dc597c01e3b87a77749e9cc3ff339"
+        },
+        "BrainJournal._checkpoint": {
+          "first_line": 372,
+          "last_line": 393,
+          "source": "    def _checkpoint(self, now: int) -> JournalEntry:\n        if self._day is None:\n            raise JournalBrokenError\n        if _needs_modern_checkpoint(self._entries):\n            return self._append(\n                CheckpointRecordV2(\n                    at_utc_ns=now,\n                    utc_day=self._day,\n                    records=self._day_count,\n                    kind_counts=_kind_counts_v2(self._counts),\n                    state_sha256=self._state_digest(tuple(self._entries)),\n                )\n            )\n        return self._append(\n            CheckpointRecord(\n                at_utc_ns=now,\n                utc_day=self._day,\n                records=self._day_count,\n                kind_counts=_kind_counts(self._counts),\n                state_sha256=self._state_digest(tuple(self._entries)),\n            )\n        )\n",
+          "ast_sha256": "7a96330d12bfa5518bcb29d8a66e0f020d7f547c83978b5f0422b63ddd9ee282"
+        },
+        "BrainJournal._append": {
+          "first_line": 409,
+          "last_line": 422,
+          "source": "    def _append(self, record: JournalRecord) -> JournalEntry:\n        entry = read_entry(JournalEntry.seal(self.tip, record).line())\n        body = entry.line() + b\"\\n\"\n        fd = self._held_file()\n        offset = 0\n        while offset < len(body):\n            count = _write(fd, body[offset:])\n            if not 0 < count <= len(body) - offset:\n                raise JournalBrokenError\n            offset += count\n        _sync(fd)\n        self._size += len(body)\n        self._published(entry)\n        return entry\n",
+          "ast_sha256": "88eeec37f660abc79f3c28ca598e1b45ca6eb7957ec417fb65f700878c06f4d6"
+        },
+        "BrainJournal._published": {
+          "first_line": 424,
+          "last_line": 427,
+          "source": "    def _published(self, entry: JournalEntry) -> None:\n        self._entries.append(entry)\n        self._counts[entry.record.kind] += 1\n        self._day_count += 1\n",
+          "ast_sha256": "d8866705a6f34ba1d72649770dfe4d7b3b0fbb42057ee7f2e852bf65ffd334c9"
+        }
+      }
+    },
+    "src/trader/agent/brain/providers_state.py": {
+      "file_sha256": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+      "definitions": {
+        "_native_line": {
+          "first_line": 37,
+          "last_line": 47,
+          "source": "def _native_line(entry: object) -> bytes:\n    if type(entry) is not JournalEntry or not isinstance(entry.record, JournalRecord):\n        raise JournalBrokenError\n    record = entry.record\n    if (\n        type(record.kind) is not RecordKind\n        or type(record.v) is not int\n        or type(record) is not RECORD_PAIRS.get((record.kind, record.v))\n    ):\n        raise JournalBrokenError\n    return entry.line()\n",
+          "ast_sha256": "46e6798711c85e6f8f9abf9047b7c9acf8788d39b7af6baafa25e323ff8a2ee0"
+        },
+        "_project": {
+          "first_line": 50,
+          "last_line": 71,
+          "source": "def _project(\n    entries: tuple[JournalEntry, ...],\n) -> dict[_AccountKey, tuple[ProviderStateRecord, ...]]:\n    \"\"\"Check native linkage and declared previous states, never infer missing history.\"\"\"\n    if type(entries) is not tuple:\n        raise JournalBrokenError\n    try:\n        native = verify_chain(tuple(_native_line(entry) for entry in entries))\n    except (TypeError, ValueError):\n        raise JournalBrokenError from None\n    histories: dict[_AccountKey, list[ProviderStateRecord]] = {}\n    for entry in native:\n        record = entry.record\n        if not isinstance(record, ProviderStateRecord):\n            continue\n        key = record.provider_id, record.account_id\n        previous = histories.get(key)\n        expected = previous[-1].state if previous else None\n        if record.previous is not expected:\n            raise JournalBrokenError\n        histories.setdefault(key, []).append(record)\n    return {key: tuple(history) for key, history in histories.items()}\n",
+          "ast_sha256": "acf051e2f4ff5cdfa738d5fb745bdf724e4430ff98562e3df99c588cebe92133"
+        },
+        "provider_state_digest": {
+          "first_line": 79,
+          "last_line": 86,
+          "source": "def provider_state_digest(entries: tuple[JournalEntry, ...]) -> str:\n    \"\"\"Hash sorted native last-record bodies with the existing canonical SHA-256.\n\n    Journal checkpoints pass only the prefix BEFORE their own record. Boundary\n    and unrelated records are not provider-state rows. This function grants no\n    readiness or origin authority and introduces no record/hash envelope.\n    \"\"\"\n    return canonical_sha256(tuple(record.body() for record in _snapshot(_project(entries))))\n",
+          "ast_sha256": "f77c7f59f13b43016326f57bd41661dde04f848f825f4b6a7c82d90d68d627d6"
+        }
+      }
+    },
+    "src/trader/agent/brain/budget.py": {
+      "file_sha256": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "definitions": {
+        "_replay": {
+          "first_line": 66,
+          "last_line": 68,
+          "source": "def _replay(journal: BrainJournal) -> tuple[JournalEntry, ...]:\n    # Native owner's replay, then fresh validators; instance callbacks cannot replace it.\n    return tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal))\n",
+          "ast_sha256": "505db07b5ef1deb0749aeec548544df0fb26b83dc2706791b000cb47beb352e5"
+        },
+        "_debits": {
+          "first_line": 71,
+          "last_line": 101,
+          "source": "def _debits(\n    entries: tuple[JournalEntry, ...],\n) -> tuple[dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:\n    dispatched: dict[str, AiDispatchRecord] = {}\n    completed: dict[str, AiCallRecord] = {}\n    for entry in entries:\n        record = entry.record\n        if isinstance(record, AiDispatchRecord):\n            if record.request_id in dispatched or record.request_id in completed:\n                raise JournalBrokenError\n            dispatched[record.request_id] = record\n        elif isinstance(record, AiCallRecord):\n            if record.request_id in completed:\n                raise JournalBrokenError\n            debit = dispatched.get(record.request_id)\n            if debit is not None and (\n                debit.provider_id,\n                debit.account_id,\n                debit.model_id,\n                debit.role,\n                debit.purpose,\n            ) != (\n                record.result.provider_id,\n                record.result.account_id,\n                record.result.model,\n                record.role,\n                record.purpose,\n            ):\n                raise JournalBrokenError\n            completed[record.request_id] = record\n    return dispatched, completed\n",
+          "ast_sha256": "742da83f0a2b574fa645bc9e6d5cfa103005d24b976733ccf681f74a70c4ecae"
+        },
+        "CallBudget._ledger": {
+          "first_line": 256,
+          "last_line": 263,
+          "source": "    def _ledger(\n        self, now: int\n    ) -> tuple[tuple[JournalEntry, ...], dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:\n        entries = _replay(self._journal)\n        if any(entry.record.at_utc_ns > now for entry in entries):\n            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)\n        dispatches, completed = _debits(entries)\n        return entries, dispatches, completed\n",
+          "ast_sha256": "4ec06d62f782b9c190e206db98224ab726660209d6091ae6ccb4d2d34de5ceda"
+        },
+        "CallBudget.view": {
+          "first_line": 315,
+          "last_line": 338,
+          "source": "    def view(self, provider: ProviderId) -> BudgetView:\n        limits = self._settings.budget(provider)\n        now = self._now()\n        entries, dispatches, completed = self._ledger(now)\n        calls = self._calls(provider, dispatches, completed)\n        pending = sum(\n            record.provider_id is provider\n            and key not in completed\n            and record.deadline_utc_ns >= now\n            for key, record in dispatches.items()\n        )\n        hour, five_hours, day, week = (\n            sum(now - at < window for at in calls)\n            for window in (_HOUR_NS, 5 * _HOUR_NS, _DAY_NS, _WEEK_NS)\n        )\n        return BudgetView(\n            provider,\n            hour,\n            five_hours,\n            day,\n            week,\n            pending,\n            self._cadence(provider, limits, entries, now),\n        )\n",
+          "ast_sha256": "60dd89d57f833fa922b0a7f51bdd6e54d3c401481a6d4a8af82a889ff10779d3"
+        }
+      }
+    }
+  },
+  "note": "Only already known source declarations were read through UTF-8 AST; application modules were not imported."
+}

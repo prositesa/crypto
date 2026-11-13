@@ -1,0 +1,936 @@
+--- a/src/trader/risk/memory_store.py
++++ b/src/trader/risk/memory_store.py
+@@ -24,18 +24,21 @@
+ It grants no runtime allocation, dispatch or durable restoration authority.
+ """
+ 
++import copyreg
++import sys
+ from _thread import LockType
+ from asyncio import Lock as AdmissionLock
+ from collections import Counter
+-from collections.abc import Callable, Mapping
++from collections.abc import Awaitable, Callable, Mapping
+ from contextlib import AbstractAsyncContextManager
+ from dataclasses import dataclass, fields, is_dataclass, replace
+ from decimal import Decimal
+ from fractions import Fraction
+ from math import gcd
+ from threading import Lock
+-from types import FunctionType, MappingProxyType
+-from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeGuard
++from types import FunctionType, MappingProxyType, MethodType
++from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, TypeGuard
++from weakref import WeakKeyDictionary, ref
+ 
+ from pydantic import BaseModel, TypeAdapter
+ 
+@@ -2324,3 +2327,571 @@
+     from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 - exact original paper.db owner cycle
+ 
+     return type(value) in (DurableRiskRepository, NativePaperRiskRepository)
++
++
++def _build_owned_clock_issued(values: tuple[Any, ...]) -> Callable[[object], tuple[Any, Any]]:
++    (
++        carrier,
++        error,
++        expected_fields,
++        kind,
++        method_type,
++        raw_any,
++        raw_dict,
++        raw_get,
++        raw_set,
++        raw_str,
++        raw_tuple,
++        raw_type,
++        raw_vars,
++        raw_zip,
++        records,
++        prober_fields,
++    ) = values
++
++    def issued(controller: object) -> tuple[Any, Any]:
++        if raw_type(controller) is not kind:
++            raise error("owned Clock exact original controller required")
++        storage = raw_get(controller, "__dict__")
++        if (
++            raw_type(storage) is not raw_dict
++            or raw_any(raw_type(name) is not raw_str for name in storage)
++            or raw_set(storage) != expected_fields
++        ):
++            raise error("owned Clock original controller storage changed")
++        row = records.get(controller)
++        origin = storage.get("_publication_origin")
++        if (
++            row is None
++            or row[0]() is not origin
++            or raw_type(origin) is not method_type
++            or (origin.__func__ is not carrier)
++        ):
++            raise error("owned Clock original controller issuance required")
++        captured = origin.__self__
++        if (
++            raw_type(captured) is not raw_tuple
++            or raw_any(
++                (
++                    storage.get(name) is not value
++                    for name, value in raw_zip(
++                        ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"),
++                        captured[:6],
++                        strict=True,
++                    )
++                )
++            )
++            or raw_type(captured[0]) is not captured[8]
++            or (raw_vars(captured[8]).get("__dict__") is not captured[9])
++            or (captured[9].__get__(captured[0], captured[8]) is not captured[7])
++            or (captured[7].get("_publication") is not captured[6])
++            or (raw_get(captured[5], "__dict__") is not captured[10])
++            or raw_any(raw_type(name) is not raw_str for name in captured[10])
++            or (raw_set(captured[10]) != prober_fields)
++            or (captured[10].get("_clock") is not captured[2])
++            or (captured[10].get("_policy") is not captured[11])
++        ):
++            raise error("owned Clock original producer collaborators changed")
++        return (captured, row)
++
++    return issued
++
++
++def _build_owned_clock_capture(values: tuple[Any, ...]) -> Callable[[object], _Root]:
++    error, issued, raw_get, raw_type, records, root_type = values
++
++    def capture(controller: object) -> _Root:
++        captured, _row = issued(controller)
++        with captured[6]:
++            base: _Root = captured[7]["_root"]
++            row = records.get(controller)
++            if (
++                raw_type(base) is not root_type
++                or row is None
++                or row[0]() is not raw_get(controller, "_publication_origin")
++                or (row[1] is not base.clock)
++            ):
++                raise error("owned Clock genuine current producer publication required")
++            return base
++
++    return capture
++
++
++def _build_owned_clock_require(values: tuple[Any, ...]) -> Callable[[object, object, object], bool]:
++    error, issued, originals, originals_code, owned_type, raw_type, records, root_type, scope = (
++        values
++    )
++
++    def require(controller: object, repository: object, owned: object) -> bool:
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        captured, _row = issued(controller)
++        if captured[0] is not repository or raw_type(owned) is not owned_type:
++            raise error("owned Clock exact original publication required")
++        with captured[6]:
++            current = captured[7]["_root"]
++            row = records.get(controller)
++            if raw_type(current) is not root_type or row is None:
++                raise error("owned Clock exact original root required")
++            return row[1] is owned and current.clock is owned
++
++    return require
++
++
++def _build_owned_clock_constructor(
++    values: tuple[Any, ...],
++) -> Callable[[OwnedClockController, NativeRiskRepository, OwnedClockConfig], None]:
++    (
++        _copy_config,
++        _copy_policy,
++        _estimator,
++        _native,
++        carrier,
++        error,
++        kind,
++        method_type,
++        originals,
++        originals_code,
++        owned_type,
++        raw_hasattr,
++        raw_type,
++        raw_vars,
++        records,
++        root_type,
++        scope,
++        raw_setattr,
++        type_error,
++        weak_ref,
++        raw_get,
++    ) = values
++
++    def construct(
++        self: OwnedClockController, repository: NativeRiskRepository, config: OwnedClockConfig
++    ) -> None:
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        if raw_type(self) is not kind or self in records:
++            raise type_error("the repository constructs its one fixed clock controller")
++        if not _native(repository) or raw_hasattr(repository, "_clock_controller"):
++            raise type_error("the repository constructs its one fixed clock controller")
++        configured = _copy_config(config)
++        self._repository = repository
++        self._source = configured.source
++        self._clock = configured.clock
++        self._time_source = configured.time_source
++        self._policy = _copy_policy(configured.policy)
++        self._prober = _estimator(self._clock, _copy_policy(self._policy))
++        repository_type = raw_type(repository)
++        descriptor = raw_vars(repository_type)["__dict__"]
++        repository_storage = descriptor.__get__(repository, repository_type)
++        prober_storage = raw_get(self._prober, "__dict__")
++        origin = method_type(
++            carrier,
++            (
++                repository,
++                self._source,
++                self._clock,
++                self._time_source,
++                self._policy,
++                self._prober,
++                repository_storage["_publication"],
++                repository_storage,
++                repository_type,
++                descriptor,
++                prober_storage,
++                prober_storage["_policy"],
++            ),
++        )
++        raw_setattr(self, "_publication_origin", origin)
++        with repository_storage["_publication"]:
++            initial = repository_storage["_root"]
++            if raw_type(initial) is not root_type or raw_type(initial.clock) is not owned_type:
++                raise error("owned Clock exact original initial root required")
++            records[self] = (weak_ref(origin), initial.clock)
++
++    return construct
++
++
++def _build_owned_clock_probe_once(
++    values: tuple[Any, ...],
++) -> Callable[[OwnedClockController], Awaitable[ClockProbeInstalled | ClockInstallStale]]:
++    _installed: type[ClockProbeInstalled]
++    _stale: type[ClockInstallStale]
++    (
++        _copy_sample,
++        _installed,
++        _owned,
++        _root,
++        _snapshot,
++        _stale,
++        _view,
++        capture,
++        error,
++        issued,
++        originals,
++        originals_code,
++        records,
++        scope,
++    ) = values
++
++    async def probe_once(self: OwnedClockController) -> ClockProbeInstalled | ClockInstallStale:
++        """Measure off-lock and install only against the actual whole predecessor."""
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        captured, _row = issued(self)
++        base = capture(self)
++        measured = await captured[5].probe_once_async(captured[3])
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        issued(self)
++        sample = _copy_sample(measured)
++        retained = (*base.clock.snapshot.samples, sample)[-captured[4].sample_count :]
++        owned = _owned(
++            captured[1], _snapshot(policy=captured[4], samples=retained, invalidated=False)
++        )
++        candidate = _root(
++            base.head, base.books, base.receipts, base.contexts, base.records, owned, base.market
++        )
++        installed = _installed(sample, _view(owned.source, owned.snapshot))
++        stale = _stale(sample)
++        with captured[6]:
++            if captured[7]["_root"] is base:
++                issued(self)
++                captured[7]["_root"] = candidate
++                records[self] = (_row[0], owned)
++                published = True
++            else:
++                published = False
++        return installed if published else stale
++
++    return probe_once
++
++
++def _build_owned_clock_invalidate(
++    values: tuple[Any, ...],
++) -> Callable[[OwnedClockController], ClockSourceView]:
++    _view: type[ClockSourceView]
++    (
++        _owned,
++        _root,
++        _snapshot,
++        _view,
++        error,
++        issued,
++        originals,
++        originals_code,
++        raw_type,
++        records,
++        root_type,
++        scope,
++    ) = values
++
++    def invalidate(self: OwnedClockController) -> ClockSourceView:
++        """Publish invalidation over latest financial references; never drop control."""
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        captured, _row = issued(self)
++        owned = _owned(captured[1], _snapshot(policy=captured[4], samples=(), invalidated=True))
++        returned = _view(owned.source, owned.snapshot)
++        with captured[6]:
++            latest = captured[7]["_root"]
++            row = records.get(self)
++            if raw_type(latest) is not root_type or row is None or row[1] is not latest.clock:
++                raise error("owned Clock genuine current producer publication required")
++            captured[7]["_root"] = _root(
++                latest.head,
++                latest.books,
++                latest.receipts,
++                latest.contexts,
++                latest.records,
++                owned,
++                latest.market,
++            )
++            records[self] = (_row[0], owned)
++        return returned
++
++    return invalidate
++
++
++def _complete_owned_clock_publications(
++    _builders: tuple[Callable[[tuple[Any, ...]], Any], ...] = (
++        _build_owned_clock_issued,
++        _build_owned_clock_capture,
++        _build_owned_clock_require,
++        _build_owned_clock_constructor,
++        _build_owned_clock_probe_once,
++        _build_owned_clock_invalidate,
++    ),
++) -> Callable[[object, object, object], bool]:
++    require: Callable[[object, object, object], bool]
++    raw_setattr = setattr
++    "Close the original producers over private weak publication provenance."
++    scope = globals()
++    modules, sys_scope = (sys.modules, vars(sys))
++    module, module_type = (modules[__name__], type(sys))
++    kind, raw_type, raw_vars, raw_get = (OwnedClockController, type, vars, object.__getattribute__)
++    raw_any, raw_dict, raw_tuple, raw_zip = (any, dict, tuple, zip)
++    raw_len, raw_hasattr, type_error = (len, hasattr, TypeError)
++    raw_set, raw_str, function_type = (frozenset, str, FunctionType)
++    method_type, weak_ref = (MethodType, ref)
++    error = InvalidCommit
++    root_type, owned_type = (_Root, _OwnedClock)
++    _owned, _root = (_OwnedClock, _Root)
++    _copy_config, _copy_policy = (_copy_clock_config, _copy_clock_policy)
++    _copy_sample, _snapshot = (_copy_clock_sample, _new_clock_snapshot)
++    _estimator, _view = (ClockOffsetEstimator, ClockSourceView)
++    _installed, _stale, _native = (ClockProbeInstalled, ClockInstallStale, is_native_repository)
++    records: WeakKeyDictionary[Any, tuple[ref[MethodType], _OwnedClock]] = WeakKeyDictionary()
++    prober_fields = raw_set(("_clock", "_policy", "_samples", "_invalidated"))
++    expected_fields = raw_set(
++        (
++            "_repository",
++            "_source",
++            "_clock",
++            "_time_source",
++            "_policy",
++            "_prober",
++            "_publication_origin",
++        )
++    )
++
++    def carrier(_originals: object) -> None:
++        raise error("owned Clock publication origin is not a callable operation")
++
++    def originals() -> None:
++        if (
++            raw_type(module) is not module_type
++            or sys_scope.get("modules") is not modules
++            or modules.get("trader.risk.memory_store") is not module
++            or (raw_vars(module) is not scope)
++            or (scope.get("OwnedClockController") is not kind)
++            or (scope.get("_require_owned_clock_publication") is not require)
++            or raw_any((scope.get(name) is not value for name, value in aliases))
++            or raw_any(
++                (
++                    raw_len(raw_vars(owner)) != raw_len(layout)
++                    or raw_any((raw_vars(owner).get(name) is not value for name, value in layout))
++                    or owner.__mro__ is not mro
++                    for owner, layout, mro in classes
++                )
++            )
++            or raw_any(
++                (
++                    fn.__code__ is not code
++                    or fn.__globals__ is not namespace
++                    or fn.__closure__ is not closure
++                    or (fn.__defaults__ is not defaults)
++                    or (fn.__kwdefaults__ is not keywords)
++                    or raw_any(
++                        (
++                            cell.cell_contents is not value
++                            for cell, value in raw_zip(closure or (), cells, strict=True)
++                        )
++                    )
++                    for fn, code, namespace, closure, cells, defaults, keywords in functions
++                )
++            )
++            or raw_any(
++                (
++                    (name in namespace) is not present
++                    or (
++                        namespace.get(name) is not value
++                        if present
++                        else builtin.get(name) is not value
++                    )
++                    for namespace, builtin, name, present, value in operands
++                )
++            )
++        ):
++            raise error("owned Clock original publication definitions required")
++
++    originals_code = originals.__code__
++    issued = _builders[0](
++        (
++            carrier,
++            error,
++            expected_fields,
++            kind,
++            method_type,
++            raw_any,
++            raw_dict,
++            raw_get,
++            raw_set,
++            raw_str,
++            raw_tuple,
++            raw_type,
++            raw_vars,
++            raw_zip,
++            records,
++            prober_fields,
++        )
++    )
++    capture = _builders[1]((error, issued, raw_get, raw_type, records, root_type))
++    require = _builders[2](
++        (error, issued, originals, originals_code, owned_type, raw_type, records, root_type, scope)
++    )
++    construct = _builders[3](
++        (
++            _copy_config,
++            _copy_policy,
++            _estimator,
++            _native,
++            carrier,
++            error,
++            kind,
++            method_type,
++            originals,
++            originals_code,
++            owned_type,
++            raw_hasattr,
++            raw_type,
++            raw_vars,
++            records,
++            root_type,
++            scope,
++            raw_setattr,
++            type_error,
++            weak_ref,
++            raw_get,
++        )
++    )
++    probe_once = _builders[4](
++        (
++            _copy_sample,
++            _installed,
++            _owned,
++            _root,
++            _snapshot,
++            _stale,
++            _view,
++            capture,
++            error,
++            issued,
++            originals,
++            originals_code,
++            records,
++            scope,
++        )
++    )
++    invalidate = _builders[5](
++        (
++            _owned,
++            _root,
++            _snapshot,
++            _view,
++            error,
++            issued,
++            originals,
++            originals_code,
++            raw_type,
++            records,
++            root_type,
++            scope,
++        )
++    )
++    for name, fn in (
++        ("__init__", construct),
++        ("probe_once", probe_once),
++        ("invalidate", invalidate),
++    ):
++        fn.__name__, fn.__qualname__ = (name, "OwnedClockController." + name)
++        setattr(kind, name, fn)
++    dependencies = (_copy_config, _copy_policy, _copy_sample, _snapshot, _native)
++    inspected = (
++        kind,
++        root_type,
++        owned_type,
++        OwnedClockConfig,
++        ClockOffsetSnapshot,
++        ClockSourceView,
++        ClockProbeInstalled,
++        ClockInstallStale,
++        ClockOffsetEstimator,
++    )
++    for owner in inspected:
++        vars(copyreg)["_slotnames"](owner)
++    classes = raw_tuple(
++        (owner, raw_tuple(raw_vars(owner).items()), owner.__mro__) for owner in inspected
++    )
++    functions: list[Any] = []
++    operations: list[Any] = [
++        carrier,
++        construct,
++        probe_once,
++        invalidate,
++        issued,
++        capture,
++        require,
++        originals,
++        *dependencies,
++    ]
++    for owner in inspected:
++        for value in raw_vars(owner).values():
++            if raw_type(value) is function_type:
++                operations.append(value)
++            elif raw_type(value) in (staticmethod, classmethod):
++                operations.append(value.__func__)
++            elif raw_type(value) is property:
++                operations.extend(
++                    fn for fn in (value.fget, value.fset, value.fdel) if fn is not None
++                )
++    operands = raw_tuple(
++        (
++            fn.__globals__,
++            fn.__builtins__,
++            name,
++            name in fn.__globals__,
++            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
++        )
++        for fn in dependencies
++        for name in fn.__code__.co_names
++    )
++    aliases = raw_tuple(
++        (name, scope[name])
++        for name in (
++            "_Root",
++            "_OwnedClock",
++            "OwnedClockConfig",
++            "ClockOffsetSnapshot",
++            "ClockSourceView",
++            "ClockProbeInstalled",
++            "ClockInstallStale",
++            "ClockOffsetEstimator",
++            "_copy_clock_config",
++            "_copy_clock_policy",
++            "_copy_clock_sample",
++            "_new_clock_snapshot",
++            "is_native_repository",
++            "InvalidCommit",
++        )
++    )
++    functions.extend(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            raw_tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in operations
++    )
++    return require
++
++
++_require_owned_clock_publication = _complete_owned_clock_publications()
++del _complete_owned_clock_publications
++del (
++    _build_owned_clock_issued,
++    _build_owned_clock_capture,
++    _build_owned_clock_require,
++    _build_owned_clock_constructor,
++    _build_owned_clock_probe_once,
++    _build_owned_clock_invalidate,
++)
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -87,6 +87,7 @@
+     _receipt,
+     _replayed_context,
+     _request,
++    _require_owned_clock_publication,
+     _Root,
+     _stamp,
+     _state_audit,
+@@ -2774,6 +2775,7 @@
+         (name, operation, operation.__code__, operation.__globals__)
+         for name in (
+             "_system_execution_current",
++            "_require_owned_clock_publication",
+             "_protection_risk_operation",
+             "_native_paper_economic_access",
+             "_bind_system_execution",
+@@ -2806,6 +2808,7 @@
+             "_operating_runtime_operations",
+             "_operating_preparation_current",
+             "_protection_risk_operation",
++            "_require_owned_clock_publication",
+         }
+     )
+     for kind in (
+@@ -3329,6 +3332,7 @@
+         operating_state: object | None = None,
+         operating_deadline_ns: int | None = None,
+     ) -> None:
++        _system_execution_originals()
+         task = asyncio.current_task()
+         if (
+             seal is not _NATIVE_PAPER_WORK_SEAL
+@@ -3341,7 +3345,11 @@
+         _stamp(expected)  # Original strict coordinates; retain original capture identity below.
+         before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
+         if (
+-            (unit is None and expected != owner._current(before, RiskBook.PAPER))  # noqa: SLF001 -- Original current-stamp condition, preserved for every original work kind.
++            not (
++                unit is None
++                or _require_owned_clock_publication(owner._clock_controller, owner, before.clock)  # noqa: SLF001 -- Original same-owner Clock provenance.
++            )
++            or (unit is None and expected != owner._current(before, RiskBook.PAPER))  # noqa: SLF001 -- Original current-stamp condition, preserved for every original work kind.
+             or (
+                 (operating_state is not None or operating_deadline_ns is not None)
+                 and not _require_native_paper_system_execution(
+@@ -3854,7 +3862,7 @@
+             and current.receipts is before.receipts
+             and current.contexts is before.contexts
+             and current.records is before.records
+-            and current.clock is before.clock
++            and _require_owned_clock_publication(self._controller, self._owner, current.clock)
+         )
+ 
+     def check(self, *, caller: bool) -> None:
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -46,9 +46,11 @@
+ import sys
+ import threading
+ from contextlib import contextmanager
++from copy import copy
+ from dataclasses import replace
+-from types import MappingProxyType
++from types import MappingProxyType, MethodType, ModuleType
+ from typing import TYPE_CHECKING, Any
++from weakref import ReferenceType
+ 
+ import pytest
+ 
+@@ -62,6 +64,7 @@
+     synthetic_verify_order_discharge,
+ )
+ from trader.execution.engine import ExecStatus
++from trader.risk import memory_store as clock_owner
+ from trader.risk import native_paper as native_work
+ from trader.risk.engine import RiskEngine
+ from trader.risk.memory_store import InvalidCommit, Stale, _Root
+@@ -90,6 +93,7 @@
+     complete_primary_effects_pending,
+ )
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock_service import ClockRefreshResult
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import EffectKind, OrderState
+ from trader_domain.risk_intent import RiskBook
+@@ -1062,6 +1066,181 @@
+         assert work.check_prewrite() is True
+ 
+ 
++def _actual_clock_publication_data_refusals(work: NativePaperWork) -> None:
++    controller, owner = (work._controller, work._owner)
++    current = owner._capture_root()
++    require = clock_owner._require_owned_clock_publication
++    own = object.__getattribute__(controller, "__dict__")
++    origin = own["_publication_origin"]
++    copied = MethodType(origin.__func__, origin.__self__)
++    assert require(controller, owner, current.clock) is True
++    assert require(controller, owner, replace(current.clock)) is False
++    assert (
++        require(controller, owner, replace(current.clock, snapshot=replace(current.clock.snapshot)))
++        is False
++    )
++    with pytest.raises(InvalidCommit):
++        require(controller, object(), current.clock)
++    assert type(origin) is MethodType
++    with pytest.raises(InvalidCommit, match="not a callable operation"):
++        origin()
++    assert copied is not origin
++    with pytest.raises(InvalidCommit):
++        require(copy(controller), owner, current.clock)
++    if current.clock is not work._before.clock:
++        assert require(controller, owner, work._before.clock) is False
++    registry = inspect.getclosurevars(require).nonlocals["records"]
++    row = registry[controller]
++    assert len(row) == 2
++    assert type(row[0]) is ReferenceType
++    assert row[0]() is origin
++    assert row[1] is current.clock
++
++
++async def _advance_genuine_stale_metadata(
++    actual: system_cases._ActualSettingChain,
++    case: InitialCase,
++    work: NativePaperWork,
++    metadata_change: str,
++) -> None:
++    if metadata_change == "quality":
++        _advance_original_decision_quality(actual, work)
++    else:
++        await _advance_original_decision_clock(case, metadata_change)
++    current, before = (case.owner._capture_root(), work._before)
++    assert current is not before
++    assert current.head == before.head
++    assert (current.clock is before.clock) is (metadata_change == "quality")
++    assert all(
++        getattr(current, name) is getattr(before, name)
++        for name in ("books", "receipts", "contexts", "records")
++    )
++
++
++async def _restore_invalidated_clock_before_recollection(
++    case: InitialCase, work: NativePaperWork, result: PaperDecisionCalculation, metadata_change: str
++) -> None:
++    if metadata_change == "invalidate":
++        calibrated = await case.clock.service.calibrate_adapter()
++        assert calibrated.usable_for_signing
++        assert work.check_returned(result, caller=False) is True
++
++
++def _actual_clock_prober_refusals(work: NativePaperWork, monkeypatch: pytest.MonkeyPatch) -> None:
++    prober = object.__getattribute__(work._controller, "__dict__")["_prober"]
++    own = object.__getattribute__(prober, "__dict__")
++    calls: list[str] = []
++
++    class Donor:
++        def __getattribute__(self, name: str) -> object:
++            calls.append(name)
++            raise AssertionError("donated prober Clock/getter executed")
++
++    for name in ("_clock", "_policy", "probe_once_async", "_probe_start"):
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, Donor())
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert work.check_prewrite() is True
++    with monkeypatch.context() as patch:
++        patch.setitem(sys.modules, clock_owner.__name__, ModuleType(clock_owner.__name__))
++        with pytest.raises(InvalidCommit):
++            work.check_prewrite()
++    assert work.check_prewrite() is True
++    assert calls == []
++
++
++def _actual_clock_publication_refusals(
++    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """An actual original Work rejects copied/foreign/donated provenance before getters."""
++    _actual_clock_publication_data_refusals(work)
++    _actual_clock_prober_refusals(work, monkeypatch)
++    controller, owner = (work._controller, work._owner)
++    current = owner._capture_root()
++    require = clock_owner._require_owned_clock_publication
++    own = object.__getattribute__(controller, "__dict__")
++    origin = own["_publication_origin"]
++    copied = MethodType(origin.__func__, origin.__self__)
++    calls: list[str] = []
++
++    class Donor:
++        def __getattribute__(self, name: str) -> object:
++            calls.append(name)
++            raise AssertionError("donated Clock provenance getter executed")
++
++    def donated(*_args: object, **_kwargs: object) -> bool:
++        calls.append("call")
++        raise AssertionError("donated Clock provenance operation executed")
++
++    for value in (copied, Donor()):
++        with monkeypatch.context() as patch:
++            patch.setitem(own, "_publication_origin", value)
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++            with pytest.raises(InvalidCommit):
++                require(controller, owner, current.clock)
++        assert own["_publication_origin"] is origin
++        assert work.check_prewrite() is True
++    for name in ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"):
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, Donor())
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert work.check_prewrite() is True
++    for name in ("probe_once", "invalidate", "capture"):
++        assert name not in own
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, donated)
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert name not in own
++        assert work.check_prewrite() is True
++    targets = (
++        (clock_owner, "_require_owned_clock_publication"),
++        (native_work, "_require_owned_clock_publication"),
++        (type(controller), "probe_once"),
++        (clock_owner, "_new_clock_snapshot"),
++    )
++    for target, name in targets:
++        with monkeypatch.context() as patch:
++            patch.setattr(target, name, donated)
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert work.check_prewrite() is True
++    with monkeypatch.context() as patch:
++        patch.setattr(type(current.clock), "snapshot", property(lambda _value: donated()))
++        with pytest.raises(InvalidCommit):
++            work.check_prewrite()
++    assert work.check_prewrite() is True
++    assert calls == []
++
++
++async def _advance_original_decision_clock(case: InitialCase, mode: str) -> None:
++    """Only the actual bound Clock service may produce a successor observation."""
++    before = case.owner._capture_root()
++    if mode == "probe":
++        assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
++    else:
++        assert mode == "invalidate"
++        case.clock.service.invalidate()
++    current = case.owner._capture_root()
++    assert current.clock is not before.clock
++    assert current.clock.source is before.clock.source
++    assert current.clock.snapshot.invalidated is (mode == "invalidate")
++    assert current.head == before.head
++    assert all(
++        getattr(current, name) is getattr(before, name)
++        for name in ("books", "receipts", "contexts", "records", "market")
++    )
++    assert (
++        clock_owner._require_owned_clock_publication(
++            case.owner.clock_source(), case.owner, current.clock
++        )
++        is True
++    )
++
++
+ def _actual_stale_signal_donor_controls(
+     work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+@@ -1195,6 +1374,11 @@
+     assert work not in case.owner._works
+     assert work not in paper._native_returns
+     assert work not in paper._native_commits
++    # A valid current Clock publication cannot revive the retired Work.
++    with pytest.raises(InvalidCommit):
++        work.check_prewrite()
++    with pytest.raises(InvalidCommit):
++        work.stale_decision()
+ 
+ 
+ def _advance_original_decision_quality(
+@@ -1249,8 +1433,9 @@
+             original.add_note("STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:" + type(cleanup).__name__)
+ 
+ 
++@pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+ ) -> None:
+     """Removing no-effect normalization closes the real owner at first stale root."""
+ 
+@@ -1261,9 +1446,9 @@
+                 read_cases._active_case(initial_inputs, monkeypatch) as active,
+                 system_cases._actual_setting_chain(active, initial_inputs) as actual,
+             ):
+-                case, original = active.case, actual.original
++                case, original = (active.case, actual.original)
+                 census = await physical_census(case)
+-                with _genuine_decision_stale_gates() as gates:
++                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                     (
+                         entered,
+                         start,
+@@ -1288,27 +1473,16 @@
+                         assert case.owner._works[work] is work._capture
+                         assert work._task is subject
+                         assert work._physical_commit is None
+-                        # The original bound producer moves metadata.
+-                        # Financial and Clock identities are asserted below.
+-                        _advance_original_decision_quality(actual, work)
+-                        current, before = case.owner._capture_root(), work._before
+-                        assert current is not before
+-                        assert current.head == before.head
+-                        assert current.clock is before.clock
+-                        assert all(
+-                            getattr(current, name) is getattr(before, name)
+-                            for name in (
+-                                "books",
+-                                "receipts",
+-                                "contexts",
+-                                "records",
+-                            )
+-                        )
++                        await _advance_genuine_stale_metadata(actual, case, work, metadata_change)
+                         _actual_stale_work_refusal_controls(work, monkeypatch)
++                        _actual_clock_publication_refusals(work, monkeypatch)
+                         start.set()
+                         await read_cases._stage(case, stale_returned, subject)
+                         result = _actual_no_effect_stale_return(case, work, returns[0])
+                         assert await physical_census(case) == census
++                        await _restore_invalidated_clock_before_recollection(
++                            case, work, result, metadata_change
++                        )
+                         stale.set()
+                         await read_cases._stage(case, full_returned, subject)
+                         _actual_recollected_full_return(case, work, result, returns[-1])

@@ -1,0 +1,17 @@
+{
+  "format": "p6.auto02-repair-author-checkpoint.v1",
+  "utc": "2026-11-13T10:11:23.803238+00:00",
+  "state": "COHERENT_BUSY_ONLY_SOURCE_AST_COMPILE_NOT_STATIC_RUNTIME_ACCEPTED",
+  "source": {
+    "path": "src/trader/sys/service/brain_canary_schedule.py",
+    "sha256": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9"
+  },
+  "runtime_and_tests_pinned": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2"
+  },
+  "baseline_receipt_sha256": "9b73acd525bd5f0d63edaaaf686badafe138f1d168bb9f2a5e014a96b61fbe7b",
+  "scope": "Conservative global ambiguity hold only when original queued IDs absent from actual heap+pending. Ephemeral set is observation, no new ownership index/permission. Existing finalqueue native notification handles resumption.",
+  "suggested_rule": "During native queue sweeps, never infer idle from the published heap alone. Treat any original queued ID not represented in the actual published heap or pending owner as busy until original publication/retirement; notifications only request fresh checks. Regression controls must interleave genuine other-provider send and original Future wake, then finish original calls/accounting before the idle oracle.",
+  "remaining": "Static onefile/inverse/freeze; Root actualnew1 repair/affected gates/review. Full verdict/backoff/startupSTATUS and Phase6 acceptance remain open."
+}

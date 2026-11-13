@@ -1,0 +1,82 @@
+--- checkpoint-001/src/trader_domain/portal_pairing_wire.py
++++ checkpoint-002/src/trader_domain/portal_pairing_wire.py
+@@ -16,8 +16,10 @@
+ FRAME_HEADER_BYTES: Final = 4
+ MAX_FRAME_BYTES: Final = 1024
+ MAX_MILLISECONDS: Final = 2**63 - 1
+-_Digest = Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{64}$")]
+-_Code = Annotated[str, Field(strict=True, pattern=r"^[A-Z2-7]{8}$")]
++_Digest = Annotated[
++    str, Field(strict=True, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
++]
++_Code = Annotated[str, Field(strict=True, min_length=8, max_length=8, pattern=r"^[A-Z2-7]{8}$")]
+ _Milliseconds = Annotated[int, Field(strict=True, ge=0, le=MAX_MILLISECONDS)]
+ 
+ 
+@@ -30,8 +32,12 @@
+ 
+ class _Closed(BaseModel):
+     model_config = ConfigDict(
+-        frozen=True, strict=True, extra="forbid", revalidate_instances="always",
+-        hide_input_in_errors=True, allow_inf_nan=False,
++        frozen=True,
++        strict=True,
++        extra="forbid",
++        revalidate_instances="always",
++        hide_input_in_errors=True,
++        allow_inf_nan=False,
+     )
+ 
+     @field_validator("v", mode="before", check_fields=False)
+@@ -95,35 +101,29 @@
+     return frame[FRAME_HEADER_BYTES:]
+ 
+ 
+-def _decode(frame: bytes, kinds: tuple[type[_Closed], ...]) -> _Closed:
++def _decode(frame: bytes, kinds: dict[str, type[_Closed]]) -> _Closed:
+     try:
+         body = _body(frame)
+         value = loads_strict(body)
+         if type(value) is not dict or canonical_bytes(value) != body:
+             raise PairingWireError
+         verb = value.get("verb")
+-        for kind in kinds:
+-            if kind.model_fields["verb"].default == verb:
+-                return kind.model_validate(value, strict=True)
+-        # Required Literal fields have no default; select using their schema.
+-        for kind in kinds:
+-            literal = kind.model_fields["verb"].annotation
+-            if getattr(literal, "__args__", ()) == (verb,):
+-                return kind.model_validate(value, strict=True)
++        if type(verb) is not str or verb not in kinds:
++            raise PairingWireError
++        return kinds[verb].model_validate(value, strict=True)
+     except (ValueError, TypeError):
+         raise PairingWireError from None
+-    raise PairingWireError
+ 
+ 
+ def decode_request(frame: bytes) -> PairingRequest:
+-    native = _decode(frame, (PairRequest, UnpairRequest))
++    native = _decode(frame, {"pair": PairRequest, "unpair": UnpairRequest})
+     if type(native) is PairRequest or type(native) is UnpairRequest:
+         return native
+     raise PairingWireError
+ 
+ 
+ def decode_reply(frame: bytes) -> PairingReply:
+-    native = _decode(frame, (PairReply, UnpairReply))
++    native = _decode(frame, {"pair.result": PairReply, "unpair.result": UnpairReply})
+     if type(native) is PairReply or type(native) is UnpairReply:
+         return native
+     raise PairingWireError
+@@ -135,7 +135,8 @@
+         raise PairingWireError
+     try:
+         native = kind.model_validate(
+-            {name: getattr(value, name) for name in kind.model_fields}, strict=True,
++            {name: getattr(value, name) for name in kind.model_fields},
++            strict=True,
+         )
+         body = canonical_bytes(native.model_dump(mode="json", warnings="error"))
+         if not 0 < len(body) <= MAX_FRAME_BYTES:

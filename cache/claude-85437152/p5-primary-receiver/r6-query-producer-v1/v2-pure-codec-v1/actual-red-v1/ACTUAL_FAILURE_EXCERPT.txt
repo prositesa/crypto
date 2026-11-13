@@ -1,0 +1,98 @@
+26: ________ test_original_query_terminal_h1_uses_v2_and_original_own_step _________
+27: 
+28:     def test_original_query_terminal_h1_uses_v2_and_original_own_step() -> None:
+29:         model = _model_sent_prefix()
+30:         calculation, value, query = _query(model, 20, canceled=True)
+31:         assert calculation.step is not None
+32:         assert tuple(effect.kind for effect in calculation.effects) == (EffectKind.RELEASE_UNFILLED,)
+33:         completion = _derive(query.event, (query,))
+34:         rows = loads_strict(completion.discharges_json.encode("ascii"))
+35:         assert type(rows) is list
+36:         row = rows[0]
+37:         assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION"
+38:         assert row["units"] == "0/1"
+39:         assert PaperPrimaryEffectCompletionV2.from_bytes(completion.to_bytes()) == completion
+40:         # Removing the original own STEP cannot borrow the reservation from elsewhere.
+41:         changed = value.model_copy(
+42:             update={"risk_codec": "UNCHANGED", "risk_json": None, "risk_payload_sha256": None}
+43:         )
+44:         with pytest.raises(PaperPrimaryEffectRefusedError, match="RESERVATION_STEP_REQUIRED"):
+45:             _derive(_row(changed, 20), ())
+46:         with pytest.raises((ValueError, AuditIntegrityError)):
+47: >           derive_primary_effect_completion(query.event.event_id, query.event.audit_sequence, value)
+48: 
+49: tests/unit/store/test_paper_primary_effect_completion_v2.py:413: 
+50: _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+51: src/trader/store/repos/paper_risk.py:1269: in derive_primary_effect_completion
+52:     origin = _native_primary_observed_origin(
+53: src/trader/store/repos/paper_risk.py:484: in _native_primary_observed_origin
+54:     checked = _primary_observed_data(canonical_bytes(origin).decode("ascii"))
+55:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+56: _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+57: 
+58: text = '{"dispatch_json":"{\\"book\\":\\"PAPER\\",\\"client_id\\":\\"entP00WW4A1T5X0ECJJXQY75C88623ZY\\",\\"family\\":\\"CRYP...":1,"served_sequence":1,"served_transition_sha256":"17fe56945972f3ddb33a45cc73c38181f76d8efa5e0bc7c73986fcd2955147b0"}'
+59: 
+60:     def _primary_observed_data(text: str) -> dict[str, Any]:
+61:         """Closed scalar replay DATA; parsing never authenticates a Source receiver."""
+62:         if type(text) is not str:
+63:             raise InvalidCommit("PAPER_PRIMARY_ORIGIN_TEXT_REQUIRED")
+64:         raw = text.encode("ascii")
+65:         value = loads_strict(raw)
+66:         fields = {
+67:             "format",
+68:             "economic_publication_id",
+69:             "economic_event_id",
+70:             "economic_audit_sequence",
+71:             "economic_cut_sha256",
+72:             "transition_event_id",
+73:             "transition_audit_sequence",
+74:             "transition_sha256",
+75:             "dispatch_json",
+76:             "saved_sequence",
+77:             "event_ordinal",
+78:             "event_count",
+79:             "events_sha256",
+80:             "previous_observation_id",
+81:             "evidence_json",
+82:             "effects_json",
+83:             "fill_ids_json",
+84:             "disposition",
+85:         }
+86:         integers = {
+87:             "economic_audit_sequence",
+88:             "transition_audit_sequence",
+89:             "saved_sequence",
+90:             "event_ordinal",
+91:             "event_count",
+92:         }
+93:         if (
+94:             type(value) is not dict
+95:             or set(value) != fields
+96:             or canonical_bytes(value) != raw
+97:             or value["format"] != "trader.native-paper-primary-observed.v1"
+98:             or value["disposition"] not in {"APPLIED", "DUPLICATE"}
+99:             or any(type(value[name]) is not int or value[name] < 0 for name in integers)
+100:             or value["event_count"] <= value["event_ordinal"]
+101:             or any(
+102:                 type(value[name]) is not str for name in fields - integers - {"previous_observation_id"}
+103:             )
+104:             or any(
+105:                 not _digest_text(value[name])
+106:                 for name in (
+107:                     "economic_publication_id",
+108:                     "economic_event_id",
+109:                     "economic_cut_sha256",
+110:                     "transition_event_id",
+111:                     "transition_sha256",
+112:                     "events_sha256",
+113:                 )
+114:             )
+115:             or (
+116:                 value["previous_observation_id"] is not None
+117:                 and not _digest_text(value["previous_observation_id"])
+118:             )
+119:         ):
+120: >           raise InvalidCommit("PAPER_PRIMARY_ORIGIN_FIELDS_CHANGED")
+121: E           trader.risk.memory_store.InvalidCommit: PAPER_PRIMARY_ORIGIN_FIELDS_CHANGED
+122: 
+123: src/trader/risk/native_paper.py:1323: InvalidCommit

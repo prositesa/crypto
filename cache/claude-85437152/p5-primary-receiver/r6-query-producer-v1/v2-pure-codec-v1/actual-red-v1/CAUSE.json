@@ -1,0 +1,25 @@
+{
+  "owner": "/root/recovery_source",
+  "status": "ACTUAL_RED_CAUSE_PROVED_TEST_EXPECTATION_ONLY_NO_REMEDY_WRITE_RELEASE_YET",
+  "case": "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_query_terminal_h1_uses_v2_and_original_own_step",
+  "actual_source": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "actual_summary_sha256": "379a38304ab78a760cdb88e1de8bf5cc185a09822a34e6710e3dd742e6c1ea7b",
+  "actual_log_sha256": "d443e56d0191f4dc80fda7f28b3157e0b8bf4079079492aaedf730759544fc96",
+  "actual_gate": "1480PASS8FAIL/CLEAN4148.2s; ONE pureV2 case and7 architecture Rootowned; no rerun",
+  "test_sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+  "risk_source_sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+  "failure_excerpt_sha256": "efd2dd9a47a04bad3ae357d3f07dd89cf459bc3bae6e96ec0fc3cf8956ee1f37",
+  "observed_trace": [
+    "log28-39 original QUERY H1 terminal own STEP, original deriveV2 and exact canonical bytes assertions execute before later failure",
+    "log40-45 missing-STEP refusal also executes before later failure",
+    "log46-55 final wrong-version V1-on-query assertion expects ValueError or AuditIntegrityError; actual old V1 calls original observed-origin parser",
+    "log60-123 original observed parser refuses exact QUERY fields as InvalidCommit PAPER_PRIMARY_ORIGIN_FIELDS_CHANGED"
+  ],
+  "original_InvalidCommit_definition": "class InvalidCommit(RiskStoreError):  # noqa: N818 - adopted repository contract name\n    \"\"\"A proposed memory unit is malformed or inconsistent; nothing is published.\"\"\"",
+  "cause": "The test expects the wrong exception classes for its negative V1 route. Original production strict-origin refusal is correct. No H1, Q payload, fixture, math, schema or producer behavior change is justified.",
+  "smallest_proposed_remedy": "Import original memory_store.InvalidCommit; replace only final negative pytest.raises tuple with InvalidCommit and anchored exact PAPER_PRIMARY_ORIGIN_FIELDS_CHANGED message, retaining all payloads/positive assertions/other tests. Stronger refusal assertion, no product change.",
+  "write_gate": "Root formal result/claim notice required before test candidate write; awaiting notice",
+  "preserve": "E2_WIP_PRESERVED.json; old source/control static reviews retained as historical runtimeUNRUN, this actual RED remains explicit.",
+  "operations": "Raw UTF8 reads, SHA and AST only; no source/test import or execution/pytest/PG/native/Git/physical change. First failure log search skipped early match mistakenly, then exact25-123 reread; no cause inferred until exact trace.",
+  "architecture_ownership": "Other7 left entirely to Root."
+}

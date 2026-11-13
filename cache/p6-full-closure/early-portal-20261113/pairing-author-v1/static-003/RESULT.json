@@ -1,0 +1,37 @@
+{
+  "status": "SOURCE_STATIC_ONLY",
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 1,
+      "stdout": "private-member-access: Private member accessed: `_anchors`\n   --> src\\trader_dash\\pairing.py:343:28\n    |\n341 |         _REVOKE.check()\n342 |         _require(\n343 |             condition=bool(self._custody._anchors)\n    |                            ^^^^^^^^^^^^^^^^^^^^^^\n344 |             and self._custody._anchors[-1].path == _STATE_ROOT\n345 |             and self._custody._uids == (PORTAL_UID,) * 3\n    |\n\nprivate-member-access: Private member accessed: `_anchors`\n   --> src\\trader_dash\\pairing.py:344:17\n    |\n342 |         _require(\n343 |             condition=bool(self._custody._anchors)\n344 |             and self._custody._anchors[-1].path == _STATE_ROOT\n    |                 ^^^^^^^^^^^^^^^^^^^^^^\n345 |             and self._custody._uids == (PORTAL_UID,) * 3\n346 |             and self._custody._gids == (PORTAL_UID,) * 3\n    |\n\nprivate-member-access: Private member accessed: `_uids`\n   --> src\\trader_dash\\pairing.py:345:17\n    |\n343 |             condition=bool(self._custody._anchors)\n344 |             and self._custody._anchors[-1].path == _STATE_ROOT\n345 |             and self._custody._uids == (PORTAL_UID,) * 3\n    |                 ^^^^^^^^^^^^^^^^^^^\n346 |             and self._custody._gids == (PORTAL_UID,) * 3\n347 |         )\n    |\n\nprivate-member-access: Private member accessed: `_gids`\n   --> src\\trader_dash\\pairing.py:346:17\n    |\n344 |             and self._custody._anchors[-1].path == _STATE_ROOT\n345 |             and self._custody._uids == (PORTAL_UID,) * 3\n346 |             and self._custody._gids == (PORTAL_UID,) * 3\n    |                 ^^^^^^^^^^^^^^^^^^^\n347 |         )\n348 |         try:\n    |\n\nprivate-member-access: Private member accessed: `_clock`\n   --> src\\trader_dash\\pairing.py:349:29\n    |\n347 |         )\n348 |         try:\n349 |             _native_sources(self._custody._clock, self._custody._random_bytes)\n    |                             ^^^^^^^^^^^^^^^^^^^^\n350 |         except _SourceChangedError:\n351 |             raise PairingHeldError from None\n    |\n\nprivate-member-access: Private member accessed: `_random_bytes`\n   --> src\\trader_dash\\pairing.py:349:51\n    |\n347 |         )\n348 |         try:\n349 |             _native_sources(self._custody._clock, self._custody._random_bytes)\n    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n350 |         except _SourceChangedError:\n351 |             raise PairingHeldError from None\n    |\n\nFound 6 errors.\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "sources_before": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "560b419e316ad0e404e2129f6119a34c01a56285df01f4b40bc5f505c37e245b",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+    "tests/unit/dash/test_pairing.py": "a816ea84fe7dbfa2f299a49b298c772c1dd607c296d0496511c79cf3e8b3f062"
+  },
+  "sources_after": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "560b419e316ad0e404e2129f6119a34c01a56285df01f4b40bc5f505c37e245b",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+    "tests/unit/dash/test_pairing.py": "a816ea84fe7dbfa2f299a49b298c772c1dd607c296d0496511c79cf3e8b3f062"
+  },
+  "runtime": "UNRUN",
+  "BLE001": "One exact-primary-preserving cleanup handler, scoped rationale; no scanner/grant waiver"
+}

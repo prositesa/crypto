@@ -1,0 +1,31 @@
+{
+  "format": "p6.auto02-tests-constructor-callback-preflight.v1",
+  "utc": "2026-11-13T09:50:28.019836+00:00",
+  "state": "PREWRITE_SOURCE_HEALTHY_CTOR_CALLBACK_PATH_CHECKED_UNMEASURED",
+  "claim": "Root919db9d66/source d477 existing AUTO01",
+  "inputs": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+    "tests/unit/service/test_brain_canary_schedule.py": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070",
+    "tests/unit/service/brain_status_fixture.py": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+    "src/trader_domain/brain_specs.py": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a"
+  },
+  "review_sha256": "c52bd6b39a6cb5fbceefc19829c80017be6774b112d949955f3d760ede15885f",
+  "reachability": [
+    "Original Runtime._pump retains paced X row locally while actual _one Y awaits original channel.send; original _queued X remains even though heap/pending omit X.",
+    "Current Automatic._busy observes original queued notdone Future and registers exact _notify_done; cancelling this actual caller-owned Future schedules actual callback, which only wakes original automatic event. Original native _pump explicitly supports future.done/cancelled; no retirement claim from cancellation.",
+    "Use genuine two-provider constructor/settings/installed-spec DATA for CODEX1133 ChatGPT and CLAUDE1131 OAuth before original Runtime construction. Same original journal/clock/Admin/files/publisher/invocation producer; real completed STATUS fixtures for both; no mutable model/spec/receipt/actor flags injected.",
+    "First let actual automatic Claude source run+complete, so its seen state comes from real one-shot submission. Preserve targetX unattempted while genuine paced HUMAN queued; then block real original Claude HUMAN CALL_INVOKE transport after native publisher journal/metadata creation.",
+    "Observe and capture targetX admission/seen while original queued ownership remains heap-hidden. Release original other-provider send, complete original other result, let native pump remove cancelled X, advance actual pacing and finish actual automatic X; all ledgers/retirements before final captured premature-admission oracle."
+  ],
+  "constructors_methods_read": [
+    "BrainRuntime original submit/_pump/_one/receive; Automatic._busy/_notify_done/check_binding",
+    "SettingsFile/BrainAdmin actual CYCLE_SET provider_idNone and TEST paths",
+    "BrainStatusFixture.StatusOwnerData.connect real protected STATUS and completed row",
+    "CoreInvocationProducer actual publisher before Channel.send; GateChannel only declares controlled transport delay DATA"
+  ],
+  "expected_failure": "Source finding conditional/unmeasured; no actual oldRED or repaired25PASS inferred. All24 priorAST fixed.",
+  "next": "Author additive one control+local fixtures only; static/freeze then Root measures original source. No source repair before result."
+}

@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto01-repaired3",
+ "label": "DIAG-AUTO01-REPAIRED3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-AUTO01-REPAIRED3-A",
+  "--",
+  "tests/unit/service/test_brain_canary_schedule.py::test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source",
+  "tests/unit/service/test_brain_canary_schedule.py::test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source",
+  "tests/unit/service/test_brain_canary_schedule.py::test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source"
+ ],
+ "before": {
+  "utc": "2026-11-13T09:43:25Z",
+  "head": "d4774afabc5fdbe31c218eafe412ed632a641e12",
+  "tree": "1fe0d01d7c4c5c3e7dc02074ce21142bb0b3dae0",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "8aaca632fabb3d92afd3546c342b3dc19b445211d8bae21de4b103edf9776d45"
+ },
+ "after": {
+  "utc": "2026-11-13T09:44:07Z",
+  "head": "d4774afabc5fdbe31c218eafe412ed632a641e12",
+  "tree": "1fe0d01d7c4c5c3e7dc02074ce21142bb0b3dae0",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "8aaca632fabb3d92afd3546c342b3dc19b445211d8bae21de4b103edf9776d45"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-AUTO01-REPAIRED3-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

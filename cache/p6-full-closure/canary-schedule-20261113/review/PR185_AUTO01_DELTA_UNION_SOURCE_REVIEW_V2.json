@@ -1,0 +1,211 @@
+{
+  "schema": "p6.auto01.final-union-source-review.v2",
+  "date": "2026-11-13",
+  "reviewer": "/root/p6_acceptance_audit",
+  "status": "OPEN1_STABLE_QUEUE_VISIBILITY_DURING_NATIVE_SWEEP",
+  "phase6_closed": false,
+  "identity": {
+    "commit": "d4774afabc5fdbe31c218eafe412ed632a641e12",
+    "tree": "1fe0d01d7c4c5c3e7dc02074ce21142bb0b3dae0",
+    "tracked_count": 2495,
+    "origin": "Root reported commit/tree/count; all7 live source bytes independently verified",
+    "sources": {
+      "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+      "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+      "tests/unit/service/test_brain_canary_schedule.py": "0b7c18e9ced498be1deecd134f50119c880552b62f44e482e512630ab3475070"
+    },
+    "checkpoint_sha256": "b5fbc94e9221320b4888bdc8cc8fb592b8148e9b0de80d518f4aa780cee354d6"
+  },
+  "reused_union_review": {
+    "path": "review/PR185_FINAL_UNION_SOURCE_REVIEW_V1.json",
+    "sha256": "e800043ba3747ba371a5850822cf946c5f06615f574f16b1d0ee8c297c7b339b",
+    "scope": "Reuse exact native SID/HUMAN mint-tip/rollover/status/account/model/gen0/producer/default/lifecycle and registry review. No re-review0337 or replay3120/HUMAN7608/old21."
+  },
+  "independent_proof_already_completed_in_this_review": {
+    "runtime_prior": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+    "runtime_final": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "runtime_whole_literal_inverse_exact": true,
+    "runtime_only_changed_functions": [
+      "BrainRuntime._pump",
+      "BrainRuntime._expire",
+      "BrainRuntime.receive"
+    ],
+    "schedule_prior": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+    "schedule_final": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+    "schedule_whole_literal_inverse_exact": true,
+    "schedule_only_changed_functions": [
+      "AutomaticCanaryOwner._busy"
+    ],
+    "all_other_function_AST_exact": true,
+    "function_sets_unchanged": true,
+    "literal_inverse_operations": "Removed only queue_retired initialization/assignment/finalheap notification, expiry/receive post-delete notifications; restored old pending-Future loop header in _busy. Whole bytes exactly restored both originals in independent earlier successful proof cell.",
+    "old_service_named_functions_AST_exact": 16,
+    "old_service_sha256": "a475f234f2782d44df09788d10fb3b01e643e234b6528cdc7fb807b32f1101c0",
+    "all24_test_scope_bytes_fixed": true,
+    "literal_cases": {
+      "tests/unit/service/test_brain_canary_schedule.py": 16,
+      "tests/unit/brain/test_canary_trigger_ids.py": 8
+    },
+    "case_inventory": {
+      "tests/unit/service/test_brain_canary_schedule.py": [
+        {
+          "function": "test_native_done_dispatches_one_original_accounted_probe_without_retry",
+          "literal_cases": 2
+        },
+        {
+          "function": "test_disabled_signin_waits_for_actual_human_model_and_enable",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_spare_signin_probes_original_account_at_generation_zero_without_switch",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_native_day_rollover_preserves_original_signin_source",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_close_and_shared_human_debt_do_not_cancel_retry_or_refund",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_general_positive_status_cannot_replace_revoked_original_receipt",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_close_admission_precedes_native_done_notification",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_substituted_source_operation_is_refused_before_consumption",
+          "literal_cases": 3
+        },
+        {
+          "function": "test_failed_automatic_task_still_retires_genuine_owned_market_task",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source",
+          "literal_cases": 1
+        }
+      ],
+      "tests/unit/brain/test_canary_trigger_ids.py": [
+        {
+          "function": "test_signin_trigger_scope_is_deterministic_and_domain_separated",
+          "literal_cases": 1
+        },
+        {
+          "function": "test_signin_trigger_scope_refuses_non_sha256",
+          "literal_cases": 7
+        }
+      ]
+    },
+    "reserved_request": false
+  },
+  "prior_AUTO01": {
+    "status": "CLOSED_SOURCE_IMPLEMENTATION_ONLY_REPAIRED3_RUNTIME_PENDING",
+    "basis": [
+      "Automatic._busy179-189 observes original unfinished queued Futures as well as pending, using exact original notdone/notwatching guard. _notify_done and actual busy predicate unchanged; Future.done never clears debt and done Futures never cause repeated callback attachment.",
+      "Runtime._pump2185-2190 sets queue_retired only after original _queued.discard; coalesced notification follows original retained slice restoration+heapify. _expire2218-2222 notifies after original refusal+pending deletion; receive2298-2308 notifies after durable AiCall,_probe,_state and original pending deletion. No await intervenes before original receipt/Future/wake completes.",
+      "New notifications guard event is notNone. Legacy constructor eventNone still selects no notification; only local flag changes there. No added imports,defaults,schema,caps,models or original _one/_probe/_prepare/submit/accounting changes. Captured native method tables and current-source/availability/_seen/dedup/submit operations exact.",
+      "No polling,retry,refund,debtclear or Ready flag. Three causal tests use actual original queue/debt/runtime pump; native runtime.wake only after ManualClock changes. All original debit/invocation/result/Future/queue/slot assertions precede final optional automatic-frame oracle."
+    ]
+  },
+  "blocking_source_findings": [
+    {
+      "id": "AUTO-02",
+      "title": "Automatic busy observation misses original HUMAN work temporarily retained outside the published queue heap",
+      "status": "OPEN_SOURCE_REACHABLE_CONDITIONAL_UNMEASURED",
+      "priority": "medium",
+      "refs": [
+        "runtime.py:2175-2188",
+        "brain_canary_schedule.py:176-193",
+        "brain_canary_schedule.py:225-240,304-308",
+        "brain_canary.py:188-198",
+        "runtime.py:1939-1961,2140-2162"
+      ],
+      "sequence": [
+        "Original target-provider HUMAN request is deferred into local retained. Its original unfinished Future/request still owns runtime._queued but is absent from runtime._queue.",
+        "Same sweep awaits original _one->_send for another provider after publishing that other provider pending; retained target row has not yet been restored.",
+        "An actual original pending receive/expiry or watched Future callback wakes automatic consumer during this await. Target has no pending and its retained row is invisible in published heap.",
+        "_busy can return false and _consider can submit/mark target source seen while original HUMAN request still owns _queued. Original budget.reserve remains authoritative; no budget bypass,paid request or exploit is asserted."
+      ],
+      "no_existing_guard": "Human.check_binding validates owner/operation identity only. Human._retire_index protects _queued for manual calls, but Automatic does not invoke it. No stable queue-sweep publication guard found on these exact paths. Final-heap event does not prevent a different real callback/retirement wake during the await.",
+      "minimal_next_control": "On unchanged source retain real paced HUMAN providerX, block genuine providerY channel.send inside original _one, capture X original request/Future/_queued ownership and absence from heap. Deliver actual original pending result/retirement to wake native auto pump. Before releasing Y require X source unattempted/no _seen/job; then release original send and finish original calls+all accounting before allowing one automatic source. No substitute _one/manual auto Event/refund/fake readiness. Proposed only, UNRUN.",
+      "repair_constraint": "After causal qualification expose/observe stable original queued ownership across sweep and wake after actual publication/retirement. Preserve original Future/request/debit/node; no dispatcher,polling,retry or budget/model authority."
+    }
+  ],
+  "actual_evidence": {
+    "auto01-baseline3-actual": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\auto01-baseline3-actual\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "ad3baa265a18e9d9a149950885a0808e026c48bcc3f34abdc0a074979b3bd5a5",
+      "source": "fbdec6655a6591a4f8895f970bf3ca6b510d54d2",
+      "status": "RED_ACTUAL_ORIGINAL_AUTO01_BASELINE3",
+      "outcomes": {
+        "failed": 3
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "raw4_independently_verified": {
+        "receipt.json": "628040196a09e7d40d449f2e2d68cc4761952a58a72ef8c6d440b7aa45fa9e87",
+        "summary.json": "d99b4e81bc450ec8cb0730d4021ed603e0c64b410ec53069e14f23aaae42483b",
+        "pytest-A.log": "b66548d11c556b0b52fd00f75703f1c9cad446608eec74e541e9a479213e6a24",
+        "OUTER_RESULT.json": "d3297b58802240e894014d852f55b7f1042e5afa90ad09e0d196e19414d56993"
+      }
+    },
+    "first21-actual": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\first21-actual\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "3511bc3c9e542a8a7368921be6c92af639d1cc7ad814861b7202c9f6e878be95",
+      "source": "52d39fb046b5de68d047b74bc1f6d3cfafda81b4",
+      "status": "PASS_FIRST21_DIAGNOSTIC_ONLY_AUTO01_REMAINS_OPEN",
+      "outcomes": {
+        "passed": 21
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "raw4_independently_verified": {
+        "receipt.json": "d4d1cedf56ee6e17cf1d6e764b1c32c705eeb09372b9729085acb2294f8c06b3",
+        "summary.json": "3c02d1341db70c8e4622c7ea88ba9c67c7b40211195b1309e6064140850c4370",
+        "pytest-A.log": "678f549f72ed3b4c3f12599c6902078bab11561ae1f88744ce2f50c6cf32d845",
+        "OUTER_RESULT.json": "088cdc154ed688a36d9e3b1e86a0620b71c3bd9d7eb3f6ee85aca1dc8fb2c75f"
+      }
+    }
+  },
+  "author_source_static": {
+    "source_proof_path": "author-v1/AUTO01_REPAIR_SOURCE_PROOF.json",
+    "source_proof_sha256": "e8b4c2a8669da03d6f153167453615ac88047289d7fef9ded5bd7ec8d19507a1",
+    "static_path": "author-v1/AUTO01_REPAIR_STATIC01_PASS.json",
+    "static_sha256": "294856b32f24b49940893e35c1b32347e4a5eff5aa9a25a2f7293b0233472177",
+    "status": "Retained changed2 Ruff/format/strictMypy PASS,not rerun"
+  },
+  "human_registry_dependency": {
+    "path": "tests/unit/brain/test_admin_accounts.py",
+    "sha256": "9867cbe6ffbdf4d445b9ca1c9757b05e0279878c3f7a5347895f67a419eb2462",
+    "review": "Exact closed TEST/HUMAN registry from e800; ACCOUNT_ACTIVATE ownership unchanged"
+  },
+  "reviewer_proof_failures_preserved": [
+    "First draft required service file alone to contain whole union24; assertion stopped before evidence write. Correct source inventory is service16+IDs8.",
+    "Second draft tried ast.literal_eval on ID parameter contents including repeated-string BinOp; stopped before evidence write. Correct static selector-count proof uses literal list/tuple AST element count,without evaluating those contents. No source/test edit or test run."
+  ],
+  "remaining_phase6_scope": [
+    "Repaired3 runtime and affected whole gates pending; previous baselineRED3 and original21PASS retain exact scopes.",
+    "Validated durable echo verdict/result-driven backoff,genuine startupSTATUS,other B6 triggers remain unimplemented. AiCall outcomeOK/NOT_CHECKED is not echo validation.",
+    "Native/default/factory,portal/TLS/HTTP/CSRF/device/image/lifecycle/release/verified merge and fullPhase6 acceptance remain governed Root obligations."
+  ],
+  "reviewer_operations": "Read/hash/AST/literal inverse and ignored structured evidence only; no source/tests/Git/docs/native/host API/provider/browser operations.",
+  "next": "Root may run released repaired3 as diagnostic for source-closedAUTO01. Keep union OPEN for AUTO02 causal qualification/final exact-source review; no phase acceptance inferred."
+}

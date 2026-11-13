@@ -1,0 +1,22 @@
+{
+  "status": "CLOSED0_SOURCE_DELTA_REVIEW_ONLY",
+  "reviewer": "Root01a1d35d-6f16; separate source author /root/canary_context_author",
+  "checkpoint_sha256": "ef6c889c58021c31b5ea26e7f7007598abd39ae3e551df808d32e607aef12587",
+  "source_sha256": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+  "exact_whole_original_byte_and_AST_inverse": true,
+  "analysis": [
+    "Only three ephemeral statements observe real published heap request IDs and original pending dictionary keys. Original _queued containment gap conservatively holds all unattempted consideration during ambiguous native ownership; no provider is guessed.",
+    "No await, mutation of runtime ownership, queue reorder, Future completion or new persistent index is introduced. Original watchers and per-provider debt/heap predicate are exact on complete visibility.",
+    "Interleaving requires native _one send await while target is local retained. Existing native sweep then retires dispatched row, republishes final heap and emits original event; current guard resumes through the original wake without polling/retry.",
+    "Actual original baseline9b73 measured first final admitted=True only after original four-call bookkeeping and real cancelled-row retirement. Seen final oracle was not reached; repair runtime is UNRUN."
+  ],
+  "preserved": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+    "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2"
+  },
+  "not_accepted": "Runtime repaired1, full affected/current final train, backoff/echo/startup STATUS, native/default/phase"
+}

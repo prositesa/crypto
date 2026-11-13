@@ -1,0 +1,7 @@
+{
+  "stage": "before Mypy subprocess invocation",
+  "failure": "FileNotFoundError for nonexistent uv.lock in reviewer context-pinning list",
+  "product_or_mypy_execution": false,
+  "qualification": "NONE",
+  "correction": "Use actual requirements.lock and requirements-dev.lock; retain failure, no pass inferred"
+}

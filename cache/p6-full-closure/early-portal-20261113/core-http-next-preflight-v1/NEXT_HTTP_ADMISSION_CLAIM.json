@@ -1,0 +1,179 @@
+{
+  "schema": "p6.early-http-consumer-prelude.next-claim-source-preflight.v1",
+  "status": "READONLY_PREFLIGHT_COMPLETE_PROPOSAL_ONLY_NO_IMPLEMENTATION_RELEASE",
+  "phase6_closed": false,
+  "source_pins": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    "docs/SECURITY.md": "ac206cc2e0a38d4a10fb77ed6bd167cc3526f45b9a27f460f2f7a091fae0f9ae",
+    ".claude/worktrees/p6-portal-device-custody/src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    ".claude/worktrees/p6-portal-device-custody/src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    ".claude/worktrees/p6-portal-device-custody/src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    ".claude/worktrees/p6-portal-device-custody/src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    ".claude/worktrees/p6-portal-device-custody/src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    ".claude/worktrees/p6-brain-private-view/src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    ".claude/worktrees/p6-brain-private-view/src/trader/sys/service/brain_portal_view.py": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+    "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "src/trader/sys/service/server.py": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+    "src/trader/config/bootstrap.py": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/entrypoint.sh": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "effective_scope": {
+    "linux": "L12 lines586-623 with styleAmendment2 lines749-760; Linuxrouteruid1002 HTTPS8443/nativeCorehealth+market and operator oneusepair/unpair",
+    "brain": "B11 lines1140-1198 currentpairedHUMAN/privateaccount/signin/model caller; broaderfinancial/Compare/Discussion laterowners",
+    "p17": "FN2 lines874-919 reusablepuresecurity/device/stream contract; ReactTS amendment1864-1876 retains earlierinterfaces and postpones fullmigration; no intendedstylechange/frameworkexpansion",
+    "later_user": "readme-answers1851 preservesHost/Origin/CSRF/pairing/no state-changingGET;2025P6-QUALITY-WITHOUT-FREEZE requires existingP6scope inparallel, not scopefreeze",
+    "bind_actual_source": "bootstrap.py209-227 permits ONLY127.0.0.1 or172.31.0.2; ports1024..49151; preserveactualrestriction, no broadenedRFC1918/wildcard/DNS/publicbind"
+  },
+  "reused_preflight": {
+    "pairing_ce4": "ce4a3fe2776b48b26fbea4706296164850464332bd70ddaa765bb51dadc3450d",
+    "core_fbe": "fbe75e44167432f377018cdd3a03d1d353a8413bc7ae740b60228bd72e27d7b2"
+  },
+  "exact_retained_disposition": {
+    "dash": {
+      "ref": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+      "proof_sha256": "4b34a3247dd9d701061ff7dd8fc8ac67e214ec888a239dfed5e4d3319f0ac1d9",
+      "subtree_names_sha256": "2c0b57752accf28e4af4fa752da47d74a874b9ba601abcd71e9cc55965b113df",
+      "files": [
+        "src/trader_dash/__init__.py",
+        "src/trader_dash/py.typed"
+      ],
+      "finding": "Exactlystubonly. __init__old127.0.0.1/read-onlyDB narrative is historical, not reusable HTTP/TLS/client/factory code. No globalabsence inference."
+    },
+    "device_security": "Exact retainedportal_devices4e085/portal_security543d reused bycurrentcustody; policy-only, no nativeHTTPserver/admission authority.",
+    "stream": {
+      "proof_sha256": "93127cfadd7c8564e6ce17b9a541e90d2e039b412fa1b0e2350d1e607f2b5f6e",
+      "source_sha256": "d15b27cad35013ab06c7a3f7d9625f264485ab5e84bfd2acd1ff2cbfd66a1b43",
+      "test_sha256": "b49f168eb02104b2f44ad086b4521f6df9be64bddb44b45560ac23ae992158e0",
+      "finding": "PureboundedJSON envelope/resume/sequence/coalescing/5sheartbeat/15sclientdead; no socket/HTTP/currentdevice/revocationtimer. Topicsaccount/orders/fills/positions/risk/notify/marks/book and genericadmin.Row do not supply privatebrains/health identityauthority. Reuse compatiblepurepolicy/codec only after explicitinputadoption; no fullP17topic/frontend import toP6."
+    }
+  },
+  "current_native_sources": {
+    "device_cc5": "ActualpersistenthashonlyDeviceCustody sourcecc80 +slottedsource5eee: issue_pairing/pair/lookup/check_csrf/seen/rotate_csrf/revoke/records/revision and native1002/SystemClock/os.urandom factories. Source APIs perform no externaloperator/HTTP authentication. revision is lifecycle signal only.",
+    "core_c63": "BrainPortalProjection originalsameRuntime/SettingsFile/Journal/Clock read and closedBrainPortalView; all90 sourcecontrols currentlyRootowned. ComponentUNHOOKED; existingbrain.status remains oldsettingsreply; no availableprivateview wiretag/client yet. UnknownidentityNO_OBSERVATION, no activationgeneration reused asidentity, dispatchUNVERIFIED.",
+    "kernel_peer": "CoreServer._admin_frame192-225 checks actualLinuxSO_PEERCRED portalUID1002 before decode andbeforeprivatereply. Groupcoresock1004 grants filesystemreach only. FutureDashclient must measure actualconnectedCoreUID1001 andfixedprotectedendpoint before/after consumption; no peerUID/paired/authenticated JSON accepted.",
+    "core_market": "Existinghealth_wireHealthRequest/SubscribeRequest/SnapshotRequest and boundedcanonical256KiB replies reusable. _stream583-636 sendsSubscribed thenupdates, NO automaticinitialsnapshot; sequence resets perconnection. Clientneedsactualsnapshotandreconnect/resync handling, never claims replay/deltas fromLastEventID alone."
+  },
+  "smallest_next_reviewable_claim": {
+    "title": "Current-device HTTP request prelude/CSRF consumer over retainedkernel; stillunhooked fromHTTP/defaultfactory",
+    "release": "PROPOSED_ONLY_ROOT_CLAIM_AND_ENGINEERING_CONTRACT_REQUIRED",
+    "exact4_new_paths": [
+      "src/trader_domain/portal_http_prelude.py",
+      "src/trader_dash/security.py",
+      "tests/unit/domain/test_portal_http_prelude.py",
+      "tests/unit/dash/test_security.py"
+    ],
+    "scoped_absence_observation": {
+      "canonical": {
+        "src/trader_domain/portal_http_prelude.py": false,
+        "src/trader_dash/security.py": false,
+        "tests/unit/domain/test_portal_http_prelude.py": false,
+        "tests/unit/dash/test_security.py": false
+      },
+      "device_cc5": {
+        "src/trader_domain/portal_http_prelude.py": false,
+        "src/trader_dash/security.py": false,
+        "tests/unit/domain/test_portal_http_prelude.py": false,
+        "tests/unit/dash/test_security.py": false
+      },
+      "core_c63": {
+        "src/trader_domain/portal_http_prelude.py": false,
+        "src/trader_dash/security.py": false,
+        "tests/unit/domain/test_portal_http_prelude.py": false,
+        "tests/unit/dash/test_security.py": false
+      },
+      "pairing_current": {
+        "src/trader_domain/portal_http_prelude.py": false,
+        "src/trader_dash/security.py": false,
+        "tests/unit/domain/test_portal_http_prelude.py": false,
+        "tests/unit/dash/test_security.py": false
+      }
+    },
+    "no_old_source_mutation": "portal_security.py/check_request anditsoriginaltests remainbyteexact inthis4NEW claim; portal_devices/all4retainedkernels remainexact. If equivalentcompositioncannotpreservecontract, stop and requesta separatelyclaimedkernelhunk; no hiddenpolicyfork.",
+    "pure_prelude_api": "Explicitpartial/reject-onlymetadataresult, never a whole authenticated/accepted flag. DelegateHost/client/malformed/Origin/fetch/media grammar toretainedcheck_request; forWRITEexpected=None itsCSRF_MISSING/UNPAIRED result remains REJECTED/PENDING_CSRF, not accepted. It may be used only asnamedprelude, withclosedoriginalrefusalstageclassification andserverfixedrouteMethod enforcement atMETHOD beforeOrigin. Do not copyHost/Origin validators or useexpected=presented/constantfakeexpected/READforWRITE. Actualfullplaintextcheck_request remainsuntouched.",
+    "owned_consumer_api": "One originalDeviceCustodyowner withoriginal defininglookup/check_csrf/pair/rotate/revoke operations andbefore/aftercurrentness; native requestadapterlater suppliesrawfacts/cookie/body, never bodykind/peerUID/auth flag/metadata callback asauthority. Forordinarypairedwrite: metadatafirst,METHOD exactroute,thenCSRF_MISSING beforemissing/inactivecookieCSRF_UNPAIRED,thenactualcheck_csrf false=>CSRF_MISMATCH. Revalidatecurrent device at effect/private-reply consumption; do notexportmutableauthorizationDTO/cachedpairedflag.",
+    "refusal_and_privacy": "Retain first-refusalorder MALFORMED/HOST/CLIENT/METHOD/ORIGIN/SEC_FETCH_SITE/MEDIA_TYPE/CSRF and one redactedSECURITY_EVENT; fixederrorcodes only. No tokens/cookies/rawpair/CSRF/officialchallenge/pastedcode/PTY/privateCorepayload in logs,repr,validationerrors or genericSSE. Unexpectedprimary errors retainidentity; knownsecondarysourceerrors getfixednotes.",
+    "controls": "Pureoriginalpolicy differential/refusalordering onclosedrawfacts; realcurrentDeviceCustody cookie/hashCSRF/expiry/revoke/restart/oneuse600s/global5failure900s semantics; unsupportedmethods/refusalbeforemutation; rawsecretredaction; actualsource/delegatecurrentness no callerbool. OrdinaryuidLinuxmechanicsDATA only, no actual1002/HTTPS/ASGIadmission acceptance. Authorstatics/meaningfulnativechecks Root-owned."
+  },
+  "initial_pair_cookie_delivery": {
+    "route_name_choice": "DedicatedPOST /api/v1/devices/pair is PROPOSEDspelling, not anexistingplanroute.",
+    "admission": "ActualHTTPpeer/IP/rawuniqueheaders fromnativeHTTPadapter; exactHost/client/POST/Origin/same-origin-fetch/JSON/boundedbody before realoneusepair(code). Dedicatedinitialpair hasno priorCSRF; it never authorizes anordinarypairedwrite or callsoperatorissue_pairing. Malformed boundedcodepresentations mustnot silentlyskip retainedattemptfailure semantics.",
+    "delivery": "Afteroriginalpairdurablecommit: exactset_cookie_header(__Host-trader_dev;HttpOnly;Secure;SameSite=Strict;Path=/) andactualnewCSRF onlyinprivateno-store immediateJSON. No serverplaintextCSRFstate/browserpersistentstorage,MaxAge/lifecycle/iOSfallback changes. Response-loss is uncertain delivery, no internalreplay/rollback."
+  },
+  "csrf_restart_and_bootstrap_choice": {
+    "server_restart": "ExistingbrowsermemoryCSRF remainsvalid againstpersistedhash; restart alone needsno rotation or plaintextrecovery.",
+    "page_reopen_lost_raw": "Hash cannot recoveroldraw. Narrow sourcechoice underRootreview: separatelynamedPOST /api/v1/device/csrf mayONLY rotate_csrf/returnactualnewraw,no-store, afteractualcurrentcookie+Host/client/POST/Origin/fetch/media. NoCore/admin action/revoke/generalwrite exemption, no GETmutation.",
+    "policy_limit": "BroadFN2/SECURITY10 andreadme1851 stillrequireCSRF/noGETmutation. No inspectedlateramendmentexplicitlynames a lost-rawbootstrap exception. Therefore it is anexplicit narrow engineeringcontract torecord/qualify beforeimplementation, not a claimoldcheck_request accepted it. Ifno such narrowcontract is adopted,requireoldCSRF orre-pair; do notsilentlybootstrap.",
+    "seen": "seen() is persistentactivitywrite, notlookup. Do not callitbeforeadmission or onbackgroundSSEheartbeats; exactactivitycadencemustrespectno-state-changingGET and beexplicit inconsumercontract."
+  },
+  "staged_missing_or_busy_consumers": [
+    {
+      "goal": "Private Core read ABI+owner hookup",
+      "paths": [
+        "src/trader_domain/brain_adminwire.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain.py",
+        "tests/unit/brain/test_portal_private_read.py"
+      ],
+      "ownership": "Sharedbrain_admin/brain busyPR183/185; currentCore4heldformalchecks. Rootmustcoordinateexactrelease/hunks.",
+      "boundary": "Addclosedindependentlytaggedprivatevariant UNDERexistingbrain.status; preservelegacyread/write/actionbytes andpersistedPRIVATE_ADMIN_READER_REVISION2. BindactualsameRuntime/files/journal/Clockproducer; no newbrainverb/DTOauthority. Request/replyadapter/nativeexacttype tuples andwhole256KiBenvelopecap explicit."
+    },
+    {
+      "goal": "Actual satellite Core client",
+      "paths": [
+        "src/trader_dash/core.py",
+        "tests/unit/dash/test_core.py"
+      ],
+      "ownership": "ProposedNEW, no sourceclaimedhere.",
+      "boundary": "L0health_wire/brain_adminwire only; fixedprotectedUnixpath,actualserverSO_PEERCRED1001/processpeer,pathidentity,timeouts/cancellation/closedownedFDs. No importtrader,trader_ctl,SafeBox. UntilprivatereadABIhook exists, capabilityunavailable, notdirectCoreobjectimport."
+    },
+    {
+      "goal": "Revocation-aware SSE relay",
+      "paths": [
+        "src/trader_dash/stream.py",
+        "tests/unit/dash/test_stream.py"
+      ],
+      "ownership": "ProposedNEW; fullP17React/multiplexedfinancialtopicslaterowner.",
+      "boundary": "Currentlookup beforeeachprivatedelivery plusindependent <=1s revocation/expiry/held watcher, evenupstreamsilent orclientdrainblocked; retireupstreamsubscription/writers/tasks andjoinboundedcleanup. revision alone insufficient(expirydoesnotchangerevision); no cachedpairedflag or heartbeatseen renewal. Freshsnapshotonreconnect, nativeupstreamsequence/ages preserved; genericbrainSSE whitelist excludes email/url/challenge/context/privateview."
+    },
+    {
+      "goal": "HTTPS HTTP adapter and defaultfactory",
+      "paths": [
+        "src/trader_dash/app.py",
+        "src/trader_dash/__main__.py",
+        "tests/unit/dash/test_app.py",
+        "tests/unit/dash/test_factory.py"
+      ],
+      "ownership": "ProposedNEW futureclaim afteradmission/clientinputs; no STYLE/static/frontend expansionhere.",
+      "boundary": "PinnedexistingFastAPI/Starlette/Uvicorn deps only;actualLinuxUID1002/nativeSystemClock/urandomcustody beforeIO; realmetadatafromHTTPpeer not forwardedheaders/callerDTO; bootstraphostonly127.0.0.1/172.31.0.2; originalCSP/noCORS/no-store. Fixed existingIMAGE TLSkey/cert privatelyopened byportal, no crypto/SafeBox import,newCA,verifyFalse orgeneratedcertfallback."
+    },
+    {
+      "goal": "IMAGE/release/default service lifecycle",
+      "paths": [
+        "deploy/router/supervisor_image.py",
+        "deploy/router/entrypoint.sh",
+        "deploy/router/trader_release.py",
+        "deploy/router/portal_pairing_client.py"
+      ],
+      "ownership": "Root/P5IMAGE-releasepaths busy; pairingserver4 separatelyactive.",
+      "boundary": "Existingensure_tls538-630 andfingerprint3076 reusable; release_services2002 currentlySSH+Coreonly andentrypoint707portalHELD. ExistingServiceSpecportalUID1002+coresock1004 needsexplicitdeclaredservicestart/close/retirement+runpath+nativepeer/TLSqualification. No native/RouterOS/deploy authorization fromthispreflight."
+    }
+  ],
+  "additional_concrete_health_dependency": "Supervisor.status3278 hasrealrootfacts but _persist3764 writesstatus.json throughSafeDirectory.write default0600(rootrunowner). Portal1002 cannot simplyreadit. Do notwidenexistingcontrol.sock peerlist/supctl orchmodprivateRootstatus; needa separatelyreviewedboundedreadonlypublication/consumer ifthoseL12factsrequired. Untilactualsource/currentboot/agequalified, showUNAVAILABLE/UNKNOWN ratherthanemptyorzero.",
+  "no_superseding_permission_inference": "No actualpermissiontoLIVE/paid/provider/authfiles/privilegedIO. LatestP17Reactdecisionpreserves earlierHost/Origin/CSRF andstyles; broaderfrontend/topicmigrationnotclaimed. No rawprivateidentity read; currentUNKNOWN/NO_OBSERVATION preserved.",
+  "inspection_failures": "Two scopedrg reads returnedexit1 for nonexistentrootSECURITY.md/canonicalcore_state.py andscope_portal.py oncanonical/Corebranch; correctedto docs/SECURITY.md andactualinlinehealth_wire.CoreHealth. Devicebranchscope_portal exists. These are path-observation corrections, not empty/globalinventory orsourcefailures.",
+  "root_reported_results_not_promoted": {
+    "device": "db5efb25 FULL6affected3162PASS/CLEAN/all2499; no native1002/default/HTTPS acceptance",
+    "core": "1ba6ad53 healthy2PASS/CLEAN, formal5reportedRUNNING90229; no unhookedABI/HTTP promotion"
+  },
+  "operations": "Onlyexactsource/plans/Rootexports/read/hash/AST andthisignoredproposal. No sourceedits/Git/docs/tests/importproduct/Docker/native/SSH/browser/credentials/provider/router acts.",
+  "next": "Rootreviews4NEWpartialprelude/currentdeviceconsumercontract, explicitcsrf-onlybootstrapchoice andownership;claim+preservebeforeimplementation. KeepPair4andCore4leasesdisjoint; latercoordinatedABI/client/SSE/appfactory/imageclaims retainactualacceptance debt."
+}

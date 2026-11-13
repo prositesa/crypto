@@ -1,0 +1,5 @@
+base origin/main merge-base 0f94522cd, HEAD ed005d744, 17 changed files (13 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/integration/brain/test_core_runner_loopback.py", "tests/unit/brain", "tests/unit/service"]
+PREGATE GREEN (static). Now run the focused leg on the 4 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/integration/brain/test_core_runner_loopback.py tests/unit/brain tests/unit/service

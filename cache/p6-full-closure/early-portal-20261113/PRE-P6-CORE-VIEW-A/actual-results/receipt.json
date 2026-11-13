@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-core-view-batch-repair-pg",
+ "label": "PRE-P6-CORE-VIEW-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-CORE-VIEW-A",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain",
+  "tests/unit/domain/test_brain_portal_view.py",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-13T10:12:30Z",
+  "head": "c63f88b8cacc9d6e6a12aa703f2bdace1f2b57b3",
+  "tree": "c1f1b7410f9067ad987962266fe7038dffdcbab9",
+  "status_porcelain": [],
+  "tracked_files": 2496,
+  "tracked_index_sha256": "6085c5f80a6ce22d939d7d75a3e13d969cc21844455da2e575de67cea474c8f3"
+ },
+ "after": {
+  "utc": "2026-11-13T10:34:18Z",
+  "head": "c63f88b8cacc9d6e6a12aa703f2bdace1f2b57b3",
+  "tree": "c1f1b7410f9067ad987962266fe7038dffdcbab9",
+  "status_porcelain": [],
+  "tracked_files": 2496,
+  "tracked_index_sha256": "6085c5f80a6ce22d939d7d75a3e13d969cc21844455da2e575de67cea474c8f3"
+ },
+ "scope": {
+  "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/integration/brain/test_core_runner_loopback.py",
+   "tests/unit/brain",
+   "tests/unit/domain/test_brain_portal_view.py",
+   "tests/unit/service"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-CORE-VIEW-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

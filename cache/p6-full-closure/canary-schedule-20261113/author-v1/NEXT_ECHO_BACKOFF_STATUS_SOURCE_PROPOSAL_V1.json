@@ -1,0 +1,124 @@
+{
+  "format": "p6.echo-backoff-status-next-source-proposal.v1",
+  "utc": "2026-11-13T10:09:52.662230+00:00",
+  "state": "READ_ONLY_COHERENT_SOURCE_PROPOSAL_NOT_IMPLEMENTATION_OR_ACCEPTANCE",
+  "inputs": {
+    "plans": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+      ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+    },
+    "source": {
+      "src/trader_domain/brain_canary.py": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+      "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+      "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+      "src/trader/agent/brain/budget.py": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "src/trader/sys/service/brain_canary.py": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+      "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+      "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f"
+    },
+    "reused_preflight_sha256": "8e1f34d7fbcd8a2c0d21b3fc7cdf15c07cd811e6b9edc379a9d6d1f8ff82d13a",
+    "reused_addendum_sha256": "220d5146c61d5b389536c7b16ebd22a756ae754d11d19f18e231151342a2ffc7"
+  },
+  "effective_contract": {
+    "refs": [
+      "brainPLAN904 exactecho/after-signin/version/knownQUOTAreset/HUMANclick/idle24h/backoff15min-to6h",
+      "B7 961 canaries counted, zero while parked; C5 HUMAN-beforeeffect",
+      "HB4 1363-1374 one/provider/backoffstep, boundedtransitions,no switch/no tightloop; M30/M32/M33/M35/M36/M37",
+      "P78design448-451 supersedes canary-beforeDONE: genuine STATUS/DONE then Corecanary, no DECISION beforepassing"
+    ],
+    "limit": "Startup/model-change are required currentness/resumption prerequisites, not additional explicit line904 list entries. Existing native budget/installation/STATUS/auth/Root termination/ownership rules unchanged; no new permission implied."
+  },
+  "current_facts": [
+    {
+      "ref": "runtime.py:2048;brain_canary.py:300-318;brain_canary_schedule.py:279-308",
+      "fact": "Both recognized current producers use empty system_text, fixed exact user prefix +canonical {ok:true,echo:nonce32hex}. AiDispatch durably stores canonical_sha256((system_text,user_text)). Scope comes from real HUMAN TEST or original HUMAN SIGNIN_START hash; random only echo."
+    },
+    {
+      "ref": "brain_wire.py:457-500;brain_records.py:685-750;runtime.py:receive/_probe/_probe_current",
+      "fact": "Typed native OK validates output_sha, not echo/currentness. PROBE AiCall.check must NOT_CHECKED. Native receive retains original result/accounting before strict _probe exactnonce/deadline/current receipt identity fence. Therefore OK/NOTCHECKED, Future completion, ProviderState.OK adjacency and _canaries cannot serve as durable replay permission/verdict."
+    },
+    {
+      "ref": "brain_canary.py:179-237;brain_canary_schedule.py:_seen/_submit",
+      "fact": "Current issued/deferred state is one-shot in-memory; _seen marks submit even before actual debit. Full scheduling must distinguish unattempted no-AiDispatch deferral from an original admitted attempt; never mint attempt/retry on Future done or refund/retire native debt."
+    },
+    {
+      "ref": "budget.py:340-391,401-453;runtime.py:_state",
+      "fact": "PROBE shares enabled-provider/window/min_gap/slot/QUOTA guards. Known quota until only becomes unparked at actual clock time; unknown reset remains parked. Existing 3FAULT ERROR cooldown15min-to1h is distinct from canary backoff15min-to6h. Wrong echo reasonNone remains CHECKING and is not a CLI_ERROR."
+    },
+    {
+      "ref": "runtime.py:_begin_status/_status_current/_status_completion/_finish_signin;brain_account_context.py:580-689",
+      "fact": "Only current genuine VERIFYING sign-in can publish STATUS: publisher requires actual same-boot login document, verifies original HUMAN lineage, original account/session/nonce and boot/time namespace; check_status reopens actual status+matching login bytes. Completed receipt is stored only by real DONE_OK."
+    },
+    {
+      "ref": "brain_account_context.py:507-514;runtime.py:attach/detach/status/configure;brain.py:_InstallationOwner",
+      "fact": "Startup recovery revokes proven old permits and does not restore sign-in/launch/status authority. Positive general status does not mint completed receipt; fresh runtime has no completed row. Changed installation detaches/invalidates old context; unchanged-pin hold restoration is not a new version. Config clears all canary tuples, not just changed forecaster."
+    }
+  ],
+  "minimum_next_echo_goal": {
+    "name": "Recognized original-journal canary echo proof, before result-driven scheduling",
+    "proposed_paths": [
+      "src/trader_domain/brain_canary.py additive pure prompt/proof helpers (lease required)",
+      "NEW src/trader/agent/brain/canary_history.py native journal source/dispatch/result/scope join",
+      "NEW tests/unit/brain/test_canary_history.py",
+      "Optional later brain_canary.py/brain_canary_schedule.py shared exact prompt helper binding only after separate lease"
+    ],
+    "candidate_no_schema_path": {
+      "proof": "For strict output exact keys ok/echo with ok is True and echo32lowerhex, rebuild ONLY the recognized exact current system/user prompt using that echo. Require reconstructed canonical_sha256 tuple to equal original native AiDispatch.prompt_sha256 and matching original AiCall.prompt_sha256, native output hash, request/provider/account/model/schema/deadline facts and actual durable TEST/SIGNIN scope lineage. Hash equality then binds returned echo to nonce of original recognized prompt, rather than inferring success from outcomeOK.",
+      "authority": "Pure result DATA only. Native journal/actual dispatch+invocation+scope join supplies provenance; caller hash/boolean cannot grant. Never restore canaries, native STATUS or active account from this proof. Unknown producer/prompt/scope/legacy PROBE is UNKNOWN/HOLD, not PASS.",
+      "qualification": "SOURCE_DERIVED_CANDIDATE_UNQUALIFIED; no tests/import/code run. Needs actual publisher positive/wrong-echo/prompt-sha/schema/scope/deadline/foreign-result controls and integrated review before use. This makes an echo fact reproducible from durable existing records, but does NOT recover original exact _CompletedStatus object/currentness at historical grant time."
+    },
+    "durable_record_alternative": "If accepted scheduler policy requires persisted native grant/currentness disposition rather than genuine echo data, introduce a separately scoped versioned correlated canary-result record anchored to original dispatch and AiCall hashes, computed from original job nonce/current native evaluation. Do not overload NOT_CHECKED/PARSED or write fake HUMAN TEST. Keep original AiCall financial record/readers unchanged; qualify closed-kind/reader/checkpoint/rollback compatibility explicitly. Such record remains a past fact, never replayable readiness. No schema change is authorized by this proposal.",
+    "honest_reset_dependency": "Define before implementation whether backoff resets on genuine echoed response or only a current native accepted result. Stale-context/late good echo is reproducible communication DATA but cannot prove native grant. Until this policy/source binding is qualified, do not reset current eligibility/backoff from candidate alone or claim full backoff complete."
+  },
+  "bounded_backoff_proposal": {
+    "source_owner": "One concrete original runtime/journal/Clock/settings/contexts/producer owner; one per-provider due heap/event wait. Existing source custody/visibility/debt fixes remain prerequisites; no new global persistent permission or runner retry.",
+    "schedule": "Recommend deterministic failure delays15,30,60,120,240,360min capped6h; endpoints are specified, intermediates are explicit engineering policy needing source review. One admitted original call per provider/step, no catch-up burst after downtime. Unknown results/old provenance hold conservatively; do not silently treat them as success.",
+    "durable_keys": [
+      "Backoff next-source ID derived from original failed admitted AiDispatch record hash+purpose tag, not host time/nonce/counter; original debit remains counted.",
+      "Known QUOTA-reset trigger derived from actual relevant QUOTA ProviderState entry hash; unknown untilNone has no invented timer.",
+      "Idle24h source derives from last real provider activity record hash; every actual dispatch/result updates activity. No market CYCLE_STARTED or arbitrary UTC-day source needed.",
+      "Original model/version/settings source hashes must remain bound; native current model/HUMAN active account chosen on actual consumption only. No rotation, automatic activate or model fallback."
+    ],
+    "eligibility": "Due must respect actual backoff, genuine known quota reset/cooldown/min_gap/caps/slots and exact current native installation/STATUS/account. Original reserve remains final authority. A read-only next-probe-eligibility projection may be added under CallBudget ownership if exact future cap due is needed; do not clone/replace ledger or fabricate budget permission. Missing/disabled/held sources wait for genuine notification, no tight polling.",
+    "no_debit_deferral": "A completed/refused Future without original AiDispatch is unattempted deferral, not paid attempt/failure or native retirement. Required future producer must preserve/recheck original source with same durable identity and bounded current deadline only after actual eligibility/ownership event; no source-seen shortcut or blind resubmit.",
+    "debt": "Unresolved original dispatch stays debt until original native bookkeeping/context owner retires it. Missing result after original deadline is scheduling failure DATA only, never process/slot cleanup/refund. Late original result remains accounted; no second dispatch of original request.",
+    "manual_policy": "HUMAN TEST remains a real new audited request; it cannot silently enable provider, reset provider ledger or bypass QUOTA/backoff/slot restrictions. Any manual override policy would require explicit scope; none exists here."
+  },
+  "authentic_event_producers_remaining": [
+    {
+      "event": "Startup / runner reattach after real restart",
+      "required": "Fresh current account STATUS producer independent of a fabricated sign-in. Current publish_post_signin_status contract cannot mint this from cached old login/STATUS. Claim bounded Core+native STATUS owner path with fresh current boot/session/installation/account journal provenance and original Root terminal/cleanup; inspect native counterpart contract under its owner before lease. No foreign cached receipt or re-created HUMAN SIGNIN_START. Until delivered, signed-in-context refusal is honest."
+    },
+    {
+      "event": "Verified version change",
+      "required": "Actual installation owner committed native new snapshot then current new runner/session; obtain genuine fresh STATUS and then budgeted canary. Do not interpret HELLO/desirepin/raw file as installed authority or same-pin hold restoration as version change. Existing cli.activate integration owner/dependency remains separate; no candidate-version call bypass."
+    },
+    {
+      "event": "Known QUOTA expiry",
+      "required": "Owned timer only for actual typed known reset; at due re-read relevant provider/account parking+all budgets/native status. Make the first admitted post-reset call a canary; keep DECISION behind current canary guard. Unknown reset yields0calls."
+    },
+    {
+      "event": "Idle24h / failure backoff",
+      "required": "One owned deadline heap/wait; recompute fresh real Clock+ledger on wakes, no periodic scan/catchup loop. HB4 injects real waiter/ManualClock to prove delays, zero parked calls, bounded transitions and no account switch."
+    },
+    {
+      "event": "HUMAN forecaster/enable/settings change",
+      "required": "Existing durable post-effect notification exists. Full source policy must handle current configure clearing every provider tuple, not only one model, while selecting only actual HUMAN configured model/current account. Never silently weaken conservative invalidation or claim unaffected providers still ready."
+    }
+  ],
+  "acceptance_scope": [
+    "First actual original-publisher echo history controls prove positive/invalid echo+prompt/source/deadline joins and unknown legacy HOLD, generation0 no DECISION grant, stale native status never restored.",
+    "Full scheduler24h HB4 storms unknownquota/signinneeded/CLIERROR/flapping; at most one/provider/backoffstep, counted actual budget/no refund, no native debt reset or account switch, bounded journal transitions, nondecreasing delays within failure chain.",
+    "Restart/double-wake/queued-debt/partial visibility/deadline/late result/cancel/source change/close idempotency; old original failures/results retained and no repeated passed work without affected input.",
+    "Genuine fresh current STATUS owner/native counterpart source+kernel gates for startup/version path before any readiness/call qualification; no foreign cached STATUS fixture.",
+    "Independent integrated review, exact source gates, verified merges/release/deploy/current HANDOFF-memory remain Root-owned; no phase acceptance inferred."
+  ],
+  "operations": "Read-only existing8e/220d +targeted known source/plan reads/hash/AST inspection only. No imports/tests/static reruns/native/Git/docs/source modifications. Child followup unavailable(thread limit); no new child work or acceptance claimed.",
+  "next": "Proposal coherent but unimplemented. Root now released measured AUTO02 ambiguity hold; author switches only to that bounded repair, with runtime7279/tests2bab fixed. Return to required echo/backoff/STATUS source goals on later actual claim/release."
+}

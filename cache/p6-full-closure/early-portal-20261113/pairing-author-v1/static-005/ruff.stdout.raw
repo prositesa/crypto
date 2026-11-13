@@ -1,0 +1,12 @@
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\dash\test_pairing.py:290:28
+    |
+288 |         with pytest.raises(pairing.PairingHeldError):
+289 |             endpoint.close()
+290 |         with pytest.raises(OSError):
+    |                            ^^^^^^^
+291 |             os.fstat(descriptor)
+292 |         observed = (listener.fileno(), endpoint.parent_fd)
+    |
+
+Found 1 error.

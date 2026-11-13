@@ -1,0 +1,22 @@
+{
+  "format": "p6.auto02-repair-preflight.v1",
+  "utc": "2026-11-13T10:11:23.781285+00:00",
+  "state": "PREWRITE_CURRENT_NATIVE_QUEUE_VISIBILITY_CONTRACT_CHECKED",
+  "release": "Root6c971131d/main75a875",
+  "pins": {
+    "src/trader/agent/brain/runtime.py": "72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174",
+    "src/trader/sys/service/brain_canary_schedule.py": "dd98c5994f99c66939d96fc5cdbc4047526b3e770245102d8ddb12f1bd8c5562",
+    "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2"
+  },
+  "actual_baseline_sha256": "9b73acd525bd5f0d63edaaaf686badafe138f1d168bb9f2a5e014a96b61fbe7b",
+  "measured": "1FAIL0PASS/CLEAN all2495 held; actual4debit/invocation/result accounting + original cancelled queued row retirement completed; only first final captured admitted_while_hidden=True oracle fails. Final seen assertion UNREACHED, not separately measured.",
+  "healthy_original_contract": [
+    "Original _queued contains source-owned request IDs until original pump discard; published heap rows and actual pending IDs are the only visible original nodes.",
+    "During healthy stable heap state every original queued ID is visible in heap or pending. A pending send row may remain _queued but is visible in pending, so no new false idle/grant.",
+    "During actual await _one otherprovider, deferred rows can live in native local retained; missing original queued IDs conservatively hold all providers because hidden ownership provider cannot be guessed.",
+    "Existing coalesced original pump notification follows actual removal+finalheap. Returning busy during ambiguity therefore resumes on real final publication/retirement; actual error/closure holds stay native-owned.",
+    "No new Future/callback/timer/index/persistentgate; existing guard only observes original native collections and existing stable predicates/watchers remain exact."
+  ],
+  "allowed_change": "Add ephemeral full-visibility projection and ambiguity returnTrue only at start original AutomaticCanaryOwner._busy; no perprovider inference/Runtime/business/currentness/seen/debit/refund/queueorder/model/cap changes.",
+  "next": "Only source guard write, coherent checkpoint, one-file static and exact inverse; preserve runtime7279+all25tests2bab byteexact."
+}

@@ -1,0 +1,167 @@
+def _owned_clock_callback_functions(values: tuple[object, ...]) -> tuple[FunctionType, ...]:
+    """Definition metadata DATA only; it never registers a producer or publication."""
+    functions: list[FunctionType] = []
+    for original_value in values:
+        value = original_value
+        if type(value) in (MethodType, staticmethod, classmethod):
+            value = getattr(value, "__func__")
+        if type(value) is FunctionType:
+            functions.append(value)
+        elif type(value) is property:
+            functions.extend(fn for fn in (value.fget, value.fset, value.fdel) if type(fn) is FunctionType)
+        else:
+            for base in type.__getattribute__(type(value), "__mro__"):
+                namespace = type.__getattribute__(base, "__dict__")
+                functions.extend(
+                    fn
+                    for name in ("__call__", "__get__")
+                    if type(fn := namespace.get(name)) is FunctionType
+                )
+    return tuple(functions)
+
+
+def _capture_owned_clock_callbacks(value: object, names: tuple[str, ...]) -> tuple[Any, ...]:
+    """Capture fixed injected callback lookup; ordinary mutable clock DATA stays free.
+
+    This tuple has no issuance authority. Only a real original constructor/bind
+    can retain it inside that producer's private weakly registered origin.
+    """
+    kind = type(value)
+    mro = type.__getattribute__(kind, "__mro__")
+    lookup = (*names, "__getattribute__", "__getattr__", "__dict__")
+    roots = tuple(
+        (base, tuple((name, name in scope, scope.get(name)) for name in lookup))
+        for base in mro
+        for scope in (type.__getattribute__(base, "__dict__"),)
+    )
+    descriptor = next(
+        (
+            entry
+            for _base, entries in roots
+            for name, present, entry in entries
+            if name == "__dict__" and present
+        ),
+        None,
+    )
+    storage = None if descriptor is None else descriptor.__get__(value, kind)
+    if storage is not None and (
+        type(storage) is not dict or any(type(key) is not str for key in storage)
+    ):
+        raise InvalidCommit("owned Clock exact supplier storage required")
+    own = tuple(
+        (
+            name,
+            storage is not None and name in storage,
+            None if storage is None else storage.get(name),
+        )
+        for name in names
+    )
+    slots = tuple(
+        (name, entry, entry.__get__(value, kind))
+        for _base, entries in roots
+        for name, present, entry in entries
+        if name in names and present and type(entry) is MemberDescriptorType
+    )
+    callbacks = tuple(original for _name, present, original in own if present) + tuple(original for _name, _slot, original in slots)
+    declarations = tuple(
+        entry for _base, entries in roots for _name, present, entry in entries if present
+    )
+    functions = _owned_clock_callback_functions((*callbacks, *declarations))
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in functions
+    )
+    operands = tuple(
+        (
+            fn.__globals__,
+            fn.__builtins__,
+            name,
+            name in fn.__globals__,
+            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
+        )
+        for fn in functions
+        for name in fn.__code__.co_names
+    )
+    modules = tuple(
+        (
+            module,
+            type(module),
+            vars(module),
+            tuple(
+                (name, name in vars(module), vars(module).get(name))
+                for name in fn.__code__.co_names
+            ),
+        )
+        for fn in functions
+        for name in fn.__code__.co_names
+        for module in (fn.__globals__.get(name),)
+        if type(module) is ModuleType
+    )
+    return value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules
+
+
+def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+    """Read callback metadata only; no getter is invoked before its definition fence."""
+    value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+    if (
+        type(value) is not kind
+        or type.__getattribute__(kind, "__mro__") is not mro
+        or any(
+            (name in scope) is not present or scope.get(name) is not original
+            for base, entries in roots
+            for scope in (type.__getattribute__(base, "__dict__"),)
+            for name, present, original in entries
+        )
+        or any(
+            fn.__code__ is not code
+            or fn.__globals__ is not namespace
+            or fn.__closure__ is not closure
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(closure or (), cells, strict=True)
+            )
+            for fn, code, namespace, closure, cells, defaults, keywords in roles
+        )
+        or any(
+            (name in namespace) is not present
+            or (
+                namespace.get(name) is not original
+                if present
+                else builtin.get(name) is not original
+            )
+            for namespace, builtin, name, present, original in operands
+        )
+        or any(
+            type(module) is not expected
+            or vars(module) is not namespace
+            or any(
+                (name in namespace) is not present or namespace.get(name) is not original
+                for name, present, original in entries
+            )
+            for module, expected, namespace, entries in modules
+        )
+    ):
+        raise InvalidCommit("owned Clock original supplier callbacks required")
+    if descriptor is not None and descriptor.__get__(value, kind) is not storage:
+        raise InvalidCommit("owned Clock original supplier storage changed")
+    if (
+        (storage is not None and any(type(key) is not str for key in storage))
+        or any(
+            (storage is not None and name in storage) is not present
+            or (storage is not None and storage.get(name) is not original)
+            for name, present, original in own
+        )
+        or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+    ):
+        raise InvalidCommit("owned Clock original supplier operation shadowed")
+

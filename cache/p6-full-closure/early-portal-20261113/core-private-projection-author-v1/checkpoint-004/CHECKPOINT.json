@@ -1,0 +1,324 @@
+{
+  "status": "FROZEN_CORE4_BATCH_REPAIR_ALL90_UNRUN_UNHOOKED",
+  "preserved_parent": "5903dc2875cde53303c5114322c3e1ebbd415ea2",
+  "preserved_checkpoint003_sha256": "3fd9dc60decf5ab45546f77b5cc019cb58bc3de4daa17d099581e779c0cb465f",
+  "integrated_open3_review_sha256": "675e10a2de075fa7f11b4f6ebf3602c5bad31a6c79691e144bda64a2ca406462",
+  "files": {
+    "src/trader_domain/brain_portal_view.py": {
+      "sha256": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+      "bytes": 8086
+    },
+    "src/trader/sys/service/brain_portal_view.py": {
+      "sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb",
+      "bytes": 16591
+    },
+    "tests/unit/service/test_brain_portal_view.py": {
+      "sha256": "3c5c9cf0087e998d3948d095f08bbc1245e3078cce039e7069ea117fabc31765",
+      "bytes": 24303
+    },
+    "tests/unit/domain/test_brain_portal_view.py": {
+      "sha256": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160",
+      "bytes": 12907
+    }
+  },
+  "proof": {
+    "src/trader_domain/brain_portal_view.py": {
+      "5903_byte_exact": true
+    },
+    "src/trader/sys/service/brain_portal_view.py": {
+      "literal_whole5903_source_inverse_exact": true,
+      "changed_named_functions": [
+        "BrainPortalProjection.__init__",
+        "BrainPortalProjection._signin",
+        "BrainPortalProjection.read"
+      ],
+      "all_other_named_AST_exact": true,
+      "changed_native_input_table": "AccountBook.__init__ added; dependent behavior expressly requalified",
+      "new_constant": "_KNOWN_SOURCE_REFUSALS shared constructor/read/signinpostcheck, excludes generic RuntimeError/BaseException"
+    },
+    "tests/unit/service/test_brain_portal_view.py": {
+      "old21_cases_all_named_AST_exact": true,
+      "old21_whole_byte_prefix_exact": true,
+      "new_functions": [
+        "test_constructor_refuses_returned_boundmethod_properties_before_getter_call",
+        "test_original_account_book_constructor_is_checked_before_actual_read",
+        "test_original_signin_primary_survives_actual_postcheck_path_failure"
+      ]
+    },
+    "tests/unit/domain/test_brain_portal_view.py": {
+      "5903_byte_exact": true
+    }
+  },
+  "compile_AST_no_reserved_request": true,
+  "static_changed2_actual_all0": true,
+  "static_changed2_receipt_sha256": "e4700759635f396bffbb3234d99e7c9f324cd796cb16414ebd55ac62717dc486",
+  "domain2_bytes_and_static_reused": "exact5903/checkpoint003;review-refinement-static-00147fc06b3;L0/domaintests do not import changedCore producer",
+  "all14_interfaces_and5_original_fixtures_byte_exact": true,
+  "selectors": [
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_read_uses_actual_human_models_and_full_native_accounts_without_mutation",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_account_pages_preserve_every_actual_row_and_refuse_stale_cursor",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_official_challenge_expiry_is_display_only_at_actual_clock_boundary",
+      "parameters": [
+        "elapsed"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_original_final_signin_event_clears_private_challenge",
+      "parameters": [
+        "final"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_selector_never_relabels_a_different_native_signin_scope",
+      "parameters": [
+        "mismatch"
+      ],
+      "literal_cases": 3
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_real_human_settings_generation_change_refuses_an_old_selected_generation",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_real_journal_change_during_original_signin_read_refuses_mixed_snapshot",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_current_original_owner_and_defining_operation_are_rechecked_on_reads",
+      "parameters": [
+        "change"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_closed_actual_settings_owner_refuses_instead_of_empty_success",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_constructed_selector_is_validated_before_serialization_without_private_input_echo",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_replaced_available_property_is_refused_before_substituted_getter_runs",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_original_field_producing_delegates_are_current_before_consumption",
+      "parameters": [
+        "delegate"
+      ],
+      "literal_cases": 3
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_missing_actual_settings_directory_is_data_free_refusal_after_real_rename",
+      "parameters": [
+        "operation"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_constructor_refuses_returned_boundmethod_properties_before_getter_call",
+      "parameters": [
+        "delegate"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_original_account_book_constructor_is_checked_before_actual_read",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_brain_portal_view.py",
+      "function": "test_original_signin_primary_survives_actual_postcheck_path_failure",
+      "parameters": [
+        "rename_settings"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_private_bytes_preserve_closed_explicit_unknowns_without_invented_generations",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_selectors_require_native_types_and_engineering_bounds",
+      "parameters": [
+        "field",
+        "value"
+      ],
+      "literal_cases": 8
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_settings_storage_revision_requires_native_integer",
+      "parameters": [
+        "value"
+      ],
+      "literal_cases": 5
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_projection_schema_revision_requires_native_integer",
+      "parameters": [
+        "value"
+      ],
+      "literal_cases": 3
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_closed_models_refuse_extra_authority_or_unobserved_identity",
+      "parameters": [
+        "model",
+        "values"
+      ],
+      "literal_cases": 5
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_session_and_cursor_selectors_require_their_actual_scope",
+      "parameters": [
+        "values"
+      ],
+      "literal_cases": 3
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_cursor_and_signin_selection_are_data_with_explicit_provenance",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_finished_or_expired_challenges_refuse_each_private_material_field",
+      "parameters": [
+        "state",
+        "material"
+      ],
+      "literal_cases": 15
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_view_refuses_unsuppressed_material_at_the_actual_expiry_join",
+      "parameters": [
+        "expiry"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_expiry_suppression_keeps_native_signin_state_without_material",
+      "parameters": [
+        "expiry"
+      ],
+      "literal_cases": 2
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_unknown_expiry_and_live_challenge_remain_private_without_fabricated_deadline",
+      "parameters": [],
+      "literal_cases": 1
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_view_refuses_cross_scope_and_duplicate_accounts",
+      "parameters": [
+        "violation"
+      ],
+      "literal_cases": 4
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_page_metadata_cannot_silently_hide_or_relabel_returned_rows",
+      "parameters": [
+        "violation"
+      ],
+      "literal_cases": 3
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_terms_fields_refuse_oversized_source_text_without_echo",
+      "parameters": [
+        "field"
+      ],
+      "literal_cases": 3
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_private_encoder_revalidates_bypass_constructed_data_with_redacted_refusal",
+      "parameters": [
+        "corruption"
+      ],
+      "literal_cases": 4
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_private_encoder_requires_exact_projection_type",
+      "parameters": [
+        "wrong"
+      ],
+      "literal_cases": 3
+    },
+    {
+      "file": "tests/unit/domain/test_brain_portal_view.py",
+      "function": "test_private_frame_bound_refuses_large_valid_page_without_account_eviction",
+      "parameters": [],
+      "literal_cases": 1
+    }
+  ],
+  "literal_cases": 90,
+  "new5_case_selectors": [
+    "tests/unit/service/test_brain_portal_view.py::test_constructor_refuses_returned_boundmethod_properties_before_getter_call",
+    "tests/unit/service/test_brain_portal_view.py::test_original_account_book_constructor_is_checked_before_actual_read",
+    "tests/unit/service/test_brain_portal_view.py::test_original_signin_primary_survives_actual_postcheck_path_failure"
+  ],
+  "first_healthy2_selectors_unchanged": [
+    "tests/unit/domain/test_brain_portal_view.py::test_private_bytes_preserve_closed_explicit_unknowns_without_invented_generations",
+    "tests/unit/service/test_brain_portal_view.py::test_read_uses_actual_human_models_and_full_native_accounts_without_mutation"
+  ],
+  "fixes": [
+    "COREVIEW01 shared explicit known source refusal tuple includes OSError at _signin postcheck; exact unexpected primary rethrown with fixed secondarynote, unchanged-path primary unchanged",
+    "COREVIEW02 retained known definitions checked immediately before dynamic constructor delegate lookups, native returned-boundmethod properties are refused before getter",
+    "COREVIEW03 direct AccountBook.__init__ original definition/code/namespace pinned before original AccountBook.of constructs it"
+  ],
+  "controls": "Appended5 sourceonly cases; real originalRuntime.signin_view code+self profile injects retained RuntimeError and optional actual settings-directory rename; path/profile restored and healthy original reads before final erroridentity/note oracles. Constructor property getters return exact original boundmethod yet must neverrun; AccountBook ctor wrapper forwardsoriginal yet mustneverrun. No fakebook/IOflag/readiness/peer authority.",
+  "limitations": [
+    "No actual failures or cures measured for675e branches; all90UNRUN byauthor",
+    "Unhooked from Admin/wire/HTTP/default/native UID/metadata collector/current capability; no fullPhase6 acceptance",
+    "Independent integrated delta review/firsthealthy2/new5/remaining affectedscope andauthoritativegates remain Rootwork",
+    "Pair4 files untouched; no Git/docs/native/tests byauthor"
+  ]
+}

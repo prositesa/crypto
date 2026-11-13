@@ -1,0 +1,407 @@
+{
+  "exit": 1,
+  "findings": [
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 71,
+        "row": 1133
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "raw_type(name) is not raw_str for name in own",
+            "end_location": {
+              "column": 71,
+              "row": 1133
+            },
+            "location": {
+              "column": 24,
+              "row": 1133
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 24,
+        "row": 1133
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 1133,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 51,
+        "row": 1168
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "name in own for name in names",
+            "end_location": {
+              "column": 51,
+              "row": 1168
+            },
+            "location": {
+              "column": 20,
+              "row": 1168
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 20,
+        "row": 1168
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 1168,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 82,
+        "row": 1353
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "endpoint is row for row in market_endpoints.values()",
+            "end_location": {
+              "column": 82,
+              "row": 1353
+            },
+            "location": {
+              "column": 28,
+              "row": 1353
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 28,
+        "row": 1353
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 1353,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "N807",
+      "end_location": {
+        "column": 17,
+        "row": 1399
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 1399
+      },
+      "message": "Function name should not start and end with `__`",
+      "name": "dunder-function-name",
+      "noqa_row": 1399,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/dunder-function-name"
+    },
+    {
+      "cell": null,
+      "code": "N807",
+      "end_location": {
+        "column": 17,
+        "row": 1639
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 1639
+      },
+      "message": "Function name should not start and end with `__`",
+      "name": "dunder-function-name",
+      "noqa_row": 1639,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/dunder-function-name"
+    },
+    {
+      "cell": null,
+      "code": "PLR0913",
+      "end_location": {
+        "column": 17,
+        "row": 1639
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 1639
+      },
+      "message": "Too many arguments in function definition (8 > 7)",
+      "name": "too-many-arguments",
+      "noqa_row": 1639,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 14,
+        "row": 1685
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\n                (name, own[name])\n                for name in (\n                    \"_owner\",\n                    \"_provider\",\n                    \"_reader\",\n                    \"_settings\",\n                    \"_transport\",\n                    \"_client\",\n                    \"_clock_refused\",\n                    \"_measurement\",\n                )\n            ",
+            "end_location": {
+              "column": 14,
+              "row": 1685
+            },
+            "location": {
+              "column": 13,
+              "row": 1673
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 13,
+        "row": 1673
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 1673,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "RUF059",
+      "end_location": {
+        "column": 19,
+        "row": 1877
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_rest_scope",
+            "end_location": {
+              "column": 19,
+              "row": 1877
+            },
+            "location": {
+              "column": 9,
+              "row": 1877
+            }
+          }
+        ],
+        "message": "Prefix it with an underscore or any other dummy variable pattern"
+      },
+      "location": {
+        "column": 9,
+        "row": 1877
+      },
+      "message": "Unpacked variable `rest_scope` is never used",
+      "name": "unused-unpacked-variable",
+      "noqa_row": 1877,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+    },
+    {
+      "cell": null,
+      "code": "RUF059",
+      "end_location": {
+        "column": 21,
+        "row": 1878
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_market_scope",
+            "end_location": {
+              "column": 21,
+              "row": 1878
+            },
+            "location": {
+              "column": 9,
+              "row": 1878
+            }
+          }
+        ],
+        "message": "Prefix it with an underscore or any other dummy variable pattern"
+      },
+      "location": {
+        "column": 9,
+        "row": 1878
+      },
+      "message": "Unpacked variable `market_scope` is never used",
+      "name": "unused-unpacked-variable",
+      "noqa_row": 1878,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 94,
+        "row": 2176
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "fn for fn in (fn.fget, fn.fset, fn.fdel) if fn is not None",
+            "end_location": {
+              "column": 94,
+              "row": 2176
+            },
+            "location": {
+              "column": 34,
+              "row": 2176
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 34,
+        "row": 2176
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 2176,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 10,
+        "row": 2190
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\n            (\n                fn,\n                fn.__code__,\n                fn.__globals__,\n                fn.__closure__,\n                raw_tuple((cell.cell_contents for cell in fn.__closure__ or ())),\n                fn.__defaults__,\n                fn.__kwdefaults__,\n            )\n            for fn in functions\n        ",
+            "end_location": {
+              "column": 10,
+              "row": 2190
+            },
+            "location": {
+              "column": 9,
+              "row": 2179
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 9,
+        "row": 2179
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 2179,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 10,
+        "row": 2203
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\n            (\n                fn.__globals__,\n                fn.__builtins__,\n                name,\n                name in fn.__globals__,\n                fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),\n            )\n            for fn in functions\n            for name in fn.__code__.co_names\n        ",
+            "end_location": {
+              "column": 10,
+              "row": 2203
+            },
+            "location": {
+              "column": 9,
+              "row": 2193
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 9,
+        "row": 2193
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 2193,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    }
+  ],
+  "preparation": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--fix",
+        "--no-cache",
+        "--select",
+        "I,Q,F",
+        "--stdin-filename",
+        "src/trader/admin/ctl/clock_service.py",
+        "-"
+      ],
+      "exit": 0,
+      "stderr": "Found 163 errors (163 fixed, 0 remaining).\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--stdin-filename",
+        "src/trader/admin/ctl/clock_service.py",
+        "-"
+      ],
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "source_sha256": "fd604f516d0a7d69083e85689f53109ef259942916f12e0e48b502466502f189",
+  "stderr": ""
+}

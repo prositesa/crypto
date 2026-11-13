@@ -1,0 +1,109 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "10e10da23626134cc42053e00843bff2804a33ac07ceeb69d47d798a6c1ba020",
+    "stderr": "Found 47 errors (47 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "5757a224da0f239d7c40948a33878531c2426bd068bf0d2df9592385e736defb",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "5757a224da0f239d7c40948a33878531c2426bd068bf0d2df9592385e736defb",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "5757a224da0f239d7c40948a33878531c2426bd068bf0d2df9592385e736defb",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "ddb79907cf11f8ca241d1f03f9a545a52b4b1a04524cd0a78b9c545f76473652",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "fef9cf9af0033d0c25b871e550404b69fabf6ed42213c7a0833000bdf8a51a5c",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "fef9cf9af0033d0c25b871e550404b69fabf6ed42213c7a0833000bdf8a51a5c",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 39,
+          "row": 1148
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 1148
+        },
+        "message": "Too many statements (51 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1148,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      }
+    ]
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "fef9cf9af0033d0c25b871e550404b69fabf6ed42213c7a0833000bdf8a51a5c",
+    "stderr": ""
+  }
+]

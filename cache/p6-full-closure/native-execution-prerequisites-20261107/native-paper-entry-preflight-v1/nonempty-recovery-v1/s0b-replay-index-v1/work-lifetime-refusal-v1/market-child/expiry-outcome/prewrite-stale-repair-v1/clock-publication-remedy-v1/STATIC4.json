@@ -1,0 +1,1105 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "fix",
+    "exit": 1,
+    "sha256": "f3d528d0174893a5e5aa018648712d5b3ba5e49bd450dbad444fbdf160b526a2",
+    "stderr": "unused-variable: Local variable `repository` is assigned to but never used\n    --> .claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py:2420:9\n     |\n2418 |         originals()\n2419 |         captured, _row = issued(self)\n2420 |         repository = captured[0]\n     |         ^^^^^^^^^^\n2421 |         base = capture(self)\n2422 |         sample = _copy_sample(await captured[5].probe_once_async(captured[3]))\n     |\nhelp: Remove assignment to unused variable `repository`\n\nunused-variable: Local variable `repository` is assigned to but never used\n    --> .claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py:2448:9\n     |\n2446 |         originals()\n2447 |         captured, _row = issued(self)\n2448 |         repository = captured[0]\n     |         ^^^^^^^^^^\n2449 |         owned = _owned(captured[1], _snapshot(policy=captured[4], samples=(), invalidated=True))\n2450 |         returned = _view(owned.source, owned.snapshot)\n     |\nhelp: Remove assignment to unused variable `repository`\n\nFound 74 errors (72 fixed, 2 remaining).\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "62e46deb4ca25f0247c936357c484fc8758cc5c14d282c62c3ee29183083aabf",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "62e46deb4ca25f0247c936357c484fc8758cc5c14d282c62c3ee29183083aabf",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "F401",
+        "end_location": {
+          "column": 31,
+          "row": 32
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 33
+              },
+              "location": {
+                "column": 1,
+                "row": 32
+              }
+            }
+          ],
+          "message": "Remove unused import: `copyreg._slotnames`"
+        },
+        "location": {
+          "column": 21,
+          "row": 32
+        },
+        "message": "`copyreg._slotnames` imported but unused",
+        "name": "unused-import",
+        "noqa_row": 32,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-import"
+      },
+      {
+        "cell": null,
+        "code": "F401",
+        "end_location": {
+          "column": 61,
+          "row": 38
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "from types import FunctionType, MappingProxyType",
+              "end_location": {
+                "column": 61,
+                "row": 38
+              },
+              "location": {
+                "column": 1,
+                "row": 38
+              }
+            }
+          ],
+          "message": "Remove unused import: `types.MethodType`"
+        },
+        "location": {
+          "column": 51,
+          "row": 38
+        },
+        "message": "`types.MethodType` imported but unused",
+        "name": "unused-import",
+        "noqa_row": 38,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-import"
+      },
+      {
+        "cell": null,
+        "code": "F401",
+        "end_location": {
+          "column": 38,
+          "row": 40
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 41
+              },
+              "location": {
+                "column": 1,
+                "row": 40
+              }
+            }
+          ],
+          "message": "Remove unused import"
+        },
+        "location": {
+          "column": 21,
+          "row": 40
+        },
+        "message": "`weakref.WeakKeyDictionary` imported but unused",
+        "name": "unused-import",
+        "noqa_row": 40,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-import"
+      },
+      {
+        "cell": null,
+        "code": "F401",
+        "end_location": {
+          "column": 43,
+          "row": 40
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 41
+              },
+              "location": {
+                "column": 1,
+                "row": 40
+              }
+            }
+          ],
+          "message": "Remove unused import"
+        },
+        "location": {
+          "column": 40,
+          "row": 40
+        },
+        "message": "`weakref.ref` imported but unused",
+        "name": "unused-import",
+        "noqa_row": 40,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-import"
+      },
+      {
+        "cell": null,
+        "code": "ANN401",
+        "end_location": {
+          "column": 62,
+          "row": 2331
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 59,
+          "row": 2331
+        },
+        "message": "Dynamically typed expressions (typing.Any) are disallowed in `_build_owned_clock_issued`",
+        "name": "any-type",
+        "noqa_row": 2331,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/any-type"
+      },
+      {
+        "cell": null,
+        "code": "UP034",
+        "end_location": {
+          "column": 75,
+          "row": 2356
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "raw_type(name) is not raw_str for name in storage",
+              "end_location": {
+                "column": 75,
+                "row": 2356
+              },
+              "location": {
+                "column": 24,
+                "row": 2356
+              }
+            }
+          ],
+          "message": "Remove extraneous parentheses"
+        },
+        "location": {
+          "column": 24,
+          "row": 2356
+        },
+        "message": "Avoid extraneous parentheses",
+        "name": "extraneous-parentheses",
+        "noqa_row": 2356,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+      },
+      {
+        "cell": null,
+        "code": "ANN401",
+        "end_location": {
+          "column": 63,
+          "row": 2393
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 60,
+          "row": 2393
+        },
+        "message": "Dynamically typed expressions (typing.Any) are disallowed in `_build_owned_clock_capture`",
+        "name": "any-type",
+        "noqa_row": 2393,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/any-type"
+      },
+      {
+        "cell": null,
+        "code": "ANN401",
+        "end_location": {
+          "column": 63,
+          "row": 2413
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 60,
+          "row": 2413
+        },
+        "message": "Dynamically typed expressions (typing.Any) are disallowed in `_build_owned_clock_require`",
+        "name": "any-type",
+        "noqa_row": 2413,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/any-type"
+      },
+      {
+        "cell": null,
+        "code": "ANN401",
+        "end_location": {
+          "column": 67,
+          "row": 2435
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 64,
+          "row": 2435
+        },
+        "message": "Dynamically typed expressions (typing.Any) are disallowed in `_build_owned_clock_constructor`",
+        "name": "any-type",
+        "noqa_row": 2435,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/any-type"
+      },
+      {
+        "cell": null,
+        "code": "A001",
+        "end_location": {
+          "column": 16,
+          "row": 2454
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 2454
+        },
+        "message": "Variable `setattr` is shadowing a Python builtin",
+        "name": "builtin-variable-shadowing",
+        "noqa_row": 2454,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/builtin-variable-shadowing"
+      },
+      {
+        "cell": null,
+        "code": "ANN401",
+        "end_location": {
+          "column": 66,
+          "row": 2504
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 63,
+          "row": 2504
+        },
+        "message": "Dynamically typed expressions (typing.Any) are disallowed in `_build_owned_clock_probe_once`",
+        "name": "any-type",
+        "noqa_row": 2504,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/any-type"
+      },
+      {
+        "cell": null,
+        "code": "RUF059",
+        "end_location": {
+          "column": 16,
+          "row": 2518
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "_raw_get",
+              "end_location": {
+                "column": 16,
+                "row": 2518
+              },
+              "location": {
+                "column": 9,
+                "row": 2518
+              }
+            }
+          ],
+          "message": "Prefix it with an underscore or any other dummy variable pattern"
+        },
+        "location": {
+          "column": 9,
+          "row": 2518
+        },
+        "message": "Unpacked variable `raw_get` is never used",
+        "name": "unused-unpacked-variable",
+        "noqa_row": 2518,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+      },
+      {
+        "cell": null,
+        "code": "RUF059",
+        "end_location": {
+          "column": 17,
+          "row": 2521
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "_weak_ref",
+              "end_location": {
+                "column": 17,
+                "row": 2521
+              },
+              "location": {
+                "column": 9,
+                "row": 2521
+              }
+            }
+          ],
+          "message": "Prefix it with an underscore or any other dummy variable pattern"
+        },
+        "location": {
+          "column": 9,
+          "row": 2521
+        },
+        "message": "Unpacked variable `weak_ref` is never used",
+        "name": "unused-unpacked-variable",
+        "noqa_row": 2521,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+      },
+      {
+        "cell": null,
+        "code": "F841",
+        "end_location": {
+          "column": 19,
+          "row": 2530
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 22,
+                "row": 2530
+              },
+              "location": {
+                "column": 9,
+                "row": 2530
+              }
+            }
+          ],
+          "message": "Remove assignment to unused variable `repository`"
+        },
+        "location": {
+          "column": 9,
+          "row": 2530
+        },
+        "message": "Local variable `repository` is assigned to but never used",
+        "name": "unused-variable",
+        "noqa_row": 2530,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+      },
+      {
+        "cell": null,
+        "code": "ANN401",
+        "end_location": {
+          "column": 66,
+          "row": 2555
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 63,
+          "row": 2555
+        },
+        "message": "Dynamically typed expressions (typing.Any) are disallowed in `_build_owned_clock_invalidate`",
+        "name": "any-type",
+        "noqa_row": 2555,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/any-type"
+      },
+      {
+        "cell": null,
+        "code": "RUF059",
+        "end_location": {
+          "column": 16,
+          "row": 2565
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "_raw_get",
+              "end_location": {
+                "column": 16,
+                "row": 2565
+              },
+              "location": {
+                "column": 9,
+                "row": 2565
+              }
+            }
+          ],
+          "message": "Prefix it with an underscore or any other dummy variable pattern"
+        },
+        "location": {
+          "column": 9,
+          "row": 2565
+        },
+        "message": "Unpacked variable `raw_get` is never used",
+        "name": "unused-unpacked-variable",
+        "noqa_row": 2565,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+      },
+      {
+        "cell": null,
+        "code": "RUF059",
+        "end_location": {
+          "column": 17,
+          "row": 2570
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "_weak_ref",
+              "end_location": {
+                "column": 17,
+                "row": 2570
+              },
+              "location": {
+                "column": 9,
+                "row": 2570
+              }
+            }
+          ],
+          "message": "Prefix it with an underscore or any other dummy variable pattern"
+        },
+        "location": {
+          "column": 9,
+          "row": 2570
+        },
+        "message": "Unpacked variable `weak_ref` is never used",
+        "name": "unused-unpacked-variable",
+        "noqa_row": 2570,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+      },
+      {
+        "cell": null,
+        "code": "F841",
+        "end_location": {
+          "column": 19,
+          "row": 2579
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 22,
+                "row": 2579
+              },
+              "location": {
+                "column": 9,
+                "row": 2579
+              }
+            }
+          ],
+          "message": "Remove assignment to unused variable `repository`"
+        },
+        "location": {
+          "column": 9,
+          "row": 2579
+        },
+        "message": "Local variable `repository` is assigned to but never used",
+        "name": "unused-variable",
+        "noqa_row": 2579,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+      },
+      {
+        "cell": null,
+        "code": "I001",
+        "end_location": {
+          "column": 47,
+          "row": 2612
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    from copyreg import _slotnames\n    from types import MethodType\n    from typing import Any\n    from weakref import WeakKeyDictionary, ref\n",
+              "end_location": {
+                "column": 1,
+                "row": 2613
+              },
+              "location": {
+                "column": 1,
+                "row": 2609
+              }
+            }
+          ],
+          "message": "Organize imports"
+        },
+        "location": {
+          "column": 5,
+          "row": 2609
+        },
+        "message": "Import block is un-sorted or un-formatted",
+        "name": "unsorted-imports",
+        "noqa_row": 2609,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 35,
+          "row": 2609
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2609
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 2609,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "F811",
+        "end_location": {
+          "column": 35,
+          "row": 2609
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 2610
+              },
+              "location": {
+                "column": 1,
+                "row": 2609
+              }
+            }
+          ],
+          "message": "Remove definition: `_slotnames`"
+        },
+        "location": {
+          "column": 25,
+          "row": 2609
+        },
+        "message": "Redefinition of unused `_slotnames` from line 32: `_slotnames` redefined here",
+        "name": "redefined-while-unused",
+        "noqa_row": 2609,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 27,
+          "row": 2610
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2610
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 2610,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 33,
+          "row": 2611
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2611
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 2611,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "F811",
+        "end_location": {
+          "column": 33,
+          "row": 2611
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 2612
+              },
+              "location": {
+                "column": 1,
+                "row": 2611
+              }
+            }
+          ],
+          "message": "Remove definition: `MethodType`"
+        },
+        "location": {
+          "column": 23,
+          "row": 2611
+        },
+        "message": "Redefinition of unused `MethodType` from line 38: `MethodType` redefined here",
+        "name": "redefined-while-unused",
+        "noqa_row": 2611,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 47,
+          "row": 2612
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2612
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 2612,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "F811",
+        "end_location": {
+          "column": 42,
+          "row": 2612
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 2613
+              },
+              "location": {
+                "column": 1,
+                "row": 2612
+              }
+            }
+          ],
+          "message": "Remove definition: `WeakKeyDictionary`"
+        },
+        "location": {
+          "column": 25,
+          "row": 2612
+        },
+        "message": "Redefinition of unused `WeakKeyDictionary` from line 40: `WeakKeyDictionary` redefined here",
+        "name": "redefined-while-unused",
+        "noqa_row": 2612,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+      },
+      {
+        "cell": null,
+        "code": "F811",
+        "end_location": {
+          "column": 47,
+          "row": 2612
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 2613
+              },
+              "location": {
+                "column": 1,
+                "row": 2612
+              }
+            }
+          ],
+          "message": "Remove definition: `ref`"
+        },
+        "location": {
+          "column": 44,
+          "row": 2612
+        },
+        "message": "Redefinition of unused `ref` from line 40: `ref` redefined here",
+        "name": "redefined-while-unused",
+        "noqa_row": 2612,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 39,
+          "row": 2687
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 14,
+          "row": 2687
+        },
+        "message": "Undefined name `_build_owned_clock_issued`",
+        "name": "undefined-name",
+        "noqa_row": 2687,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 41,
+          "row": 2706
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 15,
+          "row": 2706
+        },
+        "message": "Undefined name `_build_owned_clock_capture`",
+        "name": "undefined-name",
+        "noqa_row": 2706,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 41,
+          "row": 2707
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 15,
+          "row": 2707
+        },
+        "message": "Undefined name `_build_owned_clock_require`",
+        "name": "undefined-name",
+        "noqa_row": 2707,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 47,
+          "row": 2710
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 2710
+        },
+        "message": "Undefined name `_build_owned_clock_constructor`",
+        "name": "undefined-name",
+        "noqa_row": 2710,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 47,
+          "row": 2734
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 18,
+          "row": 2734
+        },
+        "message": "Undefined name `_build_owned_clock_probe_once`",
+        "name": "undefined-name",
+        "noqa_row": 2734,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 47,
+          "row": 2754
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": null,
+        "location": {
+          "column": 18,
+          "row": 2754
+        },
+        "message": "Undefined name `_build_owned_clock_invalidate`",
+        "name": "undefined-name",
+        "noqa_row": 2754,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "UP034",
+        "end_location": {
+          "column": 92,
+          "row": 2794
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "(owner, raw_tuple(raw_vars(owner).items()), owner.__mro__) for owner in inspected",
+              "end_location": {
+                "column": 92,
+                "row": 2794
+              },
+              "location": {
+                "column": 9,
+                "row": 2794
+              }
+            }
+          ],
+          "message": "Remove extraneous parentheses"
+        },
+        "location": {
+          "column": 9,
+          "row": 2794
+        },
+        "message": "Avoid extraneous parentheses",
+        "name": "extraneous-parentheses",
+        "noqa_row": 2794,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+      },
+      {
+        "cell": null,
+        "code": "UP034",
+        "end_location": {
+          "column": 90,
+          "row": 2816
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "fn for fn in (value.fget, value.fset, value.fdel) if fn is not None",
+              "end_location": {
+                "column": 90,
+                "row": 2816
+              },
+              "location": {
+                "column": 21,
+                "row": 2816
+              }
+            }
+          ],
+          "message": "Remove extraneous parentheses"
+        },
+        "location": {
+          "column": 21,
+          "row": 2816
+        },
+        "message": "Avoid extraneous parentheses",
+        "name": "extraneous-parentheses",
+        "noqa_row": 2816,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+      },
+      {
+        "cell": null,
+        "code": "UP034",
+        "end_location": {
+          "column": 10,
+          "row": 2829
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "\n            (\n                fn.__globals__,\n                fn.__builtins__,\n                name,\n                name in fn.__globals__,\n                fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),\n            )\n            for fn in dependencies\n            for name in fn.__code__.co_names\n        ",
+              "end_location": {
+                "column": 10,
+                "row": 2829
+              },
+              "location": {
+                "column": 9,
+                "row": 2819
+              }
+            }
+          ],
+          "message": "Remove extraneous parentheses"
+        },
+        "location": {
+          "column": 9,
+          "row": 2819
+        },
+        "message": "Avoid extraneous parentheses",
+        "name": "extraneous-parentheses",
+        "noqa_row": 2819,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+      },
+      {
+        "cell": null,
+        "code": "UP034",
+        "end_location": {
+          "column": 10,
+          "row": 2850
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "\n            (name, scope[name])\n            for name in (\n                \"_Root\",\n                \"_OwnedClock\",\n                \"OwnedClockConfig\",\n                \"ClockOffsetSnapshot\",\n                \"ClockSourceView\",\n                \"ClockProbeInstalled\",\n                \"ClockInstallStale\",\n                \"ClockOffsetEstimator\",\n                \"_copy_clock_config\",\n                \"_copy_clock_policy\",\n                \"_copy_clock_sample\",\n                \"_new_clock_snapshot\",\n                \"is_native_repository\",\n                \"InvalidCommit\",\n            )\n        ",
+              "end_location": {
+                "column": 10,
+                "row": 2850
+              },
+              "location": {
+                "column": 9,
+                "row": 2832
+              }
+            }
+          ],
+          "message": "Remove extraneous parentheses"
+        },
+        "location": {
+          "column": 9,
+          "row": 2832
+        },
+        "message": "Avoid extraneous parentheses",
+        "name": "extraneous-parentheses",
+        "noqa_row": 2832,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+      },
+      {
+        "cell": null,
+        "code": "UP034",
+        "end_location": {
+          "column": 10,
+          "row": 2864
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "\n            (\n                fn,\n                fn.__code__,\n                fn.__globals__,\n                fn.__closure__,\n                raw_tuple((cell.cell_contents for cell in fn.__closure__ or ())),\n                fn.__defaults__,\n                fn.__kwdefaults__,\n            )\n            for fn in operations\n        ",
+              "end_location": {
+                "column": 10,
+                "row": 2864
+              },
+              "location": {
+                "column": 9,
+                "row": 2853
+              }
+            }
+          ],
+          "message": "Remove extraneous parentheses"
+        },
+        "location": {
+          "column": 9,
+          "row": 2853
+        },
+        "message": "Avoid extraneous parentheses",
+        "name": "extraneous-parentheses",
+        "noqa_row": 2853,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+      }
+    ]
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "fix",
+    "exit": 0,
+    "sha256": "1a28172fa47b516ebe01f3c5d40e6c964e76b65a4b57aef9c09653373e2a9bcc",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "ac9517c5744fbeb4fab9787183f1322eae59826bc92e07fd9e57f7c8c402214a",
+    "stderr": "",
+    "findings": []
+  }
+]

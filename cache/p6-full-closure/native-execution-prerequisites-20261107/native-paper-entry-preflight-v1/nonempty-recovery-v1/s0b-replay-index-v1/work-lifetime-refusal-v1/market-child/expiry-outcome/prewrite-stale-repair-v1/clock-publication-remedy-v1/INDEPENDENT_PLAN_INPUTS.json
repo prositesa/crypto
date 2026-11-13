@@ -1,0 +1,54 @@
+{
+  "format": "root.clock-provenance-independent-plan-inputs.v1",
+  "owner": "/root/recovery_source independent reviewer",
+  "scope": "READ_ONLY acceptedPLAN and original controller/API/architecture once; no WIP candidate reviewed or changed",
+  "plan_sha256": "cf323b6d88f88d7e884a6fa349b5fbe776b5ea4761752bcc74bd4fcded4e2e3c",
+  "original_pins": {
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader/risk/durable_repository.py": "953a1d4fdc61bd99b4c62ff1b3222704a8ab2a57f5b55f87ce28203f5ffbd619",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "facts": [
+    {
+      "ref": "memory_store.py427-442",
+      "fact": "_OwnedClock contains only original source and immutable ClockOffsetSnapshot; Root carries identity-shared finance plus independent clock/market metadata."
+    },
+    {
+      "ref": "memory_store.py2243-2318",
+      "fact": "One repository-created controller, original fixed config/prober; probe measures offlock and publishes candidate only if whole root predecessor same; losing probe does not publish. Invalidate preserves latest head/books/receipts/contexts/records/market under same publication mutex."
+    },
+    {
+      "ref": "clock_source.py87-167",
+      "fact": "Original fixed collaborator config accepts Clock and AsyncTimeSource ports; exported ClockSourceView/probe results copy immutable snapshots for DATA inspection, not install authority."
+    },
+    {
+      "ref": "durable_repository.py559-588; native_paper.py3999; memory_store.py1887",
+      "fact": "Same nominal OwnedClockController class is shared by DurableLIVE, NativePAPER and Memory repositories. Final implementation must preserve all original supported constructor/probe/invalidate outcomes/API and original collaborator arithmetic."
+    },
+    {
+      "ref": "native_paper.py3320-3500",
+      "fact": "Work captures actual before Root/controller/clock and immutable capture before registry issuance. Genuine prior-clock proof must be pinned here before registration, not reconstructed from mutable current state later."
+    },
+    {
+      "ref": "native_paper.py3788-3955",
+      "fact": "Lifetime/custody/task/deadline, postFULL clock/market invalidation and financial identities remain strict. Metadata exception is DECISION-only no-effect Stale. Original strict check must continue raising; write/postFULL/other work kinds cannot inherit new allowance."
+    },
+    {
+      "ref": "pyproject.toml477-487",
+      "fact": "AR-P04 risk imports only risk/domain, no new core or satellite dependency permitted; class is already shared through original risk imports."
+    }
+  ],
+  "plan_disposition": "No concrete defect established from accepted plan/original input trace. Final review awaits one immutable candidate batch; no source acceptance or runtime inference.",
+  "read_preparation_limits": [
+    "One rg included nonexistent .importlinter and returned path-not-found; exact original contract was then read from pyproject.toml477-487.",
+    "Original controller/protocol/clock_source/durable/native/API ranges read once; no product import or execution.",
+    "PE paths use extended Windows prefix; no unsupported long-path empty inventory assumption."
+  ],
+  "runtime": "UNRUN-PENDING-LINUX",
+  "physical_or_candidate_changes": false
+}

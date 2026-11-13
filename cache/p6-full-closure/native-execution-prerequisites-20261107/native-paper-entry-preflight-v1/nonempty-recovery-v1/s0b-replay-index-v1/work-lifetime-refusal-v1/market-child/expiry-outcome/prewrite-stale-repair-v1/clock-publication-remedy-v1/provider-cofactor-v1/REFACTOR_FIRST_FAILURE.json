@@ -1,0 +1,7 @@
+{
+  "failure": "KeyError carrier in static symtable builder preparation; Python3.14 get_type enum compared to legacy function string filtered out all function tables.",
+  "source_sha256_held": "126f9c727008bb77a582fd48352e309c668e5b07e281364a87ce1e509230caa9",
+  "candidate_changed_by_failure": false,
+  "product_execution": false,
+  "correction": "Use get_frees method presence, not old enum-string assumption."
+}

@@ -1,0 +1,51 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/store/repos/paper.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/store/repos/paper.py",
+        "-"
+      ],
+      "exit": 0
+    }
+  ],
+  "before": "245c7f794ade7379125ba419288191044f9a2dfc3b554ed9b3c285cbecc70aed",
+  "runtime": "NO_PRODUCT_IMPORT_OR_EXECUTION",
+  "after": "245c7f794ade7379125ba419288191044f9a2dfc3b554ed9b3c285cbecc70aed",
+  "whole_module_AST_inverse": true,
+  "whole_module_byte_inverse": true,
+  "runtime_body_AST_exact": true,
+  "runtime_body_source_bytes_exact": true,
+  "runtime_body_recursive_bytecode_exact_excluding_lines": true,
+  "original_authentication_before_scope": {
+    "check_line": 4236,
+    "scope_line": 4238
+  },
+  "removed_edge": "trader.store.repos.paper TYPE_CHECKING -> trader.adapters.paper.venue",
+  "new_interface": "private TYPE_CHECKING-only readonly VenueScope property; no runtime interface/grant",
+  "physical_source_unchanged": true
+}

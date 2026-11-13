@@ -1,0 +1,6726 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "check",
+    "--no-cache",
+    "--output-format",
+    "json",
+    "--stdin-filename",
+    "src/trader/admin/ctl/clock_service.py",
+    "-"
+  ],
+  "exit": 1,
+  "findings": [
+    {
+      "cell": null,
+      "code": "C901",
+      "end_location": {
+        "column": 29,
+        "row": 799
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 799
+      },
+      "message": "`_complete_clock_provider` is too complex (80 > 12)",
+      "name": "complex-structure",
+      "noqa_row": 799,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 29,
+        "row": 799
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 799
+      },
+      "message": "Too many statements (346 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 799,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 21,
+        "row": 803
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_raw_all",
+            "end_location": {
+              "column": 21,
+              "row": 803
+            },
+            "location": {
+              "column": 14,
+              "row": 803
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `raw_all`"
+      },
+      "location": {
+        "column": 14,
+        "row": 803
+      },
+      "message": "Local variable `raw_all` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 803,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 117,
+        "row": 808
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 808
+      },
+      "message": "Line too long (116 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 808,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 29,
+        "row": 809
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_context_type",
+            "end_location": {
+              "column": 29,
+              "row": 809
+            },
+            "location": {
+              "column": 17,
+              "row": 809
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `context_type`"
+      },
+      "location": {
+        "column": 17,
+        "row": 809
+      },
+      "message": "Local variable `context_type` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 809,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 106,
+        "row": 812
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 812
+      },
+      "message": "Line too long (105 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 812,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 117,
+        "row": 817
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 817
+      },
+      "message": "Line too long (116 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 817,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 49,
+        "row": 819
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 26,
+        "row": 819
+      },
+      "message": "Private member accessed: `_read_time`",
+      "name": "private-member-access",
+      "noqa_row": 819,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 34,
+        "row": 825
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 17,
+        "row": 825
+      },
+      "message": "Private member accessed: `_send`",
+      "name": "private-member-access",
+      "noqa_row": 825,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 81,
+        "row": 826
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 61,
+        "row": 826
+      },
+      "message": "Private member accessed: `_request`",
+      "name": "private-member-access",
+      "noqa_row": 826,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 102,
+        "row": 826
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 83,
+        "row": 826
+      },
+      "message": "Private member accessed: `_signed`",
+      "name": "private-member-access",
+      "noqa_row": 826,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 146,
+        "row": 826
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 826
+      },
+      "message": "Line too long (145 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 826,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 122,
+        "row": 826
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 104,
+        "row": 826
+      },
+      "message": "Private member accessed: `_admit`",
+      "name": "private-member-access",
+      "noqa_row": 826,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 146,
+        "row": 826
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 124,
+        "row": 826
+      },
+      "message": "Private member accessed: `_interpret`",
+      "name": "private-member-access",
+      "noqa_row": 826,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 73,
+        "row": 827
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 51,
+        "row": 827
+      },
+      "message": "Private member accessed: `_translate`",
+      "name": "private-member-access",
+      "noqa_row": 827,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 92,
+        "row": 827
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 75,
+        "row": 827
+      },
+      "message": "Private member accessed: `_fail`",
+      "name": "private-member-access",
+      "noqa_row": 827,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 112,
+        "row": 827
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 94,
+        "row": 827
+      },
+      "message": "Private member accessed: `_whole`",
+      "name": "private-member-access",
+      "noqa_row": 827,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 112,
+        "row": 827
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 827
+      },
+      "message": "Line too long (111 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 827,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 36,
+        "row": 828
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 18,
+        "row": 828
+      },
+      "message": "Private member accessed: `_note`",
+      "name": "private-member-access",
+      "noqa_row": 828,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 86,
+        "row": 829
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 70,
+        "row": 829
+      },
+      "message": "Private member accessed: `_get`",
+      "name": "private-member-access",
+      "noqa_row": 829,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 77,
+        "row": 830
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"MarketRestError\"",
+            "end_location": {
+              "column": 77,
+              "row": 830
+            },
+            "location": {
+              "column": 60,
+              "row": 830
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 60,
+        "row": 830
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 830,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 108,
+        "row": 830
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"TimeSourceError\"",
+            "end_location": {
+              "column": 108,
+              "row": 830
+            },
+            "location": {
+              "column": 91,
+              "row": 830
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 91,
+        "row": 830
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 830,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 141,
+        "row": 830
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 830
+      },
+      "message": "Line too long (140 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 830,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 140,
+        "row": 830
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_ABORTING_FAULTS\"",
+            "end_location": {
+              "column": 140,
+              "row": 830
+            },
+            "location": {
+              "column": 122,
+              "row": 830
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 122,
+        "row": 830
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 830,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 68,
+        "row": 831
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"ExchangeReadError\"",
+            "end_location": {
+              "column": 68,
+              "row": 831
+            },
+            "location": {
+              "column": 49,
+              "row": 831
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 49,
+        "row": 831
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 831,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 106,
+        "row": 831
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"TransportClosedError\"",
+            "end_location": {
+              "column": 106,
+              "row": 831
+            },
+            "location": {
+              "column": 84,
+              "row": 831
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 84,
+        "row": 831
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 831,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 107,
+        "row": 831
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 831
+      },
+      "message": "Line too long (106 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 831,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 79,
+        "row": 832
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"MarketRestFault\"",
+            "end_location": {
+              "column": 79,
+              "row": 832
+            },
+            "location": {
+              "column": 62,
+              "row": 832
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 62,
+        "row": 832
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 832,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 114,
+        "row": 832
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"RULE_NOT_IN_TABLE\"",
+            "end_location": {
+              "column": 114,
+              "row": 832
+            },
+            "location": {
+              "column": 95,
+              "row": 832
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 95,
+        "row": 832
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 832,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 154,
+        "row": 832
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 832
+      },
+      "message": "Line too long (153 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 832,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 153,
+        "row": 832
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"RULE_TRANSPORT_CLOSED\"",
+            "end_location": {
+              "column": 153,
+              "row": 832
+            },
+            "location": {
+              "column": 130,
+              "row": 832
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 130,
+        "row": 832
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 832,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 55,
+        "row": 833
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"MARKET_ENDPOINTS\"",
+            "end_location": {
+              "column": 55,
+              "row": 833
+            },
+            "location": {
+              "column": 37,
+              "row": 833
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 37,
+        "row": 833
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 833,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 125,
+        "row": 834
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 834
+      },
+      "message": "Line too long (124 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 834,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 124,
+        "row": 834
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"HOST_FAPI\"",
+            "end_location": {
+              "column": 124,
+              "row": 834
+            },
+            "location": {
+              "column": 113,
+              "row": 834
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 113,
+        "row": 834
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 834,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 19,
+        "row": 835
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_refresh_result",
+            "end_location": {
+              "column": 19,
+              "row": 835
+            },
+            "location": {
+              "column": 5,
+              "row": 835
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `refresh_result`"
+      },
+      "location": {
+        "column": 5,
+        "row": 835
+      },
+      "message": "Local variable `refresh_result` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 835,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 33,
+        "row": 835
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_max_failures",
+            "end_location": {
+              "column": 33,
+              "row": 835
+            },
+            "location": {
+              "column": 21,
+              "row": 835
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `max_failures`"
+      },
+      "location": {
+        "column": 21,
+        "row": 835
+      },
+      "message": "Local variable `max_failures` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 835,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 17,
+        "row": 836
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_source_error",
+            "end_location": {
+              "column": 17,
+              "row": 836
+            },
+            "location": {
+              "column": 5,
+              "row": 836
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `source_error`"
+      },
+      "location": {
+        "column": 5,
+        "row": 836
+      },
+      "message": "Local variable `source_error` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 836,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 31,
+        "row": 836
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_sample_error",
+            "end_location": {
+              "column": 31,
+              "row": 836
+            },
+            "location": {
+              "column": 19,
+              "row": 836
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `sample_error`"
+      },
+      "location": {
+        "column": 19,
+        "row": 836
+      },
+      "message": "Local variable `sample_error` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 836,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 15,
+        "row": 837
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_round_type",
+            "end_location": {
+              "column": 15,
+              "row": 837
+            },
+            "location": {
+              "column": 5,
+              "row": 837
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `round_type`"
+      },
+      "location": {
+        "column": 5,
+        "row": 837
+      },
+      "message": "Local variable `round_type` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 837,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "F841",
+      "end_location": {
+        "column": 26,
+        "row": 837
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_stop_type",
+            "end_location": {
+              "column": 26,
+              "row": 837
+            },
+            "location": {
+              "column": 17,
+              "row": 837
+            }
+          }
+        ],
+        "message": "Remove assignment to unused variable `stop_type`"
+      },
+      "location": {
+        "column": 17,
+        "row": 837
+      },
+      "message": "Local variable `stop_type` is assigned to but never used",
+      "name": "unused-variable",
+      "noqa_row": 837,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 40,
+        "row": 841
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_owner\"",
+            "end_location": {
+              "column": 40,
+              "row": 841
+            },
+            "location": {
+              "column": 32,
+              "row": 841
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 841
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 841,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 49,
+        "row": 841
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_sync\"",
+            "end_location": {
+              "column": 49,
+              "row": 841
+            },
+            "location": {
+              "column": 42,
+              "row": 841
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 42,
+        "row": 841
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 841,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 63,
+        "row": 841
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_operation\"",
+            "end_location": {
+              "column": 63,
+              "row": 841
+            },
+            "location": {
+              "column": 51,
+              "row": 841
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 51,
+        "row": 841
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 841,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 75,
+        "row": 841
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_reading\"",
+            "end_location": {
+              "column": 75,
+              "row": 841
+            },
+            "location": {
+              "column": 65,
+              "row": 841
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 65,
+        "row": 841
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 841,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 95,
+        "row": 841
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider_origin\"",
+            "end_location": {
+              "column": 95,
+              "row": 841
+            },
+            "location": {
+              "column": 77,
+              "row": 841
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 77,
+        "row": 841
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 841,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 116,
+        "row": 841
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider_binding\"",
+            "end_location": {
+              "column": 116,
+              "row": 841
+            },
+            "location": {
+              "column": 97,
+              "row": 841
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 97,
+        "row": 841
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 841,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 118,
+        "row": 841
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 841
+      },
+      "message": "Line too long (117 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 841,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 72,
+        "row": 847
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider origin is not a callable operation\"",
+            "end_location": {
+              "column": 72,
+              "row": 847
+            },
+            "location": {
+              "column": 21,
+              "row": 847
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 21,
+        "row": 847
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 847,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 75,
+        "row": 850
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"modules\"",
+            "end_location": {
+              "column": 75,
+              "row": 850
+            },
+            "location": {
+              "column": 66,
+              "row": 850
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 66,
+        "row": 850
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 850,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 60,
+        "row": 851
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"trader.admin.ctl.clock_service\"",
+            "end_location": {
+              "column": 60,
+              "row": 851
+            },
+            "location": {
+              "column": 28,
+              "row": 851
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 28,
+        "row": 851
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 851,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 110,
+        "row": 851
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 851
+      },
+      "message": "Line too long (109 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 851,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 66,
+        "row": 852
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original module required\"",
+            "end_location": {
+              "column": 66,
+              "row": 852
+            },
+            "location": {
+              "column": 25,
+              "row": 852
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 852
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 852,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 141,
+        "row": 855
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 855
+      },
+      "message": "Line too long (140 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 855,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 69,
+        "row": 856
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original class required\"",
+            "end_location": {
+              "column": 69,
+              "row": 856
+            },
+            "location": {
+              "column": 29,
+              "row": 856
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 29,
+        "row": 856
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 856,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 108,
+        "row": 858
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 858
+      },
+      "message": "Line too long (107 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 858,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 124,
+        "row": 860
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 860
+      },
+      "message": "Line too long (123 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 860,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 82,
+        "row": 861
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original defining operation required\"",
+            "end_location": {
+              "column": 82,
+              "row": 861
+            },
+            "location": {
+              "column": 29,
+              "row": 861
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 29,
+        "row": 861
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 861,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 136,
+        "row": 863
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 863
+      },
+      "message": "Line too long (135 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 863,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 80,
+        "row": 864
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original consumed operand required\"",
+            "end_location": {
+              "column": 80,
+              "row": 864
+            },
+            "location": {
+              "column": 29,
+              "row": 864
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 29,
+        "row": 864
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 864,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 78,
+        "row": 870
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original definition checker required\"",
+            "end_location": {
+              "column": 78,
+              "row": 870
+            },
+            "location": {
+              "column": 25,
+              "row": 870
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 870
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 870,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 29,
+        "row": 873
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 26,
+        "row": 873
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `provider`",
+      "name": "any-type",
+      "noqa_row": 873,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 68,
+        "row": 875
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original instance required\"",
+            "end_location": {
+              "column": 68,
+              "row": 875
+            },
+            "location": {
+              "column": 25,
+              "row": 875
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 875
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 875,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 43,
+        "row": 876
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 43,
+              "row": 876
+            },
+            "location": {
+              "column": 33,
+              "row": 876
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 33,
+        "row": 876
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 876,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 67,
+        "row": 879
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original storage required\"",
+            "end_location": {
+              "column": 67,
+              "row": 879
+            },
+            "location": {
+              "column": 25,
+              "row": 879
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 879
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 879,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 40,
+        "row": 881
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider_origin\"",
+            "end_location": {
+              "column": 40,
+              "row": 881
+            },
+            "location": {
+              "column": 22,
+              "row": 881
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 22,
+        "row": 881
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 881,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 123,
+        "row": 882
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 882
+      },
+      "message": "Line too long (122 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 882,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 72,
+        "row": 883
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original construction required\"",
+            "end_location": {
+              "column": 72,
+              "row": 883
+            },
+            "location": {
+              "column": 25,
+              "row": 883
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 883
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 883,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 28,
+        "row": 885
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_operation\"",
+            "end_location": {
+              "column": 28,
+              "row": 885
+            },
+            "location": {
+              "column": 16,
+              "row": 885
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 16,
+        "row": 885
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 885,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 64,
+        "row": 885
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_reading\"",
+            "end_location": {
+              "column": 64,
+              "row": 885
+            },
+            "location": {
+              "column": 54,
+              "row": 885
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 54,
+        "row": 885
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 885,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 71,
+        "row": 886
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original ContextVars required\"",
+            "end_location": {
+              "column": 71,
+              "row": 886
+            },
+            "location": {
+              "column": 25,
+              "row": 886
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 886
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 886,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 37,
+        "row": 889
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 34,
+        "row": 889
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `value`",
+      "name": "any-type",
+      "noqa_row": 889,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 48,
+        "row": 889
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 45,
+        "row": 889
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `kind`",
+      "name": "any-type",
+      "noqa_row": 889,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 56,
+        "row": 889
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 53,
+        "row": 889
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `checked_callbacks`",
+      "name": "any-type",
+      "noqa_row": 889,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 75,
+        "row": 891
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original delegated owner required\"",
+            "end_location": {
+              "column": 75,
+              "row": 891
+            },
+            "location": {
+              "column": 25,
+              "row": 891
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 891
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 891,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 40,
+        "row": 892
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 40,
+              "row": 892
+            },
+            "location": {
+              "column": 30,
+              "row": 892
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 30,
+        "row": 892
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 892,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 104,
+        "row": 893
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 893
+      },
+      "message": "Line too long (103 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 893,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 70,
+        "row": 895
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider delegated operation shadowed\"",
+            "end_location": {
+              "column": 70,
+              "row": 895
+            },
+            "location": {
+              "column": 25,
+              "row": 895
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 895
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 895,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 28,
+        "row": 898
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 25,
+        "row": 898
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `provider`",
+      "name": "any-type",
+      "noqa_row": 898,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 43,
+        "row": 900
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 43,
+              "row": 900
+            },
+            "location": {
+              "column": 33,
+              "row": 900
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 33,
+        "row": 900
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 900,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 41,
+        "row": 902
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider_binding\"",
+            "end_location": {
+              "column": 41,
+              "row": 902
+            },
+            "location": {
+              "column": 22,
+              "row": 902
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 22,
+        "row": 902
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 902,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 141,
+        "row": 903
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 903
+      },
+      "message": "Line too long (140 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 903,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 67,
+        "row": 904
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original binding required\"",
+            "end_location": {
+              "column": 67,
+              "row": 904
+            },
+            "location": {
+              "column": 25,
+              "row": 904
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 904
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 904,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 25,
+        "row": 907
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_owner\"",
+            "end_location": {
+              "column": 25,
+              "row": 907
+            },
+            "location": {
+              "column": 17,
+              "row": 907
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 17,
+        "row": 907
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 907,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 54,
+        "row": 907
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_sync\"",
+            "end_location": {
+              "column": 54,
+              "row": 907
+            },
+            "location": {
+              "column": 47,
+              "row": 907
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 47,
+        "row": 907
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 907,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 40,
+        "row": 908
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 40,
+              "row": 908
+            },
+            "location": {
+              "column": 30,
+              "row": 908
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 30,
+        "row": 908
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 908,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 53,
+        "row": 908
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_rest\"",
+            "end_location": {
+              "column": 53,
+              "row": 908
+            },
+            "location": {
+              "column": 46,
+              "row": 908
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 46,
+        "row": 908
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 908,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 43,
+        "row": 909
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 43,
+              "row": 909
+            },
+            "location": {
+              "column": 33,
+              "row": 909
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 33,
+        "row": 909
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 909,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 57,
+        "row": 909
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_inner\"",
+            "end_location": {
+              "column": 57,
+              "row": 909
+            },
+            "location": {
+              "column": 49,
+              "row": 909
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 49,
+        "row": 909
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 909,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 43,
+        "row": 910
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 43,
+              "row": 910
+            },
+            "location": {
+              "column": 33,
+              "row": 910
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 33,
+        "row": 910
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 910,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 57,
+        "row": 910
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_clock\"",
+            "end_location": {
+              "column": 57,
+              "row": 910
+            },
+            "location": {
+              "column": 49,
+              "row": 910
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 49,
+        "row": 910
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 910,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 43,
+        "row": 911
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 43,
+              "row": 911
+            },
+            "location": {
+              "column": 33,
+              "row": 911
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 33,
+        "row": 911
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 911,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 58,
+        "row": 911
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_window\"",
+            "end_location": {
+              "column": 58,
+              "row": 911
+            },
+            "location": {
+              "column": 49,
+              "row": 911
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 49,
+        "row": 911
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 911,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 42,
+        "row": 912
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 42,
+              "row": 912
+            },
+            "location": {
+              "column": 32,
+              "row": 912
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 912
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 912,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 57,
+        "row": 912
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_client\"",
+            "end_location": {
+              "column": 57,
+              "row": 912
+            },
+            "location": {
+              "column": 48,
+              "row": 912
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 48,
+        "row": 912
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 912,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 42,
+        "row": 913
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 42,
+              "row": 913
+            },
+            "location": {
+              "column": 32,
+              "row": 913
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 913
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 913,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 60,
+        "row": 913
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_transport\"",
+            "end_location": {
+              "column": 60,
+              "row": 913
+            },
+            "location": {
+              "column": 48,
+              "row": 913
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 48,
+        "row": 913
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 913,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 42,
+        "row": 914
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 42,
+              "row": 914
+            },
+            "location": {
+              "column": 32,
+              "row": 914
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 914
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 914,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 59,
+        "row": 914
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_settings\"",
+            "end_location": {
+              "column": 59,
+              "row": 914
+            },
+            "location": {
+              "column": 48,
+              "row": 914
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 48,
+        "row": 914
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 914,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 75,
+        "row": 915
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original delegated graph required\"",
+            "end_location": {
+              "column": 75,
+              "row": 915
+            },
+            "location": {
+              "column": 25,
+              "row": 915
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 915
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 915,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 50,
+        "row": 918
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 50,
+              "row": 918
+            },
+            "location": {
+              "column": 40,
+              "row": 918
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 40,
+        "row": 918
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 918,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 62,
+        "row": 919
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_repository\"",
+            "end_location": {
+              "column": 62,
+              "row": 919
+            },
+            "location": {
+              "column": 49,
+              "row": 919
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 49,
+        "row": 919
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 919,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 36,
+        "row": 922
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 33,
+        "row": 922
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `provider`",
+      "name": "any-type",
+      "noqa_row": 922,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 52,
+        "row": 922
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 49,
+        "row": 922
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `operation`",
+      "name": "any-type",
+      "noqa_row": 922,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 60,
+        "row": 922
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 57,
+        "row": 922
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `operation_row`",
+      "name": "any-type",
+      "noqa_row": 922,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 88,
+        "row": 925
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"operation\"",
+            "end_location": {
+              "column": 88,
+              "row": 925
+            },
+            "location": {
+              "column": 77,
+              "row": 925
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 77,
+        "row": 925
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 925,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 106,
+        "row": 925
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 925
+      },
+      "message": "Line too long (105 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 925,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 82,
+        "row": 926
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"task\"",
+            "end_location": {
+              "column": 82,
+              "row": 926
+            },
+            "location": {
+              "column": 76,
+              "row": 926
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 76,
+        "row": 926
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 926,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 121,
+        "row": 926
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 926
+      },
+      "message": "Line too long (120 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 926,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 76,
+        "row": 927
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original active operation required\"",
+            "end_location": {
+              "column": 76,
+              "row": 927
+            },
+            "location": {
+              "column": 25,
+              "row": 927
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 927
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 927,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 36,
+        "row": 930
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 33,
+        "row": 930
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `service`",
+      "name": "any-type",
+      "noqa_row": 930,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 51,
+        "row": 930
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 48,
+        "row": 930
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `provider`",
+      "name": "any-type",
+      "noqa_row": 930,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 59,
+        "row": 930
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 56,
+        "row": 930
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `service_origin`",
+      "name": "any-type",
+      "noqa_row": 930,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 42,
+        "row": 933
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 42,
+              "row": 933
+            },
+            "location": {
+              "column": 32,
+              "row": 933
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 933
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 933,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 52,
+        "row": 934
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider_service_origin\"",
+            "end_location": {
+              "column": 52,
+              "row": 934
+            },
+            "location": {
+              "column": 26,
+              "row": 934
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 26,
+        "row": 934
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 934,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 122,
+        "row": 935
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 935
+      },
+      "message": "Line too long (121 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 935,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 80,
+        "row": 936
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original service construction required\"",
+            "end_location": {
+              "column": 80,
+              "row": 936
+            },
+            "location": {
+              "column": 25,
+              "row": 936
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 936
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 936,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 120,
+        "row": 938
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 938
+      },
+      "message": "Line too long (119 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 938,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 75,
+        "row": 939
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original service binding required\"",
+            "end_location": {
+              "column": 75,
+              "row": 939
+            },
+            "location": {
+              "column": 25,
+              "row": 939
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 939
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 939,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 39,
+        "row": 943
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 36,
+        "row": 943
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `provider`",
+      "name": "any-type",
+      "noqa_row": 943,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 52,
+        "row": 943
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 49,
+        "row": 943
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `client`",
+      "name": "any-type",
+      "noqa_row": 943,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 62,
+        "row": 943
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 59,
+        "row": 943
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `via`",
+      "name": "any-type",
+      "noqa_row": 943,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 33,
+        "row": 950
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 18,
+        "row": 950
+      },
+      "message": "Private member accessed: `_budgets`",
+      "name": "private-member-access",
+      "noqa_row": 950,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 38,
+        "row": 957
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 35,
+        "row": 957
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `provider`",
+      "name": "any-type",
+      "noqa_row": 957,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 51,
+        "row": 957
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 48,
+        "row": 957
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `values`",
+      "name": "any-type",
+      "noqa_row": 957,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 107,
+        "row": 958
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 958
+      },
+      "message": "Line too long (106 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 958,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 85,
+        "row": 962
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"unlisted_endpoint\"",
+            "end_location": {
+              "column": 85,
+              "row": 962
+            },
+            "location": {
+              "column": 66,
+              "row": 962
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 66,
+        "row": 962
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 962,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 109,
+        "row": 962
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 962
+      },
+      "message": "Line too long (108 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 962,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 109,
+        "row": 972
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 972
+      },
+      "message": "Line too long (108 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 972,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "TRY300",
+      "end_location": {
+        "column": 26,
+        "row": 979
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 13,
+        "row": 979
+      },
+      "message": "Consider moving this statement to an `else` block",
+      "name": "try-consider-else",
+      "noqa_row": 979,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 91,
+        "row": 981
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "f\"the exchange time could not be read: {failure.fault.value}\"",
+            "end_location": {
+              "column": 91,
+              "row": 981
+            },
+            "location": {
+              "column": 30,
+              "row": 981
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 30,
+        "row": 981
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 981,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 151,
+        "row": 981
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 981
+      },
+      "message": "Line too long (150 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 981,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 28,
+        "row": 983
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 25,
+        "row": 983
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 983,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 71,
+        "row": 986
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original constructor required\"",
+            "end_location": {
+              "column": 71,
+              "row": 986
+            },
+            "location": {
+              "column": 25,
+              "row": 986
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 986
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 986,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 23,
+        "row": 994
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 20,
+        "row": 994
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 994,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 76,
+        "row": 1002
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider exact original controller required\"",
+            "end_location": {
+              "column": 76,
+              "row": 1002
+            },
+            "location": {
+              "column": 25,
+              "row": 1002
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 1002
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1002,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 46,
+        "row": 1003
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 46,
+              "row": 1003
+            },
+            "location": {
+              "column": 36,
+              "row": 1003
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 36,
+        "row": 1003
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1003,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 58,
+        "row": 1004
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_repository\"",
+            "end_location": {
+              "column": 58,
+              "row": 1004
+            },
+            "location": {
+              "column": 45,
+              "row": 1004
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 45,
+        "row": 1004
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1004,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 48,
+        "row": 1006
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 48,
+              "row": 1006
+            },
+            "location": {
+              "column": 38,
+              "row": 1006
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 38,
+        "row": 1006
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1006,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 51,
+        "row": 1007
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_inner\"",
+            "end_location": {
+              "column": 51,
+              "row": 1007
+            },
+            "location": {
+              "column": 43,
+              "row": 1007
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 43,
+        "row": 1007
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1007,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 72,
+        "row": 1007
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_clock\"",
+            "end_location": {
+              "column": 72,
+              "row": 1007
+            },
+            "location": {
+              "column": 64,
+              "row": 1007
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 64,
+        "row": 1007
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1007,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 94,
+        "row": 1007
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_window\"",
+            "end_location": {
+              "column": 94,
+              "row": 1007
+            },
+            "location": {
+              "column": 85,
+              "row": 1007
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 85,
+        "row": 1007
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1007,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 44,
+        "row": 1009
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 44,
+              "row": 1009
+            },
+            "location": {
+              "column": 34,
+              "row": 1009
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 34,
+        "row": 1009
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1009,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 55,
+        "row": 1009
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_client\"",
+            "end_location": {
+              "column": 55,
+              "row": 1009
+            },
+            "location": {
+              "column": 46,
+              "row": 1009
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 46,
+        "row": 1009
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1009,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 48,
+        "row": 1011
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 48,
+              "row": 1011
+            },
+            "location": {
+              "column": 38,
+              "row": 1011
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 38,
+        "row": 1011
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1011,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 54,
+        "row": 1012
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_transport\"",
+            "end_location": {
+              "column": 54,
+              "row": 1012
+            },
+            "location": {
+              "column": 42,
+              "row": 1012
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 42,
+        "row": 1012
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1012,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 79,
+        "row": 1012
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_settings\"",
+            "end_location": {
+              "column": 79,
+              "row": 1012
+            },
+            "location": {
+              "column": 68,
+              "row": 1012
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 68,
+        "row": 1012
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1012,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 114,
+        "row": 1013
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"monotonic_ns\"",
+            "end_location": {
+              "column": 114,
+              "row": 1013
+            },
+            "location": {
+              "column": 100,
+              "row": 1013
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 100,
+        "row": 1013
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1013,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 179,
+        "row": 1013
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1013
+      },
+      "message": "Line too long (178 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1013,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 128,
+        "row": 1013
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"now_utc_ns\"",
+            "end_location": {
+              "column": 128,
+              "row": 1013
+            },
+            "location": {
+              "column": 116,
+              "row": 1013
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 116,
+        "row": 1013
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1013,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 139,
+        "row": 1013
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"now_utc\"",
+            "end_location": {
+              "column": 139,
+              "row": 1013
+            },
+            "location": {
+              "column": 130,
+              "row": 1013
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 130,
+        "row": 1013
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1013,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 175,
+        "row": 1013
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"add\"",
+            "end_location": {
+              "column": 175,
+              "row": 1013
+            },
+            "location": {
+              "column": 170,
+              "row": 1013
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 170,
+        "row": 1013
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1013,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 143,
+        "row": 1017
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1017
+      },
+      "message": "Line too long (142 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1017,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 25,
+        "row": 1021
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 22,
+        "row": 1021
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1021,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 24,
+        "row": 1026
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 21,
+        "row": 1026
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1026,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 72,
+        "row": 1032
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original begin result required\"",
+            "end_location": {
+              "column": 72,
+              "row": 1032
+            },
+            "location": {
+              "column": 25,
+              "row": 1032
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 1032
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1032,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 49,
+        "row": 1033
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"operation\"",
+            "end_location": {
+              "column": 49,
+              "row": 1033
+            },
+            "location": {
+              "column": 38,
+              "row": 1033
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 38,
+        "row": 1033
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1033,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 68,
+        "row": 1033
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"task\"",
+            "end_location": {
+              "column": 68,
+              "row": 1033
+            },
+            "location": {
+              "column": 62,
+              "row": 1033
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 62,
+        "row": 1033
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1033,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 93,
+        "row": 1033
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe\"",
+            "end_location": {
+              "column": 93,
+              "row": 1033
+            },
+            "location": {
+              "column": 86,
+              "row": 1033
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 86,
+        "row": 1033
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1033,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 27,
+        "row": 1036
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 24,
+        "row": 1036
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1036,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 49,
+        "row": 1044
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe\"",
+            "end_location": {
+              "column": 49,
+              "row": 1044
+            },
+            "location": {
+              "column": 42,
+              "row": 1044
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 42,
+        "row": 1044
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1044,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 85,
+        "row": 1045
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original locally constructed probe required\"",
+            "end_location": {
+              "column": 85,
+              "row": 1045
+            },
+            "location": {
+              "column": 25,
+              "row": 1045
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 1045
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1045,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 52,
+        "row": 1047
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe_callbacks\"",
+            "end_location": {
+              "column": 52,
+              "row": 1047
+            },
+            "location": {
+              "column": 35,
+              "row": 1047
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 35,
+        "row": 1047
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1047,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 41,
+        "row": 1048
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"service\"",
+            "end_location": {
+              "column": 41,
+              "row": 1048
+            },
+            "location": {
+              "column": 32,
+              "row": 1048
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 1048
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1048,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 24,
+        "row": 1051
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 21,
+        "row": 1051
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1051,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 22,
+        "row": 1056
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 19,
+        "row": 1056
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1056,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 51,
+        "row": 1064
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"operation\"",
+            "end_location": {
+              "column": 51,
+              "row": 1064
+            },
+            "location": {
+              "column": 40,
+              "row": 1064
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 40,
+        "row": 1064
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1064,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 31,
+        "row": 1067
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 28,
+        "row": 1067
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1067,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 72,
+        "row": 1072
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider bootstrap is incomplete\"",
+            "end_location": {
+              "column": 72,
+              "row": 1072
+            },
+            "location": {
+              "column": 32,
+              "row": 1072
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 1072
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1072,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 82,
+        "row": 1076
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"incomplete or inherited clock context is refused\"",
+            "end_location": {
+              "column": 82,
+              "row": 1076
+            },
+            "location": {
+              "column": 32,
+              "row": 1076
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 1076
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1076,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 72,
+        "row": 1078
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"reentrant clock source read is refused\"",
+            "end_location": {
+              "column": 72,
+              "row": 1078
+            },
+            "location": {
+              "column": 32,
+              "row": 1078
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 1078
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1078,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 50,
+        "row": 1083
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe\"",
+            "end_location": {
+              "column": 50,
+              "row": 1083
+            },
+            "location": {
+              "column": 43,
+              "row": 1083
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 43,
+        "row": 1083
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1083,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 80,
+        "row": 1084
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original active probe required\"",
+            "end_location": {
+              "column": 80,
+              "row": 1084
+            },
+            "location": {
+              "column": 33,
+              "row": 1084
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 33,
+        "row": 1084
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1084,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 56,
+        "row": 1085
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe_callbacks\"",
+            "end_location": {
+              "column": 56,
+              "row": 1085
+            },
+            "location": {
+              "column": 39,
+              "row": 1085
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 39,
+        "row": 1085
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1085,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 45,
+        "row": 1086
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"service\"",
+            "end_location": {
+              "column": 45,
+              "row": 1086
+            },
+            "location": {
+              "column": 36,
+              "row": 1086
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 36,
+        "row": 1086
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1086,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "PLR0913",
+      "end_location": {
+        "column": 26,
+        "row": 1096
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 1096
+      },
+      "message": "Too many arguments in function definition (8 > 7)",
+      "name": "too-many-arguments",
+      "noqa_row": 1096,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 36,
+        "row": 1096
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 33,
+        "row": 1096
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1096,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 239,
+        "row": 1096
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1096
+      },
+      "message": "Line too long (238 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1096,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 74,
+        "row": 1101
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original service inputs required\"",
+            "end_location": {
+              "column": 74,
+              "row": 1101
+            },
+            "location": {
+              "column": 25,
+              "row": 1101
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 1101
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1101,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 158,
+        "row": 1102
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1102
+      },
+      "message": "Line too long (157 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1102,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 39,
+        "row": 1103
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__dict__\"",
+            "end_location": {
+              "column": 39,
+              "row": 1103
+            },
+            "location": {
+              "column": 29,
+              "row": 1103
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 29,
+        "row": 1103
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1103,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 24,
+        "row": 1104
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_read_time\"",
+            "end_location": {
+              "column": 24,
+              "row": 1104
+            },
+            "location": {
+              "column": 12,
+              "row": 1104
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 12,
+        "row": 1104
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1104,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 61,
+        "row": 1104
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider_service_origin\"",
+            "end_location": {
+              "column": 61,
+              "row": 1104
+            },
+            "location": {
+              "column": 35,
+              "row": 1104
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 35,
+        "row": 1104
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1104,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 84,
+        "row": 1105
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original service callback storage required\"",
+            "end_location": {
+              "column": 84,
+              "row": 1105
+            },
+            "location": {
+              "column": 25,
+              "row": 1105
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 1105
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1105,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 57,
+        "row": 1106
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_read_time\"",
+            "end_location": {
+              "column": 57,
+              "row": 1106
+            },
+            "location": {
+              "column": 45,
+              "row": 1106
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 45,
+        "row": 1106
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1106,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 46,
+        "row": 1108
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_read_time\"",
+            "end_location": {
+              "column": 46,
+              "row": 1108
+            },
+            "location": {
+              "column": 34,
+              "row": 1108
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 34,
+        "row": 1108
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1108,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 67,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_owner\"",
+            "end_location": {
+              "column": 67,
+              "row": 1109
+            },
+            "location": {
+              "column": 59,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 59,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 80,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider\"",
+            "end_location": {
+              "column": 80,
+              "row": 1109
+            },
+            "location": {
+              "column": 69,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 69,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 91,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_reader\"",
+            "end_location": {
+              "column": 91,
+              "row": 1109
+            },
+            "location": {
+              "column": 82,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 82,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 104,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_settings\"",
+            "end_location": {
+              "column": 104,
+              "row": 1109
+            },
+            "location": {
+              "column": 93,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 93,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 165,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1109
+      },
+      "message": "Line too long (164 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 118,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_transport\"",
+            "end_location": {
+              "column": 118,
+              "row": 1109
+            },
+            "location": {
+              "column": 106,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 106,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 129,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_client\"",
+            "end_location": {
+              "column": 129,
+              "row": 1109
+            },
+            "location": {
+              "column": 120,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 120,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 147,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_clock_refused\"",
+            "end_location": {
+              "column": 147,
+              "row": 1109
+            },
+            "location": {
+              "column": 131,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 131,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 163,
+        "row": 1109
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_measurement\"",
+            "end_location": {
+              "column": 163,
+              "row": 1109
+            },
+            "location": {
+              "column": 149,
+              "row": 1109
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 149,
+        "row": 1109
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1109,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 39,
+        "row": 1111
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_provider_service_origin\"",
+            "end_location": {
+              "column": 39,
+              "row": 1111
+            },
+            "location": {
+              "column": 13,
+              "row": 1111
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 13,
+        "row": 1111
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1111,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 30,
+        "row": 1113
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 27,
+        "row": 1113
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `weak`",
+      "name": "any-type",
+      "noqa_row": 1113,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "PLR0915",
+      "end_location": {
+        "column": 24,
+        "row": 1118
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 15,
+        "row": 1118
+      },
+      "message": "Too many statements (57 > 50)",
+      "name": "too-many-statements",
+      "noqa_row": 1118,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 34,
+        "row": 1118
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 31,
+        "row": 1118
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `self`",
+      "name": "any-type",
+      "noqa_row": 1118,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "ANN401",
+      "end_location": {
+        "column": 40,
+        "row": 1130
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 37,
+        "row": 1130
+      },
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `make_probe`",
+      "name": "any-type",
+      "noqa_row": 1130,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/any-type"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 52,
+        "row": 1133
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 33,
+        "row": 1133
+      },
+      "message": "Private member accessed: `_operation`",
+      "name": "private-member-access",
+      "noqa_row": 1133,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 39,
+        "row": 1136
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe\"",
+            "end_location": {
+              "column": 39,
+              "row": 1136
+            },
+            "location": {
+              "column": 32,
+              "row": 1136
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 32,
+        "row": 1136
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1136,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 100,
+        "row": 1137
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"clock provider original calibration probe already constructed\"",
+            "end_location": {
+              "column": 100,
+              "row": 1137
+            },
+            "location": {
+              "column": 37,
+              "row": 1137
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 37,
+        "row": 1137
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1137,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 106,
+        "row": 1144
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1144
+      },
+      "message": "Line too long (105 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1144,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 144,
+        "row": 1152
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1152
+      },
+      "message": "Line too long (143 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1152,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 127,
+        "row": 1152
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "f\"parse:{failure}\"",
+            "end_location": {
+              "column": 127,
+              "row": 1152
+            },
+            "location": {
+              "column": 109,
+              "row": 1152
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 109,
+        "row": 1152
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1152,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 32,
+        "row": 1161
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe\"",
+            "end_location": {
+              "column": 32,
+              "row": 1161
+            },
+            "location": {
+              "column": 25,
+              "row": 1161
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 1161
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1161,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 48,
+        "row": 1161
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"service\"",
+            "end_location": {
+              "column": 48,
+              "row": 1161
+            },
+            "location": {
+              "column": 39,
+              "row": 1161
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 39,
+        "row": 1161
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1161,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 42,
+        "row": 1162
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"probe_callbacks\"",
+            "end_location": {
+              "column": 42,
+              "row": 1162
+            },
+            "location": {
+              "column": 25,
+              "row": 1162
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 25,
+        "row": 1162
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1162,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 88,
+        "row": 1162
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"server_time_ms\"",
+            "end_location": {
+              "column": 88,
+              "row": 1162
+            },
+            "location": {
+              "column": 72,
+              "row": 1162
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 72,
+        "row": 1162
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1162,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 99,
+        "row": 1162
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"warm_up\"",
+            "end_location": {
+              "column": 99,
+              "row": 1162
+            },
+            "location": {
+              "column": 90,
+              "row": 1162
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 90,
+        "row": 1162
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1162,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 113,
+        "row": 1162
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_read_time\"",
+            "end_location": {
+              "column": 113,
+              "row": 1162
+            },
+            "location": {
+              "column": 101,
+              "row": 1162
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 101,
+        "row": 1162
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1162,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 115,
+        "row": 1162
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1162
+      },
+      "message": "Line too long (114 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1162,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 33,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__init__\"",
+            "end_location": {
+              "column": 33,
+              "row": 1180
+            },
+            "location": {
+              "column": 23,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 23,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 54,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"bind\"",
+            "end_location": {
+              "column": 54,
+              "row": 1180
+            },
+            "location": {
+              "column": 48,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 48,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 80,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"reject_reentry\"",
+            "end_location": {
+              "column": 80,
+              "row": 1180
+            },
+            "location": {
+              "column": 64,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 64,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 99,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"begin\"",
+            "end_location": {
+              "column": 99,
+              "row": 1180
+            },
+            "location": {
+              "column": 92,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 92,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 193,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1180
+      },
+      "message": "Line too long (192 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 120,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"activate\"",
+            "end_location": {
+              "column": 120,
+              "row": 1180
+            },
+            "location": {
+              "column": 110,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 110,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 141,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"pause\"",
+            "end_location": {
+              "column": 141,
+              "row": 1180
+            },
+            "location": {
+              "column": 134,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 134,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 157,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"end\"",
+            "end_location": {
+              "column": 157,
+              "row": 1180
+            },
+            "location": {
+              "column": 152,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 152,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 182,
+        "row": 1180
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"server_time_ms\"",
+            "end_location": {
+              "column": 182,
+              "row": 1180
+            },
+            "location": {
+              "column": 166,
+              "row": 1180
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 166,
+        "row": 1180
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 58,
+        "row": 1181
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_Provider.\"",
+            "end_location": {
+              "column": 58,
+              "row": 1181
+            },
+            "location": {
+              "column": 46,
+              "row": 1181
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 46,
+        "row": 1181
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1181,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 33,
+        "row": 1183
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"__init__\"",
+            "end_location": {
+              "column": 33,
+              "row": 1183
+            },
+            "location": {
+              "column": 23,
+              "row": 1183
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 23,
+        "row": 1183
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1183,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 75,
+        "row": 1183
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"calibrate_adapter\"",
+            "end_location": {
+              "column": 75,
+              "row": 1183
+            },
+            "location": {
+              "column": 56,
+              "row": 1183
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 56,
+        "row": 1183
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1183,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 69,
+        "row": 1184
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_BinanceClockService.\"",
+            "end_location": {
+              "column": 69,
+              "row": 1184
+            },
+            "location": {
+              "column": 46,
+              "row": 1184
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 46,
+        "row": 1184
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1184,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 125,
+        "row": 1186
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1186
+      },
+      "message": "Line too long (124 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1186,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "Q000",
+      "end_location": {
+        "column": 35,
+        "row": 1188
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\"_slotnames\"",
+            "end_location": {
+              "column": 35,
+              "row": 1188
+            },
+            "location": {
+              "column": 23,
+              "row": 1188
+            }
+          }
+        ],
+        "message": "Replace single quotes with double quotes"
+      },
+      "location": {
+        "column": 23,
+        "row": 1188
+      },
+      "message": "Single quotes found but double quotes preferred",
+      "name": "bad-quotes-inline-string",
+      "noqa_row": 1188,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 1189
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1189
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1189,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 424,
+        "row": 1190
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1190
+      },
+      "message": "Line too long (423 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1190,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 188,
+        "row": 1200
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1200
+      },
+      "message": "Line too long (187 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1200,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 221,
+        "row": 1201
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 1201
+      },
+      "message": "Line too long (220 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 1201,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    }
+  ],
+  "source_sha256": "126f9c727008bb77a582fd48352e309c668e5b07e281364a87ce1e509230caa9",
+  "stderr": ""
+}

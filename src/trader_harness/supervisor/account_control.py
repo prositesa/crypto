@@ -18,7 +18,7 @@ import sys
 from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from typing import TYPE_CHECKING, Final, Never, Protocol, cast
 
 from trader_domain.brain_catalog import UID_OF
 from trader_domain.brain_cli import parse_status
@@ -464,33 +464,37 @@ class AccountStatusClient:
         writer: asyncio.StreamWriter | None = None
         descriptors: list[int] = []
         try:
-            async with asyncio.timeout(self._frame_ms / 1000):
-                current()
-                reader, writer = await asyncio.open_unix_connection("/run/brain/attestd.sock")
-                peer = attest_client._peer_stamp(writer)  # noqa: SLF001 -- Original UID1120 owner before any write.
-                current()
-                cast("attest_client._PauseTransport", writer.transport).pause_reading()  # noqa: SLF001 -- Original ancillary FD custody.
-                writer.write(len(payload).to_bytes(4, "big") + payload)
-                await writer.drain()
-                body, descriptors = await _read_status_reply(reader, writer, self._frame_ms / 1000)
-                row = decode_current_status(body, check, self._hello)
-                if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 -- Same authenticated process through EOF.
-                    raise AccountControlError("current_status_peer_or_eof_refused")
-                current()
-                stdout, stderr = read_output(row, descriptors)
-                current()
-                report = self._current_report(row, stdout, stderr, check)
-                current()
-        except asyncio.CancelledError:
-            if writer is not None:
-                with suppress(OSError, RuntimeError):
-                    writer.write(b"C")
-            # A local cancelled Task is not a native terminal/EOF cleanup receipt.
-            raise
-        except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
-            raise AccountControlError("current_status_exchange_unconfirmed") from None
-        finally:
-            await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 -- Original owned transport/descriptor retirement.
+            try:
+                async with asyncio.timeout(self._frame_ms / 1000):
+                    current()
+                    reader, writer = await asyncio.open_unix_connection("/run/brain/attestd.sock")
+                    peer = attest_client._peer_stamp(writer)  # noqa: SLF001 -- Original UID1120 owner before any write.
+                    current()
+                    cast("attest_client._PauseTransport", writer.transport).pause_reading()  # noqa: SLF001 -- Original ancillary FD custody.
+                    writer.write(len(payload).to_bytes(4, "big") + payload)
+                    await writer.drain()
+                    body, descriptors = await _read_status_reply(
+                        reader, writer, self._frame_ms / 1000
+                    )
+                    row = decode_current_status(body, check, self._hello)
+                    if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 -- Same authenticated process through EOF.
+                        raise AccountControlError("current_status_peer_or_eof_refused")
+                    current()
+                    stdout, stderr = read_output(row, descriptors)
+                    current()
+                    report = self._current_report(row, stdout, stderr, check)
+                    current()
+            except asyncio.CancelledError:
+                if writer is not None:
+                    with suppress(OSError, RuntimeError):
+                        writer.write(b"C")
+                # A local cancelled Task is not a native terminal/EOF cleanup receipt.
+                raise
+            except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
+                raise AccountControlError("current_status_exchange_unconfirmed") from None
+        except BaseException as primary:
+            await _close_failed_current_status(writer, descriptors, self._cancel_s, primary)
+        await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 -- Original owned transport/descriptor retirement.
         current()
         return report
 
@@ -1209,3 +1213,16 @@ def _clock_domain() -> str:
     finally:
         for descriptor in reversed(descriptors):
             os.close(descriptor)
+
+
+async def _close_failed_current_status(
+    writer: asyncio.StreamWriter | None,
+    descriptors: list[int],
+    seconds: float,
+    primary: BaseException,
+) -> Never:
+    try:
+        await attest_client._close_exchange(writer, descriptors, seconds)  # noqa: SLF001 -- Join the same original native cleanup; this helper grants no ACK.
+    except BaseException as cleanup:
+        raise primary from cleanup
+    raise primary

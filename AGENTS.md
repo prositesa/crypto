@@ -809,6 +809,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - During native queue sweeps, never infer idle from the published heap alone. Treat any original queued ID not represented in the actual published heap or pending owner as busy until original publication/retirement; notifications only request fresh checks. Regression controls must interleave genuine other-provider send and original Future wake, then finish original calls/accounting before the idle oracle.
 
+- When adding a durable outcome after a native acceptance branch, preserve the original currentness fence/effect order, reuse the actual recorded completion observation, and latch admission plus bare-rethrow any newly added reference/model/append failure; never infer accepted history from missing verdict or restore readiness on replay.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

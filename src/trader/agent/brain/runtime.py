@@ -29,7 +29,7 @@ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
 from trader.agent.brain.routing import ForecastRoute
 from trader.agent.brain.settings import BrainSettings
-from trader_domain.brain_canary import canary_schema_bytes
+from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
 from trader_domain.brain_invocation import (
@@ -45,6 +45,8 @@ from trader_domain.brain_records import (
     AiCallRecord,
     AiDispatchRecord,
     AiInvocationRecord,
+    CanaryVerdict,
+    CanaryVerdictRecordV1,
     CandidateRecord,
     CheckStatus,
     CycleAbortedRecord,
@@ -2297,7 +2299,9 @@ class BrainRuntime:
         )
         entry = self.journal.append(record)
         if debit.purpose is CallPurpose.PROBE:
-            self._probe(pending, native)
+            accepted = self._probe(pending, native)
+            if debit.output_schema_id == CANARY_SCHEMA_ID:
+                self._record_canary_verdict(pending, entry, accepted=accepted)
         self._state(native)
         del self._pending[native.request_id]
         if self._canary_event is not None:
@@ -2370,7 +2374,7 @@ class BrainRuntime:
             and self.clock.now_utc_ns() <= debit.deadline_utc_ns
         )
 
-    def _probe(self, pending: _Pending, result: BrainCallResult) -> None:
+    def _probe(self, pending: _Pending, result: BrainCallResult) -> bool:
         good = False
         if (
             result.outcome is CallOutcome.OK
@@ -2393,6 +2397,50 @@ class BrainRuntime:
                 # Only a canary in an activation's context admits DECISION calls.
                 self._canaries.add((result.provider_id, result.account_id, result.model))
             self._transition(result, ProviderBookState.OK)
+            return True
+        return False
+
+    def _record_canary_verdict(
+        self, pending: _Pending, call: JournalEntry, *, accepted: bool
+    ) -> None:
+        """Fsync the actual native branch outcome before downstream completion.
+
+        The timestamp is the original actual Clock completion observation.
+        Every new reference/serialization/IO failure latches admission and rethrows
+        its primary error. Original financial/result/debt records stay intact.
+        """
+        try:
+            entries = tuple(read_entry(row.line()) for row in BrainJournal.replay(self.journal))
+            dispatches = [
+                row
+                for row in entries
+                if type(row.record) is AiDispatchRecord and row.record == pending.debit
+            ]
+            if (
+                len(dispatches) != 1
+                or type(call.record) is not AiCallRecord
+                or call not in entries
+                or call.record.request_id != pending.debit.request_id
+                or any(
+                    type(row.record) is CanaryVerdictRecordV1
+                    and row.record.request_id == pending.debit.request_id
+                    for row in entries
+                )
+            ):
+                raise JournalBrokenError  # noqa: TRY301 -- The enclosing guard must latch every new post-branch failure.
+            self.journal.append(
+                CanaryVerdictRecordV1(
+                    at_utc_ns=call.record.at_utc_ns,
+                    request_id=pending.debit.request_id,
+                    dispatch_record_hash=dispatches[0].record_hash,
+                    call_record_hash=call.record_hash,
+                    verdict=CanaryVerdict.ACCEPTED_CURRENT if accepted else CanaryVerdict.REJECTED,
+                )
+            )
+        except BaseException:
+            # Fail closed even when the original accepted branch already ran.
+            self._broken = True
+            raise
 
     def _transition(
         self,

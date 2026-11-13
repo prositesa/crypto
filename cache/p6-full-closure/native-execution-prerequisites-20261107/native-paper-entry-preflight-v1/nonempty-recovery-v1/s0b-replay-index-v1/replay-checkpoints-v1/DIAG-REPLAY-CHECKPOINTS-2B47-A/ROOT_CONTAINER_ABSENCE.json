@@ -1,0 +1,14 @@
+{
+  "utc_recorded": "2026-11-13T02:34:12.294181+00:00",
+  "observation": "Actual exec chunk a89d53, exit0, empty stdout",
+  "argv": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-REPLAY-CHECKPOINTS-2B47-A",
+    "--format",
+    "{{.ID}} {{.Status}}"
+  ],
+  "scope": "Exact-label absence only; no removal performed"
+}

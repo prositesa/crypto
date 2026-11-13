@@ -1,0 +1,41 @@
+[
+  {
+    "check": "RUFF",
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/store/repos/paper.py",
+      "tests/unit/store/test_paper_primary_effect_index.py"
+    ]
+  },
+  {
+    "check": "FORMAT",
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/store/repos/paper.py",
+      "tests/unit/store/test_paper_primary_effect_index.py"
+    ]
+  },
+  {
+    "check": "MYPY",
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "src/trader/store/repos/paper.py",
+      "tests/unit/store/test_paper_primary_effect_index.py"
+    ]
+  },
+  {
+    "literal_selector": "test_observed_ancestry_budget_scans_past_earlier_candidate_and_retries",
+    "cases": 4,
+    "reserved_request_absent": true
+  }
+]

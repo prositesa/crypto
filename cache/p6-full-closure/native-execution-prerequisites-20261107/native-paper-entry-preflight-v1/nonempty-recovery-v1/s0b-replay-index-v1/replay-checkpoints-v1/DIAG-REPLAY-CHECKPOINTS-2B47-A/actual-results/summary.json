@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-REPLAY-CHECKPOINTS-2B47-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T02:26:15.659301+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 227444,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.2,
+   "tail": "{\"files\": 2584, \"directories\": 203, \"skipped\": 1}",
+   "files": 2584,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 10.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

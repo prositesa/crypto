@@ -1,0 +1,411 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_paper_primary_effect_index.py::test_unbound_replay_budget_stops_before_the_next_original_event tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths
+.FFF                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_rebuild_budget_covers_original_ram_only_paths[latest] __________
+
+original_paper = <trader.store.repos.paper.PaperRepository object at 0x75a9efb2ac10>
+point = 'latest'
+
+    @pytest.mark.parametrize("point", ["latest", "search", "terminal"])
+    def test_rebuild_budget_covers_original_ram_only_paths(
+        original_paper: PaperRepository, point: str
+    ) -> None:
+        """Actual audited PUBLIC DATA chain, not a native economic permission/READY proof."""
+        paper = original_paper
+        cut = decode_financial(native_source().cut_json.encode("ascii"))
+        state = cut.states[0]
+        genesis = PaperTransition(
+            format_version=1,
+            scope=state.scope,
+            operation_id="PUBLIC-BUDGET-GENESIS",
+            operation="GENESIS",
+            input_digest="0" * 64,
+            expected_revision=0,
+            utc_ns=cut.inputs.utc_ns,
+            state=state,
+            orders=(),
+            fills=(),
+            events=(),
+            wire_fault="NONE",
+            reply_kind="NONE",
+            reply_json="null",
+        )
+    
+        def exercise(writer: WriterConnection) -> None:
+            for revision in range(12):
+                transition = (
+                    genesis
+                    if revision == 0
+                    else PaperTransition.model_validate(
+                        {
+                            **genesis.model_dump(),
+                            "operation": "MARKET",
+                            "operation_id": f"PUBLIC-BUDGET-{revision}",
+                            "expected_revision": revision,
+                            "utc_ns": genesis.utc_ns + revision,
+                        },
+                        strict=True,
+                    )
+                )
+                with writer.transaction():
+                    paper._commit_pending(writer, transition)
+            paper._sync(writer, (state.scope,))
+            assert len(paper._chains) == 1
+            chain = next(iter(paper._chains.values()))
+            count = len(chain.revisions)
+            assert count == 12
+            start = {"latest": count - 1, "terminal": 0}.get(point)
+            if start is None:
+                start = next(i for i, row in enumerate(chain.revisions[:-1]) if not row.checkpoint)
+            stop = start + 1 if point == "search" else count
+            expected = paper._rebuild(writer, chain, start, stop)
+            error = _BudgetCutError(point)
+            fired = False
+    
+            def budget() -> None:
+                nonlocal fired
+                frame = _frame(PaperRepository._rebuild.__code__)
+                if frame is None:
+                    return
+                values = frame.f_locals
+                reached = (
+                    (point == "latest" and "first" not in values)
+                    or (point == "search" and "first" in values and "audit" not in values)
+                    or (point == "terminal" and values.get("index") == count - 1)
+                )
+                if reached:
+                    fired = True
+                    raise error
+    
+            with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+                paper._rebuild(writer, chain, start, stop)
+            assert fired
+            assert caught.value is error
+            assert paper._rebuild(writer, chain, start, stop) == expected
+            assert len(chain.revisions) == count
+    
+>       paper.owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+tests/unit/store/test_paper_primary_effect_index.py:481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:360: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+writer = <trader.store.connection.WriterConnection object at 0x75a9efb2a710>
+
+    def exercise(writer: WriterConnection) -> None:
+        for revision in range(12):
+            transition = (
+                genesis
+                if revision == 0
+>               else PaperTransition.model_validate(
+                    {
+                        **genesis.model_dump(),
+                        "operation": "MARKET",
+                        "operation_id": f"PUBLIC-BUDGET-{revision}",
+                        "expected_revision": revision,
+                        "utc_ns": genesis.utc_ns + revision,
+                    },
+                    strict=True,
+                )
+            )
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition
+E           state.engines.0.profile.key
+E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/store/test_paper_primary_effect_index.py:433: ValidationError
+__________ test_rebuild_budget_covers_original_ram_only_paths[search] __________
+
+original_paper = <trader.store.repos.paper.PaperRepository object at 0x75a9efb2bed0>
+point = 'search'
+
+    @pytest.mark.parametrize("point", ["latest", "search", "terminal"])
+    def test_rebuild_budget_covers_original_ram_only_paths(
+        original_paper: PaperRepository, point: str
+    ) -> None:
+        """Actual audited PUBLIC DATA chain, not a native economic permission/READY proof."""
+        paper = original_paper
+        cut = decode_financial(native_source().cut_json.encode("ascii"))
+        state = cut.states[0]
+        genesis = PaperTransition(
+            format_version=1,
+            scope=state.scope,
+            operation_id="PUBLIC-BUDGET-GENESIS",
+            operation="GENESIS",
+            input_digest="0" * 64,
+            expected_revision=0,
+            utc_ns=cut.inputs.utc_ns,
+            state=state,
+            orders=(),
+            fills=(),
+            events=(),
+            wire_fault="NONE",
+            reply_kind="NONE",
+            reply_json="null",
+        )
+    
+        def exercise(writer: WriterConnection) -> None:
+            for revision in range(12):
+                transition = (
+                    genesis
+                    if revision == 0
+                    else PaperTransition.model_validate(
+                        {
+                            **genesis.model_dump(),
+                            "operation": "MARKET",
+                            "operation_id": f"PUBLIC-BUDGET-{revision}",
+                            "expected_revision": revision,
+                            "utc_ns": genesis.utc_ns + revision,
+                        },
+                        strict=True,
+                    )
+                )
+                with writer.transaction():
+                    paper._commit_pending(writer, transition)
+            paper._sync(writer, (state.scope,))
+            assert len(paper._chains) == 1
+            chain = next(iter(paper._chains.values()))
+            count = len(chain.revisions)
+            assert count == 12
+            start = {"latest": count - 1, "terminal": 0}.get(point)
+            if start is None:
+                start = next(i for i, row in enumerate(chain.revisions[:-1]) if not row.checkpoint)
+            stop = start + 1 if point == "search" else count
+            expected = paper._rebuild(writer, chain, start, stop)
+            error = _BudgetCutError(point)
+            fired = False
+    
+            def budget() -> None:
+                nonlocal fired
+                frame = _frame(PaperRepository._rebuild.__code__)
+                if frame is None:
+                    return
+                values = frame.f_locals
+                reached = (
+                    (point == "latest" and "first" not in values)
+                    or (point == "search" and "first" in values and "audit" not in values)
+                    or (point == "terminal" and values.get("index") == count - 1)
+                )
+                if reached:
+                    fired = True
+                    raise error
+    
+            with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+                paper._rebuild(writer, chain, start, stop)
+            assert fired
+            assert caught.value is error
+            assert paper._rebuild(writer, chain, start, stop) == expected
+            assert len(chain.revisions) == count
+    
+>       paper.owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+tests/unit/store/test_paper_primary_effect_index.py:481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:360: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+writer = <trader.store.connection.WriterConnection object at 0x75a9efb2bb10>
+
+    def exercise(writer: WriterConnection) -> None:
+        for revision in range(12):
+            transition = (
+                genesis
+                if revision == 0
+>               else PaperTransition.model_validate(
+                    {
+                        **genesis.model_dump(),
+                        "operation": "MARKET",
+                        "operation_id": f"PUBLIC-BUDGET-{revision}",
+                        "expected_revision": revision,
+                        "utc_ns": genesis.utc_ns + revision,
+                    },
+                    strict=True,
+                )
+            )
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition
+E           state.engines.0.profile.key
+E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/store/test_paper_primary_effect_index.py:433: ValidationError
+_________ test_rebuild_budget_covers_original_ram_only_paths[terminal] _________
+
+original_paper = <trader.store.repos.paper.PaperRepository object at 0x75a9f656b9d0>
+point = 'terminal'
+
+    @pytest.mark.parametrize("point", ["latest", "search", "terminal"])
+    def test_rebuild_budget_covers_original_ram_only_paths(
+        original_paper: PaperRepository, point: str
+    ) -> None:
+        """Actual audited PUBLIC DATA chain, not a native economic permission/READY proof."""
+        paper = original_paper
+        cut = decode_financial(native_source().cut_json.encode("ascii"))
+        state = cut.states[0]
+        genesis = PaperTransition(
+            format_version=1,
+            scope=state.scope,
+            operation_id="PUBLIC-BUDGET-GENESIS",
+            operation="GENESIS",
+            input_digest="0" * 64,
+            expected_revision=0,
+            utc_ns=cut.inputs.utc_ns,
+            state=state,
+            orders=(),
+            fills=(),
+            events=(),
+            wire_fault="NONE",
+            reply_kind="NONE",
+            reply_json="null",
+        )
+    
+        def exercise(writer: WriterConnection) -> None:
+            for revision in range(12):
+                transition = (
+                    genesis
+                    if revision == 0
+                    else PaperTransition.model_validate(
+                        {
+                            **genesis.model_dump(),
+                            "operation": "MARKET",
+                            "operation_id": f"PUBLIC-BUDGET-{revision}",
+                            "expected_revision": revision,
+                            "utc_ns": genesis.utc_ns + revision,
+                        },
+                        strict=True,
+                    )
+                )
+                with writer.transaction():
+                    paper._commit_pending(writer, transition)
+            paper._sync(writer, (state.scope,))
+            assert len(paper._chains) == 1
+            chain = next(iter(paper._chains.values()))
+            count = len(chain.revisions)
+            assert count == 12
+            start = {"latest": count - 1, "terminal": 0}.get(point)
+            if start is None:
+                start = next(i for i, row in enumerate(chain.revisions[:-1]) if not row.checkpoint)
+            stop = start + 1 if point == "search" else count
+            expected = paper._rebuild(writer, chain, start, stop)
+            error = _BudgetCutError(point)
+            fired = False
+    
+            def budget() -> None:
+                nonlocal fired
+                frame = _frame(PaperRepository._rebuild.__code__)
+                if frame is None:
+                    return
+                values = frame.f_locals
+                reached = (
+                    (point == "latest" and "first" not in values)
+                    or (point == "search" and "first" in values and "audit" not in values)
+                    or (point == "terminal" and values.get("index") == count - 1)
+                )
+                if reached:
+                    fired = True
+                    raise error
+    
+            with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+                paper._rebuild(writer, chain, start, stop)
+            assert fired
+            assert caught.value is error
+            assert paper._rebuild(writer, chain, start, stop) == expected
+            assert len(chain.revisions) == count
+    
+>       paper.owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+tests/unit/store/test_paper_primary_effect_index.py:481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:360: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:170: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:151: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+writer = <trader.store.connection.WriterConnection object at 0x75a9effc7100>
+
+    def exercise(writer: WriterConnection) -> None:
+        for revision in range(12):
+            transition = (
+                genesis
+                if revision == 0
+>               else PaperTransition.model_validate(
+                    {
+                        **genesis.model_dump(),
+                        "operation": "MARKET",
+                        "operation_id": f"PUBLIC-BUDGET-{revision}",
+                        "expected_revision": revision,
+                        "utc_ns": genesis.utc_ns + revision,
+                    },
+                    strict=True,
+                )
+            )
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition
+E           state.engines.0.profile.key
+E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/store/test_paper_primary_effect_index.py:433: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[latest]
+FAILED tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[search]
+FAILED tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[terminal]
+3 failed, 1 passed in 7.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T02:16:47.394362+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 228296, "steps": {"snapshot": {"exit": 0, "seconds": 25.4, "tail": "{\"files\": 2584, \"directories\": 203, \"skipped\": 1}", "files": 2584, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 9.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[latest]", "kind": "failed", "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd", "lines": ["E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition", "E           state.engines.0.profile.key", "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[search]", "kind": "failed", "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd", "lines": ["E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition", "E           state.engines.0.profile.key", "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[terminal]", "kind": "failed", "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd", "lines": ["E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition", "E           state.engines.0.profile.key", "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}], "skips": {}, "skip_ids": {}}}}}

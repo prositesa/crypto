@@ -1,0 +1,96 @@
+{
+  "head": "edff98b076390fd0ae9d171d79e640711d96d564",
+  "tree": "7a59a67addccc8111f1ca49950f5ade85c3073b0",
+  "label": "DIAG-REPLAY-CHECKPOINTS-EDFF-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 3,
+    "passed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[latest]",
+      "kind": "failed",
+      "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd",
+      "lines": [
+        "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition",
+        "E           state.engines.0.profile.key",
+        "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[search]",
+      "kind": "failed",
+      "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd",
+      "lines": [
+        "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition",
+        "E           state.engines.0.profile.key",
+        "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[terminal]",
+      "kind": "failed",
+      "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd",
+      "lines": [
+        "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition",
+        "E           state.engines.0.profile.key",
+        "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+        "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 9.7,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 21419,
+      "sha256": "2c9bf7b5817bef03deb893d4f789718bff7fcbe977ac0317c0584c6fff6b2743"
+    },
+    "summary.json": {
+      "bytes": 3420,
+      "sha256": "630cf9a0379ee1ea93d6c9824f6e59f59544d193efdcb0e014b1f3dca9dbb798"
+    },
+    "receipt.json": {
+      "bytes": 1754,
+      "sha256": "cea64ad0bf7dade2e4be99feb43d44cbba798c489a765117ca931ee718e0d1f7"
+    },
+    "ROOT_START.json": {
+      "bytes": 1059,
+      "sha256": "0a8d14dec9992f4d8e1eb89a670d1310d36796c008203193e45f67ca7f47b7eb"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 784533,
+      "sha256": "920e53eb3a65a7291c6e3697df2529ea982b4b1a936dbcf40dc064b9ab8cea2b"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 784533,
+      "sha256": "920e53eb3a65a7291c6e3697df2529ea982b4b1a936dbcf40dc064b9ab8cea2b"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 462,
+      "sha256": "e45b4648f02a2b4c8e1c7f9a4e704d63e73163092e556ffbdfd2ac1c44730c09"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3114,
+      "sha256": "4bff1a3445489dccc420cdbfd98680ce30d12277a6edb2bd5589defb5c93d2db"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

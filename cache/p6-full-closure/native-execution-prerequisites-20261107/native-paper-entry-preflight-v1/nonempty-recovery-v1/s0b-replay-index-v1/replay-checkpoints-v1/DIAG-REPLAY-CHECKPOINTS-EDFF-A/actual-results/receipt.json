@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-replay-checkpoints-edff-a",
+ "label": "DIAG-REPLAY-CHECKPOINTS-EDFF-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-REPLAY-CHECKPOINTS-EDFF-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_index.py::test_unbound_replay_budget_stops_before_the_next_original_event",
+  "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths"
+ ],
+ "before": {
+  "utc": "2026-11-13T02:16:33Z",
+  "head": "edff98b076390fd0ae9d171d79e640711d96d564",
+  "tree": "7a59a67addccc8111f1ca49950f5ade85c3073b0",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "76e52dd9ad1cb99d0bf1c94942feb6127565e84c3052c2faf828b86ec71cbfb7"
+ },
+ "after": {
+  "utc": "2026-11-13T02:17:25Z",
+  "head": "edff98b076390fd0ae9d171d79e640711d96d564",
+  "tree": "7a59a67addccc8111f1ca49950f5ade85c3073b0",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "76e52dd9ad1cb99d0bf1c94942feb6127565e84c3052c2faf828b86ec71cbfb7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[latest]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[search]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[terminal]",
+  "RED DIAG-REPLAY-CHECKPOINTS-EDFF-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

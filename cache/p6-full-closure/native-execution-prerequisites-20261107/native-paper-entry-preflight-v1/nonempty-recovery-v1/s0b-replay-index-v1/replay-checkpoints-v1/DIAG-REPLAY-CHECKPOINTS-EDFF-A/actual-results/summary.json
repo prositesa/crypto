@@ -1,0 +1,80 @@
+{
+ "label": "DIAG-REPLAY-CHECKPOINTS-EDFF-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[latest]",
+  "failed: tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[search]",
+  "failed: tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[terminal]"
+ ],
+ "started_utc": "2026-11-13T02:16:47.394362+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 228296,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.4,
+   "tail": "{\"files\": 2584, \"directories\": 203, \"skipped\": 1}",
+   "files": 2584,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 9.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[latest]",
+      "kind": "failed",
+      "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd",
+      "lines": [
+       "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition",
+       "E           state.engines.0.profile.key",
+       "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[search]",
+      "kind": "failed",
+      "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd",
+      "lines": [
+       "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition",
+       "E           state.engines.0.profile.key",
+       "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_rebuild_budget_covers_original_ram_only_paths[terminal]",
+      "kind": "failed",
+      "fingerprint": "7ff343bd5796f266673509d15a805708da91ac463411e475df3768b5f96a67fd",
+      "lines": [
+       "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperTransition",
+       "E           state.engines.0.profile.key",
+       "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

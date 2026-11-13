@@ -1,0 +1,32 @@
+{
+  "utc": "2026-11-13T03:37:09.222949+00:00",
+  "scope": "STATIC_ONLY_RUNTIME_UNRUN",
+  "product_exact_inverse": true,
+  "existing_test_AST_inverse": true,
+  "checks": [
+    {
+      "tool": "ruff check",
+      "actual_exec_chunk": "f18d24",
+      "exit": 0,
+      "message": "All checks passed!"
+    },
+    {
+      "tool": "mypy two source files",
+      "actual_exec_chunk": "29ae6c",
+      "exit": 0,
+      "message": "Success: no issues found in 2 source files"
+    },
+    {
+      "tool": "ruff format --check",
+      "actual_exec_chunk": "db2833",
+      "exit": 0,
+      "message": "2 files already formatted"
+    }
+  ],
+  "files": {
+    "src/trader/store/repos/paper_risk.py": "f1ae1307b8b0efebf860fd906e3538fb794a0b5c1f6cf3a6987bcb8f81f6cad3",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py": "8fec431526185769be7a441416db403c30eef38b3ff018604fa2774895b5b68c"
+  },
+  "selector": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+  "cases": 1
+}

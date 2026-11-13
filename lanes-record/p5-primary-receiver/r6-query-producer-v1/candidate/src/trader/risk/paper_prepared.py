@@ -284,7 +284,7 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
     def query_snapshot(value: object) -> tuple[object, tuple[tuple[object, ...], ...]]:
         if (
             type(value) is not tuple
-            or len(value) != 3
+            or len(value) != len(("issuer", "getter", "original"))
             or any(type(fn) is not FunctionType for fn in value)
         ):
             raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_ROLES_REQUIRED")
@@ -305,7 +305,10 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
         expected = queries.get(metadata)
         if expected is None or vars(metadata_kind).get("query_boot") is not query_slot:
             return False
-        value = query_slot.__get__(metadata, metadata_kind)
+        value = cast(
+            "tuple[FunctionType, FunctionType, FunctionType]",
+            query_slot.__get__(metadata, metadata_kind),
+        )
         module = sys.modules.get("trader.sys.service.paper_runtime")
         if type(module) is not ModuleType or value is not expected[0]:
             return False

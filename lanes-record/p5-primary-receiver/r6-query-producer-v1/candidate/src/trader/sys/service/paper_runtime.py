@@ -367,7 +367,9 @@ class NativePaperRuntime:
         return (
             self._retired
             and self._job.physical_reaped
-            and not (self.repository is not None and self.repository._works)
+            and not (
+                self.repository is not None and self.repository._works  # noqa: SLF001 -- Original Runtime owns physical retirement observation.
+            )
         )
 
     def _retain(self) -> None:

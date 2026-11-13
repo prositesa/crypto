@@ -1,19 +1,3 @@
-    def _primary_read_check(self, writer: WriterConnection, deadline_ns: int) -> Callable[[], None]:
-        self._verify_native_owner()
-        owner, clock = self.owner, self.owner.clock
-        if type(deadline_ns) is not int or deadline_ns <= 0 or not owner.audit_connection_is_owned(writer):
-            raise RepositoryConflictError("PAPER_PRIMARY_ORIGINAL_PHYSICAL_READ_REQUIRED")
-
-        def check() -> None:
-            self._verify_native_owner()
-            if self.owner is not owner or owner.clock is not clock or not owner.audit_connection_is_owned(writer):
-                raise RepositoryConflictError("PAPER_PRIMARY_ORIGINAL_PHYSICAL_READ_REQUIRED")
-            if clock.monotonic_ns() >= deadline_ns:
-                raise NativePaperPrimaryReadDeadlineError("PAPER_PRIMARY_PHYSICAL_READ_DEADLINE_EXPIRED")
-
-        check()
-        return check
-
     def _read_native_primary_stage(
         self, writer: WriterConnection, history: _NativeFlatHistory,
         repository: NativePaperRiskRepository, *, deadline_ns: int,
@@ -94,7 +78,11 @@
         NativePaperBackend.check_metadata(backend)
         issuer = backend._issuer  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
         issuer.canonical(current=False)
-        capture = next(operation for name, operation, _code, _globals, _bound in issuer.economic if name == "_native_journal_source")
+        for name, capture, _code, _globals, _bound in issuer.economic:
+            if name == "_native_journal_source":
+                break
+        else:
+            raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")
         return cast("NativePaperSourceV2", capture(self, journal, writer, cut))
 
     def _native_primary_stage_debts(self, writer: WriterConnection, *, deadline_ns: int) -> tuple[PaperPrimaryEffectDebt, ...]:
@@ -113,7 +101,8 @@
         """Same owned Writer FULL for one authenticated QUERY, without a venue write."""
         if (
             type(work) is not NativePaperWork or work._owner is not self._native_owner  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
-            or work._backend is not self._native_backend or work._kind is not NativePaperWorkKind.JOURNAL  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+            or work._backend is not self._native_backend  # noqa: SLF001 -- Same original NativeWork/issuer custody.
+            or work._kind is not NativePaperWorkKind.JOURNAL  # noqa: SLF001 -- Same original NativeWork kind.
         ):
             raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_WORK_REQUIRED")
         work.check(caller=False)
@@ -127,7 +116,7 @@
             check = self._primary_read_check(writer, captured.deadline_ns)
             with writer.read_budget(check):
                 self._sync(writer, self._financial_scopes)
-                before, trusted = self._fingerprint(writer), self._trust
+                before = self._fingerprint(writer)
                 journal, current, cut = self._risk, self._risk_publication, self._financial_cut
                 if journal is None or current is None or cut is None:
                     raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
@@ -136,7 +125,8 @@
                 served = self._primary_query_saved(writer, {"plan_origin_json": captured.origin_json})
                 if (
                     machine != captured.machine or current.event_id != captured.machine.publication_id
-                    or captured.repository is not work._owner or captured.root is not work._before  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                    or captured.repository is not work._owner  # noqa: SLF001 -- Same original NativeWork owner.
+                    or captured.root is not work._before  # noqa: SLF001 -- Same original NativeWork predecessor.
                     or served is not captured.served
                     or self._primary_query_source(writer, journal, cut) != captured.source_before
                 ):
@@ -170,26 +160,23 @@
                         publication_id, digest if step is None else sha256(step).hexdigest(),
                         machine_after.dispatches, machine_after.orders, machine_after.dispatch_states,
                     )
-            after = self._fingerprint(writer)
-            if (
-                trusted is not None and self._trust is trusted and trusted.writer() is writer
-                and trusted.fingerprint == before and after[1] == before[1]
-            ):
-                self._trust = _Trust(weakref.ref(writer), after)
-            else:
-                self._trust = None
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
+            self._trust = None
             try:
                 issuer = work._capture.backend._issuer  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
                 issuer.canonical(current=False)
-                capture_source = next(operation for name, operation, _code, _globals, _bound in issuer.economic if name == "_native_journal_source")
+                for name, _capture_source, _code, _globals, _bound in issuer.economic:
+                    if name == "_native_journal_source":
+                        break
+                else:
+                    raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve actual post-FULL refusal through committed accounting.
                 with writer.read_budget(check):
                     self._sync(writer, self._financial_scopes)
                     post_cut = self._financial_cut
                     if post_cut is None:
                         raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve original post-FULL failure for physical accounting.
-                    post_source = capture_source(self, journal, writer, post_cut)
+                    post_source = _capture_source(self, journal, writer, post_cut)
             except BaseException as failure:  # noqa: BLE001 -- Preserve the actual post-FULL error while accounting the real commit.
                 post_error = failure
             receipt = _issue_native_paper_journal_commit(work, calculated, owner, publication_id, checkpoint, source=post_source)

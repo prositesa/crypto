@@ -30,10 +30,12 @@ commit = commit.replace("native_paper_observed_input_type", "native_paper_query_
 commit = commit.replace('"native PAPER original JOURNAL horizon expired before queue"', '"PAPER_PRIMARY_QUERY_HORIZON_EXPIRED_BEFORE_QUEUE"')
 native = once(native, "    async def commit_system_async(self, system: object) -> bool:\n", commit + "\n\n    async def commit_system_async(self, system: object) -> bool:\n")
 native = once(native, ") -> _NativePaperJournalInput | _NativePaperObservedInput:\n", ") -> _NativePaperJournalInput | _NativePaperObservedInput | _NativePaperQueryInput:\n    if type(loan) is _QUERY_INPUT_CLASS:\n        return _check_native_paper_query(loan, caller=caller, current=current)\n")
-native = once(native, "def _finish_native_paper_journal(loan: object) -> None:\n", "def _finish_native_paper_journal(loan: object) -> None:\n    if type(loan) is _QUERY_INPUT_CLASS:\n        captured = _check_native_paper_query(loan, caller=False, current=False)\n        del _QUERY_INPUTS[captured]\n        return\n")
+native = once(native, "def _finish_native_paper_journal(loan: object) -> None:\n", "def _finish_native_paper_journal(loan: object) -> None:\n    if type(loan) is _QUERY_INPUT_CLASS:\n        query_captured = _check_native_paper_query(loan, caller=False, current=False)\n        del _QUERY_INPUTS[query_captured]\n        return\n")
 native = once(native, '        "commit_primary_observed_async",\n', '        "commit_primary_observed_async",\n        "commit_primary_query_async",\n')
 native = once(native, '        ("_native_primary_observed_value", False),\n', '        ("_native_primary_observed_value", False),\n        ("_native_primary_query_value", False),\n        ("_publish_native_primary_query", True),\n        ("_primary_read_check", True),\n        ("_read_native_primary_stage", True),\n        ("_native_primary_query_plan", True),\n        ("_primary_query_source", True),\n        ("_native_primary_stage_debts", True),\n        ("_primary_query_saved", True),\n')
 
+store = once(store, "from trader_domain.exec_ids import DispatchPurpose\n", "from trader_domain.exec_ids import DispatchKey, DispatchPurpose\n")
+store = once(store, "    from trader_domain.exec_ids import DispatchKey\n", "")
 store = once(store, "    _NativePaperObservedInput,\n", "    _NativePaperObservedInput,\n    _NativePaperQueryInput,\n")
 store = once(store, "    prepare_native_paper_observed,\n", "    prepare_native_paper_observed,\n    prepare_native_paper_query,\n")
 store = once(store, "from trader_domain.exec_machine import TERMINAL, EvidenceSource, LocalAction, OrderRecord, PendingOp\n", "from trader_domain.exec_machine import TERMINAL, EffectKind, EvidenceSource, LocalAction, OrderRecord, PendingOp\n")
@@ -45,10 +47,11 @@ query_arm = '''        if type(captured) is _NativePaperQueryInput:
             if type(backend) is not NativePaperBackend:
                 raise RepositoryError("PAPER_PRIMARY_ORIGINAL_BACKEND_REQUIRED")
             NativePaperBackend.check_metadata(backend)
-            original = next(
-                method for name, method, _code, _globals, bound in backend._issuer.economic
-                if name == "_publish_native_primary_query" and bound
-            )
+            for name, original, _code, _globals, bound in backend._issuer.economic:  # noqa: SLF001 -- Fixed original issuer methods, not dynamic publisher authority.
+                if name == "_publish_native_primary_query" and bound:
+                    break
+            else:
+                raise RepositoryError("PAPER_PRIMARY_ORIGINAL_QUERY_PUBLISHER_REQUIRED")
             return cast("PaperObservedCalculation", original(self, work, captured))
 '''
 store = once(store, "        if type(captured) is _NativePaperObservedInput:\n", query_arm + "        if type(captured) is _NativePaperObservedInput:\n")
@@ -90,6 +93,7 @@ source_name = "src/trader/sys/service/paper_financial_source.py"
 source = load(source_name)
 source = once(source, "from hashlib import sha256\n", "from hashlib import sha256\nfrom threading import Lock\n")
 source = once(source, "    from collections.abc import ", "    from collections.abc import Awaitable, ")
+source = once(source, "    from trader.risk.paper_prepared import _RuntimeMetadata\n", "    from trader.risk.paper_prepared import _RuntimeMetadata\n    from trader_domain.risk_inputs import NativePaperSourceV2\n")
 source = once(source, "from trader.config.settings import Settings\nfrom trader.execution.dispatch import (\n", "from trader.config.settings import Settings\nfrom trader.execution.tools import query_order as _query_order\nfrom trader.execution.dispatch import (\n")
 source = once(source, "    EvidenceSource,\n", "    EffectKind,\n    EvidenceSource,\n")
 source = once(source, "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n", "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n    primary: _PrimaryLifecycle | None = None\n    s9_started: PaperPrimaryStageTerminal | None = None\n")
@@ -99,7 +103,15 @@ source = once(source, '                "_READS_SURFACE",\n', '                "_
 source = once(source, "    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n", (E / "query_source_methods.py.txt").read_text(encoding="utf-8") + "\n    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n")
 source = once(source, "            binding.economic is not None\n            or binding.task is not None\n", "            binding.economic is not None\n            or binding.task is not None\n            or (binding.primary is not None and binding.primary.state in {\"OPENING\", \"OPEN\", \"HELD\", \"FAULTED\"})\n")
 source = once(source, '        ("_RuntimeBinding", _RuntimeBinding),\n', '        ("_RuntimeBinding", _RuntimeBinding),\n        ("_PrimaryReadLoan", _PrimaryReadLoan),\n        ("_PrimaryKey", _PrimaryKey),\n        ("_PrimaryLifecycle", _PrimaryLifecycle),\n        ("PaperPrimaryStageTerminal", PaperPrimaryStageTerminal),\n        ("NativePaperPrimaryReceiver", NativePaperPrimaryReceiver),\n')
-store = once(store, 'for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation")\n', 'for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation", "_primary_query_order")\n')
+store = once(store, 'for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation")\n', 'for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation", "_primary_query_order", "_CHECK_SOURCE")\n')
+source = once(source, '    def check(source: NativePaperFinancialSource, *, allow_closed: bool = False) -> _SourceOrigin:\n', '''    primary_fixed = tuple((name, globals()[name]) for name in (
+        "_PRIMARY_RECEIVERS", "_PRIMARY_READ_LOANS", "_PRIMARY_QUERY_CAPTURES",
+    ))
+
+    def check(source: NativePaperFinancialSource, *, allow_closed: bool = False) -> _SourceOrigin:
+        if any(globals().get(name) is not value for name, value in primary_fixed):
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_REGISTRIES_REQUIRED")
+''')
 
 # Keep the preexisting UNOPENED path and consume a real READY only at admission.
 for method_name, marker in (

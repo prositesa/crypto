@@ -96,14 +96,14 @@
             if self._primary_lifecycle(life.receiver, caller=False) is not life or life.state != "OPENING":
                 raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED")
             history = await _NATIVE_FLAT_HISTORY(life.paper, deadline_ns=life.deadline_ns)
-            if life.revoked or life.clock.monotonic_ns() >= life.deadline_ns:
+            if cast("object", life.revoked) is not False or life.clock.monotonic_ns() >= life.deadline_ns:
                 raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_HORIZON_EXPIRED")
             method = _economic_store_method(life.paper, "_read_native_primary_stage")
             plans = await life.paper.owner.run(lambda writer: method(
                 life.paper, writer, history, life.repository, deadline_ns=life.deadline_ns
             ))
             self._primary_lifecycle(life.receiver, caller=False)
-            if life.revoked or life.clock.monotonic_ns() >= life.deadline_ns:
+            if cast("object", life.revoked) is not False or life.clock.monotonic_ns() >= life.deadline_ns:
                 raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_HORIZON_EXPIRED")
             life.keys = {key: _PrimaryKey(life, key, life.deadline_ns) for key in plans}
             life.census_fresh = True
@@ -282,6 +282,7 @@
 
     def _require_primary_read_loan(self, loan: object) -> tuple[_PrimaryReadLoan, _PrimaryKey]:
         _economic_originals()
+        _CHECK_SOURCE(self)
         if type(loan) is not _PrimaryReadLoan:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_QUERY_UNISSUED_LOAN")
         witness = _PRIMARY_READ_LOANS.get(loan)
@@ -301,7 +302,7 @@
         _origin, binding = _bound(self)
         _declaration(loan.venue, _NATIVE_FLAT_VENUE_DECLARATION)
         if (
-            loan.role != "RECEIVER" or loan.method != "order_by_client_id"
+            cast("object", loan.role) != "RECEIVER" or cast("object", loan.method) != "order_by_client_id"
             or loan.runtime() is not life.runtime or loan.lifecycle() is not life
             or loan.task() is not key.task or loan.repository() is not life.repository
             or loan.paper() is not life.paper or loan.deadline_ns != key.deadline_ns
@@ -400,7 +401,7 @@
         verified = all(key.state == "VERIFIED" for key in life.keys.values())
         # An expired census is never empty authority: readiness always requires
         # a real fresh read, even when its unavailable DATA carries no rows.
-        state = "READY" if fresh and verified and not remaining else "HELD"
+        state: Literal["READY", "HELD"] = "READY" if fresh and verified and not remaining else "HELD"
         terminal = PaperPrimaryStageTerminal(
             state, remaining, fresh,
             tuple((key.key, key.reason) for key in life.keys.values() if key.reason is not None),

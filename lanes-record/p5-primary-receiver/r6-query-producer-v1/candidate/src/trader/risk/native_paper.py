@@ -5788,8 +5788,8 @@ def _check_native_paper_journal(
 
 def _finish_native_paper_journal(loan: object) -> None:
     if type(loan) is _QUERY_INPUT_CLASS:
-        captured = _check_native_paper_query(loan, caller=False, current=False)
-        del _QUERY_INPUTS[captured]
+        query_captured = _check_native_paper_query(loan, caller=False, current=False)
+        del _QUERY_INPUTS[query_captured]
         return
     if type(loan) is _OBSERVED_INPUT_CLASS:
         captured = _check_native_paper_observed(loan, caller=False, current=False)

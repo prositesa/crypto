@@ -1,0 +1,26 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_protection_source.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "formatted source stored",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_protection_source.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "raise-within-try: Abstract `raise` to an inner function\n    --> src\\trader\\sys\\service\\paper_protection_source.py:1514:13\n     |\n1512 |         _originals()\n1513 |         if _RECEIVER_QUERIES.get(scope.loan) is not scope or scope.reads != 1:\n1514 |             raise InvalidCommit(\"PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED\")\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1515 |         del _RECEIVER_QUERIES[scope.loan]\n1516 |         scope.reads -= 1\n     |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)\n    --> src\\trader\\sys\\service\\paper_protection_source.py:1517:39\n     |\n1515 |         del _RECEIVER_QUERIES[scope.loan]\n1516 |         scope.reads -= 1\n1517 |     except BaseException as cleanup:  # noqa: BLE001 -- A source/physical error remains the original exception; unknown cleanup stay\u2026\n     |                                       ^^^^^^^^^^^^^^\n1518 |         if error is None:\n1519 |             raise\n     |\nhelp: Remove unused `noqa` directive\n     |\n1516 |         scope.reads -= 1\n     -     except BaseException as cleanup:  # noqa: BLE001 -- A source/physical error remains the original exception; unknown cleanup stays debt.\n1517 +     except BaseException as cleanup:\n1518 |         if error is None:\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> src\\trader\\sys\\service\\paper_protection_source.py:1711:17\n     |\n1709 |             _query_scope_current(stage)\n1710 |             if type(result) is not VenueResult:\n1711 |                 raise InvalidCommit(\"PAPER_PROTECTION_ACTUAL_QUERY_RESULT_REQUIRED\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1712 |             if type(stage) is _ReceiverQuery:\n1713 |                 loan = _receiver_current(stage)\n     |\n\ntry-consider-else: Consider moving this statement to an `else` block\n    --> src\\trader\\sys\\service\\paper_protection_source.py:1718:13\n     |\n1716 |                     source, loan, result\n1717 |                 )\n1718 |             return result\n     |             ^^^^^^^^^^^^^\n1719 |         except BaseException as error:\n1720 |             failure = error\n     |\n\nFound 4 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

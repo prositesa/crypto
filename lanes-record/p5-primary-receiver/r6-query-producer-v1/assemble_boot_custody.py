@@ -29,7 +29,7 @@ query_helpers = '''    def query_snapshot(value: object) -> tuple[object, tuple[
         expected = queries.get(metadata)
         if expected is None or vars(metadata_kind).get("query_boot") is not query_slot:
             return False
-        value = query_slot.__get__(metadata, metadata_kind)
+        value = cast("tuple[FunctionType, FunctionType, FunctionType]", query_slot.__get__(metadata, metadata_kind))
         module = sys.modules.get("trader.sys.service.paper_runtime")
         if type(module) is not ModuleType or value is not expected[0]:
             return False

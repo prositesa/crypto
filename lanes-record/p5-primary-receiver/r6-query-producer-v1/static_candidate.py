@@ -20,8 +20,11 @@ for source in sorted((E / 'candidate').rglob('*.py')):
     saved.parent.mkdir(parents=True, exist_ok=True)
     saved.write_bytes(original)
     ast.parse(original.decode('utf-8'))
+    sorted_imports = subprocess.run([str(ruff),'check','--select','I','--fix','--stdin-filename',str(W/name),'-'],input=original,capture_output=True,check=False,cwd=W)
+    if sorted_imports.returncode:
+        raise SystemExit(sorted_imports.stderr.decode('utf-8'))
     command = [str(ruff), 'format', '--stdin-filename', str(W/name), '-']
-    formatted = subprocess.run(command, input=original, capture_output=True, check=False, cwd=W)
+    formatted = subprocess.run(command, input=sorted_imports.stdout, capture_output=True, check=False, cwd=W)
     if formatted.returncode:
         rows.append({'path':str(name),'format_exit':formatted.returncode,'stderr':formatted.stderr.decode('utf-8')})
         continue

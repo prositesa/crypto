@@ -1,0 +1,51 @@
+{
+  "utc": "2026-11-13T08:17:53.032225+00:00",
+  "owner": "/root/postcommit_controls",
+  "status": "CACHE_TEST_SETUP_REPAIR_STATIC_PASS_RUNTIME_UNRUN",
+  "candidate_sha256": "24397ba3612a679de5d4f81220ee6958cfdd8673626a7a59039ee1ed807b3313",
+  "before_sha256": "3076887df81d956fecb609fe957d4f062285defd4158f192377137ead96b67d1",
+  "patch_sha256": "b60085d65e5d906039a973d94ede884ed0b9e81a4e21c6aff92e1be9d8f658d3",
+  "helper_snippet_sha256": "40472819854e45de22cd428f36eaf8c2ae9923d6aa4a203b0920353613a37283",
+  "source_proof_sha256": "7b7ab71d6b2849e3236da1942fd13a9d24c2cb3741655ae8c3cefe6ba3077667",
+  "static1_sha256": "f3eba66a423dfb689b9022d16847d1b53a0fc259197feae88d61a3561004952e",
+  "mypy1_sha256": "cb53f19c07c5a2edb89c97a3861df5aaca83ba3df198d8b61439109c7750c19b",
+  "actual_failure_sha256": "8d696c0693d0ec2867b4d7a98eb46d64dea2850960037a28b333c60e675f8ff8",
+  "cause": "Original instance keys absent; monkeypatch.setattr undoes inherited method by storing old boundmethod on instance, tripping correct original _issued own-shadow guard. Work.__dict__ setitem records absence and deletes afterundo.",
+  "changes": [
+    "Only _actual_stale_signal_donor_controls: actualownDict + originalkeyabsence proof, two instance setitem donors, keyabsence afterundo. Classdonor/payload/errorselectors/consumerchecks/calls0/horizon/guard semantics exact.",
+    "Every other original AST node unchanged; exact inverse restores entire originalmoduleAST.",
+    "No product/source/physical/test/native/PG/lock/Git/docs actions."
+  ],
+  "actions": [
+    {
+      "action": "Read actual23c failedlog and exact testhelper",
+      "result": "Failure at original helper final healthycheck1091 AFTER both instancepatches, retained8d696c06. Originalreceiver funding failure separate Root diagnosis."
+    },
+    {
+      "action": "Read installed pinned original pytest MonkeyPatch source b5c405ed",
+      "result": "setattr oldval=getattr; undo=setattr(originalboundmethod). setitem oldval=dictionary.get(NOTSET); undo delete originallyabsentkey. No product test/probe/import used."
+    },
+    {
+      "action": "Author bounded cache testhunk",
+      "result": "No productguard waiver; donor0 and original absentmethodsurface restored exactly."
+    },
+    {
+      "action": "Ruff check + formatcheck STATIC1",
+      "result": "PASS, candidateidentity24397ba3"
+    },
+    {
+      "action": "Mypy wrapper firstprepare",
+      "result": "SyntaxError else1 in hostwrapper; Mypy notlaunched/sourceunchanged; PREPARATION_REFUSAL.json retained."
+    },
+    {
+      "action": "Corrected MYPY1 shadowcheck",
+      "result": "PASS1sourcefile/exactbeforeafter24397ba3 held; runtimeUNRUN."
+    },
+    {
+      "action": "Static AST/sourceproof",
+      "result": "All oldnodes except helperexact, preserved first-error harness actualPASS1; no need replay passedharness absent changedinput."
+    }
+  ],
+  "independent_review": "maintenance_recovery reviewing exact24397ba3 minimaldelta; finalresult delivered separately by reviewer/Root whenready",
+  "next": "Root apply minimalpatch/helper only; default required frozen pre-gate and Linux only changed failedgenuineStale scope. Reuse actual harness PASS1 unchanged. Keep originalreceiver funding diagnosis separate and full5 acceptance OPEN."
+}

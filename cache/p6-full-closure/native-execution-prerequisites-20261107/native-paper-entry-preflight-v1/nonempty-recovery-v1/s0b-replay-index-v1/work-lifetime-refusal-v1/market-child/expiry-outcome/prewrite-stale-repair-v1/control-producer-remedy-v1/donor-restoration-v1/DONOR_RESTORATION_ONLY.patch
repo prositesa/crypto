@@ -1,0 +1,35 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -1066,6 +1066,9 @@
+ ) -> None:
+     current = work._owner._capture_root()
+     calls: list[str] = []
++    own = object.__getattribute__(work, "__dict__")
++    assert "check" not in own
++    assert "_check_lifetime" not in own
+ 
+     def donated_check(_work: NativePaperWork, *, caller: bool) -> None:
+         calls.append("caller" if caller else "worker")
+@@ -1077,17 +1080,20 @@
+             work.check_prewrite()
+     assert calls == []
+     with monkeypatch.context() as patch:
+-        patch.setattr(work, "check", donated_check)
++        patch.setitem(own, "check", donated_check)
+         with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+             native_work.NativePaperWork.check_prewrite(work)
+     assert calls == []
++    assert "check" not in own
+     with monkeypatch.context() as patch:
+-        patch.setattr(work, "_check_lifetime", donated_check)
++        patch.setitem(own, "_check_lifetime", donated_check)
+         with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+             NativePaperWork.check(work, caller=False)
+         with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+             NativePaperWork.stale_decision(work)
+     assert calls == []
++    assert "check" not in own
++    assert "_check_lifetime" not in own
+     assert work.check_prewrite() is True
+ 
+ 

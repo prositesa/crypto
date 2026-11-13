@@ -1422,7 +1422,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "1f22dd9136942e04292c7656a3ed260e029d5eba",
+ "commit": "5980c5dbc95ea6f3b88611f0ab450e416cc37504",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -5271,13 +5271,38 @@
    "reason": "ChangedWhileReadingError"
   },
   {
+   "bytes": 6430,
+   "path": "cache/claude-85437152/lanes-20261112/LINUX_LEGS.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 2161,
+   "path": "cache/claude-85437152/lanes-20261112/LINUX_LEGS.md",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 0,
    "path": "cache/claude-85437152/lanes-20261112/last_refresh.tmp",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 254,
+   "bytes": 202,
    "path": "cache/claude-85437152/lanes-20261112/last_refresh.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 690018,
+   "path": "cache/claude-85437152/lanes-20261112/linux-legs-queue.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/run-p9-A.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/run-p9-B.txt",
    "reason": "ChangedWhileReadingError"
   },
   {
@@ -5676,9 +5701,544 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 17614,
-   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_SECTION.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 7258,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14037,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 57907,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FINAL_context/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14037,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 57907,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_FIRST_context/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14037,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 57907,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/V2_MYPY_SECOND_context/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14037,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 57907,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/control-gap-repair-v1/CONTROL_GAP_MYPY1_context/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 2510848,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2654208,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2838528,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2637824,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2265088,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2334720,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1998848,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2400256,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2621440,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3940352,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3932160,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2600960,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2826240,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2465792,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2822144,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2322432,
+   "path": "cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-pure-codec-v1/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
   },
   {
    "bytes": 1867776,
@@ -5841,7 +6401,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 32649,
+   "bytes": 39883,
    "path": "cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/ACTIONS_01A1D35D.jsonl",
    "reason": "ChangedWhileReadingError"
   },
@@ -283847,8 +284407,7 @@
   "sync-wip/win-naji/claude/p16-review-minors-r6d",
   "sync-wip/win-naji/claude/p18-core-log-sink-r1a",
   "sync-wip/win-naji/claude/p20-backup-container-r2a",
-  "sync-wip/win-naji/claude/p5-primary-receiver",
-  "sync-wip/win-naji/codex/p6-canary-schedule",
+  "sync-wip/win-naji/codex/p6-portal-device-custody",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/fix-p15-retune-gate-r1c",
@@ -283880,7 +284439,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "1f22dd9136942e04292c7656a3ed260e029d5eba",
+   "commit": "5980c5dbc95ea6f3b88611f0ab450e416cc37504",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -284153,6 +284712,12 @@
    "commit": "80a75e2290e6ce79a25e20313c2dc9d083978ab9",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-kimi61"
+  },
+  {
+   "branch": "",
+   "commit": "861c5a36bf184494b58680f7cb8ba347182fdc59",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-lane-p10"
   },
   {
    "branch": "",
@@ -285350,8 +285915,8 @@
   },
   {
    "branch": "codex/p6-canary-schedule",
-   "commit": "a135aab33b8956488eebaaabf179179e8e7556ab",
-   "dirty": true,
+   "commit": "52d39fb046b5de68d047b74bc1f6d3cfafda81b4",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-canary-schedule"
   },
   {
@@ -285374,7 +285939,7 @@
   },
   {
    "branch": "codex/p6-human-canary",
-   "commit": "940efac936df7c0672aa9bd87ee1d420fe34b2d3",
+   "commit": "abea91399b84e4af61adfb601aaefa10a51ac3ac",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-human-canary"
   },
@@ -285404,8 +285969,8 @@
   },
   {
    "branch": "codex/p6-portal-device-custody",
-   "commit": "fe7d01aa3aae14afa7686589681eb66b9ef0afd3",
-   "dirty": false,
+   "commit": "9adc9a5e748a4ec3cc26bd91bf00c05e1994a725",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-device-custody"
   },
   {
@@ -285764,6 +286329,12 @@
   },
   {
    "branch": "",
+   "commit": "52d39fb046b5de68d047b74bc1f6d3cfafda81b4",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto-canary-pg"
+  },
+  {
+   "branch": "",
    "commit": "d023d7e6f12d96c3966f1dff2d2d135d27e69cc2",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-bootstrap-all-d023-a"
@@ -285959,6 +286530,18 @@
    "commit": "4f2d91de989486edbb0f37651e544666e2cc07c2",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-human-canary-pg"
+  },
+  {
+   "branch": "",
+   "commit": "abea91399b84e4af61adfb601aaefa10a51ac3ac",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-human-registry-failed1"
+  },
+  {
+   "branch": "",
+   "commit": "abea91399b84e4af61adfb601aaefa10a51ac3ac",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-human-registry-repair-pg"
   },
   {
    "branch": "",
@@ -286496,6 +287079,12 @@
   },
   {
    "branch": "",
+   "commit": "23c7354e9aed8547376d2cb6bc307b1b10efb934",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-clause-23c-a"
+  },
+  {
+   "branch": "",
    "commit": "5ca2d0ed78dad6e2cfc0b57eb78681079b8b4d2f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-engine-5ca2"
@@ -286577,6 +287166,12 @@
    "commit": "c83aa54d6e5aafdc1c7b772d2a558946f0f032f7",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-off-c83-arm"
+  },
+  {
+   "branch": "",
+   "commit": "23c7354e9aed8547376d2cb6bc307b1b10efb934",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-query-23c-pg"
   },
   {
    "branch": "",
@@ -289622,8 +290217,8 @@
   },
   {
    "branch": "claude/p5-primary-receiver",
-   "commit": "6da993b131914704c79b504c947a45f317f7c041",
-   "dirty": true,
+   "commit": "af521c4d7d6f97c46e97d7c05c3643225fa5d8bf",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1"
   },
   {

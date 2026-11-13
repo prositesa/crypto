@@ -1,0 +1,36 @@
+{
+  "owner": "/root/recovery_source",
+  "scope": "TEST_ONLY final integrated review two exact hostile DATA predicate gaps; original pure V2 source unchanged",
+  "test_path": "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+  "old_test_sha256": "dc5dd5104fd9bf2b9c8dbc255426da8f3a096f38810fb4a1b477541179e7c5bd",
+  "new_test_sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+  "retained_source_sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+  "old_test_definitions_ast_exact": 20,
+  "selectors": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_stream_verify_debt_uses_later_original_query_and_v2_replay",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_query_terminal_h1_uses_v2_and_original_own_step",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_observed_h1_v1_bytes_are_retained_and_not_reencoded_as_v2",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_unknown_adoption_requires_two_equal_full_queries_and_empty_second_effects",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_protect_fill_debt_and_closed_checkpoint_data_still_need_executor",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_query_witness_joins_and_unresolved_effects_are_not_substitutable",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_required_original_debt_data_is_joined_before_using_outbox_sequence",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_closed_unavailable_executors_refuse_without_consuming_caller_protection",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_v2_replay_rederives_original_owner_chronology_head_and_whole_completion",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_v2_codec_is_closed_per_effect_and_canonical",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_hostile_data_freeze_unknown_guard_is_independent_of_query_effect_filter",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_hostile_data_stable_pair_requires_pending_op_even_with_identical_native_snapshot"
+  ],
+  "model_cases": 37,
+  "added_selectors": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_hostile_data_freeze_unknown_guard_is_independent_of_query_effect_filter",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_hostile_data_stable_pair_requires_pending_op_even_with_identical_native_snapshot"
+  ],
+  "patch_sha256": "cccdd76e8eeb22c4a9f5523217c65d965dda5b961a7cce91e1dff7408aec6040",
+  "static_receipt_sha256": "cea647a7be42c7efd3b799e12cd7e4cc2bdf4c3b1dbd85f94fda7defdfa2822c",
+  "mypy_receipt_sha256": "d86a14cb6b4bb38bc757cf5d7203452d08c8be3f9550e682b8cef5a487166026",
+  "context_source": "CONTROL_GAP_MYPY1_START.json: all2089 original current Root src/tests/scripts files pinned before overlay; snapshot immutable while checked",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "physical_changes_by_agent": false,
+  "review": "maintenance_recovery final disposition pending",
+  "explicit_limit": "UNKNOWN empty-effects QUERY DATA is intentionally inconsistent/unreachable under original E2 and projection checks. Direct private predicate tests do not issue original Verified index/Source/SQL completion. Pending-op substitution is likewise hostile private DATA; no new producer."
+}

@@ -1,0 +1,552 @@
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1:1
+
+too-many-return-statements: Too many return statements (8 > 6)
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1406:5
+     |
+1406 | def _discharge_row_v2(effect: OrderEffect, row: object) -> bool:
+     |     ^^^^^^^^^^^^^^^^^
+1407 |     if effect.kind in _RESERVATION_EFFECTS:
+1408 |         if not _discharge_row(row) or type(row) is not dict:
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1469:28
+     |
+1467 |         ]
+1468 |         if stable and (
+1469 |             len(stable) != 2
+     |                            ^
+1470 |             or {kind for kind, _row in stable} != {EffectKind.ADOPT, EffectKind.TWO_STABLE_READS}
+1471 |             or stable[0][1] != stable[1][1]
+     |
+
+complex-structure: `derive_primary_effect_completion_v2` is too complex (14 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1635:5
+     |
+1635 | def derive_primary_effect_completion_v2(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1636 |     event_id: str,
+1637 |     audit_sequence: int,
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1635:5
+     |
+1635 | def derive_primary_effect_completion_v2(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1636 |     event_id: str,
+1637 |     audit_sequence: int,
+     |
+
+unused-function-argument: Unused function argument: `protection`
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1642:5
+     |
+1640 |     debt: OutboxEvent,
+1641 |     queries: tuple[VerifiedPrimaryQuery, ...],
+1642 |     protection: object,
+     |     ^^^^^^^^^^
+1643 | ) -> PaperPrimaryEffectCompletionV2:
+1644 |     """Pure R6 E2/H1 calculation from joined durable DATA, with no physical effect.
+     |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1675:9
+     |
+1673 |       checked = _completion_v2_queries(queries, record)
+1674 |       for query in checked:
+1675 | /         if query.row.sequence == debt.sequence or query.row.event_id == debt.event_id:
+1676 | |             if query.row != debt:
+     | |_________________________________^
+1677 |                   raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_V2_DEBT_QUERY_CHANGED")
+1678 |       effects = pending.effects
+     |
+help: Combine `if` statements using `and`
+
+function-uses-loop-variable: Function definition does not bind loop variable `index`
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1689:72
+     |
+1687 |         def refused() -> PaperPrimaryEffectRefusedError:
+1688 |             return PaperPrimaryEffectRefusedError(
+1689 |                 "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE", event_id, index, effect.kind
+     |                                                                        ^^^^^
+1690 |             )
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `effect`
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1689:79
+     |
+1687 |         def refused() -> PaperPrimaryEffectRefusedError:
+1688 |             return PaperPrimaryEffectRefusedError(
+1689 |                 "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE", event_id, index, effect.kind
+     |                                                                               ^^^^^^
+1690 |             )
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\src\trader\store\repos\paper_risk.py:1801:13
+     |
+1799 |         publication = _completion_v2_publication(debt)
+1800 |         if publication.dispatch_json is None:
+1801 |             raise ValueError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1802 |         record = DispatchRecord.from_body(loads_strict(publication.dispatch_json))
+1803 |         _completion_v2_queries(queries, record)
+     |
+
+implicit-namespace-package: File `C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | from dataclasses import replace
+12 | | from decimal import Decimal
+13 | | from hashlib import sha256
+14 | | from typing import TYPE_CHECKING, Any
+15 | |
+16 | | import pytest
+17 | | from pydantic import TypeAdapter, ValidationError
+18 | |
+19 | | from tests.unit.risk.test_paper_native_inputs import native_source
+20 | | from tests.unit.service.test_native_paper_primary_observed import _model_sent_prefix
+21 | | from tests.unit.store.test_paper_primary_effect_completion import _acked, _canceled, _unknown
+22 | | from trader.risk.native_paper import prepare_native_paper_query
+23 | | from trader.store.audit_db import AuditIntegrityError
+24 | | from trader.store.repos.events import OutboxEvent
+25 | | from trader.store.repos.paper_risk import (
+26 | |     PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+27 | |     PAPER_RISK_EVENT_KIND,
+28 | |     PaperPrimaryEffectCompletion,
+29 | |     PaperPrimaryEffectCompletionV2,
+30 | |     PaperPrimaryEffectRefusedError,
+31 | |     PaperRiskEvent,
+32 | |     VerifiedPrimaryQuery,
+33 | |     check_primary_effect_completion_v2,
+34 | |     derive_primary_effect_completion,
+35 | |     derive_primary_effect_completion_v2,
+36 | |     primary_effect_debt,
+37 | | )
+38 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+39 | | from trader_domain.clock import ManualClock
+40 | | from trader_domain.exchange_models import OrderStatus, RespType, StpMode, TimeInForce
+41 | | from trader_domain.exec_journal import note_payload
+42 | | from trader_domain.exec_machine import (
+43 | |     EffectKind,
+44 | |     EvidenceSource,
+45 | |     OrderEffect,
+46 | |     OrderEvidence,
+47 | |     OrderRecord,
+48 | |     OrderState,
+49 | |     apply_evidence,
+50 | | )
+51 | | from trader_domain.outcomes import classify_read_outcome
+52 | | from trader_domain.paper_financial import decode_financial
+53 | | from trader_domain.paper_ports import (
+54 | |     PaperEngineRecord,
+55 | |     PaperIntentContext,
+56 | |     PaperSaved,
+57 | |     PaperState,
+58 | |     PaperTransition,
+59 | |     encode_transition,
+60 | |     native_facts,
+61 | |     project_order,
+62 | | )
+63 | | from trader_domain.risk_intent import OrderKind, RiskBook
+64 | | from trader_domain.venue_core import VenueCore
+65 | | from trader_domain.venue_models import OrderRequest, VenueResult
+   | |________________________________________________________________^
+66 |
+67 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+17 | from pydantic import TypeAdapter, ValidationError
+   -
+18 | from tests.unit.risk.test_paper_native_inputs import native_source
+19 | from tests.unit.service.test_native_paper_primary_observed import _model_sent_prefix
+20 | from tests.unit.store.test_paper_primary_effect_completion import _acked, _canceled, _unknown
+21 +
+22 | from trader.risk.native_paper import prepare_native_paper_query
+   |
+
+unused-import: [*] `trader_domain.exchange_models.OrderStatus` imported but unused
+  --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:40:43
+   |
+38 | from trader_domain.canonical_json import canonical_bytes, loads_strict
+39 | from trader_domain.clock import ManualClock
+40 | from trader_domain.exchange_models import OrderStatus, RespType, StpMode, TimeInForce
+   |                                           ^^^^^^^^^^^
+41 | from trader_domain.exec_journal import note_payload
+42 | from trader_domain.exec_machine import (
+   |
+help: Remove unused import: `trader_domain.exchange_models.OrderStatus`
+   |
+39 | from trader_domain.clock import ManualClock
+   - from trader_domain.exchange_models import OrderStatus, RespType, StpMode, TimeInForce
+40 + from trader_domain.exchange_models import RespType, StpMode, TimeInForce
+41 | from trader_domain.exec_journal import note_payload
+   |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `calculation`
+  --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:92:44
+   |
+92 | def _next_model(model: Model, calculation: Any, publication_id: str) -> Model:
+   |                                            ^^^
+93 |     root, machine, record, _previous = model
+94 |     machine = replace(
+   |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:113:5
+    |
+111 |     """Original pure VenueCore -> full transition -> original projection; MODEL coords."""
+112 |     record = model[2]
+113 |     assert record.client_id is not None and record.quantity is not None and record.side is not None
+    |     ^^^^^^
+114 |     cut = decode_financial(native_source().cut_json.encode("ascii"))
+115 |     template = cut.states[0]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:113:5
+    |
+111 |     """Original pure VenueCore -> full transition -> original projection; MODEL coords."""
+112 |     record = model[2]
+113 |     assert record.client_id is not None and record.quantity is not None and record.side is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |     cut = decode_financial(native_source().cut_json.encode("ascii"))
+115 |     template = cut.states[0]
+    |
+help: Break down assertion into multiple parts
+    |
+112 |     record = model[2]
+    -     assert record.client_id is not None and record.quantity is not None and record.side is not None
+113 +     assert record.client_id is not None and record.quantity is not None
+114 +     assert record.side is not None
+115 |     cut = decode_financial(native_source().cut_json.encode("ascii"))
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:118:5
+    |
+116 |     original = template.engines[0]
+117 |     profile = original.profile
+118 |     assert profile.key == record.instrument and profile.capabilities.scope == record.scope
+    |     ^^^^^^
+119 |     clock = ManualClock(cut.inputs.utc_ns)
+120 |     engine = VenueCore(
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:118:5
+    |
+116 |     original = template.engines[0]
+117 |     profile = original.profile
+118 |     assert profile.key == record.instrument and profile.capabilities.scope == record.scope
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+119 |     clock = ManualClock(cut.inputs.utc_ns)
+120 |     engine = VenueCore(
+    |
+help: Break down assertion into multiple parts
+    |
+117 |     profile = original.profile
+    -     assert profile.key == record.instrument and profile.capabilities.scope == record.scope
+118 +     assert profile.key == record.instrument
+119 +     assert profile.capabilities.scope == record.scope
+120 |     clock = ManualClock(cut.inputs.utc_ns)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:211:5
+    |
+209 |     )
+210 |     native = project_order(profile, order)
+211 |     assert saved.transition.orders[0].normal == native
+    |     ^^^^^^
+212 |     return saved, native
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:236:5
+    |
+234 |     )
+235 |     note = loads_strict(note_payload(record.key, evidence))
+236 |     assert type(note) is dict
+    |     ^^^^^^
+237 |     _changed, effects = apply_evidence(previous, evidence)
+238 |     dispatch_json = canonical_bytes(record.body()).decode("ascii")
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:267:5
+    |
+265 |         parent=machine.risk_digest,
+266 |     )
+267 |     assert calculation.effects == effects
+    |     ^^^^^^
+268 |     step = calculation.step
+269 |     value = PaperRiskEvent(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:318:5
+    |
+316 | def _changed_effects(value: PaperRiskEvent, effects: tuple[OrderEffect, ...]) -> PaperRiskEvent:
+317 |     """Explicit hostile MODEL debt grammar only; never a valid replayed publication."""
+318 |     assert value.plan_origin_json is not None
+    |     ^^^^^^
+319 |     origin = loads_strict(value.plan_origin_json)
+320 |     assert type(origin) is dict
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:320:5
+    |
+318 |     assert value.plan_origin_json is not None
+319 |     origin = loads_strict(value.plan_origin_json)
+320 |     assert type(origin) is dict
+    |     ^^^^^^
+321 |     origin["effects_json"] = canonical_bytes(
+322 |         loads_strict(TypeAdapter(tuple[OrderEffect, ...]).dump_json(effects))
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:333:5
+    |
+331 |     next_model = _next_model(model, calculation, debt.event_id)
+332 |     _q, _qvalue, query = _query(next_model, 20)
+333 |     assert primary_effect_debt(debt.event_id, value).effects == (
+    |     ^^^^^^
+334 |         OrderEffect(EffectKind.VERIFY_ORDER),
+335 |     )
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:337:5
+    |
+335 |     )
+336 |     completion = _derive(debt, (query,))
+337 |     assert loads_strict(completion.discharges_json) == [
+    |     ^^^^^^
+338 |         {"rule": "E2_QUERY_JOURNAL", "query_publication_id": query.event.event_id}
+339 |     ]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:341:5
+    |
+339 |     ]
+340 |     row = _completion_row(completion)
+341 |     assert (
+    |     ^^^^^^
+342 |         check_primary_effect_completion_v2(
+343 |             row, debt, _OWNER, row.payload, queries=(query,), protection=None, head_sequence=20
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:355:5
+    |
+353 |     model = _model_sent_prefix()
+354 |     calculation, value, query = _query(model, 20, canceled=True)
+355 |     assert calculation.step is not None
+    |     ^^^^^^
+356 |     assert tuple(effect.kind for effect in calculation.effects) == (EffectKind.RELEASE_UNFILLED,)
+357 |     completion = _derive(query.event, (query,))
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:356:5
+    |
+354 |     calculation, value, query = _query(model, 20, canceled=True)
+355 |     assert calculation.step is not None
+356 |     assert tuple(effect.kind for effect in calculation.effects) == (EffectKind.RELEASE_UNFILLED,)
+    |     ^^^^^^
+357 |     completion = _derive(query.event, (query,))
+358 |     row = loads_strict(completion.discharges_json)[0]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:359:5
+    |
+357 |     completion = _derive(query.event, (query,))
+358 |     row = loads_strict(completion.discharges_json)[0]
+359 |     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION" and row["units"] == "0/1"
+    |     ^^^^^^
+360 |     assert PaperPrimaryEffectCompletionV2.from_bytes(completion.to_bytes()) == completion
+361 |     # Removing the original own STEP cannot borrow the reservation from elsewhere.
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:359:5
+    |
+357 |     completion = _derive(query.event, (query,))
+358 |     row = loads_strict(completion.discharges_json)[0]
+359 |     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION" and row["units"] == "0/1"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |     assert PaperPrimaryEffectCompletionV2.from_bytes(completion.to_bytes()) == completion
+361 |     # Removing the original own STEP cannot borrow the reservation from elsewhere.
+    |
+help: Break down assertion into multiple parts
+    |
+358 |     row = loads_strict(completion.discharges_json)[0]
+    -     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION" and row["units"] == "0/1"
+359 +     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION"
+360 +     assert row["units"] == "0/1"
+361 |     assert PaperPrimaryEffectCompletionV2.from_bytes(completion.to_bytes()) == completion
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:360:5
+    |
+358 |     row = loads_strict(completion.discharges_json)[0]
+359 |     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION" and row["units"] == "0/1"
+360 |     assert PaperPrimaryEffectCompletionV2.from_bytes(completion.to_bytes()) == completion
+    |     ^^^^^^
+361 |     # Removing the original own STEP cannot borrow the reservation from elsewhere.
+362 |     changed = value.model_copy(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:380:5
+    |
+378 |     old = derive_primary_effect_completion(debt.event_id, debt.audit_sequence, reservation)
+379 |     raw = old.to_bytes()
+380 |     assert PaperPrimaryEffectCompletion.from_bytes(raw).to_bytes() == raw
+    |     ^^^^^^
+381 |     with pytest.raises(AuditIntegrityError, match="OBSERVED_V1_REQUIRED"):
+382 |         _derive(debt, ())
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:383:5
+    |
+381 |     with pytest.raises(AuditIntegrityError, match="OBSERVED_V1_REQUIRED"):
+382 |         _derive(debt, ())
+383 |     assert (
+    |     ^^^^^^
+384 |         derive_primary_effect_completion(debt.event_id, debt.audit_sequence, reservation).to_bytes()
+385 |         == raw
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:395:5
+    |
+393 |     unknown, unknown_value = _unknown(model)
+394 |     model = _next_model(model, unknown, "9" * 64)
+395 |     assert model[3].state is OrderState.UNKNOWN
+    |     ^^^^^^
+396 |     saved_native = _native_saved(model, canceled=False)
+397 |     first, value, qa = _query(model, 20, saved_native=saved_native)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:398:5
+    |
+396 |     saved_native = _native_saved(model, canceled=False)
+397 |     first, value, qa = _query(model, 20, saved_native=saved_native)
+398 |     assert {effect.kind for effect in first.effects} == {
+    |     ^^^^^^
+399 |         EffectKind.ADOPT,
+400 |         EffectKind.TWO_STABLE_READS,
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:404:5
+    |
+402 |     model = _next_model(model, first, qa.event.event_id)
+403 |     second, _value, qb = _query(model, 30, saved_native=saved_native)
+404 |     assert second.effects == ()
+    |     ^^^^^^
+405 |     completion = _derive(qa.event, (qa, qb))
+406 |     rows = loads_strict(completion.discharges_json)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:407:5
+    |
+405 |     completion = _derive(qa.event, (qa, qb))
+406 |     rows = loads_strict(completion.discharges_json)
+407 |     assert (
+    |     ^^^^^^
+408 |         rows
+409 |         == [
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:419:5
+    |
+417 |     )
+418 |     # This completes no actual debt and does not reconcile the original UNKNOWN reservation.
+419 |     assert model[0].books[RiskBook.PAPER].ledger.items[0].phase.value == "UNKNOWN"
+    |     ^^^^^^
+420 |     assert unknown_value.plan_origin_json is not None and value.plan_origin_json is not None
+421 |     with pytest.raises(PaperPrimaryEffectRefusedError):
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:420:5
+    |
+418 |     # This completes no actual debt and does not reconcile the original UNKNOWN reservation.
+419 |     assert model[0].books[RiskBook.PAPER].ledger.items[0].phase.value == "UNKNOWN"
+420 |     assert unknown_value.plan_origin_json is not None and value.plan_origin_json is not None
+    |     ^^^^^^
+421 |     with pytest.raises(PaperPrimaryEffectRefusedError):
+422 |         _derive(qa.event, (qa,))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:420:5
+    |
+418 |     # This completes no actual debt and does not reconcile the original UNKNOWN reservation.
+419 |     assert model[0].books[RiskBook.PAPER].ledger.items[0].phase.value == "UNKNOWN"
+420 |     assert unknown_value.plan_origin_json is not None and value.plan_origin_json is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+421 |     with pytest.raises(PaperPrimaryEffectRefusedError):
+422 |         _derive(qa.event, (qa,))
+    |
+help: Break down assertion into multiple parts
+    |
+419 |     assert model[0].books[RiskBook.PAPER].ledger.items[0].phase.value == "UNKNOWN"
+    -     assert unknown_value.plan_origin_json is not None and value.plan_origin_json is not None
+420 +     assert unknown_value.plan_origin_json is not None
+421 +     assert value.plan_origin_json is not None
+422 |     with pytest.raises(PaperPrimaryEffectRefusedError):
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:446:9
+    |
+444 |         query = replace(query, payload_json=query.payload_json + b" ")
+445 |     elif mutation == "projection":
+446 |         assert qvalue.order_json is not None
+    |         ^^^^^^
+447 |         order = TypeAdapter(OrderRecord).validate_json(qvalue.order_json, strict=True)
+448 |         changed = qvalue.model_copy(
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:509:5
+    |
+507 |             debt.event_id, debt.audit_sequence, value, debt=debt, queries=(), protection=Donor()
+508 |         )
+509 |     assert (caught.value.code, caught.value.kind, caught.value.effect_index) == (
+    |     ^^^^^^
+510 |         "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE",
+511 |         kind,
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\v2-pure-codec-v1\candidate\tests\unit\store\test_paper_primary_effect_completion_v2.py:514:5
+    |
+512 |         0,
+513 |     )
+514 |     assert getters == []
+    |     ^^^^^^
+
+Found 43 errors.
+[*] 6 fixable with the `--fix` option.

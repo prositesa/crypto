@@ -1,0 +1,49 @@
+{
+  "schema": "p6-portal-device-dc01-repair-source-supplement-v1",
+  "utc": "2026-11-13T08:09:22.726640+00:00",
+  "reviewer": "Codex /root/p6_acceptance_audit",
+  "status": "ADDITIVE_OPEN_SOURCE_DEFINITION_DELETION_NOT_RUNTIME_TESTED",
+  "immutable_parent_review": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-review\\dc01-repair-checkpoint-002\\INDEPENDENT_SOURCE_REVIEW.json",
+    "sha256": "59774f272bcfb90c393069af467da9f729986142f5c4f56f319479ed47384cac",
+    "unchanged": true
+  },
+  "exact_product3_source": {
+    "src/trader_dash/_device_sources.py": "c833f81806be6b55ee39e34237940c401cfb8ab40fc9dde1d99d64c86c0a14a3",
+    "src/trader_dash/_device_files.py": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+    "src/trader_dash/devices.py": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb"
+  },
+  "finding": {
+    "id": "DC-REPAIR-02",
+    "status": "SOURCE_CONFIRMED_BRANCH_ACTUAL_FAILURE_UNRUN",
+    "reported_independently_by_author": true,
+    "refs": [
+      "src/trader_dash/_device_sources.py:63-74 initial method capture",
+      "src/trader_dash/_device_sources.py:98-118 later _Operation.check",
+      "src/trader_dash/_device_sources.py:164-172 _Sources.check",
+      "src/trader_dash/_device_files.py:214-230 _current",
+      "src/trader_dash/_device_files.py:230-262 _guard"
+    ],
+    "exact_lookup": {
+      "line": 109,
+      "source": "inspect.getattr_static(self.owner_kind, self.name)",
+      "positional_args": 2,
+      "keywords": 0,
+      "default_absent": true
+    },
+    "trigger": "After successful opening/capture,delete the original defining now_utc_ns or RNG __call__ method so no inherited replacement exists,then invoke a public custody operation.",
+    "source_path": "_guard calls _current -> _Sources.check -> _Operation.check. inspect.getattr_static(owner_kind,self.name) has no default and raises AttributeError when absent,before _same can convert absence into _SourceChangedError(ValueError). Existing _guard catches expected source/schema/native IO OSError/ValueError/TypeError only,so raw AttributeError propagates without the _failed latch. The operation refuses this time but restoring the class definition can make this original object usable again.",
+    "guard_exception_types_AST": [
+      "CustodyBusyError",
+      "(OSError, ValueError, TypeError)",
+      "BlockingIOError",
+      "(OSError, ValueError, CustodyHeldError)"
+    ],
+    "bounded_required_disposition": "Treat absence at this exact defining-operation identity lookup as typed source change/held refusal,not a generic callback AttributeError. Use the same source sentinel boundary or equivalent narrow conversion; do not broadly add AttributeError/catch-all masking to the entire custody guard or suppress unexpected original callback errors. Capture-time absence must also refuse before path IO.",
+    "minimal_causal_control": "Capture genuine original method/source over actual owned state,delete only exact defining operation and capture attempted operation outcome + no callback/no entropy/no persisted mutation + latch; restore exact class namespace,close and reopen same files for healthy control before final assertions. Preserve original product/five controls; Root owns governed actual Linux measurement. No such runtime was executed by reviewer."
+  },
+  "combined_source_disposition": "Parent DC-REPAIR-01(primary unexpected callback error masked if post-check also fails) remainsOPEN; this adds DC-REPAIR-02 missing definition not becoming typed latched refusal. Exact five originally measured branches remain source-reviewed only,not current runtime cure. Root preserves both source findings before same-author bounded repair; no phase/native acceptance.",
+  "qualification": "No remote/sameUID exploit or nativeUID1002 positive claim. Transitive mutable time-module attribute behavior remains explicit source-qualification limit rather than added measured-contract obligation. New8 controls e510 reported by author are not reviewed/adopted here.",
+  "operations": "Read/hash/AST exact three existing source files and parent packet only; sole additive ignored JSON written. No source/test/Git/docs/native/Docker/provider/browser/credential execution.",
+  "phase6_closed": false
+}

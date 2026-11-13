@@ -1,0 +1,193 @@
+{
+  "observed_utc": "2026-11-13T08:29:13.975101+00:00",
+  "status": "R2_TEN_INPUT_DEPLOY_NATIVE_AFTER_CHECKS_VERIFIED_HANDOVER_TO_P5_ONLY",
+  "raw_sha256": {
+    "ACTUAL_DEPLOY_RESULT.json": "628e1138964576a3e260247f738830652fba14561f465df61b9a28e3d9d1242f",
+    "ACTUAL_DEPLOY_AFTER.json": "a01802bb86c7937af84f8db323425bd3b991bd5352584b46c50583f813100a58",
+    "JOINED_ENVELOPE.json": "7addbbae21528dc6d2ee606dabe2843f7c1778332b76d460409abc20dfc8ccc5",
+    "ACTUAL_DEPLOY_PREFLIGHT.stdout.bin": "61a4b4e6ad20626fad986132b519d3612cbe8498e8df1825ada6548a023b7378",
+    "ACTUAL_DEPLOY_PREFLIGHT.stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+  "entries": {
+    "scripts/lock.py": {
+      "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+      "identity": [
+        66304,
+        27400783,
+        33188,
+        1000,
+        1000,
+        1,
+        55848,
+        1794556130752991984,
+        1794556130882991073
+      ],
+      "after_code": 0
+    },
+    "pyproject.toml": {
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "identity": [
+        66304,
+        27400784,
+        33188,
+        1000,
+        1000,
+        1,
+        41197,
+        1794556131612985962,
+        1794556131842984352
+      ],
+      "after_code": 0
+    },
+    "requirements.lock": {
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "identity": [
+        66304,
+        27400785,
+        33188,
+        1000,
+        1000,
+        1,
+        8721,
+        1794556132922976790,
+        1794556133052975880
+      ],
+      "after_code": 0
+    },
+    "requirements-dev.lock": {
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "identity": [
+        66304,
+        27400786,
+        33188,
+        1000,
+        1000,
+        1,
+        13986,
+        1794556133432973220,
+        1794556133572972239
+      ],
+      "after_code": 0
+    },
+    "deps/locks/core.lock": {
+      "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "identity": [
+        66304,
+        27400787,
+        33188,
+        1000,
+        1000,
+        1,
+        5152,
+        1794556134032969019,
+        1794556134162968108
+      ],
+      "after_code": 0
+    },
+    "deps/locks/dash.lock": {
+      "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+      "identity": [
+        66304,
+        27400788,
+        33188,
+        1000,
+        1000,
+        1,
+        3573,
+        1794556134622964888,
+        1794556134752963978
+      ],
+      "after_code": 0
+    },
+    "deps/locks/shim.lock": {
+      "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+      "identity": [
+        66304,
+        27400789,
+        33188,
+        1000,
+        1000,
+        1,
+        6040,
+        1794556135392959497,
+        1794556135662957606
+      ],
+      "after_code": 0
+    },
+    "deps/locks/harness.lock": {
+      "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "identity": [
+        66304,
+        27400790,
+        33188,
+        1000,
+        1000,
+        1,
+        2681,
+        1794556136332952915,
+        1794556136462952005
+      ],
+      "after_code": 0
+    },
+    "deps/locks/ctl.lock": {
+      "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+      "identity": [
+        66304,
+        27400791,
+        33188,
+        1000,
+        1000,
+        1,
+        1717,
+        1794556136852949274,
+        1794556137082947664
+      ],
+      "after_code": 0
+    },
+    "deps/locks/lab.lock": {
+      "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+      "identity": [
+        66304,
+        27400792,
+        33188,
+        1000,
+        1000,
+        1,
+        2097,
+        1794556137482944864,
+        1794556137622943883
+      ],
+      "after_code": 0
+    }
+  },
+  "original_data_runs_and_FULL_runner_lock_identity_unchanged": true,
+  "preflight_native": {
+    "gid": [
+      1000,
+      1000,
+      1000
+    ],
+    "glibc": [
+      "glibc",
+      "2.41"
+    ],
+    "hostname": "trader-test",
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "python_executable": "/usr/local/bin/python3",
+    "system": "linux",
+    "uid": [
+      1000,
+      1000,
+      1000
+    ]
+  },
+  "root_driver_terminal_exit": 0,
+  "P5_next": "Same original bounded resolver-only operation using this exact JOINED_ENVELOPE after own source/release guards; no new bootstrap/IDrefresh/ordinaryARMjobs/role grant",
+  "window": "Exclusive .3maintenance remains held by P5 coordinator; P6 launches no additional operation",
+  "prior_C186": "UNKNOWN_INTERRUPTED_NO_TERMINAL_CAPTURE unchanged",
+  "sync_scope": "CLI reported stateup453/wip44/backups1419 but refused18447localdeletions; fullmirror notproven/no waiver",
+  "lock_wait_diagnostics": "47c055 Gitchild26476 observed thenabsente16f; originalmutex made progress naturally, orphan-self-lock hypothesis NOTESTABLISHED/no manualrecovery",
+  "no_resolver_adoption_role_or_whole_phase_acceptance": true
+}

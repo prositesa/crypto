@@ -1,0 +1,187 @@
+{
+  "schema": "p6-portal-device-dc01-final-review-fixes-independent-source-disposition-v1",
+  "utc": "2026-11-13T08:43:53.842468+00:00",
+  "reviewer": "Codex /root/p6_acceptance_audit independent of source author",
+  "status": "CLOSED0_BOUNDED_FINAL_SOURCE_DELTA_RUNTIME_NATIVE_PHASE_ACCEPTANCE_OPEN",
+  "blocking_source_findings": [],
+  "frozen_identity": {
+    "Root_reported_head": "e0e54ce5600281880c68cce94cf11e23563b8478",
+    "Root_reported_tree": "1854511c99361569d6b8df6f00d1000763888aff",
+    "Root_reported_count": 2499,
+    "Root_reported_parent": "9adc9a5e7",
+    "checkpoint": {
+      "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-review-fixes-final-v1\\CHECKPOINT.json",
+      "sha256": "5abca66a8845efe0a85aa1579327eade78919cdc0429edd2f9ddad3bd49e680b"
+    },
+    "final_four_source_hashes": {
+      "src/trader_dash/_device_sources.py": "e983e58b514a3253699021a57ecb6a64dc20e7431ab825619c2b4d74901b37a8",
+      "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+      "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "tests/unit/dash/test_device_sources.py": "b516f9dd26bdccdb8860f1d3dd4608a09ea9fe59bba83cd0230de674c701a6e2"
+    },
+    "old32_baseline_test_sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "all_live_before_after_held": true,
+    "limit": "Reviewer uses exact frozen snapshots/bytes and Root-reported Git identity; no Git command or main merge/native runtime inference."
+  },
+  "independent_three_file_inverse_and_AST": {
+    "src/trader_dash/_device_sources.py": {
+      "old_source_sha256": "c833f81806be6b55ee39e34237940c401cfb8ab40fc9dde1d99d64c86c0a14a3",
+      "new_source_sha256": "e983e58b514a3253699021a57ecb6a64dc20e7431ab825619c2b4d74901b37a8",
+      "explicit_literal_whole_byte_inverse_to_frozen9adc_inputs_exact": true,
+      "changed_old_named_definitions": [
+        "_Operation.method",
+        "_Operation.check",
+        "_native_clock"
+      ],
+      "new_named_definitions": [],
+      "all_other_old_named_AST_exact": true,
+      "deleted_old_definitions": []
+    },
+    "src/trader_dash/_device_files.py": {
+      "old_source_sha256": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+      "new_source_sha256": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+      "explicit_literal_whole_byte_inverse_to_frozen9adc_inputs_exact": true,
+      "changed_old_named_definitions": [],
+      "new_named_definitions": [
+        "_DeviceFiles._after_source_call"
+      ],
+      "all_other_old_named_AST_exact": true,
+      "deleted_old_definitions": []
+    },
+    "src/trader_dash/devices.py": {
+      "old_source_sha256": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb",
+      "new_source_sha256": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "explicit_literal_whole_byte_inverse_to_frozen9adc_inputs_exact": true,
+      "changed_old_named_definitions": [
+        "DeviceCustody._now",
+        "DeviceCustody._random"
+      ],
+      "new_named_definitions": [],
+      "all_other_old_named_AST_exact": true,
+      "deleted_old_definitions": []
+    }
+  },
+  "prior_findings": [
+    {
+      "ref": {
+        "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-review\\dc01-repair-checkpoint-002\\INDEPENDENT_SOURCE_REVIEW.json",
+        "sha256": "59774f272bcfb90c393069af467da9f729986142f5c4f56f319479ed47384cac"
+      },
+      "id": "DC-REPAIR-01",
+      "disposition": "CLOSED_SOURCE_ONLY",
+      "refs": [
+        "src/trader_dash/devices.py:173-201",
+        "src/trader_dash/_device_files.py:233-242"
+      ],
+      "result": "Original callback error is caught only around the actual captured callback,passed explicitly to postcheck,and immediately bare-rethrown. Successful path passesNone. Postcheck source loss sets _failed independently and adds a fixed BaseException.add_note to that original error; it does not replace primary with expected source refusal. Unchanged-source Runtime/Attribute callback errors propagate unchanged without a false latch. No ambient sys.exception is used to infer primary; existing _guard use for release-error preservation is unchanged."
+    },
+    {
+      "ref": {
+        "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-review\\dc01-repair-checkpoint-002\\MISSING_DEFINITION_SUPPLEMENT.json",
+        "sha256": "e78f5c3cc3635c2b269bf01284e697888da5a4f9282baaadca938827b003fc95"
+      },
+      "id": "DC-REPAIR-02",
+      "disposition": "CLOSED_SOURCE_ONLY",
+      "refs": [
+        "src/trader_dash/_device_sources.py:71",
+        "src/trader_dash/_device_sources.py:109",
+        "src/trader_dash/_device_sources.py:127"
+      ],
+      "result": "Exact three defining-operation lookups now supply _ABSENT default,so missing definitions become typed _SourceChangedError(ValueError) through existing narrow invariant and latch. No broad AttributeError catch was added; actual callback AttributeError remains distinguishable as an unknown original callback error."
+    }
+  ],
+  "new19_control_source_review": {
+    "selectors": [
+      {
+        "function": "test_original_consumption_checks_sources_after_the_actual_call",
+        "cases": 4,
+        "parametrize_names": [
+          "changing",
+          "mutation"
+        ]
+      },
+      {
+        "function": "test_native_source_predicate_is_current_without_reading_clock_or_claiming_uid",
+        "cases": 4,
+        "parametrize_names": [
+          "substitution"
+        ]
+      },
+      {
+        "function": "test_callback_primary_error_survives_postcheck_and_only_source_change_latches_hold",
+        "cases": 8,
+        "parametrize_names": [
+          "changing",
+          "change_source",
+          "error_kind"
+        ]
+      },
+      {
+        "function": "test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration",
+        "cases": 2,
+        "parametrize_names": [
+          "changing"
+        ]
+      },
+      {
+        "function": "test_normal_callback_source_refusal_does_not_annotate_callers_handled_error",
+        "cases": 1,
+        "parametrize_names": []
+      }
+    ],
+    "literal_total": 19,
+    "reserved_request_absent": true,
+    "old8_AST": {
+      "source": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-additional-controls-v3\\TEST_SOURCE.py",
+      "sha256": "e5100fff79cf54492748e3d56430dc122966744beb0a7dcfb0f157cc0c17d2cb",
+      "all_old_named_AST_exact": true,
+      "independently_verified": true
+    },
+    "old18_prefix_author_checkpoint_proof": {
+      "old8_all_named_AST_exact": true,
+      "old18_all_named_AST_exact": true,
+      "old18_whole_byte_prefix_exact": true,
+      "inverse_to_old8_whole_bytes_exact": true
+    },
+    "findings": [
+      "Initial4 consumption controls change original source owner/code only after actual original operation enters,using exactcode+self current-thread profiling; original result bytes/time/counter effects retained and substituted body must not execute. All inputs/hook restored in finally; no durable mutation/latch and same-state reopen oracles occur after capture.",
+      "Initial4 native-predicate controls check current original class/RNG namespace identity without reading host clock/drawing entropy or changing actual UID; restored predicate is positive only for source metadata,not factory/native approval.",
+      "New8 dual-error controls use originally captured mechanics DI with an armed callback that raises one exact RuntimeError or AttributeError,with/without changing source. They preserve original note/error identity,record actual files/calls/latch,restore source and reopen SAME files before final assertions. No fake auth/readiness/source token or policy weakening.",
+      "New2 method-deletion controls delete only original class defining operation,observe no deleted operation call,restore exact definition/profile,require typed held+latch after restoration,and reach genuine same-state reopen before final oracles.",
+      "New1 ambient-handler control raises and handles an unrelated outer RuntimeError while original callback succeeds but changes source. It requires source refusal/latch,no note added to ambient error,no state effect,and original healthy reopen; it prevents accidental dependence on ambient sys.exception."
+    ],
+    "runtime": "All19 UNRUN at author checkpoint; reviewer executes none. Original measured5 source tests138e unchanged. No inferred current PASS."
+  },
+  "original_runtime_failure_retained": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\baseline32-actual\\ROOT_ACTUAL_RESULT.json",
+    "sha256": "217c860378f6f85bb70af3a1cece3cf38cfd206763a26e2910bf9c547875505d",
+    "outcomes": {
+      "passed": 27,
+      "failed": 5
+    },
+    "meaning": "Actual original checkpoint002 source causal failures remain archived. Source-only final repair disposition is not runtime cure or a whole-gate upgrade."
+  },
+  "static_evidence": {
+    "checkpoint_reported_result": "Ruff/format/strictMypy4 PASS,compile/selector source only",
+    "checkpoint_sha256": "5abca66a8845efe0a85aa1579327eade78919cdc0429edd2f9ddad3bd49e680b",
+    "retained_raw_hashes": {
+      "format.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "format.stdout.raw": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "mypy.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mypy.stdout.raw": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "ruff.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ruff.stdout.raw": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "rerun_by_reviewer": false
+  },
+  "unchanged_boundaries": [
+    "Actual nativeUID1002 positive/SystemClock/os.urandom/default path/process/TLS/Core/portal factory acceptance remains UNQUALIFIED. Native predicate inspection is not authenticated operation.",
+    "Only original source namespace binding identity is pinned; arbitrary transitive mutable time-module attributes/closures/state are not claimed frozen/detected. No new remote/sameUID exploit claim or source authority.",
+    "Conditional uncooperative sameUID state-file race,process-local reversal and post-rename fsync/restart limitations remain explicit under b938; no new registry/recovery/cleanup protocol implied.",
+    "Original paired-device/source custody policies and retained4kernels remain unchanged; no HTTP,external operator/pair-socket,SSE revocation,default portal service/TLS/Core/brain/UI/image/release integration accepted.",
+    "Old27 controls are not replayed by this review; final affected-input/full-scope qualification is Root-owned. No budget/credential/provider/model/trading/SafeBox authority added."
+  ],
+  "next": "Root source-metadata2499/current PG then authorized firstchanged24 (original5 measured +new19) on frozen final source; retain failures/source-before-after/official cleanup. Later full affected changed-input checks include old27 as actually required,not a premature focused PASS promotion. No native job/image release inferred.",
+  "reviewer_operations": "Read-only source/hash/AST/evidence plus ignored review packet write only. No product/test execution,Git,source/docs/architecture edits,Docker/native/SSH/provider/browser/credentials.",
+  "phase6_closed": false
+}

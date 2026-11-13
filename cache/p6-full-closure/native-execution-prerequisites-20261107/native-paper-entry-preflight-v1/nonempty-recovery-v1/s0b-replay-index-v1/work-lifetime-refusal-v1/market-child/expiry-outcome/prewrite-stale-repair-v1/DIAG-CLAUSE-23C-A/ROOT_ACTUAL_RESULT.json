@@ -1,0 +1,106 @@
+{
+  "recorded_utc": "2026-11-13T08:17:01.816895+00:00",
+  "status": "RED2_FAILED_1_PASSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "23c7354e9aed8547376d2cb6bc307b1b10efb934",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 1
+  },
+  "passed_scope": "Harness-only original first-error preservation through subject/fixture cleanup; exact source307, no physical/fullphase grant",
+  "failed_new_control": "Instance-method negative donor restore left own bound-method shadows; actual guard correctly refuses at helper1091; cache-only test patch under author",
+  "failed_original": "Actual original fail-closed boundary collection PaperFundingUnavailableError -> _forecast530 current pair conjunction. Actual metadata stale-refusal branch not reached this run; predicate UNKNOWN remains",
+  "observed": {
+    "ORIGINAL_STALE_REFUSAL": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_EVALUATE_FAULT": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "exception_type": [
+              "trader.sys.service.paper_funding",
+              "PaperFundingUnavailableError"
+            ],
+            "stage": "collection",
+            "trace_code_lines": [
+              [
+                "/work/src/trader/risk/engine.py",
+                "_decide",
+                1381
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "collect",
+                1556
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_collect",
+                1625
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_read",
+                2000
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_instrument",
+                2053
+              ],
+              [
+                "/work/tests/unit/service/test_native_paper_order_records.py",
+                "funding",
+                1669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "capture",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "<genexpr>",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "_forecast",
+                530
+              ]
+            ],
+            "trace_overflow": false
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_WORK_LIFETIME": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ]
+  },
+  "files": {
+    "ACTUAL_RECEIPT.json": "345b5143bd68e19c9d67381e4b7c702888ba11e504134e65f1a69c78ede01643",
+    "ACTUAL_SUMMARY.json": "0d9430df595fef729248557dedabf5b0e9981b9155b72fda9686a920647c1c4c",
+    "ACTUAL_PYTEST_A.log": "8d696c0693d0ec2867b4d7a98eb46d64dea2850960037a28b333c60e675f8ff8"
+  },
+  "exact_owned_label_absent": true,
+  "next": "Fix only donor instrumentation restore, reuse harnessPASS; bounded original captured funding-pair predicate observation before a product/fixture freshness change",
+  "limits": "No upgrade of originalRED/wholephase; QUERY source review/static9/12 remains bounded, all genuine QUERY/default/recovery/V2/ARM acceptance OPEN"
+}

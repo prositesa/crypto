@@ -1,0 +1,46 @@
+{
+  "all_original_top_level_nodes_AST_subsequence_exact": true,
+  "checks": "Read/AST only, no imports/product execution or tests.",
+  "delivery_manifest_sha256": "0351238a5ae6870d040ccc665581da545e10b20d1bbc2d82d1632771d626b9d3",
+  "files": {
+    "src/trader/store/repos/paper_risk.py": {
+      "bytes": 152529,
+      "sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de"
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "bytes": 27535,
+      "sha256": "dc5dd5104fd9bf2b9c8dbc255426da8f3a096f38810fb4a1b477541179e7c5bd"
+    }
+  },
+  "format": "root.v2.pure.independent-preservation.v1",
+  "inserted_bindings_overlap_old_globals": [],
+  "inserted_top_level_bindings": [
+    "PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION",
+    "PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND",
+    "PaperPrimaryEffectCompletionV2",
+    "_COMPLETION_V2_AUDIT_OWNER",
+    "_COMPLETION_V2_ROWS",
+    "_COMPLETION_V2_STABLE_COUNT",
+    "_CompletionQueryData",
+    "_QUERY_UNRESOLVED_EFFECTS",
+    "_completion_v2_publication",
+    "_completion_v2_queries",
+    "_completion_v2_stable_pair",
+    "_discharge_row_v2",
+    "_primary_effect_discharge_v2",
+    "_reservation_row_v2",
+    "check_primary_effect_completion_v2",
+    "derive_primary_effect_completion_v2"
+  ],
+  "no_remap_hook": "Entire original PaperRiskRepository AST and all old byte ranges unchanged. Only new pure top-level codec/derive/check insertion; no existing reader/index/Writer/full-hook route changed.",
+  "original_defs_classes_AST_exact": 39,
+  "original_sha256": "22f20d3fe3ef1d53516f4386e451bdcd3c5ba9e2adc8b4563a5c50a761da477f",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "single_raw_insertion": {
+    "bytes": 20591,
+    "offset": 58627,
+    "removal_restores_original_bytes": true,
+    "sha256": "f844a1d25397d00e5e17ed77026e80f125c43f0e717d1036f43f3531e40af724"
+  },
+  "status": "SOURCE_OLD_BYTES_AND_INPUTS_PRESERVED_CONTROLS2_PENDING"
+}

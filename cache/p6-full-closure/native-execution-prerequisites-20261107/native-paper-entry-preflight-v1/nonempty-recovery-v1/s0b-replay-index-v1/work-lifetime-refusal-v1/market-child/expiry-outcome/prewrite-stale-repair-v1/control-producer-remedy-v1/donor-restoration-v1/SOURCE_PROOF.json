@@ -1,0 +1,27 @@
+{
+  "utc": "2026-11-13T08:17:15.146752+00:00",
+  "status": "STATIC_CAUSAL_TEST_REPAIR_ONLY_RUNTIME_UNRUN",
+  "candidate_sha256": "24397ba3612a679de5d4f81220ee6958cfdd8673626a7a59039ee1ed807b3313",
+  "changed_old_top_nodes": [
+    "_actual_stale_signal_donor_controls"
+  ],
+  "exact_mechanical_inverse_to_entire_original_module": true,
+  "two_instance_donor_setups_changed": 2,
+  "original_class_donor_setup_and_all_donor_payloads_refusals_assertions_unchanged": true,
+  "new_before_after_assertions": "Actual original Work.__dict__ has neither inherited method key before setup and after undo; each patch operates on same dict mapping, no replacement of mapping or product guard.",
+  "first_error_harness_test_and_helpers_AST_exact": "Actual PASS1 reused, no routine replay justified by this unrelated helper setup delta",
+  "product_source_hashes_unchanged": {
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965",
+    "src/trader/sys/service/paper_runtime.py": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144"
+  },
+  "actual_log_sha256": "8d696c0693d0ec2867b4d7a98eb46d64dea2850960037a28b333c60e675f8ff8",
+  "pytest_monkeypatch_dependency_sha256": "b5c405ed57dbd58adfb7f0fae44f84d62402993c50058e07f03387285c03df33",
+  "source_cause": "setattr gets inherited bound method then undo stores it on instance; setitem records absent dictionary key as NOTSET and undo deletes it. No product method invocation/probe needed to establish this source behavior.",
+  "new_failed_only_selector_AST_exact": [
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision"
+  ],
+  "reserved_request_literal_check": "PASS_AST_ONLY",
+  "patch_sha256": "b60085d65e5d906039a973d94ede884ed0b9e81a4e21c6aff92e1be9d8f658d3",
+  "scope_limit": "Originalreceiver funding _forecast530 failure remains separate Root diagnosis; this repairs donor restoration only. No source/native/PG/test run/physical edits."
+}

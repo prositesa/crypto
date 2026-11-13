@@ -1,0 +1,384 @@
+{
+  "schema": "p6-after-signin-canary-independent-final-integrated-source-batch-v1",
+  "utc": "2026-11-13T08:25:18.650397+00:00",
+  "reviewer": "Codex /root/p6_acceptance_audit independent of /root/canary_context_author",
+  "status": "OPEN1_UNATTEMPTED_SIGNIN_SOURCE_CAN_LOSE_ACTUAL_DEBT_RETIREMENT_WAKE",
+  "frozen_source": {
+    "Root_reported_PR": 185,
+    "head": "52d39fb046b5de68d047b74bc1f6d3cfafda81b4",
+    "tree": "e1633c39b792aea0a6501ab8351b0faf5059e4ce",
+    "count": 2495,
+    "seven_source_hashes": {
+      "src/trader/sys/service/brain_canary_schedule.py": {
+        "sha256": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+        "bytes": 13578,
+        "lf_only": true
+      },
+      "src/trader/agent/brain/runtime.py": {
+        "sha256": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+        "bytes": 106940,
+        "lf_only": true
+      },
+      "src/trader/sys/service/brain_admin.py": {
+        "sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+        "bytes": 53799,
+        "lf_only": true
+      },
+      "src/trader/sys/service/brain.py": {
+        "sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+        "bytes": 26282
+      },
+      "src/trader_domain/brain_ids.py": {
+        "sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+        "bytes": 12406,
+        "lf_only": true
+      },
+      "tests/unit/service/test_brain_canary_schedule.py": {
+        "sha256": "a475f234f2782d44df09788d10fb3b01e643e234b6528cdc7fb807b32f1101c0",
+        "bytes": 22928
+      },
+      "tests/unit/brain/test_canary_trigger_ids.py": {
+        "sha256": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+        "bytes": 1006,
+        "lf_only": true
+      }
+    },
+    "all7_snapshot_live_before_after_exact": true,
+    "author_first_checkpoint": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\CHECKPOINT_02_FROZEN_SOURCE_STATIC.json",
+      "sha256": "af9432192db836a3ff857ab64cba569b5ee55c9707caf4d0a68ba9d5aabd89c5"
+    },
+    "author_lifecycle_checkpoint": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\CHECKPOINT_04_LIFECYCLE_FROZEN.json",
+      "sha256": "8eb0a4e08a7d890968b2bff7cc15de5108b42130673207bd803695a18bd89353"
+    },
+    "identity_limit": "No Git commands by reviewer. Actual live7+immutable snapshots are exact; Root ordinary dependency merge proof joins full52d/tree/count. Not main merge or native/phase acceptance."
+  },
+  "effective_scope": {
+    "brain_plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "refs": [
+      "B6:901-904",
+      "B7:950-964",
+      "C3/C5/C8/C9/C13:110-120"
+    ],
+    "bounded_goal": "One Core-owned original budgeted PROBE after genuine native completed STATUS/DONE_OK with exact original HUMAN SIGNIN_START lineage; disabled/model deferral and original generation0 support. No retry/result-verdict/backoff/startup/version/QUOTA/idle scheduler implementation inferred.",
+    "remaining_phase6_capabilities": [
+      "Durable exact-echo result verdict/backoff15min→6h",
+      "Genuine startup/version/QUOTA-reset/idle STATUS and trigger producers",
+      "Minimal paired HTTPS portal/Core private projection",
+      "Final native/source/input gates,integration,reviews,verified merges,release/deploy/HANDOFF-memory"
+    ]
+  },
+  "blocking_findings": [
+    {
+      "id": "AUTO-01",
+      "status": "SOURCE_CONFIRMED_LOST_NOTIFICATION_PATH_CAUSAL_RUNTIME_CONTROL_UNRUN",
+      "refs": [
+        "src/trader/sys/service/brain_canary_schedule.py:169-188",
+        "src/trader/sys/service/brain_canary_schedule.py:209-225",
+        "src/trader/agent/brain/runtime.py:2169-2185 original queue ownership removal",
+        "src/trader/agent/brain/runtime.py:2212-2216 original _expire removal"
+      ],
+      "queued_path": "_busy registers _notify_done only for current _pending Futures that are not already done. It also refuses while actual runtime._queue contains that provider,without watching those original queued Futures. Once pump clears its DONE event and sees a legitimate paced/queued HUMAN job,there may be no remaining event on later dispatch/completion/removal to reconsider the preserved unattempted original sign-in source.",
+      "uncertain_delivery_path": "When original HUMAN Future is already done DELIVERY_UNCERTAIN but actual _pending debit remains,_busy correctly retains debt and avoids registering a callback on an already-done Future. Later original runtime._expire deletes that pending entry after its original deadline,without notifying the automatic event. The unattempted DONE source may wait forever for unrelated settings/newDONE activity after genuine debt retirement.",
+      "why_current_goal": "This is resumption of an original source which _consider returned before _seen/request/debit; it is not retry of an attempted probe and is distinct from explicitly unimplemented result-driven backoff/startup triggers. Safety remains conservative: no refund/debt clearing/fake readiness/new native authority is observed. Required after-signin work can be omitted under reachable shared HUMAN work/debt.",
+      "existing_controls_limit": "Existing shared-HUMAN test starts after original request is already dispatched; uncertain-delivery test proves continued hold but does not advance to original deadline/actual retirement and require the original source to resume. These controls do not close the lost wake.",
+      "minimal_fix_contract": "Observe original queued Futures as well as pending Futures where appropriate,using a wake callback only for not-done Futures. For already-done uncertain debt/cancelled queued work,notify only after the original runtime has actually removed the original pending/queued ownership. Every wake must consume fresh native source/status/settings/install/account/budget facts. No periodic polling,new attempt/retry/refund/cap change,fabricated retirement or done-Future busy loop.",
+      "best_native_hook": "Original BrainRuntime._expire after actual pending deletion is the narrow durable-debt removal point; original _pump queue bookkeeping after actual removal/_queued discard can notify cancelled/terminal queued work. Do not substitute Future.done,static _refuse,set_exception or observer callback as retirement. The callback may wake but cannot retire process/slot/budget debt.",
+      "next_exact_controls": "Root releases same author to add original actual paced/queued HUMAN positive-deferral/resume and already-done DELIVERY_UNCERTAIN original-deadline-retirement controls. Keep old21 source/payloads and original runtime retire operations intact; capture current failure evidence before minimal notification repair. Only native real owner removal qualifies the wake. No tests or source repair executed/released by this reviewer."
+    }
+  ],
+  "source_contract_reviewed": [
+    {
+      "id": "NATIVE_SOURCE_LINEAGE",
+      "refs": [
+        "src/trader/sys/service/brain_canary_schedule.py:71-95",
+        "src/trader/sys/service/brain_canary_schedule.py:209-246",
+        "src/trader/agent/brain/runtime.py:1802-1832"
+      ],
+      "finding": "Trigger comes from actual _status_completed row and original signin_view DONE_OK,not Event data/general positive report. Unique HUMAN SIGNIN_START for provider/account is resolved through deterministic SID mint-tip,walking only adjacent native DayAnchor/Checkpoint rows for real rollover. Exact current completed-row identity/session/install/status/account checks remain; native journal current owner supplies source,not a submitted hash/boolean."
+    },
+    {
+      "id": "CONCRETE_SOURCE_CONSUMPTION",
+      "refs": [
+        "src/trader/sys/service/brain_canary_schedule.py:51-68",
+        "src/trader/sys/service/brain_canary_schedule.py:108-156",
+        "src/trader/sys/service/brain_canary_schedule.py:190-207"
+      ],
+      "finding": "Same concrete HumanCanaryOwner/runtime/files/journal/Clock/invocation publisher and status/login owners retained; original defining source methods and original CallBudget._parked checked at consumption. asyncio.Event only conveys notification. Current settings preview must equal actual runtime policy/models,enabled provider and configured regex-valid current spec required. Unknown owner/schema/lineage errors propagate; allowlist-only expected installed/status/disabled/QUOTA/cooldown unavailability defers."
+    },
+    {
+      "id": "NO_ACCOUNT_MODEL_DEFAULT_OR_SCOPE_FABRICATION",
+      "refs": [
+        "src/trader/sys/service/brain_canary_schedule.py:202-246",
+        "src/trader/sys/service/brain_canary_schedule.py:257-304",
+        "src/trader_domain/brain_ids.py:170-189"
+      ],
+      "finding": "Probe retains exact original signed-in account,including genuine spare generation0; no activation/account rotation/default model/cycle candidate. Scope hash is domain-separated AFTER_SIGNIN + durable original source hash; request ID deterministic. Nonce16bytes/32hex is echo data only. Current HUMAN lifetime capped300s/int64,explicit PROBE/InvocationIntent.probe/no pack or episode. No CYCLE_STARTED or BRAIN_ADMIN TEST is invented."
+    },
+    {
+      "id": "ORIGINAL_ACCOUNTING_DEDUP_AND_RESULTS",
+      "refs": [
+        "src/trader/sys/service/brain_canary_schedule.py:176-188",
+        "src/trader/sys/service/brain_canary_schedule.py:274-304",
+        "src/trader/agent/brain/runtime.py:1939-1962",
+        "src/trader/agent/brain/runtime.py:2089-2166"
+      ],
+      "finding": "Original BrainRuntime.submit,prepare,reserve,publish,CALL_INVOKE path is unchanged. _seen marks a submitted one-shot and existing matching durable AiDispatch/AiCall deduplicates source; no automatic retry. Pending/queued actual debt blocks even a failed/cancelled Future. _consume retains actual Future outcome/error only; _notify_done drops only its notification reference and sets Event,reads no native owner/journal. AiCall OK/NOT_CHECKED is explicitly not parsed-canary verdict or durable backoff success."
+    },
+    {
+      "id": "LIFECYCLE_FINAL_DELTA",
+      "refs": [
+        "src/trader/sys/service/brain.py:445-494",
+        "tests/unit/service/test_brain_canary_schedule.py:473-544"
+      ],
+      "finding": "Default source actually constructs/binds/starts automatic owner after original Human/runtime owner; synchronous begin_close of auto+Human precedes first shutdown await. Nested finally now always cancels/awaits original genuine market task even when automatic close rethrows an actual original task failure; outer installation/component cleanup remains exact. New21st uses protected SettingsFile corruption and genuine _market_events subscription/cycle over real bound Hub,then asserts exact original SettingsRefusedError identity and actual market cancellation/components close. It does not inject a fake done/error Future. Source-only lifecycle defect/fix is not falsely called measured RED."
+    },
+    {
+      "id": "OTHER_EXPECTED_LIMITS",
+      "finding": "Unknown automatic pump failures remain surfaced by original task/close rather than swallowed or called successful. Native production UID/Root/process/role/status/current metadata/default lifecycle proof is still absent from offline Codex1133/chatgpt DATA. Startup has no manufactured completed STATUS. Close/Future cancellation is no native process/slot retirement. No tools,wire/provider secrets,SafeBox/trading permission or paid CLI call added."
+    }
+  ],
+  "independent_AST_source_proof": {
+    "src/trader/agent/brain/runtime.py": {
+      "base_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+      "new_sha256": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+      "changed_old_named_definitions": [
+        "BrainRuntime.__init__",
+        "BrainRuntime._finish_signin"
+      ],
+      "deleted_old_named_definitions": [],
+      "new_named_definitions": [
+        "BrainRuntime.bind_canary_event"
+      ],
+      "unchanged_old_count": 119
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "base_sha256": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+      "new_sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "changed_old_named_definitions": [
+        "BrainAdmin.__init__",
+        "BrainAdmin._write_request"
+      ],
+      "deleted_old_named_definitions": [],
+      "new_named_definitions": [
+        "BrainAdmin.bind_canary_event"
+      ],
+      "unchanged_old_count": 56
+    },
+    "src/trader/sys/service/brain.py": {
+      "base_sha256": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+      "new_sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "changed_old_named_definitions": [
+        "BrainService.__init__",
+        "BrainService.start",
+        "BrainService.close",
+        "production_brain"
+      ],
+      "deleted_old_named_definitions": [],
+      "new_named_definitions": [],
+      "unchanged_old_count": 28
+    },
+    "src/trader_domain/brain_ids.py": {
+      "base_sha256": "005cc14d493c913e81123c18c475363be844479ab03bbf79d9fcadb7808469a9",
+      "new_sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "changed_old_named_definitions": [],
+      "deleted_old_named_definitions": [],
+      "new_named_definitions": [
+        "signin_canary_scope_id_of"
+      ],
+      "unchanged_old_count": 14
+    }
+  },
+  "author_inverse_and_lifecycle_evidence": {
+    "initial_inverse": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\SOURCE_INVERSE_FINAL01.json",
+      "sha256": "f5b5e4cad90e00420223a70b7367bb5cabd36f3fe615e709381ac5be10338e66"
+    },
+    "lifecycle_inverse": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\LIFECYCLE_INVERSE_FINAL01.json",
+      "sha256": "b0f40b0220e063253120b9896a3f68e71a7c3e6fb76c878e16dbf1817551c5bb"
+    },
+    "first_lifecycle_source_finding": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\POST_FREEZE_LIFECYCLE_FINDING_01.json",
+      "sha256": "d5bbc490f196bb84ba2c87aca4d28cae71d61e779fc2dd64957ff40ff5c725a3"
+    },
+    "disposition": "Read bounded4-file diffs and independent old-named-AST proof. Author exact inverse receipts retained. Original unknown automatic error propagation and all original cancellation/outer cleanup ops retained in final nestedfinally; no review0337 or original3120 scope replay."
+  },
+  "controls": {
+    "literal_selectors": [
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_done_dispatches_one_original_accounted_probe_without_retry",
+        "literal_cases": 2,
+        "parametrize_names": [
+          "correct"
+        ]
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_disabled_signin_waits_for_actual_human_model_and_enable",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_spare_signin_probes_original_account_at_generation_zero_without_switch",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_day_rollover_preserves_original_signin_source",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_and_shared_human_debt_do_not_cancel_retry_or_refund",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_general_positive_status_cannot_replace_revoked_original_receipt",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_admission_precedes_native_done_notification",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_substituted_source_operation_is_refused_before_consumption",
+        "literal_cases": 3,
+        "parametrize_names": [
+          "operation"
+        ]
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_is_deterministic_and_domain_separated",
+        "literal_cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_refuses_non_sha256",
+        "literal_cases": 7,
+        "parametrize_names": [
+          "trigger"
+        ]
+      }
+    ],
+    "total_literal_cases": 21,
+    "old20_named_AST_payloads_exact_before_new_lifecycle_case": true,
+    "reserved_request_parametrize_absent": true,
+    "source_review": "All source+21 causal controls read; accounting/HUMAN source before original debit/invocation,correct/wrong echo,disabled then actual HUMAN model/enable,sparegen0,no switch,day rollover,shared pending/uncertain debt,revoked native receipt,close-beforeDONE,source-operation substitution/restored positive and genuine lifecycle original failure/retirement. No direct _canaries injection or native credential bypass.",
+    "runtime": "UNRUN at frozen author checkpoints; reviewer executes no test and does not infer current PG result."
+  },
+  "human_registry_dependency": {
+    "merge_proof": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\human-dependency-integration-v1\\MERGE_PROOF.json",
+      "sha256": "92c8a7bed4ee50bbec37e4a3fc66301f2d881e5371d7b3b6dc56e7e44db63f08",
+      "head": "52d39fb046b5de68d047b74bc1f6d3cfafda81b4",
+      "tree": "e1633c39b792aea0a6501ab8351b0faf5059e4ce",
+      "parents": [
+        "80ad3f8c4e95ddb5c4c25eed1e89cb7c19eba194",
+        "abea91399b84e4af61adfb601aaefa10a51ac3ac"
+      ],
+      "conflicts_only": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "seven_bytes_held": true,
+      "both_rules_ledger_exact": true
+    },
+    "test_path": "tests/unit/brain/test_admin_accounts.py",
+    "test_sha256": "9867cbe6ffbdf4d445b9ca1c9757b05e0279878c3f7a5347895f67a419eb2462",
+    "reviewed_refs": [
+      "559-572 _assert_human_test_constructor",
+      "575-619 exact constructor/sole ACCOUNT_ACTIVATE writer and dispatch exclusions",
+      "620-629 runtime constructor/switch ban"
+    ],
+    "finding": "New helper requires actual literal TEST/HUMAN and None switch_reason/code_chars,no positional/dynamic kwargs; only exact BrainAdmin._test_request enters constructor set. Sole ACCOUNT_ACTIVATE writer remains _activate; runtime still has no admin constructor/switch-reference authority. This is a focused test registration of already-reviewed HUMAN source,not a product grant or source shortcut. Existing test-only receipt1PASS does not upgrade original full4RED."
+  },
+  "dependency_runtime_receipts_reused": {
+    "first18-actual": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\first18-actual\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "2b754a69429ac05cf4d68edd290c9ce445616ccccb9395e1f60fe3a226777379",
+      "source": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+      "status": "PASS_FIRST18_DIAGNOSTIC_ONLY",
+      "outcomes": {
+        "passed": 18
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "raw_sha256_verified": {
+        "receipt.json": "c06f82b0e09a9b08c1caa557441d583e8846a738f7490fe5f9dac27dc6a93613",
+        "summary.json": "8c69e48e6a776a42d847f66ec0b2ecd0b8bbbe73b27a93f08cad8a9d7ce92ce3",
+        "pytest-A.log": "2edb8f3779ca8c45e91214d686bf6ffa27d27a6724944da514adcf609e854cd6",
+        "OUTER_RESULT.json": "0d2f6c1d5e4030c492d99ac640b7971b784fe16eaa7532158b11cd7971865194"
+      }
+    },
+    "current-affected-actual": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\current-affected-actual\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "5e24076a4c8d63aaea5980bf33ec3d23632feef11ebfb58b422aab0c539c1ede",
+      "source": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+      "status": "RED_CURRENT_FULL4_AFFECTED_LINUX_A_ONLY",
+      "outcomes": {
+        "failed": 1,
+        "passed": 7608
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "raw_sha256_verified": {
+        "receipt.json": "d6c8307cede5337b5e263f8d454f628e847bb6e989e6eae197c3e33b9ade91f0",
+        "summary.json": "fc260ecc6818297bd3d131c94572fc0e1a9c53f67b509e4a4bf7e01391164f73",
+        "pytest-A.log": "521b0a1b9710c391eff8dee3d932db6fdc95717c9e3d2921df41277ad088c97d",
+        "OUTER_RESULT.json": "17b8cc419034786e2cb65c33d3e5c00e56a619dc78015f3d251f35c99e4597a0"
+      }
+    },
+    "registry-failed1-actual": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\registry-failed1-actual\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "2ba3ad60d854e82110c078aa05d24abcac66d89878087bdb1b40b394655d0d20",
+      "source": "abea91399b84e4af61adfb601aaefa10a51ac3ac",
+      "status": "PASS_ORIGINAL_FAILED_STATIC_REGISTRY_CONTROL_ONLY",
+      "outcomes": {
+        "passed": 1
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "raw_sha256_verified": {
+        "receipt.json": "7482fd636b1d31f875c5b1aba2afab08c278bd4d1e0d3303ee65b0b1e3253231",
+        "summary.json": "730e71c1769c86d3683abb55613dd8ae3aff37d012ae377e58268050d503f390",
+        "pytest-A.log": "72b09ee67fece1a0352b1ccb5e5463ea052c102e26f415bc0e14778b8f0ace69",
+        "OUTER_RESULT.json": "03d7b591209571ea2e29de347ac71e7bfb51a6b9a60dadc7ca68e64f0bf95a0f"
+      }
+    }
+  },
+  "retained_static_preparation": {
+    "initial_final7_raw_hashes_verified": {
+      ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\STATIC_FINAL01_RUFF.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\STATIC_FINAL01_RUFF.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\STATIC_FINAL01_FORMAT.stdout": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+      ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\STATIC_FINAL01_FORMAT.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\STATIC_FINAL01_MYPY.stdout": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+      ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\STATIC_FINAL01_MYPY.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lifecycle_static": {
+      "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\LIFECYCLE_STATIC02_PASS.json",
+      "sha256": "a843ab2452818056af733851ad93385cbd4da56263b57d71f8627edb86570423"
+    },
+    "original_preparation_refusals": [
+      "Source Ruff/import/complexity/formatter refusal checkpoints retained",
+      "SOURCE_INVERSE_ATTEMPT01_REFUSAL literal_eval counter failure before final freeze writes retained",
+      "LIFECYCLE_STATIC01_REFUSAL Mypy new-assertion static reachability retained; old20 tests unchanged"
+    ],
+    "scope": "Reported source static only; no Windows product runtime acceptance or reviewer rerun."
+  },
+  "reviewer_operations": "Read-only source/hash/AST/frozen evidence. Sole ignored review artifact write. No source/test/Git/docs/HANDOFF/native/Docker/SSH/provider/browser/credential operation.",
+  "next": "Root preserve final union source with AUTO-01; same author original queue/retirement controls then minimal original-retirement notification repair and re-review exact delta. Integrated source review stays OPEN until repair+causal evidence. Current gates/phase acceptance separate.",
+  "phase6_closed": false
+}

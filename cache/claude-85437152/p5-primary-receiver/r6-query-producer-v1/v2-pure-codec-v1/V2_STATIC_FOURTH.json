@@ -1,0 +1,42 @@
+{
+  "label": "V2_STATIC_FOURTH",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/store/repos/paper_risk.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/store/repos/paper_risk.py",
+        "-"
+      ],
+      "exit": 1
+    }
+  ],
+  "inputs": {
+    "candidate\\src\\trader\\store\\repos\\paper_risk.py": "5a55be056862504a3643c54c6b1a8692b2ccea7cc2c2d16cf64fd975b47947df",
+    "candidate\\tests\\unit\\store\\test_paper_primary_effect_completion_v2.py": "47f39cd94dd5280932ab4bd874c2a5cc6f6a3bb7079947e0ae3a22943f2cb7e6"
+  }
+}

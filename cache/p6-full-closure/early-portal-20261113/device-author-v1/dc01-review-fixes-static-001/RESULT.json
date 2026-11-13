@@ -1,0 +1,60 @@
+{
+  "status": "SOURCE_STATIC_ONLY_TESTS_UNRUN",
+  "before_after": {
+    "src/trader_dash/_device_sources.py": "e983e58b514a3253699021a57ecb6a64dc20e7431ab825619c2b4d74901b37a8",
+    "src/trader_dash/_device_files.py": "713c2e4a68aa1e2bb1b96743a445e2bb23fe859e790a508939946d78b9c4f67c",
+    "src/trader_dash/devices.py": "5477157e3bb43dedf0cbf82d05c6ff7f11a4a60d036a965fcd4df4fc728dd6f1"
+  },
+  "proof": {
+    "src/trader_dash/_device_sources.py": {
+      "whole_previous_bytes_inverse_exact": true,
+      "changed_named_AST": [
+        "_Operation.check",
+        "_Operation.method",
+        "_native_clock"
+      ],
+      "new_named_AST": [],
+      "other_old_named_AST_exact": true,
+      "old_sha256": "c833f81806be6b55ee39e34237940c401cfb8ab40fc9dde1d99d64c86c0a14a3"
+    },
+    "src/trader_dash/_device_files.py": {
+      "whole_previous_bytes_inverse_exact": true,
+      "changed_named_AST": [],
+      "new_named_AST": [
+        "_DeviceFiles._after_source_call"
+      ],
+      "other_old_named_AST_exact": true,
+      "old_sha256": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0"
+    },
+    "src/trader_dash/devices.py": {
+      "whole_previous_bytes_inverse_exact": true,
+      "changed_named_AST": [
+        "DeviceCustody._now",
+        "DeviceCustody._random"
+      ],
+      "new_named_AST": [],
+      "other_old_named_AST_exact": true,
+      "old_sha256": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb"
+    }
+  },
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 3 source files\r\n",
+      "stderr": ""
+    }
+  ]
+}

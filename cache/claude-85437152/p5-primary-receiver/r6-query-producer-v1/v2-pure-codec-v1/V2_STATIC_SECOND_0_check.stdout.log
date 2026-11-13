@@ -1,0 +1,94 @@
+too-many-return-statements: Too many return statements (8 > 6)
+    --> src\trader\store\repos\paper_risk.py:1406:5
+     |
+1406 | def _discharge_row_v2(effect: OrderEffect, row: object) -> bool:
+     |     ^^^^^^^^^^^^^^^^^
+1407 |     if effect.kind in _RESERVATION_EFFECTS:
+1408 |         if not _discharge_row(row) or type(row) is not dict:
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\store\repos\paper_risk.py:1469:28
+     |
+1467 |         ]
+1468 |         if stable and (
+1469 |             len(stable) != 2
+     |                            ^
+1470 |             or {kind for kind, _row in stable} != {EffectKind.ADOPT, EffectKind.TWO_STABLE_READS}
+1471 |             or stable[0][1] != stable[1][1]
+     |
+
+complex-structure: `derive_primary_effect_completion_v2` is too complex (14 > 12)
+    --> src\trader\store\repos\paper_risk.py:1635:5
+     |
+1635 | def derive_primary_effect_completion_v2(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1636 |     event_id: str,
+1637 |     audit_sequence: int,
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\store\repos\paper_risk.py:1635:5
+     |
+1635 | def derive_primary_effect_completion_v2(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1636 |     event_id: str,
+1637 |     audit_sequence: int,
+     |
+
+unused-function-argument: Unused function argument: `protection`
+    --> src\trader\store\repos\paper_risk.py:1642:5
+     |
+1640 |     debt: OutboxEvent,
+1641 |     queries: tuple[VerifiedPrimaryQuery, ...],
+1642 |     protection: object,
+     |     ^^^^^^^^^^
+1643 | ) -> PaperPrimaryEffectCompletionV2:
+1644 |     """Pure R6 E2/H1 calculation from joined durable DATA, with no physical effect.
+     |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+    --> src\trader\store\repos\paper_risk.py:1675:9
+     |
+1673 |       checked = _completion_v2_queries(queries, record)
+1674 |       for query in checked:
+1675 | /         if query.row.sequence == debt.sequence or query.row.event_id == debt.event_id:
+1676 | |             if query.row != debt:
+     | |_________________________________^
+1677 |                   raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_V2_DEBT_QUERY_CHANGED")
+1678 |       effects = pending.effects
+     |
+help: Combine `if` statements using `and`
+
+function-uses-loop-variable: Function definition does not bind loop variable `index`
+    --> src\trader\store\repos\paper_risk.py:1689:72
+     |
+1687 |         def refused() -> PaperPrimaryEffectRefusedError:
+1688 |             return PaperPrimaryEffectRefusedError(
+1689 |                 "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE", event_id, index, effect.kind
+     |                                                                        ^^^^^
+1690 |             )
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `effect`
+    --> src\trader\store\repos\paper_risk.py:1689:79
+     |
+1687 |         def refused() -> PaperPrimaryEffectRefusedError:
+1688 |             return PaperPrimaryEffectRefusedError(
+1689 |                 "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE", event_id, index, effect.kind
+     |                                                                               ^^^^^^
+1690 |             )
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\store\repos\paper_risk.py:1801:13
+     |
+1799 |         publication = _completion_v2_publication(debt)
+1800 |         if publication.dispatch_json is None:
+1801 |             raise ValueError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1802 |         record = DispatchRecord.from_body(loads_strict(publication.dispatch_json))
+1803 |         _completion_v2_queries(queries, record)
+     |
+
+Found 9 errors.

@@ -1,0 +1,79 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\store\test_paper_primary_effect_completion_v2.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | from dataclasses import replace
+12 | | from decimal import Decimal
+13 | | from hashlib import sha256
+14 | | from typing import TYPE_CHECKING, Any
+15 | |
+16 | | import pytest
+17 | | from pydantic import TypeAdapter, ValidationError
+18 | |
+19 | | from tests.unit.risk.test_paper_native_inputs import native_source
+20 | | from tests.unit.service.test_native_paper_primary_observed import _model_sent_prefix
+21 | | from tests.unit.execution.oms_normal_inputs import stream_event
+22 | | from tests.unit.store.test_paper_primary_effect_completion import _canceled, _observe
+23 | | from trader.risk.native_paper import prepare_native_paper_query
+24 | | from trader.store.audit_db import AuditIntegrityError
+25 | | from trader.store.repos.events import OutboxEvent
+26 | | from trader.store.repos.paper_risk import (
+27 | |     PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+28 | |     PAPER_RISK_EVENT_KIND,
+29 | |     PaperPrimaryEffectCompletion,
+30 | |     PaperPrimaryEffectCompletionV2,
+31 | |     PaperPrimaryEffectRefusedError,
+32 | |     PaperRiskEvent,
+33 | |     VerifiedPrimaryQuery,
+34 | |     check_primary_effect_completion_v2,
+35 | |     derive_primary_effect_completion,
+36 | |     derive_primary_effect_completion_v2,
+37 | |     primary_effect_debt,
+38 | | )
+39 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+40 | | from trader_domain.clock import ManualClock
+41 | | from trader_domain.exchange_models import OrderStatus, TimeInForce
+42 | | from trader_domain.exec_journal import note_payload
+43 | | from trader_domain.exec_machine import (
+44 | |     EffectKind,
+45 | |     EvidenceSource,
+46 | |     OrderEffect,
+47 | |     OrderEvidence,
+48 | |     OrderRecord,
+49 | |     OrderState,
+50 | |     apply_evidence,
+51 | | )
+52 | | from trader_domain.outcomes import classify_read_outcome
+53 | | from trader_domain.paper_financial import decode_financial
+54 | | from trader_domain.paper_ports import (
+55 | |     PaperEngineRecord,
+56 | |     PaperIntentContext,
+57 | |     PaperSaved,
+58 | |     PaperState,
+59 | |     PaperTransition,
+60 | |     encode_transition,
+61 | |     native_facts,
+62 | |     project_order,
+63 | | )
+64 | | from trader_domain.risk_intent import OrderKind, RiskBook
+65 | | from trader_domain.venue_core import VenueCore
+66 | | from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueResult
+   | |___________________________________________________________________________________^
+67 |
+68 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+18 |
+19 + from tests.unit.execution.oms_normal_inputs import stream_event
+20 | from tests.unit.risk.test_paper_native_inputs import native_source
+21 | from tests.unit.service.test_native_paper_primary_observed import _model_sent_prefix
+   - from tests.unit.execution.oms_normal_inputs import stream_event
+22 | from tests.unit.store.test_paper_primary_effect_completion import _canceled, _observe
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

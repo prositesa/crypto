@@ -1,0 +1,91 @@
+{
+  "label": "V2_STATIC_SEVENTH",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/store/repos/paper_risk.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/store/repos/paper_risk.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "-"
+      ],
+      "exit": 0
+    }
+  ],
+  "inputs": {
+    "candidate\\src\\trader\\store\\repos\\paper_risk.py": "3e387e235a74a4f0717305a7633fffd15ea45c568edc09ba9ca0ebb41dd16abc",
+    "candidate\\tests\\unit\\store\\test_paper_primary_effect_completion_v2.py": "0823301ba3321b5a8ee9630184b980ca361ff7b806e804694f97987b30df06b9"
+  },
+  "preserved_original_nodes": 39,
+  "selectors": [
+    "test_original_stream_verify_debt_uses_later_original_query_and_v2_replay",
+    "test_original_query_terminal_h1_uses_v2_and_original_own_step",
+    "test_observed_h1_v1_bytes_are_retained_and_not_reencoded_as_v2",
+    "test_original_unknown_adoption_requires_two_equal_full_queries_and_empty_second_effects",
+    "test_query_witness_joins_and_unresolved_effects_are_not_substitutable",
+    "test_required_original_debt_data_is_joined_before_using_outbox_sequence",
+    "test_closed_unavailable_executors_refuse_without_consuming_caller_protection",
+    "test_v2_replay_rederives_original_owner_chronology_head_and_whole_completion",
+    "test_v2_codec_is_closed_per_effect_and_canonical"
+  ],
+  "outputs": {
+    "candidate\\src\\trader\\store\\repos\\paper_risk.py": "3e387e235a74a4f0717305a7633fffd15ea45c568edc09ba9ca0ebb41dd16abc",
+    "candidate\\tests\\unit\\store\\test_paper_primary_effect_completion_v2.py": "0823301ba3321b5a8ee9630184b980ca361ff7b806e804694f97987b30df06b9"
+  },
+  "physical_source_unchanged": true
+}

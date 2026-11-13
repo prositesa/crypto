@@ -1,0 +1,38 @@
+{
+  "status": "STATIC_PASS_REVIEW_PENDING_PURE_DATA_ONLY",
+  "owner": "/root/recovery_source",
+  "manifest_sha256": "0351238a5ae6870d040ccc665581da545e10b20d1bbc2d82d1632771d626b9d3",
+  "action_ledger_sha256": "d53a2451d530faf65424fb52f451ee2e8c19269bbab0217626b65bda2eb6675a",
+  "patch_sha256": "d26d4f4a40234262af5c90b7ea37b86f5c7933a3f04194af09a370f3c2d6acd9",
+  "source_and_test": {
+    "src/trader/store/repos/paper_risk.py": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py": "dc5dd5104fd9bf2b9c8dbc255426da8f3a096f38810fb4a1b477541179e7c5bd"
+  },
+  "selectors": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_stream_verify_debt_uses_later_original_query_and_v2_replay",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_query_terminal_h1_uses_v2_and_original_own_step",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_observed_h1_v1_bytes_are_retained_and_not_reencoded_as_v2",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_unknown_adoption_requires_two_equal_full_queries_and_empty_second_effects",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_protect_fill_debt_and_closed_checkpoint_data_still_need_executor",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_query_witness_joins_and_unresolved_effects_are_not_substitutable",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_required_original_debt_data_is_joined_before_using_outbox_sequence",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_closed_unavailable_executors_refuse_without_consuming_caller_protection",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_v2_replay_rederives_original_owner_chronology_head_and_whole_completion",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_v2_codec_is_closed_per_effect_and_canonical"
+  ],
+  "literal_model_cases": 35,
+  "review": "maintenance_recovery requested; disposition pending",
+  "scope": "Pure R6 3.7/Q-A/Q-B V2 schema/strict codec/derive/check DATA only above23c; no Writer/Source/default/receiver/index changes",
+  "protection_boundary": "Codec accepts exact CHECKPOINT_VERIFIED/FLAT DATA shapes. Derive/check always typed unavailable for PROTECT_FILL; no original closure checker or in-FULL hook is claimed.",
+  "v1": "ALL39 previous top-level definitions/classes AST exact and ALL original source bytes preserved around ONE insertion; canonical V1 observed all-H1 route unchanged",
+  "remaining": [
+    "original same-FULL V2 writer hook",
+    "V1/V2 replay routing and cross-version uniqueness",
+    "original PROTECT_FILL checkpoint checker and same-FULL hook",
+    "genuine Linux Writer/recovery controls",
+    "UNKNOWN reservation reconciliation and S9 original witness",
+    "full phase acceptance gates/review/merge/deployment"
+  ],
+  "runtime": "UNRUN-PENDING-LINUX",
+  "physical_changes": false
+}

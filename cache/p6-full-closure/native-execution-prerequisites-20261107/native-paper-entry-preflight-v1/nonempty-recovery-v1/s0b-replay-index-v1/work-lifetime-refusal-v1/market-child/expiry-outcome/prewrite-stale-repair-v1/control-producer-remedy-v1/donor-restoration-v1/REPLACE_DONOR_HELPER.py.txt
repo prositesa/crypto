@@ -1,0 +1,34 @@
+def _actual_stale_signal_donor_controls(
+    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    current = work._owner._capture_root()
+    calls: list[str] = []
+    own = object.__getattribute__(work, "__dict__")
+    assert "check" not in own
+    assert "_check_lifetime" not in own
+
+    def donated_check(_work: NativePaperWork, *, caller: bool) -> None:
+        calls.append("caller" if caller else "worker")
+        raise native_work._NativePaperMetadataStale(_work, current)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(NativePaperWork, "check", donated_check)
+        with pytest.raises(InvalidCommit, match="ORIGINAL_EXECUTION_OPERATIONS_REQUIRED"):
+            work.check_prewrite()
+    assert calls == []
+    with monkeypatch.context() as patch:
+        patch.setitem(own, "check", donated_check)
+        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+            native_work.NativePaperWork.check_prewrite(work)
+    assert calls == []
+    assert "check" not in own
+    with monkeypatch.context() as patch:
+        patch.setitem(own, "_check_lifetime", donated_check)
+        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+            NativePaperWork.check(work, caller=False)
+        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+            NativePaperWork.stale_decision(work)
+    assert calls == []
+    assert "check" not in own
+    assert "_check_lifetime" not in own
+    assert work.check_prewrite() is True

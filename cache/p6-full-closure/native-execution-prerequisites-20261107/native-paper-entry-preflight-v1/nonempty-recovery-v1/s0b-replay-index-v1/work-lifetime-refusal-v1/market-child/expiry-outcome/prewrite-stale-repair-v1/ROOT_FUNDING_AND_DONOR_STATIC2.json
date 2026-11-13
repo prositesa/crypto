@@ -1,0 +1,32 @@
+{
+  "status": "CURRENT_FUNDING_DIAGNOSTIC_AND_DONOR_TEST_UNION_STATIC_ONLY",
+  "before": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+  "after": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "mypy": "current frozen unionPG before runtime",
+  "runtime": "UNRUN"
+}

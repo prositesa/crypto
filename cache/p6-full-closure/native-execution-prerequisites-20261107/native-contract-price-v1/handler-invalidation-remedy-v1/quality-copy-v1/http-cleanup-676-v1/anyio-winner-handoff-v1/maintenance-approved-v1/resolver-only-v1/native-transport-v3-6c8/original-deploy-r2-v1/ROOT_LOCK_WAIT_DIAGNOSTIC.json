@@ -1,0 +1,65 @@
+{
+  "utc": "2026-11-13T08:23:26.605677+00:00",
+  "status": "READONLY_LOCK_WAIT_DIAGNOSTIC_NO_RECOVERY_AUTHORIZATION",
+  "lock_owner_pid": 15144,
+  "lock_image": "pythonw.exe",
+  "lock_start_identity_empty": true,
+  "watch_log_tail_busy_messages": [
+    "[round 252] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 108] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 253] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 109] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 254] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 110] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 255] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 111] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 256] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 112] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 257] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 113] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 258] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 114] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 259] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 115] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 260] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "[round 116] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+  ],
+  "processes": [
+    {
+      "pid": 4920,
+      "parent": 3600,
+      "name": "pythonw.exe",
+      "is_sync_watch": true,
+      "is_git_child": false,
+      "kernel_ticks": 22614843750,
+      "user_ticks": 35620625000,
+      "creation_date": "/Date(1794476883905)/"
+    },
+    {
+      "pid": 15144,
+      "parent": 7432,
+      "name": "pythonw.exe",
+      "is_sync_watch": true,
+      "is_git_child": false,
+      "kernel_ticks": 20043593750,
+      "user_ticks": 39397187500,
+      "creation_date": "/Date(1794477222672)/"
+    },
+    {
+      "pid": 26476,
+      "parent": 15144,
+      "name": "git.exe",
+      "is_sync_watch": false,
+      "is_git_child": true,
+      "kernel_ticks": 0,
+      "user_ticks": 0,
+      "creation_date": "/Date(1794558184864)/"
+    }
+  ],
+  "watch_loop_source": "scripts/sync_state.py:3510-3533 takes/releases lock within each round, idle wait outside lock",
+  "release_source": "release_lock suppresses OSError after retried unlink; failure can leave a live watcher PID lock, but no actual original release error was observed",
+  "cause": "ORPHAN_SELF_LOCK_POSSIBLE_NOT_PROVEN_ACTUAL_ORIGINAL_FAILURE",
+  "no_lock_break_release_or_process_stop": true,
+  "r2_driver_active_no_terminal": true,
+  "no_raw_commandline_or_token_saved": true
+}

@@ -1,0 +1,96 @@
+unused-import: [*] `trader_domain.exchange_models.OrderStatus` imported but unused
+  --> tests\unit\store\test_paper_primary_effect_completion_v2.py:40:43
+   |
+38 | from trader_domain.canonical_json import canonical_bytes, loads_strict
+39 | from trader_domain.clock import ManualClock
+40 | from trader_domain.exchange_models import OrderStatus, RespType, StpMode, TimeInForce
+   |                                           ^^^^^^^^^^^
+41 | from trader_domain.exec_journal import note_payload
+42 | from trader_domain.exec_machine import (
+   |
+help: Remove unused import: `trader_domain.exchange_models.OrderStatus`
+   |
+39 | from trader_domain.clock import ManualClock
+   - from trader_domain.exchange_models import OrderStatus, RespType, StpMode, TimeInForce
+40 + from trader_domain.exchange_models import RespType, StpMode, TimeInForce
+41 | from trader_domain.exec_journal import note_payload
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_paper_primary_effect_completion_v2.py:113:5
+    |
+111 |     """Original pure VenueCore -> full transition -> original projection; MODEL coords."""
+112 |     record = model[2]
+113 |     assert record.client_id is not None and record.quantity is not None and record.side is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |     cut = decode_financial(native_source().cut_json.encode("ascii"))
+115 |     template = cut.states[0]
+    |
+help: Break down assertion into multiple parts
+    |
+112 |     record = model[2]
+    -     assert record.client_id is not None and record.quantity is not None and record.side is not None
+113 +     assert record.client_id is not None and record.quantity is not None
+114 +     assert record.side is not None
+115 |     cut = decode_financial(native_source().cut_json.encode("ascii"))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_paper_primary_effect_completion_v2.py:118:5
+    |
+116 |     original = template.engines[0]
+117 |     profile = original.profile
+118 |     assert profile.key == record.instrument and profile.capabilities.scope == record.scope
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+119 |     clock = ManualClock(cut.inputs.utc_ns)
+120 |     engine = VenueCore(
+    |
+help: Break down assertion into multiple parts
+    |
+117 |     profile = original.profile
+    -     assert profile.key == record.instrument and profile.capabilities.scope == record.scope
+118 +     assert profile.key == record.instrument
+119 +     assert profile.capabilities.scope == record.scope
+120 |     clock = ManualClock(cut.inputs.utc_ns)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_paper_primary_effect_completion_v2.py:359:5
+    |
+357 |     completion = _derive(query.event, (query,))
+358 |     row = loads_strict(completion.discharges_json)[0]
+359 |     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION" and row["units"] == "0/1"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |     assert PaperPrimaryEffectCompletionV2.from_bytes(completion.to_bytes()) == completion
+361 |     # Removing the original own STEP cannot borrow the reservation from elsewhere.
+    |
+help: Break down assertion into multiple parts
+    |
+358 |     row = loads_strict(completion.discharges_json)[0]
+    -     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION" and row["units"] == "0/1"
+359 +     assert row["rule"] == "H1_TERMINAL_IN_PUBLICATION"
+360 +     assert row["units"] == "0/1"
+361 |     assert PaperPrimaryEffectCompletionV2.from_bytes(completion.to_bytes()) == completion
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\store\test_paper_primary_effect_completion_v2.py:420:5
+    |
+418 |     # This completes no actual debt and does not reconcile the original UNKNOWN reservation.
+419 |     assert model[0].books[RiskBook.PAPER].ledger.items[0].phase.value == "UNKNOWN"
+420 |     assert unknown_value.plan_origin_json is not None and value.plan_origin_json is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+421 |     with pytest.raises(PaperPrimaryEffectRefusedError):
+422 |         _derive(qa.event, (qa,))
+    |
+help: Break down assertion into multiple parts
+    |
+419 |     assert model[0].books[RiskBook.PAPER].ledger.items[0].phase.value == "UNKNOWN"
+    -     assert unknown_value.plan_origin_json is not None and value.plan_origin_json is not None
+420 +     assert unknown_value.plan_origin_json is not None
+421 +     assert value.plan_origin_json is not None
+422 |     with pytest.raises(PaperPrimaryEffectRefusedError):
+    |
+
+Found 5 errors.
+[*] 5 fixable with the `--fix` option.

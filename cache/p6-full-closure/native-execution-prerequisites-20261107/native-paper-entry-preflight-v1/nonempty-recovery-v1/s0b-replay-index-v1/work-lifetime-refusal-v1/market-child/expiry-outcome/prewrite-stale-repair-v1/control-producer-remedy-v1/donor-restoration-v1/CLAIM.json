@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-13T08:15:33.898768+00:00",
+  "owner": "/root/postcommit_controls",
+  "scope": "CACHE_ONLY_ORIGINAL_ABSENT_INSTANCE_METHOD_KEYS_RESTORED_AFTER_DONOR_CONTROLS",
+  "base_test_sha256": "3076887df81d956fecb609fe957d4f062285defd4158f192377137ead96b67d1",
+  "actual_log_sha256": "8d696c0693d0ec2867b4d7a98eb46d64dea2850960037a28b333c60e675f8ff8",
+  "candidate_sha256": "24397ba3612a679de5d4f81220ee6958cfdd8673626a7a59039ee1ed807b3313",
+  "product_source_pins": {
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965",
+    "src/trader/sys/service/paper_runtime.py": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144"
+  },
+  "pytest_monkeypatch_source": "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages/_pytest/monkeypatch.py",
+  "pytest_monkeypatch_sha256": "b5c405ed57dbd58adfb7f0fae44f84d62402993c50058e07f03387285c03df33",
+  "cause": "MonkeyPatch.setattr uses getattr old boundmethod for inherited instance method; undo assigns it as OWN attribute. setitem actual Work.__dict__ records NOTSET and undo deletes originally absent key. Class-level setattr remains original.",
+  "runtime": "UNRUN; actual harness first-error control PASS1 retained; originalreceiver funding collection failure remains Root separate diagnosis",
+  "no_physical_edits_or_guard_changes": true
+}

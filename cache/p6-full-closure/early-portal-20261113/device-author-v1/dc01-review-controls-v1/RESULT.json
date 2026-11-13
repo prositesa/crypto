@@ -1,0 +1,85 @@
+{
+  "status": "SOURCE_ONLY_ALL18_UNRUN",
+  "test_sha256": "07cf38684e9e227e7f35523fba06f8720a00d71da7b464cc00696583b3f25ef5",
+  "all_original8_named_AST_exact": true,
+  "old_whole_bytes_inverse_exact": true,
+  "original32_test138e_byte_exact": true,
+  "product3_static001_pins_exact": true,
+  "selectors": [
+    {
+      "function": "test_original_consumption_checks_sources_after_the_actual_call",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ],
+        "mutation": [
+          "owner",
+          "code"
+        ]
+      },
+      "literal_cases": 4
+    },
+    {
+      "function": "test_native_source_predicate_is_current_without_reading_clock_or_claiming_uid",
+      "params": {
+        "substitution": [
+          "manual_clock",
+          "random_callback",
+          "clock_namespace",
+          "random_namespace"
+        ]
+      },
+      "literal_cases": 4
+    },
+    {
+      "function": "test_callback_primary_error_survives_postcheck_and_only_source_change_latches_hold",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ],
+        "change_source": [
+          false,
+          true
+        ],
+        "error_kind": [
+          "runtime",
+          "attribute"
+        ]
+      },
+      "literal_cases": 8
+    },
+    {
+      "function": "test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ]
+      },
+      "literal_cases": 2
+    }
+  ],
+  "literal_total_cases": 18,
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ]
+}

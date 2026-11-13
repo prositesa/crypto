@@ -1,0 +1,93 @@
+{
+  "basis": {
+    "Root_ABI_clarification": "New derive_v2 REQUIRED debt:OutboxEvent validates id/audit/canonicalvalue and uses only debt.sequence for Q chronology; V1 ABI unchanged. No policy/codec amendment.",
+    "Root_protection_boundary": "Closed PROTECTION codec DATA only; derive/check typed EXECUTOR_UNAVAILABLE until original same-FULL checkpoint checker/hook. No bool/token/callback/getter authority.",
+    "decisions_sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+    "design_sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd"
+  },
+  "controls_closed": 2,
+  "controls_open": 0,
+  "final_control_delta_proof": {
+    "format": "root.v2.pure.control-delta-independent.v1",
+    "identity_qualified": true,
+    "inverse": "Removing exactly two new predicate tests, one defining module import and PendingOp import restores ENTIRE old module AST.",
+    "literal_reserved_request": "NONE",
+    "mypy_exit": 0,
+    "mypy_result_sha256": "d86a14cb6b4bb38bc757cf5d7203452d08c8be3f9550e682b8cef5a487166026",
+    "new_test_sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+    "new_tests": [
+      "test_hostile_data_freeze_unknown_guard_is_independent_of_query_effect_filter",
+      "test_hostile_data_stable_pair_requires_pending_op_even_with_identical_native_snapshot"
+    ],
+    "old_test_sha256": "dc5dd5104fd9bf2b9c8dbc255426da8f3a096f38810fb4a1b477541179e7c5bd",
+    "original20_defs_classes_AST_exact": true,
+    "path": "independent-review-controls2-v1\\IDENTITY.json",
+    "runtime": "UNRUN_PENDING_LINUX",
+    "sha256": "b7c6232e96377f9b124a1d9bd58a20ac8c33fea796a1e7ae01d43f094ec4eca5",
+    "source_sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+    "test_manifest_sha256": "e4c2e089da15b5fdabbbab4c72634b6a1a9b38bdfa8e4177b11fe063340f2b50",
+    "test_patch_sha256": "cccdd76e8eeb22c4a9f5523217c65d965dda5b961a7cce91e1dff7408aec6040"
+  },
+  "final_controls": "12 literal selectors/37 MODEL cases; all old20 definitions AST exact. MODEL/hostile predicate controls are explicitly not a verified index, native publication, Writer transaction, debt ACK or UNKNOWN reconciliation.",
+  "final_source_sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+  "final_test_sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+  "findings": [
+    {
+      "cause": "Existing controls never independently make explicit R6§12 FREEZE-by-UNKNOWN-Q guard bite; unresolved own-effect filter can mask removal of state check.",
+      "id": "V2-C01",
+      "required": "Labelled hostile MODEL pure predicate: clean-effects UNKNOWN _CompletionQueryData must refuse FREEZE while healthy VERIFY/ACKED counterfactuals distinguish table guard. Do not fabricate authentic replayed index/SQL completion.",
+      "resolution": "New hostile private DATA has empty own effects and UNKNOWN order, deliberately unreachable from original upstream E2. VERIFY healthy counterfactual returns JOURNAL; FREEZE raises exact typed unavailable with kind, healthy ACKED original returns RESOLVED. Direct helper isolates the named guard independently of effects/projection filters. No authentic query/Source/SQL claim.",
+      "severity": "P2_CONTROL_GAP",
+      "source": "source _primary_effect_discharge_v2 FREEZE order.state!=UNKNOWN guard; tests original UNKNOWN resolves with ACKED q rows",
+      "state": "CLOSED_CONTROL_SOURCE_REVIEW_RUNTIME_UNRUN"
+    },
+    {
+      "cause": "No control isolates same whole native snapshot with different resulting order pending_op. Removing that required fourth field would not make current35 controls RED.",
+      "id": "V2-C02",
+      "required": "Labelled pure MODEL stable predicate with exact same snapshot, differing pending_op refuses; healthy equal-fields pair succeeds. No source guard change or runtime authority.",
+      "resolution": "New private DATA begins with two original model parsed Q records and identical whole snapshots/empty effects/four output fields. Healthy pair succeeds; replacing only second pending_op NONE->CANCEL rejects; restored original pair succeeds. Direct helper isolates fourth order-field join, not actual replay acceptance of hostile row.",
+      "severity": "P2_CONTROL_GAP",
+      "source": "source _completion_v2_stable_pair key pending_op; existing tests whole snapshot price mismatch only",
+      "state": "CLOSED_CONTROL_SOURCE_REVIEW_RUNTIME_UNRUN"
+    }
+  ],
+  "format": "root.v2.pure.integrated-independent-review.v1",
+  "integration_debt": [
+    "original same-FULL V2 writer hook",
+    "V1/V2 replay routing and cross-version uniqueness",
+    "original PROTECT_FILL checkpoint checker and same-FULL hook",
+    "genuine Linux Writer/recovery controls",
+    "UNKNOWN reservation reconciliation and S9 original witness",
+    "full phase acceptance gates/review/merge/deployment"
+  ],
+  "next": "Root applies exact TEST_CONTROL_DELTA onto WIP pure2, qualifies affected exact current package/context and runs meaningful Linux scope when authorized in existing queue. No product guard/remap/FULLhook change or debt completion claim from this bounded review.",
+  "observed_files": {
+    "src/trader/store/repos/paper_risk.py": {
+      "bytes": 152529,
+      "sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de"
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "bytes": 32066,
+      "prior_sha256": "dc5dd5104fd9bf2b9c8dbc255426da8f3a096f38810fb4a1b477541179e7c5bd",
+      "sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b"
+    }
+  },
+  "preservation_proof": {
+    "path": "INDEPENDENT_PRESERVATION.json",
+    "sha256": "e7511ad1f90b224324d63ea0de77ef5a7c6a5b54de42ab1ccd45333039d23d6e"
+  },
+  "previous_open_report": {
+    "path": "INDEPENDENT_REVIEW_CONTROLS2_OPEN.json",
+    "sha256": "42a04b441ef81e4b3d0cd51a6c3ae713b281337346a688d24c432caa4e787a18"
+  },
+  "remaining_runtime_and_integration": "All37 MODEL tests UNRUN pending Root Linux. Existing actual receiver/funding/stale diagnostics remain Root-owned actual debt, not cured by this source review. Same-FULL V2 writer hook, V1/V2 replay/routing/cross-version uniqueness, original PROTECT checkpoint closure/hook, actual Source custody/Writer recovery controls, UNKNOWN reconciliation/S9 and whole-phase gates/review/merge/deployment remain OPEN.",
+  "reviewer": "/root/maintenance_recovery",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "scope": "R6§3.7/Q-A/Q-B pure DATA codec/derive/check in paper_risk.py+dedicated storetest; V1 exact, no remap/FULLhook/replay integration/debtcompletion claim.",
+  "source_disposition": "No product logic defect found in this bounded pure grammar/derive/check insertion. Initial code91b unchanged; source and V1/raw-input preservation proof reused. Two specified coverage gaps repaired in TEST only.",
+  "source_open_defects": 0,
+  "source_review": "Exact V2 kind/action owner, closed row/table/version selection, whole snapshot+fourfield stable key, prior/debt chronology and completion/head/audit prefix filter, required debt join and H1 original own STEP reuse, strict protection/unavailable typed refusal examined. No product logic defect established. VerifiedPrimaryQuery is nominal replay DATA; upstream original Q Source/Saved/E2/H1 verification and future Writer authority remain outside pure functions.",
+  "static_terminal": "Original pure source91b+testdc5 Mypy0 identityqualified preserved; exact source91b+newtest05d8 Mypy0 identityqualified across2089 frozen current files, Ruff/format PASS. Independent read/AST inverse only; no tests or product imports executed by reviewer.",
+  "status": "BOUNDED_PURE_V2_SOURCE_AND_CONTROL_REVIEW_CLOSED2_OPEN0_RUNTIME_UNRUN",
+  "timestamp_utc": "2026-11-13T08:43:48.215878+00:00"
+}

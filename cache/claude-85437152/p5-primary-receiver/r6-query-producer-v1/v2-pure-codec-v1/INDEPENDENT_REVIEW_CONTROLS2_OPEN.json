@@ -1,0 +1,58 @@
+{
+  "basis": {
+    "Root_ABI_clarification": "New derive_v2 REQUIRED debt:OutboxEvent validates id/audit/canonicalvalue and uses only debt.sequence for Q chronology; V1 ABI unchanged. No policy/codec amendment.",
+    "Root_protection_boundary": "Closed PROTECTION codec DATA only; derive/check typed EXECUTOR_UNAVAILABLE until original same-FULL checkpoint checker/hook. No bool/token/callback/getter authority.",
+    "decisions_sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+    "design_sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd"
+  },
+  "controls_open": 2,
+  "findings": [
+    {
+      "cause": "Existing controls never independently make explicit R6§12 FREEZE-by-UNKNOWN-Q guard bite; unresolved own-effect filter can mask removal of state check.",
+      "id": "V2-C01",
+      "required": "Labelled hostile MODEL pure predicate: clean-effects UNKNOWN _CompletionQueryData must refuse FREEZE while healthy VERIFY/ACKED counterfactuals distinguish table guard. Do not fabricate authentic replayed index/SQL completion.",
+      "severity": "P2_CONTROL_GAP",
+      "source": "source _primary_effect_discharge_v2 FREEZE order.state!=UNKNOWN guard; tests original UNKNOWN resolves with ACKED q rows",
+      "state": "OPEN_AUTHOR_ADDING_TEST_ONLY"
+    },
+    {
+      "cause": "No control isolates same whole native snapshot with different resulting order pending_op. Removing that required fourth field would not make current35 controls RED.",
+      "id": "V2-C02",
+      "required": "Labelled pure MODEL stable predicate with exact same snapshot, differing pending_op refuses; healthy equal-fields pair succeeds. No source guard change or runtime authority.",
+      "severity": "P2_CONTROL_GAP",
+      "source": "source _completion_v2_stable_pair key pending_op; existing tests whole snapshot price mismatch only",
+      "state": "OPEN_AUTHOR_ADDING_TEST_ONLY"
+    }
+  ],
+  "format": "root.v2.pure.integrated-independent-review.v1",
+  "integration_debt": [
+    "original same-FULL V2 writer hook",
+    "V1/V2 replay routing and cross-version uniqueness",
+    "original PROTECT_FILL checkpoint checker and same-FULL hook",
+    "genuine Linux Writer/recovery controls",
+    "UNKNOWN reservation reconciliation and S9 original witness",
+    "full phase acceptance gates/review/merge/deployment"
+  ],
+  "next": "Author freezes TEST-only two guard controls, source91b unchanged. Reuse this source/input preservation review, assess only controls delta; Root owns physical integration/PG/Linux diagnostics. No runtime/phase acceptance.",
+  "observed_files": {
+    "src/trader/store/repos/paper_risk.py": {
+      "bytes": 152529,
+      "sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de"
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "bytes": 27535,
+      "sha256": "dc5dd5104fd9bf2b9c8dbc255426da8f3a096f38810fb4a1b477541179e7c5bd"
+    }
+  },
+  "preservation_proof": {
+    "path": "INDEPENDENT_PRESERVATION.json",
+    "sha256": "e7511ad1f90b224324d63ea0de77ef5a7c6a5b54de42ab1ccd45333039d23d6e"
+  },
+  "reviewer": "/root/maintenance_recovery",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "scope": "R6§3.7/Q-A/Q-B pure DATA codec/derive/check in paper_risk.py+dedicated storetest; V1 exact, no remap/FULLhook/replay integration/debtcompletion claim.",
+  "source_open_defects": 0,
+  "source_review": "Exact V2 kind/action owner, closed row/table/version selection, whole snapshot+fourfield stable key, prior/debt chronology and completion/head/audit prefix filter, required debt join and H1 original own STEP reuse, strict protection/unavailable typed refusal examined. No product logic defect established. VerifiedPrimaryQuery is nominal replay DATA; upstream original Q Source/Saved/E2/H1 verification and future Writer authority remain outside pure functions.",
+  "status": "PRELIMINARY_SOURCE_LOGIC_NO_DEFECT_OBSERVED_CONTROLS2_OPEN_AUTHOR_TEST_ONLY_REPAIR",
+  "timestamp_utc": "2026-11-13T08:39:08.652920+00:00"
+}

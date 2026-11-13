@@ -1,0 +1,45 @@
+{
+  "owner": "/root/recovery_source",
+  "status": "BOUNDED_PURE_V2_SOURCE_CONTROL_REVIEW_CLOSED2_OPEN0_RUNTIME_UNRUN",
+  "source_sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+  "test_sha256": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+  "test_path": "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+  "delivery": "control-gap-repair-v1/delivery/tests/unit/store/test_paper_primary_effect_completion_v2.py",
+  "test_delta": {
+    "path": "control-gap-repair-v1/TEST_CONTROL_DELTA.patch",
+    "sha256": "cccdd76e8eeb22c4a9f5523217c65d965dda5b961a7cce91e1dff7408aec6040"
+  },
+  "control_manifest_sha256": "e4c2e089da15b5fdabbbab4c72634b6a1a9b38bdfa8e4177b11fe063340f2b50",
+  "review": {
+    "path": "INDEPENDENT_REVIEW.json",
+    "sha256": "d544044a3b9b278bba451de531b8e1546fd66c969a4fa2bc341e180bfef607c4",
+    "reviewer": "/root/maintenance_recovery",
+    "controls_closed": 2,
+    "controls_open": 0,
+    "source_open_defects": 0
+  },
+  "control_ledger_sha256": "322e5f420591ab66a07b23ae0e7eaf0b0febea954b4da1de7df986b081ec4d08",
+  "static": {
+    "logical_Ruff_format_check": "PASS",
+    "Mypy_source_plus_final_test": "PASS2_IDENTITY_QUALIFIED",
+    "Mypy_result_sha256": "d86a14cb6b4bb38bc757cf5d7203452d08c8be3f9550e682b8cef5a487166026",
+    "model_selectors": 12,
+    "model_cases": 37
+  },
+  "preservation": {
+    "original_V1_and_old_source": "exact39defs/alloldbindings and inverse whole original22f bytes, independent e751 proof",
+    "original_test_defs": "all20 AST exact; remove only2addedtests+2imports restores full olddc5 AST, independent b7c proof"
+  },
+  "physical_changes_by_agent": false,
+  "runtime": "UNRUN-PENDING-LINUX",
+  "phase_closed": false,
+  "next": "Root alone applies TEST_CONTROL_DELTA cccdd76e onto already integrated WIP source91b/testdc5; preserve Root Funding/donor primary file. Root qualifies exact combined context and queued2588 Linux scope. No physical write or runtime action performed by this agent.",
+  "remaining": [
+    "original same-FULL V2 writer hook",
+    "V1/V2 replay routing and cross-version uniqueness",
+    "original PROTECT_FILL checkpoint checker and same-FULL hook",
+    "genuine Linux Writer/recovery controls",
+    "UNKNOWN reservation reconciliation and S9 original witness",
+    "full phase acceptance gates/review/merge/deployment"
+  ]
+}

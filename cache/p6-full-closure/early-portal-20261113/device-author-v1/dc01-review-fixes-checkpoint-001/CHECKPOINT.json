@@ -1,0 +1,28 @@
+{
+  "status": "COHERENT_PRODUCT_REVIEW_FIX_WIP_NEWCONTROLS_NOTYETADDED_STATIC_UNRUN",
+  "parent_preservation_commit": "9adc9a5e7",
+  "previous_product_receipt_sha256": "f3e3a5a302e745dfde8c65034fc0920cf6d1b79eb7c2e267bde1733826ce1c20",
+  "files": {
+    "src/trader_dash/_device_sources.py": {
+      "sha256": "e983e58b514a3253699021a57ecb6a64dc20e7431ab825619c2b4d74901b37a8",
+      "bytes": 7269
+    },
+    "src/trader_dash/_device_files.py": {
+      "sha256": "713c2e4a68aa1e2bb1b96743a445e2bb23fe859e790a508939946d78b9c4f67c",
+      "bytes": 13009
+    },
+    "src/trader_dash/devices.py": {
+      "sha256": "5477157e3bb43dedf0cbf82d05c6ff7f11a4a60d036a965fcd4df4fc728dd6f1",
+      "bytes": 13482
+    },
+    "tests/unit/dash/test_device_sources.py": {
+      "sha256": "e5100fff79cf54492748e3d56430dc122966744beb0a7dcfb0f157cc0c17d2cb",
+      "bytes": 7550
+    },
+    "tests/unit/dash/test_devices.py": {
+      "sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+      "bytes": 24549
+    }
+  },
+  "semantics": "Exact missing-definition sentinel yields typed source refusal. Actual primary callback exception remains active across postcheck; source failure sets hold and adds constant note without replacing primary. Existing ValueError/OSError/TypeError guard normalization unchanged; no BaseException catch introduced."
+}

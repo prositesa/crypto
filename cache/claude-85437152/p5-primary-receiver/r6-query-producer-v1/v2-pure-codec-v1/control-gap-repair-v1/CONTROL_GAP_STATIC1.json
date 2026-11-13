@@ -1,0 +1,47 @@
+{
+  "source_sha256": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+  "test_before": "75f964718c398bf130f62bc81f93cbe6d1afd7b27ac5e5377423d5f38c39440f",
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "-"
+      ],
+      "exit": 0
+    }
+  ],
+  "runtime": "UNRUN-PENDING-LINUX",
+  "test_after": "05d8fdc0f431e134a83b2924e311872f5f7f1130c376d744d92d03bd9f72fe9b",
+  "old_test_definitions_ast_exact": 20,
+  "added_selectors": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_hostile_data_freeze_unknown_guard_is_independent_of_query_effect_filter",
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_hostile_data_stable_pair_requires_pending_op_even_with_identical_native_snapshot"
+  ],
+  "physical_source_after": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+  "physical_changes_by_agent": false
+}

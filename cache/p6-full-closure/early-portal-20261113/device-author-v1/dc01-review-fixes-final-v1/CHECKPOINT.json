@@ -1,0 +1,133 @@
+{
+  "status": "PREPARED_SOURCE_ONLY_ALL19_NEWCONTROLS_UNRUN",
+  "source_parent": "9adc9a5e7",
+  "files_before_after": {
+    "src/trader_dash/_device_sources.py": "e983e58b514a3253699021a57ecb6a64dc20e7431ab825619c2b4d74901b37a8",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "tests/unit/dash/test_device_sources.py": "b516f9dd26bdccdb8860f1d3dd4608a09ea9fe59bba83cd0230de674c701a6e2"
+  },
+  "proof": {
+    "src/trader_dash/_device_sources.py": {
+      "literal_previous_whole_bytes_inverse_exact": true,
+      "other_old_named_AST_exact": true,
+      "changed_named_AST": [
+        "_Operation.check",
+        "_Operation.method",
+        "_native_clock"
+      ],
+      "new_named_AST": []
+    },
+    "src/trader_dash/_device_files.py": {
+      "literal_previous_whole_bytes_inverse_exact": true,
+      "other_old_named_AST_exact": true,
+      "changed_named_AST": [],
+      "new_named_AST": [
+        "_DeviceFiles._after_source_call"
+      ]
+    },
+    "src/trader_dash/devices.py": {
+      "literal_previous_whole_bytes_inverse_exact": true,
+      "other_old_named_AST_exact": true,
+      "changed_named_AST": [
+        "DeviceCustody._now",
+        "DeviceCustody._random"
+      ],
+      "new_named_AST": []
+    },
+    "tests/unit/dash/test_device_sources.py": {
+      "old8_all_named_AST_exact": true,
+      "old18_all_named_AST_exact": true,
+      "old18_whole_byte_prefix_exact": true,
+      "inverse_to_old8_whole_bytes_exact": true
+    }
+  },
+  "old32_test138e_byte_exact": true,
+  "selectors": [
+    {
+      "function": "test_original_consumption_checks_sources_after_the_actual_call",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ],
+        "mutation": [
+          "owner",
+          "code"
+        ]
+      },
+      "cases": 4
+    },
+    {
+      "function": "test_native_source_predicate_is_current_without_reading_clock_or_claiming_uid",
+      "params": {
+        "substitution": [
+          "manual_clock",
+          "random_callback",
+          "clock_namespace",
+          "random_namespace"
+        ]
+      },
+      "cases": 4
+    },
+    {
+      "function": "test_callback_primary_error_survives_postcheck_and_only_source_change_latches_hold",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ],
+        "change_source": [
+          false,
+          true
+        ],
+        "error_kind": [
+          "runtime",
+          "attribute"
+        ]
+      },
+      "cases": 8
+    },
+    {
+      "function": "test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ]
+      },
+      "cases": 2
+    },
+    {
+      "function": "test_normal_callback_source_refusal_does_not_annotate_callers_handled_error",
+      "params": {},
+      "cases": 1
+    }
+  ],
+  "literal_cases": 19,
+  "no_reserved_request": true,
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "semantics": "Actual callback error passed explicitly from a rethrow-only exception path; no ambient sys.exception used for primary. Postcheck sets held independently, fixed note only on source change; unchanged source unexpected error propagates unchanged. Missing defining method uses exact sentinel-to-SourceChangedError. No broad AttributeError catch or BaseException normalization.",
+  "native_UID1002": "UNQUALIFIED",
+  "sameUID_state_race": "UNMEASURED_UNCHANGED",
+  "actual_test_results": "NONE_BY_AUTHOR_SOURCE_FINDINGS_ONLY"
+}

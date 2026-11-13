@@ -764,6 +764,13 @@ def _cleanup_owned(actor: NativePaperOrderRecords) -> _ActorOwner:
     return owner
 
 
+def native_query_boot(records: NativePaperOrderRecords) -> str:
+    """Original registered engine boot; DATA equality cannot bind an engine."""
+    owner = _cleanup_owned(records)
+    engine = _engine(records, owner)
+    return engine._boot_id
+
+
 def _engine(actor: object, owner: _ActorOwner) -> ExecEngine:
     engine = None if owner.state.engine is None else owner.state.engine()
     if engine is None:

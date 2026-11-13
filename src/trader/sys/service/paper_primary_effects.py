@@ -21,11 +21,20 @@ from trader.store.repos.paper_risk import (
     PaperRiskPublication,
     PaperRiskRepository,
 )
+from trader.sys.service.paper_financial_source import NativePaperPrimaryReceiver
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import EffectKind
+
+
+__all__ = [
+    "NativePaperPrimaryReceiver",
+    "PaperPrimaryEffectReceipt",
+    "PaperPrimaryEffectRefusal",
+    "complete_primary_effects_pending",
+]
 
 
 @dataclass(frozen=True, slots=True)

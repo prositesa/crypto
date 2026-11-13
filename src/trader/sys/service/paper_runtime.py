@@ -8,6 +8,7 @@ configuration; unknown/late publication stays held until physical retirement.
 from __future__ import annotations
 
 import asyncio
+import sys
 import weakref
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
@@ -45,6 +46,7 @@ from trader.risk.paper_prepared import (
 )
 from trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL, PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.power.boot import read_boot_id, valid_boot_id
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
 from trader_domain.risk_inputs import NativePaperSourceV2
@@ -169,6 +171,107 @@ class _Outcome:
     error: BaseException | None = None
 
 
+def _make_native_query_boot() -> tuple[FunctionType, FunctionType, FunctionType]:
+    """One constructor-owned kernel observation, never a caller boot argument."""
+    reader, validator, module = read_boot_id, valid_boot_id, sys.modules[read_boot_id.__module__]
+    reader_code, reader_scope = reader.__code__, reader.__globals__
+    validator_code, validator_scope = validator.__code__, validator.__globals__
+    shapes = tuple(
+        (
+            fn,
+            fn.__defaults__,
+            fn.__kwdefaults__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in (fn.__closure__ or ())),
+        )
+        for fn in (reader, validator)
+    )
+    operands = tuple(
+        (name, vars(module)[name])
+        for name in (
+            "BOOT_ID_PATH",
+            "MAX_BOOT_ID_BYTES",
+            "_BOOT_ID",
+            "Path",
+        )
+    )
+    path = vars(module)["BOOT_ID_PATH"]
+    path_open = type(path).open
+    open_code, open_scope = path_open.__code__, path_open.__globals__
+    issued: weakref.WeakKeyDictionary[NativePaperRuntime, tuple[object, str]] = (
+        weakref.WeakKeyDictionary()
+    )
+    stack = sys._getframe  # noqa: SLF001 -- Exact constructor-frame custody, no caller registration.
+
+    def original() -> None:
+        if (
+            sys.modules.get("trader.sys.power.boot") is not module
+            or vars(module).get("read_boot_id") is not reader
+            or vars(module).get("valid_boot_id") is not validator
+            or reader.__code__ is not reader_code
+            or reader.__globals__ is not reader_scope
+            or validator.__code__ is not validator_code
+            or validator.__globals__ is not validator_scope
+            or any(vars(module).get(name) is not value for name, value in operands)
+            or str(path) != "/proc/sys/kernel/random/boot_id"
+            or type(path).open is not path_open
+            or path_open.__code__ is not open_code
+            or path_open.__globals__ is not open_scope
+        ):
+            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_PRODUCER_REQUIRED")
+        for fn, defaults, keywords, closure, values in shapes:
+            if (
+                fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or fn.__closure__ is not closure
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), values, strict=True)
+                )
+            ):
+                raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_PRODUCER_REQUIRED")
+
+    def issue(runtime: NativePaperRuntime) -> None:
+        original()
+        kind = _NATIVE_FLAT_RUNTIME_DECLARATION[0]
+        constructor = dict(_NATIVE_FLAT_RUNTIME_DECLARATION[1])["__init__"]
+        frame = stack(1)
+        if (
+            type(runtime) is not kind
+            or runtime in issued
+            or type(constructor) is not FunctionType
+            or frame.f_code is not constructor.__code__
+            or frame.f_globals is not constructor.__globals__
+            or frame.f_locals.get("self") is not runtime
+            or vars(kind).get("__init__") is not constructor
+        ):
+            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CONSTRUCTOR_REQUIRED")
+        boot = validator(reader(path))
+        issued[runtime] = (runtime._clock, boot)  # noqa: SLF001 -- Original constructor clock, before Source capture.
+
+    def require(runtime: NativePaperRuntime) -> str:
+        original()
+        kind = _NATIVE_FLAT_RUNTIME_DECLARATION[0]
+        if type(runtime) is not kind or runtime not in issued:
+            raise RuntimeError("PAPER_PRIMARY_QUERY_UNISSUED_RUNTIME_BOOT")
+        witness = issued[runtime]
+        if runtime._clock is not witness[0]:  # noqa: SLF001 -- Same original constructor clock.
+            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CLOCK_CHANGED")
+        return validator(witness[1])
+
+    return (
+        cast("FunctionType", issue),
+        cast("FunctionType", require),
+        cast("FunctionType", original),
+    )
+
+
+_NATIVE_QUERY_BOOT_ROLES = _make_native_query_boot()
+_ISSUE_NATIVE_QUERY_BOOT, _REQUIRE_NATIVE_QUERY_BOOT, _CHECK_NATIVE_QUERY_BOOT = (
+    _NATIVE_QUERY_BOOT_ROLES
+)
+
+
 class NativePaperRuntime:
     """ONE original retained worker; successful observation is not S9 approval."""
 
@@ -234,6 +337,8 @@ class NativePaperRuntime:
         self._settings, self._values, self._versions = settings, settings.values, settings.versions
         self._clock_config = clock_config
         self._read_wait, self._report_wait = read_wait, report_wait
+        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
+        _ISSUE_NATIVE_QUERY_BOOT(self)
         self._loop = asyncio.get_running_loop()
         self._job: RetainedJob[object] = RetainedJob(
             self._clock, wait_ms=max(read_wait, report_wait)
@@ -248,6 +353,24 @@ class NativePaperRuntime:
         self._retirement: asyncio.Task[None] | None = None
         self._failure: BaseException | None = None
         self._timer: asyncio.TimerHandle | None = self._loop.call_later(1.0, self._retain)
+
+    def native_primary_boot(self) -> str:
+        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
+        NativePaperRuntime.require_current_metadata(self)
+        return cast("str", _REQUIRE_NATIVE_QUERY_BOOT(self))
+
+    async def _retire_primary_failure(self) -> None:
+        self._revoke_exposure()
+        await asyncio.shield(self._begin_retirement())
+
+    def _primary_physical_reaped(self) -> bool:
+        return (
+            self._retired
+            and self._job.physical_reaped
+            and not (
+                self.repository is not None and self.repository._works  # noqa: SLF001 -- Original Runtime owns physical retirement observation.
+            )
+        )
 
     def _retain(self) -> None:
         # Loop custody only: never retry work, alter a deadline, close a borrowed

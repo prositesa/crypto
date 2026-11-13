@@ -8,7 +8,7 @@ No venue transition, approval or durability is inferred from a parsed payload.
 import re
 import sys
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from hashlib import sha256
@@ -32,6 +32,7 @@ from trader.risk.native_paper import (
     PaperPrimaryEffectDebt,
     PaperRiskGraph,
     _primary_observed_data,
+    _primary_query_data,
     decode_paper_step,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
@@ -50,6 +51,7 @@ from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
     EffectKind,
     Evidence,
+    EvidenceSource,
     LocalAction,
     LocalEvidence,
     OrderEffect,
@@ -60,7 +62,7 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.guard_wire import GateEffect, WriteRequest, decode
-from trader_domain.outcomes import OutcomeClass
+from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
 from trader_domain.paper_config import (
     NativePaperConfigActivation,
     NativePaperConfigOrigins,
@@ -91,6 +93,7 @@ from trader_domain.venue_models import (
     OrderRequest,
     SettingRequest,
     VenueConfig,
+    VenueOrder,
     VenueResult,
 )
 from trader_domain.venues import InstrumentKey
@@ -292,6 +295,12 @@ class PaperRiskEvent(BaseModel):
                 from trader.store.repos.paper_protection import validate_protection_event  # noqa: PLC0415 -- Recursive defining event schema completes before its helper import.
 
                 validate_protection_event(self)
+                return self
+            if (
+                isinstance(origin, dict)
+                and origin.get("format") == "trader.native-paper-primary-query.v1"
+            ):
+                _native_primary_query_origin(self, origin)
                 return self
             expected = {
                 "format",
@@ -507,6 +516,58 @@ def _is_primary_observed(text: str | None) -> bool:
         return False
     value = loads_strict(text.encode("ascii"))
     return type(value) is dict and value.get("format") == "trader.native-paper-primary-observed.v1"
+
+
+def _native_primary_query_origin(value: PaperRiskEvent, origin: object) -> dict[str, Any]:
+    checked = _primary_query_data(canonical_bytes(origin).decode("ascii"))
+    if (
+        value.operation != "JOURNAL"
+        or value.risk_codec not in {"UNCHANGED", "STEP"}
+        or value.dispatch_json is None
+        or value.dispatch_previous_sha256 is None
+        or value.order_json is None
+        or value.order_previous_sha256 is None
+        or value.order_evidence_json is None
+        or checked["head_publication_id"] != value.parent_publication_id
+        or checked["dispatch_json"] != value.dispatch_json
+        or checked["evidence_json"] != value.order_evidence_json
+    ):
+        raise ValueError("PAPER_PRIMARY_QUERY_OUTER_BINDING_CHANGED")
+    record = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+    evidence = TypeAdapter(OrderEvidence).validate_json(value.order_evidence_json, strict=True)
+    if (
+        record.key.purpose is not DispatchPurpose.PRIMARY
+        or record.kind is not JournalOrderKind.ORDER
+        or record.scope.book is not RiskBook.PAPER
+        or record.reduce_only
+        or record.safety_exit
+        or evidence.source is not EvidenceSource.QUERY
+        or evidence.event is not None
+        or type(evidence.result) is not VenueResult
+        or type(evidence.result.snapshot) is not VenueOrder
+        or evidence.scope != record.scope
+        or evidence.key != record.instrument
+        or evidence.family is not record.family
+        or evidence.client_id != record.client_id
+    ):
+        raise ValueError("PAPER_PRIMARY_QUERY_ORIGINAL_SCOPED_EVIDENCE_REQUIRED")
+    return checked
+
+
+def _is_primary_query(text: str | None) -> bool:
+    if text is None:
+        return False
+    value = loads_strict(text.encode("ascii"))
+    return type(value) is dict and value.get("format") == "trader.native-paper-primary-query.v1"
+
+
+@dataclass(frozen=True, slots=True)
+class VerifiedPrimaryQuery:
+    """Replayed immutable QUERY DATA, never a Source loan, capture or permission."""
+
+    event: OutboxEvent
+    payload_json: bytes
+    dispatch_key: DispatchKey
 
 
 def _primary_event_data(event: UserEvent) -> bytes:
@@ -1174,6 +1235,13 @@ def _primary_effect_discharge(
 def primary_effect_debt(event_id: str, value: PaperRiskEvent) -> PaperPrimaryEffectDebt | None:
     """The debt identity one publication's own bytes define; None when it carries no effect."""
     text = value.plan_origin_json
+    if text is not None and _is_primary_query(text):
+        origin = _native_primary_query_origin(value, loads_strict(text.encode("ascii")))
+        effects = _EFFECTS.validate_json(origin["effects_json"], strict=True)
+        if not effects:
+            return None
+        record = DispatchRecord.from_body(loads_strict(origin["dispatch_json"].encode("ascii")))
+        return PaperPrimaryEffectDebt(event_id, record.key, origin["served_sequence"], 0, effects)
     if text is None or not _is_primary_observed(text):
         return None
     origin = _native_primary_observed_origin(value, loads_strict(text.encode("ascii")))
@@ -1316,6 +1384,7 @@ class PaperRiskRepository:
         self._effect_index_state: Literal["EMPTY", "REPLAYING", "COMPLETE", "UNTRUSTED"] = "EMPTY"
         self._effect_index_after = 0
         self._consuming_sequence: int | None = None
+        self._verified_queries: dict[str, VerifiedPrimaryQuery] = {}
         self.context = self._context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
 
     def _home(self, writer: WriterConnection) -> None:
@@ -1491,11 +1560,13 @@ class PaperRiskRepository:
         self._effect_index_state = "EMPTY"
         self._effect_index_after = 0
         self._consuming_sequence = None
+        self._verified_queries = {}
 
     def invalidate_primary_effect_index(self) -> None:
         """Cleanup-only refusal state; never grants access or discards a durable debt."""
         self._effect_index_state = "UNTRUSTED"
         self._consuming_sequence = None
+        self._verified_queries = {}
 
     @contextmanager
     def replay_primary_effects(self, writer: WriterConnection, after: int) -> Iterator[None]:
@@ -1615,6 +1686,26 @@ class PaperRiskRepository:
             raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED")
         return publication_id, (origin.sequence, expected, (actual, completed))
 
+    def _effect_query_entry(self, event: OutboxEvent) -> VerifiedPrimaryQuery | None:
+        current = self._publication
+        if (
+            current is None
+            or current.event_id != event.event_id
+            or current.audit_sequence != event.audit_sequence
+            or current.value.to_bytes() != canonical_bytes(event.payload)
+        ):
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_INDEX_PUBLICATION_CHANGED")
+        text = current.value.plan_origin_json
+        if not _is_primary_query(text):
+            return None
+        if text is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_INDEX_PUBLICATION_CHANGED")
+        origin = _native_primary_query_origin(current.value, loads_strict(text.encode("ascii")))
+        record = DispatchRecord.from_body(loads_strict(origin["dispatch_json"].encode("ascii")))
+        if event.event_id in self._verified_queries:
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_INDEX_PUBLICATION_DUPLICATED")
+        return VerifiedPrimaryQuery(event, canonical_bytes(event.payload), record.key)
+
     def _finish_effect_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
         """Validate in locals, then replace one index entry after the final checkpoint."""
         _require_primary_effect_replay_frame(self, writer)
@@ -1626,13 +1717,17 @@ class PaperRiskRepository:
         ):
             raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
         entry = None
+        query_entry = None
         if event.kind == PAPER_RISK_EVENT_KIND:
             entry = self._effect_publication_entry(event)
+            query_entry = self._effect_query_entry(event)
         elif event.kind == PAPER_PRIMARY_EFFECT_COMPLETION_KIND:
             entry = self._effect_completion_entry(writer, event)
         writer.check_read_budget()
         if entry is not None:
             self._effect_index[entry[0]] = entry[1]
+        if query_entry is not None:
+            self._verified_queries[event.event_id] = query_entry
         self._effect_index_after = event.sequence
 
     def _complete_effect_replay(self, writer: WriterConnection, after: int) -> None:
@@ -1713,6 +1808,7 @@ class PaperRiskRepository:
         *,
         economic_saved: PaperSaved | None = None,
         observed_saved: PaperSaved | None = None,
+        query_served: PaperSaved | None = None,
     ) -> PaperRiskPublication:
         """Bind one actual outbox row; the native owner must replay its risk body."""
         self._home(writer)
@@ -1749,10 +1845,11 @@ class PaperRiskRepository:
             raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
         self._check_setting_economic(writer, value, cut, economic_saved)
         self._check_primary_observed_economic(writer, value, cut, economic_saved, observed_saved)
+        self._check_primary_query(writer, value, query_served)
         before = _PaperMachineState() if previous is None else previous.machine
         machine = _next_machine(value, before)
         self._check_audited_records(writer, value)
-        self._advance_risk(value)
+        self._advance_risk(value, query_served=query_served)
         publication = PaperRiskPublication(actual.event_id, actual.audit_sequence, value, machine)
         self._publication = publication
         return publication
@@ -1765,30 +1862,36 @@ class PaperRiskRepository:
         *,
         economic_saved: PaperSaved | None = None,
         observed_saved: PaperSaved | None = None,
+        query_served: PaperSaved | None = None,
+        read_check: Callable[[], None] | None = None,
     ) -> str:
         """Append in the caller's original transaction; never install a runtime root."""
         self._home(writer)
         if not writer.transaction_active:
             raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
-        checked = PaperRiskEvent.from_bytes(value.to_bytes())
-        rows = writer.query(
-            "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
-            (PAPER_RISK_EVENT_KIND,),
-        )
-        parent = None if not rows else rows[0][0]
-        if checked.parent_publication_id != parent:
-            raise RepositoryConflictError("PAPER_RISK_PUBLICATION_CAS_CHANGED")
-        self._economic(writer, checked, cut)
-        self._check_setting_economic(writer, checked, cut, economic_saved)
-        self._check_primary_observed_economic(writer, checked, cut, economic_saved, observed_saved)
-        current = self._publication
-        if parent != (None if current is None else current.event_id):
-            raise RepositoryConflictError("PAPER_NATIVE_VERIFIED_HEAD_REQUIRED")
-        _next_machine(checked, _PaperMachineState() if current is None else current.machine)
-        self._check_risk(checked)
-        self._check_audited_records(writer, checked)
-        if _head(writer) != self._successor_audit_head(checked):
-            raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
+        with nullcontext() if read_check is None else writer.read_budget(read_check):
+            checked = PaperRiskEvent.from_bytes(value.to_bytes())
+            rows = writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
+                (PAPER_RISK_EVENT_KIND,),
+            )
+            parent = None if not rows else rows[0][0]
+            if checked.parent_publication_id != parent:
+                raise RepositoryConflictError("PAPER_RISK_PUBLICATION_CAS_CHANGED")
+            self._economic(writer, checked, cut)
+            self._check_setting_economic(writer, checked, cut, economic_saved)
+            self._check_primary_observed_economic(
+                writer, checked, cut, economic_saved, observed_saved
+            )
+            self._check_primary_query(writer, checked, query_served)
+            current = self._publication
+            if parent != (None if current is None else current.event_id):
+                raise RepositoryConflictError("PAPER_NATIVE_VERIFIED_HEAD_REQUIRED")
+            _next_machine(checked, _PaperMachineState() if current is None else current.machine)
+            self._check_risk(checked, query_served=query_served)
+            self._check_audited_records(writer, checked)
+            if _head(writer) != self._successor_audit_head(checked):
+                raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
         payload = loads_strict(checked.to_bytes())
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_RISK_PUBLICATION", payload, self.context
@@ -2032,7 +2135,130 @@ class PaperRiskRepository:
         before = _PaperMachineState() if self._publication is None else self._publication.machine
         return _next_machine(value, before)
 
-    def _check_journal_binding(self, value: PaperRiskEvent) -> None:
+    def _check_primary_query(
+        self,
+        writer: WriterConnection,
+        value: PaperRiskEvent,
+        served: PaperSaved | None,
+    ) -> None:
+        text = value.plan_origin_json
+        if not _is_primary_query(text):
+            return
+        if text is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_ORIGINAL_ORIGIN_REQUIRED")
+        origin = _native_primary_query_origin(value, loads_strict(text.encode("ascii")))
+        current = self._publication
+        if (
+            type(served) is not PaperSaved
+            or current is None
+            or value.parent_publication_id != current.event_id
+            or origin["served_event_id"] != served.event_id
+            or origin["served_sequence"] != served.sequence
+            or origin["served_audit_sequence"] != served.audit_sequence
+            or origin["served_revision"] != served.revision
+            or origin["served_transition_sha256"]
+            != sha256(encode_transition(served.transition)).hexdigest()
+            or value.dispatch_json is None
+            or value.order_evidence_json is None
+        ):
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_CURRENT_SAVED_REQUIRED")
+        record = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+        if (
+            served.transition.scope != record.scope
+            or dict(current.machine.dispatch_states).get(record.key) != "SENT"
+            or dict(current.machine.dispatches).get(record.key) != value.dispatch_json
+        ):
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_ORIGINAL_SENT_REQUIRED")
+        self.check_primary_core_projection(writer, served)
+        selected = None
+        for row in served.transition.orders:
+            writer.check_read_budget()
+            native = row.normal
+            if (
+                native is not None
+                and native.key == record.instrument
+                and native.client_id == record.client_id
+            ):
+                selected = native
+        if selected is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_LAST_OWN_ORDER_REQUIRED")
+        expected = VenueResult(
+            ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read"), selected
+        )
+        evidence = TypeAdapter(OrderEvidence).validate_json(value.order_evidence_json, strict=True)
+        result = evidence.result
+        if result is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED")
+        if canonical_bytes(
+            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(result))
+        ) != canonical_bytes(
+            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(expected))
+        ):
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED")
+        old = dict(current.machine.orders).get(record.key)
+        graph = self._risk_graph
+        if old is None or graph is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_ORIGINAL_GRAPH_REQUIRED")
+        graph.check_primary_query_step(
+            record,
+            _ORDER.validate_json(old, strict=True),
+            evidence,
+            text,
+            served,
+            None if value.risk_json is None else value.risk_json.encode("ascii"),
+        )
+        writer.check_read_budget()
+
+    def verified_queries(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+    ) -> tuple[VerifiedPrimaryQuery, ...]:
+        """Original replayed Q rows only; compare stored native rows on every call.
+
+        A pending Q from its own FULL is a distinct caller-verified input to the
+        completion writer. It is never fabricated by this committed-row reader.
+        """
+        self._home(writer)
+        if type(key) is not DispatchKey or self._effect_index_state not in {
+            "COMPLETE",
+            "REPLAYING",
+        }:
+            raise RepositoryConflictError("PAPER_PRIMARY_QUERY_VERIFIED_HISTORY_REQUIRED")
+        limit = self._consuming_sequence
+        if self._effect_index_state == "REPLAYING":
+            _require_primary_effect_replay_frame(self, writer)
+            if type(limit) is not int:
+                raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        elif limit is not None:
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_INDEX_UNTRUSTED")
+        result = []
+        for event_id, query in self._verified_queries.items():
+            writer.check_read_budget()
+            if type(query) is not VerifiedPrimaryQuery or query.event.event_id != event_id:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_VERIFIED_HISTORY_CHANGED")
+            if limit is not None and query.event.sequence >= limit:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_FUTURE_HISTORY_REFUSED")
+            if query.dispatch_key != key:
+                continue
+            actual = self._event(writer, event_id)
+            if actual != query.event or canonical_bytes(actual.payload) != query.payload_json:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_VERIFIED_HISTORY_CHANGED")
+            if AuditLog(writer, self.owner.clock).payload(actual.audit_sequence) != actual.payload:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_AUDIT_CHANGED")
+            value = PaperRiskEvent.from_bytes(query.payload_json)
+            if value.plan_origin_json is None:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_VERIFIED_HISTORY_CHANGED")
+            _native_primary_query_origin(
+                value, loads_strict(value.plan_origin_json.encode("ascii"))
+            )
+            result.append(query)
+        writer.check_read_budget()
+        return tuple(result)
+
+    def _check_journal_binding(
+        self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None
+    ) -> None:
         if (
             value.operation != "JOURNAL"
             or value.dispatch_json is None
@@ -2061,6 +2287,37 @@ class PaperRiskRepository:
             )
             return
         if (
+            type(evidence) is OrderEvidence
+            and dispatch.key.purpose is DispatchPurpose.PRIMARY
+            and dispatch.scope.book is RiskBook.PAPER
+            and evidence.source is EvidenceSource.QUERY
+        ):
+            if value.plan_origin_json is None or not _is_primary_query(value.plan_origin_json):
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_ORIGINAL_ORIGIN_REQUIRED")
+            _native_primary_query_origin(
+                value, loads_strict(value.plan_origin_json.encode("ascii"))
+            )
+            publication, graph = self._publication, self._risk_graph
+            old = (
+                None if publication is None else dict(publication.machine.orders).get(dispatch.key)
+            )
+            if (
+                graph is None
+                or old is None
+                or query_served is None
+                or value.plan_origin_json is None
+            ):
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_ORIGINAL_ORDER_GRAPH_REQUIRED")
+            graph.check_primary_query_step(
+                dispatch,
+                _ORDER.validate_json(old, strict=True),
+                evidence,
+                value.plan_origin_json,
+                query_served,
+                None if value.risk_json is None else value.risk_json.encode("ascii"),
+            )
+            return
+        if (
             dispatch.key.purpose is not DispatchPurpose.PRIMARY
             or type(evidence) is not LocalEvidence
             or evidence.action
@@ -2083,9 +2340,9 @@ class PaperRiskRepository:
             None if value.risk_json is None else value.risk_json.encode("ascii"),
         )
 
-    def _check_risk(self, value: PaperRiskEvent) -> None:
+    def _check_risk(self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None) -> None:
         try:
-            self._check_journal_binding(value)
+            self._check_journal_binding(value, query_served=query_served)
             if value.risk_codec == "ROOT":
                 if self._risk_graph is not None or value.risk_json is None:
                     raise AuditIntegrityError("PAPER_NATIVE_GENESIS_ROOT_REQUIRED")
@@ -2099,8 +2356,10 @@ class PaperRiskRepository:
         except (ValueError, TypeError, InvalidCommit) as error:
             raise AuditIntegrityError("PAPER_NATIVE_RISK_REPLAY_REFUSED") from error
 
-    def _advance_risk(self, value: PaperRiskEvent) -> None:
-        self._check_risk(value)
+    def _advance_risk(
+        self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None
+    ) -> None:
+        self._check_risk(value, query_served=query_served)
         if value.risk_codec == "ROOT":
             if value.risk_json is None:
                 raise AuditIntegrityError("PAPER_NATIVE_GENESIS_ROOT_REQUIRED")
@@ -2116,6 +2375,18 @@ class PaperRiskRepository:
             self._risk_graph = None
             graph.commit(prepared, raw)
             self._risk_graph = graph
+
+    def primary_debt_format(self, writer: WriterConnection, publication_id: str) -> str:
+        self._home(writer)
+        event = self._event(writer, publication_id)
+        if event.kind != PAPER_RISK_EVENT_KIND:
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        if primary_effect_debt(publication_id, value) is None or value.plan_origin_json is None:
+            raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_DEBT_PUBLICATION_REQUIRED")
+        if _is_primary_query(value.plan_origin_json):
+            return "trader.native-paper-primary-query.v1"
+        return "trader.native-paper-primary-observed.v1"
 
     def primary_effects_pending(  # noqa: C901, PLR0912 -- Keep original complete verification and its five bounded loops in the same reader.
         self, writer: WriterConnection, current: PaperRiskPublication
@@ -2148,6 +2419,11 @@ class PaperRiskRepository:
             event = self._event(writer, row[0])
             value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
             text = value.plan_origin_json
+            if text is not None and _is_primary_query(text):
+                debt = primary_effect_debt(event.event_id, value)
+                if debt is not None:
+                    debts.append(debt)
+                continue
             if text is None or not _is_primary_observed(text):
                 continue
             origin = _native_primary_observed_origin(value, loads_strict(text.encode("ascii")))
@@ -2452,7 +2728,11 @@ class PaperRiskRepository:
                 raise AuditIntegrityError("PAPER_NATIVE_INDEPENDENT_RECORD_ANCHOR_CHANGED")
 
     def append_records_pending(
-        self, writer: WriterConnection, value: PaperRiskEvent
+        self,
+        writer: WriterConnection,
+        value: PaperRiskEvent,
+        *,
+        query_served: PaperSaved | None = None,
     ) -> tuple[int, ...]:
         """Append original sealed risk records without any Core-table projection.
 
@@ -2462,7 +2742,7 @@ class PaperRiskRepository:
         self._home(writer)
         if not writer.transaction_active:
             raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
-        self._check_risk(value)
+        self._check_risk(value, query_served=query_served)
         sequences = []
         for raw in self._risk_records(value):
             record = checked_record(_audit_record(raw))

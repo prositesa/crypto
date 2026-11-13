@@ -793,6 +793,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (91) A causal control must use the exact currently owned producer of its active chain. An initial/bootstrap source may be obsolete, and a field named source can be VenueId DATA rather than a producer object. Follow the real owner/controller/hub identity and original supported callback before asserting metadata drift; never expand an unadopted product capability to satisfy the test. Preserve the first exact subject error through joined-task and fixture cleanup, retaining secondary failures separately.
 
+2026-11-13 R6 QUERY proof boundaries: Current boot comes from the original registered records/engine and owner; a runtime kernel observation is only an additional join. Classify unavailable/horizon/not-found outcomes at their exact producer boundaries, with None distinct from an issued result. ENTERED begins inside the actual Writer body, BODY_DONE ends it, ROLLED_BACK needs a successful original rollback, COMMITTED needs original transaction-context return and RECEIPT needs actual registered receipt; later sync/source failure never fabricates rollback. Qualify T0/F0 before incremental replay; preserve budgeted full fallback and invalidation. QUERY evidence always requires its canonical Q13 origin and served/audit/replay joins, including omitted or substituted origin variants. Recheck freshness after awaited census and retain UNKNOWN reservation debt before terminal DATA. A stage terminal supplies neither completion, S9 recovery nor ACTIVE authority.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

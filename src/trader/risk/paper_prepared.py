@@ -125,6 +125,7 @@ class _RuntimeMetadata:
     store: FunctionType
     store_origin: FunctionType
     system_worker: tuple[_Surface, ...] | None = None
+    query_boot: tuple[FunctionType, FunctionType, FunctionType] | None = None
 
     def check(self) -> None:
         module = _module("trader.sys.service.paper_runtime")
@@ -203,6 +204,10 @@ def _capture_runtime_declaration() -> _RuntimeMetadata:
         cast("tuple[_Surface, ...] | None", namespace.get("_SYSTEM_WORKER_SURFACES"))
         if "_check_system_workers" in vars(cls)
         else None,
+        cast(
+            "tuple[FunctionType, FunctionType, FunctionType]",
+            namespace.get("_NATIVE_QUERY_BOOT_ROLES"),
+        ),
     )
 
 
@@ -241,7 +246,11 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
         _RuntimeMetadata,
         tuple[tuple[_Surface, ...] | None, tuple[tuple[object, ...], ...]],
     ] = weakref.WeakKeyDictionary()
+    queries: weakref.WeakKeyDictionary[
+        _RuntimeMetadata, tuple[object, tuple[tuple[object, ...], ...]]
+    ] = weakref.WeakKeyDictionary()
     metadata_kind = _RuntimeMetadata
+    query_slot = cast("MemberDescriptorType", vars(metadata_kind)["query_boot"])
     system_slot = cast("MemberDescriptorType", vars(metadata_kind)["system_worker"])
     surface_kind = _Surface
     surface_slots = tuple(
@@ -272,14 +281,76 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
             ),
         )
 
+    def query_snapshot(value: object) -> tuple[object, tuple[tuple[object, ...], ...]]:
+        if (
+            type(value) is not tuple
+            or len(value) != len(("issuer", "getter", "original"))
+            or any(type(fn) is not FunctionType for fn in value)
+        ):
+            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_ROLES_REQUIRED")
+        return value, tuple(
+            (
+                fn,
+                fn.__code__,
+                fn.__globals__,
+                fn.__defaults__,
+                fn.__kwdefaults__,
+                fn.__closure__,
+                tuple(cell.cell_contents for cell in (fn.__closure__ or ())),
+            )
+            for fn in value
+        )
+
+    def query_current(metadata: _RuntimeMetadata) -> bool:
+        expected = queries.get(metadata)
+        if expected is None or vars(metadata_kind).get("query_boot") is not query_slot:
+            return False
+        value = cast(
+            "tuple[FunctionType, FunctionType, FunctionType]",
+            query_slot.__get__(metadata, metadata_kind),
+        )
+        module = sys.modules.get("trader.sys.service.paper_runtime")
+        if type(module) is not ModuleType or value is not expected[0]:
+            return False
+        namespace = vars(module)
+        if namespace.get("_NATIVE_QUERY_BOOT_ROLES") is not value or any(
+            namespace.get(name) is not fn
+            for name, fn in zip(
+                (
+                    "_ISSUE_NATIVE_QUERY_BOOT",
+                    "_REQUIRE_NATIVE_QUERY_BOOT",
+                    "_CHECK_NATIVE_QUERY_BOOT",
+                ),
+                value,
+                strict=True,
+            )
+        ):
+            return False
+        actual = query_snapshot(value)
+        return all(
+            all(left is right for left, right in zip(current[:-1], baseline[:-1], strict=True))
+            and all(
+                left is right
+                for left, right in zip(
+                    cast("tuple[object, ...]", current[-1]),
+                    cast("tuple[object, ...]", baseline[-1]),
+                    strict=True,
+                )
+            )
+            for current, baseline in zip(actual[1], expected[1], strict=True)
+        )
+
     def declare() -> _RuntimeMetadata:
         result = _capture_runtime_declaration()
         systems[result] = system_snapshot(system_slot.__get__(result, metadata_kind))
+        queries[result] = query_snapshot(query_slot.__get__(result, metadata_kind))
         issued.add(result)
         return result
 
     def contains(metadata: _RuntimeMetadata) -> bool:  # noqa: PLR0911 -- Refuse each changed original field before any affected getter/call.
         if metadata not in issued:
+            return False
+        if not query_current(metadata):
             return False
         expected = systems.get(metadata)
         if (

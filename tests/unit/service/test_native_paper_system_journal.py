@@ -816,6 +816,10 @@ def _assert_actual_machine_coordinates(
     checkpoint = active.case.owner.machine_snapshot()
     assert checkpoint.publication_id == events[-1][0]
     assert checkpoint.risk_digest == active.case.owner._digest
+    assert not active.case.paper._native_journal_sources
+    assert active.case.owner._source.risk_publication_id == checkpoint.publication_id, (
+        "the genuine final SYSTEM publication must install its own post-FULL source"
+    )
     contexts = tuple(row for row in saved.transition.state.contexts if row.dispatch_key == key)
     assert len(contexts) == 1
     assert contexts[0].reservation_id is None

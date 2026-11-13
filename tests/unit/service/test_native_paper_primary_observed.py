@@ -489,6 +489,10 @@ async def _actual_primary_scenario(
         machine = case.owner.machine_snapshot()
         assert not case.owner._works
         assert not case.paper._native_commits
+        assert not case.paper._native_journal_sources
+        assert case.owner._source.risk_publication_id == machine.publication_id, (
+            "the genuine final PRIMARY observation must install its own post-FULL source"
+        )
         await _assert_repeat_is_readonly(actual, deadline, machine, events, debts)
         return _completed_primary(
             saved,

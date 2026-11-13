@@ -10,11 +10,13 @@ from __future__ import annotations
 import ast
 import asyncio
 import inspect
+import subprocess
 import sys
 import textwrap
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from threading import Event
 from types import CodeType
 from typing import TYPE_CHECKING
@@ -55,7 +57,10 @@ class _GenuineQuery:
 
 @asynccontextmanager
 async def _genuine_query(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, *, open_stage: bool = True,
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    open_stage: bool = True,
 ) -> AsyncIterator[_GenuineQuery]:
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
@@ -82,13 +87,35 @@ def _publish_line(phase: str) -> tuple[CodeType, int]:
     tree = ast.parse(textwrap.dedent("".join(source)))
     outer = tree.body[0]
     assert isinstance(outer, ast.FunctionDef)
-    publish = next(node for node in outer.body if isinstance(node, ast.FunctionDef) and node.name == "publish")
-    code = next(value for value in method.__code__.co_consts if isinstance(value, CodeType) and value.co_name == "publish")
-    syncs = [node for node in ast.walk(publish) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "_sync"]
+    publish = next(
+        node for node in outer.body if isinstance(node, ast.FunctionDef) and node.name == "publish"
+    )
+    code = next(
+        value
+        for value in method.__code__.co_consts
+        if isinstance(value, CodeType) and value.co_name == "publish"
+    )
+    syncs = [
+        node
+        for node in ast.walk(publish)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "_sync"
+    ]
     assert len(syncs) == 2
     if phase in {"post_commit", "trust_fallback"}:
         return code, start + max(node.lineno for node in syncs) - 1
-    full = next(node for node in ast.walk(publish) if isinstance(node, ast.With) and any(isinstance(item.context_expr, ast.Call) and isinstance(item.context_expr.func, ast.Attribute) and item.context_expr.func.attr == "transaction" for item in node.items))
+    full = next(
+        node
+        for node in ast.walk(publish)
+        if isinstance(node, ast.With)
+        and any(
+            isinstance(item.context_expr, ast.Call)
+            and isinstance(item.context_expr.func, ast.Attribute)
+            and item.context_expr.func.attr == "transaction"
+            for item in node.items
+        )
+    )
     inside = full.body[1]
     assert isinstance(inside, ast.Try)
     return code, start + inside.body[0].lineno - 1
@@ -139,14 +166,23 @@ def _original_line_cause(phase: str, failure: BaseException) -> Iterator[list[tu
 
 @pytest.mark.parametrize("phase", ["in_body", "post_commit"])
 def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, phase: str,
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    phase: str,
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             before = await physical_census(query.case)
             failure = _AbortActualQuery(phase)
-            expected = source_module.NativePaperPrimaryNotSentError if phase == "in_body" else source_module.NativePaperPrimaryCommittedThenRefusedError
-            with _original_line_cause(phase, failure) as observed, pytest.raises(expected) as refused:
+            expected = (
+                source_module.NativePaperPrimaryNotSentError
+                if phase == "in_body"
+                else source_module.NativePaperPrimaryCommittedThenRefusedError
+            )
+            with (
+                _original_line_cause(phase, failure) as observed,
+                pytest.raises(expected) as refused,
+            ):
                 await query.receiver.verify(query.key)
             assert observed
             assert refused.value.original is failure
@@ -164,6 +200,8 @@ def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(
                 assert len(after[1]) == len(before[1]) + 1
             assert query.case.runtime._primary_physical_reaped()
             assert not query.case.owner._works
+            assert query.case.runtime._failure is failure
+            query.case.close_error = failure
 
     asyncio.run(scenario())
 
@@ -199,15 +237,23 @@ def _count_reads_and_full_replays() -> Iterator[tuple[list[bool], list[bool]]]:
 
 
 def test_genuine_engine_boot_mutation_refuses_before_read_or_full(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             before = await physical_census(query.case)
             boot = query.engine._boot_id
-            query.engine._boot_id = "ffffffff-ffff-ffff-ffff-ffffffffffff" if boot != "ffffffff-ffff-ffff-ffff-ffffffffffff" else "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
+            query.engine._boot_id = (
+                "ffffffff-ffff-ffff-ffff-ffffffffffff"
+                if boot != "ffffffff-ffff-ffff-ffff-ffffffffffff"
+                else "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
+            )
             try:
-                with _count_reads_and_full_replays() as (reads, _budgets), pytest.raises(InvalidCommit, match="PAPER_RECORDS_ENGINE_BINDING_CHANGED"):
+                with (
+                    _count_reads_and_full_replays() as (reads, _budgets),
+                    pytest.raises(InvalidCommit, match="PAPER_RECORDS_ENGINE_BINDING_CHANGED"),
+                ):
                     await query.receiver.verify(query.key)
             finally:
                 query.engine._boot_id = boot
@@ -222,8 +268,50 @@ def _wait_for_original_deadline(clock: Clock, deadline_ns: int) -> None:
         Event().wait(min(remaining / 1_000_000_000, 0.05))
 
 
+def test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch, open_stage=False) as query:
+            before = await physical_census(query.case)
+            code = PaperRepository._primary_read_check.__code__
+            inventory = tuple(sys.monitoring.get_tool(index) for index in range(6))
+            tool = next(index for index, owner in enumerate(inventory) if owner is None)
+            observed: list[bool] = []
+
+            def returned(actual: CodeType, _offset: int, _value: object) -> None:
+                assert actual is code
+                if not observed:
+                    observed.append(True)
+                    _wait_for_original_deadline(query.case.paper.owner.clock, query.deadline_ns)
+
+            sys.monitoring.use_tool_id(tool, "genuine-query-owned-open-budget-cut")
+            try:
+                sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+                sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
+                with _count_reads_and_full_replays() as (reads, _budgets):
+                    keys = await query.receiver.open(deadline_ns=query.deadline_ns)
+            finally:
+                sys.monitoring.set_local_events(tool, code, 0)
+                sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+                sys.monitoring.free_tool_id(tool)
+                assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == inventory
+            assert observed == [True]
+            assert keys == ()
+            assert reads == []
+            assert await physical_census(query.case) == before
+            terminal = await query.receiver.finish()
+            assert terminal.state == "HELD"
+            assert not terminal.census_fresh
+            assert not query.case.owner._works
+
+    asyncio.run(scenario())
+
+
 def test_genuine_expired_horizon_issues_no_read_or_native_work(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
@@ -244,7 +332,8 @@ def test_genuine_expired_horizon_issues_no_read_or_native_work(
 
 
 def test_genuine_finish_delivery_after_horizon_never_claims_fresh_census(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
@@ -257,7 +346,9 @@ def test_genuine_finish_delivery_after_horizon_never_claims_fresh_census(
             def returned(actual: CodeType, _offset: int, _value: object) -> None:
                 assert actual is code
                 observed.append(True)
-                loop.call_soon_threadsafe(_wait_for_original_deadline, query.case.paper.owner.clock, query.deadline_ns)
+                loop.call_soon_threadsafe(
+                    _wait_for_original_deadline, query.case.paper.owner.clock, query.deadline_ns
+                )
 
             sys.monitoring.use_tool_id(tool, "genuine-query-late-finish-delivery")
             try:
@@ -277,11 +368,15 @@ def test_genuine_finish_delivery_after_horizon_never_claims_fresh_census(
 
 
 def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
-            with _count_reads_and_full_replays() as (reads, budgets), _original_line_cause("trust_fallback", _AbortActualQuery("unused")) as observed:
+            with (
+                _count_reads_and_full_replays() as (reads, budgets),
+                _original_line_cause("trust_fallback", _AbortActualQuery("unused")) as observed,
+            ):
                 await query.receiver.verify(query.key)
             assert observed == [("ENTERED", "BODY_DONE", "COMMITTED")]
             assert reads == [True]
@@ -291,3 +386,49 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
             assert terminal.state == "HELD"
 
     asyncio.run(scenario())
+
+
+def test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation() -> (
+    None
+):
+    """A fresh Linux process exercises defining EOFs, no Runtime is fabricated."""
+    source_root = Path(inspect.getfile(PaperRepository)).parents[3]
+    code = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from trader.risk import native_paper as native
+from trader.risk.memory_store import InvalidCommit
+from trader.sys.service import paper_runtime as runtime
+from trader.sys.service.paper_primary_effects import NativePaperPrimaryReceiver
+from trader.sys.service import paper_financial_source as source
+metadata = runtime._NATIVE_PAPER_PREPARATION_METADATA
+metadata.check()
+assert NativePaperPrimaryReceiver is source.NativePaperPrimaryReceiver
+assert metadata.query_boot is runtime._NATIVE_QUERY_BOOT_ROLES
+assert metadata.system_worker is not None
+assert native._operating_runtime_operations()[0] is type(metadata)
+getter = runtime._REQUIRE_NATIVE_QUERY_BOOT
+defaults = getter.__defaults__
+getter.__defaults__ = (object(),)
+try:
+    try:
+        metadata.check()
+    except InvalidCommit:
+        pass
+    else:
+        raise AssertionError('copied/donated boot role defaults were trusted')
+finally:
+    getter.__defaults__ = defaults
+metadata.check()
+assert native._operating_runtime_operations()[0] is type(metadata)
+print('COLD_QUERY_METADATA_OK')
+"""
+    completed = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code, str(source_root)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.strip() == "COLD_QUERY_METADATA_OK"

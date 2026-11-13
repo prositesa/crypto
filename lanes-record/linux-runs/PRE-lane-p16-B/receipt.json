@@ -1,0 +1,56 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p16",
+ "label": "PRE-lane-p16-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-lane-p16-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/promo/test_promo_alloc.py",
+  "tests/unit/promo/test_promo_criteria.py",
+  "tests/unit/promo/test_promo_desk.py",
+  "tests/unit/promo/test_promo_gate.py",
+  "tests/unit/promo/test_promo_keys.py",
+  "tests/unit/promo/test_promo_pin.py",
+  "tests/unit/promo/test_promo_stage.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T07:06:16Z",
+  "head": "6db9819ead0e1b586376929b8e3652180dbd6d0f",
+  "tree": "3fd42fbe88a5c1f4f0aa3a8ece9786275ad1f22e",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "3b7ea79b315a4926d74df67c5b7488f4aeedc7252a543c09b191a1c9b8b12973"
+ },
+ "after": {
+  "utc": "2026-11-13T07:12:30Z",
+  "head": "6db9819ead0e1b586376929b8e3652180dbd6d0f",
+  "tree": "3fd42fbe88a5c1f4f0aa3a8ece9786275ad1f22e",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "3b7ea79b315a4926d74df67c5b7488f4aeedc7252a543c09b191a1c9b8b12973"
+ },
+ "scope": {
+  "base": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/promo/test_promo_alloc.py",
+   "tests/unit/promo/test_promo_criteria.py",
+   "tests/unit/promo/test_promo_desk.py",
+   "tests/unit/promo/test_promo_gate.py",
+   "tests/unit/promo/test_promo_keys.py",
+   "tests/unit/promo/test_promo_pin.py",
+   "tests/unit/promo/test_promo_stage.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-lane-p16-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -20,7 +20,7 @@ for name,p in paths.items():
     argv.extend(('--shadow-file',name,str(p)))
 argv.extend(paths)
 if len(sys.argv)>2 and sys.argv[2]=='with-tests':
-    tests=[E/'pps-receiver-candidate/tests/unit/service/test_native_paper_receiver_reads.py',E/'tests-candidate/tests/unit/service/test_native_paper_query_journal.py']
+    tests=[E/'pps-receiver-candidate/tests/unit/service/test_native_paper_receiver_reads.py',E/'tests-candidate/tests/unit/service/test_native_paper_query_journal.py',E/'tests-candidate/tests/unit/service/test_native_paper_query_lifecycle.py']
     argv.extend(str(p) for p in tests)
     paths.update({str(p.relative_to(E)):p for p in tests})
     pins={name:hashlib.sha256(p.read_bytes()).hexdigest() for name,p in paths.items()}

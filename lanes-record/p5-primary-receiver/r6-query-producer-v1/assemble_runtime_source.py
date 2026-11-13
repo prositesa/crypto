@@ -40,7 +40,9 @@ store = once(store, "from trader_domain.exec_ids import DispatchPurpose\n", "fro
 store = once(store, "    from trader_domain.exec_ids import DispatchKey\n", "")
 store = once(store, "    _NativePaperObservedInput,\n", "    _NativePaperObservedInput,\n    _NativePaperQueryInput,\n")
 store = once(store, "    prepare_native_paper_observed,\n", "    prepare_native_paper_observed,\n    prepare_native_paper_query,\n")
+store = once(store, "    _primary_query_data,\n", "    _primary_query_data,\n    _primary_reservation,\n")
 store = once(store, "from trader_domain.exec_machine import TERMINAL, EvidenceSource, LocalAction, OrderRecord, PendingOp\n", "from trader_domain.exec_machine import TERMINAL, EffectKind, EvidenceSource, LocalAction, OrderRecord, PendingOp\n")
+store = once(store, "from trader_domain.venues import", "from trader_domain.risk_reservations import ReservationItem, ReservationPhase\nfrom trader_domain.venues import")
 value_fn = node_text(load(store_name), ["_native_primary_observed_value"])
 value_fn = value_fn.replace("_native_primary_observed_value", "_native_primary_query_value").replace("_NativePaperObservedInput", "_NativePaperQueryInput")
 store = once(store, "\n\nclass PaperRepository:\n", "\n\n" + value_fn + "\n\nclass PaperRepository:\n")
@@ -135,6 +137,8 @@ for method_name, marker in (
 source = once(source, '        binding = origin.bound[0]\n        operating_tasks = tuple(binding.operating_pending)\n', '        binding = origin.bound[0]\n        await NativePaperFinancialSource._quiesce_primary_stage(self, binding)\n        operating_tasks = tuple(binding.operating_pending)\n')
 source = once(source, '        for binding in origin.bound:\n            for operating_pending, _witness in binding.operating_pending.values():\n', '        for binding in origin.bound:\n            life = binding.primary\n            if life is not None:\n                life.revoked = True\n                for key in life.keys.values():\n                    with key.lock:\n                        key.revoked = True\n                retained = retained or bool(life.tasks or life.errors or any(\n                    key.loan is not None or key.capture is not None for key in life.keys.values()\n                ))\n            for operating_pending, _witness in binding.operating_pending.values():\n')
 
+source = once(source, "retained = retained or bool(life.tasks or life.errors or any(", "retained = retained or bool(life.tasks or any(")
+source = once(source, "key.loan is not None or key.capture is not None for key in life.keys.values()\n                ))", "key.loan is not None or key.capture is not None\n                    or (key.resources_started and not key.resources_closed) for key in life.keys.values()\n                ))")
 outputs.update({np_name:native,risk_name:risk,store_name:store,runtime_name:runtime,source_name:source})
 records_name = "src/trader/sys/service/paper_order_records.py"
 records = load(records_name)

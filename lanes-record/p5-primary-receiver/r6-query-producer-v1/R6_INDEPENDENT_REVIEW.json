@@ -1,10 +1,10 @@
 {
-  "author_corrections": "First5 corrections reported in templates but no final frozen hash handback accepted. Current report remains OPEN until actual source/control delta review. Original intermediate source snapshots/failures remain retained.",
+  "author_corrections": "First8 repairs observed in twelfth source as source-reading only; authorized current-source overlay/control authoring remains active. Added explicit R6§9 UNKNOWN-working READY predicate gap, author asked for actual guard or repair. No final freeze or runtime acceptance.",
   "checks": "Read-only source/diff/contracts and cache-only preserved observation input; no physical source edit, runtime/product import, Windows tests, Docker or native operations.",
   "findings": [
     {
       "cause": "Observed candidate only authenticates Runtime constructor kernel boot; it does not join original ORD records/registered engine/owner.state.boot. Equal UUID DATA is not the missing custody proof.",
-      "contract": "R6\u00a73.3/Q1b and ROOT_R6_IMPLEMENTATION_DECISIONS Q1_schema",
+      "contract": "R6§3.3/Q1b and ROOT_R6_IMPLEMENTATION_DECISIONS Q1_schema",
       "control": "Genuine registered engine positive; donor/foreign records/engine/original-method/boot change before getter and between await/capture/commit refuse without renewed loan/write.",
       "id": "R6-IR01",
       "repair": "Original defining ORD native_query_boot or exact same original producer joins engine and owner-state boot; Runtime kernel witness must match it at issuance and before capture/commit. Absent genuine engine stays HELD0reads.",
@@ -15,7 +15,7 @@
     },
     {
       "cause": "Observed code labels every evidence=None QUERY_NO_NATIVE_FACTS and turns every read deadline/horizon exception into FAULTED. It does not consume actual handed-over result for NOT_SENT paper:deadline or STATE_CONFLICT not-found, nor return stage HELD READ_UNAVAILABLE/census_freshFalse after typed prewrite read cut.",
-      "contract": "R6\u00a73.4 and\u00a77",
+      "contract": "R6§3.4 and§7",
       "control": "Original typed budget cut before write; synchronous horizon; raw original deadline and -2013 outcomes; genuine post-FULL error remains accounted/nonzero-or-unknown, not pre-FULL refusal.",
       "id": "R6-IR02",
       "repair": "Classify only original typed producers/raw handed-over result. Stop remaining keys at READ_UNAVAILABLE0reads; preserve post-FULL or unknown-commit errors as physical debt rather than reporting0writes.",
@@ -26,7 +26,7 @@
     },
     {
       "cause": "Observed fresh is computed before awaiting Writer debt census, then reused after event-loop resume. A read that finishes before deadline but is delivered after deadline can produce READY/census_fresh=True from stale freshness.",
-      "contract": "R6\u00a73.4/\u00a77 fixed horizon and genuine fresh terminal census",
+      "contract": "R6§3.4/§7 fixed horizon and genuine fresh terminal census",
       "control": "Actual Writer completes under original budget, delay only observing Task until original horizon passes; terminal cannot be READY/fresh.",
       "id": "R6-IR03",
       "repair": "Read SAME original clock after await before selecting terminal; expiry/typed census cut must produce HELD with census_freshFalse, without renewing bound or erasing debt.",
@@ -37,7 +37,7 @@
     },
     {
       "cause": "Observed intermediate unconditionally sets trust=None, forcing O(history) replay for every Q. Accepted T0/F0 same-Writer/unchanged-data_version extension still enters original _sync and its unconditional _consume; it does not skip Q replay/index.",
-      "contract": "R6\u00a73.10 step4 and\u00a73.12 growth bound",
+      "contract": "R6§3.10 step4 and§3.12 growth bound",
       "control": "Genuine Q tail incrementality and replay/index update; changed-T0/Writer/data_version fallback; read deadline retains untrusted state/error/accounting.",
       "id": "R6-IR04",
       "repair": "Capture actual F0/T0 pre-FULL, extend only exact same trusted Writer/reference and unchanged data_version; otherwise full replay under SAME budget. Always run original _sync.",
@@ -48,7 +48,7 @@
     },
     {
       "cause": "Observed initial Q source reused next(generator) helper selection and new _primary_query_source runtime cast around authentic capture result. These mutable new aliases can run after supplier authentication; they are not an authentic capture by themselves.",
-      "contract": "Existing S5-IR01 closed source evidence and rule59; R6\u00a73.11",
+      "contract": "Existing S5-IR01 closed source evidence and rule59; R6§3.11",
       "control": "Source/helper/transform alias donation before getter rejected or no dispatch; healthy original restores; genuine committed Q still uses same source/error accounting installer.",
       "id": "R6-IR05",
       "repair": "Reuse current S5 tuple for/break selection and direct typed retained-call return; integrate current Root S5 hunks, never overwrite with original990 full file.",
@@ -59,7 +59,7 @@
     },
     {
       "cause": "Observed candidate has no accepted physical outcome markers, so no exact marker/body-error basis to distinguish pre-FULL0write read refusal from committed-then-refused or COMMIT-unknown physical debt. Root confirms no scoped exception for these markers.",
-      "contract": "R6\u00a73.10 ENTERED/BODY_DONE/COMMITTED/RECEIPT and recorded body exception",
+      "contract": "R6§3.10 ENTERED/BODY_DONE/COMMITTED/RECEIPT and recorded body exception",
       "control": "Causal boundaries before body, body failure+rollback, COMMIT failure, success-then-error, post-FULL source failure and receipt-before-propagation. Preserve exact error/retirement debt.",
       "id": "R6-IR06",
       "repair": "Preserve actual marker ordering and original body exception. ROLLED_BACK only when exact original predicate holds; no fresh read/guessed rollback/0write report after possible COMMIT.",
@@ -82,7 +82,7 @@
     },
     {
       "cause": "Observed origin validator requires an origin for NEW PRIMARY only. Existing-dispatch JOURNAL PRIMARY/PAPER OrderEvidence.QUERY can have plan_origin_json=None. _check_primary_query then returns, Q binding arm selects only by tag, and non-LocalEvidence fallthrough returns without Q lifecycle/STEP re-derivation.",
-      "contract": "R6\u00a73.5 every QUERY STEP rederived and\u00a73.6 closed-table absent-row control",
+      "contract": "R6§3.5 every QUERY STEP rederived and§3.6 closed-table absent-row control",
       "control": "Use same genuine existing-dispatch QUERY evidence and original STEP, remove origin only, validate actual codec then assert original Q guard refuses. Keep original valid Q same-FULL/replay positive; no unrelated earlier schema refusal as proof.",
       "id": "R6-IR08",
       "repair": "Recognize the actual new QUERY evidence variant first and require exact Q13 origin before fallthrough; preserve legitimate non-PRIMARY and SYSTEM paths.",
@@ -90,10 +90,30 @@
       "source": "paper_risk.py::PaperRiskEvent.origin_bindings/_check_primary_query/_check_journal_binding",
       "state": "OPEN_SOURCE_AUTHOR_NOTIFIED",
       "title": "Require Q13 origin from actual QUERY evidence variant before generic binding fallthrough"
+    },
+    {
+      "cause": "finish READY uses fresh+allVERIFIED+no effects debt. Final Store read returns effects debts only; no independently verified working-key UNKNOWN reservation predicate. Incidental existing VERIFY debt is not that explicit predicate.",
+      "contract": "STAGE2_DESIGN_R6.md §9 finish no VERIFIED working reservation UNKNOWN; §12 READY-with-UNKNOWN mutant",
+      "control": "Genuine original working reservation UNKNOWN remains HELD even with no pending effect debt; positive healthy nonUNKNOWN census retained. No DATA debt erasure as physical proof.",
+      "id": "R6-IR09",
+      "observation": {
+        "path": "R6_IR09_READY_UNKNOWN_OBSERVATION.json",
+        "sha256": "fce2eba840995c1c7939e59b821a9a3016054a577dccd6f162f0d98288c66bb6"
+      },
+      "repair": "Same original final census under existing one budget returns current working-reservation unknown truth or refuses READY through equivalent actual original guard; test real UNKNOWN working root independently of effects list. No V2 completion requested.",
+      "severity": "P1",
+      "source": "current-integration-v2 paper_financial_source.py:1780-1826 and paper.py:2131-2141/_read_native_primary_stage",
+      "state": "OPEN_SOURCE_AUTHOR_NOTIFIED",
+      "title": "Use actual final UNKNOWN working-reservation predicate before READY"
     }
   ],
   "format": "root.independent-r6-query-review.v1",
   "next": "Authors implement exact accepted fixes including markers, freeze final source/PPS/control hashes. Reviewer rechecks actual frozen delta and source controls; Root alone integrates onto current S5, pre-gates and runs meaningful Linux/native acceptance. No whole-phase or merge readiness.",
+  "observation_refusal": {
+    "path": "INDEPENDENT_SOURCE12_OBSERVATION_REFUSAL.json",
+    "sha256": "0b6031811a6de906e256b1ffe70a50554878f21b8c6e36fe67eb18595a545b90",
+    "status": "Expected source identity change during authorized author overlay; no final identity/disposition accepted."
+  },
   "observed_input": {
     "contract": {
       "decision_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\ROOT_R6_IMPLEMENTATION_DECISIONS.json",
@@ -165,7 +185,7 @@
   "runtime": "UNRUN_PENDING_LINUX",
   "scope": "Original authentic R6 Q13 producer/receiver, original query_order read, original loan/boot/capture/NativeWork/FULL/replay/index/account/retire plus PPS named role/exclusion. READY terminal DATA only. No S9/ACTIVE acceptance; PROTECT_FILL HELD and original VERIFY debt remains pending absent V2.",
   "source_repairs_reported": "First5 template corrections and bridge correction described by source owner, not final frozen source qualified. Markers and replay Q-origin enforcement also remain exact accepted-scope obligations.",
-  "source_review_open": 8,
+  "source_review_open": 9,
   "source_review_resolved": 0,
-  "status": "PRELIMINARY_OPEN8_FINAL_AUTHOR_FREEZE_PENDING"
+  "status": "PRELIMINARY_OPEN9_FINAL_AUTHOR_FREEZE_AND_CONTROLS_PENDING"
 }

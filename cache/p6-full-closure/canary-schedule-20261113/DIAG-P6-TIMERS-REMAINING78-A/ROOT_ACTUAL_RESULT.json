@@ -1,0 +1,74 @@
+{
+  "head": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c",
+  "tree": "b4ae5ac4dc77ef1342188b19dd8fc98ea41f05fc",
+  "label": "DIAG-P6-TIMERS-REMAINING78-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 77
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_brain_canary_backoff.py::test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_account",
+      "kind": "failed",
+      "fingerprint": "7441a32aee01b668b478a5319b4d0849f2cbed6c9831c99b54a4460810f465de",
+      "lines": [
+        "E           AssertionError: assert 1 == 2",
+        "E            +  where 1 = len({'sgn_8W6Z13QR0QH2CZ5ZE0PXKJVVR8': <trader.agent.brain.runtime._SignIn object at 0x?>})",
+        "E            +    where {'sgn_8W6Z13QR0QH2CZ5ZE0PXKJVVR8': <trader.agent.brain.runtime._SignIn object at 0x?>} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._signins",
+        "E            +      where <trader.agent.brain.runtime.BrainRuntime object at 0x?> = CodexRig(clock=<trader_domain.clock.ManualClock object at 0x?>, journal=<trader.agent.brain.journal.BrainJournal object at 0x?>, runtime=<trader.agent.brain.runtime.BrainRuntime object at 0x?>, files=<trader.sys.service.brain_admin.SettingsFile object at 0x?>, admin=<trader.sys.service.brain_admin.BrainAdmin object"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 28.9,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 11144,
+      "sha256": "cf0fc6887749113b6a04743d785f76bc3c17fd55b3e3605c5fd0f1240a596c60"
+    },
+    "summary.json": {
+      "bytes": 2054,
+      "sha256": "59df0e4ce79b02813579567826ead226302438f9ce32a15fb04098d9f424ba6a"
+    },
+    "receipt.json": {
+      "bytes": 5504,
+      "sha256": "dd20fe982e1dd9412fa0206c9c1be962bbd0b81e7cd220794ff09f68ededd05f"
+    },
+    "ROOT_START.json": {
+      "bytes": 5085,
+      "sha256": "9f276734062a63df9ddd2708edf70402b3ef8f2439b2d661b1967a772b8f071b"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 759657,
+      "sha256": "f215643d200c58aa2514efe327ac087cb98352dcb47bfd745c148a9f41df5c99"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 759657,
+      "sha256": "f215643d200c58aa2514efe327ac087cb98352dcb47bfd745c148a9f41df5c99"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 460,
+      "sha256": "a14dd11f0ae67126a0bca84f8b4fd533a6cb2dc3f16e85e1beb3a4c64a07073a"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3115,
+      "sha256": "3e51552691c37a02129d85ce98da514ecc73ca773c5c2e6dfbe8cfba476e72e7"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

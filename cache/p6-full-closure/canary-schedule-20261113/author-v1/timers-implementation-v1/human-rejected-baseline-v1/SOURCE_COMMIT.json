@@ -1,0 +1,153 @@
+{
+  "utc": "2026-11-13T13:55:43.113024+00:00",
+  "head": "64ade38a4d0cfb302b556c3a108469ff81bf9910",
+  "tree": "996e1338f9457da6d83bc58c615ff905b8e94583",
+  "remote_head": "64ade38a4d0cfb302b556c3a108469ff81bf9910",
+  "git_tracked_count": 2504,
+  "branch": "codex/p6-canary-timers",
+  "frozen_sha256": "708a7511a27f82894fabf1298b7d6462b302facc4923891b5c4d4c4954f39830",
+  "test_sha256": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+  "static_sha256": "fb5cab1e43a5d20868427fb01cde2d96d0e55488e6526499db3e66a923a87c7e",
+  "source_proof_sha256": "fa2cd91d8f07ada3aa3bad62af65ceb7b4a85d0023f16452e20f977bd18aa710",
+  "selectors_sha256": "9d973764d97d60d2eca6e187fa13a74d96f8d119b7e1c262ae0a12a983918442",
+  "other7_source_held": {
+    "src/trader/sys/service/brain_canary_schedule.py": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+    "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+    "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+  },
+  "changed_only": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/service/test_brain_canary_backoff.py"
+  ],
+  "docs": {
+    "docs/HANDOFF.md": "9c9fec5bc70fb17368eab4f5b03e887af01a2ee2b3dd3c3b6517526b18f959a3",
+    "AGENTS.md": "9b38fbdff8ad747e8d44d1a018f8611ac00d33998f928073d499885339950260",
+    "docs/spec/mistakes-ledger.md": "6dffe6e49309cc2d2ffd5453116585248ef10471206596ab50b42a869e121078"
+  },
+  "runtime": "NEW1_AND_ALL80_UNRUN_NO_RUNTIME_RED_CURE",
+  "production_fix": "NOT_RELEASED_OR_EDITED",
+  "next": "Root PG then healthybaseline+new1 on unchanged production; preserve actual result before narrow history repair release. No main/PR/sync/native/gates by author.",
+  "commands": [
+    {
+      "args": [
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--name-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "add",
+        "--",
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "commit",
+        "-m",
+        "test(brain): pin rejected human canary backoff baseline"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "push",
+        "origin",
+        "HEAD:refs/heads/codex/p6-canary-timers"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "ls-remote",
+        "--exit-code",
+        "origin",
+        "refs/heads/codex/p6-canary-timers"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "ls-files"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

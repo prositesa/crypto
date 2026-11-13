@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P6-TIMERS-HUMAN-BASE1-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin"
+ ],
+ "started_utc": "2026-11-13T14:03:26.948902+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 140028,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.8,
+   "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}",
+   "files": 2505,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 5.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin",
+      "kind": "failed",
+      "fingerprint": "60f4aba744425dafac0a37dbe150c71304fad68ca6fa8604fdce8787f4ba86a5",
+      "lines": [
+       "E               AssertionError: assert LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, runner_uid=1133, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_079Z34RDZTTXR04QZPJKW2NCPQ', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='50a"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

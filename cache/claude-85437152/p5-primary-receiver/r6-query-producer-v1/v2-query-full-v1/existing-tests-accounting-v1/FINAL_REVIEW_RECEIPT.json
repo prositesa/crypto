@@ -1,0 +1,49 @@
+{
+  "owner": "/root/recovery_source",
+  "Root_claim": "W24b7ec9195/main604b748a50",
+  "status": "IR03_IR04_SOURCE_TEST_REVIEW_CLOSED2_OPEN0; PAIRED7_SOURCE_REVIEW_CLOSED_RUNTIME_PHASE_ACCEPTANCE_OPEN",
+  "freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\existing-tests-accounting-v1\\SOURCE_FREEZE.json",
+    "sha256": "444ebd04e8502f4dfec63bf8739a5b29e4aafb33fc3931186a180073711d3ef1"
+  },
+  "review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\independent-store4-review-v1\\existing-tests-accounting-review-v1\\INDEPENDENT_REVIEW.json",
+    "sha256": "02a909a47e43fc0fd90a6aca331f9580865e105d4171602af934052f7101b28c"
+  },
+  "pins": {
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "4a63fea9b85f86c8c90eff2c4f35519dd9571533c7b9d33f6df7ba8c95bd46bb",
+    "tests/unit/service/test_native_paper_receiver_reads.py": "4333ac921ff4afaed1092eb8eed2e44d6db0f18c256bdb95888c4dd7534f1826"
+  },
+  "originals": {
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "00a2be64866ef013e07365b3cd4688804ee623a7513319afc32929815d044c7c",
+    "tests/unit/service/test_native_paper_receiver_reads.py": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\existing-tests-accounting-v1\\EXISTING_TESTS_ACCOUNTING.patch",
+    "sha256": "66e202001dd1c71c0babb6f5353d1761980d6ecfa825ccc7fd3e59bbea78ddfa"
+  },
+  "inverse": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\existing-tests-accounting-v1\\OUTSIDE_FUNCTIONS_INVERSE_PROOF.json",
+    "sha256": "2f2ceb48520e5aba0a34540455a5314eddb871782f57ffa3fb3cec1e9437d8b0"
+  },
+  "meaningful_checks": "RuffSTATIC2 PASS2; pairedMYPY1 PASS7 identity/all live2089 same; wholeRAW inverse/outsideAST exact; all27 old assertion predicates except3explicit obsolete retained. No product imports or runtime executed.",
+  "accounting": "Expected completion publicationIDs from captured original predebt rows + original replayed authentic Q + closed5 supportedkinds + original ownSTEP derive_v2; actual typed payload map compared afterward. Own-Q emptyeffects and ACKED state asserted. Unsupported remaining is original pretuple minus independently expectedIds, HELD UNKNOWN unchanged; financial cut bytes unchanged.",
+  "source5_reused": {
+    "src/trader/store/repos/paper.py": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+    "src/trader/store/repos/paper_risk.py": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+    "src/trader/sys/service/paper_primary_effects.py": "0f16248e2c7941d5942f7c6331974a2c18357ddbf30ece5318777d7405f4fbf2",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+    "src/trader/risk/native_paper.py": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed"
+  },
+  "prior_source_review": "9dca08ff finalSource3 CLOSED3/0 reused unchanged; no Root/source5/Native edits from this repair.",
+  "Root_next": "Integrate exact source4R2+Native7c+these2 old tests atomically; preserve current Clock/other owned work. Validate literal selectors against integrated AST and run new3 modes+these3 affected selectors through original Linux runner when Root's existing mutex/native sequencing permits. Preserve all current actual RED/UNKNOWN receipts; no routine1480 replay.",
+  "selectors": [
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+  ],
+  "physical_changes": false,
+  "Git_operations": false,
+  "runtime": "UNRUN_PENDING_LINUX",
+  "phase5_complete": false
+}

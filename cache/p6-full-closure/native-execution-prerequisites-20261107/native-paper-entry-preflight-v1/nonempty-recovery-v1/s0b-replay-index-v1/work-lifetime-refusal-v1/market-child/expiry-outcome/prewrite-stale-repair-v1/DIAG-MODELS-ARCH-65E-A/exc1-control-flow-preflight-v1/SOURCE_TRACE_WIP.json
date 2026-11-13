@@ -1,0 +1,71 @@
+{
+  "owner": "/root/recovery_source",
+  "status": "READONLY_WIP_INTERRUPTED_BY_ROOT_ACTUAL_E2_RED6_PRIORITY",
+  "current_source_reported": "Root3f/e514; no Git read performed",
+  "pins": {
+    "src/trader/execution/engine.py": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+    "src/trader/execution/protection.py": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+    "src/trader/execution/tools.py": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47",
+    "tests/architecture/rules/exec_static.py": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa",
+    "tests/architecture/test_exec_static.py": "da923719c41cb54e265709dcef2531d077bab4096df24c408165887dc4972dfd",
+    "tests/unit/execution/test_async_slice_lifecycle.py": "f833dd6e308a44be7ee9d797e5aca3253d854160e893d916a5ef2b57a10814a6",
+    "docs/spec/dev-error-protection.md": "4493740819ec85760590314121ca5664f2fe961ed77b29478993416776c5b6c4"
+  },
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "clauses": "P5 PLAN454/1022 strict BaseException+bare except ban;1034 is mutation list, NOT a superseding grant"
+  },
+  "actual_handlers": {
+    "src/trader/execution/engine.py": [
+      {
+        "line": 851,
+        "type": "BaseException",
+        "bound": "cleanup",
+        "body": [
+          "Expr",
+          "Raise"
+        ]
+      }
+    ],
+    "src/trader/execution/protection.py": [
+      {
+        "line": 669,
+        "type": "BaseException",
+        "bound": null,
+        "body": [
+          "Assign",
+          "Raise"
+        ]
+      },
+      {
+        "line": 694,
+        "type": "BaseException",
+        "bound": null,
+        "body": [
+          "Assign",
+          "Raise"
+        ]
+      }
+    ]
+  },
+  "actual_rule": "exec_static._exception_findings lines236-248 unconditionally flags bare/BaseException incl aliases. No EXC1 rethrow/cancellation grant in this rule; SourceService orchestration outside EXECUTION_ROOTS is a scope boundary, not permission to relocate core handlers to evade scan.",
+  "actual_selector": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+  "fixture_guard": "test_a_crash_cannot_be_swallowed includes bare/BaseException/aliased tuples; production predicate scans every execution root/L0 module",
+  "control_flow": {
+    "engine._schedule": "Outer catches Exception+CancelledError only, attempts exactly one end_async for AsyncSliceAdmission; cleanup BaseException is added as note/cause while original remains primary; outer finally always removes local reservation map. SystemExit/custom BaseException from run bypass END (process death/restarter contract), still propagate. Do not narrow cleanup catch or use gather/newTask to lose real owner retention. Actual native END custody not established by SIM AsyncLedger tests.",
+    "ProtectionDesk._checkpoint": "Any checkpoint observer failure latches shared _checkpoint_failed=True then bare raises same error; no clear/retry or physical release. owner=None simulation path returns, prefailed state refuses.",
+    "ProtectionDesk._checkpoint_adjustment": "Same latch+bare rethrow includes missing adjustment port and failed await; may already have persisted preparation, never grants replacement effect."
+  },
+  "bounded_legal_options_NOT_IMPLEMENTED": "For protection wrappers, local completed flag + finally that only sets shared sticky failure when original owned act did not return can preserve all BaseException propagation without a catch; never clear/reinitialize shared failure latch or narrow to Exception. Engine requires exact original primary+cleanup cause/note and delegated END retention; a finally-based rethrow needs exact active cleanup exception accounting, not generic success or async task detachment. Detailed final recommendation remains unfinished; Root stopped expansion before claim/source/rule mutation.",
+  "read_preparation_limitations": [
+    "Initial broad rg included missing tests/arch and truncated output; exact rules/test paths then selected and read.",
+    "Guessed native_paper_order_records/paper_slice glob paths absent; corrected to actual scoped rg result. No empty inventory/authority claim.",
+    "One independent search used canonical checkout for initial protocol names; final actual handlers/pins/rules above read from current W. No stale source verdict."
+  ],
+  "next": "ROOT priority E2 actualRED6 readonly firstfault diagnosis; resume EXC1 only on Root steering after current measured failure.",
+  "source_changes": false,
+  "rule_changes": false,
+  "Git_operations": false,
+  "imports_tests_runtime": false
+}

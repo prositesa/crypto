@@ -1,0 +1,254 @@
+{
+  "source": "0d24812a64659ec7a950fabd428d432bf085d680",
+  "outcomes": {
+    "failed": 3
+  },
+  "seconds": 66.2,
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source_and_metadata_exact": true,
+  "exact_label_absent": true,
+  "files": {
+    "ACTUAL_receipt.json": "0917431acbaf813607c98c240dae6e5e4e5b8e0f20b943823c28ddfd56e0ef5d",
+    "ACTUAL_summary.json": "1432c6cd812c669186d22d21bfc7348f3bbaffc750bea7b4e3fbbc9aa161c223",
+    "ACTUAL_pytest-A.log": "478f4dc7a6ecc0f73c02bf37a8bbe9ccd8db8da9018339a1987167d255bd205e"
+  },
+  "original_fault": [
+    {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    },
+    {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    },
+    {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    }
+  ],
+  "cause": "Before-subject sameoriginalfunding3s capturevalidate succeeds; later originalcollection still rejects event+receipt age; other11 pair predicates remaintrue. Finalapproval assertion remains original andfails. Existingobserver onlybooleanpredicates; do not invent exactfirst/retrytiming or signedage values.",
+  "progress": "Invalidnonlocalevent andRuntimeLifetimeChanged secondary errors absentfromnewfailure list; no claimallgenuinecontrols orwholephasepassed.",
+  "next": "Repair actual testtimeline/negativecontrolplacement underfixedsourceage, preserving all genuine3 approval/noFULL/receipt/originalsource oracles and all donor/refusal coverage. No age/deadline/maths/Source authority relaxation."
+}

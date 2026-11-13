@@ -1,0 +1,196 @@
+{
+  "status": "ORDINARY_TWO_PARENT_DEPENDENCY_MERGE_COMMITTED_PUSHED_VERIFIED_SOURCE_ONLY",
+  "branch": "codex/p6-current-status-startup",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-current-status-startup",
+  "head": "56655d931b03089351700a40ca314ed7393d9476",
+  "tree": "6b5dc541fb0908e0e1a15e9e8545b08973b9d24e",
+  "parents": [
+    "8391c91f7329c07db95e7dafc9918f9a32c4f71d",
+    "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+  ],
+  "merge_base": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+  "git_tree_file_count": 2507,
+  "count_method": "Git/index metadata only; no generic protected-NAME physical inventory",
+  "remote_head_verified": "56655d931b03089351700a40ca314ed7393d9476",
+  "claim_sha256": "8d9381870da0ba416037cb3c4ab0ebcce3f7e78a5f90b8c19597398754bed263",
+  "selected_contract_sha256": "c70a61bc14fdc9fbd1c919654ff2da10137a3d6cfd32c91aeaccbb5a2e16039e",
+  "exact_future_claim": "20production/new5tests/serializedMANIFEST1; CoreRunner7+SafeBox10 disjoint, final3Rootonly",
+  "pre17": "UNHOOKED",
+  "VERSION": "HELD",
+  "actual20_author_release": false,
+  "actual20_source_implementation": "ABSENT_AND_CLAIM_BEFORE_STATES_HELD",
+  "named_parent_sources_exact": {
+    "DATA6": {
+      "src/trader_domain/brain_wire.py": {
+        "sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+        "oid": "89e43ead6b016a2224b2a300ce1fbb1fb0d41082",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      },
+      "src/trader_domain/brain_ids.py": {
+        "sha256": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+        "oid": "640b28d8b7e79e658a7927f04158c0575050d2f8",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      },
+      "src/trader_safebox/attestd/status_protocol.py": {
+        "sha256": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+        "oid": "21da42fce9a16683bb5e949f53ae9e10c9e701f4",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      },
+      "tests/unit/brain/test_current_account_status_wire.py": {
+        "sha256": "bb6c1a5ae071e4ac1638622c56684a97889670ef1bc74e46aec0cb77bf210dce",
+        "oid": "8bbccce368fc0ca606eed1b21c574a7cef141714",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      },
+      "tests/unit/brain/test_current_status_ids.py": {
+        "sha256": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+        "oid": "b4b8aefe9a462c7273f4553c46189404afaf1e34",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      },
+      "tests/safebox/attestd/test_current_account_status_protocol.py": {
+        "sha256": "34006c6604219650eb0910693c2b7ffc17d51431ae7323a4cad771a4ea4d63f2",
+        "oid": "2790ddef45812736b49ce91aeaa7f3a2f9815b10",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      }
+    },
+    "TIMER8": {
+      "src/trader/agent/brain/budget.py": {
+        "sha256": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "oid": "986f44cdcab53d4552ab03fe6a99f95f8882c4df",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      },
+      "src/trader/agent/brain/canary_schedule_history.py": {
+        "sha256": "884282bd4cb40d64a1f3d7277e2720021cbce82cb1860077fc8a6125ada41d0d",
+        "oid": "a972776b83d0d3515c678953842e485d9007cbaf",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      },
+      "src/trader/sys/service/brain_canary_schedule.py": {
+        "sha256": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+        "oid": "ae9d887c010993c8e4f2e231f099844b5a300b58",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      },
+      "src/trader_domain/brain_canary_schedule.py": {
+        "sha256": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "oid": "476aa6961dfae4eca86ac385a884efa02f9acdf3",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      },
+      "tests/unit/brain/test_canary_budget_availability.py": {
+        "sha256": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "oid": "c5e102cce874d60370fec1df7d7f3da18484fc35",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      },
+      "tests/unit/brain/test_canary_schedule_history.py": {
+        "sha256": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "oid": "16bb23db0d397ae8941559241daa42c8580e6b93",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      },
+      "tests/unit/brain/test_canary_schedule_ids.py": {
+        "sha256": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac",
+        "oid": "810b8316a7dba8add32ffdd9711b3d1d162c9b32",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      },
+      "tests/unit/service/test_brain_canary_backoff.py": {
+        "sha256": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+        "oid": "e535e8f61d1ac07436d16ee176b28891860256fb",
+        "parent": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c"
+      }
+    },
+    "MF319": {
+      "src/trader_safebox/data/MANIFEST.toml": {
+        "sha256": "446f06af5281becae4c5bd1c5b330393ef1de9086c15ff6adae219d8ed641b51",
+        "oid": "c48d4fae37ce97af185dc06a4abdf31c132c5e6b",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      }
+    },
+    "ROOT_FIXED": {
+      "deploy/router/brain_root_policy.py": {
+        "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+        "oid": "8b87bd694e190bc62dab7d38fb0763a996a882df",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      },
+      "deploy/router/brain_spawn_helper.py": {
+        "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+        "oid": "566f881c233d026f4d4959598029c8f06dd65db0",
+        "parent": "8391c91f7329c07db95e7dafc9918f9a32c4f71d"
+      }
+    }
+  },
+  "all_non_doc_Git_entries": "EXACT_THREE_WAY_PARENT_UNION_BEFORE_AND_AFTER",
+  "non_doc_entry_count": 2504,
+  "no_source_manual_edit_or_deletion": true,
+  "actual_conflicts": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "AGENTS": "Git auto-merge verified every additive instruction from both original parents",
+  "document_resolution": "Full actual three-way parent/stage/conflict bytes preserved; both disjoint ledger append blocks retained; fresh canonical HF reconciled with one current STARTUP Now/row/summary and parent HF recovery references",
+  "resolved_docs_sha256": {
+    "AGENTS.md": "6976413b526183e6485cfadfc04d44db0ec4a11a7b2ddce6c59fa67679f25650",
+    "docs/HANDOFF.md": "b9ab4c948a23d6d6eb32edf2c6a03fddb30bd3c699b9f18385a94928bc83a198",
+    "docs/spec/mistakes-ledger.md": "570d2292e9cc78ca7bd0a9933d4f8c6c95c7d9aae7216dd8702480ec5dfd9703"
+  },
+  "package_grant_inputs": {
+    "pyproject.toml": {
+      "git_entry": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf"
+      },
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "matches_exact_parent_union": true
+    },
+    "tests/architecture/rules/scope.py": {
+      "git_entry": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b3c40cf3bec597e37d00a8f8367e1901e0141c57"
+      },
+      "sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+      "matches_exact_parent_union": true
+    },
+    "tests/architecture/rules/imports.py": {
+      "git_entry": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "435369b00fb29a2c72eddbca13c30a25cac68a05"
+      },
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "matches_exact_parent_union": true
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "git_entry": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "3a92dea18508ec6cd9e0d790aeb8f66c5d1f5baf"
+      },
+      "sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+      "matches_exact_parent_union": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "git_entry": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7d03f2af9747ebc1562d01af290688dbde6debd9"
+      },
+      "sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+      "matches_exact_parent_union": true
+    }
+  },
+  "MF319": {
+    "sha256": "446f06af5281becae4c5bd1c5b330393ef1de9086c15ff6adae219d8ed641b51",
+    "original_host_qualification_sha256": "1e4e7d5315cbda2a22fbec319d30a70d44414e39c074cf4ee88c38bafe93cfc7",
+    "rows": 319,
+    "bytes_fixed": true,
+    "no_metadata_rewrite_or_new_qualification": true
+  },
+  "component_evidence_reused_not_inherited_union_gate": {
+    "DATA": "4a852 original17affectedA8907PASS/CLEAN259c4999",
+    "HTTP": "6f4 original8affectedA3253PASS/CLEAN74c19cb7",
+    "Timer_repaired_human1": "a4d actual1PASS/CLEAN5c0600b0e119fd3b3692f625f80d3f90db0c88d01e61404042445587b25d4058",
+    "Timer_remaining78": "a4d actual77PASS1FAIL/CLEAN42c94ae617af6b8f6f6228d20a92c507942843bc0b052e10f3fa2ed4dd437e2e; sameowner test-only diagnosis/repair active, original77 reused/failed1-only next",
+    "no_fresh_whole80_or_union_gate": true
+  },
+  "next_exact_action": "Root verifies this source freeze; later ordinary-integrates exact Timer fixture repair after diagnosis/failed1 qualification if safe, then explicitly releases disjoint CoreRunner7 and SafeBox10. Final3/MF remain serialized Root-only, no executable family before genuine Homes/cohort/default/currentness/required acceptance.",
+  "commit_preparation_refusal": "Metadata dictionary syntax typo was refused by Python before any command; exact bad fragment and correction retained in COMMIT_PREPARATION_REFUSAL.json; only unexecuted preservation retried",
+  "no_tests_gates_native_PR_main_merge_rebase_reset_force_sync_or_source_fix_actions": true,
+  "phase6_closed": false
+}

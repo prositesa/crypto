@@ -1,0 +1,40 @@
+{
+ "label": "PRE-P6-HTTP-ADMISSION-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T13:33:30.326100+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 438064,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.1,
+   "tail": "{\"files\": 2504, \"directories\": 204, \"skipped\": 0}",
+   "files": 2504,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 2070.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3253
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

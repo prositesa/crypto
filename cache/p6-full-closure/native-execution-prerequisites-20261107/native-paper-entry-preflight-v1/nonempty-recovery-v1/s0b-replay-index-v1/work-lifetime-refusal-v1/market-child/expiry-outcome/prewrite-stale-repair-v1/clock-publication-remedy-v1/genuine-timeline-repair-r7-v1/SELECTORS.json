@@ -1,0 +1,37 @@
+{
+  "status": "LITERAL_AST_SELECTORS_VERIFIED_RUNTIME_UNRUN",
+  "candidate_sha256": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+  "definitions": {
+    "test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision": {
+      "parameter": "metadata_change",
+      "values": [
+        "quality",
+        "probe",
+        "invalidate"
+      ],
+      "line": 2241,
+      "end_line": 2320
+    },
+    "test_genuine_stale_refusal_matrix_retires_without_recollection": {
+      "parameter": "metadata_change",
+      "values": [
+        "quality",
+        "probe",
+        "invalidate"
+      ],
+      "line": 2359,
+      "end_line": 2420
+    }
+  },
+  "selectors": [
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]"
+  ],
+  "count": 6,
+  "no_reserved_request": true,
+  "dynamic_collection": "UNRUN"
+}

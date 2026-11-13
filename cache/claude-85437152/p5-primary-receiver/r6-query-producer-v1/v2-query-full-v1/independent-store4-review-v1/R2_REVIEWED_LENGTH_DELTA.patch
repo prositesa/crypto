@@ -1,0 +1,121 @@
+--- R1/src/trader/store/repos/paper.py
++++ R2/src/trader/store/repos/paper.py
+@@ -5611,6 +5611,7 @@
+         id_of,
+         key_get,
+         kind_of,
++        length_of,
+         original,
+         tuple_of,
+         validate,
+@@ -5633,7 +5634,7 @@
+                 )
+                 if not candidates:
+                     return None
+-                if len(candidates) != 1:
++                if length_of(candidates) != 1:
+                     raise error_kind("PAPER_PRIMARY_QUERY_ONE_ORIGINAL_FULL_REQUIRED")
+                 record = candidates[0]
+             else:
+@@ -5999,6 +6000,7 @@
+     )
+     source_scope = globals()
+     paper_kind = PaperRepository
++    length_of = len
+     journal_kind = PaperRiskRepository
+     read_check_fn = PaperRepository._primary_read_check  # noqa: SLF001 -- Original issued Work/Store custody.
+     saved_fn = PaperRepository._primary_query_saved  # noqa: SLF001 -- Original issued Work/Store custody.
+@@ -6060,7 +6062,7 @@
+         )
+     )
+     surfaces: tuple[tuple[Any, ...], ...] = ()
+-    closed_role_width = len(("code", "closure", "cells", "defaults", "keywords"))
++    closed_role_width = length_of(("code", "closure", "cells", "defaults", "keywords"))
+     work_check = NativePaperWork.check
+     work_code, work_scope = work_check.__code__, work_check.__globals__
+     active_get, active_values = active.get, active.values
+@@ -6085,14 +6087,14 @@
+                 row for row in issuer.economic if any_true(row[0] == item[0] for item in expected)
+             )
+             if (
+-                len(rows) != len(expected)
++                length_of(rows) != length_of(expected)
+                 or any_true(
+                     not any_true(
+                         name == row[0]
+                         and fn is row[1]
+                         and method is row[4]
+-                        and kind_of(row[2]) is tuple
+-                        and len(row[2]) == closed_role_width
++                        and kind_of(row[2]) is tuple_of
++                        and length_of(row[2]) == closed_role_width
+                         for row in rows
+                     )
+                     for name, fn, method in expected
+@@ -6198,6 +6200,7 @@
+             id_of,
+             key_get,
+             kind_of,
++            length_of,
+             original,
+             tuple_of,
+             validate,
+--- R1/tests/unit/store/test_paper_primary_effect_completion_v2_full.py
++++ R2/tests/unit/store/test_paper_primary_effect_completion_v2_full.py
+@@ -48,7 +48,7 @@
+ from trader_domain.paper_financial import encode_financial
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Iterator
++    from collections.abc import Iterator, Sized
+     from types import CodeType, FrameType
+ 
+     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+@@ -196,6 +196,7 @@
+                 ):
+                     journal._query_completion_data(writer, foreign)
+             assert journal._query_completion_data(writer, delivery) is data
++            _length_alias_refuses(journal, writer)
+         with pytest.raises(
+             RepositoryConflictError,
+             match=r"^PAPER_PRIMARY_QUERY_UNISSUED_OR_USED_COMPLETION_DELIVERY$",
+@@ -268,6 +269,39 @@
+     result = cells[name].cell_contents
+     assert type(result) is FunctionType
+     return result
++
++
++def _length_alias_refuses(journal: PaperRiskRepository, writer: WriterConnection) -> None:
++    """Actual active pending-Q: donated len must never run before refusal."""
++    missing = object()
++    previous = vars(defining_paper).get("len", missing)
++    calls: list[bool] = []
++
++    def donated(value: Sized) -> int:
++        calls.append(True)
++        return len(value)
++
++    vars(defining_paper)["len"] = donated
++    try:
++        with pytest.raises(
++            RepositoryConflictError,
++            match=r"^PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_PRODUCER_REQUIRED$",
++        ):
++            defining_paper._primary_query_completion_originals()
++        assert calls == []
++        with pytest.raises(
++            RepositoryConflictError,
++            match=r"^PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_PRODUCER_REQUIRED$",
++        ):
++            journal._query_completion_data(writer)
++        assert calls == []
++    finally:
++        if previous is missing:
++            del vars(defining_paper)["len"]
++        else:
++            vars(defining_paper)["len"] = previous
++    defining_paper._primary_query_completion_originals()
++    assert journal._query_completion_data(writer) is not None
+ 
+ 
+ def _invoke_guard_boundary(operation: FunctionType, values: dict[str, object]) -> None:

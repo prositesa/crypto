@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-timers-human-rejected-base1",
+ "label": "DIAG-P6-TIMERS-HUMAN-BASE1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-TIMERS-HUMAN-BASE1-A",
+  "--",
+  "tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin"
+ ],
+ "before": {
+  "utc": "2026-11-13T14:03:24Z",
+  "head": "64ade38a4d0cfb302b556c3a108469ff81bf9910",
+  "tree": "996e1338f9457da6d83bc58c615ff905b8e94583",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "a1a1a7a882496b84e14c5a07c4fbe81e399256a099dcb2b80a1371a73eeb36ec"
+ },
+ "after": {
+  "utc": "2026-11-13T14:03:56Z",
+  "head": "64ade38a4d0cfb302b556c3a108469ff81bf9910",
+  "tree": "996e1338f9457da6d83bc58c615ff905b8e94583",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "a1a1a7a882496b84e14c5a07c4fbe81e399256a099dcb2b80a1371a73eeb36ec"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin",
+  "RED DIAG-P6-TIMERS-HUMAN-BASE1-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

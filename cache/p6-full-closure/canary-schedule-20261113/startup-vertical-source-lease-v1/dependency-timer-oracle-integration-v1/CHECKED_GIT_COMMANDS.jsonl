@@ -1,0 +1,14 @@
+{"args": ["branch", "--show-current"], "returncode": 0, "stdout": "codex/p6-current-status-startup\n", "stderr": ""}
+{"args": ["rev-parse", "HEAD"], "returncode": 0, "stdout": "56655d931b03089351700a40ca314ed7393d9476\n", "stderr": ""}
+{"args": ["rev-parse", "MERGE_HEAD"], "returncode": 0, "stdout": "c9908b53cea08396bf32df270b0de806faaf7c25\n", "stderr": ""}
+{"args": ["write-tree"], "returncode": 0, "stdout": "e3c90e642ed19648ca3f8315ed89e01ea4de2316\n", "stderr": ""}
+{"args": ["diff", "--name-only"], "returncode": 0, "stdout": "", "stderr": ""}
+{"args": ["commit", "-m", "Merge timer signin oracle dependency and release startup source owners"], "returncode": 0, "stdout": "[codex/p6-current-status-startup be801fe51] Merge timer signin oracle dependency and release startup source owners\n", "stderr": "Recorded resolution for 'docs/HANDOFF.md'.\n"}
+{"args": ["rev-parse", "HEAD"], "returncode": 0, "stdout": "be801fe51e39bffa0bae28c1032a4374f577d627\n", "stderr": ""}
+{"args": ["rev-parse", "HEAD^{tree}"], "returncode": 0, "stdout": "e3c90e642ed19648ca3f8315ed89e01ea4de2316\n", "stderr": ""}
+{"args": ["show", "-s", "--format=%P", "HEAD"], "returncode": 0, "stdout": "56655d931b03089351700a40ca314ed7393d9476 c9908b53cea08396bf32df270b0de806faaf7c25\n", "stderr": ""}
+{"args": ["status", "--porcelain=v1", "--untracked-files=all"], "returncode": 0, "stdout": "", "stderr": ""}
+{"args": ["push", "origin", "HEAD:refs/heads/codex/p6-current-status-startup"], "returncode": 0, "stdout": "", "stderr": "To https://github.com/prositesa/crypto.git\n   56655d931b..be801fe51e  HEAD -> codex/p6-current-status-startup\n"}
+{"args": ["ls-remote", "--heads", "origin", "refs/heads/codex/p6-current-status-startup"], "returncode": 0, "stdout": "be801fe51e39bffa0bae28c1032a4374f577d627\trefs/heads/codex/p6-current-status-startup\n", "stderr": ""}
+{"args": ["status", "--porcelain=v1", "--untracked-files=all"], "returncode": 0, "stdout": "", "stderr": ""}
+{"args": ["diff", "--cached", "--name-only"], "returncode": 0, "stdout": "", "stderr": ""}

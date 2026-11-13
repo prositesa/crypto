@@ -1,0 +1,27 @@
+{
+  "format": "root.native-http3-window-release.v1",
+  "at": "2026-11-13T14:30:52.708219+00:00",
+  "owner": "Root Codex01a1d35d / win-naji",
+  "status": "RELEASED_EXCLUSIVE_TO_ROOT_HTTP3_ONLY_NOT_GLOBAL_FREE_WINDOW",
+  "original_cleanup_result_sha256": "d2344883fa44237de4c563760163b90168127bdde05a55e07373d4b429e47c3c",
+  "root_cleanup_verification_sha256": "cbf96006bb53152c73fba68a5b54718e1b7e89d2ff7262db65ea256eefd35e62",
+  "source_head": "a131a786b3aefa4d9bd5419aa5e2c0e2239d311d",
+  "current_PR188_delta_from_source": [
+    "docs/HANDOFF.md"
+  ],
+  "pregate": "current-http-test2-pregate-r2/RESULT.json",
+  "reuse_source_IR": "76463c519cbcc79a97d961df268856a75cd21593f7f43a25f64ecb30b37316e5",
+  "selectors_sha256": "6c4703cb6f896f4fe5e58dcba01aa681470ee4d237cfeb04c7ce3df4f0cee979",
+  "selectors": [
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_real_connection_is_retired_before_request_completion",
+    "tests/contract/transport/test_lifecycle.py::test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup",
+    "tests/contract/transport/test_lifecycle.py::test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff"
+  ],
+  "expected_cases": 6,
+  "command_mode": "router-pytest",
+  "leg": "A",
+  "runner": "Original governed linux_gate.py trader-test172.31.0.3 native aarch64; snapshot locked deps only testvenv allowed",
+  "no_other_native_role_run": true,
+  "C186": "UNKNOWN_UNCHANGED_NEVER_REPLAY",
+  "phase_acceptance": false
+}

@@ -1,0 +1,185 @@
+{
+  "owner": "/root/recovery_source",
+  "status": "ACTUAL_RED6_FIRST_BOUNDARY_IDENTIFIED_ORIGINAL_EXCEPTION_UNMEASURED",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-paired7-changed6-r7-a\\.cache\\linux-gate\\DIAG-E2-PAIRED7-CHANGED6-R7-A\\run-0001",
+  "summary": {
+    "sha256": "0dcb512848a4887b42032435eae27992af9b0d6eaa5044f3edb06f95b3328877",
+    "verdict": "RED",
+    "exit": 1,
+    "failed": 6,
+    "passed": 0,
+    "seconds": 98.2,
+    "python": "3.14.8"
+  },
+  "raw_log_sha256": "14719f2a2f55be345fa8951d3b32f3be064b8a96123bbabc7e0b7683458fae0d",
+  "source_identity_note": "summary.head=unknown; Root reports source3f133/all2589 held. No Git/whole-gate source qualification inferred here. Read-only relevant W/run-checkout file equality listed.",
+  "failures_scalar_only": [
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "BEFORE_PRIMARY_APPROVAL": true,
+      "CALC_FAILURE": true,
+      "secondary_lifetime_refusal": true
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+      "BEFORE_PRIMARY_APPROVAL": true,
+      "CALC_FAILURE": true,
+      "secondary_lifetime_refusal": true
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+      "BEFORE_PRIMARY_APPROVAL": true,
+      "CALC_FAILURE": true,
+      "secondary_lifetime_refusal": true
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "BEFORE_PRIMARY_APPROVAL": true,
+      "CALC_FAILURE": true,
+      "secondary_lifetime_refusal": false
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "BEFORE_PRIMARY_APPROVAL": true,
+      "CALC_FAILURE": true,
+      "secondary_lifetime_refusal": true
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "BEFORE_PRIMARY_APPROVAL": true,
+      "CALC_FAILURE": true,
+      "secondary_lifetime_refusal": false
+    }
+  ],
+  "secondary_lifetime_cases_in_summary": 4,
+  "first_observed_fault": "All6 first assertion at primary_observed::_prepare_original_primary_for_source_error line752: original intake.answer.approval is None, BEFORE_PRIMARY_APPROVAL/CALC_FAILURE. _controlled_manual_chain2169 is active-yield/teardown in surrounding trace, not the approval call itself.",
+  "trace_sites": [
+    {
+      "log_line": 416,
+      "source": "tests/unit/service/test_native_paper_primary_observed.py",
+      "source_line": 752,
+      "reported_type": "AssertionError"
+    },
+    {
+      "log_line": 976,
+      "source": "tests/unit/service/test_native_paper_primary_observed.py",
+      "source_line": 752,
+      "reported_type": "AssertionError"
+    },
+    {
+      "log_line": 1536,
+      "source": "tests/unit/service/test_native_paper_primary_observed.py",
+      "source_line": 752,
+      "reported_type": "AssertionError"
+    },
+    {
+      "log_line": 1893,
+      "source": "tests/unit/service/test_native_paper_primary_observed.py",
+      "source_line": 752,
+      "reported_type": "AssertionError"
+    },
+    {
+      "log_line": 1936,
+      "source": "tests/unit/service/test_native_paper_primary_observed.py",
+      "source_line": 752,
+      "reported_type": "AssertionError"
+    },
+    {
+      "log_line": 2387,
+      "source": "tests/unit/service/test_native_paper_primary_observed.py",
+      "source_line": 752,
+      "reported_type": "AssertionError"
+    }
+  ],
+  "before_target": "_genuine_query calls this prepare at84 BEFORE engine.submit and BEFORE yield. Store3 and lifecycle2 never enter their scenario body. Receiver test calls same prepare271 BEFORE engine.submit/key/receiver/read. No Q FULL/completion/oneuse/rollback/budget-cut oracle reached.",
+  "stage_evidence": "Root reports actual EVALUATE_FAULT/collection and same identity inputs_hash680bd469. RiskEngine._decide sets stage=collection immediately before awaited original source.collect and calls _evaluate_fault from except Exception; BaseException/cancellation remain propagated. Same identity hash identifies refusal input/stage, NOT original exception, funding/age cause, or equal underlying causes across all6.",
+  "not_established": [
+    "Original collection exception type/code/trace",
+    "Funding, age, deadline or budget violation",
+    "All6 same underlying exception",
+    "E2 source exoneration (changed dependency/census can affect earlier collection)",
+    "Any target/runtime qualification"
+  ],
+  "observer": {
+    "existing": "primary_effect_receiver::_observe_original_evaluate_fault at2468",
+    "contract": "Original RiskEngine._evaluate_fault PY_START fixedCode; sys.exception current actual failure; bounded8rows/16traceframes, exact original funding._forecast frame only scalar predicate helper; no exception str/args or giant repr, no extra exchange/API/Source mutation; original callback refs and monitoring owner/local/global masks retired.",
+    "minimal_proposal_NOT_IMPLEMENTED": "Formal Root claim ONLY primary_observed::_prepare_original_primary_for_source_error. Function-local runtime import existing primary_effect_receiver observer (module already initialized at test execution, avoids top-level dependency cycle), then wrap only ORIGINAL `intake = await original.intake.evaluate(original.intent, original occupancy)` in existing context. Keep deadline and every assertion/call/order unchanged. One literal failed case records original collection exception, no repeated whole6 until concrete cause repair.",
+    "why_not_generic_fixture": "This exact prepare is common to all6 and excludes broader controlled-market/bootstrap lifetime. Wrapping _genuine_query alone misses direct receiver_reads case; wrapping _controlled_manual_chain is broader than needed."
+  },
+  "source_pins": {
+    "tests/unit/service/test_native_paper_primary_observed.py": {
+      "W": "8a3d3963e5c795f8381dac3cd33e2ccdb67a6d429b3f6247384bbf30ee018755",
+      "run_checkout": "8a3d3963e5c795f8381dac3cd33e2ccdb67a6d429b3f6247384bbf30ee018755",
+      "same": true
+    },
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "W": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+      "run_checkout": "22c5a28ca93dca06436e7b80fc11b23fbe520389d8c534f8e9d1742344af5d56",
+      "same": false
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "W": "4a63fea9b85f86c8c90eff2c4f35519dd9571533c7b9d33f6df7ba8c95bd46bb",
+      "run_checkout": "4a63fea9b85f86c8c90eff2c4f35519dd9571533c7b9d33f6df7ba8c95bd46bb",
+      "same": true
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "W": "4333ac921ff4afaed1092eb8eed2e44d6db0f18c256bdb95888c4dd7534f1826",
+      "run_checkout": "4333ac921ff4afaed1092eb8eed2e44d6db0f18c256bdb95888c4dd7534f1826",
+      "same": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "W": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+      "run_checkout": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+      "same": true
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "W": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "run_checkout": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "same": true
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": {
+      "W": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+      "run_checkout": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+      "same": true
+    },
+    "src/trader/risk/engine.py": {
+      "W": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "run_checkout": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "same": true
+    }
+  },
+  "function_pins": {
+    "tests/unit/service/test_native_paper_primary_observed.py::_prepare_original_primary_for_source_error": {
+      "line": 741,
+      "end": 755,
+      "AST_sha256": "27bec7a0e22b916c17616477e0459e88445ae2956a7bb26832c76861c2180094",
+      "raw_text_sha256": "0a87b7ca528beb55a65e3f78a9db21e5a593b0432bd825710bd5754dcb9dd7b0"
+    },
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::_observe_original_evaluate_fault": {
+      "line": 2468,
+      "end": 2544,
+      "AST_sha256": "8ba55996ab96dd6693b6d0b9c82a73380f44816cc28e6a6125649c562bc41c59",
+      "raw_text_sha256": "500198aeff50e723f5ad989b4512fe2d98c145a550ffd6c84e84f0370cd029c3"
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py::_genuine_query": {
+      "line": 74,
+      "end": 92,
+      "AST_sha256": "6bfdd52ce1902510a84a79b24678b30a7b03eb7dbb62565656b3b334df27ba27",
+      "raw_text_sha256": "02e495bc25109e2a41d58da6ed3017755a0c997dce4075d75b1a50bb4ba90167"
+    },
+    "tests/unit/service/test_native_paper_system_journal.py::_actual_setting_chain": {
+      "line": 518,
+      "end": 566,
+      "AST_sha256": "ad309dd8c3413a9a3b69d1b55709e0c61c3f6f2eccc59edfff1e64a58e740e20",
+      "raw_text_sha256": "169e141253acbf4382a1bf9e4234f3e5548c379e0f4f5f1582e4de5ef45bbe72"
+    }
+  },
+  "preparation_limitations": [
+    "Initial summary tool read included pretruncated pytest repr; all retained evidence here is scalar/flags/code sites only, raw logs remain original Root files.",
+    "Earlier lookup checked BEFORE marker in order_records rather than primary_observed; actual bounded traceback resolves exact first function and source pin."
+  ],
+  "next": "Await Root formal diagnostic claim; no candidate/source edit, no import/run, no age/deadline/budget/guard relaxation.",
+  "physical_source_changes": false,
+  "Git_operations": false,
+  "product_imports_or_runtime": false
+}

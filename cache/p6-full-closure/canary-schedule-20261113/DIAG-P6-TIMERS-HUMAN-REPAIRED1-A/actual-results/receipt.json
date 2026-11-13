@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-timers-human-rejected-repaired1",
+ "label": "DIAG-P6-TIMERS-HUMAN-REPAIRED1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-TIMERS-HUMAN-REPAIRED1-A",
+  "--",
+  "tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin"
+ ],
+ "before": {
+  "utc": "2026-11-13T14:19:21Z",
+  "head": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c",
+  "tree": "b4ae5ac4dc77ef1342188b19dd8fc98ea41f05fc",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "478c9247405f4f6259d325f93997cc4bb57f129c6219f0d03b30edd3efee3044"
+ },
+ "after": {
+  "utc": "2026-11-13T14:20:11Z",
+  "head": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c",
+  "tree": "b4ae5ac4dc77ef1342188b19dd8fc98ea41f05fc",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "478c9247405f4f6259d325f93997cc4bb57f129c6219f0d03b30edd3efee3044"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-TIMERS-HUMAN-REPAIRED1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

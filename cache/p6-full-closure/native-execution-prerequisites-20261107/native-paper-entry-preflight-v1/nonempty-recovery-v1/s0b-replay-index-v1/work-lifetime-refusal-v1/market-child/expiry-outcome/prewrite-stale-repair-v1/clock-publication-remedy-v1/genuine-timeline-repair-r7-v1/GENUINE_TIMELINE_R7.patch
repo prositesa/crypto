@@ -1,0 +1,200 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -67,6 +67,7 @@
+ )
+ from trader.execution.engine import ExecStatus
+ from trader.risk import clock_source as clock_input_source
++from trader.risk import engine as risk_engine
+ from trader.risk import memory_store as clock_owner
+ from trader.risk import native_paper as native_work
+ from trader.risk.engine import RiskEngine
+@@ -1109,11 +1110,15 @@
+     work: NativePaperWork,
+     metadata_change: str,
+     monkeypatch: pytest.MonkeyPatch,
++    *,
++    negative_controls: bool = True,
+ ) -> None:
+     if metadata_change == "quality":
+         _advance_original_decision_quality(actual, work)
+     else:
+-        await _advance_original_decision_clock(case, metadata_change, monkeypatch, work)
++        await _advance_original_decision_clock(
++            case, metadata_change, monkeypatch, work, negative_controls=negative_controls
++        )
+     current, before = (case.owner._capture_root(), work._before)
+     assert current is not before
+     assert current.head == before.head
+@@ -1954,12 +1959,20 @@
+ 
+ 
+ async def _advance_original_decision_clock(
+-    case: InitialCase, mode: str, monkeypatch: pytest.MonkeyPatch, work: NativePaperWork
++    case: InitialCase,
++    mode: str,
++    monkeypatch: pytest.MonkeyPatch,
++    work: NativePaperWork,
++    *,
++    negative_controls: bool = True,
+ ) -> None:
+     """Only the actual bound Clock service may produce a successor observation."""
+     before = case.owner._capture_root()
+     if mode == "probe":
+-        await _actual_original_probe_operand_controls(case, work, monkeypatch)
++        if negative_controls:
++            await _actual_original_probe_operand_controls(case, work, monkeypatch)
++        else:
++            assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+     else:
+         assert mode == "invalidate"
+         case.clock.service.invalidate()
+@@ -2266,10 +2279,13 @@
+                         assert work._task is subject
+                         assert work._physical_commit is None
+                         await _advance_genuine_stale_metadata(
+-                            actual, case, work, metadata_change, monkeypatch
++                            actual,
++                            case,
++                            work,
++                            metadata_change,
++                            monkeypatch,
++                            negative_controls=False,
+                         )
+-                        _actual_stale_work_refusal_controls(work, monkeypatch)
+-                        _actual_clock_publication_refusals(work, monkeypatch)
+                         start.set()
+                         await read_cases._stage(case, stale_returned, subject)
+                         result = _actual_no_effect_stale_return(case, work, returns[0])
+@@ -2289,6 +2305,106 @@
+                         assert case.runtime.repository is case.owner
+                         assert not case.owner._works
+                         assert not case.runtime._job.uncollected
++                        assert await case.paper.owner.run(
++                            lambda writer: not writer.transaction_active
++                        )
++                    except BaseException as error:
++                        errors.append(error)
++                        raise
++                    finally:
++                        start.set()
++                        stale.set()
++                        full.set()
++                        await _join_stale_subject(subject, errors[0] if errors else None)
++
++    asyncio.run(scenario())
++
++
++async def _one_original_decision_commit(
++    actual: system_cases._ActualSettingChain, case: InitialCase
++) -> Stale:
++    """One genuine approved unit and commit; no post-matrix collection or invented retry."""
++    original = actual.original
++    assert original.risk._repository is case.owner
++    async with original.risk._repository.admission(original.intent.book):
++        step = await original.risk._decide(original.intent)
++        if type(step) is not risk_engine._Unit:
++            raise AssertionError("original single decision did not produce a unit")
++        if step.answer.approval is None:
++            raise AssertionError("original single decision was not approved")
++        outcome = await original.risk._commit(case.owner, step.unit)
++        if type(outcome) is not Stale:
++            raise AssertionError("original metadata-only commit did not return Stale")
++        return outcome
++
++
++def _actual_negative_work_retired(case: InitialCase, work: NativePaperWork) -> None:
++    """Observe the same original retirement; no registry or completed-result DATA is seeded."""
++    assert work._consumed
++    assert work not in case.owner._works
++    assert work not in case.paper._native_returns
++    assert work not in case.paper._native_commits
++    assert work._physical_commit is None
++    assert work._accounted_root is None
++    with pytest.raises(InvalidCommit):
++        work.check_prewrite()
++    with pytest.raises(InvalidCommit):
++        work.stale_decision()
++    assert not case.owner._closed
++    assert case.runtime.repository is case.owner
++    assert not case.runtime._job.uncollected
++
++
++@pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
++def test_genuine_stale_refusal_matrix_retires_without_recollection(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
++) -> None:
++    """All original negative families use a fresh genuine context and no aged second collect."""
++
++    async def scenario() -> None:
++        errors: list[BaseException] = []
++        with _preserve_stale_control_error(errors):
++            async with (
++                read_cases._active_case(initial_inputs, monkeypatch) as active,
++                system_cases._actual_setting_chain(active, initial_inputs) as actual,
++            ):
++                case = active.case
++                census = await physical_census(case)
++                await _fresh_actual_manual_funding(actual, case)
++                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
++                    (
++                        entered,
++                        start,
++                        stale_returned,
++                        stale,
++                        _full_returned,
++                        full,
++                        selected,
++                        returns,
++                    ) = gates
++                    subject = asyncio.create_task(_one_original_decision_commit(actual, case))
++                    try:
++                        await read_cases._stage(case, entered, subject)
++                        (work,) = selected
++                        assert case.owner._works[work] is work._capture
++                        assert work._task is subject
++                        assert work._physical_commit is None
++                        await _advance_genuine_stale_metadata(
++                            actual, case, work, metadata_change, monkeypatch
++                        )
++                        _actual_stale_work_refusal_controls(work, monkeypatch)
++                        _actual_clock_publication_refusals(work, monkeypatch)
++                        start.set()
++                        await read_cases._stage(case, stale_returned, subject)
++                        result = _actual_no_effect_stale_return(case, work, returns[0])
++                        assert await physical_census(case) == census
++                        await _restore_invalidated_clock_before_recollection(
++                            case, work, result, metadata_change
++                        )
++                        stale.set()
++                        assert await subject is result.result
++                        _actual_negative_work_retired(case, work)
++                        assert await physical_census(case) == census
+                         assert await case.paper.owner.run(
+                             lambda writer: not writer.transaction_active
+                         )
+@@ -2559,6 +2675,13 @@
+                 raise
+ 
+ 
++def _bounded_relative_age_ns(value: object) -> int | None:
++    """Relative selected-local diagnostic only; never read a Clock or print an epoch."""
++    if type(value) is int and -(1 << 63) <= value < (1 << 63):
++        return value
++    return None
++
++
+ def _original_funding_pair_facts(local: Mapping[str, Any]) -> dict[str, object]:
+     """Predicates from immutable locals of the original failed forecast, no fresh read."""
+     if not all(
+@@ -2596,6 +2719,11 @@
+         "settlement_after_original_point": mark.next_funding_ms * 1_000_000 > point.utc_ns,
+         "original_receipt_age_in_limit": 0 <= point.mono_ns - received <= age,
+         "original_event_age_in_limit": 0 <= point.utc_ns - mark.event_ms * 1_000_000 <= age,
++        "original_signed_receipt_age_ns": _bounded_relative_age_ns(point.mono_ns - received),
++        "original_signed_event_age_ns": _bounded_relative_age_ns(
++            point.utc_ns - mark.event_ms * 1_000_000
++        ),
++        "original_max_age_ns": _bounded_relative_age_ns(age),
+         "original_body_page_point_order": observation.body_available_mono_ns
+         <= observation.page_accepted_mono_ns
+         <= point.mono_ns,

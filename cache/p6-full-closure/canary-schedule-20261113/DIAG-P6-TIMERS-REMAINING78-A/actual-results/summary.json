@@ -1,0 +1,56 @@
+{
+ "label": "DIAG-P6-TIMERS-REMAINING78-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_brain_canary_backoff.py::test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_account"
+ ],
+ "started_utc": "2026-11-13T14:26:04.357756+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 140932,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.5,
+   "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}",
+   "files": 2505,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 28.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 77
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_canary_backoff.py::test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_account",
+      "kind": "failed",
+      "fingerprint": "7441a32aee01b668b478a5319b4d0849f2cbed6c9831c99b54a4460810f465de",
+      "lines": [
+       "E           AssertionError: assert 1 == 2",
+       "E            +  where 1 = len({'sgn_8W6Z13QR0QH2CZ5ZE0PXKJVVR8': <trader.agent.brain.runtime._SignIn object at 0x?>})",
+       "E            +    where {'sgn_8W6Z13QR0QH2CZ5ZE0PXKJVVR8': <trader.agent.brain.runtime._SignIn object at 0x?>} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._signins",
+       "E            +      where <trader.agent.brain.runtime.BrainRuntime object at 0x?> = CodexRig(clock=<trader_domain.clock.ManualClock object at 0x?>, journal=<trader.agent.brain.journal.BrainJournal object at 0x?>, runtime=<trader.agent.brain.runtime.BrainRuntime object at 0x?>, files=<trader.sys.service.brain_admin.SettingsFile object at 0x?>, admin=<trader.sys.service.brain_admin.BrainAdmin object"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

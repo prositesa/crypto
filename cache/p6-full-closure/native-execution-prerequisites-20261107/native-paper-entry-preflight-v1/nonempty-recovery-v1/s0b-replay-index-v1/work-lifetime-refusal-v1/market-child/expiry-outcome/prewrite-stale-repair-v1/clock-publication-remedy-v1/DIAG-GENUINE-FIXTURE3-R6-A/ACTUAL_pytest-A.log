@@ -1,0 +1,907 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x79c7ae6a52b0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x79c7a77d41a0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79c7a77d88a0>
+metadata_change = 'quality'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """Removing no-effect normalization closes the real owner at first stale root."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                ):
+                    case, original = (active.case, actual.original)
+                    census = await physical_census(case)
+                    await _fresh_actual_manual_funding(actual, case)
+                    with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
+                        )
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual, case, work, metadata_change, monkeypatch
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            _actual_clock_publication_refusals(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        with _preserve_stale_control_error(errors):
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                case, original = (active.case, actual.original)
+                census = await physical_census(case)
+                await _fresh_actual_manual_funding(actual, case)
+                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                    (
+                        entered,
+                        start,
+                        stale_returned,
+                        stale,
+                        full_returned,
+                        full,
+                        selected,
+                        returns,
+                    ) = gates
+                    subject = asyncio.create_task(
+                        original.intake.evaluate(
+                            original.intent,
+                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                original.intent
+                            ),
+                        )
+                    )
+                    try:
+                        await read_cases._stage(case, entered, subject)
+                        (work,) = selected
+                        assert case.owner._works[work] is work._capture
+                        assert work._task is subject
+                        assert work._physical_commit is None
+                        await _advance_genuine_stale_metadata(
+                            actual, case, work, metadata_change, monkeypatch
+                        )
+                        _actual_stale_work_refusal_controls(work, monkeypatch)
+                        _actual_clock_publication_refusals(work, monkeypatch)
+                        start.set()
+                        await read_cases._stage(case, stale_returned, subject)
+                        result = _actual_no_effect_stale_return(case, work, returns[0])
+                        assert await physical_census(case) == census
+                        await _restore_invalidated_clock_before_recollection(
+                            case, work, result, metadata_change
+                        )
+                        stale.set()
+                        await read_cases._stage(case, full_returned, subject)
+                        _actual_recollected_full_return(case, work, result, returns[-1])
+                        full.set()
+                        intake = await subject
+                        assert intake.answer is not None
+>                       assert intake.answer.approval is not None, intake.answer.verdict
+E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',)))
+E                       assert None is not None
+E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2286: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [{"exception_type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"], "funding_pair_predicates": {"event_in_current_interval": true, "funding_interval_matches": true, "history_ordered": true, "next_funding_matches": true, "original_body_page_point_order": true, "original_event_age_in_limit": false, "original_pair_locals_complete": true, "original_receipt_age_in_limit": false, "regular_rates_only": true, "request_symbol_matches": true, "request_venue_matches": true, "settlement_after_original_point": true, "two_rows": true}, "stage": "collection", "trace_code_lines": [["/work/src/trader/risk/engine.py", "_decide", 1381], ["/work/src/trader/risk/inputs.py", "collect", 1556], ["/work/src/trader/risk/inputs.py", "_collect", 1625], ["/work/src/trader/risk/inputs.py", "_read", 2000], ["/work/src/trader/risk/inputs.py", "_instrument", 2053], ["/work/tests/unit/service/test_native_paper_order_records.py", "funding", 1669], ["/work/src/trader/sys/service/paper_funding.py", "capture", 669], ["/work/src/trader/sys/service/paper_funding.py", "<genexpr>", 669], ["/work/src/trader/sys/service/paper_funding.py", "_forecast", 530]], "trace_overflow": false}], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x000079c78dffb6c0 [Thread-30] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78effd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 360 in call
+  File "/work/src/trader/store/repos/paper.py", line 1624 in _verify_native_owner
+  File "/work/src/trader/risk/native_paper.py", line 2466 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 891 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 875 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 775 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78e7fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78f7fe6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader/store/connection.py", line 98 in _scalar
+  File "/work/src/trader/store/connection.py", line 147 in _common_problems
+  File "/work/src/trader/store/connection.py", line 156 in _writer_problems
+  File "/work/src/trader/store/connection.py", line 629 in pragma_problems
+  File "/work/src/trader/store/migrate.py", line 170 in require_full
+  File "/work/src/trader/store/writer_thread.py", line 145 in _work
+  File "/work/src/trader/store/writer_thread.py", line 170 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78ffff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a4fb76c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a57b86c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a5fb96c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a67ba6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7b0fa4380 [python] (most recent call first):
+  File "/work/src/trader_domain/quality_publication.py", line 214 in _input
+  File "/work/src/trader_domain/quality_publication.py", line 89 in <genexpr>
+  File "/work/src/trader_domain/quality_publication.py", line 89 in _tuple
+  File "/work/src/trader_domain/quality_publication.py", line 338 in __post_init__
+  File "<string>", line 9 in __init__
+  File "/work/src/trader/marketdata/publisher.py", line 450 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 823 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1311 in job
+  File "/work/src/trader/marketdata/session.py", line 454 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 2304 in test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x79c7a7047a80>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x79c7a7e8de50>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79c78c2cd940>
+metadata_change = 'probe'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """Removing no-effect normalization closes the real owner at first stale root."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                ):
+                    case, original = (active.case, actual.original)
+                    census = await physical_census(case)
+                    await _fresh_actual_manual_funding(actual, case)
+                    with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
+                        )
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual, case, work, metadata_change, monkeypatch
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            _actual_clock_publication_refusals(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        with _preserve_stale_control_error(errors):
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                case, original = (active.case, actual.original)
+                census = await physical_census(case)
+                await _fresh_actual_manual_funding(actual, case)
+                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                    (
+                        entered,
+                        start,
+                        stale_returned,
+                        stale,
+                        full_returned,
+                        full,
+                        selected,
+                        returns,
+                    ) = gates
+                    subject = asyncio.create_task(
+                        original.intake.evaluate(
+                            original.intent,
+                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                original.intent
+                            ),
+                        )
+                    )
+                    try:
+                        await read_cases._stage(case, entered, subject)
+                        (work,) = selected
+                        assert case.owner._works[work] is work._capture
+                        assert work._task is subject
+                        assert work._physical_commit is None
+                        await _advance_genuine_stale_metadata(
+                            actual, case, work, metadata_change, monkeypatch
+                        )
+                        _actual_stale_work_refusal_controls(work, monkeypatch)
+                        _actual_clock_publication_refusals(work, monkeypatch)
+                        start.set()
+                        await read_cases._stage(case, stale_returned, subject)
+                        result = _actual_no_effect_stale_return(case, work, returns[0])
+                        assert await physical_census(case) == census
+                        await _restore_invalidated_clock_before_recollection(
+                            case, work, result, metadata_change
+                        )
+                        stale.set()
+                        await read_cases._stage(case, full_returned, subject)
+                        _actual_recollected_full_return(case, work, result, returns[-1])
+                        full.set()
+                        intake = await subject
+                        assert intake.answer is not None
+>                       assert intake.answer.approval is not None, intake.answer.verdict
+E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',)))
+E                       assert None is not None
+E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2286: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [{"exception_type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"], "funding_pair_predicates": {"event_in_current_interval": true, "funding_interval_matches": true, "history_ordered": true, "next_funding_matches": true, "original_body_page_point_order": true, "original_event_age_in_limit": false, "original_pair_locals_complete": true, "original_receipt_age_in_limit": false, "regular_rates_only": true, "request_symbol_matches": true, "request_venue_matches": true, "settlement_after_original_point": true, "two_rows": true}, "stage": "collection", "trace_code_lines": [["/work/src/trader/risk/engine.py", "_decide", 1381], ["/work/src/trader/risk/inputs.py", "collect", 1556], ["/work/src/trader/risk/inputs.py", "_collect", 1625], ["/work/src/trader/risk/inputs.py", "_read", 2000], ["/work/src/trader/risk/inputs.py", "_instrument", 2053], ["/work/tests/unit/service/test_native_paper_order_records.py", "funding", 1669], ["/work/src/trader/sys/service/paper_funding.py", "capture", 669], ["/work/src/trader/sys/service/paper_funding.py", "<genexpr>", 669], ["/work/src/trader/sys/service/paper_funding.py", "_forecast", 530]], "trace_overflow": false}], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x000079c78dffb6c0 [Thread-95] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78e7fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 360 in call
+  File "/work/src/trader/store/repos/paper.py", line 3203 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2465 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 891 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 875 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 775 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78effd6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78f7fe6c0 [store-writer_0] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 530 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 538 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 518 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 535 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 545 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 562 in encode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2066 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263 in __init__
+  File "/work/src/trader/store/repos/paper_risk.py", line 3138 in capture_source
+  File "/work/src/trader/store/repos/paper.py", line 2987 in publish
+  File "/work/src/trader/store/writer_thread.py", line 151 in _work
+  File "/work/src/trader/store/writer_thread.py", line 170 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78ffff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a6fbb6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a4fb76c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a67ba6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a5fb96c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7b0fa4380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 2304 in test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x79c7a76909e0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x79c7a78eb890>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79c78c29cbb0>
+metadata_change = 'invalidate'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """Removing no-effect normalization closes the real owner at first stale root."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                ):
+                    case, original = (active.case, actual.original)
+                    census = await physical_census(case)
+                    await _fresh_actual_manual_funding(actual, case)
+                    with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
+                        )
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual, case, work, metadata_change, monkeypatch
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            _actual_clock_publication_refusals(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        with _preserve_stale_control_error(errors):
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                case, original = (active.case, actual.original)
+                census = await physical_census(case)
+                await _fresh_actual_manual_funding(actual, case)
+                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                    (
+                        entered,
+                        start,
+                        stale_returned,
+                        stale,
+                        full_returned,
+                        full,
+                        selected,
+                        returns,
+                    ) = gates
+                    subject = asyncio.create_task(
+                        original.intake.evaluate(
+                            original.intent,
+                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                original.intent
+                            ),
+                        )
+                    )
+                    try:
+                        await read_cases._stage(case, entered, subject)
+                        (work,) = selected
+                        assert case.owner._works[work] is work._capture
+                        assert work._task is subject
+                        assert work._physical_commit is None
+                        await _advance_genuine_stale_metadata(
+                            actual, case, work, metadata_change, monkeypatch
+                        )
+                        _actual_stale_work_refusal_controls(work, monkeypatch)
+                        _actual_clock_publication_refusals(work, monkeypatch)
+                        start.set()
+                        await read_cases._stage(case, stale_returned, subject)
+                        result = _actual_no_effect_stale_return(case, work, returns[0])
+                        assert await physical_census(case) == census
+                        await _restore_invalidated_clock_before_recollection(
+                            case, work, result, metadata_change
+                        )
+                        stale.set()
+                        await read_cases._stage(case, full_returned, subject)
+                        _actual_recollected_full_return(case, work, result, returns[-1])
+                        full.set()
+                        intake = await subject
+                        assert intake.answer is not None
+>                       assert intake.answer.approval is not None, intake.answer.verdict
+E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',)))
+E                       assert None is not None
+E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2286: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [{"exception_type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"], "funding_pair_predicates": {"event_in_current_interval": true, "funding_interval_matches": true, "history_ordered": true, "next_funding_matches": true, "original_body_page_point_order": true, "original_event_age_in_limit": false, "original_pair_locals_complete": true, "original_receipt_age_in_limit": false, "regular_rates_only": true, "request_symbol_matches": true, "request_venue_matches": true, "settlement_after_original_point": true, "two_rows": true}, "stage": "collection", "trace_code_lines": [["/work/src/trader/risk/engine.py", "_decide", 1381], ["/work/src/trader/risk/inputs.py", "collect", 1556], ["/work/src/trader/risk/inputs.py", "_collect", 1625], ["/work/src/trader/risk/inputs.py", "_read", 2000], ["/work/src/trader/risk/inputs.py", "_instrument", 2053], ["/work/tests/unit/service/test_native_paper_order_records.py", "funding", 1669], ["/work/src/trader/sys/service/paper_funding.py", "capture", 669], ["/work/src/trader/sys/service/paper_funding.py", "<genexpr>", 669], ["/work/src/trader/sys/service/paper_funding.py", "_forecast", 530]], "trace_overflow": false}], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x000079c78effd6c0 [Thread-160] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78e7fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 360 in call
+  File "/work/src/trader/store/repos/paper.py", line 3203 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2465 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 891 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 875 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 775 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78d7fa6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78f7fe6c0 [store-writer_0] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 607 in dump_python
+  File "/work/src/trader_domain/paper_financial.py", line 530 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 518 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 535 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 545 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 562 in encode_financial
+  File "/work/src/trader_domain/paper_financial.py", line 571 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2256 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263 in __init__
+  File "/work/src/trader/store/repos/paper_risk.py", line 3136 in capture_source
+  File "/work/src/trader/store/repos/paper.py", line 2987 in publish
+  File "/work/src/trader/store/writer_thread.py", line 151 in _work
+  File "/work/src/trader/store/writer_thread.py", line 170 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c78ffff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a57b86c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a6fbb6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a5fb96c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7a67ba6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079c7b0fa4380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_utils.py", line 431 in __get__
+  File "/work/src/trader_domain/quality_publication.py", line 109 in _record
+  File "/work/src/trader_domain/quality_publication.py", line 191 in _snapshot
+  File "/work/src/trader_domain/quality_publication.py", line 328 in __post_init__
+  File "<string>", line 9 in __init__
+  File "/work/src/trader_domain/quality_publication.py", line 345 in _row
+  File "/work/src/trader_domain/quality_publication.py", line 89 in <genexpr>
+  File "/work/src/trader_domain/quality_publication.py", line 89 in _tuple
+  File "/work/src/trader_domain/quality_publication.py", line 377 in __post_init__
+  File "<string>", line 6 in __init__
+  File "/work/src/trader_domain/quality_publication.py", line 417 in copy_quality_pass
+  File "/work/src/trader_domain/market_source.py", line 218 in _clone
+  File "/work/src/trader_domain/market_source.py", line 1318 in clone
+  File "/work/src/trader_domain/market_source.py", line 292 in _copy_market_value
+  File "/work/src/trader_domain/market_source.py", line 1692 in copy
+  File "/work/src/trader/risk/market_source.py", line 526 in _publish
+  File "/work/src/trader/admin/ctl/market_source.py", line 1212 in _consume
+  File "/work/src/trader/admin/ctl/market_source.py", line 1204 in _source_complete
+  File "/work/src/trader_domain/market_source.py", line 810 in _complete
+  File "/work/src/trader/admin/ctl/market_source.py", line 409 in publish
+  File "/work/src/trader/marketdata/state.py", line 286 in publish
+  File "/work/src/trader/marketdata/publisher.py", line 465 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 823 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1311 in job
+  File "/work/src/trader/marketdata/session.py", line 454 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 2304 in test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]
+3 failed in 63.83s (0:01:03)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T13:57:40.633725+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 281412, "steps": {"snapshot": {"exit": 0, "seconds": 23.7, "tail": "{\"files\": 2588, \"directories\": 203, \"skipped\": 1}", "files": 2588, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 66.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]", "kind": "failed", "fingerprint": "7bdc153e1d8f7579f60cd6973f15c7a1333307922a45009c9dbdf461003c142c", "lines": ["E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional", "E                       assert None is not None", "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non", "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]", "kind": "failed", "fingerprint": "7bdc153e1d8f7579f60cd6973f15c7a1333307922a45009c9dbdf461003c142c", "lines": ["E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional", "E                       assert None is not None", "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non", "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]", "kind": "failed", "fingerprint": "7bdc153e1d8f7579f60cd6973f15c7a1333307922a45009c9dbdf461003c142c", "lines": ["E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional", "E                       assert None is not None", "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non", "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap"]}], "skips": {}, "skip_ids": {}}}}}

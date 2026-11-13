@@ -1,0 +1,9 @@
+{
+  "stage": "R2 helper generation BEFORE any delivery/ledger source write",
+  "generation_exit": 1,
+  "follow_on_absent_script_exit": 2,
+  "cause": "PowerShell quoting of multiline Python -c text; Python SyntaxError, no helper generated. Not a product/source fault.",
+  "correction": "Exact stdlib cache helper script, checked subprocess exits; no shell-built multiline Python.",
+  "physical_changes": false,
+  "runtime": "UNRUN_PENDING_LINUX"
+}

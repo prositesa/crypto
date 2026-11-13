@@ -1,0 +1,135 @@
+{
+  "Root_exact_next": [
+    "Claim and route IR03/IR04 exact existing-test assertions; preserve original stronger receipt/conservation/debt/UNKNOWN oracles and qualify changed source inputs.",
+    "Atomically integrate exact Store4 R2 and Native7c against pinned physical originals, with current HANDOFF/claim/result bookkeeping.",
+    "Under Root original Linux-only runner, run dedicated new literal selector modes3 plus exact affected old selectors after source identity/selector checks; preserve all failures and actual runtime receipts.",
+    "Complete required authoritative integrated/native/phase acceptance and verified merge/release separately; this review grants none."
+  ],
+  "existing_affected_test_dependencies": [
+    {
+      "cause": "Original same genuine QUERY now appends Q plus nonempty eligible completion rows in its FULL; old one-row assumption is no longer correct on changed source inputs.",
+      "existing_assertion": "assert len(after[1]) == len(before[1]) + 1",
+      "function_selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+      "id": "E2-IR03",
+      "line": 215,
+      "preserve": [
+        "Original exact error identity",
+        "ENTERED/BODY_DONE/COMMITTED/RECEIPT markers for postcommit failure",
+        "Order/fill census unchanged",
+        "Actual committed Q and completion audit/outbox bindings; derive exact new-row accounting rather than a weaker >= assertion"
+      ],
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "status": "OPEN_ROOT_EXISTING_TEST_OWNERSHIP_AND_AFFECTED_QUALIFICATION"
+    },
+    {
+      "cause": "Genuine same-FULL E2 completion intentionally removes dischargeable VERIFY debt; the pre-query debt tuple is no longer the post-query pending/terminal tuple.",
+      "existing_assertions": [
+        "assert await actual.records.pending_primary_effects(deadline_ns=deadline) == debts",
+        "assert terminal.remaining == debts"
+      ],
+      "id": "E2-IR04",
+      "lines": [
+        287,
+        290
+      ],
+      "preserve": [
+        "One original receiver loan/read/result/capture/disposition",
+        "Original active read budgets and Source/Saved/machine/Q13/boot provenance",
+        "Completed debts removed only through exact audited genuine V1/V2 completion rows; all other debts retained",
+        "terminal.state remains HELD for conservative UNKNOWN reservation; no READY/ACTIVE relaxation",
+        "Original idle/registry/work/physical retirement assertions"
+      ],
+      "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "status": "OPEN_ROOT_EXISTING_TEST_OWNERSHIP_AND_AFFECTED_QUALIFICATION"
+    }
+  ],
+  "final_freeze_sha256": "90bd24d5a877a5f9ae8ff19d7e8462edc6c72f9157869806283b105ed893c0a6",
+  "final_pins": {
+    "src/trader/risk/native_paper.py": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+    "src/trader/store/repos/paper.py": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+    "src/trader/store/repos/paper_risk.py": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+    "src/trader/sys/service/paper_primary_effects.py": "0f16248e2c7941d5942f7c6331974a2c18357ddbf30ece5318777d7405f4fbf2",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03"
+  },
+  "format": "root.independent-e2-store4-integrated-source-and-controls-review.v1",
+  "history_preserved": [
+    "INDEPENDENT_SOURCE_REVIEW_MYPY2_OPEN.json",
+    "R1_COMPILED_PRIMITIVE_DISPATCH_FINDING.json",
+    "All author R1/Mypy/static/preparation failures retained by final R2 freeze.",
+    "Reviewer initial primitive audit keyed repeated genexpr qualnames and reported3 instead of4 len loads; corrected exhaustive list form retained, same finding and all13 zeroGlobal repair proved."
+  ],
+  "literal_new_modes": [
+    "commit",
+    "body_rollback",
+    "budget_cut"
+  ],
+  "literal_new_selector": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement"
+  ],
+  "new_runtime_control_status": "UNRUN_PENDING_LINUX_NOT_COUNTED_AS_PASS",
+  "own_proofs": [
+    "SOURCE_PROJECTION_PROOF.json",
+    "NATIVE_AND_REPLAY_PROJECTION.json",
+    "REPAIR_DELTA_AND_CONTROL_SOURCE_REVIEW.json",
+    "GUARD_PRIMITIVE_AUDIT_CORRECTED_AND_REPAIRED.json",
+    "R2_NARROW_SOURCE_AND_CONTROL_REVIEW.json"
+  ],
+  "owned_source_findings": {
+    "closed": 3,
+    "identified": 3,
+    "items": [
+      {
+        "id": "E2-IR01",
+        "repair": "Retained original Work.check exact Code/globals/kind precedes any Work-member callable lookup in issue and validate. Genuine own _issued/check donors at actual boundaries refuse before donor0, restore original absence; positive path remains original.",
+        "status": "CLOSED"
+      },
+      {
+        "id": "E2-IR02",
+        "repair": "Actual operands_current full function metadata joined immutable surfaces checked before invocation. Same-object compatible Code donor sentinel refused before dispatch; restoration checked.",
+        "status": "CLOSED"
+      },
+      {
+        "id": "E2-IR05",
+        "repair": "Original length builtin and tuple type retained in defining closures. Original checker/active reader and every nested generator (13 Code objects) have ZERO global/name loads; actual truthful len donor checker+activeQ reader control refuses before donor0 then restores healthy same actual Data.",
+        "status": "CLOSED"
+      }
+    ],
+    "open": 0
+  },
+  "phase5": "OPEN",
+  "product_imports_tests_Git_or_physical_source_changes": false,
+  "reused_static_type_evidence": {
+    "dedicated_test_static7": "d685f042599e44ff09e29415738fe362b2ef5992aeff15bea58a5354e2794a53",
+    "full_context": 2089,
+    "full_live_context_unchanged": true,
+    "mypy6": "ACTUAL_TERMINAL_PASS5_IDENTITY_QUALIFIED",
+    "mypy6_result_sha256": "29938a54eddfe46c0e08d76b1c725c17783fdd78e7c49d0d18fb87238515cffe",
+    "risk_static12": "dfc90e893848ab70637123c851fbd4512f5c5db8e714004cb6fc209190ad66f9",
+    "service_static2": "5439b2d63336e89ee8c041c8d09a96579e2b02c24615f246097269768eae54f9",
+    "store_static16": "458d5e241f8619b7212e31e1eccf5f6dfc12434521b352e7ebcaea557c7575be"
+  },
+  "reviewed_controls": [
+    "Actual original Source/engine/records/P4/settings/ACKED native QUERY fixture",
+    "Real same-FULL Q and V2 SQL visibility with immutable replay index before committed original replay",
+    "Copied/foreign/used/retired Delivery refusal and genuine Work/guard/primitive donor0 restoration",
+    "Actual body rollback AFTER pending SQL writes; postappend original read-budget interruption; exact first error/disposition/physical retirement",
+    "Original audited actual V2 duplicate refusal; distinct MODEL/V1 and actualV2 mixed reader control only inside rolled-back SQL; wrong-version pure refusal retained",
+    "Real offloop original Store close/new Writer and actual economic Source reopening, durable Q/completion bytes and restored financial/root/machine/index; no synthetic Source/delivery/index. New original startup-grade audit row explicitly acknowledged."
+  ],
+  "reviewed_source_behavior": [
+    "OriginalQ pre-FULL debt-identity PLAN only; actual id after original append, no prospective Q/completion proof.",
+    "Authentic exact Work/Source/Writer/current predecessor/Saved/machine, Q13 and audit/pending-head joins before completion. No caller frame grant or arbitrary delivery enrollment.",
+    "Weak opaque active Delivery record, one-use transition, publisher finally release before FULL exit; no pending Q in public verified_queries or replay index while writing.",
+    "Original absolute deadline reused across sequential read scopes; original audit/outbox writes and final pre-BODY_DONE check; no retry/budget/horizon waiver.",
+    "COMPLETE re-reads SQL and both completion versions; one duplicate domain. REPLAYING predecessor-only guard/index updates apply after final budget checkpoint; UNTRUSTED invalidation retained.",
+    "Original postFULL T0/F0 trust extension, mandatory original replay/source capture and real receipt/error/accounting/retirement exactly retained.",
+    "All48 original non-repository Risk module nodes and V1/pureV2 codec/math unchanged; active publisher inverse245c and Native11line whole-byte inverse+one V2 consume sibling inverse independently verified.",
+    "PROTECT typed unavailable; UNKNOWN conservative; no Root/economic/Clock/market policy or source permission changed."
+  ],
+  "reviewer": "postcommit_controls independent nonauthor of E2 Store4+Native source and dedicated controls",
+  "runtime_or_native_actions": 0,
+  "scope": "ONE final frozen owned Store/Risk/receiver/new SQL-control batch plus atomic Native7c counterpart. Metadata/source/control review only; no runtime/gate/merge/phase qualification.",
+  "status": "NO_OPEN_OWNED_SOURCE_FINDINGS_INTEGRATION_REMAINS_OPEN2",
+  "utc": "2026-11-13T14:10:06.476358+00:00",
+  "whole_integration_or_phase_ready": false
+}

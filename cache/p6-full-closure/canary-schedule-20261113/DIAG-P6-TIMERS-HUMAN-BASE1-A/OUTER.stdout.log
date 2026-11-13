@@ -1,0 +1,22 @@
+mpleted, never refunded.
+                accounting(rig, 1 + len(observed))
+                assert len(observed) == 1
+                assert rig.runtime.budget.view(data.P).hour == 2
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                assert not human_issued.future.cancelled()
+                assert human_issued.future.result() is receipt
+                assert rig.channel.sent.empty()
+>               assert early is None
+E               AssertionError: assert LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, runner_uid=1133, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_079Z34RDZTTXR04QZPJKW2NCPQ', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='50a557aa8ed7cada42df91e5b182392a941c1194be319f2f0f6f7ad097193b10', dispatch_record_hash='7cac76ff7d174fdbcfb7b543f6f099e6cbf7bed6a503c34f25bce48e76677b15', scope_record_hash=None, issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001500000000000, output_schema_id='brain.canary.v1', schema_sha256='fe95de02a39668c627a5e02221d713821ca36db4be9ff2963253607a9b571930'))) is None
+
+tests/unit/service/test_brain_canary_backoff.py:717: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin
+1 failed in 3.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T14:03:26.948902+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140028, "steps": {"snapshot": {"exit": 0, "seconds": 21.8, "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}", "files": 2505, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 5.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin", "kind": "failed", "fingerprint": "60f4aba744425dafac0a37dbe150c71304fad68ca6fa8604fdce8787f4ba86a5", "lines": ["E               AssertionError: assert LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, runner_uid=1133, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_079Z34RDZTTXR04QZPJKW2NCPQ', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='50a"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin
+RED DIAG-P6-TIMERS-HUMAN-BASE1-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 64ade38a4 DIAG-P6-TIMERS-HUMAN-BASE1-A (DIAGNOSTIC, not qualifying)

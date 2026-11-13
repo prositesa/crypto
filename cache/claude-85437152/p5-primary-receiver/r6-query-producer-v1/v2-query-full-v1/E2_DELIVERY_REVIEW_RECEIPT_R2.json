@@ -1,0 +1,87 @@
+{
+  "owner": "/root/recovery_source",
+  "root_claim": "95e2b8fbe10410a60482415c90057b843a3395e8",
+  "status": "OWNED_SOURCE_AND_NEW_CONTROL_BATCH_CLOSED3_OPEN0; INTEGRATION_OPEN2_RUNTIME_UNRUN",
+  "freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\E2_SOURCE_FREEZE_R2.json",
+    "sha256": "90bd24d5a877a5f9ae8ff19d7e8462edc6c72f9157869806283b105ed893c0a6"
+  },
+  "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\delivery-e2-r2",
+  "pins": {
+    "src/trader/store/repos/paper.py": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+    "src/trader/store/repos/paper_risk.py": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+    "src/trader/sys/service/paper_primary_effects.py": "0f16248e2c7941d5942f7c6331974a2c18357ddbf30ece5318777d7405f4fbf2",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03"
+  },
+  "review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\independent-store4-review-v1\\INDEPENDENT_INTEGRATED_REVIEW_FINAL.json",
+    "sha256": "9dca08ffc46040e84cba6e0b3541ca8cf943723e4a9d04094fe9fc13af97a64f"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\E2_STORE4_R2.patch",
+    "sha256": "7b358049e49ef0114838538280a9f1fbad73a7b8052d6a687d8e5ce922d83511"
+  },
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\E2_SOURCE_PROOF_R2.json",
+    "sha256": "c7be02e27eefd68002af739891fe38dec3348ba425e61c7b5ca03d325522ca73"
+  },
+  "role_shapes": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\E2_ROLE_SHAPES_R2.json",
+    "sha256": "cc184a0369c7402a540c13eba7509fd8a1b9f75ad37587a4cbb0d69f7b56b30a"
+  },
+  "paired_native": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\native-catalog-counterpart-v1\\candidate_native_paper.py",
+    "sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+    "separate_owner": "/root/maintenance_recovery",
+    "freeze": "f687d19d4e22fec72f19d8c5955654a200ba48e1b3eb4bc46eb270c062479022"
+  },
+  "meaningful_checks": {
+    "Ruff": "Store STATIC16 +newtest STATIC7 PASS; unchanged RiskSTATIC12/ServiceSTATIC2 exact pins reused; NativeSTATIC2 counterpart reused",
+    "Mypy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\E2_MYPY6_RESULT.json",
+      "sha256": "29938a54eddfe46c0e08d76b1c725c17783fdd78e7c49d0d18fb87238515cffe",
+      "exit": 0,
+      "targets": 5,
+      "identity_qualified": true,
+      "all2089_current_context_inputs_equal": true
+    },
+    "AST_bytes": "48 original Risk definitions rawtext+AST exact; old Paper methods except Consume exact; whole defining publisher projection245c exact including strict T0/F0/budgets/markers/physical accounting; every patch inverse byte exact; literal3 selectors/param names parsed without imports",
+    "disassembly": "Actual13 checker/reader/nested Code objects zero LOAD_GLOBAL/LOAD_NAME; repeated genexprs retained; proof39bdccd0",
+    "runtime": "UNRUN_PENDING_LINUX; no pytest/product imports/native/PG/Docker/SSH from author/reviewer"
+  },
+  "closed_source_findings": [
+    "Retained original Work.check Code/scope/kind before issue/validate Work operation lookup; authentic late shadow donor0/restoration controls",
+    "operands_current full function metadata included in immutable surfaces before invocation; same-object Code donor refusal/restoration",
+    "All four runtime len calls plus tuple type check use original closed length_of/tuple_of before any Source primitive-census dispatch; actual active-Q truthful-len donor0/restoration"
+  ],
+  "open_integration_only": [
+    {
+      "id": "IR03",
+      "selector": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "cause": "Old outbox before+1 assumes Q-only; actual new FULL emits Q+completion rows",
+      "preserve": "same first exception; actual COMMITTED/RECEIPT; no order/fill changes; count exact real Q and independently verified completion rows, never synthetic receipts"
+    },
+    {
+      "id": "IR04",
+      "selector": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "cause": "Old pending==debts and terminal.remaining==debts do not account for actual eligible E2 completed rows",
+      "preserve": "exact genuine completed-row accounting and post-query pending; unsupported debt retained; HELD working UNKNOWN; original one loan/read/Writer budget/Saved/Q13/boot/retirement oracles"
+    }
+  ],
+  "next_Root": [
+    "Claim/reconcile exact two affected existing-test oracles under Root leases; no author edits to those files.",
+    "Apply Store4 patch plus exact Native7c counterpart atomically against paper245c/Risk91b/Service7c6 originals; preserve current Clock/source and primarytest changes; verify expected current PR head/source bytes.",
+    "Run only actual newly authored3 modes + affected changed old QUERY nodes through authoritative Linux runner, preserving current RED receipts. AST selectors checked; no old1480 routine replay.",
+    "Keep PROTECT_FILL checkpoint/full hook unavailable and UNKNOWN reconciliation held; then required broader gates/review/verified merge/release for actual phase acceptance remain Root owned."
+  ],
+  "literal_new_test": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement",
+  "modes": [
+    "commit",
+    "body_rollback",
+    "budget_cut"
+  ],
+  "historical": "R1 retired before acceptance; source and every artifact preserved exact under retired-e2-r1-evidence. Preparation/static/type failures remain evidence; no fall-through qualified source or commit.",
+  "physical_changes": false,
+  "Git_operations": false,
+  "phase5_complete": false
+}

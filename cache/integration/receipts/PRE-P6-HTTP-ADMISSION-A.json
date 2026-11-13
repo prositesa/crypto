@@ -1,0 +1,56 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-final-strict-http6-pg",
+ "label": "PRE-P6-HTTP-ADMISSION-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-HTTP-ADMISSION-A",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/dash/test_device_sources.py",
+  "tests/unit/dash/test_devices.py",
+  "tests/unit/dash/test_security.py",
+  "tests/unit/domain/test_portal_devices.py",
+  "tests/unit/domain/test_portal_http_prelude.py",
+  "tests/unit/domain/test_portal_security.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T13:33:26Z",
+  "head": "6f4f5370baf7233cd731f66f7e0fece716d15724",
+  "tree": "b1da3deb878c19ea41087c37568d053a214e6239",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "42fc30f4cf595eab992b93fee8139624d01d8419f0b3ce136cb01ee901097d5f"
+ },
+ "after": {
+  "utc": "2026-11-13T14:08:28Z",
+  "head": "6f4f5370baf7233cd731f66f7e0fece716d15724",
+  "tree": "b1da3deb878c19ea41087c37568d053a214e6239",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "42fc30f4cf595eab992b93fee8139624d01d8419f0b3ce136cb01ee901097d5f"
+ },
+ "scope": {
+  "base": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/unit/dash/test_device_sources.py",
+   "tests/unit/dash/test_devices.py",
+   "tests/unit/dash/test_security.py",
+   "tests/unit/domain/test_portal_devices.py",
+   "tests/unit/domain/test_portal_http_prelude.py",
+   "tests/unit/domain/test_portal_security.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-HTTP-ADMISSION-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,16 @@
+{
+  "Root_claim": "W2cffd7/mainba4c",
+  "Root_claim_artifact": "13484edde2fb1931e7562cd0f0ab33c868dde7efef2adeac5027e3dbaca711c9",
+  "owner": "/root/recovery_source",
+  "logical": "tests/unit/service/test_native_paper_primary_observed.py",
+  "original": "8a3d3963e5c795f8381dac3cd33e2ccdb67a6d429b3f6247384bbf30ee018755",
+  "only_function": "_prepare_original_primary_for_source_error",
+  "observer": {
+    "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "sha256": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba"
+  },
+  "scope": "Runtime-local existing observer wraps original intake.evaluate only; every original argument/assert/deadline/setting/return unchanged. No source/Clock/grant/API changes.",
+  "import_dependency": "Existing receiver61 imports primary_observed; function-local import avoids adding a top-level reverse cycle. Runtime import failure not probed or claimed; Root explicitly released local import.",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "physical_changes": false
+}

@@ -1,0 +1,98 @@
+{
+  "format": "P6_TIMERS01_INDEPENDENT_DELTA_REVIEW/v1",
+  "utc": "2026-11-13T14:17:36.626859+00:00",
+  "reviewer": "/root/p6_transport_continuation; nonauthor",
+  "disposition": "CLOSED0_DELTA_SOURCE_ONLY_NO_RUNTIME_CURE_OR_PHASE_ACCEPTANCE",
+  "published_head_from_source_receipt": "a4d015b14ac988c4093865fe97a0f0da5c77ed9c",
+  "tree": "b4ae5ac4dc77ef1342188b19dd8fc98ea41f05fc",
+  "git_count_from_published_receipt": 2504,
+  "source_commit_receipt_sha256": "51a3804aece5718585d8d958a9c3f2f1d319e341a7cfafe1a0d0c0e7baf4803f",
+  "checkpoint_sha256": "36f5f35d761d28db4eb43229048099914c19442f334a7df9c837a3b58a294360",
+  "source_path": "src/trader/agent/brain/canary_schedule_history.py",
+  "source_sha256": "884282bd4cb40d64a1f3d7277e2720021cbce82cb1860077fc8a6125ada41d0d",
+  "original_sha256": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+  "scope": "Only _backoff prior-chain HUMAN exception condition and UNKNOWN comment; compose original integrated80c source review rather than re-review whole8. Read exact current changed function/inverse/frozen controls and saved actual/static context, hash guard original inputs only.",
+  "inverse": {
+    "whole_byte_inverse_equal": true,
+    "inverse_sha256": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+    "whole_AST_after_removing_only_inserted_condition_equals_old": true,
+    "changed_top_level_definition_only": [
+      "_backoff"
+    ],
+    "all_other_definitions_globals_imports_whole_bytes_held": true,
+    "exact_added_condition": "and fact is None",
+    "exact_comment_delta": "Unrelated HUMAN debt → Unrelated HUMAN UNKNOWN debt"
+  },
+  "other7_held": {
+    "src/trader/sys/service/brain_canary_schedule.py": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+    "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac",
+    "tests/unit/service/test_brain_canary_backoff.py": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16"
+  },
+  "original18_held": {
+    "src/trader/agent/brain/canary_history.py": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+    "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+    "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+    "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+    "src/trader/sys/service/brain_canary.py": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+    "tests/unit/brain/test_canary_verdict_runtime.py": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+    "tests/unit/brain/test_canary_verdict_journal.py": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+    "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41"
+  },
+  "static_receipt_sha256": "ccb4b420e39b95a359419fbaa981fdd686d1507341e0e47f322474a615765c74",
+  "source_proof_sha256": "8d223e9d7ef3e37576679c26ca23cf8c0cab1f0fa09ccf0e5ef28df2a3a51090",
+  "static": "Saved authorRuff/format/strictMypy1 PASS reused, no rerun by reviewer",
+  "findings": [],
+  "semantic_checks": {
+    "qualified_REJECTED": "Recognized native attempt with actual joined fact REJECTED cannot satisfy fact-is-None; it reaches failures+=1/last=attempt/observation=original verdict.at. First known HUMAN failure therefore creates15min BACKOFF using actual dispatch hash/account. Existing failure counts/progression/current source lookup unchanged.",
+    "unrelated_UNKNOWN": "Only pre-chain HUMAN TEST whose fact is absent/outside prefix remains excluded. This preserves original unpaid genuine SIGNIN after unrelated uncertain HUMAN debt retirement; no fabricated automatic failure/verdict. Once a chain exists, original behavior stays unchanged.",
+    "ACCEPTED_CURRENT": "Existing native accepted branch resets failures,last and continues BEFORE the new condition. Actual accepted communication remains the sole reset; missing/legacy/future fact cannot become accepted. Native generation0/noDECISION semantics unchanged.",
+    "provenance": "Original held journal/native entries, qualified dispatch+invocation/source-prefix joins and CanaryHistory actual accepted/rejected fact lookup untouched. New guard consumes actual original fact presence; it adds no writer/record/clock/account/model/selection/Ready/default or grant.",
+    "original_debt": "Only historical source selection changes; pending/queued/unknown ownership, original reserve/debits/refunds/slots/expiry/cancellation/currentreceipt/account gates exact. Manual subsequent TEST remains original explicit HUMAN budgeted action."
+  },
+  "original_actual_failure_retained": {
+    "sha256": "30f3b2c2adedc238ecbf6b94635b800e2b555bca58ad43bd77bc06c9eebb4e43",
+    "source": "64ade38a4d0cfb302b556c3a108469ff81bf9910",
+    "evidence_source": "Root assignment +preserved actual-baseline refs in immutable author SOURCE_PROOF/CLAIM/SOURCE_COMMIT, not rerun or newly expanded evidence by reviewer",
+    "scope": "One genuine new HUMAN REJECTED control failed at717 early is None after native qualified badEcho/matchedSHA, exact dispatch/invocation/result/verdict/accounting and original debt retirement. Strict0pass finding only; projected/due/boundary assertions after717 were UNREACHED, no separate measured claim.",
+    "healthy3": "Separate genuine3PASS/CLEAN3b0847dd6af5a9735e6faf894be10e23b4aed0cfbe7254d6ee59e38d8db58041 retained, no replay."
+  },
+  "control_current": {
+    "path": "tests/unit/service/test_brain_canary_backoff.py",
+    "sha256": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+    "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin",
+    "all80_bytes": "Held exact source64/768bc; no payload/assertion/fixture edits under repair",
+    "causal_sequence": "Actual Admin TEST/HUMAN/source-before-dispatch, CoreInvocationProducer/frame, original receive wrongecho with matchedSHA, native REJECTED/callhash/dispatchhash, inflight0/hour1 before automatic startup. Capture early/boundary calls and consume any actual original outputs/accounting before final oracles. Repair expects zero early, due-1 none, exact due one original BACKOFF +valid completion/reset and two debits, no refund.",
+    "repair_cure": "UNRUN; actual failed1-only Root NEXT, not inferred from source."
+  },
+  "prior_integrated_review_composition": {
+    "prior80c_sha256": "80c6bfc2270c2f081aa3a8e8845b5907ebf543dbd42d2202a564e740edb7a1d9",
+    "TIMERS01": "Exact measured source cause closed by this delta SOURCE ONLY; actual cure pending.",
+    "TIMERS02": "Existing new settling loop now8xpositive0.001, test768bc. Actual source64 canonical pre-gate exit0/4affected/2504 exact at saved result below closes old static readiness refusal, not runtime starvation evidence.",
+    "current_saved_baselinePG_sha256": "ca11454067b0ac4b2c4f9c41656360fdb7260f29d6e2607436736528f4022fb0",
+    "current_saved_baselinePG_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\timers-human-rejected-baseline-pregate\\RESULT.json",
+    "original620_PG_RED": "b66599b18c1e07e117818c14a8b43d7b4bf566b3b3406742879abc68e0d10cfe remains preserved historical; no waiver",
+    "whole8_source_disposition": "Original80c integrated coverage +fixedloop/source64 realcontrol +this exact onecondition delta; no further blocker found within delta. This is not full80 runtime pass or wholephase C0/merge/release approval."
+  },
+  "remaining": [
+    "Root current a4d canonical pre-gate and actual same failed1-only, no healthy3/wholeScope replay absent new concrete affected cause.",
+    "Remaining original79/all80 affected authoritative/native/finaltrain qualification as actually outstanding; source C0 is not runtime cure.",
+    "CS01 genuine new currentSTATUS mixed-family integration/publication, samepin actual Event notification, STARTUP/currentSTATUS20 andCS02 actual exclusive source classification remain separate; c70 addendum reused.",
+    "Installed reader/cohort/release/rollback/verifiedmerge/deployment/currentHANDOFF/sharedmemory/fullPhase6 OPEN."
+  ],
+  "operations": "Read-only exact delta/source snapshots/control/static and published receipts; stdlib SHA/AST/literal inverse only. No product/test imports, checks/tests/static reruns/Git/docs/source edits/native/SSH/provider/credentials/newagents. Write ONLY this canonical ignored delta receipt.",
+  "phase6_closed": false
+}

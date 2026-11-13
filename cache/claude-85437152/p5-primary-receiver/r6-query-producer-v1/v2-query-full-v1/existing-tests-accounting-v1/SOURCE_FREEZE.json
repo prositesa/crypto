@@ -1,0 +1,53 @@
+{
+  "status": "EXACT_TWO_TESTS_STATIC_FROZEN_INDEPENDENT_REVIEW_PENDING_RUNTIME_UNRUN",
+  "owner": "/root/recovery_source",
+  "Root_claim": "W24b7ec9195/main604b748a50",
+  "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\existing-tests-accounting-v1\\delivery",
+  "pins": {
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "4a63fea9b85f86c8c90eff2c4f35519dd9571533c7b9d33f6df7ba8c95bd46bb",
+    "tests/unit/service/test_native_paper_receiver_reads.py": "4333ac921ff4afaed1092eb8eed2e44d6db0f18c256bdb95888c4dd7534f1826"
+  },
+  "originals": {
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "00a2be64866ef013e07365b3cd4688804ee623a7513319afc32929815d044c7c",
+    "tests/unit/service/test_native_paper_receiver_reads.py": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1"
+  },
+  "artifacts": {
+    "AUTHOR_CLAIM.json": "c74c324158df3155440ea091a0e9632fa1deb9455e68c383aa2b769cc6a0e2ed",
+    "STATIC1.json": "d519b61b08576e14ff036000a7a489ccf6cd01ba9127a4fc95fe29bdba330dff",
+    "STATIC2.json": "96609d8434445656cac924a147834cbc528a070318dd92016393fffd780a0204",
+    "MYPY1_RESULT.json": "593c2a6a710b80607d6534639b81243e1a2b117d0c619070d41efa09926474eb",
+    "MYPY1_START.json": "11a6bcb60714bae1a799e8de91290d1665189550739aeb16dd416a2ed11bbdea",
+    "OUTSIDE_FUNCTIONS_INVERSE_PROOF.json": "2f2ceb48520e5aba0a34540455a5314eddb871782f57ffa3fb3cec1e9437d8b0",
+    "EXISTING_TESTS_ACCOUNTING.patch": "66e202001dd1c71c0babb6f5353d1761980d6ecfa825ccc7fd3e59bbea78ddfa"
+  },
+  "paired5_unchanged": {
+    "src/trader/store/repos/paper.py": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+    "src/trader/store/repos/paper_risk.py": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+    "src/trader/sys/service/paper_primary_effects.py": "0f16248e2c7941d5942f7c6331974a2c18357ddbf30ece5318777d7405f4fbf2",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+    "src/trader/risk/native_paper.py": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed"
+  },
+  "Source_reuse": "E2 R2 freeze90bd24d5 + final9dca Source CLOSED3 OPEN0; no source or Native counterpart changes.",
+  "checks": "Ruff/format STATIC2 PASS2; paired MYPY1 PASS7+identity/full live2089 unchanged; stdlib AST/inverse only.",
+  "preparation_failure": "STATIC1 finite statement/local import style failures preserved; no payload/oracle weakening. Exact two-function lease keeps lexical accounting helpers local; scoped PLC0415/PLR0915 on leased genuine lifecycle bodies, no config/threshold change.",
+  "required_original_oracles": [
+    "actual rollback/full census",
+    "exact firstcause and bodyerror",
+    "COMMITTED/RECEIPT",
+    "same original order/fill and financial cash cut",
+    "one genuine loan/read and Writer budget",
+    "S0b actual committed rows and original mandatory replay",
+    "Saved/Q13/boot",
+    "physical retirement",
+    "unsupported debt retained",
+    "terminal HELD on original UNKNOWN reservation"
+  ],
+  "selectors": [
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+  ],
+  "physical_changes": false,
+  "runtime": "UNRUN_PENDING_LINUX",
+  "phase5_complete": false
+}

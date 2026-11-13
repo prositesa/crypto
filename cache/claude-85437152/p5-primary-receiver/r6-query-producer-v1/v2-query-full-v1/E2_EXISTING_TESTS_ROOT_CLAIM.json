@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-13T14:12:12.099237+00:00",
+  "owner": "Root01a1d35d / E2cache integration-test author recovery_source / win-naji",
+  "source_files": {
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "00a2be64866ef013e07365b3cd4688804ee623a7513319afc32929815d044c7c",
+    "tests/unit/service/test_native_paper_receiver_reads.py": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1"
+  },
+  "effective_PLAN": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_R6": "original accepted0bd ordering/contract047d",
+  "review_dependency": "finalsource9dca08ff OPEN2 existing-test impacts",
+  "scope": "Only exacttwoexisting consumer tests: query_lifecycle test_genuine_query_failure_uses_actual_rollback_or_committed_receipt post_commit Q-plus-eligible-V2 completion accounting; receiver_reads test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget actualdischargedvsunsupportedremaining debt. Derive expectedcompletionIDs from actual eligiblepredebt/Q/ownSTEP/definedsupportedkinds, never fromactualobservedcount to self-attest. Preserve actualreceipt/rollback/cash/order/fill/root/budget/one-read/Q13/boot/retirement/HELD UNKNOWN predicates. No product/API/testpayload/algorithm weakening. Cacheonly; fullmoduleinverse outsideexactfunctions; finalfrozenR2source+Native7c remainfixed absent concretecounterpartfailure.",
+  "runtime": "UNRUN; pairedactualnew+affected testsRoot-owned"
+}

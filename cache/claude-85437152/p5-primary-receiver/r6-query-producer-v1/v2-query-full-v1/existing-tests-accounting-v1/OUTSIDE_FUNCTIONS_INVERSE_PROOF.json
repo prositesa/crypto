@@ -1,0 +1,28 @@
+{
+  "tests/unit/service/test_native_paper_query_lifecycle.py": {
+    "original": "00a2be64866ef013e07365b3cd4688804ee623a7513319afc32929815d044c7c",
+    "candidate": "4a63fea9b85f86c8c90eff2c4f35519dd9571533c7b9d33f6df7ba8c95bd46bb",
+    "leased_function": "test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+    "outside_function_RAW_bytes_exact": true,
+    "outside_function_module_AST_exact": true,
+    "whole_module_byte_inverse": "00a2be64866ef013e07365b3cd4688804ee623a7513319afc32929815d044c7c",
+    "old_assertions_preserved_except_explicit_obsolete_three": 12,
+    "expected_map_inputs": "Captured BEFORE rows (actual pending debt + same original OutboxEvent), same-key closed supported E2/H1 kinds, original derive_v2 ownSTEP, original authentic committed/replayed Q; empty own-Q effects and ACKED state asserted.",
+    "expected_map_excludes": "No actual completion count/payload/index or after-pending value feeds ExpectedIDs. Actual typed V2 payload map is compared only AFTER independent expected map.",
+    "cash": "Same encoded original financial cut before and after read-only Q; original order/fill census unchanged where previously asserted.",
+    "runtime": "UNRUN_PENDING_LINUX"
+  },
+  "tests/unit/service/test_native_paper_receiver_reads.py": {
+    "original": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+    "candidate": "4333ac921ff4afaed1092eb8eed2e44d6db0f18c256bdb95888c4dd7534f1826",
+    "leased_function": "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+    "outside_function_RAW_bytes_exact": true,
+    "outside_function_module_AST_exact": true,
+    "whole_module_byte_inverse": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+    "old_assertions_preserved_except_explicit_obsolete_three": 15,
+    "expected_map_inputs": "Captured BEFORE rows (actual pending debt + same original OutboxEvent), same-key closed supported E2/H1 kinds, original derive_v2 ownSTEP, original authentic committed/replayed Q; empty own-Q effects and ACKED state asserted.",
+    "expected_map_excludes": "No actual completion count/payload/index or after-pending value feeds ExpectedIDs. Actual typed V2 payload map is compared only AFTER independent expected map.",
+    "cash": "Same encoded original financial cut before and after read-only Q; original order/fill census unchanged where previously asserted.",
+    "runtime": "UNRUN_PENDING_LINUX"
+  }
+}

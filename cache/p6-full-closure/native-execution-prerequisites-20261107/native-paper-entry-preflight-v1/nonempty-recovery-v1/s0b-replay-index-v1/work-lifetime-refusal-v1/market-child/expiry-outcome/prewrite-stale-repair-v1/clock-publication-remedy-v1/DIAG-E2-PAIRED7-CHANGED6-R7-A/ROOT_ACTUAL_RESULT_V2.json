@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-13T14:50:40.849510+00:00",
+  "source_head": "3f133da94474f61a5dff7dd8f9c28e7fc403c534",
+  "status": "ACTUAL_RED6_ZERO_PASS_SHARED_PRIMARY_SETUP_BEFORE_E2_TARGET_CLEAN_V2",
+  "label": "DIAG-E2-PAIRED7-CHANGED6-R7-A",
+  "exit": 1,
+  "passed": 0,
+  "failed": 6,
+  "seconds": 98.2,
+  "actual_first_observed": "All6 originalshared_controlled_manual_chain BEFORE_PRIMARY_APPROVAL rejectedCALC_FAILURE/EVALUATE_FAULTcollection; newE2body notreached. Hiddenoriginalexception notprinted; no funding/age/metadata/auth causeinferred.",
+  "secondary": "PAPER_RUNTIME_LIFETIME_CHANGED retained wherepresent; notfirstcause.",
+  "source2589metadata2588publicRAW_before_after_exact": true,
+  "canonical_receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "pins": {
+    "receipt.json": {
+      "sha256": "51b51b489ccd44eff86b42c305805a428a4df0bc12bccc2f4a6f39320f00b45d",
+      "bytes": 2562
+    },
+    "summary.json": {
+      "sha256": "0dcb512848a4887b42032435eae27992af9b0d6eaa5044f3edb06f95b3328877",
+      "bytes": 11630
+    },
+    "pytest-A.log": {
+      "sha256": "14719f2a2f55be345fa8951d3b32f3be064b8a96123bbabc7e0b7683458fae0d",
+      "bytes": 184349
+    }
+  },
+  "exact_owned_Dockerlabel_absent": true,
+  "selector_ids": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+  ],
+  "next": "Ownerrecovery_source readonlyactualfirstcauseproposal; Rootclaimboundeddiagnostic before newrun. R7typedsourceheld; no R7runtime throughsameunrepairedprimarysetup. No budget/age/Clock/financial/sourceguardwaiver.",
+  "phase5": "OPEN",
+  "cleanup_probe_correction_sha256": "113f2ea5961ce16449ad275ab40ad4028d5cc36a580277511bd283c97f24a0f2",
+  "correct_actual_defined_filter": "label=trader.linux-gate.label=DIAG-E2-PAIRED7-CHANGED6-R7-A",
+  "original_metadata_unqualified_cleanup_probe_result": "2f39cef57d77888cd7d0a84d9f18faae1a9e46edac5fc134543406b0acbd5b9e"
+}

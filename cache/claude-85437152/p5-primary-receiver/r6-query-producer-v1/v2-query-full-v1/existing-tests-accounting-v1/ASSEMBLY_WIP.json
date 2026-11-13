@@ -1,0 +1,17 @@
+{
+  "status": "CACHE_ONLY_STATIC_REVIEW_PENDING",
+  "files": {
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "before": "00a2be64866ef013e07365b3cd4688804ee623a7513319afc32929815d044c7c",
+      "after": "a9ba7e8ea63298e534b73a65406372e98d053c9a2f70c4fb04e5279d6a26a50e",
+      "leased_function": "test_genuine_query_failure_uses_actual_rollback_or_committed_receipt"
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "before": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+      "after": "f54ca24c9816974ee4b12fc1b1c2fdf47d94858b05950930a65e33af6c2756d3",
+      "leased_function": "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+    }
+  },
+  "runtime": "UNRUN_PENDING_LINUX",
+  "physical_changes": false
+}

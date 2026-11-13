@@ -1,0 +1,177 @@
+{
+  "status": "SOURCE_PROJECTION_ONLY_RUNTIME_UNRUN",
+  "owner": "/root/recovery_source",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "before": "245c7f794ade7379125ba419288191044f9a2dfc3b554ed9b3c285cbecc70aed",
+      "after": "37257e203064a94923ebe6cb32e3d8d0439ca100fa69433cd613577f3625f407",
+      "inverse_exact_bytes": true,
+      "changed_old_defs": [
+        "PaperRepository"
+      ]
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "before": "91b68cb3aad9fe0c32720aaccbdb942b5964d90584cba81cd4e292f92c57c1de",
+      "after": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+      "inverse_exact_bytes": true,
+      "changed_old_defs": [
+        "PaperRiskRepository"
+      ]
+    },
+    "src/trader/sys/service/paper_primary_effects.py": {
+      "before": "7c6dc4d9784cce098712d28f33d0c45332a67ceafe87072622c6c17570c6931a",
+      "after": "0f16248e2c7941d5942f7c6331974a2c18357ddbf30ece5318777d7405f4fbf2",
+      "inverse_exact_bytes": true,
+      "changed_old_defs": [
+        "PaperPrimaryEffectReceipt",
+        "complete_primary_effects_pending"
+      ]
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": {
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "67cfcb5eb61a0e4fb2820e62758cde149172ebd122d38b848704932d8ce285fb",
+      "inverse_exact_bytes": true,
+      "changed_old_defs": []
+    }
+  },
+  "old_nodes": {
+    "src/trader/store/repos/paper.py": {
+      "old_count": 36,
+      "unchanged_count": 35
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "old_count": 49,
+      "unchanged_count": 48
+    },
+    "src/trader/sys/service/paper_primary_effects.py": {
+      "old_count": 3,
+      "unchanged_count": 1
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": {
+      "old_count": 0,
+      "unchanged_count": 0
+    }
+  },
+  "runtime": "UNRUN_PENDING_LINUX",
+  "paper_original_method_AST_exact": 81,
+  "risk_original_module_defs_AST_exact": 48,
+  "risk_original_module_defs_RAW_TEXT_exact": 48,
+  "publisher_projection": {
+    "original245c_AST_exact": true,
+    "removed": "new first retained gate + own-method shadow gate; one preFULL identity plan; one actual postappend issue/consume/finally-release block",
+    "original_algorithm_horizons_fingerprints_receipts_error_accounting_math_unchanged": true
+  },
+  "closed_roles": {
+    "_publish_native_primary_query": {
+      "qualname": "_build_primary_query_publish_native_primary_query.<locals>._Implementation._publish_native_primary_query",
+      "freevars": [
+        "_complete_primary_effects_with_query",
+        "any_true",
+        "error_kind",
+        "issue",
+        "kind_of",
+        "original",
+        "own_fields",
+        "paper_methods",
+        "release",
+        "work_check",
+        "work_code",
+        "work_kind",
+        "work_scope"
+      ],
+      "nonempty_original_closure": true
+    },
+    "_complete_primary_effects_with_query": {
+      "qualname": "_build_primary_query_complete_primary_effects_with_query.<locals>._Implementation._complete_primary_effects_with_query",
+      "freevars": [
+        "active",
+        "active_get",
+        "append_completion",
+        "delivery_kind",
+        "error_kind",
+        "id_of",
+        "key_get",
+        "kind_of",
+        "original",
+        "own_fields",
+        "paper_kind",
+        "read_check_fn",
+        "validate",
+        "work_check",
+        "work_code",
+        "work_kind",
+        "work_scope"
+      ],
+      "nonempty_original_closure": true
+    },
+    "_native_query_completion_inputs": {
+      "qualname": "_build_primary_query_native_query_completion_inputs.<locals>._Implementation._native_query_completion_inputs",
+      "freevars": [
+        "active",
+        "active_values",
+        "delivery_kind",
+        "error_kind",
+        "id_of",
+        "key_get",
+        "kind_of",
+        "original",
+        "tuple_of",
+        "validate",
+        "work_check",
+        "work_code",
+        "work_kind",
+        "work_scope"
+      ],
+      "nonempty_original_closure": true
+    },
+    "original": {
+      "qualname": "_make_primary_query_completion_family.<locals>._Operations.original",
+      "freevars": [
+        "Delivery",
+        "_complete_primary_effects_with_query",
+        "_native_query_completion_inputs",
+        "_publish_native_primary_query",
+        "any_true",
+        "closed_role_width",
+        "dict_of",
+        "error_kind",
+        "fields_of",
+        "key_bases",
+        "key_layout",
+        "key_mro",
+        "kind_of",
+        "list_kind",
+        "missing",
+        "operands_current",
+        "original",
+        "owner_lookups",
+        "paired",
+        "paper_kind",
+        "primitive_bindings",
+        "source_scope",
+        "surfaces",
+        "tuple_of"
+      ],
+      "nonempty_original_closure": true
+    }
+  },
+  "literal_selectors": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement"
+  ],
+  "budget_order": {
+    "actual_precedent": "Original Risk complete_primary_effect_pending reads/rederives then AuditLog.append_pending/outbox_pending inside caller FULL; no nested transaction.",
+    "new": "Same captured original deadline_ns on all read scopes. read_check built once per original publisher/one-use consumer from same captured.deadline_ns; no deadline advance, clock default or renewal. Budget exit checks after pure derivation AND canonical serialization, before DML; same FULL retained; next scope checks actual appended rows/audit/identity.",
+    "T0F0": "Original publisher before/trusted fingerprint, same-Writer+unchanged-data_version trust extension and original _sync are exactly retained by publisher projection. Scope exit/re-entry never rewrites those locals. No Q/index trust advance before original replay.",
+    "bound": "All debt/SQL/codec/census loops remain under original absolute horizon; per-row SQL checks and original scope-exit check limit cumulative elapsed time. No widening threshold or unbounded off-budget derivation.",
+    "Writer_read_budget": "READ_ONLY665; actual audit/outbox DML outside read_budget, within SAME original Writer FULL only."
+  },
+  "honest_debt": [
+    "All new runtime controls UNRUN_PENDING_LINUX",
+    "PROTECT_FILL typed executor unavailable; original checkpoint/hook outside this slice",
+    "UNKNOWN reservation remains HELD; no ACTIVE/READY grant",
+    "Observed allH1 emitted V1 only; same-publication valid V1+V2 pair impossible by original pureV2 OBSERVED_V1_REQUIRED",
+    "Other whole Phase5 acceptance/gates/release/merge remain Root owned"
+  ],
+  "physical_changes": false,
+  "patch_sha256": "84e62811b9332763e0c789d4005a584d7d41c9226516d3e9dbfd3edafb55b148"
+}

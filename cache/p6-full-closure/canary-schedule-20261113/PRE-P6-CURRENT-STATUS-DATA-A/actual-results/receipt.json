@@ -1,0 +1,74 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-current-status-data-pg",
+ "label": "PRE-P6-CURRENT-STATUS-DATA-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-CURRENT-STATUS-DATA-A",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/safebox/attestd/test_account_status_operation.py",
+  "tests/safebox/attestd/test_account_status_protocol.py",
+  "tests/safebox/attestd/test_current_account_status_protocol.py",
+  "tests/safebox/attestd/test_helper_client.py",
+  "tests/safebox/attestd/test_live_watch.py",
+  "tests/safebox/attestd/test_status_core_rpc.py",
+  "tests/safebox/attestd/test_status_current_release.py",
+  "tests/safebox/attestd/test_status_current_wire.py",
+  "tests/safebox/attestd/test_status_identity_match.py",
+  "tests/safebox/attestd/test_status_identity_rpc.py",
+  "tests/safebox/attestd/test_status_slot_ownership.py",
+  "tests/safebox/frozen",
+  "tests/unit/brain",
+  "tests/unit/deploy/test_brain_account_operation_policy.py",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-13T13:54:47Z",
+  "head": "4a85291eb528a9ac8c8a77edcf2fe644fa5b62f7",
+  "tree": "405e7e0fd70977894bce69ecb96356f3e5437fa2",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "1210c20013bd34ca089d74427921be600a5c842521615224cfbc1603414f8284"
+ },
+ "after": {
+  "utc": "2026-11-13T14:12:05Z",
+  "head": "4a85291eb528a9ac8c8a77edcf2fe644fa5b62f7",
+  "tree": "405e7e0fd70977894bce69ecb96356f3e5437fa2",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "1210c20013bd34ca089d74427921be600a5c842521615224cfbc1603414f8284"
+ },
+ "scope": {
+  "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/integration/brain/test_core_runner_loopback.py",
+   "tests/safebox/attestd/test_account_status_operation.py",
+   "tests/safebox/attestd/test_account_status_protocol.py",
+   "tests/safebox/attestd/test_current_account_status_protocol.py",
+   "tests/safebox/attestd/test_helper_client.py",
+   "tests/safebox/attestd/test_live_watch.py",
+   "tests/safebox/attestd/test_status_core_rpc.py",
+   "tests/safebox/attestd/test_status_current_release.py",
+   "tests/safebox/attestd/test_status_current_wire.py",
+   "tests/safebox/attestd/test_status_identity_match.py",
+   "tests/safebox/attestd/test_status_identity_rpc.py",
+   "tests/safebox/attestd/test_status_slot_ownership.py",
+   "tests/safebox/frozen",
+   "tests/unit/brain",
+   "tests/unit/deploy/test_brain_account_operation_policy.py",
+   "tests/unit/service"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-CURRENT-STATUS-DATA-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

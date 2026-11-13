@@ -1,0 +1,25 @@
+{
+  "source_head_before": "be801fe51e39bffa0bae28c1032a4374f577d627",
+  "claim": "8d9381870da0ba416037cb3c4ab0ebcce3f7e78a5f90b8c19597398754bed263",
+  "integration": "db3f1be1deed02fa9d28c0ec0f1d7deea553c8e3c3d7f42c7217fcb99cfa6987",
+  "source_release": "e0bcf9c52ce1d543813c2f552588a3d8b20747388ceb78c07a51bb37ebc08deb",
+  "path": "deploy/router/brain_account_homes.py",
+  "before_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+  "after_sha256": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+  "new_test": {
+    "path": "tests/unit/deploy/test_brain_current_status_root.py",
+    "sha256": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "literal_cases": 62
+  },
+  "whole_byte_inverse": true,
+  "all_other_top_level_classes_and_functions_AST_exact": true,
+  "scope": "SOURCE_ONLY_UNQUALIFIED",
+  "unchanged": [
+    "RootPolicy and helper payload",
+    "same AccountContext class",
+    "AccountHomes custody and native claims",
+    "old operation reference",
+    "all existing tests"
+  ],
+  "next": "Independent source review, static checks and actual Linux controls after complete source freeze"
+}

@@ -1,0 +1,237 @@
+{
+  "status": "COMPLETE_PR_LINKS_AND_BOTH_TERMINAL_AFFECTED_RESULTS_HANDOFF_ONLY_MAIN_LAST",
+  "verified_drafts_sha256": "7f1f209d038f8fd9e8106131f7d052feeb4a4cff632a64965235fb788fd26634",
+  "verified_drafts": [
+    {
+      "baseRefName": "main",
+      "headRefName": "codex/p6-portal-request-admission",
+      "headRefOid": "666b3f22d9974d73841ea7a05212da6474eebf6a",
+      "isDraft": true,
+      "number": 190,
+      "url": "https://github.com/prositesa/crypto/pull/190"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "codex/p6-current-status-data",
+      "headRefOid": "f03a28d9c361e5d84a2f3c0893f0d20fb3640fb1",
+      "isDraft": true,
+      "number": 191,
+      "url": "https://github.com/prositesa/crypto/pull/191"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "codex/p6-canary-timers",
+      "headRefOid": "64ade38a4d0cfb302b556c3a108469ff81bf9910",
+      "isDraft": true,
+      "number": 192,
+      "url": "https://github.com/prositesa/crypto/pull/192"
+    }
+  ],
+  "HTTP_formal_actual_sha256": "74c19cb71eda9a4024c0ae661fb8fb1e8c46802044963b92de7678778a3780ff",
+  "Timer_healthy3_sha256": "3b0847dd6af5a9735e6faf894be10e23b4aed0cfbe7254d6ee59e38d8db58041",
+  "Timer_baseline_fail1_sha256": "30f3b2c2adedc238ecbf6b94635b800e2b555bca58ad43bd77bc06c9eebb4e43",
+  "commits": [
+    {
+      "target": "HTTP",
+      "branch": "codex/p6-portal-request-admission",
+      "parent": "666b3f22d9974d73841ea7a05212da6474eebf6a",
+      "head": "7686b71849acc75190d0498bb2eae2346d67f0ce",
+      "tree": "7281ae3edb29e4a2da90de9810502f673a13f3f3",
+      "remote_head_verified": "7686b71849acc75190d0498bb2eae2346d67f0ce",
+      "committed_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "changed_HF_line_numbers": [
+        9,
+        79,
+        2093
+      ],
+      "unselected_P5_other_owner_policy_lines_byte_exact": true,
+      "HF_before_sha256": "cffb51b3ed87d077889bb84c0258152479d28a53cd322b0c5e2ed8b8fbc24585",
+      "HF_after_sha256": "15c2074756f47646f5ad0c3f081c5eb90d5f132145d6b85b73b106d8b6749c5e",
+      "named_source_hashes_before_after": {
+        "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+        "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+        "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+        "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+        "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+        "tests/architecture/test_tripwires.py": "62ae39e0cc22dc08ab774bf2d3c9c57db2687d57bd348e0c7bcd57b2a31c9011"
+      },
+      "source_git_entries_before_after_sha256": "cfb7ca88a042cf35ade2c1443862d973e3054722455a265559e559d4a700da4d",
+      "source_unchanged": true,
+      "no_PR_body_or_state_edit": true
+    },
+    {
+      "target": "DATA",
+      "branch": "codex/p6-current-status-data",
+      "parent": "f03a28d9c361e5d84a2f3c0893f0d20fb3640fb1",
+      "head": "b331398750e8db93914de8c6a2adab4a549f988c",
+      "tree": "838ee7ff54923dce0b594c7cab50d20f20a7775f",
+      "remote_head_verified": "b331398750e8db93914de8c6a2adab4a549f988c",
+      "committed_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "changed_HF_line_numbers": [
+        9,
+        75,
+        2079
+      ],
+      "unselected_P5_other_owner_policy_lines_byte_exact": true,
+      "HF_before_sha256": "ef7b299ab9d63bbd00beed5b97f0b438011dfeabf2d8d19d33a2fe5ac612acea",
+      "HF_after_sha256": "83130d5c85b8ecca9a9183ce096aff57da39829c621681e205a355d6433c332b",
+      "named_source_hashes_before_after": {
+        "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+        "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+        "src/trader_safebox/attestd/status_protocol.py": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+        "tests/unit/brain/test_current_account_status_wire.py": "bb6c1a5ae071e4ac1638622c56684a97889670ef1bc74e46aec0cb77bf210dce",
+        "tests/unit/brain/test_current_status_ids.py": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+        "tests/safebox/attestd/test_current_account_status_protocol.py": "34006c6604219650eb0910693c2b7ffc17d51431ae7323a4cad771a4ea4d63f2",
+        "src/trader_safebox/data/MANIFEST.toml": "446f06af5281becae4c5bd1c5b330393ef1de9086c15ff6adae219d8ed641b51"
+      },
+      "source_git_entries_before_after_sha256": "1e38034eda8ad92784c1df72a436bba018f15c83405fd1503a3af1d8b2daa65b",
+      "source_unchanged": true,
+      "no_PR_body_or_state_edit": true
+    },
+    {
+      "target": "main",
+      "branch": "main",
+      "parent": "604b748a505c10404d1023abbc0b7941405ede7c",
+      "head": "ba072d882b3099c37a44e1ed6dd0126050d5c1a7",
+      "tree": "b6bfcf19963e9f370321c20bdea640c4aa7cbdb5",
+      "remote_head_verified": "ba072d882b3099c37a44e1ed6dd0126050d5c1a7",
+      "committed_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "changed_HF_line_numbers": [
+        9,
+        89,
+        2130,
+        2134,
+        2135
+      ],
+      "unselected_P5_other_owner_policy_lines_byte_exact": true,
+      "HF_before_sha256": "2bffe0f9aebf4c3dc58f9a91b3442e16b7290c86ee9effbbaf4e2908fc043c8c",
+      "HF_after_sha256": "fc5f5b1d42ee9d12c2f10f436a163e91fa36da2ee0b731ca83dfd8e29da0a3bb",
+      "named_source_hashes_before_after": {
+        "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+        "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+        "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "source_git_entries_before_after_sha256": "414f9c8a90ea5fda15f80bef7c29d16cb2f014d53e2a6074f03359a644b1781b",
+      "source_unchanged": true,
+      "no_PR_body_or_state_edit": true
+    }
+  ],
+  "active_target": "main",
+  "error": null,
+  "sync": {
+    "session": 83793,
+    "Root_original_chunk": "7e6196",
+    "state": "TERMINAL_LOCK_HELD",
+    "ignored_mirror": "UNCONFIRMED",
+    "this_writer_did_not_run_sync": true
+  },
+  "no_Timer_branch_HF_change": true,
+  "no_source_AGENTS_ledger_PR_test_gate_native_merge_edit_or_execution": true,
+  "phase6_closed": false,
+  "initial_PR_link_record_sha256": "e808232acf04a5c186acad246b5e20d0746fda6c473f1133c5ee536ca7345d7b",
+  "DATA_formal_actual_sha256": "259c499993184f9a4c24baaa9bb777d704387f9e874ceba612e2e056471cf4f3",
+  "DATA_formal_outcomes": "8907PASS_CLEAN_2501HELD_0OTHER",
+  "DATA_formal_scope": "NORMAL845_17_AFFECTED_NO_DIAGNOSTIC_OR_BASE_OVERRIDE",
+  "DATA_prechecks": "132distinct across4+128 retained, not fresh standalone132whole",
+  "followup_HANDOFF_only_commits": [
+    {
+      "target": "HTTP",
+      "branch": "codex/p6-portal-request-admission",
+      "parent": "7686b71849acc75190d0498bb2eae2346d67f0ce",
+      "head": "ccfc4d1c0f69b0f9c703d926df3ceddc98741f6d",
+      "tree": "bae0b81b52b0fc9f4fd18b53a2cd4fe67ce41d25",
+      "remote_head_verified": "ccfc4d1c0f69b0f9c703d926df3ceddc98741f6d",
+      "committed_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "changed_HF_line_numbers": [
+        9,
+        79
+      ],
+      "all_unselected_P5_owner_policy_lines_byte_exact": true,
+      "handoff_before_sha256": "15c2074756f47646f5ad0c3f081c5eb90d5f132145d6b85b73b106d8b6749c5e",
+      "handoff_after_sha256": "5492ff72e40b4dc152fe870904babec4f7ea6c4acf5c17f88e4891171979680f",
+      "named_source_hashes_before_after": {
+        "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+        "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+        "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+        "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+        "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+        "tests/architecture/test_tripwires.py": "62ae39e0cc22dc08ab774bf2d3c9c57db2687d57bd348e0c7bcd57b2a31c9011"
+      },
+      "source_git_entries_before_after_sha256": "cfb7ca88a042cf35ade2c1443862d973e3054722455a265559e559d4a700da4d",
+      "source_unchanged": true,
+      "no_Timer_BRANCH_HF_or_PR_body_edit": true
+    },
+    {
+      "target": "DATA",
+      "branch": "codex/p6-current-status-data",
+      "parent": "b331398750e8db93914de8c6a2adab4a549f988c",
+      "head": "1a41c6bbc6a97de189cae7e846eab836cf1103fa",
+      "tree": "06073d4f9597bbebf8139bcab53ce84f100d2b9d",
+      "remote_head_verified": "1a41c6bbc6a97de189cae7e846eab836cf1103fa",
+      "committed_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "changed_HF_line_numbers": [
+        9,
+        75,
+        2079
+      ],
+      "all_unselected_P5_owner_policy_lines_byte_exact": true,
+      "handoff_before_sha256": "83130d5c85b8ecca9a9183ce096aff57da39829c621681e205a355d6433c332b",
+      "handoff_after_sha256": "0a7300a69d47761e1e1f1395badfc096397b38d022da9d636bb32662e3a49c64",
+      "named_source_hashes_before_after": {
+        "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+        "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+        "src/trader_safebox/attestd/status_protocol.py": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+        "tests/unit/brain/test_current_account_status_wire.py": "bb6c1a5ae071e4ac1638622c56684a97889670ef1bc74e46aec0cb77bf210dce",
+        "tests/unit/brain/test_current_status_ids.py": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+        "tests/safebox/attestd/test_current_account_status_protocol.py": "34006c6604219650eb0910693c2b7ffc17d51431ae7323a4cad771a4ea4d63f2",
+        "src/trader_safebox/data/MANIFEST.toml": "446f06af5281becae4c5bd1c5b330393ef1de9086c15ff6adae219d8ed641b51"
+      },
+      "source_git_entries_before_after_sha256": "1e38034eda8ad92784c1df72a436bba018f15c83405fd1503a3af1d8b2daa65b",
+      "source_unchanged": true,
+      "no_Timer_BRANCH_HF_or_PR_body_edit": true
+    },
+    {
+      "target": "main",
+      "branch": "main",
+      "parent": "ba072d882b3099c37a44e1ed6dd0126050d5c1a7",
+      "head": "c3a09e44861f3a6d597f6c875b9a39e58bd848f5",
+      "tree": "5fe391967d10e15b2d0c95cb6a73d470579511cf",
+      "remote_head_verified": "c3a09e44861f3a6d597f6c875b9a39e58bd848f5",
+      "committed_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "changed_HF_line_numbers": [
+        9,
+        89,
+        2134
+      ],
+      "all_unselected_P5_owner_policy_lines_byte_exact": true,
+      "handoff_before_sha256": "fc5f5b1d42ee9d12c2f10f436a163e91fa36da2ee0b731ca83dfd8e29da0a3bb",
+      "handoff_after_sha256": "1f59e8b3693be9a0ba052a1b9b745873f843838553dc5ad2ce8ef3616414500b",
+      "named_source_hashes_before_after": {
+        "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+        "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+        "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "source_git_entries_before_after_sha256": "414f9c8a90ea5fda15f80bef7c29d16cb2f014d53e2a6074f03359a644b1781b",
+      "source_unchanged": true,
+      "no_Timer_BRANCH_HF_or_PR_body_edit": true
+    }
+  ],
+  "current_heads": {
+    "HTTP": "ccfc4d1c0f69b0f9c703d926df3ceddc98741f6d",
+    "DATA": "1a41c6bbc6a97de189cae7e846eab836cf1103fa",
+    "main": "c3a09e44861f3a6d597f6c875b9a39e58bd848f5"
+  },
+  "no_terminal_run_left_as_of_Root_followup": "Only new Timer history-fix1 unrun; no worker/gate launch by this writer."
+}

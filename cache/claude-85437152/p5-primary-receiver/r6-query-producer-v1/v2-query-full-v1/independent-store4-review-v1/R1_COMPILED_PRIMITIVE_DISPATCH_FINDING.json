@@ -1,0 +1,43 @@
+{
+  "actual_guard_and_reader_global_loads": {
+    "_build_primary_query_native_query_completion_inputs.<locals>._Implementation._native_query_completion_inputs": [
+      {
+        "line": 5636,
+        "name": "len",
+        "offset": 84,
+        "op": "LOAD_GLOBAL"
+      }
+    ],
+    "_build_primary_query_native_query_completion_inputs.<locals>._Implementation._native_query_completion_inputs.<locals>.<genexpr>": [],
+    "_make_primary_query_completion_family.<locals>._Operations.original": [
+      {
+        "line": 6088,
+        "name": "len",
+        "offset": 136,
+        "op": "LOAD_GLOBAL"
+      },
+      {
+        "line": 6088,
+        "name": "len",
+        "offset": 156,
+        "op": "LOAD_GLOBAL"
+      }
+    ],
+    "_make_primary_query_completion_family.<locals>._Operations.original.<locals>.<genexpr>": [],
+    "_make_primary_query_completion_family.<locals>._Operations.original.<locals>.<genexpr>.<genexpr>": []
+  },
+  "causal_control": "Defining paper len donor returns compatible DATA; actual active pending-Q/checker entry must refuse before donor executes; restore original absence and healthy actual path.",
+  "cause": "checker original performs mutable paper.len calls before primitive alias fence/operands_current, reader len(candidates) before Work/operand guard when actual private Q active. Closed4 freezes globals-dict identity, not alias contents. Compatible len donor can execute first.",
+  "compiled_only_no_import_or_execution": true,
+  "exact_callable_len_sites": 3,
+  "existing_R1_type_result": "Mypy5PASS5 remains historical; changed repaired bytes need source identity/type qualification.",
+  "existing_test_dependencies_open": [
+    "IR03 query_lifecycle postcommit +1 outbox oracle",
+    "IR04 receiver_reads pending/remaining==all old debts"
+  ],
+  "next": "Author narrow R2 source/control freeze then final delta review; no broad supplier expansion or native/runtime.",
+  "repair_scope": "Retain original length_of builtin as defining closure operand, dispatch only retained length in checker/reader; use existing closed tuple_of type too. Original Native closed-role cells plus source surfaces pin these originals.",
+  "source_sha256": "37257e203064a94923ebe6cb32e3d8d0439ca100fa69433cd613577f3625f407",
+  "status": "OPEN_NEW_SOURCE_FINDING_E2_IR05_R1_PRESERVED",
+  "utc": "2026-11-13T14:04:22.765649+00:00"
+}

@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 4dacd28e-6ae5-461e-8ef4-26ff2367b9c7
-  modified: 2026-11-07T00:00:00.000Z
+  modified: 2026-11-13T14:56:57.748267Z
 ---
 
 Where things are decided (read these, not old memory):
@@ -46,3 +46,7 @@ Related: [[continue-without-asking]], [[secret-output-isolation]], [[project_pr-
 - PORTAL-DESIGN-CONTINUITY-20261108: user reaffirmed SAME light developer-console design (readme-answers Portal look,replaced 2026-10-15/LX AMENDMENT2) for official React+TypeScript P17 migration. Existing artifact/mockups are references, not a new template identity. Preserve Arabic-first light cards/nav/limit rings/activity/provider tiles and green/red safety colors; dark optional only. Require visual parity, keep early portal until accepted migration; status in HANDOFF.
 
 - Causal native PAPER controls must follow the currently active plans owner to its actual Source/controller/hub and original supported publisher. A retained bootstrap Source can belong to an older chain; _MarketRows.source is VenueId DATA, not the bridge object. Preserve the exact first subject exception through joined-task and fixture cleanup while retaining secondary errors. See AGENTS.md rule91; current owners/results stay only in HANDOFF.
+
+- Native test evidence custody (2026-11-13): a successful governed test/cleanup report is separate from a later Root metadata proof. Read the original report schema and producer-defined resource labels; preserve any bad offline assertion/query as unqualified, then qualify only the corrected facts without replaying the tests. Original one-use native maintenance callers and unknown interrupted attempts are never rerun. Existing scripts and current status stay in HANDOFF/AGENTS, not memory.
+
+- Risk fault diagnostics (2026-11-13): EVALUATE_FAULT/collection and its inputs hash do not reveal the caught original exception. Read the deepest actual assertion/call site, not an outer context-manager yield/teardown frame. An observer must enclose the original failing call before it occurs; reuse the existing fixed-Code observer with bounded selected locals and exact mask/error retirement, without guessing funding age, restamping facts or changing product time limits.

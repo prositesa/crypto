@@ -1,0 +1,143 @@
+{
+  "status": "COMPLETE_FOUR_HANDOFF_ONLY_COMMITS_PUSHED_MAIN_LAST",
+  "scope": "DOCUMENTATION_ONLY_EXISTING_BRANCHES_MAIN_LAST",
+  "plan_sha256": "98ca12859890575d540038d0cbe1aabc9659bfb8e59f22c9d0640ed692f33526",
+  "verified_actuals_sha256": "a52bb53a07f984e36f0c49267ea640e7e13d5ea2093974121d32a0a52ac3c8e3",
+  "commits": [
+    {
+      "target": "HTTP",
+      "branch": "codex/p6-portal-request-admission",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-request-admission",
+      "parent": "029abdeb40b3da9a64e3aaa026f9f657ee948d1e",
+      "head": "666b3f22d9974d73841ea7a05212da6474eebf6a",
+      "tree": "cc12885fc7dce66c5ca73addd4ce708c51cfdab0",
+      "git_tracked_tree_count": 2503,
+      "remote_head_verified": "666b3f22d9974d73841ea7a05212da6474eebf6a",
+      "handoff_before_sha256": "e4cb3e5d15a5a898bc809cc3c9ddac2e9dac483e5509d06b4563ca59e9512ab3",
+      "handoff_after_sha256": "cffb51b3ed87d077889bb84c0258152479d28a53cd322b0c5e2ed8b8fbc24585",
+      "changed_HF_line_numbers": [
+        9,
+        79,
+        2093
+      ],
+      "all_unrelated_P5_other_assistant_policy_lines_exact": true,
+      "commit_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "source_git_subtree_entries_before_after_sha256": "cfb7ca88a042cf35ade2c1443862d973e3054722455a265559e559d4a700da4d",
+      "named_source_pins_before_after": {
+        "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+        "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+        "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+        "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+        "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+        "tests/architecture/test_tripwires.py": "62ae39e0cc22dc08ab774bf2d3c9c57db2687d57bd348e0c7bcd57b2a31c9011"
+      },
+      "source_unchanged": true,
+      "index_empty_before_and_after": true
+    },
+    {
+      "target": "Pair",
+      "branch": "codex/p6-portal-pairing",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-pairing",
+      "parent": "b5bfdd402a75aa23b78dffb389c8c226adf1360d",
+      "head": "fd3a0f42b8301116aa3cd061e0565c9c2ec9c116",
+      "tree": "c6303fa164289de52934a891e5db3c923d8855cb",
+      "git_tracked_tree_count": 2503,
+      "remote_head_verified": "fd3a0f42b8301116aa3cd061e0565c9c2ec9c116",
+      "handoff_before_sha256": "58b3838209a06d3c125e3df259c4c0855fa8b03f84328f64bdace6d89d4da504",
+      "handoff_after_sha256": "e724506511c6b0c9896f22b2d89f4b07252e5e5b7ae6871389e08e70d6f4a6ef",
+      "changed_HF_line_numbers": [
+        9,
+        79,
+        2093
+      ],
+      "all_unrelated_P5_other_assistant_policy_lines_exact": true,
+      "commit_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "source_git_subtree_entries_before_after_sha256": "258533d4f3f8ec6bc665d1f4b3f98c7cc43aaca7070ee55c3cb9ae105485f773",
+      "named_source_pins_before_after": {
+        "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+        "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+        "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+        "tests/unit/domain/test_portal_pairing_wire.py": "4d3a0a1efe682f8c831a400eb98c1748203696d832389546dab1ddabb95bc55a",
+        "tests/unit/dash/test_pairing.py": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485"
+      },
+      "source_unchanged": true,
+      "index_empty_before_and_after": true
+    },
+    {
+      "target": "DATA",
+      "branch": "codex/p6-current-status-data",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-current-status-data",
+      "parent": "4a85291eb528a9ac8c8a77edcf2fe644fa5b62f7",
+      "head": "f03a28d9c361e5d84a2f3c0893f0d20fb3640fb1",
+      "tree": "e60da5404782e30fa33b9b5672a6daa0f262cbd7",
+      "git_tracked_tree_count": 2501,
+      "remote_head_verified": "f03a28d9c361e5d84a2f3c0893f0d20fb3640fb1",
+      "handoff_before_sha256": "ef8c89dfb4df2ddcc4827ea4a4962009e21b8e684c37242d50bc93a9dff16ccb",
+      "handoff_after_sha256": "ef7b299ab9d63bbd00beed5b97f0b438011dfeabf2d8d19d33a2fe5ac612acea",
+      "changed_HF_line_numbers": [
+        9,
+        75,
+        2079
+      ],
+      "all_unrelated_P5_other_assistant_policy_lines_exact": true,
+      "commit_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "source_git_subtree_entries_before_after_sha256": "1e38034eda8ad92784c1df72a436bba018f15c83405fd1503a3af1d8b2daa65b",
+      "named_source_pins_before_after": {
+        "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+        "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+        "src/trader_safebox/attestd/status_protocol.py": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+        "tests/unit/brain/test_current_account_status_wire.py": "bb6c1a5ae071e4ac1638622c56684a97889670ef1bc74e46aec0cb77bf210dce",
+        "tests/unit/brain/test_current_status_ids.py": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+        "tests/safebox/attestd/test_current_account_status_protocol.py": "34006c6604219650eb0910693c2b7ffc17d51431ae7323a4cad771a4ea4d63f2",
+        "src/trader_safebox/data/MANIFEST.toml": "446f06af5281becae4c5bd1c5b330393ef1de9086c15ff6adae219d8ed641b51"
+      },
+      "source_unchanged": true,
+      "index_empty_before_and_after": true
+    },
+    {
+      "target": "main",
+      "branch": "main",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO",
+      "parent": "e5d6f30b07ebfb37792df18cfc303f3429078f6f",
+      "head": "6b9bf6029261e99cf71298b4c08a74a0b09308d0",
+      "tree": "76e035deedf8f8e9fd35a6b499986b546b3573ea",
+      "git_tracked_tree_count": 2487,
+      "remote_head_verified": "6b9bf6029261e99cf71298b4c08a74a0b09308d0",
+      "handoff_before_sha256": "bbe47b77adbe0725a6fb665bb87a09ec1692609d76b69307b8dbd9d11993b272",
+      "handoff_after_sha256": "77346d795c46452bc71d9ae8a5c333da053db84f3897cbbbcbfc108dbc5b3961",
+      "changed_HF_line_numbers": [
+        9,
+        89,
+        2129,
+        2130,
+        2134,
+        2135
+      ],
+      "all_unrelated_P5_other_assistant_policy_lines_exact": true,
+      "commit_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "source_git_subtree_entries_before_after_sha256": "414f9c8a90ea5fda15f80bef7c29d16cb2f014d53e2a6074f03359a644b1781b",
+      "named_source_pins_before_after": {
+        "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+        "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+        "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "source_unchanged": true,
+      "index_empty_before_and_after": true
+    }
+  ],
+  "active_target": "main",
+  "error": null,
+  "source_edits": false,
+  "Timer_branch_HF_untouched": true,
+  "canonical_Timer_row_updated": true,
+  "no_tests_gates_sync_PR_or_AGENTS_ledger_edits": true,
+  "phase6_closed": false
+}

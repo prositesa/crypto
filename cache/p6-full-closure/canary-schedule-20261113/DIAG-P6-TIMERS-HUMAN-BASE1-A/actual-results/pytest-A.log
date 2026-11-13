@@ -1,0 +1,130 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_rejected_human_pro0')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_rejected_human_pro0/owned-status-context-DATA')
+
+    def test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin(
+        tmp_path: Path, owned_status_files: Path
+    ) -> None:
+        async def run() -> None:
+            async with data.rig(tmp_path, owned_status_files) as rig:
+                human_fact = await _actual_rejected_human(rig)
+                verdict = human_fact.entry.record
+                assert type(verdict) is CanaryVerdictRecordV1
+                human_issued = rig.owner._calls[data.P]
+                receipt = human_issued.future.result()
+                # Capture the projection, but finish any actual original calls before
+                # asserting the scheduling oracle on either baseline or repair.
+                projected = CanaryScheduleHistory(rig.journal).backoff(data.P)
+                due = verdict.at_utc_ns + backoff_ns(1)
+                expected_scope = scheduled_canary_scope_id_of(
+                    CanaryTrigger.BACKOFF, human_fact.dispatch.record_hash
+                )
+                observed: list[LinkFrame] = []
+                async with automatic(rig) as (owner, waiter):
+    
+                    async def observe_and_complete() -> LinkFrame | None:
+                        await settled()
+                        if rig.channel.sent.empty():
+                            return None
+                        actual = rig.channel.sent.get_nowait()
+                        assert type(actual.body) is BrainInvocationV1
+                        observed.append(actual)
+                        await complete(rig, owner, actual)
+                        return actual
+    
+                    early = await observe_and_complete()
+                    waiter.advance(due - rig.clock.now_utc_ns() - 1)
+                    before_boundary = await observe_and_complete()
+                    waiter.advance(1)
+                    boundary = await observe_and_complete()
+                    # Both paths retain all original accounting and retire debt;
+                    # the old product's early call is completed, never refunded.
+                    accounting(rig, 1 + len(observed))
+                    assert len(observed) == 1
+                    assert rig.runtime.budget.view(data.P).hour == 2
+                    assert rig.runtime.budget.view(data.P).in_flight == 0
+                    assert not human_issued.future.cancelled()
+                    assert human_issued.future.result() is receipt
+                    assert rig.channel.sent.empty()
+                    assert early is None
+                    assert before_boundary is None
+                    assert projected is not None
+                    assert projected.source == human_fact.dispatch
+                    assert projected.due_utc_ns == due
+                    assert boundary is not None
+                    assert type(boundary.body) is BrainInvocationV1
+                    assert boundary.body.request.cycle_id == expected_scope
+                    assert boundary.body.request.account_id == rig.account
+                    assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_canary_backoff.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            human_fact = await _actual_rejected_human(rig)
+            verdict = human_fact.entry.record
+            assert type(verdict) is CanaryVerdictRecordV1
+            human_issued = rig.owner._calls[data.P]
+            receipt = human_issued.future.result()
+            # Capture the projection, but finish any actual original calls before
+            # asserting the scheduling oracle on either baseline or repair.
+            projected = CanaryScheduleHistory(rig.journal).backoff(data.P)
+            due = verdict.at_utc_ns + backoff_ns(1)
+            expected_scope = scheduled_canary_scope_id_of(
+                CanaryTrigger.BACKOFF, human_fact.dispatch.record_hash
+            )
+            observed: list[LinkFrame] = []
+            async with automatic(rig) as (owner, waiter):
+    
+                async def observe_and_complete() -> LinkFrame | None:
+                    await settled()
+                    if rig.channel.sent.empty():
+                        return None
+                    actual = rig.channel.sent.get_nowait()
+                    assert type(actual.body) is BrainInvocationV1
+                    observed.append(actual)
+                    await complete(rig, owner, actual)
+                    return actual
+    
+                early = await observe_and_complete()
+                waiter.advance(due - rig.clock.now_utc_ns() - 1)
+                before_boundary = await observe_and_complete()
+                waiter.advance(1)
+                boundary = await observe_and_complete()
+                # Both paths retain all original accounting and retire debt;
+                # the old product's early call is completed, never refunded.
+                accounting(rig, 1 + len(observed))
+                assert len(observed) == 1
+                assert rig.runtime.budget.view(data.P).hour == 2
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                assert not human_issued.future.cancelled()
+                assert human_issued.future.result() is receipt
+                assert rig.channel.sent.empty()
+>               assert early is None
+E               AssertionError: assert LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, runner_uid=1133, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_079Z34RDZTTXR04QZPJKW2NCPQ', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='50a557aa8ed7cada42df91e5b182392a941c1194be319f2f0f6f7ad097193b10', dispatch_record_hash='7cac76ff7d174fdbcfb7b543f6f099e6cbf7bed6a503c34f25bce48e76677b15', scope_record_hash=None, issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001500000000000, output_schema_id='brain.canary.v1', schema_sha256='fe95de02a39668c627a5e02221d713821ca36db4be9ff2963253607a9b571930'))) is None
+
+tests/unit/service/test_brain_canary_backoff.py:717: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin
+1 failed in 3.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T14:03:26.948902+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140028, "steps": {"snapshot": {"exit": 0, "seconds": 21.8, "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}", "files": 2505, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 5.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin", "kind": "failed", "fingerprint": "60f4aba744425dafac0a37dbe150c71304fad68ca6fa8604fdce8787f4ba86a5", "lines": ["E               AssertionError: assert LinkFrame(verb=<LinkVerb.CALL_INVOKE: 'call.invoke.v1'>, body=BrainInvocationV1(context=InvocationMetadataV1(v=1, provider_id=<ProviderId.CODEX_CLI: 'codex_cli'>, runner_uid=1133, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_079Z34RDZTTXR04QZPJKW2NCPQ', episode_id=None, kind=<InvocationKind.PROBE: 'PROBE'>, probe_only=True, request_sha256='50a"]}], "skips": {}, "skip_ids": {}}}}}

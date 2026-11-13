@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-paired7-changed6-r7-a",
+ "label": "DIAG-E2-PAIRED7-CHANGED6-R7-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-E2-PAIRED7-CHANGED6-R7-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+  "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+ ],
+ "before": {
+  "utc": "2026-11-13T14:44:17Z",
+  "head": "3f133da94474f61a5dff7dd8f9c28e7fc403c534",
+  "tree": "6d2d943b50ff8bcdae02880882f17eec48427e47",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "1a2a41605de7bd48a4a50dc8466df63af6c163142fe7fcbab597b20d098bc6cb"
+ },
+ "after": {
+  "utc": "2026-11-13T14:46:44Z",
+  "head": "3f133da94474f61a5dff7dd8f9c28e7fc403c534",
+  "tree": "6d2d943b50ff8bcdae02880882f17eec48427e47",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "1a2a41605de7bd48a4a50dc8466df63af6c163142fe7fcbab597b20d098bc6cb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+  "  - failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+  "  - failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+  "  - failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+  "RED DIAG-E2-PAIRED7-CHANGED6-R7-A: pytest-A: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

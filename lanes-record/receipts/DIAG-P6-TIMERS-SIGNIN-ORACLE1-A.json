@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-timers-signin-oracle1-a",
+ "label": "DIAG-P6-TIMERS-SIGNIN-ORACLE1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-TIMERS-SIGNIN-ORACLE1-A",
+  "--",
+  "tests/unit/service/test_brain_canary_backoff.py::test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_account"
+ ],
+ "before": {
+  "utc": "2026-11-13T14:50:54Z",
+  "head": "c9908b53cea08396bf32df270b0de806faaf7c25",
+  "tree": "5356616a4d22654d0a4f57acb80e9859efb660ba",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "84d1a03f82be1d7ecd3d6a644b027dcaf5d5170da055dace48fbafb22a8a6676"
+ },
+ "after": {
+  "utc": "2026-11-13T14:51:37Z",
+  "head": "c9908b53cea08396bf32df270b0de806faaf7c25",
+  "tree": "5356616a4d22654d0a4f57acb80e9859efb660ba",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "84d1a03f82be1d7ecd3d6a644b027dcaf5d5170da055dace48fbafb22a8a6676"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-TIMERS-SIGNIN-ORACLE1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

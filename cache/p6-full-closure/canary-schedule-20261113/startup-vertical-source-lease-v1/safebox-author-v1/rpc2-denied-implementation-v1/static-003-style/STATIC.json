@@ -1,0 +1,42 @@
+{
+  "results": {
+    "format": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "output": "6 files already formatted\n",
+      "returncode": 0
+    },
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "output": "complex-structure: `test_actual_denial_transport_requires_all_original_correlation_and_native_fences` is too complex (13 > 12)\n   --> tests\\safebox\\attestd\\test_current_status_context.py:553:5\n    |\n551 |     ],\n552 | )\n553 | def test_actual_denial_transport_requires_all_original_correlation_and_native_fences(  # noqa: PLR0915 -- One owned socket lifetime i\u2026\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n554 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str\n555 | ) -> None:\n    |\n\nline-too-long: Line too long (106 > 100)\n   --> tests\\safebox\\attestd\\test_current_status_native_execution.py:788:101\n    |\n786 |                 async def peer() -> None:\n787 |                     assert await asyncio.to_thread(rig.pipes.read_input) == b\"\"\n788 |                     started.set()  # Actual admitted helper stdin EOF observed, not a readiness surrogate.\n    |                                                                                                     ^^^^^^\n789 |                     if primary is not None:\n790 |                         await observe_forward_failure(value, primary)\n    |\n\nFound 2 errors.\n",
+      "returncode": 1
+    }
+  },
+  "sources": {
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "tests/safebox/attestd/test_current_status_context.py": "2f584760e9ce8eeb880460a4fd8c7e716037bef2bd19c10704db6bb84f76b02a",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "c4d4bc756b3cbb90d3c8948af090556a4a818624a3d476ab95e32782bdb8dbc4"
+  },
+  "tests": "ALL_UNRUN"
+}

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "utc": "2026-11-13T16:53:33.852281+00:00",
+  "status": "FROZEN_SOURCE_STATIC_QUALIFIED_RUNTIME_UNRUN",
+  "source_claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\P5_R12_VEN_SUPPLIER_HYG_CLOCK_LEASE.json",
+    "sha256": "c0a5568953cf4d84b83ed3c4e233df325554aea1a9cc1962e6c8b1487edfb7d8"
+  },
+  "manifest": {
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "original_sha256": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+      "original_bytes": 18068,
+      "candidate_sha256": "bcdad68190d74526c37164cb58f6dc91ed6d5ed53b912c97a334e059b57efdaa",
+      "candidate_bytes": 19075,
+      "physical_original_still_exact": true
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "original_sha256": "28f017fe94812405c8656b42b1933a94111172656a2feb8300fde54da3683e62",
+      "original_bytes": 28397,
+      "candidate_sha256": "c2706b4e7b4713e282a2cd50e50e1b4c1a0fd793e0143e2aed81434811db5cea",
+      "candidate_bytes": 31778,
+      "physical_original_still_exact": true
+    }
+  },
+  "immutable_delivery": "delivery-r1/<logical source paths>",
+  "artifacts": {
+    "SOURCE_PREPARATION1.json": {
+      "sha256": "9d70a66b1c29b50537475a2a91a8e14bca12a241aad6f7ccc339a8811f7af98f",
+      "bytes": 731
+    },
+    "TEST_PREPARATION1.json": {
+      "sha256": "c3e7a66c1c9b691beb0a67b673a742234cdebc7ae945f8061309eb856e3fb033",
+      "bytes": 641
+    },
+    "STATIC1_PASS.json": {
+      "sha256": "ef6031e0ee28c5af801871ac61ea1f75a371db961e77f07b5e0da474f94a1064",
+      "bytes": 4193
+    },
+    "PROVE_SOURCE_SCOPE.py": {
+      "sha256": "0141a372b9ddc04e1691086fa77d8fe9a41722843410d204494616f2859f37ed",
+      "bytes": 8735
+    },
+    "SOURCE_SCOPE_AND_TARGET_HYG_PROOF.json": {
+      "sha256": "b111b478a56b3c0ce7fe090afc7d0091c342abd742fc9717d32679f76b6a873f",
+      "bytes": 3377
+    },
+    "HYG_CLOCK_PRIVATE_PORTS.patch": {
+      "sha256": "7b7e9d6bb18bd305c9e7ee64062e38af0f190394ca4cfc3cdeae548d62438eb2",
+      "bytes": 9513
+    },
+    "RUN_MYPY1.py": {
+      "sha256": "7e75ce0c341d99d1be5fa863151f799644a1614aad396d624903d35e3f893801",
+      "bytes": 2538
+    },
+    "MYPY1_START.json": {
+      "sha256": "5a91f8389c8a8d74932f33ba5304461551a3209f90540e5e306fb5e3adf9d8ba",
+      "bytes": 243119
+    },
+    "MYPY1_RESULT.json": {
+      "sha256": "ff0eb6bf19635b6858a21ddca5fae454b8a6a066698b43d69ad28714a65445c7",
+      "bytes": 241262
+    },
+    "MYPY1.stdout.log": {
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "bytes": 44
+    },
+    "MYPY1.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "ACTION_LEDGER_R1.json": {
+      "sha256": "3e75bbe8a132395d4013d4cde869c4dfdbfaa7ba89e6398c1a55ef5eefc55704",
+      "bytes": 3420
+    },
+    "FINAL_SOURCE_PROOF_R1.json": {
+      "sha256": "337387e5d14033dee5ed03bad6537bd7275908d49a2df909156eec594aa07181",
+      "bytes": 2182
+    }
+  },
+  "target": "ONE HYG2 defining clock-port registry only; baseline other72 remain",
+  "runtime": "UNRUN",
+  "Root_final_review": "PENDING",
+  "phase5": "OPEN"
+}

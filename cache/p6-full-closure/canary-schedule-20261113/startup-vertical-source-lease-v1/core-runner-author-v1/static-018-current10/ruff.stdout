@@ -1,0 +1,52 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\agent\brain\runtime.py:1111:58
+     |
+1109 |         if pending is None and row is None:
+1110 |             return None
+1111 |         if type(pending) is not tuple or len(pending) != 2:
+     |                                                          ^
+1112 |             raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+1113 |         pending_session, intent = pending
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> src\trader\agent\brain\runtime.py:2159:101
+     |
+2157 |         else:
+2158 |             owner.observe_runner_report(session, cast("AccountOperationReportV1", report))
+2159 |         self._wake.set()  # Notification only; actual original owner idle/ledger is reread before admission.
+     |                                                                                                     ^^^^^^^^
+2160 |
+2161 |     def account_operation_signed_out(self, session: Session, account: str) -> None:
+     |
+
+private-member-access: Private member accessed: `_sessions`
+   --> src\trader\sys\service\brain_status_current.py:447:21
+    |
+445 |             if (
+446 |                 not any(row.seed is seed for row in self._startup_bound.values())
+447 |                 and self._runtime._sessions.get(provider) is not seed.session
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^
+448 |             ):  # noqa: SLF001 -- Same native session census, never admission from a copied seed.
+449 |                 del self._startup_prepared[provider]
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+   --> src\trader\sys\service\brain_status_current.py:448:17
+    |
+446 |                 not any(row.seed is seed for row in self._startup_bound.values())
+447 |                 and self._runtime._sessions.get(provider) is not seed.session
+448 |             ):  # noqa: SLF001 -- Same native session census, never admission from a copied seed.
+    |                 ^^^^^^^^^^^^^^
+449 |                 del self._startup_prepared[provider]
+    |
+help: Remove unused `noqa` directive
+    |
+447 |                 and self._runtime._sessions.get(provider) is not seed.session
+    -             ):  # noqa: SLF001 -- Same native session census, never admission from a copied seed.
+448 +             ):
+449 |                 del self._startup_prepared[provider]
+    |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,83 @@
+{
+  "utc": "2026-11-13T16:48:08.501531+00:00",
+  "status": "SOURCE_SCOPE_AND_TARGET_AST_RULE_PROVED_RUNTIME_UNRUN",
+  "source_sha256": "bcdad68190d74526c37164cb58f6dc91ed6d5ed53b912c97a334e059b57efdaa",
+  "test_sha256": "c2706b4e7b4713e282a2cd50e50e1b4c1a0fd793e0143e2aed81434811db5cea",
+  "source_full_byte_inverse_except_one_declared_family": true,
+  "canonical_and_declare_AST_exact_except_registry_Name": true,
+  "all_other_module_functions_classes_downstream_AST_exact": true,
+  "existing_all_test_bytes_prefix_and_class_function_AST_exact": true,
+  "one_private_issued_list": "created once in defining family; canonical and declare share issued closure; original public signatures preserved",
+  "constructor_seal": "complete closes boolean one-use state and original defining namespace/aliases; consumes both builder aliases; no new public constructor/registrar",
+  "compiled_qualnames": {
+    "canonical_old": "_canonical",
+    "canonical_new": "_make_declaration.<locals>._canonical",
+    "declare_old_and_new": "_make_declaration.<locals>.declare",
+    "classes_module_scope_exact": [
+      "NativePaperMarketBundle",
+      "_NativeClockPorts",
+      "_PaperServiceClockCompletion",
+      "_PaperServiceCompletionBridge"
+    ],
+    "no_qualname_or_module_attribute_fabrication": true
+  },
+  "compiled_cells": {
+    "_make_declaration.<locals>._canonical": [
+      "issued"
+    ],
+    "_make_declaration.<locals>.declare": [
+      "issued",
+      "kind"
+    ],
+    "_make_declaration.<locals>.complete": [
+      "_canonical",
+      "builder",
+      "complete",
+      "completed",
+      "declare",
+      "namespace"
+    ]
+  },
+  "module_globals": "Nested functions retain actual defining module globals; existing service roles capture actual functions/Code/cells after family consumption and before original SYS EOF declarations; downstream source body unchanged. Actual cold import/runtime still Root-owned.",
+  "target_HYG_rule": {
+    "before": [
+      {
+        "path": "src/trader/admin/ctl/paper_clock_binding.py",
+        "line": 67,
+        "rule": "HYG-2",
+        "detail": "mutable global _PORTS_ISSUED"
+      }
+    ],
+    "after": [],
+    "pure_AST_only_no_product_imports": true,
+    "rule_sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "source_helpers_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "not_a_pytest_or_phase_gate": true
+  },
+  "new_selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_original_clock_port_registry_and_constructor_are_closed",
+      "parametrize": [],
+      "cases": 1,
+      "AST_exists": true
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_donated_global_clock_registry_or_constructor_cannot_issue_copied_ports",
+      "parametrize": [
+        {
+          "names": "donation",
+          "values": [
+            "legacy_registry",
+            "constructor"
+          ]
+        }
+      ],
+      "cases": 2,
+      "AST_exists": true
+    }
+  ],
+  "remaining_HYG": "72 from exact73 baseline, conditional on no other changed source; no all-tree pass inferred",
+  "patch_sha256": "7b7e9d6bb18bd305c9e7ee64062e38af0f190394ca4cfc3cdeae548d62438eb2",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

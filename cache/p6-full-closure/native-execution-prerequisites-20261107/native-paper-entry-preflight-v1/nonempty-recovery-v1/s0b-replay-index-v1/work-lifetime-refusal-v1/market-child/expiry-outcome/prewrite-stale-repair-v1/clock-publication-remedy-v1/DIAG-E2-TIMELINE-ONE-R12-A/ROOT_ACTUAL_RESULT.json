@@ -1,0 +1,237 @@
+{
+  "at": "2026-11-13T17:12:14.869033+00:00",
+  "source_head": "395082f6dfcb29461aba670dfc39f6e05dd90776",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-E2-TIMELINE-ONE-R12-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "seconds": 25.3,
+  "pins": {
+    "receipt.json": {
+      "sha256": "13b05d5033479d17f501456ec2340ec01d8c04bfcaa2c215b47d4449b195baff",
+      "bytes": 1501
+    },
+    "summary.json": {
+      "sha256": "7a631e206baca6a94988403c38182785510e42aabd513dc12af2b79980827260",
+      "bytes": 2630
+    },
+    "pytest-A.log": {
+      "sha256": "9cb163e06e45152e6add95265409b9f6f3cc2fbcbb2afb26ceb379b77c2d0812",
+      "bytes": 29033
+    }
+  },
+  "source2589meta2588RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-E2-TIMELINE-ONE-R12-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {
+    "ORIGINAL_EVALUATE_FAULT": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "exception_type": [
+              "trader.sys.service.paper_funding",
+              "PaperFundingUnavailableError"
+            ],
+            "funding_pair_predicates": {
+              "event_in_current_interval": true,
+              "funding_interval_matches": true,
+              "history_ordered": true,
+              "next_funding_matches": true,
+              "original_body_page_point_order": true,
+              "original_event_age_in_limit": false,
+              "original_max_age_ns": 3000000000,
+              "original_pair_locals_complete": true,
+              "original_receipt_age_in_limit": false,
+              "original_signed_event_age_ns": 4368634251,
+              "original_signed_receipt_age_ns": 4287508888,
+              "regular_rates_only": true,
+              "request_symbol_matches": true,
+              "request_venue_matches": true,
+              "settlement_after_original_point": true,
+              "two_rows": true
+            },
+            "stage": "collection",
+            "trace_code_lines": [
+              [
+                "/work/src/trader/risk/engine.py",
+                "_decide",
+                1381
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "collect",
+                1556
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_collect",
+                1625
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_read",
+                2000
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_instrument",
+                2053
+              ],
+              [
+                "/work/tests/unit/service/test_native_paper_order_records.py",
+                "funding",
+                1670
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "capture",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "<genexpr>",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "_forecast",
+                530
+              ]
+            ],
+            "trace_overflow": false
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_PREPARATION_TIMELINE": [
+      {
+        "bound_callable_retained": true,
+        "observer_retired": true,
+        "overflow": false,
+        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+        "relative_ns": [
+          [
+            "preparation_enter",
+            0
+          ],
+          [
+            "refresh_enter",
+            60320199
+          ],
+          [
+            "refresh_return",
+            65716558
+          ],
+          [
+            "refresh_enter",
+            86003383
+          ],
+          [
+            "refresh_return",
+            92042445
+          ],
+          [
+            "refresh_enter",
+            291865948
+          ],
+          [
+            "refresh_return",
+            297600913
+          ],
+          [
+            "fresh_validation_return",
+            914049589
+          ],
+          [
+            "fresh_helper_return",
+            914059943
+          ],
+          [
+            "conservation_return",
+            918286495
+          ],
+          [
+            "fault_observer_armed",
+            918322445
+          ],
+          [
+            "before_intake",
+            918323503
+          ],
+          [
+            "original_decide_enter",
+            920725498
+          ],
+          [
+            "funding_capture_enter",
+            1331874604
+          ],
+          [
+            "original_decide_enter",
+            2556282447
+          ],
+          [
+            "funding_capture_enter",
+            2901535469
+          ],
+          [
+            "original_decide_enter",
+            4120437925
+          ],
+          [
+            "funding_capture_enter",
+            4463420431
+          ],
+          [
+            "original_forecast_point",
+            4467366784
+          ],
+          [
+            "intake_return",
+            4906582028
+          ],
+          [
+            "preparation_exit",
+            4907034087
+          ]
+        ],
+        "scope": "E2_PREPARE_PRIMARY",
+        "unknown": false
+      }
+    ]
+  },
+  "original_failures": [
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "d83cc20e47a759be5e72040ac5eef3bfa27e868cfa8f5594c84e1e537734c76f",
+      "lines": [
+        "E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a",
+        "E           assert None is not None",
+        "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_",
+        "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notio"
+      ]
+    }
+  ],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

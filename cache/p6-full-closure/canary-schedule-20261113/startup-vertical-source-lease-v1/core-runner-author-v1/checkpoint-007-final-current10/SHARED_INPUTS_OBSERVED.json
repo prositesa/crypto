@@ -1,0 +1,41 @@
+{
+  "observed": {
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "src/trader/sys/service/brain_canary_schedule.py": "a6e215c686018932fc702dcad34cfb34fff7da04b771ff51f7dea0f6c3cf935f",
+    "src/trader_safebox/data/MANIFEST.toml": "e43c5fe38b26f5c7341c583e20375b97a7ca744e8f3fc1994714db889ac91798"
+  },
+  "fixed_DATA_Root": {
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "deploy/router/brain_root_policy.py": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+  },
+  "effective_plan_pins": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+  },
+  "safebox12_frozen_sha256": "06a45f75d5552b0239f859b60e7e7d5fa996496b6dfdcc8f757adb62c1607123",
+  "safebox12_current_held": {
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "22eaa9e0c9354c3d807c24933f47624c59583be733c6429f5fdb0263ad284a88"
+  },
+  "changed_since_base9_shared": [
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "qualification": "Current source-input observation only; Root qualifies combined dependency/gates/native/default/provision/release. SafeBox12 unchanged; its prior static had old Core dependency pins and is not final combined qualification."
+}

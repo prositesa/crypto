@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_status_query.py",
+        "src/trader_harness/supervisor/account_control.py",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/brain/test_current_status_control_worker.py",
+        "src/trader/sys/service/brain_account_operation.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_status_query.py",
+        "src/trader_harness/supervisor/account_control.py",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/brain/test_current_status_control_worker.py",
+        "src/trader/sys/service/brain_account_operation.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "5b9f70ad96522f492ef846065642c069b5627379aff2ab3f74acd2e3b9ecfe34",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\static-015-owned9\\mypy",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_status_query.py",
+        "src/trader_harness/supervisor/account_control.py",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/brain/test_current_status_control_worker.py",
+        "src/trader/sys/service/brain_account_operation.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e522fa370334927ac2ccb7106100045b572938dd238093267de825336e6704f2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "source_before_after_held": true,
+  "sources": {
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/service/test_brain_current_status.py": "7df7f95232602f93d8699b78e9aeec2fd4d169c11ed8b558597f83f6428284d9",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c"
+  },
+  "tests": "UNRUN"
+}

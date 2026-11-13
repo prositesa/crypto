@@ -1,0 +1,39 @@
+{
+  "utc": "2026-11-13T16:53:33.851040+00:00",
+  "status": "FROZEN_SOURCE_STATIC_READY_ROOT_FINAL_REVIEW_AND_RUNTIME_PENDING",
+  "claim_sha256": "c0a5568953cf4d84b83ed3c4e233df325554aea1a9cc1962e6c8b1487edfb7d8",
+  "source_scope_proof_sha256": "b111b478a56b3c0ce7fe090afc7d0091c342abd742fc9717d32679f76b6a873f",
+  "patch_sha256": "7b7e9d6bb18bd305c9e7ee64062e38af0f190394ca4cfc3cdeae548d62438eb2",
+  "manifest": {
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "original_sha256": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+      "original_bytes": 18068,
+      "candidate_sha256": "bcdad68190d74526c37164cb58f6dc91ed6d5ed53b912c97a334e059b57efdaa",
+      "candidate_bytes": 19075,
+      "physical_original_still_exact": true
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "original_sha256": "28f017fe94812405c8656b42b1933a94111172656a2feb8300fde54da3683e62",
+      "original_bytes": 28397,
+      "candidate_sha256": "c2706b4e7b4713e282a2cd50e50e1b4c1a0fd793e0143e2aed81434811db5cea",
+      "candidate_bytes": 31778,
+      "physical_original_still_exact": true
+    }
+  },
+  "static": "AST/Ruff/format exact2 PASS; no waiver",
+  "Mypy": {
+    "exit": 0,
+    "identity_qualified": true,
+    "checked_files": 2,
+    "full_context_files": 2085,
+    "receipt_sha256": "ff0eb6bf19635b6858a21ddca5fae454b8a6a066698b43d69ad28714a65445c7",
+    "Root_frozen_product_head": "d146",
+    "Root_frozen_product_tree": "3d19"
+  },
+  "target_HYG": "Exact pure current rule old1/new0 in leased source; all-tree/gate not run. Baseline remaining72 explicit.",
+  "old_oracles": "Old canonical+declare body+signature exact except registryName/private closure relocation; downstream methods/classes exact; all oldtest bytes prefix exact.",
+  "current_metadata": "_canonical and _CANONICAL samefunction; original declare signature/qualname preserved; canonical naturally nested qualifier recorded, actual Code/globals/cells captured by unchanged later original service metadata. No class/qualname fabrication.",
+  "runtime": "UNRUN",
+  "review": "Root preliminary no source finding, final immutable2 disposition pending",
+  "phase5": "OPEN"
+}

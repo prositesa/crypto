@@ -1,0 +1,21 @@
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+    --> tests\unit\service\test_brain_current_status.py:1496:36
+     |
+1494 |                 else:
+1495 |                     changed.setattr(CoreStatusCurrentProducer, "denied_startup", substituted)
+1496 |                 with pytest.raises(ValueError):
+     |                                    ^^^^^^^^^^
+1497 |                     current_denial_query(value, canonical_bytes(_current_request(value, check)))
+1498 |                 assert calls == []
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> tests\unit\service\test_brain_current_status.py:1687:5
+     |
+1687 | def test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1688 |     tmp_path: Path,
+1689 |     owned_status_files: Path,
+     |
+
+Found 4 errors (2 fixed, 2 remaining).

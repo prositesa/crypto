@@ -1,0 +1,9 @@
+{
+  "status": "PRESERVED_REFUSAL_BEFORE_RUNTIME",
+  "cause": "New wrapper authoring incorrectly indented two original outer asyncio.run calls into nestedasyncscenario",
+  "detected": "Whole original AST projection; Mypy2 PASS was insufficient and is explicitly semanticUNQUALIFIED",
+  "fix": "Only original two outerrun lines restored to exact original indent/scope",
+  "proof_script_issue": "Facts-name matching was overbroad; restrict dictionary return projection to original fundingfacts function only",
+  "runtime": "UNRUN",
+  "physical_source": "UNTOUCHED"
+}

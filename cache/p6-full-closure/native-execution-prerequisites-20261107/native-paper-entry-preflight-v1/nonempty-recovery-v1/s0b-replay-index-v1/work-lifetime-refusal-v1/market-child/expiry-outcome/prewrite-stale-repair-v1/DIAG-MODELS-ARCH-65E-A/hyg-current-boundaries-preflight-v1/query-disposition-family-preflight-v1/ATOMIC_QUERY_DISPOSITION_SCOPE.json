@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "utc": "2026-11-13T17:11:04.929174+00:00",
+  "status": "READONLY_ATOMIC_SOURCE_SCOPE_PROPOSAL_NO_LEASE_OR_CODE",
+  "parent": "Same HYG743f inventory and current Root PR181 source395; native7c/storef8 unchanged. No73 remap or new gate.",
+  "target": "One actual HYG2 _QUERY_DISPOSITIONS5976; preserve strong actual physical QUERY debt",
+  "production_write_files": [
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py"
+  ],
+  "minimum_control_write_file": [
+    "tests/unit/service/test_native_paper_query_lifecycle.py"
+  ],
+  "read_only_paired_consumers": [
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/service/test_native_paper_receiver_reads.py",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py"
+  ],
+  "input_pins": {
+    "src/trader/risk/native_paper.py": {
+      "sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "bytes": 283548
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "bytes": 299980
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "bytes": 311681
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "sha256": "d815da26de99e02df9ca77307cd0fc2d37e677c64ceb7f208253e10c5a7e7dc2",
+      "bytes": 30079
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "sha256": "4333ac921ff4afaed1092eb8eed2e44d6db0f18c256bdb95888c4dd7534f1826",
+      "bytes": 23553
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": {
+      "sha256": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+      "bytes": 24960
+    }
+  },
+  "current_issuance_path": {
+    "native_paper.py4664": "Original repository class/code/own-shadow guard first; original Source.primary_query_capture callerTrue; exact QueryInput type/members issued into _QUERY_INPUTS; _check_native_paper_query callerTrue before one-entry disposition insert4674..4677.",
+    "native_paper.py4695..4703": "Actual NativeWork constructed and inserted into repository._works; exact disposition.work assigned before original publisher await.",
+    "native_paper.py4704..4734": "Original Store return/actual FULL accounting and receipt proof; consume/retire journal and remove actual work; failures close repository and rethrow exact failure, no rollback fiction."
+  },
+  "current_read_write_retire_path": {
+    "native_paper.py5979..6009": "Existing _query_disposition_cell calls original journal DATA guard then reads registry, checks exact cell/Lock/captured class/immutable members/repository+handle; original Source check callerFalse/currentFalse supports truthful postpublication/expired/error observation.",
+    "native_paper.py6012+": "native_paper_query_disposition_writer requires original Work.check callerFalse and exact cell.captured/work, same physical marker cell on Writer.",
+    "native_paper.py4736..4744": "Public getter returns only immutable disposition snapshot under same actual cell lock.",
+    "native_paper.py4746..4765": "Release returns if absent; refuses while exact cell.work is present in repository._works; authenticates original Source capture callerTrue/currentFalse; retires remaining journal inputs if present, then deletes actual cell.",
+    "PFS1494..1513": "Physical barrier/retire failure/reap assertion precede actual resources close and original release method, then Source capture/key boot state cleared. Strong debt cannot be GC-cleared or deleted just because observer timed out.",
+    "PFS1577..1590": "Failure classification reads real disposition markers/body-error; committed-then-refused/not-sent/UNKNOWN remains exactly existing typed policy."
+  },
+  "why_two_production_files_are_necessary": "Store _make_native_query_disposition_writer4884 currently pins native module/function Code/globals/closure/cells/defaults plus raw _QUERY_DISPOSITIONS and _QUERY_DISPOSITION_REGISTRY_ORIGINAL names4910/4913. Native-only alias removal would break actual Writer constructor and cannot be called a passed HYG repair.",
+  "proposed_atomic_completion": {
+    "reuse": "Reuse existing QUERY disposition getter/issuer/retire setup block5976..6009 and existing _QUERY_DISPOSITION_FUNCTIONS/_journal_repository_definition census6231..6297. Do NOT attach this state to unrelated protection-risk dispatcher or invent a public setter/recorder.",
+    "private_state": "One strong dict in a defining, zero-argument one-use completed family. Original commit_primary_query_async implementation, release_primary_query_disposition implementation and _query_disposition_cell getter close over the SAME cell, not three copied dictionaries. No class wrapper, live MappingProxy/global fa\u00e7ade, Weak* rename, GC callback or new origin registry.",
+    "method_installation": "Keep NativePaperRiskRepository class/MRO/class-name/module and all unrelated methods at module scope. Install only the two actual query methods from the defining completion, preserve every original operation/order/error/arity; necessary explicit self type annotation may be needed after relocation and must be documented as typing only. Natural method qualnames may change; do not fabricate old qualnames. Existing primary_query_disposition method and native Writer function can remain body-exact and call same existing getter name.",
+    "completion_order": "Complete/install before _NATIVE_PAPER_JOURNAL_ORIGINALS6212 and _NATIVE_PAPER_JOURNAL_LAYOUT6250 captures, before _make_system_execution_originals actual EOF invocation6469 and before Store/PFS import consumers. Earlier READ originals5632 captures only6 untouched read/accounting methods, not these query methods or whole class layout. _QueryDisposition DATA class/layout is already defined1175/1196 and remains unchanged.",
+    "state_identity_authentication": "Existing full _QUERY_DISPOSITION_FUNCTIONS getter role must capture actual getter closure/cell/original dict at defining completion. Since all3 implementations share the same cell object, changing that cell via ANY method changes getter cell and is rejected by original before-getter census. Retain exact method Code/globals/class/instance-shadow authentication. Prove shared cell identity and guards before lookup; no checking a current alias against itself.",
+    "native_guard_pair": "Replace obsolete raw-global-registry identity check6273 with actual closed-function/cell custody; preserve or explicitly reject legacy global alias reintroduction without calling any supplied table/getter. Do not simply drop that check. Keep Source caller/current=False checks and all class/lock/members checks/order.",
+    "store_pair": "Adapt existing _make_native_query_disposition_writer fixed operands to the closed original getter/writer metadata and same source holder class; pin actual Code/globals/defaults/closures/cells before original invocation. Raw map aliases disappear semantically, not via unused assignment or renamed mapping.",
+    "seal": "Consume and close raw completion builder after one defining construction using actual used returned callables/metadata; no repeat constructor creates a fresh state domain. No new module-level bare delete/loop or HYG waiver needed."
+  },
+  "PFS_must_remain_read_only": {
+    "four_tuple_ABI": "Do NOT extend _NATIVE_PAPER_JOURNAL_ORIGINALS row width: PFS destructures(name,fn,code,globals) at1441/1509/1565/1580/3397. Preserve this exact4tuple ABI. Getter-role metadata already provides strong closure-cell identity witness; existing class method Code/layout checks and same shared cell must be used.",
+    "prequeue_trace": "PFS1562..1575 authenticates genuine prequeue deadline by actual original commit method __code__ and exact type; moving implementation requires original table to capture actual new method before consumers, not change this policy.",
+    "lease": "PFS/_FUNDING and VEN11 remain unleased; no PFS source edit is needed for this proposal."
+  },
+  "mandatory_preserve": [
+    "No new Work/Writer/publication or refreshed horizon from a disposition operation.",
+    "No release while actual work retained; no timeout/cancellation/GC can pretend physical reap or clear markers/body_error.",
+    "A truthful no-work prequeue failure may release only through original Source-owned barrier path; do not turn workNone into permanent fictitious debt or permission.",
+    "Same exact strong cell, same original Lock, monotone actual markers ENTERED/BODY_DONE/COMMITTED/RECEIPT or original ROLLED_BACK, original body-error identity.",
+    "No strict current-root/clock check added to callerFalse/currentFalse physical observation or retired-source snapshot path.",
+    "No fake Source/capture/key/receipt/frame/prospectiveID enrollment, no schema/math/Scope/Deadline relaxation."
+  ],
+  "controls_in_same_genuine_query_operation": [
+    "Under original actual Writer marker hook, call original release while exact work retained and require PHYSICAL_REAP_REQUIRED with same strong cell/markers and no effect; allow original transaction/receipt/retire, then original release removes exactly that cell and no private state survives.",
+    "Donate old raw registry aliases with a trapping mapping/forged copied holder; refuse before any donor getter/callback and restore original state/healthy operation.",
+    "Donate actual shared closure cell or getter Code at original issued-query entry; defining witness rejects before new Work/Writer effects, original physical facts conserved. Restore at original refusal boundary before truthful cleanup so first cause/debt are not masked.",
+    "Keep existing genuine body rollback and postcommit receipt/error identities; add collection/retirement/owner-release assertions against original strong debt without Weak GC clearing.",
+    "Keep exact all existing Q13/S0b/V2/debt/loan/budget/financial and physical marker oracles; no new fixture refresh/network loop/horizon as part of this HYG slice."
+  ],
+  "existing_literal_AST_selectors": [
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement"
+  ],
+  "required_qualification": "Root exact production pair +existing lifecycle control lease first; original body inverse except registry Name/closure relocation/typing, all untouched classes/4tuple ABI/order/Code+celler guards checked; canonical Ruff/Mypy only after serialized frozen context; Root actual changed+affected genuine QUERY/Writer/cold import checks and current gate. No qualifying checks or source authored here.",
+  "next": "Root reviews and claims precise native+Store+existing lifecycle test scope; no edit overlaps existing VEN/PFS or E2diagnostic2 leases.",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

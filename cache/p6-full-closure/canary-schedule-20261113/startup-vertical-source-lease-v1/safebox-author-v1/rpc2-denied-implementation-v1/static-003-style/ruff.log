@@ -1,0 +1,23 @@
+complex-structure: `test_actual_denial_transport_requires_all_original_correlation_and_native_fences` is too complex (13 > 12)
+   --> tests\safebox\attestd\test_current_status_context.py:553:5
+    |
+551 |     ],
+552 | )
+553 | def test_actual_denial_transport_requires_all_original_correlation_and_native_fences(  # noqa: PLR0915 -- One owned socket lifetime i…
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+554 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+555 | ) -> None:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:788:101
+    |
+786 |                 async def peer() -> None:
+787 |                     assert await asyncio.to_thread(rig.pipes.read_input) == b""
+788 |                     started.set()  # Actual admitted helper stdin EOF observed, not a readiness surrogate.
+    |                                                                                                     ^^^^^^
+789 |                     if primary is not None:
+790 |                         await observe_forward_failure(value, primary)
+    |
+
+Found 2 errors.

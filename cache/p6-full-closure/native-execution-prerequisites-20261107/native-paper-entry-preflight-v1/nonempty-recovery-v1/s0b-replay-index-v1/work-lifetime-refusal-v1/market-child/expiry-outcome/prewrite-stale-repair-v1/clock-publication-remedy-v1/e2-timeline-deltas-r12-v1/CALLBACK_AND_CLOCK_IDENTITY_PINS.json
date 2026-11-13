@@ -1,0 +1,96 @@
+{
+  "status": "SOURCE_AST_PINS_ONLY_NO_PRODUCT_IMPORT",
+  "candidate_receiver_sha256": "6b1d8c6ef04175e8e4200ea65b82af946724c4ec35a96262a5c0d34b63f38b95",
+  "new_callbacks": {
+    "_OriginalPreparationTimeline.__init__": {
+      "line": 2194,
+      "end_line": 2201,
+      "AST_sha256": "62356c52fc283879e44c6e208fa9dceeba6367eaa4da8dc8de34ba4e5cc1c40c"
+    },
+    "_OriginalPreparationTimeline.elapsed": {
+      "line": 2203,
+      "end_line": 2207,
+      "AST_sha256": "425dda0657d494a2b6b3ec2696eeea143bbff385d42a52cecfd22a0c14d4772e"
+    },
+    "_OriginalPreparationTimeline.point": {
+      "line": 2209,
+      "end_line": 2217,
+      "AST_sha256": "33cc46613dd80e615b91defb825b15d090450a033c703933994f940d38dfca1b"
+    },
+    "_OriginalPreparationTimeline.mark": {
+      "line": 2219,
+      "end_line": 2223,
+      "AST_sha256": "cac0c3525ed36bb147317dcfaaba0c3caa8acc9168b5e87b15aa8ff6820880f0"
+    },
+    "_OriginalPreparationTimeline.emit": {
+      "line": 2225,
+      "end_line": 2244,
+      "AST_sha256": "affe7e0c620673ae4a67e77619abdbb4fd3231dce1257126e890ba3d7fbf64a9"
+    },
+    "_original_preparation_timeline": {
+      "line": 2248,
+      "end_line": 2257,
+      "AST_sha256": "bca871c5e5b43bb9a639a6f0dc51d1da49f87250fa8e95d5cdf57a0fd0c1872d"
+    },
+    "_mark_preparation": {
+      "line": 2260,
+      "end_line": 2262,
+      "AST_sha256": "2407751fd963165e1450920085018c81198b266f20bba31025501301ded819b0"
+    },
+    "_preparation_codes": {
+      "line": 2265,
+      "end_line": 2272,
+      "AST_sha256": "701c3fea0acdd9e6e4d25a036cd5b7cd9fb105beeedcf6900a1b74a29814f234"
+    },
+    "_record_preparation_entry": {
+      "line": 2275,
+      "end_line": 2285,
+      "AST_sha256": "c1808c717cd50f959c3ae804620b080feb61798079a11bb7fac7c130339c0a99"
+    },
+    "_arm_preparation_codes": {
+      "line": 2288,
+      "end_line": 2300,
+      "AST_sha256": "d9c42d6f8ba22a0c488f82df9225da298850d4084bd26db21206d7da47852828"
+    },
+    "_clear_preparation_codes": {
+      "line": 2303,
+      "end_line": 2308,
+      "AST_sha256": "673b85812c5348240dd635f34aed9b59bafc56ebc9e91d462edb8c9be57d723d"
+    },
+    "_finish_preparation_observer": {
+      "line": 2311,
+      "end_line": 2324,
+      "AST_sha256": "3349d0e9a20c9cd6368cbf8bb1eb39f4177f199b5b92fa17dd2cd6a42de90f58"
+    },
+    "_observe_original_evaluate_fault.entered": {
+      "line": 2692,
+      "end_line": 2724,
+      "AST_sha256": "37b2d8c6f7f4cd45ac8e3b65deae4ef6924d15145a0b34d17ba2aca75aaa7510"
+    }
+  },
+  "exact_original_observer_targets": {
+    "RiskEngine._evaluate_fault": {
+      "source": "src/trader/risk/engine.py",
+      "source_sha256": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "line": 1109,
+      "AST_sha256": "e34bf26e583c99dfe04835275be2451d5da7138ab1d4fc0a99c0f0272266ffaf"
+    },
+    "RiskEngine._decide": {
+      "source": "src/trader/risk/engine.py",
+      "source_sha256": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "line": 1364,
+      "AST_sha256": "d137363da8b8d4da013e9c2c8275332f394fc60d88f264f2f2259b22941942ee"
+    },
+    "NativePaperFunding.capture": {
+      "source": "src/trader/sys/service/paper_funding.py",
+      "source_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "line": 663,
+      "AST_sha256": "af8688d0151f1c9cda1166fe912cb4067495690fffd611fd40c9bf36205c7126"
+    }
+  },
+  "count": 3,
+  "clock_binding": "Three literal preparation contexts each pass case.paper.owner.clock.monotonic_ns once; instance retains same bound callable in _read/_held_read; diagnostic samples only. No deadline is recalculated.",
+  "fault_branch": "Only original selected point.mono_ns and original fixed locals; no added Clock/getter/producer call in fault branch.",
+  "masks": "Original fault target +two optional original PY_START codes under same existing tool; exact original fault arm/clear forwarded once through held monitor, new code/alias identity and zero masks checked on retirement.",
+  "runtime": "UNRUN"
+}

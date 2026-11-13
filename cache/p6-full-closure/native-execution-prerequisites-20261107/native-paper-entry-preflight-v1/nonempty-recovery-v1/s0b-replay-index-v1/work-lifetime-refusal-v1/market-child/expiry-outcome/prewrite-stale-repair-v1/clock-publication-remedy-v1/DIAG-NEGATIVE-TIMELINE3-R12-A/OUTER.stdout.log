@@ -1,0 +1,15 @@
+_return", 839059300], ["fresh_helper_return", 839068810], ["fault_observer_armed", 839092739], ["gates_armed", 839118344], ["before_negative_task", 839119024], ["original_decide_enter", 839175053], ["funding_capture_enter", 1184661119], ["preparation_exit", 2177868024]], "scope": "GENUINE_NEGATIVE", "unknown": false}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]
+3 failed in 47.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T17:14:55.985534+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 275740, "steps": {"snapshot": {"exit": 0, "seconds": 33.5, "tail": "{\"files\": 2589, \"directories\": 203, \"skipped\": 1}", "files": 2589, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 49.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]", "kind": "failed", "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c", "lines": ["E           AssertionError: original single decision was not approved"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]", "kind": "failed", "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c", "lines": ["E           AssertionError: original single decision was not approved"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]", "kind": "failed", "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c", "lines": ["E           AssertionError: original single decision was not approved"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]
+RED DIAG-NEGATIVE-TIMELINE3-R12-A: pytest-A: 5 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 395082f6d DIAG-NEGATIVE-TIMELINE3-R12-A (DIAGNOSTIC, not qualifying)

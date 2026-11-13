@@ -1,0 +1,23 @@
+line-too-long: Line too long (178 > 100)
+   --> tests\unit\brain\test_current_status_control_worker.py:469:101
+    |
+467 | …gn-in."""
+468 | …("utf-8")
+469 | …gv[1]));os.write(2,json.dumps({'rss':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024}).encode())"
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+470 | …
+471 | …
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\brain\test_current_status_control_worker.py:614:28
+    |
+612 |         ]
+613 |         assert len(closed) == 1
+614 |         with pytest.raises(OSError) as retired:
+    |                            ^^^^^^^
+615 |             os.fstat(closed[0])
+616 |         assert retired.value.errno == errno.EBADF
+    |
+
+Found 4 errors (2 fixed, 2 remaining).

@@ -1,0 +1,85 @@
+{
+  "utc": "2026-11-13T17:17:02.887229+00:00",
+  "status": "READONLY_IN_MEMORY_AST_PROJECTION_COMPILE_ONLY_NO_SOURCE_CANDIDATE_OR_EXECUTION",
+  "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+  "method_projections": [
+    {
+      "function": "commit_primary_query_async",
+      "original_lines": [
+        4664,
+        4734
+      ],
+      "whole_original_AST_sha256": "4cf5aa55d0bbbba1f30f55cf401ffa12b2fa41ff3c8046fca9442fddfdf60f0e",
+      "reversed_projected_AST_sha256": "4cf5aa55d0bbbba1f30f55cf401ffa12b2fa41ff3c8046fca9442fddfdf60f0e",
+      "whole_body_order_guards_errors_awaits_exact_after_sole_registry_Name_inverse": true,
+      "call_parameter_names_kinds_defaults_and_return_exact": true,
+      "necessary_nested_self_annotation_only": true
+    },
+    {
+      "function": "release_primary_query_disposition",
+      "original_lines": [
+        4746,
+        4765
+      ],
+      "whole_original_AST_sha256": "3183959c5e4a47de67e4671dcac0be84923621326254125d9a88bedd145ebc5c",
+      "reversed_projected_AST_sha256": "3183959c5e4a47de67e4671dcac0be84923621326254125d9a88bedd145ebc5c",
+      "whole_body_order_guards_errors_awaits_exact_after_sole_registry_Name_inverse": true,
+      "call_parameter_names_kinds_defaults_and_return_exact": true,
+      "necessary_nested_self_annotation_only": true
+    },
+    {
+      "function": "_query_disposition_cell",
+      "original_lines": [
+        5979,
+        6009
+      ],
+      "whole_original_AST_sha256": "37744090640cfa9fc5d6ad440903f27fda3e892aba4895e1d5fbd78b85da195b",
+      "reversed_projected_AST_sha256": "37744090640cfa9fc5d6ad440903f27fda3e892aba4895e1d5fbd78b85da195b",
+      "whole_body_order_guards_errors_awaits_exact_after_sole_registry_Name_inverse": true,
+      "call_parameter_names_kinds_defaults_and_return_exact": true,
+      "necessary_nested_self_annotation_only": false
+    }
+  ],
+  "compiled_family_cellvars": [
+    "_dispositions",
+    "_query_disposition_cell"
+  ],
+  "compiled_shared_cell_functions": {
+    "commit_primary_query_async": {
+      "qualname": "_complete_query_disposition_family.<locals>.commit_primary_query_async",
+      "freevars": [
+        "_dispositions"
+      ],
+      "argcount": 2,
+      "posonlyargcount": 0,
+      "kwonlyargcount": 0,
+      "coroutine": true
+    },
+    "release_primary_query_disposition": {
+      "qualname": "_complete_query_disposition_family.<locals>.release_primary_query_disposition",
+      "freevars": [
+        "_dispositions",
+        "_query_disposition_cell"
+      ],
+      "argcount": 2,
+      "posonlyargcount": 0,
+      "kwonlyargcount": 0,
+      "coroutine": false
+    },
+    "_query_disposition_cell": {
+      "qualname": "_complete_query_disposition_family.<locals>._query_disposition_cell",
+      "freevars": [
+        "_dispositions"
+      ],
+      "argcount": 2,
+      "posonlyargcount": 0,
+      "kwonlyargcount": 0,
+      "coroutine": false
+    }
+  },
+  "shared_cell_meaning": "All3 nested functions refer to the same lexical _dispositions cell from ONE defining family activation; existing getter full Code/closure/cell witness can pin that cell and actual strong map for both class methods without changing PFS4tuple rows. Actual implementation must prove same identity on real issued operation later.",
+  "class_binding_strategy": "Builtin type.__setattr__ on actual original class at defining completion installs exact2 function objects, not a wrapper/class/descriptor and not method-assign ignore. Complete before6212/6250 snapshots. Type-only class signatures under TYPE_CHECKING preserve bound-method typing and expose no runtime placeholder; real nested implementations have explicit typed self. No Mypy pass claimed before source lease.",
+  "Mypy_strategy_unrun": "After exact lease: retain public method signature declarations under TYPE_CHECKING with no runtime stub; fixed builtin class binding avoids method-assign diagnostics. Final strict canonical paired Mypy required; do not add ignore/noqa or drop validations if typing fails.",
+  "semantic_projection_limit": "This is a mathematical AST plan, not an authored product candidate or proof of yet-unwritten class installation/sealing/census adaptation. No original source/test/scanner files modified. No product/test package imports, Mypy/runtime/Git invoked.",
+  "runtime": "UNRUN"
+}

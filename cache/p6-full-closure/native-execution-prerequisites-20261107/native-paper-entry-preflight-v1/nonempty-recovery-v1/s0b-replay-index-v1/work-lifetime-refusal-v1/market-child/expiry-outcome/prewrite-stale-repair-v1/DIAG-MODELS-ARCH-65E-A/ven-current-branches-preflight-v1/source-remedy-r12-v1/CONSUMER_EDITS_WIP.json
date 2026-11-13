@@ -1,0 +1,175 @@
+{
+  "src/trader/sys/service/binance_capabilities.py": {
+    "original_sha256": "ea799b79b77e57e141134f39455a40f15267896e966ff9f0da463a2859c7f7dc",
+    "candidate_sha256": "207120df7c45b225ecbb7c6f7e6d25f9729aad5b4b5ee5ff819e267ab63786c7",
+    "replacements": [
+      {
+        "old": "        rows = tuple(row for row in WRITE_TABLE if row.segment is key.segment)\n",
+        "new": "        segment_role = _NATIVE_SEGMENT_SUPPLIER\n        segment_size = 7\n        if type(segment_role) is not tuple or len(segment_role) != segment_size:\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        segment_current = segment_role[0]\n        if (\n            type(segment_current) is not FunctionType\n            or _native_segment_operations is not segment_current\n            or segment_current.__code__ is not segment_role[1]\n            or segment_current.__globals__ is not segment_role[2]\n            or segment_current.__closure__ is not segment_role[3]\n            or segment_current.__defaults__ is not segment_role[5]\n            or segment_current.__kwdefaults__ is not segment_role[6]\n            or len(segment_current.__closure__ or ()) != len(segment_role[4])\n            or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n        ):\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        try:\n            require_binance_segment, _ = segment_current()\n        except ValueError as refusal:\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n        require_binance_segment(key.segment)\n        rows = tuple(row for row in WRITE_TABLE if row.segment is key.segment)\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader/sys/service/execution_bootstrap.py": {
+    "original_sha256": "dcf7a65117b20ed6c3effd1d826403e4a0e66cc8d572cb8e0fce0eb36c878b34",
+    "candidate_sha256": "1c564bfb31461d617861e19ed316d9cedaa52bd5e350081c36f4048b24102383",
+    "replacements": [
+      {
+        "old": "    if type(listing) is not Listing or listing.venue is not ContractVenue.USD_M:\n        raise RuntimeInputsUnavailableError(\"PAPER_CURRENT_USDM_LISTING_REQUIRED\")\n",
+        "new": "    if type(listing) is not Listing:\n        raise RuntimeInputsUnavailableError(\"PAPER_CURRENT_USDM_LISTING_REQUIRED\")\n    segment_role = _NATIVE_SEGMENT_SUPPLIER\n    segment_size = 7\n    if type(segment_role) is not tuple or len(segment_role) != segment_size:\n        raise RuntimeInputsUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    segment_current = segment_role[0]\n    if (\n        type(segment_current) is not FunctionType\n        or _native_segment_operations is not segment_current\n        or segment_current.__code__ is not segment_role[1]\n        or segment_current.__globals__ is not segment_role[2]\n        or segment_current.__closure__ is not segment_role[3]\n        or segment_current.__defaults__ is not segment_role[5]\n        or segment_current.__kwdefaults__ is not segment_role[6]\n        or len(segment_current.__closure__ or ()) != len(segment_role[4])\n        or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n    ):\n        raise RuntimeInputsUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    try:\n        require_binance_segment, _ = segment_current()\n    except ValueError as refusal:\n        raise RuntimeInputsUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n    try:\n        require_binance_segment(listing.venue)\n    except ValueError:\n        raise RuntimeInputsUnavailableError('PAPER_CURRENT_USDM_LISTING_REQUIRED') from None\n    if listing.venue is not ContractVenue.USD_M:\n        raise RuntimeInputsUnavailableError(\"PAPER_CURRENT_USDM_LISTING_REQUIRED\")\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader/sys/service/paper_financial_source.py": {
+    "original_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+    "candidate_sha256": "6912e57ce46513f2f50d83e6c1ecbee62cb8d898a9b8a0d143e028d87f2d82ff",
+    "replacements": [
+      {
+        "old": "            or any(key.segment is not ContractVenue.USD_M for key in keys)\n        ):\n            raise NativePaperFinancialUnavailableError(\"PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED\")\n",
+        "new": "        ):\n            raise NativePaperFinancialUnavailableError(\"PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED\")\n        segment_role = _NATIVE_SEGMENT_SUPPLIER\n        segment_size = 7\n        if type(segment_role) is not tuple or len(segment_role) != segment_size:\n            raise NativePaperFinancialUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        segment_current = segment_role[0]\n        if (\n            type(segment_current) is not FunctionType\n            or _native_segment_operations is not segment_current\n            or segment_current.__code__ is not segment_role[1]\n            or segment_current.__globals__ is not segment_role[2]\n            or segment_current.__closure__ is not segment_role[3]\n            or segment_current.__defaults__ is not segment_role[5]\n            or segment_current.__kwdefaults__ is not segment_role[6]\n            or len(segment_current.__closure__ or ()) != len(segment_role[4])\n            or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n        ):\n            raise NativePaperFinancialUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        try:\n            require_binance_segment, _ = segment_current()\n        except ValueError as refusal:\n            raise NativePaperFinancialUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n        try:\n            _ = (*(require_binance_segment(key.segment) for key in keys),)\n        except ValueError:\n            raise NativePaperFinancialUnavailableError(\"PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED\") from None\n        if any(key.segment is not ContractVenue.USD_M for key in keys):\n            raise NativePaperFinancialUnavailableError(\"PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED\")\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader/sys/service/paper_funding.py": {
+    "original_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+    "candidate_sha256": "29b36a36b72acc92c2fd0478bfff108164d1a4ddff826f8f6036b3d7409acb9f",
+    "replacements": [
+      {
+        "old": "        or snapshot.record.venue is not ContractVenue.USD_M\n",
+        "new": "    ):\n        raise PaperFundingUnavailableError(\"PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED\")\n    segment_role = _NATIVE_SEGMENT_SUPPLIER\n    segment_size = 7\n    if type(segment_role) is not tuple or len(segment_role) != segment_size:\n        raise PaperFundingUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    segment_current = segment_role[0]\n    if (\n        type(segment_current) is not FunctionType\n        or _native_segment_operations is not segment_current\n        or segment_current.__code__ is not segment_role[1]\n        or segment_current.__globals__ is not segment_role[2]\n        or segment_current.__closure__ is not segment_role[3]\n        or segment_current.__defaults__ is not segment_role[5]\n        or segment_current.__kwdefaults__ is not segment_role[6]\n        or len(segment_current.__closure__ or ()) != len(segment_role[4])\n        or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n    ):\n        raise PaperFundingUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    try:\n        require_binance_segment, _ = segment_current()\n    except ValueError as refusal:\n        raise PaperFundingUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n    try:\n        require_binance_segment(snapshot.record.venue)\n    except ValueError:\n        raise PaperFundingUnavailableError('PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED') from None\n    if (\n        snapshot.record.venue is not ContractVenue.USD_M\n"
+      },
+      {
+        "old": "            or any(k.segment is not ContractVenue.USD_M for k in keys)\n        ):\n            raise PaperFundingUnavailableError(\"PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED\")\n",
+        "new": "        ):\n            raise PaperFundingUnavailableError(\"PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED\")\n        segment_role = _NATIVE_SEGMENT_SUPPLIER\n        segment_size = 7\n        if type(segment_role) is not tuple or len(segment_role) != segment_size:\n            raise PaperFundingUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        segment_current = segment_role[0]\n        if (\n            type(segment_current) is not FunctionType\n            or _native_segment_operations is not segment_current\n            or segment_current.__code__ is not segment_role[1]\n            or segment_current.__globals__ is not segment_role[2]\n            or segment_current.__closure__ is not segment_role[3]\n            or segment_current.__defaults__ is not segment_role[5]\n            or segment_current.__kwdefaults__ is not segment_role[6]\n            or len(segment_current.__closure__ or ()) != len(segment_role[4])\n            or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n        ):\n            raise PaperFundingUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        try:\n            require_binance_segment, _ = segment_current()\n        except ValueError as refusal:\n            raise PaperFundingUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n        try:\n            _ = (*(require_binance_segment(k.segment) for k in keys),)\n        except ValueError:\n            raise PaperFundingUnavailableError(\"PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED\") from None\n        if any(k.segment is not ContractVenue.USD_M for k in keys):\n            raise PaperFundingUnavailableError(\"PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED\")\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader/sys/service/paper_plans.py": {
+    "original_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+    "candidate_sha256": "48c42f61fd2dbbdf24bb7151514f3537fd705ec627193fb8d2d4ad414678d1be",
+    "replacements": [
+      {
+        "old": "            or scope.segment is not ContractVenue.USD_M\n        ):\n            raise NativePaperPlanUnavailableError(\"PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED\")\n",
+        "new": "        ):\n            raise NativePaperPlanUnavailableError(\"PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED\")\n        segment_role = _NATIVE_SEGMENT_SUPPLIER\n        segment_size = 7\n        if type(segment_role) is not tuple or len(segment_role) != segment_size:\n            raise NativePaperPlanUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        segment_current = segment_role[0]\n        if (\n            type(segment_current) is not FunctionType\n            or _native_segment_operations is not segment_current\n            or segment_current.__code__ is not segment_role[1]\n            or segment_current.__globals__ is not segment_role[2]\n            or segment_current.__closure__ is not segment_role[3]\n            or segment_current.__defaults__ is not segment_role[5]\n            or segment_current.__kwdefaults__ is not segment_role[6]\n            or len(segment_current.__closure__ or ()) != len(segment_role[4])\n            or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n        ):\n            raise NativePaperPlanUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        try:\n            require_binance_segment, _ = segment_current()\n        except ValueError as refusal:\n            raise NativePaperPlanUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n        try:\n            require_binance_segment(scope.segment)\n        except ValueError:\n            raise NativePaperPlanUnavailableError('PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED') from None\n        if scope.segment is not ContractVenue.USD_M:\n            raise NativePaperPlanUnavailableError(\"PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED\")\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader/sys/service/paper_profiles.py": {
+    "original_sha256": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+    "candidate_sha256": "a41666991fa33dfe7ade4e521fe9877b9b239715cf75e5b942605799513964df",
+    "replacements": [
+      {
+        "old": "        or key.segment is not ContractVenue.USD_M\n",
+        "new": "    ):\n        raise PaperConfigurationUnavailable(\"PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED\")\n    segment_role = _NATIVE_SEGMENT_SUPPLIER\n    segment_size = 7\n    if type(segment_role) is not tuple or len(segment_role) != segment_size:\n        raise PaperConfigurationUnavailable(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    segment_current = segment_role[0]\n    if (\n        type(segment_current) is not FunctionType\n        or _native_segment_operations is not segment_current\n        or segment_current.__code__ is not segment_role[1]\n        or segment_current.__globals__ is not segment_role[2]\n        or segment_current.__closure__ is not segment_role[3]\n        or segment_current.__defaults__ is not segment_role[5]\n        or segment_current.__kwdefaults__ is not segment_role[6]\n        or len(segment_current.__closure__ or ()) != len(segment_role[4])\n        or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n    ):\n        raise PaperConfigurationUnavailable(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    try:\n        require_binance_segment, _ = segment_current()\n    except ValueError as refusal:\n        raise PaperConfigurationUnavailable(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n    try:\n        require_binance_segment(key.segment)\n    except ValueError:\n        raise PaperConfigurationUnavailable('PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED') from None\n    if (\n        key.segment is not ContractVenue.USD_M\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader/sys/service/paper_recovery.py": {
+    "original_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+    "candidate_sha256": "64a4c8ee1fbf6b603002b541bb5046a25ca8a5c462849af45f9dfb1afa72f09c",
+    "replacements": [
+      {
+        "old": "    if any(pool.segment is not ContractVenue.USD_M or pool.asset != \"USDT\" for pool in cut.pools):\n",
+        "new": "    segment_role = _NATIVE_SEGMENT_SUPPLIER\n    segment_size = 7\n    if type(segment_role) is not tuple or len(segment_role) != segment_size:\n        raise NativePaperRecoveryUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    segment_current = segment_role[0]\n    if (\n        type(segment_current) is not FunctionType\n        or _native_segment_operations is not segment_current\n        or segment_current.__code__ is not segment_role[1]\n        or segment_current.__globals__ is not segment_role[2]\n        or segment_current.__closure__ is not segment_role[3]\n        or segment_current.__defaults__ is not segment_role[5]\n        or segment_current.__kwdefaults__ is not segment_role[6]\n        or len(segment_current.__closure__ or ()) != len(segment_role[4])\n        or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n    ):\n        raise NativePaperRecoveryUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    try:\n        require_binance_segment, _ = segment_current()\n    except ValueError as refusal:\n        raise NativePaperRecoveryUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n    try:\n        _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)\n    except ValueError:\n        raise NativePaperRecoveryUnavailableError(\"PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED\") from None\n    if any(pool.segment is not ContractVenue.USD_M or pool.asset != \"USDT\" for pool in cut.pools):\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader/sys/service/paper_service.py": {
+    "original_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+    "candidate_sha256": "e3ab5c95c90566b45d6d2e467ca7a99fa6d66d8ca8f053c1dc478785ddec5a95",
+    "replacements": [
+      {
+        "old": "            or any(key.segment is not ContractVenue.USD_M for key in keys)\n        ):\n            raise NativePaperServiceUnavailableError(\"PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED\")\n",
+        "new": "        ):\n            raise NativePaperServiceUnavailableError(\"PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED\")\n        segment_role = _NATIVE_SEGMENT_SUPPLIER\n        segment_size = 7\n        if type(segment_role) is not tuple or len(segment_role) != segment_size:\n            raise NativePaperServiceUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        segment_current = segment_role[0]\n        if (\n            type(segment_current) is not FunctionType\n            or _native_segment_operations is not segment_current\n            or segment_current.__code__ is not segment_role[1]\n            or segment_current.__globals__ is not segment_role[2]\n            or segment_current.__closure__ is not segment_role[3]\n            or segment_current.__defaults__ is not segment_role[5]\n            or segment_current.__kwdefaults__ is not segment_role[6]\n            or len(segment_current.__closure__ or ()) != len(segment_role[4])\n            or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n        ):\n            raise NativePaperServiceUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        try:\n            require_binance_segment, _ = segment_current()\n        except ValueError as refusal:\n            raise NativePaperServiceUnavailableError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n        try:\n            _ = (*(require_binance_segment(key.segment) for key in keys),)\n        except ValueError:\n            raise NativePaperServiceUnavailableError(\"PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED\") from None\n        if any(key.segment is not ContractVenue.USD_M for key in keys):\n            raise NativePaperServiceUnavailableError(\"PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED\")\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader_domain/paper_native_flat.py": {
+    "original_sha256": "49a83a384210a3671d80f2ccc3db4a726a92181d5e47a1ba4c11c3a2efcb25d0",
+    "candidate_sha256": "07296e20442098acecd56f4a37bd4470957683b8c66ff7dc509bcb3100853d65",
+    "replacements": [
+      {
+        "old": "            or self.profile.key.segment is not ContractVenue.USD_M\n",
+        "new": "        ):\n            raise ValueError(\"native flat initialization supports funded Binance USD-M/USDT only\")\n        segment_role = _NATIVE_SEGMENT_SUPPLIER\n        segment_size = 7\n        if type(segment_role) is not tuple or len(segment_role) != segment_size:\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        segment_current = segment_role[0]\n        if (\n            type(segment_current) is not FunctionType\n            or _native_segment_operations is not segment_current\n            or segment_current.__code__ is not segment_role[1]\n            or segment_current.__globals__ is not segment_role[2]\n            or segment_current.__closure__ is not segment_role[3]\n            or segment_current.__defaults__ is not segment_role[5]\n            or segment_current.__kwdefaults__ is not segment_role[6]\n            or len(segment_current.__closure__ or ()) != len(segment_role[4])\n            or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n        ):\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        try:\n            require_binance_segment, _ = segment_current()\n        except ValueError as refusal:\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n        try:\n            require_binance_segment(self.profile.key.segment)\n        except ValueError:\n            raise ValueError('native flat initialization supports funded Binance USD-M/USDT only') from None\n        if (\n            self.profile.key.segment is not ContractVenue.USD_M\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader_domain/usdm_funding_history.py": {
+    "original_sha256": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8",
+    "candidate_sha256": "dfd08f1a5bd5a88a7be9f1bc920d874b3baac6639e13f44e088e4130a17e076a",
+    "replacements": [
+      {
+        "old": "    if type(venue) is not ContractVenue or venue is not ContractVenue.USD_M:\n        raise ValueError(\"USD-M funding history requires its exact segment\")\n",
+        "new": "    if type(venue) is not ContractVenue:\n        raise ValueError(\"USD-M funding history requires its exact segment\")\n    segment_role = _NATIVE_SEGMENT_SUPPLIER\n    segment_size = 7\n    if type(segment_role) is not tuple or len(segment_role) != segment_size:\n        raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    segment_current = segment_role[0]\n    if (\n        type(segment_current) is not FunctionType\n        or _native_segment_operations is not segment_current\n        or segment_current.__code__ is not segment_role[1]\n        or segment_current.__globals__ is not segment_role[2]\n        or segment_current.__closure__ is not segment_role[3]\n        or segment_current.__defaults__ is not segment_role[5]\n        or segment_current.__kwdefaults__ is not segment_role[6]\n        or len(segment_current.__closure__ or ()) != len(segment_role[4])\n        or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n    ):\n        raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    try:\n        require_binance_segment, _ = segment_current()\n    except ValueError as refusal:\n        raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n    try:\n        require_binance_segment(venue)\n    except ValueError:\n        raise ValueError('USD-M funding history requires its exact segment') from None\n    if venue is not ContractVenue.USD_M:\n        raise ValueError(\"USD-M funding history requires its exact segment\")\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  },
+  "src/trader_domain/recon_model.py": {
+    "original_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+    "candidate_sha256": "0832dc2ed8929b4f7030c30177e223d81d8638b149c5156b6cc5c52f6ac1ef5e",
+    "replacements": [
+      {
+        "old": "        or row.scope.segment is not ContractVenue.USD_M\n    ):\n        raise ValueError(\"RECON_POSITION_FACT_MISMATCH\")\n",
+        "new": "    ):\n        raise ValueError(\"RECON_POSITION_FACT_MISMATCH\")\n    segment_role = _NATIVE_SEGMENT_SUPPLIER\n    segment_size = 7\n    if type(segment_role) is not tuple or len(segment_role) != segment_size:\n        raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    segment_current = segment_role[0]\n    if (\n        type(segment_current) is not FunctionType\n        or _native_segment_operations is not segment_current\n        or segment_current.__code__ is not segment_role[1]\n        or segment_current.__globals__ is not segment_role[2]\n        or segment_current.__closure__ is not segment_role[3]\n        or segment_current.__defaults__ is not segment_role[5]\n        or segment_current.__kwdefaults__ is not segment_role[6]\n        or len(segment_current.__closure__ or ()) != len(segment_role[4])\n        or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n    ):\n        raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n    try:\n        _, margin_model_of = segment_current()\n    except ValueError as refusal:\n        raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n    if margin_model_of(row.scope.segment) is not MarginModel.BINANCE_USDM:\n        raise ValueError(\"RECON_POSITION_FACT_MISMATCH\")\n"
+      },
+      {
+        "old": "    if (\n        margin is MarginType.UNKNOWN\n        and scope.venue_id is VenueId.BINANCE\n        and scope.segment is ContractVenue.USD_M\n    ):\n        margin, leverage = same_read_position_config(c.read, row)\n",
+        "new": "    if margin is MarginType.UNKNOWN and scope.venue_id is VenueId.BINANCE:\n        segment_role = _NATIVE_SEGMENT_SUPPLIER\n        segment_size = 7\n        if type(segment_role) is not tuple or len(segment_role) != segment_size:\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        segment_current = segment_role[0]\n        if (\n            type(segment_current) is not FunctionType\n            or _native_segment_operations is not segment_current\n            or segment_current.__code__ is not segment_role[1]\n            or segment_current.__globals__ is not segment_role[2]\n            or segment_current.__closure__ is not segment_role[3]\n            or segment_current.__defaults__ is not segment_role[5]\n            or segment_current.__kwdefaults__ is not segment_role[6]\n            or len(segment_current.__closure__ or ()) != len(segment_role[4])\n            or any(cell.cell_contents is not value for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True))\n        ):\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\")\n        try:\n            _, margin_model_of = segment_current()\n        except ValueError as refusal:\n            raise ValueError(\"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED\") from refusal\n        if margin_model_of(scope.segment) is MarginModel.BINANCE_USDM:\n            margin, leverage = same_read_position_config(c.read, row)\n"
+      }
+    ],
+    "added_imports": [
+      "types.FunctionType only if absent",
+      "defining segment metadata/getter only"
+    ],
+    "status": "WIP_STATIC_CLOSED_SUPPLIER_CONTROLS_PENDING"
+  }
+}

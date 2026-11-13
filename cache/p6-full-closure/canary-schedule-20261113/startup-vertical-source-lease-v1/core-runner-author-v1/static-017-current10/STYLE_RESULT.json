@@ -1,0 +1,33 @@
+{
+  "steps": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_status_query.py",
+        "src/trader_harness/supervisor/account_control.py",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/brain/test_current_status_control_worker.py",
+        "src/trader/sys/service/brain_account_operation.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--fix",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/brain/test_current_status_control_worker.py"
+      ],
+      "exit": 1
+    }
+  ],
+  "tests": "UNRUN"
+}

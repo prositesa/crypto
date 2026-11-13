@@ -1,0 +1,115 @@
+{
+  "dependency_after": {
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "src/trader/agent/brain/runtime.py": "3374b01c5dc3bb71ee1ebfe2c12efd5a6896d4800e0abf9679f8e33cc7a2b8ea",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_current_status.py": "565b8b23dbef7478ccf97ae35b0aafbb1fc9c08a45af418a84b42932e3e275bb",
+    "src/trader/sys/service/brain_status_current.py": "6792b9e08028bd6bc11ff9ad8e02cac3997bec2574fa5803700af668e9b17db7",
+    "src/trader/sys/service/brain_status_query.py": "342d34ad899d8120b4dd2d77bd30e5a5343ee48b82d604900367c3f5bc897202",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader_harness/supervisor/account_control.py": "d76b88b57fb31a217758cc8b911508a103e71b55d980fa57eb1f2da09474f794",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/brain/test_current_status_control_worker.py": "3b7cdc54480b960d985c722fabacfb26e4c955c02cb5b783ba86117b2fffddd4",
+    "tests/unit/service/test_brain_current_status.py": "6c67e52d06b7fb42d206ea2009a8de4e99f5f2e14e30679342946e41505981c4"
+  },
+  "dependency_before": {
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "src/trader/agent/brain/runtime.py": "3374b01c5dc3bb71ee1ebfe2c12efd5a6896d4800e0abf9679f8e33cc7a2b8ea",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_current_status.py": "565b8b23dbef7478ccf97ae35b0aafbb1fc9c08a45af418a84b42932e3e275bb",
+    "src/trader/sys/service/brain_status_current.py": "6792b9e08028bd6bc11ff9ad8e02cac3997bec2574fa5803700af668e9b17db7",
+    "src/trader/sys/service/brain_status_query.py": "342d34ad899d8120b4dd2d77bd30e5a5343ee48b82d604900367c3f5bc897202",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader_harness/supervisor/account_control.py": "d76b88b57fb31a217758cc8b911508a103e71b55d980fa57eb1f2da09474f794",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/brain/test_current_status_control_worker.py": "3b7cdc54480b960d985c722fabacfb26e4c955c02cb5b783ba86117b2fffddd4",
+    "tests/unit/service/test_brain_current_status.py": "6c67e52d06b7fb42d206ea2009a8de4e99f5f2e14e30679342946e41505981c4"
+  },
+  "dependency_identity_held": true,
+  "own_source_identity_held": true,
+  "results": {
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_match.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "log_sha256": "cfe5c6461b42a90595a492aed11f2c8e6eb98b7c4caf2cc9f47e3333185e3f33",
+      "output": "12 files already formatted\n",
+      "returncode": 0
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_match.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "log_sha256": "8b88f6d12bd312c1b024b66d07a7f7619a68482ac4d64e475759b1823199faa5",
+      "output": "Success: no issues found in 12 source files\n",
+      "returncode": 0
+    },
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_match.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "output": "All checks passed!\n",
+      "returncode": 0
+    }
+  },
+  "sources": {
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "22eaa9e0c9354c3d807c24933f47624c59583be733c6429f5fdb0263ad284a88"
+  },
+  "tests": "ALL_UNRUN"
+}

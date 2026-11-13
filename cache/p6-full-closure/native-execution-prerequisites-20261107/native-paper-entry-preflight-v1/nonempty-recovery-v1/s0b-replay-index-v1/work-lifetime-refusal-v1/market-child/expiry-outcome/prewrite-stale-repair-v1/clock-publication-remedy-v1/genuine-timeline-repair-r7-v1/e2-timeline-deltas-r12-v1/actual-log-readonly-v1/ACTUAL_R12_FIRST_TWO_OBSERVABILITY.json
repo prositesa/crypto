@@ -1,0 +1,211 @@
+{
+  "utc": "2026-11-13T17:18:38.740131+00:00",
+  "scope": "READONLY originalR12 exact retained log/summary only; no current-source or returned-step inference",
+  "log": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-timeline-one-r12-a\\.cache\\linux-gate\\DIAG-E2-TIMELINE-ONE-R12-A\\run-0001\\pytest-A.log",
+    "sha256": "9cb163e06e45152e6add95265409b9f6f3cc2fbcbb2afb26ceb379b77c2d0812",
+    "bytes": 29033
+  },
+  "summary": {
+    "sha256": "7a631e206baca6a94988403c38182785510e42aabd513dc12af2b79980827260",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+    ]
+  },
+  "actual_stdout_observers": {
+    "ORIGINAL_EVALUATE_FAULT": {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_max_age_ns": 3000000000,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "original_signed_event_age_ns": 4368634251,
+            "original_signed_receipt_age_ns": 4287508888,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1670
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    },
+    "ORIGINAL_PREPARATION_TIMELINE": {
+      "bound_callable_retained": true,
+      "observer_retired": true,
+      "overflow": false,
+      "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+      "relative_ns": [
+        [
+          "preparation_enter",
+          0
+        ],
+        [
+          "refresh_enter",
+          60320199
+        ],
+        [
+          "refresh_return",
+          65716558
+        ],
+        [
+          "refresh_enter",
+          86003383
+        ],
+        [
+          "refresh_return",
+          92042445
+        ],
+        [
+          "refresh_enter",
+          291865948
+        ],
+        [
+          "refresh_return",
+          297600913
+        ],
+        [
+          "fresh_validation_return",
+          914049589
+        ],
+        [
+          "fresh_helper_return",
+          914059943
+        ],
+        [
+          "conservation_return",
+          918286495
+        ],
+        [
+          "fault_observer_armed",
+          918322445
+        ],
+        [
+          "before_intake",
+          918323503
+        ],
+        [
+          "original_decide_enter",
+          920725498
+        ],
+        [
+          "funding_capture_enter",
+          1331874604
+        ],
+        [
+          "original_decide_enter",
+          2556282447
+        ],
+        [
+          "funding_capture_enter",
+          2901535469
+        ],
+        [
+          "original_decide_enter",
+          4120437925
+        ],
+        [
+          "funding_capture_enter",
+          4463420431
+        ],
+        [
+          "original_forecast_point",
+          4467366784
+        ],
+        [
+          "intake_return",
+          4906582028
+        ],
+        [
+          "preparation_exit",
+          4907034087
+        ]
+      ],
+      "scope": "E2_PREPARE_PRIMARY",
+      "unknown": false
+    }
+  },
+  "first_two_step_kind_or_commit_observability": "UNKNOWN. Both actual _decide ENTRY markers and funding capture ENTRY markers are present, but no corresponding _decide return value/type/reasons, original _Retry value, _commit enter/return, actual Store return, physical FULL/receipt or Stale return marker is emitted for either first or second iteration. No ORIGINAL_DECISION_STEP line exists in this E2 path. Do not infer a retry class or Clock cause from3entries.",
+  "observable_durations_ns": {
+    "fresh_helper_return_to_conservation_return": 4226552,
+    "last_refresh_return_to_fresh_validation_return": 616448676,
+    "before_intake_to_intake_return": 3988258525,
+    "first_decide_entry_to_first_funding_capture": 411149106,
+    "second_decide_entry_to_second_funding_capture": 345253022,
+    "third_decide_entry_to_third_funding_capture": 342982506,
+    "first_to_second_decide_entries": 1635556949,
+    "second_to_third_decide_entries": 1564155478
+  },
+  "duration_limit": "Differences between already-emitted retained callable times only, diagnostic overhead UNQUALIFIED. Gaps include unknown unobserved work; no source cost, Clock tick, retry cause or Store latency assigned.",
+  "actual_final_fault": "Original collection PaperFundingUnavailableError _forecast530, finalpoint4467366784; eventage4368634251/receipt4287508888/max3000000000, only those2 false, other11true. This does not identify what the firsttwo _decide returned or whether they committed.",
+  "phase": "Observed intake_return follows third forecast/final fault; original existing approval assertion fails before genuine QUERY context yields and before V2 test body. Retained summary identifies same commit selector1F0P.",
+  "source_runtime_tests_imports_Git_or_custody_changes": false
+}

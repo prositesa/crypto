@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "utc": "2026-11-13T16:56:42.059337+00:00",
+  "scope": "Additive AST-only actual selector packet; existing freeze/source/delivery unchanged",
+  "source_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\source-remedy-clock-r12-v1\\delivery-r1\\tests\\unit\\service\\test_native_paper_market_clock.py",
+  "source_bytepin": {
+    "sha256": "c2706b4e7b4713e282a2cd50e50e1b4c1a0fd793e0143e2aed81434811db5cea",
+    "bytes": 31778
+  },
+  "source_freeze_sha256": "c5b4b57e21377ae7841c535fde082e307e38f7faf497467f25e7d27619e701d1",
+  "selectors_sha256": "cd056db1ae0b49613d4a9b059c3e603560385800c1dd18b7b6c94dab2b6509a3",
+  "function_count": 5,
+  "new_cases": 3,
+  "old_cases": 8,
+  "total_literal_cases": 11,
+  "six_case_assumption": "Not correct for all5 full-function selectors: old functions expand1+2+5; new functions expand1+2. No variants silently dropped.",
+  "rows": [
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_original_clock_port_registry_and_constructor_are_closed",
+      "source_lines": [
+        655,
+        672
+      ],
+      "literal_AST_exists": true,
+      "parametrize": [],
+      "literal_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_donated_global_clock_registry_or_constructor_cannot_issue_copied_ports",
+      "source_lines": [
+        676,
+        720
+      ],
+      "literal_AST_exists": true,
+      "parametrize": [
+        {
+          "name": "donation",
+          "literal_values": [
+            "legacy_registry",
+            "constructor"
+          ]
+        }
+      ],
+      "literal_case_count": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_original_clock_declaration_cannot_be_reissued",
+      "source_lines": [
+        203,
+        205
+      ],
+      "literal_AST_exists": true,
+      "parametrize": [],
+      "literal_case_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_clock_declaration_requires_the_completed_defining_module",
+      "source_lines": [
+        209,
+        222
+      ],
+      "literal_AST_exists": true,
+      "parametrize": [
+        {
+          "name": "module_state",
+          "literal_values": [
+            "missing",
+            "incomplete"
+          ]
+        }
+      ],
+      "literal_case_count": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_copied_or_replaced_clock_metadata_cannot_run_a_donated_operation",
+      "source_lines": [
+        226,
+        260
+      ],
+      "literal_AST_exists": true,
+      "parametrize": [
+        {
+          "name": "replacement",
+          "literal_values": [
+            "capsule",
+            "module",
+            "function",
+            "registry",
+            "code"
+          ]
+        }
+      ],
+      "literal_case_count": 5
+    }
+  ],
+  "all_file_literal_parametrize_names_checked": [
+    {
+      "line": 82,
+      "names": [
+        "kind"
+      ],
+      "no_request": true
+    },
+    {
+      "line": 126,
+      "names": [
+        "target"
+      ],
+      "no_request": true
+    },
+    {
+      "line": 208,
+      "names": [
+        "module_state"
+      ],
+      "no_request": true
+    },
+    {
+      "line": 225,
+      "names": [
+        "replacement"
+      ],
+      "no_request": true
+    },
+    {
+      "line": 521,
+      "names": [
+        "export"
+      ],
+      "no_request": true
+    },
+    {
+      "line": 675,
+      "names": [
+        "donation"
+      ],
+      "no_request": true
+    }
+  ],
+  "no_reserved_literal_request": true,
+  "pytest_collection": "UNRUN; simple literal counts and full function selectors only, no dynamic ID claim",
+  "source_identity_after": "c2706b4e7b4713e282a2cd50e50e1b4c1a0fd793e0143e2aed81434811db5cea",
+  "imports_runtime_Git_or_source_edits": false
+}

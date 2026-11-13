@@ -1,0 +1,1005 @@
+{
+  "files": {
+    "tests/safebox/attestd/test_current_status_context.py": {
+      "function_count": 11,
+      "functions": [
+        {
+          "function_AST_sha256": "e5205f8da27b5c4f1199643ea99e1be7cf88d3663c1f4c75775f1537e01eb9b2",
+          "function_line": 142,
+          "function_source_sha256": "9d93b69cd784b6735723113486bb48a91c98885469619f6eefa3d18559702e42",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_independent_exact16_context_matches_golden_and_dispatches_without_sid"
+        },
+        {
+          "function_AST_sha256": "a98f84cd6b482913eef7bacc089df636df91a9dc7378a1cd58c021e65ec30e6d",
+          "function_line": 180,
+          "function_source_sha256": "f0179fb379a22e99173385b8f9c3396a8fe65b0eeba8daa8711a5577ed6ddd57",
+          "literal_case_count": 20,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 20,
+              "names": [
+                "field",
+                "invalid"
+              ],
+              "values_ast": "[('format', 'brain.account-status-context.v1'), ('purpose', 'VERIFIED_VERSION'), ('runner_uid', True), ('provider_id', 'claude_cli'), ('context_generation', True), ('context_generation', 0), ('context_generation', 2 ** 63), ('account_add_record_hash', 'A' * 64), ('activation_record_hash', None), ('stable_installation_sha256', 'f' * 64), ('observed_installation_sha256', True), ('boot_id', '87654321-1234-1234-1234-123456789abc'), ('time_namespace', 'time:[1]'), ('start_nonce', 'C' * 32), ('issued_mono_ns', True), ('issued_mono_ns', 1001), ('expires_mono_ns', 1000), ('expires_mono_ns', 2 ** 63), ('operation_id', 'f' * 64), ('session_id', 'sgn_' + '1' * 26)]"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_closed_context_refuses_mutated_lineage_clock_and_foreign_family"
+        },
+        {
+          "function_AST_sha256": "4642c84a3a1a79853e21ab3d529dbe2d613ed6a161fd8d9ba3262f54cab4cbad",
+          "function_line": 190,
+          "function_source_sha256": "df5620f8e688e9d9a89bb3f563cdcfaa79c15b674150dcbbd6887685dd2eb313",
+          "literal_case_count": 6,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 6,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['duplicate', 'missing', 'no-lf', 'extra-lf', 'float', 'large']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_context_raw_canonical_and_bound_checks_are_independent"
+        },
+        {
+          "function_AST_sha256": "48d01d67745183e642fc0514cdb33b6ce0a107f044a7fd44f40dcd965c902270",
+          "function_line": 218,
+          "function_source_sha256": "9836313c99640138f476e5dc2f2605dffa3ec129c1a234c5b840730c196d8fb2",
+          "literal_case_count": 4,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 4,
+              "names": [
+                "version"
+              ],
+              "values_ast": "[2, True, '3', None]"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_generic_router_never_downlevels_unknown_or_native_integer_versions"
+        },
+        {
+          "function_AST_sha256": "47b1e04412b18b6e064171249b3e478ee0eff7a2b5d8ad9aec4cab5bcdd7729f",
+          "function_line": 228,
+          "function_source_sha256": "a2206b2d7e4d3c89ad672f1f11ace05467e5e5fddcc7a23e407cd3ebb53a9022",
+          "literal_case_count": 6,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 6,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['valid', 'remove', 'changed', 'hardlink', 'symlink', 'mode']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_actual_context_file_rechecked_after_cached_identity_observation"
+        },
+        {
+          "function_AST_sha256": "d629c4602f5875281259ac49ee715cb5e61363114ee4766d25858c9909e5cb86",
+          "function_line": 286,
+          "function_source_sha256": "c7704255f828f44d766195dc9f683ee94bfedae6ef450b0fa91e9336270ad357",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_actual_foreign_uid_refuses_before_context_read"
+        },
+        {
+          "function_AST_sha256": "2b2acc488ce80662665610d4c8511466077814089fa2ac80c1f5c4febc33d7b2",
+          "function_line": 304,
+          "function_source_sha256": "12286ba0570ce7c3239438bfa18c8a4519ca9f1106c32411c0b35b65ffc10a8f",
+          "literal_case_count": 7,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 7,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['valid', 'observed', 'release', 'generation', 'sid', 'bool', 'future']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_exact20_metadata_matches_actual_local_release_and_original_binding"
+        },
+        {
+          "function_AST_sha256": "312202ddfbca175c7ba473b58f10fe4480bb6e2904d3f37d9ed0e24c8f828f27",
+          "function_line": 337,
+          "function_source_sha256": "b6f90380295cd495aa799be9ed4b64a4978ba75918bab7bc07aabbd565302558",
+          "literal_case_count": 6,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 6,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['valid', 'copy', 'release', 'helper', 'clock', 'observation']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_actual_identity_registry_requires_original_object_and_current_native_owners"
+        },
+        {
+          "function_AST_sha256": "2f355aaaaecce215ba85c8602baed8faf42bf9e4aba21b0904151f9c3108adf2",
+          "function_line": 392,
+          "function_source_sha256": "14cdb99750b6fe17c2ae315cf158e24ad4958d4c0c97e60bf35ad5d5b4341cae",
+          "literal_case_count": 7,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 7,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['valid', 'nonce', 'old-version', 'trailing', 'rights', 'oversize', 'no-eof']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_rpc2_actual_stream_retains_cap_peer_frame_eof_and_descriptor_cleanup"
+        },
+        {
+          "function_AST_sha256": "9e8a7094e14d9ed0d55281a40a32f995440952870b42bafd04f4b04ebe5d6ea2",
+          "function_line": 481,
+          "function_source_sha256": "a0e1b3009a40e9c65309d688485f2c989c970e146e3a4d1c016ad8ffe2ac99be",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_exact_denial_data_is_separate_from_positive_identity_and_native_exception"
+        },
+        {
+          "function_AST_sha256": "97fbcf221bf94ebf4ff5640aa73f1e0d9c8deeae202fb499c894402269a36fe3",
+          "function_line": 553,
+          "function_source_sha256": "b823c6941e4c27e67edbb24ae633e17bde36c38e7a4265dd22b93470b3ad3b6e",
+          "literal_case_count": 18,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 18,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['valid', 'nonce', 'provider', 'start', 'account', 'operation', 'context', 'string-version', 'bool-version', 'sid', 'extra', 'trailing', 'rights', 'no-eof', 'oversize', 'peer', 'early-eof', 'late-path-swap']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_context.py::test_actual_denial_transport_requires_all_original_correlation_and_native_fences"
+        }
+      ],
+      "literal_case_count": 77,
+      "prospective_pending_author_final_freeze": false,
+      "source_sha256": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa"
+    },
+    "tests/safebox/attestd/test_current_status_native_execution.py": {
+      "function_count": 11,
+      "functions": [
+        {
+          "function_AST_sha256": "6738eb5fc2dd7b1482c8f506ffe6f53b9871ac3dfc92e6704bd0c0dd8b051829",
+          "function_line": 189,
+          "function_source_sha256": "61170f181f1556a6fabca54813389571995a9f46a66af401a99accf98a212244",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "cancelled"
+              ],
+              "values_ast": "[False, True]"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot"
+        },
+        {
+          "function_AST_sha256": "6fc2e3d9a3f6ecaeaf4da602ee345097befc78f1099febfb1c0743716defc877",
+          "function_line": 262,
+          "function_source_sha256": "87113692bf386cbb2b58fa1c7cf16050d619a5f34195d4abc5f2e89e8e1d9213",
+          "literal_case_count": 4,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 4,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['known-no-start', 'unknown-start', 'failed-cleanup', 'open-eof']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_family_keeps_original_debt_until_actual_confirmed_cleanup"
+        },
+        {
+          "function_AST_sha256": "67cf8f1abf60150df3e973a378f160864ede0705c245840ac1bd12458579d8dc",
+          "function_line": 333,
+          "function_source_sha256": "846bf7ad84f6b6324d58cdc28c95f5850e601bc79373123c9b76430fff34f75f",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "lost"
+              ],
+              "values_ast": "['permit', 'code']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_clean_success_rechecks_original_permit_and_code_after_native_retirement"
+        },
+        {
+          "function_AST_sha256": "46d513f3a0873c1b5b14d099b69e71e4dc10da721402ec4b8815ff4229447f20",
+          "function_line": 370,
+          "function_source_sha256": "94f335b5c8deadd854b7f2a1044371164af24d0c4fac41466ecbfefacb2819fa",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_local_expiry_is_known_no_start_and_absent_owner_never_sends"
+        },
+        {
+          "function_AST_sha256": "682e6f1de2a29b457d80e92db7c573d16b6a895c66a027175976997ea09da7bb",
+          "function_line": 398,
+          "function_source_sha256": "4796426de3b3808e6ef82e69fdd660fa05ee0c5a1ab109f2ea8e7d982c93e8a7",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_changed_postconnect_permit_sends_zero_actual_socket_bytes"
+        },
+        {
+          "function_AST_sha256": "1621c276e346975a467a20c51ad76a8f1ae23e939a63973a3853aeead07b1e55",
+          "function_line": 436,
+          "function_source_sha256": "56cb202fe0487c08fb4fcaaa211e2c6e284997ab077c4519c684748634007201",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "lost"
+              ],
+              "values_ast": "['permit', 'code']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_actual_clean_cancel_keeps_deny_only_result_after_proof_revocation"
+        },
+        {
+          "function_AST_sha256": "42cf35759bef3d3297e8b21e440e81984e82de335503e8a8e863298508e5b473",
+          "function_line": 475,
+          "function_source_sha256": "9e8f3d771082c207eb06b990a8b9b11e9b299af309949deac14c3774d0d126c4",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_unknown_preflight_primary_propagates_without_start_or_debt"
+        },
+        {
+          "function_AST_sha256": "0b1e63225d9ad154903a5d107be3adc72106656aa94661cf5ecc20858ff46aea",
+          "function_line": 501,
+          "function_source_sha256": "aba3e97178f2e740681fba521a5b23d8db6c94ec3c20c0c9892589ff918d08ed",
+          "literal_case_count": 5,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 5,
+              "names": [
+                "control"
+              ],
+              "values_ast": "['none', 'cancel', 'disconnect', 'duplicate', 'invalid']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_current_server_uses_exact_v2_output_and_original_owned_control_cleanup"
+        },
+        {
+          "function_AST_sha256": "4ec727c42211c00982bc78f1b2711347600285acfe84981c2c43627e5cf0ef66",
+          "function_line": 785,
+          "function_source_sha256": "7efd3017898077e1d027f9196b01ffea9d31362c6098329acedcd90c5624f4fd",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "cause"
+              ],
+              "values_ast": "['revoke', 'forward-then-raise']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt"
+        },
+        {
+          "function_AST_sha256": "f91117133e223e1328e84663018d2a443c3e06dd638ba314d3369b0ab34782f9",
+          "function_line": 898,
+          "function_source_sha256": "e538bfb68ec297ebbed34515f664cecdf802c0e3947dca7e0dbcd606c406e41b",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+        },
+        {
+          "function_AST_sha256": "adf9453c2cea25a133c67b645bf5707bd027ce74bdf36458941185ac2b90abaa",
+          "function_line": 948,
+          "function_source_sha256": "c8cf3627a74df4725b671f87d189c1de3447cd3d9026989a9f16679455603264",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "native_failure"
+              ],
+              "values_ast": "['open-eof', 'failed-cleanup']"
+            }
+          ],
+          "selector": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup"
+        }
+      ],
+      "literal_case_count": 23,
+      "prospective_pending_author_final_freeze": false,
+      "source_sha256": "22eaa9e0c9354c3d807c24933f47624c59583be733c6429f5fdb0263ad284a88"
+    },
+    "tests/unit/brain/test_current_status_control_worker.py": {
+      "function_count": 10,
+      "functions": [
+        {
+          "function_AST_sha256": "28db385ec512d2efe78e64fb9a0fb923b7531b12862809965dbe6a04eb6d4ca5",
+          "function_line": 120,
+          "function_source_sha256": "798a78943547689fe3c3c08f0ccc90a2e450a386a46c4c0d6b64187c66d70f66",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_original_pump_delivers_current_family_once_without_a_signin_pair"
+        },
+        {
+          "function_AST_sha256": "5400fd7fb020ce478dfe050c04875df3d06cbcf6f54fc19dcd5d62791bd0cad9",
+          "function_line": 148,
+          "function_source_sha256": "91ea4d59a9d1e479ff582cfe6558298c717c074d6069afeb0ab479bf507c0ce3",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_seen_operation_is_reserved_before_transport_await_and_duplicate_never_restarts"
+        },
+        {
+          "function_AST_sha256": "785a0ba2d1ac0e3f970f0c86de173a2faef60f289b55f1c160bbfa1e56c3c6a7",
+          "function_line": 173,
+          "function_source_sha256": "32d85bc8381460547941319f4dd582c8ff8dc2224ea86bdd066427768efe94ce",
+          "literal_case_count": 5,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 5,
+              "names": [
+                "changed"
+              ],
+              "values_ast": "['operation', 'context', 'account', 'version', 'tree']"
+            }
+          ],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_wrong_result_keeps_shared_debt_and_never_sends_a_core_success"
+        },
+        {
+          "function_AST_sha256": "2a50fe99218468387c847ea33b346cb0ea1c0a0efe24a73f2607a845a756b8f2",
+          "function_line": 208,
+          "function_source_sha256": "2219b5756e85da209360ee0ade7bf11b9dcacbfc82af2118581f6455121d4a0f",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_eof_or_cancelled_transport_is_not_a_cleanup_ack"
+        },
+        {
+          "function_AST_sha256": "e5d364d796d6f35157d45ad817808925c891c9b66d068f0636a09718d04d065c",
+          "function_line": 230,
+          "function_source_sha256": "c30bc37d11044374ac9a2b6a28df4430b2589f35424735f82d444116ebbe9056",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_current_transport_error_holds_shared_debt_and_original_run_primary_escapes"
+        },
+        {
+          "function_AST_sha256": "4fa90dd56b85c8468300045eb5288d67045f2129d39ac2c81a4412a782b903d3",
+          "function_line": 257,
+          "function_source_sha256": "970dfe78522dfb082c640f14bdda26d9814fbd753f220ce35a8060f876862ce2",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "reason"
+              ],
+              "values_ast": "[None, BrainReason.NOT_SIGNED_IN]"
+            }
+          ],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_negative_native_result_is_forwarded_as_data_without_ready_or_new_sid"
+        },
+        {
+          "function_AST_sha256": "6346f76c73c990bb9c8a7a7a6fc9944270d34d1051c0adf7bfc63bc5b347a916",
+          "function_line": 280,
+          "function_source_sha256": "17da2f516e1728da086b3ce96d95fbbe599be6ed5d09f8152082c867620b5206",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_independent_runner_current_codec_is_string_two_and_never_contains_a_sid"
+        },
+        {
+          "function_AST_sha256": "e93a566414de097cbed50683e71a76a67e19cf8aba286cd551a95dc063c83751",
+          "function_line": 311,
+          "function_source_sha256": "92b62ecab728e39387121e237f1cb7646f080d3b28306ca708a1c93f69bc509d",
+          "literal_case_count": 7,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 7,
+              "names": [
+                "changed"
+              ],
+              "values_ast": "['version', 'native_bool_uid', 'unknown', 'sid', 'operation', 'duplicate', 'overflow']"
+            }
+          ],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_independent_current_response_codec_rejects_mixed_and_uncorrelated_bytes"
+        },
+        {
+          "function_AST_sha256": "ac849cffb494444eba49392681474742d81421e5281f553b4c8a3571d60c908b",
+          "function_line": 345,
+          "function_source_sha256": "72eb1eb1eb0bf824aeba1855ea89376c6d9e48081c498cc52cc8f28fbc3511d0",
+          "literal_case_count": 4,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "main_failure"
+              ],
+              "values_ast": "['unexpected', 'normalized']"
+            },
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "cleanup_failure"
+              ],
+              "values_ast": "[False, True]"
+            }
+          ],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_actual_v2_exchange_keeps_primary_and_joins_original_cleanup_before_secondary"
+        },
+        {
+          "function_AST_sha256": "a50421e56f0332227d92e1850796353f33fca6b209c11fb6a6c05f166637d4ce",
+          "function_line": 401,
+          "function_source_sha256": "ec9844cb7b18d768634d4d10d23e6e6926b36e00f954c90158982de4206dbc55",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "clock_fault"
+              ],
+              "values_ast": "[False, True]"
+            }
+          ],
+          "selector": "tests/unit/brain/test_current_status_control_worker.py::test_known_unsupported_v2_status_is_no_start_before_transport_and_never_masks_clock_fault"
+        }
+      ],
+      "literal_case_count": 25,
+      "prospective_pending_author_final_freeze": true,
+      "source_sha256": "267415467eaad635061c99cd747525b08ffd69ddfdb6f740d1b2ddf231a42b2d"
+    },
+    "tests/unit/deploy/test_brain_current_status_root.py": {
+      "function_count": 9,
+      "functions": [
+        {
+          "function_AST_sha256": "bc4fc378c93b88a9647622f7f765fa47561c47383a8117939ad7befdbaffb4f9",
+          "function_line": 88,
+          "function_source_sha256": "7d06cc240950f7e3854dffea31422cd7f14d7f361b6c54c3b397f17c70f0597b",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_exact_golden_returns_original_context_without_signin_or_home"
+        },
+        {
+          "function_AST_sha256": "a9993d0499888df48aa9fd9bc5952e5b262b39ecf67fb4b0b636ff67196d98a1",
+          "function_line": 133,
+          "function_source_sha256": "046a3b7ac46ad44efa15141c3013a8c7bb3cf8066a5c250872937ecf9a49ef50",
+          "literal_case_count": 22,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 22,
+              "names": [
+                "field",
+                "value"
+              ],
+              "values_ast": "[('purpose', 'VERIFIED_VERSION'), ('purpose', 'POST_SIGNIN_STATUS'), ('purpose', True), ('context_generation', 0), ('context_generation', True), ('context_generation', 1.0), ('context_generation', 2 ** 63), ('account_add_record_hash', 'A' * 64), ('activation_record_hash', 'not-a-hash'), ('stable_installation_sha256', 'd' * 63), ('observed_installation_sha256', 'E' * 64), ('runner_uid', True), ('runner_uid', 1131), ('provider_id', 'claude_cli'), ('account_id', 'acc_' + '1' * 26), ('start_nonce', 'x' * 32), ('boot_id', '00000000-0000-0000-0000-000000000000'), ('time_namespace', 'time:[7]'), ('issued_mono_ns', True), ('issued_mono_ns', _ISSUED + 2), ('expires_mono_ns', _ISSUED + 1), ('expires_mono_ns', _ISSUED + homes.STAGING_CEILING_NS + 1)]"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_refuses_invalid_shape_even_with_fresh_operation_hash"
+        },
+        {
+          "function_AST_sha256": "563e1a78ea64e192063c665879888ca959f24a87183adea8e75d1f11d930543d",
+          "function_line": 153,
+          "function_source_sha256": "3344778366d1cc1a8aeefd6712c78fa4ba1684ae05583b6453928f4b4c2ec74d",
+          "literal_case_count": 5,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 5,
+              "names": [
+                "field"
+              ],
+              "values_ast": "['account_add_record_hash', 'activation_record_hash', 'stable_installation_sha256', 'start_nonce', 'context_generation']"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_bound_lineage_cannot_reuse_old_operation"
+        },
+        {
+          "function_AST_sha256": "ea2a44378b8bdbb93cb2493bb51499aa90e79a42fc36815b2573a3e6ef317ad9",
+          "function_line": 168,
+          "function_source_sha256": "34ca5a374dd7d194d6170ae468b43353b90aad46f5175b4528a0f68467717fe6",
+          "literal_case_count": 3,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 3,
+              "names": [
+                "field",
+                "value"
+              ],
+              "values_ast": "[('observed_installation_sha256', 'f' * 64), ('issued_mono_ns', _ISSUED - 1), ('expires_mono_ns', _ISSUED + 2)]"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_observation_and_window_are_validated_but_do_not_remint_operation"
+        },
+        {
+          "function_AST_sha256": "c5b8185425e33f97196f1de2e961611f41c7bb52472828e0f2fae9790de55c3a",
+          "function_line": 188,
+          "function_source_sha256": "4b14870d00afa9b156e35779524805b495538e7e5d54a7999fd1f522d63468cd",
+          "literal_case_count": 4,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 4,
+              "names": [
+                "field",
+                "value"
+              ],
+              "values_ast": "[('core_signin_session_id', 'sgn_' + '1' * 26), ('signin_admin_record_hash', 'f' * 64), ('home', '/home/ai/untrusted'), ('operation_version', 2)]"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_rejects_mixed_old_or_caller_authority_fields"
+        },
+        {
+          "function_AST_sha256": "52d5e3c5d7c12d50d4d5549a23ec5babd32b7ed809e5060f32b90d16fdeafd31",
+          "function_line": 218,
+          "function_source_sha256": "67c14f5752d181ce2e579987256d67992cc19b1753da5f3835937eb0b4816cac",
+          "literal_case_count": 16,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 16,
+              "names": [
+                "field"
+              ],
+              "values_ast": "['format', 'purpose', 'provider_id', 'runner_uid', 'account_id', 'account_add_record_hash', 'activation_record_hash', 'context_generation', 'start_nonce', 'boot_id', 'time_namespace', 'issued_mono_ns', 'expires_mono_ns', 'stable_installation_sha256', 'observed_installation_sha256', 'operation_id']"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_requires_every_declared_field"
+        },
+        {
+          "function_AST_sha256": "a7b47a511bfa9c827de91e009562749917ee2e0b4c2536a509183201c4962305",
+          "function_line": 228,
+          "function_source_sha256": "c2464323ea8fe54b7c4c006dc0bc914780acf0791dd597fad1aa39b4d26dfb00",
+          "literal_case_count": 3,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 3,
+              "names": [
+                "reference"
+              ],
+              "values_ast": "['login/codex_cli.json', 'status/claude_cli.json', '../status/codex_cli.json']"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_uses_only_original_provider_status_slot"
+        },
+        {
+          "function_AST_sha256": "1784f1ea3fa16acf5d66019ee16de26e245c971ba58227ea5791cfb79ab669d9",
+          "function_line": 237,
+          "function_source_sha256": "95afbf1e8f48777d81a110c8c188bacc6b64a38f4b9aa55566b5b3cb924cf019",
+          "literal_case_count": 4,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 4,
+              "names": [
+                "argument",
+                "value"
+              ],
+              "values_ast": "[('mode', 'LOGIN'), ('kind', 'PROBE'), ('model', 'guessed'), ('sha256', 'f' * 64)]"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_cannot_be_relabelled_as_other_launch_or_body"
+        },
+        {
+          "function_AST_sha256": "3336cd457b1d745b3f833e93186ae0b777770b8dea4d6f9c385d2fa0258d89cb",
+          "function_line": 245,
+          "function_source_sha256": "b4642ba648dec9612f35cc8b374f7b47012970808a06b144ab9d0686feaa2e28",
+          "literal_case_count": 4,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 4,
+              "names": [
+                "alter"
+              ],
+              "values_ast": "['duplicate', 'whitespace', 'no-lf', 'oversize']"
+            }
+          ],
+          "selector": "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_retains_original_canonical_and_size_contract"
+        }
+      ],
+      "literal_case_count": 62,
+      "prospective_pending_author_final_freeze": false,
+      "source_sha256": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426"
+    },
+    "tests/unit/service/test_brain_current_status.py": {
+      "function_count": 32,
+      "functions": [
+        {
+          "function_AST_sha256": "a89acababfc11915d9983598494d309d312c4378c7e31bcb427841801ff0f35b",
+          "function_line": 277,
+          "function_source_sha256": "47d1403152f02e49a5ea22b2a3a0145d8b88c5346bf03838e9a23ab8718b9dd3",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect"
+        },
+        {
+          "function_AST_sha256": "76a2ff23d7e146ab9d233e9d0d3373ba0dacf9ef0b6823e2952831ce444c53b4",
+          "function_line": 321,
+          "function_source_sha256": "72fca1bf9809f8fb2a3dce1f18e599ef740cea3a403d1243e98842998c69095e",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_completed_receipt_survives_original_window_and_same_stable_observation_refresh"
+        },
+        {
+          "function_AST_sha256": "0cc8577cd855bce05d8ede22813e24da883bf3e137b6cb7a6e1114565ad9cc7c",
+          "function_line": 347,
+          "function_source_sha256": "9632ae52a635cd749ad1fd632b590fe6b37f4e65d73e55063e793b88708b16d2",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree"
+        },
+        {
+          "function_AST_sha256": "ddb6b29287f8392dedbd62f5bff66c6b1a57587cc458461400eb395106b64d7c",
+          "function_line": 365,
+          "function_source_sha256": "72d5034b1d43113988d2074ffff78c5b192642157c0b4bea82a670c0fee844fd",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_current_rpc_pairs_exact_twenty_fields_and_original_observed_bytes"
+        },
+        {
+          "function_AST_sha256": "13fbc83b15b033d440f13fd31cfec3f061e115c5ca9cd3382439b22e789e6f22",
+          "function_line": 405,
+          "function_source_sha256": "d11ea851801a3ab2d36f44b7435e09fea227bdeb2defdaa2fd258c9d1885d067",
+          "literal_case_count": 6,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 6,
+              "names": [
+                "changed"
+              ],
+              "values_ast": "['operation', 'context', 'account', 'version', 'tree', 'future']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_mismatched_report_refuses_then_original_clean_report_completes"
+        },
+        {
+          "function_AST_sha256": "565b01b944a8b20700c4596508f4b6a38c653fc99183184932850c926a34ebce",
+          "function_line": 438,
+          "function_source_sha256": "4d98a65234aed3c57c7ce331cc3b7772fdd9b3790aaf4f53772f6611ad5ca4d1",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "reason"
+              ],
+              "values_ast": "[None, BrainReason.NOT_SIGNED_IN]"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_negative_clean_report_retires_permit_without_grant_or_new_window"
+        },
+        {
+          "function_AST_sha256": "288cfef403f2017f369c8c1c71bb8f2934ac89e7ec4e6e085f40a843e8a401f2",
+          "function_line": 462,
+          "function_source_sha256": "731f5020d89eab88222a0db85f3add1acdd66e64aeb1a5d9a273f17482c1cb72",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_expired_sent_operation_retains_debt_until_actual_correlated_report_only"
+        },
+        {
+          "function_AST_sha256": "45fb892128f7ceaf54fb53f6466eedd178ff68c300aa434cc6389d8e2e060ab6",
+          "function_line": 489,
+          "function_source_sha256": "af3be1e9706c644052da636fe3f7ad9a8a0535794eef3f1c5a51e0c2ac48f67d",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin"
+        },
+        {
+          "function_AST_sha256": "91d44e2b329e2780114e738abf94ea717ceaf48ddf8590fbee7ea70679117aad",
+          "function_line": 510,
+          "function_source_sha256": "93627ded9736ead17d5456e276723278702e79fd8d74101c1455d91e1d64b54c",
+          "literal_case_count": 3,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 3,
+              "names": [
+                "target"
+              ],
+              "values_ast": "['runtime_method', 'producer_method', 'owner_pointer']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy"
+        },
+        {
+          "function_AST_sha256": "4be433edf03086a3328bfbf40f681bb08cf81d1f1fd3739e3f46b9660b5fec7d",
+          "function_line": 550,
+          "function_source_sha256": "87e0d9f8d53d2f07f09b857282ca61fa0b7eb1ebef26c1a43dd78e0b074d2fbb",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_same_nonce_reconnect_does_not_mint_a_second_attempt_or_restore_a_receipt"
+        },
+        {
+          "function_AST_sha256": "0c47a052096457d5676d73ec413fc2f3eaf045d1e1ffd76f92811f909a6db624",
+          "function_line": 572,
+          "function_source_sha256": "b65f68712ebe8c2cb7ac557709836562c4b5120658a46380d67daedf6d1c0e0e",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_copied_seed_or_intent_cannot_become_original_producer_proof"
+        },
+        {
+          "function_AST_sha256": "122a1145ba60bd237757e84e9451910c10ea93ae6cd8a6418df9ade53687f51b",
+          "function_line": 615,
+          "function_source_sha256": "46a8591df2053089293bd04d46e31a6ac98375e16e7553bdec580097ab265a1d",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "automatic_primary"
+              ],
+              "values_ast": "[True, False]"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run"
+        },
+        {
+          "function_AST_sha256": "acfc925b90deab45f44ebbea1f094c69f57f6246453989290853c45288084186",
+          "function_line": 678,
+          "function_source_sha256": "9e70f426f6eadfd45f3b1395f185a9b1486e3b1757fb6e6eea7e9a078b944e48",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_original_service_start_primary_is_retained_when_current_close_also_fails"
+        },
+        {
+          "function_AST_sha256": "5a56c6c8d58800e726616de4a6b92225658a28772a3b5a2e265ad21df81eb037",
+          "function_line": 712,
+          "function_source_sha256": "f7f7465035a4ae95ad21197e4052341b5d4295987bf2dae5b2ad4b4ba25f6023",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_actual_factory_disposal_keeps_primary_and_attempts_journal_after_files_failure"
+        },
+        {
+          "function_AST_sha256": "d2fc5bd0ed625fbf0203e0c60a93aec0d464d5541b156dc77727ac99c5e0c29e",
+          "function_line": 753,
+          "function_source_sha256": "201bec493deb7321fb92824e8344abcbe7e4d27c69ee1547e2bab6f343bc1f10",
+          "literal_case_count": 6,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 3,
+              "names": [
+                "helper"
+              ],
+              "values_ast": "['_owner', '_startup_selection', '_observe_startup']"
+            },
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "mutation"
+              ],
+              "values_ast": "['property', 'delete']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_defining_producer_helpers_are_checked_before_resolution_and_restore_healthy"
+        },
+        {
+          "function_AST_sha256": "ec82d436eeddec0fc2f83bc1a5c4b84752526e072aafd473ce31a7c23f2709a1",
+          "function_line": 792,
+          "function_source_sha256": "d2c41d7a2c3c0aecb40e1648b6d24b2beabeec31cc3dad6fae9777663540fa00",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup"
+        },
+        {
+          "function_AST_sha256": "1319fe64aa0c495d1a50d5e89c7fa78df3597f781c8a7f164519881ae351e434",
+          "function_line": 837,
+          "function_source_sha256": "906dd5e1d63a23120c9ce669a2003f5e8f02022227bc65346c6ca8bb2c67aa20",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe"
+        },
+        {
+          "function_AST_sha256": "a35b1a30c0272f9b84d897d10c83cef87b2af1b0b2826a36daa16de46bb4736d",
+          "function_line": 975,
+          "function_source_sha256": "2960a92d674ddac2000cf6c0bc2331881f850eb952648a27b3f36ec974539e1e",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_unknown_send_failure_latches_admission_but_actual_late_report_retires_debt_only"
+        },
+        {
+          "function_AST_sha256": "25de1b3a74ea706985a73fc26ca30b6384eca3e392d261e5af36376a398eace6",
+          "function_line": 1020,
+          "function_source_sha256": "9a282875f419e8cb852ce49d0067a3d851b8a94fdbcae1ddbfca9d775fcbccdc",
+          "literal_case_count": 3,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 3,
+              "names": [
+                "fault"
+              ],
+              "values_ast": "['raise', 'bool', 'overflow']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_actual_clock_failure_before_admission_cannot_leave_partial_rows_or_retry"
+        },
+        {
+          "function_AST_sha256": "0a9a43e4cab9087ceffcd72443b16f9d199ab80dfc25b19d33ac0b65c78765ca",
+          "function_line": 1085,
+          "function_source_sha256": "4c1efd01b6bf853298852cf505b390e8dc8f7e7f35632d74333bb243926be96e",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+        },
+        {
+          "function_AST_sha256": "3c76cc913d5950e476e78b6dc4eaaded24bf63f42fa4e16f7067c3e421f6bf31",
+          "function_line": 1194,
+          "function_source_sha256": "014983d359384e5cadbeab04e1f6e9b2c5cbd62f298d6be2f9d419fedea57ad9",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority"
+        },
+        {
+          "function_AST_sha256": "18ed8c35dd89d4b973fc90dbfdf7abd64ab511d37145c96432e3ff33c682cf33",
+          "function_line": 1310,
+          "function_source_sha256": "21d101b1961fa2ce0488ded26a94bf134fa0601d40e078efedf7ed34c69ef412",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "cause"
+              ],
+              "values_ast": "['revoke', 'forward_unknown']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report"
+        },
+        {
+          "function_AST_sha256": "dba3a8bb31bbf5e74ab987cf53bfc1c3956a91bf294cdc0f5f049431eafe2482",
+          "function_line": 1371,
+          "function_source_sha256": "4169496bfe723eabb6b5cc58a15e8be22afb57be5fc124e3843cbbffaf7fb636",
+          "literal_case_count": 8,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 8,
+              "names": [
+                "changed"
+              ],
+              "values_ast": "['nonce', 'start_nonce', 'provider', 'operation', 'context', 'account', 'unknown', 'native_version_bool']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_current_denial_never_authenticates_wrong_or_mixed_request_fields"
+        },
+        {
+          "function_AST_sha256": "19df79dc8c75dcdbac8d4f78e6c52b819c1506d82dd4f41b1f97533b886821b7",
+          "function_line": 1410,
+          "function_source_sha256": "13123b359649c6e4dd364a333f36e14a50ac42b2587566b2fdcd2bfdd1eb4c81",
+          "literal_case_count": 3,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 3,
+              "names": [
+                "corruption"
+              ],
+              "values_ast": "['missing_pending', 'copied_intent', 'foreign_exchange']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_denial_requires_both_original_correlated_native_owner_records"
+        },
+        {
+          "function_AST_sha256": "7da1478121be7347572f5404d6636bcae8b5148815732fe556579f670b5ca16b",
+          "function_line": 1447,
+          "function_source_sha256": "a5780495ec48ef557fed185ed63a4f1c1577199ccea3584fa763a9b6162cabdd",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_denial_cannot_adopt_unknown_old_session_after_same_nonce_reconnect"
+        },
+        {
+          "function_AST_sha256": "629e37fa54d6a16c3e8d07f3deb96c09c087ef93316a1db4d8c8ba2bb2bd877f",
+          "function_line": 1474,
+          "function_source_sha256": "2dcc24a23acaeb6c58d5794819bb856527f4036d93dd95152612153d5bb5e1a5",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "target"
+              ],
+              "values_ast": "['runtime', 'producer']"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_denial_defining_classifier_substitution_cannot_supply_a_native_intent"
+        },
+        {
+          "function_AST_sha256": "2bf6527569d4d7f08566d6e55dd5e8eefc1919fac64de08e04403fd139425969",
+          "function_line": 1510,
+          "function_source_sha256": "eeeb4463497a7f639566f3dac74519b6fe0fcef44e9e7c7743c95639bc282959",
+          "literal_case_count": 2,
+          "parameters": [
+            {
+              "ids_ast": null,
+              "literal_rows": 2,
+              "names": [
+                "positive"
+              ],
+              "values_ast": "[False, True]"
+            }
+          ],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_retired_obsolete_source_proofs_do_not_accumulate_old_session_channels"
+        },
+        {
+          "function_AST_sha256": "dc17da8bf15c8b0589bca1775898a5fb71f81ee7565db944029aae2bfbfe6841",
+          "function_line": 1569,
+          "function_source_sha256": "6ea4ba78d9f4f858d56b0e92386dca1113b12e9c59aed9f4d4bdc095a7d63d00",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement"
+        },
+        {
+          "function_AST_sha256": "b8e895e9db6504cf43f47606031b05e22fc497a5652b9f8b17bd61b12d9c316c",
+          "function_line": 1687,
+          "function_source_sha256": "a15d2bb0060d68e79c13869ddb69cbe91358780834300c38e2b56589c53a96a9",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification"
+        },
+        {
+          "function_AST_sha256": "32854321733fe076211773aaf526574423e00148ff616034c49c83a3a3fd7597",
+          "function_line": 1773,
+          "function_source_sha256": "b297ead4b57b17544663485ca7a163a4405c1e50ab70192d753bcfd985304abe",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold"
+        },
+        {
+          "function_AST_sha256": "746fb399d1c2dc12c85da6b46bace307d16712fa640d022b79f31f854366d8ad",
+          "function_line": 1808,
+          "function_source_sha256": "02590693fbf888c8dacf06520df778c40b235fff9b4688f2e3c8bdd7c23b9b83",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes"
+        },
+        {
+          "function_AST_sha256": "d97452e7094c3545fb5d4e8442e0f49bab7dec52814df461d9daf8f6af39e1ee",
+          "function_line": 1840,
+          "function_source_sha256": "922a85f698c58020f8b4d9e083a712d3a7f4e407299f1269f963178539fb3059",
+          "literal_case_count": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake"
+        }
+      ],
+      "literal_case_count": 60,
+      "prospective_pending_author_final_freeze": true,
+      "source_sha256": "dac23b92fd7d60299c4719b80b9aecb0886a707bc959df29eec9f48bca595541"
+    }
+  },
+  "reserved_request": false,
+  "runtime_dynamic_collection": "UNRUN",
+  "status": "LITERAL_AST_ONLY_PROSPECTIVE_CORE_PENDING_FINAL_FREEZE",
+  "total_functions": 73,
+  "total_literal_cases": 247
+}

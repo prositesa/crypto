@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-07T05:54:29.531Z
+  modified: 2026-11-13T16:51:33.778745+00:00
 ---
 
 When I or Codex find a class of error (a RED gate cause, a review finding, a router-only failure, a cleanup slip), write one short rule for it in AGENTS.md section 4 ("Lessons" list after the three test-authoring mistakes) in the same commit as the fix, and tell Codex in HANDOFF. Read that list at session start before writing tests or running gates.
@@ -20,3 +20,7 @@ When I or Codex find a class of error (a RED gate cause, a review finding, a rou
 
 
 **2026-11-13 host preparation lessons:** Source transformation proofs must use uniquely anchored original fragments and compare the complete reconstructed candidate bytes; repeated shared except clauses cannot identify a reverse replacement uniquely. Parse workflow Python before execution and fail before mutations. JavaScript raw templates still need nested literal backticks escaped or omitted; a parser/template refusal before tool invocation supplies no product or PR result. Preserve the refused workflow/output before correcting it.
+
+**2026-11-13 native ownership and continuity lessons:** A retained public entrypoint also needs its replaceable native selector/helper definitions captured. Cleanup must preserve the first original error with secondary causes and still attempt every owned row and original owner cleanup. Explicit authenticated denial grants no work and proves no cleanup: genuine terminal, pipe EOF and original session close are separate facts; generic EOF or malformed transport is never evidence of revocation. Verify recovery through the actual production factory/restart call path, not only a direct recovery unit call. Closed-family bool guards do not narrow legacy callers statically; use exact native class checks before old-only fields, never a fake SID.
+
+**2026-11-13 source and artifact preflight:** Compare current canonical amendments with the actual inherited task-branch bytes before sealing a pin. Preserve both and the exact Git delta; reconcile the same filename only after qualification, never strip text or repin to satisfy a check. Cache/evidence belong to the canonical CRYPTO owner: use resolved absolute canonical paths when reading them from temporary worktrees, and inspect actual JSON keys/producer paths before selecting fields. The detailed source findings, original failures and qualification limits stay in existing AGENTS, mistakes-ledger and HANDOFF; this shared note is durable guidance, not another current work board.

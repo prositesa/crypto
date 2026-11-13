@@ -791,6 +791,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (90) A strict pre-write Root refusal for an authentic DECISION may produce only the existing typed Stale DATA through the original owned Writer with no transaction/FULL/receipt, after rechecking the same financial/head/Clock identities and original Task/horizon. Authenticate the actual Store return before after-return retirement/recollection; a donated Stale, callback or exception never supplies that authority. Keep strict write guards, unknown/post-FULL failures and original budgets intact, with genuine no-effect/current-recollection and donor0/restoration controls.
 
+(91) A causal control must use the exact currently owned producer of its active chain. An initial/bootstrap source may be obsolete, and a field named source can be VenueId DATA rather than a producer object. Follow the real owner/controller/hub identity and original supported callback before asserting metadata drift; never expand an unadopted product capability to satisfy the test. Preserve the first exact subject error through joined-task and fixture cleanup, retaining secondary failures separately.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

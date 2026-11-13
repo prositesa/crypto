@@ -1,0 +1,293 @@
+"""Causal original QUERY lifetime controls, runtime pending Linux qualification.
+
+The loopback exchange peer supplies synthetic market DATA. P4, records/engine,
+Source, kernel boot, NativeWork, Writer transaction, markers and debt are the
+original producers. Observation changes no original callable or registry.
+"""
+
+from __future__ import annotations
+
+import ast
+import asyncio
+import inspect
+import sys
+import textwrap
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
+from dataclasses import dataclass
+from threading import Event
+from types import CodeType
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.unit.service import test_native_paper_primary_observed as primary_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.test_native_paper_initial_state import physical_census
+from trader.adapters.paper.venue import PaperVenue
+from trader.execution.engine import ExecStatus
+from trader.risk.memory_store import InvalidCommit
+from trader.store.audit_db import AuditLog
+from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError
+from trader.sys.service import paper_financial_source as source_module
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import OrderState
+
+if TYPE_CHECKING:
+    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.execution.engine import ExecEngine
+    from trader_domain.clock import Clock
+
+initial_inputs = system_cases.initial_inputs
+__all__ = ["initial_inputs"]
+
+
+@dataclass(frozen=True)
+class _GenuineQuery:
+    case: InitialCase
+    engine: ExecEngine
+    receiver: source_module.NativePaperPrimaryReceiver
+    key: DispatchKey
+    deadline_ns: int
+
+
+@asynccontextmanager
+async def _genuine_query(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, *, open_stage: bool = True,
+) -> AsyncIterator[_GenuineQuery]:
+    async with (
+        read_cases._active_case(initial_inputs, monkeypatch) as active,
+        system_cases._actual_setting_chain(active, initial_inputs) as actual,
+    ):
+        deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+        report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+        assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+        assert report.order_state is OrderState.ACKED
+        key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
+        if open_stage:
+            assert key in await receiver.open(deadline_ns=deadline)
+        yield _GenuineQuery(active.case, actual.engine, receiver, key, deadline)
+
+
+class _AbortActualQuery(Exception):
+    """A control exception at an observed original physical statement."""
+
+
+def _publish_line(phase: str) -> tuple[CodeType, int]:
+    method = PaperRepository._publish_native_primary_query
+    source, start = inspect.getsourcelines(method)
+    tree = ast.parse(textwrap.dedent("".join(source)))
+    outer = tree.body[0]
+    assert isinstance(outer, ast.FunctionDef)
+    publish = next(node for node in outer.body if isinstance(node, ast.FunctionDef) and node.name == "publish")
+    code = next(value for value in method.__code__.co_consts if isinstance(value, CodeType) and value.co_name == "publish")
+    syncs = [node for node in ast.walk(publish) if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "_sync"]
+    assert len(syncs) == 2
+    if phase in {"post_commit", "trust_fallback"}:
+        return code, start + max(node.lineno for node in syncs) - 1
+    full = next(node for node in ast.walk(publish) if isinstance(node, ast.With) and any(isinstance(item.context_expr, ast.Call) and isinstance(item.context_expr.func, ast.Attribute) and item.context_expr.func.attr == "transaction" for item in node.items))
+    inside = full.body[1]
+    assert isinstance(inside, ast.Try)
+    return code, start + inside.body[0].lineno - 1
+
+
+@contextmanager
+def _original_line_cause(phase: str, failure: BaseException) -> Iterator[list[tuple[str, ...]]]:
+    code, target = _publish_line(phase)
+    method = PaperRepository._publish_native_primary_query
+    before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    observed: list[tuple[str, ...]] = []
+
+    def line(actual: CodeType, number: int) -> None:
+        assert actual is code
+        if number != target or observed:
+            return
+        frame = sys._getframe(1)
+        cell, writer = frame.f_locals["disposition"], frame.f_locals["writer"]
+        with cell.lock:
+            markers = cell.markers
+        observed.append(markers)
+        if phase == "in_body":
+            assert markers == ("ENTERED",)
+            assert writer.transaction_active
+            raise failure
+        assert markers == ("ENTERED", "BODY_DONE", "COMMITTED")
+        assert not writer.transaction_active
+        if phase == "trust_fallback":
+            # Hostile cache invalidation carries no financial/journal authority.
+            # It must force the actual original replay under the existing budget.
+            frame.f_locals["self"]._trust = None
+        else:
+            raise failure
+
+    sys.monitoring.use_tool_id(tool, "genuine-query-full-cause")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, line)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.LINE)
+        yield observed
+    finally:
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, None)
+        sys.monitoring.free_tool_id(tool)
+        assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+        assert PaperRepository._publish_native_primary_query is method
+
+
+@pytest.mark.parametrize("phase", ["in_body", "post_commit"])
+def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, phase: str,
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch) as query:
+            before = await physical_census(query.case)
+            failure = _AbortActualQuery(phase)
+            expected = source_module.NativePaperPrimaryNotSentError if phase == "in_body" else source_module.NativePaperPrimaryCommittedThenRefusedError
+            with _original_line_cause(phase, failure) as observed, pytest.raises(expected) as refused:
+                await query.receiver.verify(query.key)
+            assert observed
+            assert refused.value.original is failure
+            disposition = refused.value.disposition
+            assert disposition is not None
+            if phase == "in_body":
+                assert disposition.markers == ("ENTERED", "ROLLED_BACK")
+                assert disposition.body_error is failure
+                assert await physical_census(query.case) == before
+            else:
+                assert disposition.markers == ("ENTERED", "BODY_DONE", "COMMITTED", "RECEIPT")
+                assert disposition.body_error is None
+                after = await physical_census(query.case)
+                assert after[2:] == before[2:]
+                assert len(after[1]) == len(before[1]) + 1
+            assert query.case.runtime._primary_physical_reaped()
+            assert not query.case.owner._works
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _count_reads_and_full_replays() -> Iterator[tuple[list[bool], list[bool]]]:
+    read, replay = PaperVenue.order_by_client_id, AuditLog.verify
+    before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    reads: list[bool] = []
+    budgets: list[bool] = []
+
+    def started(code: CodeType, _offset: int) -> None:
+        if code is read.__code__:
+            reads.append(True)
+        else:
+            assert code is replay.__code__
+            audit = sys._getframe(1).f_locals["self"]
+            budgets.append(audit.handle._read_budget_token is not None)
+
+    sys.monitoring.use_tool_id(tool, "genuine-query-read-and-fallback")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
+        for method in (read, replay):
+            sys.monitoring.set_local_events(tool, method.__code__, sys.monitoring.events.PY_START)
+        yield reads, budgets
+    finally:
+        for method in (read, replay):
+            sys.monitoring.set_local_events(tool, method.__code__, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+        assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+
+
+def test_genuine_engine_boot_mutation_refuses_before_read_or_full(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch) as query:
+            before = await physical_census(query.case)
+            boot = query.engine._boot_id
+            query.engine._boot_id = "ffffffff-ffff-ffff-ffff-ffffffffffff" if boot != "ffffffff-ffff-ffff-ffff-ffffffffffff" else "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
+            try:
+                with _count_reads_and_full_replays() as (reads, _budgets), pytest.raises(InvalidCommit, match="PAPER_RECORDS_ENGINE_BINDING_CHANGED"):
+                    await query.receiver.verify(query.key)
+            finally:
+                query.engine._boot_id = boot
+            assert reads == []
+            assert await physical_census(query.case) == before
+
+    asyncio.run(scenario())
+
+
+def _wait_for_original_deadline(clock: Clock, deadline_ns: int) -> None:
+    while (remaining := deadline_ns - clock.monotonic_ns()) > 0:
+        Event().wait(min(remaining / 1_000_000_000, 0.05))
+
+
+def test_genuine_expired_horizon_issues_no_read_or_native_work(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch) as query:
+            before = await physical_census(query.case)
+            clock = query.case.paper.owner.clock
+            await asyncio.sleep(max(0, (query.deadline_ns - clock.monotonic_ns()) / 1_000_000_000))
+            with _count_reads_and_full_replays() as (reads, _budgets):
+                await query.receiver.verify(query.key)
+            assert reads == []
+            assert not query.case.owner._works
+            assert await physical_census(query.case) == before
+            terminal = await query.receiver.finish()
+            assert terminal.state == "HELD"
+            assert not terminal.census_fresh
+            assert (query.key, "HORIZON_NOT_SENT") in terminal.reasons
+
+    asyncio.run(scenario())
+
+
+def test_genuine_finish_delivery_after_horizon_never_claims_fresh_census(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch) as query:
+            code = PaperRepository._native_primary_stage_debts.__code__
+            before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+            tool = next(index for index, owner in enumerate(before) if owner is None)
+            observed: list[bool] = []
+            loop = asyncio.get_running_loop()
+
+            def returned(actual: CodeType, _offset: int, _value: object) -> None:
+                assert actual is code
+                observed.append(True)
+                loop.call_soon_threadsafe(_wait_for_original_deadline, query.case.paper.owner.clock, query.deadline_ns)
+
+            sys.monitoring.use_tool_id(tool, "genuine-query-late-finish-delivery")
+            try:
+                sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+                sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
+                terminal = await query.receiver.finish()
+            finally:
+                sys.monitoring.set_local_events(tool, code, 0)
+                sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+                sys.monitoring.free_tool_id(tool)
+                assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+            assert observed == [True]
+            assert terminal.state == "HELD"
+            assert not terminal.census_fresh
+
+    asyncio.run(scenario())
+
+
+def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch) as query:
+            with _count_reads_and_full_replays() as (reads, budgets), _original_line_cause("trust_fallback", _AbortActualQuery("unused")) as observed:
+                await query.receiver.verify(query.key)
+            assert observed == [("ENTERED", "BODY_DONE", "COMMITTED")]
+            assert reads == [True]
+            assert budgets and all(budgets)
+            assert not query.case.owner._works
+            terminal = await query.receiver.finish()
+            assert terminal.state == "HELD"
+
+    asyncio.run(scenario())

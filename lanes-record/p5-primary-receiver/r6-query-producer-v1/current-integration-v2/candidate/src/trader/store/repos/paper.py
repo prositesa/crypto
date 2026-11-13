@@ -2287,7 +2287,7 @@ class PaperRepository:
             ) as full_error:  # Distinguish actual body rollback from unproved COMMIT outcome.
                 if (
                     full_error is disposition.body_error
-                    and not writer.transaction_active  # type: ignore[redundant-expr] -- The original transaction context changes this property after the pre-FULL check.
+                    and not writer.transaction_active  # type: ignore[redundant-expr]  # The original transaction context changes this property after the pre-FULL check.
                     and disposition.markers == ("ENTERED",)
                 ):
                     with disposition.lock:

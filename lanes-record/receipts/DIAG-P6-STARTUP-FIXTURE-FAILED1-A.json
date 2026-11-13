@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-fixture1-failed1",
+ "label": "DIAG-P6-STARTUP-FIXTURE-FAILED1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-FIXTURE-FAILED1-A",
+  "--",
+  "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect"
+ ],
+ "before": {
+  "utc": "2026-11-13T17:58:44Z",
+  "head": "6022deb708bd66cd6e354048e1de45047edcab47",
+  "tree": "b2098f9a7b0535c08485cfd54bbcf538952bbb34",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "21b40703e5a8d40f97da09c4aaa65d43765bddb0859bd00c7c9e9fb62bf55127"
+ },
+ "after": {
+  "utc": "2026-11-13T17:59:26Z",
+  "head": "6022deb708bd66cd6e354048e1de45047edcab47",
+  "tree": "b2098f9a7b0535c08485cfd54bbcf538952bbb34",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "21b40703e5a8d40f97da09c4aaa65d43765bddb0859bd00c7c9e9fb62bf55127"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-STARTUP-FIXTURE-FAILED1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

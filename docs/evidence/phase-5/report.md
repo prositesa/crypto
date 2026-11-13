@@ -130,6 +130,8 @@ The actual GitHub state receipt is `expiry-outcome/prewrite-stale-repair-v1/CURR
 
 ## 4. Remaining implementation and acceptance
 
+Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics pass; integrated review and model runtime are pending. Original V1 bytes remain held around one insertion. Actual same-FULL writer/replay routing/uniqueness and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
+
 Sources and bounded checks now exist for recovery, admin/runtime composition, PAPER intake,
 protection and campaigns. The former "Not started" paragraph is historical, not current.
 The following acceptance obligations remain OPEN: genuine protected PAPER order and durable

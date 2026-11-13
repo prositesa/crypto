@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pair-lifecycle-repaired3",
+ "label": "DIAG-P6-PAIR-REPAIRED3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-PAIR-REPAIRED3-A",
+  "--",
+  "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+  "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+  "tests/unit/dash/test_pairing.py::test_endpoint_listener_unknown_failure_preserves_primary_and_retires_original_parent"
+ ],
+ "before": {
+  "utc": "2026-11-13T12:08:51Z",
+  "head": "f5d81f24016137adc6ce349e03ec8f09f93d58f9",
+  "tree": "5c2aef8e5d9f2a80433b2dabbd2864d667e976cb",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "7504a6f73d32102c228dd0948f90855a691234228c5473c07f4ee2f1230c1ea0"
+ },
+ "after": {
+  "utc": "2026-11-13T12:09:23Z",
+  "head": "f5d81f24016137adc6ce349e03ec8f09f93d58f9",
+  "tree": "5c2aef8e5d9f2a80433b2dabbd2864d667e976cb",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "7504a6f73d32102c228dd0948f90855a691234228c5473c07f4ee2f1230c1ea0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-PAIR-REPAIRED3-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

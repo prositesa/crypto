@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader/agent/brain/availability.py b/src/trader/agent/brain/availability.py
-index 6c20d1e9a..0cf0d6378 100644
+index 6c20d1e9a9..0cf0d6378c 100644
 --- a/src/trader/agent/brain/availability.py
 +++ b/src/trader/agent/brain/availability.py
 @@ -69,20 +69,27 @@ field. The reader is expected to:
@@ -55,7 +55,7 @@ index 6c20d1e9a..0cf0d6378 100644
              position < max(wide_position, enable_position)
              or position < self._switched(activation)
 diff --git a/src/trader/agent/brain/routing.py b/src/trader/agent/brain/routing.py
-index c6e4dff7f..0e35b8436 100644
+index c6e4dff7f1..0e35b8436f 100644
 --- a/src/trader/agent/brain/routing.py
 +++ b/src/trader/agent/brain/routing.py
 @@ -61,3 +61,32 @@ class ForecastPreparer(Protocol):
@@ -92,7 +92,7 @@ index c6e4dff7f..0e35b8436 100644
 +        ):
 +            raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")
 diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
-index 2b2566ca9..c2e1ea082 100644
+index 2b2566ca90..c2e1ea082d 100644
 --- a/src/trader/agent/brain/runtime.py
 +++ b/src/trader/agent/brain/runtime.py
 @@ -27,7 +27,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget

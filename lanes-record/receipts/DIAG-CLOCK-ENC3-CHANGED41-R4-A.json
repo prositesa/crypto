@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-clock-enc3-changed41-r4",
+ "label": "DIAG-CLOCK-ENC3-CHANGED41-R4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CLOCK-ENC3-CHANGED41-R4-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py::test_role_boot_id_keeps_ascii_strip_grammar",
+  "tests/unit/scaffold/test_linux_gate.py::test_role_boot_id_refuses_nonascii_before_strip",
+  "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_children_keeps_ascii_pid_grammar",
+  "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+  "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+ ],
+ "before": {
+  "utc": "2026-11-13T12:29:09Z",
+  "head": "c56deb8ef1ffc7319fc0f66c19aea1402c83e099",
+  "tree": "b2e77a0c8ebe51569668b8d4227f12c896257d3e",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "90cc0c77825807e8b24b04162c13bc297a11ad09da2370626d631c0f8952ef94"
+ },
+ "after": {
+  "utc": "2026-11-13T12:30:09Z",
+  "head": "c56deb8ef1ffc7319fc0f66c19aea1402c83e099",
+  "tree": "b2e77a0c8ebe51569668b8d4227f12c896257d3e",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "90cc0c77825807e8b24b04162c13bc297a11ad09da2370626d631c0f8952ef94"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "RED DIAG-CLOCK-ENC3-CHANGED41-R4-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

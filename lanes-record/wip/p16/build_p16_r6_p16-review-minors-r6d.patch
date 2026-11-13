@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader_domain/promo_alloc.py b/src/trader_domain/promo_alloc.py
-index d739a2593..23ead5395 100644
+index d739a2593a..23ead53954 100644
 --- a/src/trader_domain/promo_alloc.py
 +++ b/src/trader_domain/promo_alloc.py
 @@ -228,8 +228,8 @@ class ShareView:
@@ -28,7 +28,7 @@ index d739a2593..23ead5395 100644
      FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
      once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the
 diff --git a/src/trader_domain/promo_criteria.py b/src/trader_domain/promo_criteria.py
-index 255db1a14..57ffa1d59 100644
+index 255db1a14d..57ffa1d598 100644
 --- a/src/trader_domain/promo_criteria.py
 +++ b/src/trader_domain/promo_criteria.py
 @@ -37,9 +37,10 @@ numbers are ``Decimal``.
@@ -46,7 +46,7 @@ index 255db1a14..57ffa1d59 100644
    FRACTION a value in [0, 1] and ANY any finite value. FRACTION holds a probability or a share:
    ``baseline_p`` (the p-value of the random-entry permutation test, LR 6.2, plan 5.9),
 diff --git a/tests/unit/promo/test_promo_alloc.py b/tests/unit/promo/test_promo_alloc.py
-index 0bb30c74e..9aad99ac0 100644
+index 0bb30c74ef..9aad99ac08 100644
 --- a/tests/unit/promo/test_promo_alloc.py
 +++ b/tests/unit/promo/test_promo_alloc.py
 @@ -14,6 +14,11 @@ TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share b
@@ -62,7 +62,7 @@ index 0bb30c74e..9aad99ac0 100644
  
  import ast
 diff --git a/tests/unit/promo/test_promo_keys.py b/tests/unit/promo/test_promo_keys.py
-index 37e7bec4a..e5487f1fb 100644
+index 37e7bec4a8..e5487f1fb1 100644
 --- a/tests/unit/promo/test_promo_keys.py
 +++ b/tests/unit/promo/test_promo_keys.py
 @@ -1,16 +1,24 @@
@@ -500,7 +500,7 @@ index 37e7bec4a..e5487f1fb 100644
  
  
 diff --git a/tests/unit/promo/test_promo_pin.py b/tests/unit/promo/test_promo_pin.py
-index db66d3376..9240a5ab1 100644
+index db66d33766..9240a5ab15 100644
 --- a/tests/unit/promo/test_promo_pin.py
 +++ b/tests/unit/promo/test_promo_pin.py
 @@ -11,8 +11,8 @@ Two readings of this module are not in the LR-32 table and wait for an owner dec

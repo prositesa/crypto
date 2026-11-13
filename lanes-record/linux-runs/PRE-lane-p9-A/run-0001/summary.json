@@ -1,0 +1,53 @@
+{
+ "label": "PRE-lane-p9-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+ ],
+ "started_utc": "2026-11-13T08:45:12.252977+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 455432,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.7,
+   "tail": "{\"files\": 2506, \"directories\": 204, \"skipped\": 0}",
+   "files": 2506,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 656.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 7067
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]",
+      "kind": "failed",
+      "fingerprint": "902e43da30103ded6a5e3c220f4ad34941b9908613fec22e0974d9e447a4651b",
+      "lines": [
+       "E       Failed: DID NOT RAISE CandidateRefusedError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

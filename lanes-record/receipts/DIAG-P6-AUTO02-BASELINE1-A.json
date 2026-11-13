@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto02-baseline-new1",
+ "label": "DIAG-P6-AUTO02-BASELINE1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-AUTO02-BASELINE1-A",
+  "--",
+  "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+ ],
+ "before": {
+  "utc": "2026-11-13T10:04:03Z",
+  "head": "ed005d7442f289c6c952fc591d23a5aa75690e33",
+  "tree": "472df7a71c8a33f673bce0727957e7bef74bde18",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "80b066b2f7d08fdf49439dd64242632cdbcc4268ee3d4dccdbd338f161c0e4f8"
+ },
+ "after": {
+  "utc": "2026-11-13T10:04:48Z",
+  "head": "ed005d7442f289c6c952fc591d23a5aa75690e33",
+  "tree": "472df7a71c8a33f673bce0727957e7bef74bde18",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "80b066b2f7d08fdf49439dd64242632cdbcc4268ee3d4dccdbd338f161c0e4f8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+  "RED DIAG-P6-AUTO02-BASELINE1-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

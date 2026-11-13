@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-native-verdict-first2",
+ "label": "DIAG-P6-VERDICT-HEALTHY2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-VERDICT-HEALTHY2-A",
+  "--",
+  "tests/unit/brain/test_canary_verdict_journal.py::test_new_canary_kind_has_independent_literal_golden_and_exact_native_version",
+  "tests/unit/brain/test_canary_verdict_runtime.py::test_actual_generation_zero_canary_acceptance_is_historical_without_decision_grant"
+ ],
+ "before": {
+  "utc": "2026-11-13T11:19:19Z",
+  "head": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+  "tree": "62288a86ddd3c3df93899f7dc68a8129db4e41e2",
+  "status_porcelain": [],
+  "tracked_files": 2498,
+  "tracked_index_sha256": "87aface8655b8390c89014a55dccaa55b4336226e834375caaf407291e3248f8"
+ },
+ "after": {
+  "utc": "2026-11-13T11:19:57Z",
+  "head": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+  "tree": "62288a86ddd3c3df93899f7dc68a8129db4e41e2",
+  "status_porcelain": [],
+  "tracked_files": 2498,
+  "tracked_index_sha256": "87aface8655b8390c89014a55dccaa55b4336226e834375caaf407291e3248f8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-VERDICT-HEALTHY2-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

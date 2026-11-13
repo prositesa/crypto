@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-clock-genuine3-r5",
+ "label": "DIAG-CLOCK-GENUINE3-R5-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CLOCK-GENUINE3-R5-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision"
+ ],
+ "before": {
+  "utc": "2026-11-13T12:46:34Z",
+  "head": "bbc96b7d14d420311bed0d877eae3a0aa1b77b43",
+  "tree": "146f2714f6a213b572d972c9c0a5da580bfc14da",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "2323451056f0b799400df81bd9bc1c9447fc2c6bc954e1c66a39f7c7a3f71440"
+ },
+ "after": {
+  "utc": "2026-11-13T12:48:11Z",
+  "head": "bbc96b7d14d420311bed0d877eae3a0aa1b77b43",
+  "tree": "146f2714f6a213b572d972c9c0a5da580bfc14da",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "2323451056f0b799400df81bd9bc1c9447fc2c6bc954e1c66a39f7c7a3f71440"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "RED DIAG-CLOCK-GENUINE3-R5-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,56 @@
+{
+ "label": "PRE-lane-p10-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/scanner/test_bar_context.py::test_the_readings_replay_exactly_from_the_declared_windows"
+ ],
+ "started_utc": "2026-11-13T07:51:04.200112+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 607564,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.1,
+   "tail": "{\"files\": 1581, \"directories\": 161, \"skipped\": 0}",
+   "files": 1581,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2719.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 18617
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scanner/test_bar_context.py::test_the_readings_replay_exactly_from_the_declared_windows",
+      "kind": "failed",
+      "fingerprint": "2540e96c1d781f482ef8f7bbf28a092265b13e24e2b2b727a95795e4aacf0549",
+      "lines": [
+       "E       AssertionError: assert Fraction(3137, 20) != Fraction(3137, 20)",
+       "E        +  where Fraction(3137, 20) = ContextValues(atr_ref=Fraction(10, 1), close=Fraction(1597, 10), move_atr=Fraction(21, 100), ema20=Fraction(3137, 20), ema_gap_atr=Fraction(57, 200), rsi14=Fraction(100, 1), efficiency=Fraction(1, 1), high_50=Fraction(3291, 20), low_50=Fraction(2797, 20), top_distance_atr=Fraction(97, 200), bottom_distance_atr=Fraction(397, 200), edge_tolerance=Fraction(5, 2)",
+       "E        +    where ContextValues(atr_ref=Fraction(10, 1), close=Fraction(1597, 10), move_atr=Fraction(21, 100), ema20=Fraction(3137, 20), ema_gap_atr=Fraction(57, 200), rsi14=Fraction(100, 1), efficiency=Fraction(1, 1), high_50=Fraction(3291, 20), low_50=Fraction(2797, 20), top_distance_atr=Fraction(97, 200), bottom_distance_atr=Fraction(397, 200), edge_tolerance=Fraction(5, 2), context=<MarketCo",
+       "E        +      where BarContext(open_time_ms=1792166400000, state=<BarState.OK: 'OK'>, clean_bars=149, values=ContextValues(atr_ref=Fraction(10, 1), close=Fraction(1597, 10), move_atr=Fraction(21, 100), ema20=Fraction(3137, 20), ema_gap_atr=Fraction(57, 200), rsi14=Fraction(100, 1), efficiency=Fraction(1, 1), high_50=Fraction(3291, 20), low_50=Fraction(2797, 20), top_distance_atr=Fraction(97, 200",
+       "E        +  and   Fraction(3137, 20) = ContextValues(atr_ref=Fraction(10, 1), close=Fraction(1597, 10), move_atr=Fraction(21, 100), ema20=Fraction(3137, 20), ema_gap_atr=Fraction(57, 200), rsi14=Fraction(100, 1), efficiency=Fraction(1, 1), high_50=Fraction(3291, 20), low_50=Fraction(2797, 20), top_distance_atr=Fraction(97, 200), bottom_distance_atr=Fraction(397, 200), edge_tolerance=Fraction(5, 2)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

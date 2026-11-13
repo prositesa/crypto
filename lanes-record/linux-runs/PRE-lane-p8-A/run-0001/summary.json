@@ -1,0 +1,40 @@
+{
+ "label": "PRE-lane-p8-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T10:15:55.097254+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 503668,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.6,
+   "tail": "{\"files\": 2511, \"directories\": 206, \"skipped\": 0}",
+   "files": 2511,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 2666.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 9621
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

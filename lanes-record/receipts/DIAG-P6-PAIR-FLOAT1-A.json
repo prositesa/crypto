@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pair-float-only1",
+ "label": "DIAG-P6-PAIR-FLOAT1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-PAIR-FLOAT1-A",
+  "--",
+  "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]"
+ ],
+ "before": {
+  "utc": "2026-11-13T13:34:23Z",
+  "head": "b5bfdd402a75aa23b78dffb389c8c226adf1360d",
+  "tree": "d1861c70cc031869299bbb6e8ff3adf594f8c366",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "3642aed28bb87a95cd75c50ea02d9105d56e7e2925fbb4c59e5791577c30869b"
+ },
+ "after": {
+  "utc": "2026-11-13T13:34:59Z",
+  "head": "b5bfdd402a75aa23b78dffb389c8c226adf1360d",
+  "tree": "d1861c70cc031869299bbb6e8ff3adf594f8c366",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "3642aed28bb87a95cd75c50ea02d9105d56e7e2925fbb4c59e5791577c30869b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-PAIR-FLOAT1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

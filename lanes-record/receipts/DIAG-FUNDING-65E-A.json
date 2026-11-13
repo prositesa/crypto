@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-funding-65e-a",
+ "label": "DIAG-FUNDING-65E-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-FUNDING-65E-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T08:52:32Z",
+  "head": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "tree": "264ca7e2b5048f50c7699e3b2002c10c0e1f7268",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "2b062c8ea57ac31cc9946c4f26ca13b0933ffd3b7a95a04181e29c3a1efe2b7a"
+ },
+ "after": {
+  "utc": "2026-11-13T08:53:48Z",
+  "head": "65e6ae90a0973699c13dda447693a4ed357a626f",
+  "tree": "264ca7e2b5048f50c7699e3b2002c10c0e1f7268",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "2b062c8ea57ac31cc9946c4f26ca13b0933ffd3b7a95a04181e29c3a1efe2b7a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-FUNDING-65E-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

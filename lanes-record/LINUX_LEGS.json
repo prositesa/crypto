@@ -244,5 +244,227 @@
     "receipt": null
    }
   }
+ },
+ {
+  "lane": "p10",
+  "head": "861c5a36bf184494b58680f7cb8ba347182fdc59",
+  "affected_paths": 28,
+  "pregate": "GREEN",
+  "recorded": "2026-11-13 08:36 UTC",
+  "legs": {
+   "A": {
+    "label": "PRE-lane-p10-A",
+    "verdict": "RED",
+    "outcomes": {
+     "failed": 1,
+     "passed": 18617
+    },
+    "seconds": 2715.4,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "failures": [
+     "tests/unit/scanner/test_bar_context.py::test_the_readings_replay_exactly_from_the_declared_windows"
+    ],
+    "findings": [
+     "step pytest-A failed with exit 1",
+     "failed: tests/unit/scanner/test_bar_context.py::test_the_readings_replay_exactly_from_the_declared_windows"
+    ]
+   },
+   "B": {
+    "label": "PRE-lane-p10-B",
+    "verdict": "RED",
+    "outcomes": {
+     "failed": 1,
+     "passed": 18617
+    },
+    "seconds": 2719.2,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "failures": [
+     "tests/unit/scanner/test_bar_context.py::test_the_readings_replay_exactly_from_the_declared_windows"
+    ],
+    "findings": [
+     "step pytest-B failed with exit 1",
+     "failed: tests/unit/scanner/test_bar_context.py::test_the_readings_replay_exactly_from_the_declared_windows"
+    ]
+   }
+  }
+ },
+ {
+  "lane": "p9",
+  "head": "fc2936ea9712f161c65528d33c2ed7137e0888e6",
+  "affected_paths": 6,
+  "pregate": "GREEN",
+  "recorded": "2026-11-13 08:56 UTC",
+  "legs": {
+   "A": {
+    "label": "PRE-lane-p9-A",
+    "verdict": "RED",
+    "outcomes": {
+     "failed": 1,
+     "passed": 7067
+    },
+    "seconds": 656.9,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "failures": [
+     "tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+    ],
+    "findings": [
+     "step pytest-A failed with exit 1",
+     "failed: tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+    ]
+   },
+   "B": {
+    "label": "PRE-lane-p9-B",
+    "verdict": "RED",
+    "outcomes": {
+     "failed": 1,
+     "passed": 7067
+    },
+    "seconds": 651.1,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "failures": [
+     "tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+    ],
+    "findings": [
+     "step pytest-B failed with exit 1",
+     "failed: tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+    ]
+   }
+  }
+ },
+ {
+  "lane": "p17",
+  "head": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+  "affected_paths": 29,
+  "pregate": "GREEN",
+  "recorded": "2026-11-13 09:49 UTC",
+  "legs": {
+   "A": {
+    "label": "PRE-lane-p17-A",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 4219
+    },
+    "seconds": 2601.7,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   },
+   "B": {
+    "label": "PRE-lane-p17-B",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 4219
+    },
+    "seconds": 2599.5,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   }
+  }
+ },
+ {
+  "lane": "p19",
+  "head": "88dd9bdbd4b41bd955743cc646ed65c17cf880bd",
+  "affected_paths": 13,
+  "pregate": "GREEN",
+  "recorded": "2026-11-13 10:07 UTC",
+  "legs": {
+   "A": {
+    "label": "PRE-lane-p19-A",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 2380
+    },
+    "seconds": 525.8,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   },
+   "B": {
+    "label": "PRE-lane-p19-B",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 2380
+    },
+    "seconds": 528.2,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   }
+  }
+ },
+ {
+  "lane": "p8",
+  "head": "e3d88f4e0ce1cc8a5f7af5230125b542218f7bf1",
+  "affected_paths": 15,
+  "pregate": "GREEN",
+  "recorded": "2026-11-13 11:00 UTC",
+  "legs": {
+   "A": {
+    "label": "PRE-lane-p8-A",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 9621
+    },
+    "seconds": 2666.5,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   },
+   "B": {
+    "label": "PRE-lane-p8-B",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 9621
+    },
+    "seconds": 2663.4,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   }
+  }
+ },
+ {
+  "lane": "p7",
+  "head": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "affected_paths": 3,
+  "pregate": "GREEN",
+  "recorded": "2026-11-13 11:15 UTC",
+  "legs": {
+   "A": {
+    "label": "PRE-lane-p7-A",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 1521
+    },
+    "seconds": 346.9,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   },
+   "B": {
+    "label": "PRE-lane-p7-B",
+    "verdict": "GREEN",
+    "outcomes": {
+     "passed": 1521
+    },
+    "seconds": 345.3,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "failures": [],
+    "findings": []
+   }
+  }
  }
 ]

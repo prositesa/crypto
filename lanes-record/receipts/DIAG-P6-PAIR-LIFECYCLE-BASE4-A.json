@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pair-lifecycle-baseline4",
+ "label": "DIAG-P6-PAIR-LIFECYCLE-BASE4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-PAIR-LIFECYCLE-BASE4-A",
+  "--",
+  "tests/unit/domain/test_portal_pairing_wire.py::test_pair_request_and_private_reply_are_exact_canonical_roundtrips",
+  "tests/unit/dash/test_pairing.py::test_owned_endpoint_tracks_distinct_kernel_and_path_identities_and_retires",
+  "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+  "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup"
+ ],
+ "before": {
+  "utc": "2026-11-13T11:19:19Z",
+  "head": "f798968b3a4b445c3cd317a5c27546f81cf59826",
+  "tree": "eee064ed32bc90f34f8753b220bf4487ff4faa79",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "745d4ccd4ccaf81b301fd9f2bf9cda79c31ea4e69e2b2b94a927d8fbcc0d253f"
+ },
+ "after": {
+  "utc": "2026-11-13T11:19:53Z",
+  "head": "f798968b3a4b445c3cd317a5c27546f81cf59826",
+  "tree": "eee064ed32bc90f34f8753b220bf4487ff4faa79",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "745d4ccd4ccaf81b301fd9f2bf9cda79c31ea4e69e2b2b94a927d8fbcc0d253f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+  "  - failed: tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+  "RED DIAG-P6-PAIR-LIFECYCLE-BASE4-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

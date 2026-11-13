@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader_domain/swing_pivots.py b/src/trader_domain/swing_pivots.py
-index 9efababcd..765b1f2e0 100644
+index 9efababcd4..765b1f2e0e 100644
 --- a/src/trader_domain/swing_pivots.py
 +++ b/src/trader_domain/swing_pivots.py
 @@ -54,9 +54,12 @@ DATA features with zero weight until calibrated (PLAN REQ-10-25), never a gate h
@@ -135,7 +135,7 @@ index 9efababcd..765b1f2e0 100644
          isinstance(prominence, Decimal) and prominence.is_finite() and prominence >= 0
      ):
 diff --git a/src/trader_domain/trading_range.py b/src/trader_domain/trading_range.py
-index 06364560c..379d2fa4e 100644
+index 06364560cd..379d2fa4e8 100644
 --- a/src/trader_domain/trading_range.py
 +++ b/src/trader_domain/trading_range.py
 @@ -55,7 +55,12 @@ calibrated (PLAN OP7, REQ-10-25), never a gate or a trade here.
@@ -164,7 +164,7 @@ index 06364560c..379d2fa4e 100644
  """W5-P03: the zig-zag reversal ``R_set = k_set x A``."""
  PIVOTS_K: Final = 5
 diff --git a/tests/unit/scanner/test_swing_measures.py b/tests/unit/scanner/test_swing_measures.py
-index 9a0f7eaf5..7469095fb 100644
+index 9a0f7eaf5f..7469095fbf 100644
 --- a/tests/unit/scanner/test_swing_measures.py
 +++ b/tests/unit/scanner/test_swing_measures.py
 @@ -41,6 +41,14 @@ Mutations, not run here (Linux only); each names the node ids that fail for that
@@ -212,7 +212,7 @@ index 9a0f7eaf5..7469095fb 100644
      """Each price p read as 400 - p, each HIGH as a LOW and each LOW as a HIGH."""
      flip = {LOW: HIGH, HIGH: LOW}
 diff --git a/tests/unit/scanner/test_swing_pivots.py b/tests/unit/scanner/test_swing_pivots.py
-index 09cd28566..cc9490a72 100644
+index 09cd28566a..cc9490a721 100644
 --- a/tests/unit/scanner/test_swing_pivots.py
 +++ b/tests/unit/scanner/test_swing_pivots.py
 @@ -18,6 +18,31 @@ Mutations of round 4 (r3c re-review MINORs), not run here (Linux only):
@@ -333,7 +333,7 @@ index 09cd28566..cc9490a72 100644
  
  def _four(highs: tuple[str, str], lows: tuple[str, str]) -> list[SwingPivot]:
 diff --git a/tests/unit/scanner/test_trading_range.py b/tests/unit/scanner/test_trading_range.py
-index bf5ac6552..ac0df716c 100644
+index bf5ac65520..ac0df716c1 100644
 --- a/tests/unit/scanner/test_trading_range.py
 +++ b/tests/unit/scanner/test_trading_range.py
 @@ -3,7 +3,8 @@

@@ -1,0 +1,70 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p8",
+ "label": "PRE-lane-p8-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-lane-p8-B",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/safebox/attestd/test_answer.py",
+  "tests/safebox/attestd/test_live_watch.py",
+  "tests/safebox/attestd/test_signin.py",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/unit/brain",
+  "tests/unit/deploy/test_brain_account_operation_policy.py",
+  "tests/unit/deploy/test_build_cli_bundle.py",
+  "tests/unit/deploy/test_build_ollama_model_bundle.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+  "tests/unit/deploy/test_verify_agy_bundle.py",
+  "tests/unit/deploy/test_verify_ollama_model_bundle.py",
+  "tests/unit/deploy/test_verify_pinned_cli_bundle.py",
+  "tests/unit/scaffold/test_qualify_agy_artifact.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T10:16:00Z",
+  "head": "e3d88f4e0ce1cc8a5f7af5230125b542218f7bf1",
+  "tree": "72a21ee00cdeabfd159b39ad4504dc9550da5754",
+  "status_porcelain": [],
+  "tracked_files": 2510,
+  "tracked_index_sha256": "69c748a5bd8bd10093cfd107e3dfb45d65b9c43e258adb3d142f10a72d414382"
+ },
+ "after": {
+  "utc": "2026-11-13T11:00:57Z",
+  "head": "e3d88f4e0ce1cc8a5f7af5230125b542218f7bf1",
+  "tree": "72a21ee00cdeabfd159b39ad4504dc9550da5754",
+  "status_porcelain": [],
+  "tracked_files": 2510,
+  "tracked_index_sha256": "69c748a5bd8bd10093cfd107e3dfb45d65b9c43e258adb3d142f10a72d414382"
+ },
+ "scope": {
+  "base": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/safebox/attestd/test_answer.py",
+   "tests/safebox/attestd/test_live_watch.py",
+   "tests/safebox/attestd/test_signin.py",
+   "tests/safebox/attestd/test_spawn_profile.py",
+   "tests/unit/brain",
+   "tests/unit/deploy/test_brain_account_operation_policy.py",
+   "tests/unit/deploy/test_build_cli_bundle.py",
+   "tests/unit/deploy/test_build_ollama_model_bundle.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+   "tests/unit/deploy/test_verify_agy_bundle.py",
+   "tests/unit/deploy/test_verify_ollama_model_bundle.py",
+   "tests/unit/deploy/test_verify_pinned_cli_bundle.py",
+   "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-lane-p8-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

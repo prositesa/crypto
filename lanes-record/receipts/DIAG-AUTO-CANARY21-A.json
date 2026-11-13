@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto-canary-first21",
+ "label": "DIAG-AUTO-CANARY21-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-AUTO-CANARY21-A",
+  "--",
+  "tests/unit/service/test_brain_canary_schedule.py",
+  "tests/unit/brain/test_canary_trigger_ids.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T08:40:14Z",
+  "head": "52d39fb046b5de68d047b74bc1f6d3cfafda81b4",
+  "tree": "e1633c39b792aea0a6501ab8351b0faf5059e4ce",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "b8d1713a61ac3c514836a2be7c5c6623cbb0ca291db9f09f979763edf813a539"
+ },
+ "after": {
+  "utc": "2026-11-13T08:41:00Z",
+  "head": "52d39fb046b5de68d047b74bc1f6d3cfafda81b4",
+  "tree": "e1633c39b792aea0a6501ab8351b0faf5059e4ce",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "b8d1713a61ac3c514836a2be7c5c6623cbb0ca291db9f09f979763edf813a539"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-AUTO-CANARY21-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

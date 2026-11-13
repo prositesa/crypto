@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-clock5-genuine3-r3",
+ "label": "DIAG-CLOCK5-GENUINE3-R3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CLOCK5-GENUINE3-R3-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision"
+ ],
+ "before": {
+  "utc": "2026-11-13T12:11:20Z",
+  "head": "37e0807c8206aa018f36684b3be42aea449d187f",
+  "tree": "58c76482d9b47ce1d1c651c43a164b2bb9cebb2c",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "2975d12e8cf92d0c08ea76f72c2b91332cc1ac4a064ca0ac818c8c0030243652"
+ },
+ "after": {
+  "utc": "2026-11-13T12:11:59Z",
+  "head": "37e0807c8206aa018f36684b3be42aea449d187f",
+  "tree": "58c76482d9b47ce1d1c651c43a164b2bb9cebb2c",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "2975d12e8cf92d0c08ea76f72c2b91332cc1ac4a064ca0ac818c8c0030243652"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 4",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - collect: tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "RED DIAG-CLOCK5-GENUINE3-R3-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

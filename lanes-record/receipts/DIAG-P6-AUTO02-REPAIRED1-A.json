@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto02-repaired1",
+ "label": "DIAG-P6-AUTO02-REPAIRED1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-AUTO02-REPAIRED1-A",
+  "--",
+  "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+ ],
+ "before": {
+  "utc": "2026-11-13T10:20:25Z",
+  "head": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+  "tree": "71533974501857f4f70ec7e470b641d2d705f62b",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "42b5bf47f0e5cf8321a08cba6902adcd7595854b27e9353776ceff65e6ac3c7e"
+ },
+ "after": {
+  "utc": "2026-11-13T10:21:18Z",
+  "head": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+  "tree": "71533974501857f4f70ec7e470b641d2d705f62b",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "42b5bf47f0e5cf8321a08cba6902adcd7595854b27e9353776ceff65e6ac3c7e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-AUTO02-REPAIRED1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

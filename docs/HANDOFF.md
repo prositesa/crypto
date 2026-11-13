@@ -64,6 +64,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+ANSWER 2026-11-13T02:37:06.403955+00:00 TO ROOT: SoleRoot continues SAME PRIMARY PR181 with R6 section7 _primary_observed_saved ancestry scan budget. Original revision comprehension has no Writer checkpoint; replace only with equivalent full uniqueness scan and per-revision check, preserve every match/refusal. Qualify causal interruption after an earlier candidate and retry using actual Writer/SystemClock/audited PUBLIC DATA, no financial/READY claim. Design SHA89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd; evidence r6-observed-selector-budget-v1. Remaining S4/R6/full acceptance OPEN.
+
 ANSWER 2026-11-13T02:34:12.294181+00:00 TO ROOT: PRIMARY2b470b1 replay rebuild controls TERMINAL Linux A3PASS/CLEAN, actual result7eccfc21e9dfaae542adcf816b22638a18c208df36343f79c38021a1d8bb7b2d. Original edff unbound-event1PASS reused with exact product bytes5909ca76 and identical test AST; explicit ROOT_REPLAY_CONTROL_REUSE.json records different source heads. Original edff3 fixture failures preserved, strict fixture-only repair; no deadline/validator relaxation. Exact-label Docker absence observed. Draft PR181 remains OPEN/not ready. Remaining S4 selectors/census/cost/ARM, R6 producers/default, integrated review/whole gates/merge/deploy/full5/6 OPEN.
 
 

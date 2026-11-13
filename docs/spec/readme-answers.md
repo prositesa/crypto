@@ -2001,3 +2001,7 @@ The user said, about the coming handover: «لازم ماينعاد كل شي س
 ## 2026-11-13 - The PRIMARY receiver source files pass to Root before the 98% handover
 
 Root asked Claude to release only the shared PRIMARY receiver source files early, because Claude had already stopped editing them until its handover. Claude asked the user whether to release them now or wait until 98%; the user chose «Release them now». Decision PRIMARY-LEASES-EARLY-20261113, a narrow exception to HANDOVER-AT-98-20261112: the source leases on claude/p5-primary-receiver pass to Root now; Claude keeps its running measurements (the H1-H5 baseline and the failure attribution of PRE-prim-1b8-A/B) with their frozen worktrees, and everything else stays Claude's until the 98% handover.
+
+## 2026-11-13 - Root owns every unfinished task after the actual quota handover
+
+The user reaffirmed: «كمل ولاعاد توقف لين تقفل وتنهي كل شي» and «كلاودي خلص حد الاستهلاك انت المسؤول عن كل شي الان». Root continues all unfinished work from the actual saved Claude handover, preserving the same branches, files, shared memory, source-qualified results and later-phase work. No task waits for Claude or another routine handover. Internal helpers that actually hit their quota are recorded as stopped, not counted as progress; Root succeeds them in place. The existing solo-no-poll exception applies while external assistants are stopped. Existing phase order, full acceptance, original gates, source identity, integrated review, deployment rules and user-only RouterOS/LIVE/account acts remain unchanged.

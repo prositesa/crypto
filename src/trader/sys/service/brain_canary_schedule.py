@@ -280,8 +280,10 @@ class AutomaticCanaryOwner:
         # no-debit deferral. No in-memory seen flag substitutes for admission.
         submitted = False
         for (owner, account), completed in tuple(runtime._status_completed.items()):  # noqa: SLF001 -- Native original receipts only; unknown future families are held.
-            if owner is not provider or not AutomaticCanaryOwner._old_receipt(
-                self, provider, account, completed
+            if (
+                owner is not provider
+                or type(completed) is not _CompletedStatus
+                or not AutomaticCanaryOwner._old_receipt(self, provider, account, completed)
             ):
                 continue
             source = _signin_source(history.entries, provider, account, completed.intent.session_id)

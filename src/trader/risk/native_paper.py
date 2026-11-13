@@ -87,6 +87,8 @@ from trader.risk.memory_store import (
     _receipt,
     _replayed_context,
     _request,
+    _require_owned_clock_controller,
+    _require_owned_clock_publication,
     _Root,
     _stamp,
     _state_audit,
@@ -2774,6 +2776,8 @@ def _make_system_execution_originals() -> tuple[
         (name, operation, operation.__code__, operation.__globals__)
         for name in (
             "_system_execution_current",
+            "_require_owned_clock_controller",
+            "_require_owned_clock_publication",
             "_protection_risk_operation",
             "_native_paper_economic_access",
             "_bind_system_execution",
@@ -2806,6 +2810,8 @@ def _make_system_execution_originals() -> tuple[
             "_operating_runtime_operations",
             "_operating_preparation_current",
             "_protection_risk_operation",
+            "_require_owned_clock_controller",
+            "_require_owned_clock_publication",
         }
     )
     for kind in (
@@ -3329,6 +3335,7 @@ class NativePaperWork:
         operating_state: object | None = None,
         operating_deadline_ns: int | None = None,
     ) -> None:
+        _system_execution_originals()
         task = asyncio.current_task()
         if (
             seal is not _NATIVE_PAPER_WORK_SEAL
@@ -3341,7 +3348,11 @@ class NativePaperWork:
         _stamp(expected)  # Original strict coordinates; retain original capture identity below.
         before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
         if (
-            (unit is None and expected != owner._current(before, RiskBook.PAPER))  # noqa: SLF001 -- Original current-stamp condition, preserved for every original work kind.
+            not (
+                unit is None
+                or _require_owned_clock_publication(owner._clock_controller, owner, before.clock)  # noqa: SLF001 -- Original same-owner Clock provenance.
+            )
+            or (unit is None and expected != owner._current(before, RiskBook.PAPER))  # noqa: SLF001 -- Original current-stamp condition, preserved for every original work kind.
             or (
                 (operating_state is not None or operating_deadline_ns is not None)
                 and not _require_native_paper_system_execution(
@@ -3788,6 +3799,7 @@ class NativePaperWork:
     def _check_lifetime(self, *, caller: bool) -> _Root:
         _system_execution_originals()
         NativePaperWork._issued(self)
+        _require_owned_clock_controller(self._controller, self._owner)
         if self._kind is NativePaperWorkKind.ENTRY:
             self.entry(caller=caller)
         if self._kind is NativePaperWorkKind.JOURNAL:
@@ -3854,7 +3866,7 @@ class NativePaperWork:
             and current.receipts is before.receipts
             and current.contexts is before.contexts
             and current.records is before.records
-            and current.clock is before.clock
+            and _require_owned_clock_publication(self._controller, self._owner, current.clock)
         )
 
     def check(self, *, caller: bool) -> None:

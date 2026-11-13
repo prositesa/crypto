@@ -16,8 +16,11 @@ architecture Linux measurement ended RED: 1480passed/8failed/CLEAN (`c34e7052`).
 The final V1-on-QUERY negative expected the wrong error family; original H1/Q/STEP/V2
 positive assertions succeeded and the original strict InvalidCommit refusal is correct.
 The exact-type/message test repair `0c2bfc3b` is source-integrated with complete original
-byte inverse and production held. Literal failed1 rerun remains pending; seven architecture failures remain
-under Root. Original failures and all passing evidence are retained without replay.
+byte inverse and production held. Literal failed1 rerun on b94 passed1/CLEAN
+(`c3bcbf10`), retaining original1480PASS8FAIL. The type-only Store/adapter import
+cycle repair245c is integrated with runtime bodies held; its actual architecture
+qualification and six other architecture causes remain open under Root. No whole
+RED gate is upgraded by a bounded pass; passing unchanged evidence is not replayed.
 
 Actual `DIAG-FUNDING-65E-A` ended RED2/0PASS/CLEAN (`17d28d88`). The original
 DECISION refused before Writer after a clock snapshot publication, with the financial
@@ -37,15 +40,28 @@ Python3.14.8/glibc2.41; its original child was bounded, reaped, group-empty with
 No files were created/removed or package installed. Actual native plan `e3efd186`
 and retained x86 R3 `9b44d6fc` agree on all eight closures/package versions and the
 approved AnyIO4.15.1 -> 4.16.0 pin. All47 frozen inputs remain exact. The next step
-is offline merge/verification by the original lock tool, then dependency adoption and
-HTTP cleanup qualification. Original C186 remains UNKNOWN and must never be replayed.
+has completed offline original merge0/verification0 (`8040fada`) and bounded
+source-pin integration (`c6fcc224`), preserving the other56 package versions and
+ctl/lab/safebox. Bounded draft PR188 at dfa328819 excludes inherited unrelated
+source; its current default pre-gate passed0/9/all2487exact. Formal complete9
+affected Linux scope PRE-HTTP-ANYIO-DFA-A is RUNNING; actual native HTTP, review,
+final carrier and acceptance remain OPEN. Original C186 remains UNKNOWN and must
+never be replayed.
 
-Clock candidate `5757/ac95/a79` has static/Mypy3-file passes and source inverse
-`b450088e`; independent review `444e182e` remains OPEN1 (CLK-IR01). Original
-estimator operands and actual Clock/Provider/Rest callbacks need defining guards before
-calls. The bounded repair now includes the actually consumed original Provider.bind
-metadata in `src/trader/admin/ctl/clock_service.py`; no new Clock, wire, recording API,
-stack authority or deadline/financial guard waiver is authorized. Runtime is UNRUN.
+Clock5 source is integrated exactly from immutable delivery-r3 pin `028ba59c`:
+Memory b0d73, Native06c024, admin8fcae7, Source732de5, primarytest449d47.
+Full batch `0bd4ac13` and final narrow independent session review `a79e579f`
+close the source findings; actual final Mypy15 passed5 with full input identity
+(`764c486a`). Root physical integration proof `3f7a3697` retains every original
+failure and records the CRLF diff-envelope preparation repair separately from the
+unchanged five candidate files. Only the original controller can publish successor
+Clock provenance; DECISION may select the original no-effect Stale without FULL.
+Strict writes, horizon, financial/head checks and exact session/close ownership
+remain. Source send/aclose retain their actual preawait links; the original read
+failure remains primary and custody refusal latches before any later publication.
+Current pre-gate and genuine quality/probe/invalidate3 are NEXT. Runtime is UNRUN;
+the earlier collection failure is not claimed cured. E2 actual same-FULL QUERY
+completion remains in progress; PROTECT and full acceptance remain OPEN.
 
 Evidence remains under `.cache/p6-full-closure/native-execution-prerequisites-20261107/`
 `native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/`

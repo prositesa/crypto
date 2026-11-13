@@ -24,18 +24,21 @@ and the tap must stand at the store's head (a refusal is AuditTapRefused).
 It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
+import copyreg
+import sys
 from _thread import LockType
 from asyncio import Lock as AdmissionLock
 from collections import Counter
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, fields, is_dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from math import gcd
 from threading import Lock
-from types import FunctionType, MappingProxyType
-from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeGuard
+from types import FunctionType, MappingProxyType, MemberDescriptorType, MethodType, ModuleType
+from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, TypeGuard
+from weakref import WeakKeyDictionary, ref
 
 from pydantic import BaseModel, TypeAdapter
 
@@ -2324,3 +2327,851 @@ def is_native_repository(value: object) -> TypeGuard[NativeRiskRepository]:
     from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 - exact original paper.db owner cycle
 
     return type(value) in (DurableRiskRepository, NativePaperRiskRepository)
+
+
+def _owned_clock_callback_functions(values: tuple[object, ...]) -> tuple[FunctionType, ...]:
+    """Definition metadata DATA only; it never registers a producer or publication."""
+    functions: list[FunctionType] = []
+    for original_value in values:
+        value = original_value
+        if type(value) is MethodType or type(value) is staticmethod or type(value) is classmethod:
+            value = value.__func__
+        if type(value) is FunctionType:
+            functions.append(value)
+        elif type(value) is property:
+            functions.extend(
+                fn for fn in (value.fget, value.fset, value.fdel) if type(fn) is FunctionType
+            )
+        else:
+            for base in type.__getattribute__(type(value), "__mro__"):
+                namespace = type.__getattribute__(base, "__dict__")
+                functions.extend(
+                    fn
+                    for name in ("__call__", "__get__")
+                    if type(fn := namespace.get(name)) is FunctionType
+                )
+    return tuple(functions)
+
+
+def _capture_owned_clock_callbacks(value: object, names: tuple[str, ...]) -> tuple[Any, ...]:
+    """Capture fixed injected callback lookup; ordinary mutable clock DATA stays free.
+
+    This tuple has no issuance authority. Only a real original constructor/bind
+    can retain it inside that producer's private weakly registered origin.
+    """
+    kind = type(value)
+    mro = (
+        type.__getattribute__(kind, "__mro__"),
+        type.__getattribute__(value, "__mro__") if isinstance(value, type) else None,
+    )
+    lookup = (*names, "__getattribute__", "__getattr__", "__dict__")
+    roots = tuple(
+        (base, tuple((name, name in scope, scope.get(name)) for name in lookup))
+        for base in (*mro[0], *(mro[1] or ()))
+        for scope in (type.__getattribute__(base, "__dict__"),)
+    )
+    descriptor = next(
+        (
+            entry
+            for _base, entries in roots
+            for name, present, entry in entries
+            if name == "__dict__" and present
+        ),
+        None,
+    )
+    storage = None if descriptor is None else descriptor.__get__(value, kind)
+    if storage is not None and (
+        type(storage) not in (dict, MappingProxyType)
+        or any(type(key) is not str for key in storage)
+    ):
+        raise InvalidCommit("owned Clock exact supplier storage required")
+    own = tuple(
+        (
+            name,
+            storage is not None and name in storage,
+            None if storage is None else storage.get(name),
+        )
+        for name in names
+    )
+    slots = tuple(
+        (name, entry, entry.__get__(value, kind))
+        for _base, entries in roots
+        for name, present, entry in entries
+        if name in names and present and type(entry) is MemberDescriptorType
+    )
+    callbacks = tuple(original for _name, present, original in own if present) + tuple(
+        original for _name, _slot, original in slots
+    )
+    declarations = tuple(
+        entry for _base, entries in roots for _name, present, entry in entries if present
+    )
+    functions = _owned_clock_callback_functions((*callbacks, *declarations))
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in functions
+    )
+    operands = tuple(
+        (
+            fn.__globals__,
+            fn.__builtins__,
+            name,
+            name in fn.__globals__,
+            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
+        )
+        for fn in functions
+        for name in fn.__code__.co_names
+    )
+    modules = tuple(
+        (
+            module,
+            type(module),
+            vars(module),
+            tuple(
+                (name, name in vars(module), vars(module).get(name))
+                for name in fn.__code__.co_names
+            ),
+        )
+        for fn in functions
+        for name in fn.__code__.co_names
+        for module in (fn.__globals__.get(name),)
+        if type(module) is ModuleType
+    )
+    return value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules
+
+
+def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
+    """Read callback metadata only; no getter is invoked before its definition fence."""
+    value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+    if (
+        type(value) is not kind
+        or type.__getattribute__(kind, "__mro__") is not mro[0]
+        or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+        or any(
+            (name in scope) is not present or scope.get(name) is not original
+            for base, entries in roots
+            for scope in (type.__getattribute__(base, "__dict__"),)
+            for name, present, original in entries
+        )
+        or any(
+            fn.__code__ is not code
+            or fn.__globals__ is not namespace
+            or fn.__closure__ is not closure
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(closure or (), cells, strict=True)
+            )
+            for fn, code, namespace, closure, cells, defaults, keywords in roles
+        )
+        or any(
+            (name in namespace) is not present
+            or (
+                namespace.get(name) is not original
+                if present
+                else builtin.get(name) is not original
+            )
+            for namespace, builtin, name, present, original in operands
+        )
+        or any(
+            type(module) is not expected
+            or vars(module) is not namespace
+            or any(
+                (name in namespace) is not present or namespace.get(name) is not original
+                for name, present, original in entries
+            )
+            for module, expected, namespace, entries in modules
+        )
+    ):
+        raise InvalidCommit("owned Clock original supplier callbacks required")
+    current = None if descriptor is None else descriptor.__get__(value, kind)
+    if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+        raise InvalidCommit("owned Clock original supplier storage changed")
+    storage = current
+    if (
+        (storage is not None and any(type(key) is not str for key in storage))
+        or any(
+            (storage is not None and name in storage) is not present
+            or (storage is not None and storage.get(name) is not original)
+            for name, present, original in own
+        )
+        or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+    ):
+        raise InvalidCommit("owned Clock original supplier operation shadowed")
+
+
+def _build_owned_clock_issued(values: tuple[Any, ...]) -> Callable[[object], tuple[Any, Any]]:
+    (
+        carrier,
+        error,
+        expected_fields,
+        kind,
+        method_type,
+        raw_any,
+        raw_dict,
+        raw_get,
+        raw_set,
+        raw_str,
+        raw_tuple,
+        raw_type,
+        raw_vars,
+        raw_zip,
+        records,
+        prober_fields,
+        _require_callbacks,
+    ) = values
+
+    def issued(controller: object) -> tuple[Any, Any]:
+        if raw_type(controller) is not kind:
+            raise error("owned Clock exact original controller required")
+        storage = raw_get(controller, "__dict__")
+        if (
+            raw_type(storage) is not raw_dict
+            or raw_any(raw_type(name) is not raw_str for name in storage)
+            or raw_set(storage) != expected_fields
+        ):
+            raise error("owned Clock original controller storage changed")
+        row = records.get(controller)
+        origin = storage.get("_publication_origin")
+        if (
+            row is None
+            or row[0]() is not origin
+            or raw_type(origin) is not method_type
+            or (origin.__func__ is not carrier)
+        ):
+            raise error("owned Clock original controller issuance required")
+        captured = origin.__self__
+        if (
+            raw_type(captured) is not raw_tuple
+            or raw_any(
+                (
+                    storage.get(name) is not value
+                    for name, value in raw_zip(
+                        ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"),
+                        captured[:6],
+                        strict=True,
+                    )
+                )
+            )
+            or raw_type(captured[0]) is not captured[8]
+            or (raw_vars(captured[8]).get("__dict__") is not captured[9])
+            or (captured[9].__get__(captured[0], captured[8]) is not captured[7])
+            or (captured[7].get("_publication") is not captured[6])
+            or (raw_get(captured[5], "__dict__") is not captured[10])
+            or raw_any(raw_type(name) is not raw_str for name in captured[10])
+            or (raw_set(captured[10]) != prober_fields)
+            or (captured[10].get("_clock") is not captured[2])
+            or (captured[10].get("_policy") is not captured[11])
+        ):
+            raise error("owned Clock original producer collaborators changed")
+        _require_callbacks(captured[12])
+        _require_callbacks(captured[13])
+        return (captured, row)
+
+    return issued
+
+
+def _build_owned_clock_capture(values: tuple[Any, ...]) -> Callable[[object], _Root]:
+    error, issued, raw_get, raw_type, records, root_type = values
+
+    def capture(controller: object) -> _Root:
+        captured, _row = issued(controller)
+        with captured[6]:
+            base: _Root = captured[7]["_root"]
+            row = records.get(controller)
+            if (
+                raw_type(base) is not root_type
+                or row is None
+                or row[0]() is not raw_get(controller, "_publication_origin")
+                or (row[1] is not base.clock)
+            ):
+                raise error("owned Clock genuine current producer publication required")
+            return base
+
+    return capture
+
+
+def _build_owned_clock_require(values: tuple[Any, ...]) -> Callable[[object, object, object], bool]:
+    error, issued, originals, originals_code, owned_type, raw_type, records, root_type, scope = (
+        values
+    )
+
+    def require(controller: object, repository: object, owned: object) -> bool:
+        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
+            raise error("owned Clock original provenance checker changed")
+        originals()
+        captured, _row = issued(controller)
+        if captured[0] is not repository or raw_type(owned) is not owned_type:
+            raise error("owned Clock exact original publication required")
+        with captured[6]:
+            current = captured[7]["_root"]
+            row = records.get(controller)
+            if raw_type(current) is not root_type or row is None:
+                raise error("owned Clock exact original root required")
+            return row[1] is owned and current.clock is owned
+
+    return require
+
+
+def _build_owned_clock_constructor(
+    values: tuple[Any, ...],
+) -> Callable[[OwnedClockController, NativeRiskRepository, OwnedClockConfig], None]:
+    (
+        _copy_config,
+        _copy_policy,
+        _estimator,
+        _native,
+        carrier,
+        error,
+        kind,
+        method_type,
+        originals,
+        originals_code,
+        owned_type,
+        raw_hasattr,
+        raw_type,
+        raw_vars,
+        records,
+        root_type,
+        scope,
+        raw_setattr,
+        type_error,
+        weak_ref,
+        raw_get,
+        _capture_callbacks,
+    ) = values
+
+    def construct(
+        self: OwnedClockController, repository: NativeRiskRepository, config: OwnedClockConfig
+    ) -> None:
+        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
+            raise error("owned Clock original provenance checker changed")
+        originals()
+        if raw_type(self) is not kind or self in records:
+            raise type_error("the repository constructs its one fixed clock controller")
+        if not _native(repository) or raw_hasattr(repository, "_clock_controller"):
+            raise type_error("the repository constructs its one fixed clock controller")
+        configured = _copy_config(config)
+        self._repository = repository
+        self._source = configured.source
+        self._clock = configured.clock
+        self._time_source = configured.time_source
+        self._policy = _copy_policy(configured.policy)
+        self._prober = _estimator(self._clock, _copy_policy(self._policy))
+        repository_type = raw_type(repository)
+        descriptor = raw_vars(repository_type)["__dict__"]
+        repository_storage = descriptor.__get__(repository, repository_type)
+        prober_storage = raw_get(self._prober, "__dict__")
+        origin = method_type(
+            carrier,
+            (
+                repository,
+                self._source,
+                self._clock,
+                self._time_source,
+                self._policy,
+                self._prober,
+                repository_storage["_publication"],
+                repository_storage,
+                repository_type,
+                descriptor,
+                prober_storage,
+                prober_storage["_policy"],
+                _capture_callbacks(self._clock, ("monotonic_ns", "now_utc_ns", "now_utc")),
+                _capture_callbacks(self._time_source, ("server_time_ms",)),
+            ),
+        )
+        raw_setattr(self, "_publication_origin", origin)
+        with repository_storage["_publication"]:
+            initial = repository_storage["_root"]
+            if raw_type(initial) is not root_type or raw_type(initial.clock) is not owned_type:
+                raise error("owned Clock exact original initial root required")
+            records[self] = (weak_ref(origin), initial.clock)
+
+    return construct
+
+
+def _build_owned_clock_probe_once(
+    values: tuple[Any, ...],
+) -> Callable[[OwnedClockController], Awaitable[ClockProbeInstalled | ClockInstallStale]]:
+    _installed: type[ClockProbeInstalled]
+    _stale: type[ClockInstallStale]
+    (
+        _copy_sample,
+        _installed,
+        _owned,
+        _root,
+        _snapshot,
+        _stale,
+        _view,
+        capture,
+        error,
+        issued,
+        originals,
+        originals_code,
+        records,
+        scope,
+        _probe_start,
+        _probe_finish,
+    ) = values
+
+    async def probe_once(self: OwnedClockController) -> ClockProbeInstalled | ClockInstallStale:
+        """Measure off-lock and install only against the actual whole predecessor."""
+        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
+            raise error("owned Clock original provenance checker changed")
+        originals()
+        captured, _row = issued(self)
+        base = capture(self)
+        probe_start = _probe_start(captured[5])
+        server_time_ms = await captured[3].server_time_ms()
+        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
+            raise error("owned Clock original provenance checker changed")
+        originals()
+        issued(self)
+        measured = _probe_finish(captured[5], probe_start, server_time_ms)
+        sample = _copy_sample(measured)
+        retained = (*base.clock.snapshot.samples, sample)[-captured[4].sample_count :]
+        owned = _owned(
+            captured[1], _snapshot(policy=captured[4], samples=retained, invalidated=False)
+        )
+        candidate = _root(
+            base.head, base.books, base.receipts, base.contexts, base.records, owned, base.market
+        )
+        installed = _installed(sample, _view(owned.source, owned.snapshot))
+        stale = _stale(sample)
+        with captured[6]:
+            if captured[7]["_root"] is base:
+                issued(self)
+                captured[7]["_root"] = candidate
+                records[self] = (_row[0], owned)
+                published = True
+            else:
+                published = False
+        return installed if published else stale
+
+    return probe_once
+
+
+def _build_owned_clock_invalidate(
+    values: tuple[Any, ...],
+) -> Callable[[OwnedClockController], ClockSourceView]:
+    _view: type[ClockSourceView]
+    (
+        _owned,
+        _root,
+        _snapshot,
+        _view,
+        error,
+        issued,
+        originals,
+        originals_code,
+        raw_type,
+        records,
+        root_type,
+        scope,
+    ) = values
+
+    def invalidate(self: OwnedClockController) -> ClockSourceView:
+        """Publish invalidation over latest financial references; never drop control."""
+        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
+            raise error("owned Clock original provenance checker changed")
+        originals()
+        captured, _row = issued(self)
+        owned = _owned(captured[1], _snapshot(policy=captured[4], samples=(), invalidated=True))
+        returned = _view(owned.source, owned.snapshot)
+        with captured[6]:
+            latest = captured[7]["_root"]
+            row = records.get(self)
+            if raw_type(latest) is not root_type or row is None or row[1] is not latest.clock:
+                raise error("owned Clock genuine current producer publication required")
+            captured[7]["_root"] = _root(
+                latest.head,
+                latest.books,
+                latest.receipts,
+                latest.contexts,
+                latest.records,
+                owned,
+                latest.market,
+            )
+            records[self] = (_row[0], owned)
+        return returned
+
+    return invalidate
+
+
+def _build_owned_clock_controller_check(
+    values: tuple[Any, ...],
+) -> Callable[[object, object], None]:
+    error, issued, originals, originals_code, scope = values
+
+    def require_controller(controller: object, repository: object) -> None:
+        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
+            raise error("owned Clock original provenance checker changed")
+        originals()
+        captured, _row = issued(controller)
+        if captured[0] is not repository:
+            raise error("owned Clock original controller owner required")
+
+    return require_controller
+
+
+def _complete_owned_clock_publications(
+    _builders: tuple[Callable[[tuple[Any, ...]], Any], ...] = (
+        _build_owned_clock_issued,
+        _build_owned_clock_capture,
+        _build_owned_clock_require,
+        _build_owned_clock_constructor,
+        _build_owned_clock_probe_once,
+        _build_owned_clock_invalidate,
+        _build_owned_clock_controller_check,
+    ),
+) -> tuple[Callable[[object, object, object], bool], Callable[[object, object], None]]:
+    require_controller: Callable[[object, object], None]
+    require: Callable[[object, object, object], bool]
+    raw_setattr = setattr
+    "Close the original producers over private weak publication provenance."
+    scope = globals()
+    modules, sys_scope = (sys.modules, vars(sys))
+    module, module_type = (modules[__name__], type(sys))
+    clock_module, clock_scope = (
+        modules["trader_domain.clock"],
+        ClockOffsetEstimator.__init__.__globals__,
+    )
+    kind, raw_type, raw_vars, raw_get = (OwnedClockController, type, vars, object.__getattribute__)
+    policy_base, policy_validate, policy_dump, policy_fields, policy_fget, policy_field_type = (
+        clock_scope["ClockOffsetPolicy"].__mro__[1],
+        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_validate"],
+        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_dump"],
+        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_fields"],
+        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_fields"].fget,
+        raw_type(raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_fields"]),
+    )
+    (
+        (raw_any, raw_dict, raw_tuple, raw_zip),
+        (raw_len, raw_hasattr, type_error),
+        (raw_set, raw_str, function_type),
+        (method_type, weak_ref),
+        error,
+    ) = (
+        (any, dict, tuple, zip),
+        (len, hasattr, TypeError),
+        (frozenset, str, FunctionType),
+        (MethodType, ref),
+        InvalidCommit,
+    )
+    root_type, owned_type = (_Root, _OwnedClock)
+    _owned, _root = (_OwnedClock, _Root)
+    _capture_callbacks, _require_callbacks = (
+        _capture_owned_clock_callbacks,
+        _require_owned_clock_callbacks,
+    )
+    _copy_config, _copy_policy = (_copy_clock_config, _copy_clock_policy)
+    _copy_sample, _snapshot = (_copy_clock_sample, _new_clock_snapshot)
+    _estimator, _view, _probe_start, _probe_finish = (
+        ClockOffsetEstimator,
+        ClockSourceView,
+        vars(ClockOffsetEstimator)["_probe_start"],
+        vars(ClockOffsetEstimator)["_probe_finish"],
+    )
+    _installed, _stale, _native = (ClockProbeInstalled, ClockInstallStale, is_native_repository)
+    records: WeakKeyDictionary[Any, tuple[ref[MethodType], _OwnedClock]] = WeakKeyDictionary()
+    prober_fields, expected_fields = (
+        raw_set(("_clock", "_policy", "_samples", "_invalidated")),
+        raw_set(
+            (
+                "_repository",
+                "_source",
+                "_clock",
+                "_time_source",
+                "_policy",
+                "_prober",
+                "_publication_origin",
+            )
+        ),
+    )
+
+    def carrier(_originals: object) -> None:
+        raise error("owned Clock publication origin is not a callable operation")
+
+    def originals() -> None:
+        if (
+            raw_vars(policy_base).get("model_dump") is not policy_dump
+            or raw_vars(policy_base).get("model_fields") is not policy_fields
+            or raw_type(policy_fields) is not policy_field_type
+            or (raw_vars(policy_base).get("model_validate") is not policy_validate)
+            or (scope.get("_require_owned_clock_controller") is not require_controller)
+            or (modules.get("trader_domain.clock") is not clock_module)
+            or (raw_type(clock_module) is not module_type)
+            or (raw_vars(clock_module) is not clock_scope)
+            or (raw_type(module) is not module_type)
+            or (sys_scope.get("modules") is not modules)
+            or (modules.get("trader.risk.memory_store") is not module)
+            or (raw_vars(module) is not scope)
+            or (scope.get("OwnedClockController") is not kind)
+            or (scope.get("_require_owned_clock_publication") is not require)
+            or raw_any((scope.get(name) is not value for name, value in aliases))
+            or raw_any(
+                (
+                    raw_len(raw_vars(owner)) != raw_len(layout)
+                    or raw_any((raw_vars(owner).get(name) is not value for name, value in layout))
+                    or owner.__mro__ is not mro
+                    for owner, layout, mro in classes
+                )
+            )
+            or raw_any(
+                (
+                    fn.__code__ is not code
+                    or fn.__globals__ is not namespace
+                    or fn.__closure__ is not closure
+                    or (fn.__defaults__ is not defaults)
+                    or (fn.__kwdefaults__ is not keywords)
+                    or raw_any(
+                        (
+                            cell.cell_contents is not value
+                            for cell, value in raw_zip(closure or (), cells, strict=True)
+                        )
+                    )
+                    for fn, code, namespace, closure, cells, defaults, keywords in functions
+                )
+            )
+            or raw_any(
+                (
+                    (name in namespace) is not present
+                    or (
+                        namespace.get(name) is not value
+                        if present
+                        else builtin.get(name) is not value
+                    )
+                    for namespace, builtin, name, present, value in operands
+                )
+            )
+            or (raw_get(policy_fields, "fget") is not policy_fget)
+        ):
+            raise error("owned Clock original publication definitions required")
+
+    originals_code = originals.__code__
+    issued = _builders[0](
+        (
+            carrier,
+            error,
+            expected_fields,
+            kind,
+            method_type,
+            raw_any,
+            raw_dict,
+            raw_get,
+            raw_set,
+            raw_str,
+            raw_tuple,
+            raw_type,
+            raw_vars,
+            raw_zip,
+            records,
+            prober_fields,
+            _require_callbacks,
+        )
+    )
+    capture = _builders[1]((error, issued, raw_get, raw_type, records, root_type))
+    require = _builders[2](
+        (error, issued, originals, originals_code, owned_type, raw_type, records, root_type, scope)
+    )
+    require_controller = _builders[6]((error, issued, originals, originals_code, scope))
+    construct = _builders[3](
+        (
+            _copy_config,
+            _copy_policy,
+            _estimator,
+            _native,
+            carrier,
+            error,
+            kind,
+            method_type,
+            originals,
+            originals_code,
+            owned_type,
+            raw_hasattr,
+            raw_type,
+            raw_vars,
+            records,
+            root_type,
+            scope,
+            raw_setattr,
+            type_error,
+            weak_ref,
+            raw_get,
+            _capture_callbacks,
+        )
+    )
+    probe_once = _builders[4](
+        (
+            _copy_sample,
+            _installed,
+            _owned,
+            _root,
+            _snapshot,
+            _stale,
+            _view,
+            capture,
+            error,
+            issued,
+            originals,
+            originals_code,
+            records,
+            scope,
+            _probe_start,
+            _probe_finish,
+        )
+    )
+    invalidate = _builders[5](
+        (
+            _owned,
+            _root,
+            _snapshot,
+            _view,
+            error,
+            issued,
+            originals,
+            originals_code,
+            raw_type,
+            records,
+            root_type,
+            scope,
+        )
+    )
+    for name, fn in (
+        ("__init__", construct),
+        ("probe_once", probe_once),
+        ("invalidate", invalidate),
+    ):
+        fn.__name__, fn.__qualname__ = (name, "OwnedClockController." + name)
+        setattr(kind, name, fn)
+    dependencies = (
+        _copy_config,
+        _copy_policy,
+        _copy_sample,
+        _snapshot,
+        _native,
+        clock_scope["_offset_allowance_ns"],
+        _capture_owned_clock_callbacks,
+        _require_owned_clock_callbacks,
+        _owned_clock_callback_functions,
+        ClockSourceView.__post_init__.__globals__["_copy_clock_snapshot"],
+        ClockSourceView.__post_init__.__globals__["_copy_clock_view"],
+        policy_validate.__func__,
+        policy_dump,
+        policy_fget.__func__,
+    )
+    inspected = (
+        kind,
+        root_type,
+        owned_type,
+        OwnedClockConfig,
+        ClockOffsetSnapshot,
+        ClockSourceView,
+        ClockProbeInstalled,
+        ClockInstallStale,
+        ClockOffsetEstimator,
+        clock_scope["_ProbeStart"],
+        clock_scope["OffsetSample"],
+        clock_scope["ClockOffsetPolicy"],
+        clock_scope["SampleRejectedError"],
+        clock_scope["OffsetReason"],
+        policy_field_type,
+    )
+    for owner in inspected:
+        vars(copyreg)["_slotnames"](owner)
+    classes = raw_tuple(
+        (owner, raw_tuple(raw_vars(owner).items()), owner.__mro__) for owner in inspected
+    )
+    functions: list[Any] = []
+    operations: list[Any] = [
+        require_controller,
+        carrier,
+        construct,
+        probe_once,
+        invalidate,
+        issued,
+        capture,
+        require,
+        originals,
+        *dependencies,
+    ]
+    for owner in inspected:
+        for value in raw_vars(owner).values():
+            if raw_type(value) is function_type:
+                operations.append(value)
+            elif raw_type(value) in (staticmethod, classmethod):
+                operations.append(value.__func__)
+            elif raw_type(value) is property:
+                operations.extend(
+                    fn for fn in (value.fget, value.fset, value.fdel) if fn is not None
+                )
+    operands = raw_tuple(
+        (
+            fn.__globals__,
+            fn.__builtins__,
+            name,
+            name in fn.__globals__,
+            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
+        )
+        for fn in operations
+        for name in fn.__code__.co_names
+    )
+    aliases = raw_tuple(
+        (name, scope[name])
+        for name in (
+            "_Root",
+            "_OwnedClock",
+            "OwnedClockConfig",
+            "ClockOffsetSnapshot",
+            "ClockSourceView",
+            "ClockProbeInstalled",
+            "ClockInstallStale",
+            "ClockOffsetEstimator",
+            "_copy_clock_config",
+            "_copy_clock_policy",
+            "_copy_clock_sample",
+            "_new_clock_snapshot",
+            "is_native_repository",
+            "InvalidCommit",
+            "_capture_owned_clock_callbacks",
+            "_require_owned_clock_callbacks",
+            "_owned_clock_callback_functions",
+        )
+    )
+    functions.extend(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            raw_tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in operations
+    )
+    return (require, require_controller)
+
+
+_require_owned_clock_publication, _require_owned_clock_controller = (
+    _complete_owned_clock_publications()
+)
+del _complete_owned_clock_publications
+del (
+    _build_owned_clock_issued,
+    _build_owned_clock_capture,
+    _build_owned_clock_require,
+    _build_owned_clock_constructor,
+    _build_owned_clock_probe_once,
+    _build_owned_clock_invalidate,
+    _build_owned_clock_controller_check,
+)

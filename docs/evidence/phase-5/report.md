@@ -49,7 +49,9 @@ capture/selected point; no original call, first deadline or approval oracle chan
 Original one-decide driver and16 negative helpers remain byte-exact. Earlier
 Ruff/type/scope-projection refusals are retained UNQUALIFIED; no runtime occurred
 on those candidates. This is measurement only: no cure or performance claim.
-Current composed pre-gate and actual ONEcommit/negative timing are NEXT.
+Current395d default pre-gate passed0/207 with all2589 metadata/2588 publicRAW held.
+FIRST actual HYG11 new3+old8 is RUNNING to qualify the changed declaration before
+ONEcommit/negative timing; no runtime outcome yet. No whole-gate pass.
 
 HYG clock declaration bcdad/c270 is also source-integrated, freezec5b4/RootIRa8b9
 CLOSED0/Ruff-Mypy2/full2085 identity PASS. One genuine private issued-port list

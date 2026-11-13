@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-cf02-0ea-a",
+ "label": "DIAG-PRIMARY-CF02-0EA-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PRIMARY-CF02-0EA-A",
+  "--",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]"
+ ],
+ "before": {
+  "utc": "2026-11-13T01:02:03Z",
+  "head": "0ea636689eaad8a26fc6a57eca8d7cab006243fe",
+  "tree": "88a7bf99ae50804cca58f9472f7ca3ae4bb6d62d",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "02aa1fb0bdb7a080088711664eb42a60dcf47b657b95a707526d2915047bf01c"
+ },
+ "after": {
+  "utc": "2026-11-13T01:03:00Z",
+  "head": "0ea636689eaad8a26fc6a57eca8d7cab006243fe",
+  "tree": "88a7bf99ae50804cca58f9472f7ca3ae4bb6d62d",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "02aa1fb0bdb7a080088711664eb42a60dcf47b657b95a707526d2915047bf01c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-PRIMARY-CF02-0EA-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

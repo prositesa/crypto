@@ -42,6 +42,14 @@ if TYPE_CHECKING:
     from trader_domain.brain_records import ProviderStateRecord
 
 _ABSENT: Final = object()
+_KNOWN_SOURCE_REFUSALS: Final = (
+    OSError,
+    JournalBrokenError,
+    SettingsRefusedError,
+    RuntimeRefusedError,
+    ValueError,
+    TypeError,
+)
 
 
 def _require(*, condition: bool) -> None:
@@ -107,7 +115,10 @@ _DEFINITIONS: Final = tuple(
             ),
         ),
         (BrainJournal, ("replay", "tip")),
-        (AccountBook, ("of", "accounts", "account", "current", "waiting", "_at", "digest")),
+        (
+            AccountBook,
+            ("__init__", "of", "accounts", "account", "current", "waiting", "_at", "digest"),
+        ),
         (ProviderBook, ("__init__", "rebuild", "_healthy", "state_record")),
     )
     for name in names
@@ -236,13 +247,15 @@ class BrainPortalProjection:
             self._journal, self._clock = runtime.journal, runtime.clock
             _require(condition=type(self._journal) is BrainJournal)
             self._clock_operation = _ClockOperation.of(self._clock)
+            for definition in _DEFINITIONS:
+                definition.check()
             signin: object = runtime.signin_view
             check: object = files.check
             _require(condition=type(signin) is MethodType and type(check) is MethodType)
             self._signin_operation = cast("MethodType", signin)
             self._files_check = cast("MethodType", check)
             self._check()
-        except (OSError, JournalBrokenError, SettingsRefusedError, ValueError, TypeError):
+        except _KNOWN_SOURCE_REFUSALS:
             raise PrivateProjectionRefusedError from None
 
     def _check(self) -> None:
@@ -297,7 +310,7 @@ class BrainPortalProjection:
         except BaseException as primary:
             try:
                 self._check()
-            except (PrivateProjectionRefusedError, SettingsRefusedError, JournalBrokenError):
+            except _KNOWN_SOURCE_REFUSALS:
                 BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
             raise
         self._check()
@@ -356,14 +369,7 @@ class BrainPortalProjection:
                 {name: getattr(query, name) for name in PortalRead.model_fields}, strict=True
             )
             return self._read(query)
-        except (
-            OSError,
-            JournalBrokenError,
-            SettingsRefusedError,
-            RuntimeRefusedError,
-            ValueError,
-            TypeError,
-        ):
+        except _KNOWN_SOURCE_REFUSALS:
             raise PrivateProjectionRefusedError from None
 
     def _read(self, query: PortalRead) -> BrainPortalView:

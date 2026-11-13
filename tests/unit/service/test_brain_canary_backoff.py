@@ -27,7 +27,7 @@ from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory
 from trader.agent.brain.runtime import RuntimeRefusedError
 from trader.config.brain_keys import AI_MAX_CONCURRENT_CALLS, MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
 from trader.config.settings import build_settings
-from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner, _signin_source
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_canary_schedule import (
     IDLE_NS,
@@ -496,7 +496,23 @@ def test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_ac
             await complete(rig, owner, admitted)
             accounting(rig, 2)
             assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
-            assert len(rig.runtime._signins) == 2
+            # The runtime retains one live provider view; the journal retains both starts.
+            entries = rig.journal.replay()
+            starts = [
+                entry
+                for entry in entries
+                if type(entry.record) is BrainAdminRecord
+                and entry.record.verb is AdminVerb.SIGNIN_START
+                and (entry.record.provider_id, entry.record.account_id) == (data.P, rig.account)
+            ]
+            assert len(starts) == 2
+            assert len({entry.record_hash for entry in starts}) == 2
+            assert all(
+                type(entry.record) is BrainAdminRecord and entry.record.actor == "HUMAN"
+                for entry in starts
+            )
+            assert CanaryScheduleHistory(rig.journal).attempts[0].source == starts[0]
+            assert _signin_source(entries, data.P, rig.account, sid) == starts[1]
 
     asyncio.run(run())
 

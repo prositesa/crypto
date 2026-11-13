@@ -26,8 +26,10 @@ repetition. All earlier RED results and setup repairs remain in the existing evi
 The actual ten-input native test-container prerequisite completed (`628e1138`, joined
 `7addbbae`, handover `284e5571`). The original resolver caller has Root source review
 closed (`19c28a51`), exact installed bytes `f3a0f927`, binding `a18c024c` and ACK
-`53c6378a`. A fresh process census and one original resolver attempt are next; no
-resolver intent or native request has been created. Joined runner IDs remain retained
+`53c6378a`. Fresh process census `1cfdc211` and release `d7065340` are recorded. The ONE
+original resolver attempt is consumed and active (exec98129), waiting for its original
+mutex without a terminal result. Its intent must never be deleted or replayed. Native
+request/result status remains unknown until the original capture returns. Joined runner IDs remain retained
 DATA until the original resolver reopens/flocks/fstats them. Native resolution,
 dependency adoption, HTTP cleanup and full phase acceptance remain OPEN. Original
 C186 interrupted outcome remains UNKNOWN and must never be replayed.

@@ -809,6 +809,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Resolve instance storage against the original instance during static introspection. Looking up __dict__ on its class can select the metaclass descriptor for a supported slotted collaborator. Treat genuine absent instance storage as absent, preserve owner/method/code guards, and test both ordinary and slotted original collaborators before interpreting a normalized open refusal.
 
+- A partial HTTP metadata prelude grants nothing. Ordinary writes consume the original current cookie and stored CSRF hash, then recheck currentness before private completion; initial pairing and token-only bootstrap remain explicit narrow routes, with one redacted refusal event and no replay after an uncertain committed response.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

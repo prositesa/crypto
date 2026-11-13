@@ -4526,6 +4526,7 @@ class _NativePaperIssuer:
                 actual = actual.__func__
             elif name in {
                 "_native_system_context",
+                "_native_journal_source",
                 "_protection_store_operation",
                 "_NATIVE_OPERATING_RECOVERY_CANONICAL",
                 "_DECLARE_NATIVE_OPERATING_RECOVERY",
@@ -4636,6 +4637,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_native_primary_observed_value", False),
         ("_native_primary_effects", True),
         ("_native_system_context", False),
+        ("_native_journal_source", False),
         ("commit", True),
         ("latest", True),
         ("operation", True),
@@ -4659,6 +4661,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
             code = (code, descriptor)
         elif name in {
             "_native_system_context",
+            "_native_journal_source",
             "_protection_store_operation",
             "_NATIVE_OPERATING_RECOVERY_CANONICAL",
             "_DECLARE_NATIVE_OPERATING_RECOVERY",

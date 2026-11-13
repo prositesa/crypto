@@ -785,6 +785,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Revalidate a retained mutation against the current product path after integration: removing an old refusal is not the advertised fault if a later guard or unrelated lookup still fails. Preserve the actual ZERO_CREDIT classification and distinguish the mutant from the final baseline log. Repair only the concrete fault payload or its genuine control, then require the original strict call-phase kill; never relabel or waive the row.
 
+(88) A post-FULL source value is authenticated by its defining capture callback and every consumed graph/property/slot operand BEFORE a getter or dispatch, not by exact result type/publication id alone. Retain the original callback and authenticate the existing closed helper alias/census; a mutable cast/selector must not transform its return. Supplier refusal preserves original committed accounting and the exact source error; it never makes the FULL a rollback. Keep genuine donor0/refusal/restoration controls and physical retirement separate from source acceptance.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

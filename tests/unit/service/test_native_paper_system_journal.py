@@ -15,6 +15,7 @@ import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
+from dataclasses import field as dataclass_field
 from hashlib import sha256
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
@@ -54,6 +55,8 @@ from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_roo
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import paper_database_settings
+from trader.store.repos import paper as defining_store
+from trader.store.repos import paper_risk as defining_risk
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository, _native_system_return_owner
@@ -104,10 +107,11 @@ from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator
+    from collections.abc import AsyncIterator, Callable, Iterator
     from types import CodeType, FrameType
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.execution.settings_writes import SettingsOutcome
     from trader.risk.native_paper import (
         NativePaperJournalPhysicalCommit,
         NativePaperSystemCommitReceipt,
@@ -666,7 +670,7 @@ def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_on
             key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
             assert actual.records.record(key) is None
             before = case.owner._capture_root()
-            outcome = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            outcome = await _prepare_setting_with_supplier_controls(actual, deadline)
             assert outcome.verdict is SettingsVerdict.READY
             assert outcome.writes == (WriteOperation.LEVERAGE,)
             assert outcome.leverage is not None
@@ -1653,28 +1657,37 @@ class _PostFullSourceError(Exception):
 class _PostFullSourceObservation:
     case: InitialCase
     publish_code: CodeType
-    error: _PostFullSourceError
+    error: BaseException
     work: NativePaperWork | None = None
     prior_source: NativePaperSourceV2 | None = None
     machine: object = None
     fingerprint: object = None
     accounted: int = 0
     retired: int = 0
+    expected_error: str | None = None
+    donor_calls: list[str] = dataclass_field(default_factory=list)
 
     def capture(self, code: CodeType, _offset: int) -> None:
         frame = sys._getframe(1)
         caller = frame.f_back
-        if caller is None or caller.f_code is not self.publish_code or self.work is not None:
+        if caller is not None and caller.f_code is defining_store._native_journal_source.__code__:
+            caller = caller.f_back
+        if caller is None or not self.select_committed(caller):
             return
+        assert code is PaperRiskRepository.capture_source.__code__
+        assert frame.f_locals["self"] is self.case.paper._risk
+        assert frame.f_locals["writer"] is caller.f_locals["writer"]
+        raise self.error
+
+    def select_committed(self, caller: FrameType) -> bool:
+        if caller.f_code is not self.publish_code or self.work is not None:
+            return False
         values = caller.f_locals
         # These locals exist only beyond the original transaction's successful FULL.
         if "post_source" not in values or "post_error" not in values:
-            return
-        assert code is PaperRiskRepository.capture_source.__code__
+            return False
         assert values["self"] is self.case.paper
-        assert frame.f_locals["self"] is self.case.paper._risk
         writer = cast("WriterConnection", values["writer"])
-        assert frame.f_locals["writer"] is writer
         assert not writer.transaction_active
         work = cast("NativePaperWork", values["work"])
         checkpoint = values["checkpoint"]
@@ -1685,7 +1698,37 @@ class _PostFullSourceObservation:
         assert checkpoint.publication_id == values["publication_id"]
         self.work, self.prior_source, self.machine = work, self.case.owner._source, checkpoint
         self.fingerprint = self.case.paper._fingerprint(writer)
-        raise self.error
+        return True
+
+    def replace_supplier(
+        self,
+        code: CodeType,
+        frame: FrameType,
+        patch: pytest.MonkeyPatch,
+        replacement: Literal["instance", "class"] | None,
+    ) -> None:
+        assert code is defining_store._native_journal_source.__code__
+        caller = frame.f_back
+        if caller is None or not self.select_committed(caller):
+            return
+        assert replacement is not None
+        self.expected_error = "PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED"
+        journal = self.case.paper._risk
+        assert journal is not None
+
+        def donor(*_args: object) -> object:
+            self.donor_calls.append("callback")
+            raise AssertionError("donated source capture must not execute")
+
+        def getter(_journal: object) -> object:
+            self.donor_calls.append("getter")
+            return donor
+
+        if replacement == "instance":
+            patch.setattr(journal, "capture_source", donor)
+        else:
+            assert replacement == "class"
+            patch.setattr(PaperRiskRepository, "capture_source", property(getter))
 
     def account_return(
         self, code: CodeType, _offset: int, result: object, frame: FrameType
@@ -1716,6 +1759,11 @@ class _PostFullSourceObservation:
         latest = frame.f_locals["latest"]
         assert actual.clock is latest.clock
         assert actual.market is latest.market
+        if self.expected_error is not None:
+            error = self.case.paper._native_journal_sources[work][1]
+            assert type(error) is RepositoryError
+            assert str(error) == self.expected_error
+            self.error = error
         _assert_actual_source_error_registry(self.case.paper, work, receipt, self.error)
         self.accounted += 1
 
@@ -1779,7 +1827,10 @@ def _assert_actual_source_error_registry(
 
 @contextmanager
 def _fail_actual_post_full_source(
-    case: InitialCase, variant: Literal["journal", "system", "primary_observed"]
+    case: InitialCase,
+    variant: Literal["journal", "system", "primary_observed"],
+    *,
+    replacement: Literal["instance", "class"] | None = None,
 ) -> Iterator[_PostFullSourceObservation]:
     """Keep every original function and cut one exact capture after its physical FULL."""
     operation = vars(PaperRepository)["_publish_native_" + variant]
@@ -1793,6 +1844,11 @@ def _fail_actual_post_full_source(
     observation = _PostFullSourceObservation(
         case, nested[0], _PostFullSourceError("actual-post-FULL-source-capture")
     )
+    patch = pytest.MonkeyPatch()
+
+    def replace_supplier(code: CodeType, _offset: int) -> None:
+        observation.replace_supplier(code, sys._getframe(1), patch, replacement)
+
     before = tuple(sys.monitoring.get_tool(index) for index in range(6))
     tool = next(index for index, owner in enumerate(before) if owner is None)
     originals = (
@@ -1801,9 +1857,14 @@ def _fail_actual_post_full_source(
         PaperRepository._retire_native_commit,
     )
     capture, account, retire = (fn.__code__ for fn in originals)
+    start = capture if replacement is None else defining_store._native_journal_source.__code__
     sys.monitoring.use_tool_id(tool, "actual-post-FULL-source-error")
     try:
-        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, observation.capture)
+        sys.monitoring.register_callback(
+            tool,
+            sys.monitoring.events.PY_START,
+            observation.capture if replacement is None else replace_supplier,
+        )
 
         # One PY_RETURN callback selects the two defining original operations.
         def returned(code: CodeType, offset: int, result: object) -> None:
@@ -1814,16 +1875,18 @@ def _fail_actual_post_full_source(
                 observation.retire_return(code, offset, result, sys._getframe(1))
 
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
-        sys.monitoring.set_local_events(tool, capture, sys.monitoring.events.PY_START)
+        sys.monitoring.set_local_events(tool, start, sys.monitoring.events.PY_START)
         sys.monitoring.set_local_events(tool, account, sys.monitoring.events.PY_RETURN)
         sys.monitoring.set_local_events(tool, retire, sys.monitoring.events.PY_RETURN)
         yield observation
     finally:
-        for code in (capture, account, retire):
+        for code in (start, account, retire):
             sys.monitoring.set_local_events(tool, code, 0)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
         sys.monitoring.free_tool_id(tool)
+        patch.undo()
+        assert observation.donor_calls == []
         assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
         assert (
             PaperRiskRepository.capture_source,
@@ -1850,41 +1913,233 @@ async def _assert_failed_full_retirement(
     assert case.owner._closed
     # Read the unchanged physical files through their SAME original Writer.
     assert await case.paper.owner.run(case.paper._fingerprint) == observed.fingerprint
-    with pytest.raises(_PostFullSourceError) as closed:
+    with pytest.raises(type(caught), match="^" + re.escape(str(caught)) + "$") as closed:
         await case.runtime.close()
     assert closed.value is caught
     case.close_error = caught
+
+
+async def _exercise_genuine_system_source_error(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    replacement: Literal["instance", "class"] | None,
+) -> None:
+    async with (
+        read_cases._active_case(initial_inputs, monkeypatch) as active,
+        _actual_setting_chain(active, initial_inputs) as actual,
+    ):
+        original = actual.original
+        deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+        intake = await original.intake.evaluate(
+            original.intent,
+            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+        )
+        assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+        assert intake.answer.approval is not None, intake.answer.verdict
+        intake.answer.approval.verify()
+        with _fail_actual_post_full_source(
+            active.case, "system", replacement=replacement
+        ) as observed:
+            with pytest.raises(
+                _PostFullSourceError if replacement is None else RepositoryError
+            ) as caught:
+                await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            await _assert_failed_full_retirement(observed, caught.value)
+        key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+        machine = active.case.owner.machine_snapshot()
+        assert dict(machine.dispatch_states)[key] == "CREATED"
+        assert key not in dict(machine.orders)
+        events = await actor_cases._actual_paper_risk_events(active)
+        assert _actual_setting_phases(events) == ("TX1",)
+        assert machine.publication_id == events[-1][0]
 
 
 def test_genuine_system_post_full_source_error_accounts_and_retires_original_work(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Omitting committed accounting, source/error custody or retirement turns RED."""
+    asyncio.run(_exercise_genuine_system_source_error(initial_inputs, monkeypatch, None))
 
-    async def scenario() -> None:
-        async with (
-            read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
-        ):
-            original = actual.original
-            deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
-            intake = await original.intake.evaluate(
-                original.intent,
-                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-            )
-            assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
-            assert intake.answer.approval is not None, intake.answer.verdict
-            intake.answer.approval.verify()
-            with _fail_actual_post_full_source(active.case, "system") as observed:
-                with pytest.raises(_PostFullSourceError) as caught:
-                    await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
-                await _assert_failed_full_retirement(observed, caught.value)
-            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
-            machine = active.case.owner.machine_snapshot()
-            assert dict(machine.dispatch_states)[key] == "CREATED"
-            assert key not in dict(machine.orders)
-            events = await actor_cases._actual_paper_risk_events(active)
-            assert _actual_setting_phases(events) == ("TX1",)
-            assert machine.publication_id == events[-1][0]
 
-    asyncio.run(scenario())
+@pytest.mark.parametrize("replacement", ["instance", "class"])
+def test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    replacement: Literal["instance", "class"],
+) -> None:
+    """Actual post-FULL supplier refusal retains its exact error and never invokes a donor."""
+    asyncio.run(_exercise_genuine_system_source_error(initial_inputs, monkeypatch, replacement))
+
+
+_SOURCE_SUPPLIER_MUTATIONS = (
+    "instance",
+    "class",
+    "descriptor",
+    "code",
+    "source_alias",
+    "class_alias",
+    "helper_alias",
+    "module",
+    "owner",
+    "graph_instance",
+    "graph_class",
+    "graph_property",
+    "graph_member",
+    "graph_module_name",
+    "head_slot",
+)
+
+
+def _unexpected_post_full_capture_code(
+    journal: PaperRiskRepository, _writer: WriterConnection, _cut: PaperFinancialCut
+) -> NativePaperSourceV2:
+    object.__getattribute__(journal, "__dict__")["_s5_capture_calls"].append("code")
+    raise AssertionError("donated capture code must not execute")
+
+
+def _substitute_source_supplier(
+    patch: pytest.MonkeyPatch, journal: PaperRiskRepository, mutation: str, calls: list[str]
+) -> None:
+    def donor(*_args: object, **_kwargs: object) -> object:
+        calls.append("callback")
+        raise AssertionError("donated source supplier must not execute")
+
+    def getter(_journal: object) -> object:
+        calls.append("getter")
+        return donor
+
+    if mutation == "instance":
+        patch.setattr(journal, "capture_source", donor)
+    elif mutation == "class":
+        patch.setattr(PaperRiskRepository, "capture_source", donor)
+    elif mutation == "descriptor":
+        patch.setattr(PaperRiskRepository, "capture_source", property(getter))
+    elif mutation == "code":
+        patch.setattr(journal, "_s5_capture_calls", calls, raising=False)
+        patch.setattr(
+            PaperRiskRepository.capture_source,
+            "__code__",
+            _unexpected_post_full_capture_code.__code__,
+        )
+    elif mutation == "source_alias":
+        patch.setattr(defining_risk, "NativePaperSourceV2", donor)
+    elif mutation == "class_alias":
+        patch.setattr(defining_risk, "PaperRiskRepository", donor)
+    elif mutation == "helper_alias":
+        patch.setattr(defining_store, "_native_journal_source", donor)
+    elif mutation == "module":
+        patch.setitem(
+            sys.modules, "trader.store.repos.paper_risk", type(defining_risk)("foreign-source-data")
+        )
+    elif mutation.startswith("graph_") or mutation == "head_slot":
+        _substitute_graph_supplier(patch, journal, mutation, donor, getter)
+
+    else:
+        assert mutation == "owner"
+        patch.setattr(journal, "owner", object())
+
+
+@contextmanager
+def _exercise_actual_supplier_restoration(case: InitialCase) -> Iterator[list[str]]:
+    """Each refusal runs on the SAME actual post-FULL objects, then original capture succeeds."""
+    original = defining_store._native_journal_source
+    code = original.__code__
+    outer = PaperRepository._publish_native_system.__code__
+    publish = next(
+        value
+        for value in outer.co_consts
+        if type(value) is type(outer) and value.co_name == "publish"
+    )
+    before = tuple(sys.monitoring.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(before) if value is None)
+    controls: list[str] = []
+    donor_calls: list[str] = []
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        parent = frame.f_back
+        if controls or parent is None or parent.f_code is not publish:
+            return
+        assert actual is code
+        assert "post_source" in parent.f_locals
+        assert "post_error" in parent.f_locals
+        journal, writer, cut = (
+            frame.f_locals["journal"],
+            frame.f_locals["writer"],
+            frame.f_locals["cut"],
+        )
+        assert frame.f_locals["paper"] is case.paper
+        assert journal is case.paper._risk
+        assert not writer.transaction_active
+        assert case.paper._risk_publication is not None
+        physical = case.paper._fingerprint(writer)
+        healthy = original(case.paper, journal, writer, cut)
+        assert healthy.risk_publication_id == case.paper._risk_publication.event_id
+        for mutation in _SOURCE_SUPPLIER_MUTATIONS:
+            # Nested helper starts have this test as caller and cannot retrigger this observer.
+            with pytest.MonkeyPatch.context() as patch:
+                _substitute_source_supplier(patch, journal, mutation, donor_calls)
+                with pytest.raises(
+                    RepositoryError, match=r"^PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED$"
+                ):
+                    original(case.paper, journal, writer, cut)
+                assert donor_calls == []
+            restored = original(case.paper, journal, writer, cut)
+            assert restored == healthy
+            assert case.paper._fingerprint(writer) == physical
+            controls.append(mutation)
+
+    sys.monitoring.use_tool_id(tool, "actual-source-supplier-refusal-restoration")
+    try:
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, entered)
+        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_START)
+        yield controls
+    finally:
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
+        sys.monitoring.free_tool_id(tool)
+        assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
+        assert defining_store._native_journal_source is original
+        assert original.__code__ is code
+        assert donor_calls == []
+
+
+async def _prepare_setting_with_supplier_controls(
+    actual: _ActualSettingChain, deadline: int
+) -> SettingsOutcome:
+    with _exercise_actual_supplier_restoration(actual.original.active.case) as restored:
+        result = await actual.coordinator.prepare(actual.original.intent, deadline_ns=deadline)
+    assert tuple(restored) == _SOURCE_SUPPLIER_MUTATIONS
+    return result
+
+
+def _substitute_graph_supplier(
+    patch: pytest.MonkeyPatch,
+    journal: PaperRiskRepository,
+    mutation: str,
+    donor: Callable[..., object],
+    getter: Callable[[object], object],
+) -> None:
+    graph = journal._risk_graph
+    assert graph is not None
+    if mutation == "graph_instance":
+        patch.setattr(graph, "ledger", donor)
+    elif mutation == "graph_class":
+        patch.setattr(type(graph), "ledger", donor)
+    elif mutation == "graph_property":
+        patch.setattr(type(graph), "revision", property(getter))
+    elif mutation == "graph_member":
+        patch.setattr(type(graph), "_head", property(getter), raising=False)
+    elif mutation == "graph_module_name":
+
+        class ModuleNameDonor(str):
+            __slots__ = ()
+
+            def __hash__(self) -> int:
+                donor()
+                return 0
+
+        patch.setattr(type(graph), "__module__", ModuleNameDonor(type(graph).__module__))
+    else:
+        assert mutation == "head_slot"
+        patch.setattr(type(graph._head), "ledger", property(getter))

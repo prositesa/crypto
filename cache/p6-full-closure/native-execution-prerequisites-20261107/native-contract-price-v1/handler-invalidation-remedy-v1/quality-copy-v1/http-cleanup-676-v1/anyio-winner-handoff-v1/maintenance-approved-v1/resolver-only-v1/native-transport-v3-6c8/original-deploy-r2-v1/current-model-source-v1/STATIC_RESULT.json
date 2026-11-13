@@ -1,0 +1,64 @@
+{
+  "all_model_bundle_and_ten_http_inputs_before_after_exact": true,
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/scaffold/test_anyio_native_transport_controls.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-anyio-native-transport-controls",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 19,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tool": "RUFF"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/scaffold/test_anyio_native_transport_controls.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-anyio-native-transport-controls",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 25,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "tool": "FORMAT"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/scaffold/test_anyio_native_transport_controls.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-anyio-native-transport-controls",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 43,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "tool": "MYPY"
+    }
+  ],
+  "data_sha256": "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd",
+  "native_ssh_docker_runs": 0,
+  "next": "Root commit/HANDOFF/default pre-gate/current20 Linux; no controls/binding/ACK/release acceptance yet.",
+  "no_source_mutation": true,
+  "source_before_after_exact": true,
+  "status": "STATIC_PASS_SOURCE_UNCHANGED_TESTS_UNRUN",
+  "test_sha256": "025947c7291a1d4c9cf647c8d3fa52d4d844cc8e574da926f1f0154961e9aa87",
+  "tests_run": false,
+  "utc": "2026-11-13T06:19:17.365497+00:00"
+}

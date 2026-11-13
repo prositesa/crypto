@@ -1,0 +1,120 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x725763b29160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x725763b296a0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72575cc095b0>
+
+    async def _receiver_scenario(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        ):
+            original, case = actual.original, active.case
+            paper = case.paper
+    
+            def deadline() -> int:
+                return paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    
+            # The original producers, in the order of ``_actual_primary_scenario``.
+            intake = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
+            approval = intake.answer.approval
+>           assert approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
+E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='680bd469536c215242186ea1ed605ecfb6202894adfd50dfa119ff5b2b791063', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))))
+E           assert None is not None
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:671: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x725763b29160>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x725763b296a0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72575cc095b0>
+
+    def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with _observe_original_lifetime_refusal():
+>           asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:720: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:656: in _receiver_scenario
+    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_system_journal.py:521: in _actual_setting_chain
+    async with actor_cases._controlled_manual_chain(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+tests/unit/service/test_native_paper_order_records.py:2173: in _controlled_manual_chain
+    admission.close()
+src/trader/sys/service/paper_entry.py:207: in close
+    _owner(self)
+src/trader/sys/service/paper_entry.py:237: in _owner
+    runtime, metadata, _storage, _clock, _wait, _pins, _publisher, _config = _runtime_capture(
+src/trader/risk/paper_prepared.py:616: in _runtime_capture
+    runtime_metadata.started(runtime)
+src/trader/sys/service/paper_runtime.py:332: in require_started_repository
+    self.require_current_metadata()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x72575d6016a0>
+
+    def require_current_metadata(self) -> None:
+        """Thread-safe original lifetime DATA; no Writer wait or readiness grant."""
+        origin = self._paper_origin
+        if (
+            self._closed
+            or (
+                origin is not None
+                and (
+                    self._paper is not origin[0]
+                    or self._writer is not origin[1]
+                    or origin[0].owner is not origin[1]
+                    or origin[1].closed
+                    or origin[1].clock is not self._clock
+                )
+            )
+            or (
+                origin is None
+                and (
+                    type(self._store) is not ExecutionStoreRuntime
+                    or self._store.clock is not self._clock
+                    or self._backend is not None
+                    or self.repository is not None
+                )
+            )
+            or (self.repository is not None and self.repository._closed)  # noqa: SLF001 -- One original constructor/work observation and actual retirement boundary.
+            or self._settings.values is not self._values
+            or self._settings.versions is not self._versions
+        ):
+>           raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+
+src/trader/sys/service/paper_runtime.py:295: RuntimeError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_WORK_LIFETIME {"observation_failed": false, "overflow": false, "retired": true, "rows": [{"accounted": false, "caller": true, "caller_expiry_has_no_step": true, "caller_expiry_has_no_successor": true, "caller_result_is_expiry": true, "consumed": false, "current_was_read": true, "exact_work": true, "kind": "EXPIRY", "owner_closed": false, "physical_commit_present": false, "same_backend": true, "same_clock": true, "same_configuration": true, "same_controller": true, "same_controller_clock": true, "same_head": true, "same_market_fields": {"fences": false, "governing": false, "native_quality": true, "observations": false}, "same_market_observation_fields": {"book_policy": true, "books": true, "connections": true, "instruments": true, "last_invalidation": true, "legacy_global": false, "legacy_verdicts": false, "listings": true, "quality": false, "quality_policy": true, "risk_listings": true, "schedule": true, "series": true, "series_source": true, "source": true, "store_epoch": true, "watched": true}, "same_root": false, "same_root_fields": {"books": true, "clock": true, "contexts": true, "market": false, "receipts": true, "records": true}, "same_task": true}], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+1 failed in 24.93s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T05:58:39.297502+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 266852, "steps": {"snapshot": {"exit": 0, "seconds": 31.9, "tail": "{\"files\": 2584, \"directories\": 203, \"skipped\": 1}", "files": 2584, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 28.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified", "kind": "failed", "fingerprint": "7ada8fb79942551a417fc04eb436246e594d9f6587e3b4afe105a55048b7cccd", "lines": ["E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a", "E           assert None is not None", "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}

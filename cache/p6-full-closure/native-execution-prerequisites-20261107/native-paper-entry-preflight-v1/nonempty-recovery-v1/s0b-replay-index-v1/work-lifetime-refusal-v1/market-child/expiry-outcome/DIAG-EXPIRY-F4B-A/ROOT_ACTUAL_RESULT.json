@@ -1,0 +1,74 @@
+{
+  "status": "RED1_FAILED_0_PASSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "f4b647b3b5215022fbad8f515790ae58f3bb5b25",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "files": {
+    "ACTUAL_RECEIPT.json": "a78bb0e4c1411cc8d319704fd75f68a0821a74c1ee6fe849e52a4daf45613561",
+    "ACTUAL_PYTEST_A.log": "ca0204ada9f83b38df377c43a801eed308322eb1bbde1f4fc29dd47eaacba649",
+    "ACTUAL_SUMMARY.json": "93298a087e0754ab9bedc44caae2ea281c0f84bca500975e7c8e326de5bbd5e5"
+  },
+  "actual_observation": {
+    "observation_failed": false,
+    "overflow": false,
+    "retired": true,
+    "rows": [
+      {
+        "accounted": false,
+        "caller": true,
+        "caller_expiry_has_no_step": true,
+        "caller_expiry_has_no_successor": true,
+        "caller_result_is_expiry": true,
+        "consumed": false,
+        "current_was_read": true,
+        "exact_work": true,
+        "kind": "EXPIRY",
+        "owner_closed": false,
+        "physical_commit_present": false,
+        "same_backend": true,
+        "same_clock": true,
+        "same_configuration": true,
+        "same_controller": true,
+        "same_controller_clock": true,
+        "same_head": true,
+        "same_market_fields": {
+          "fences": false,
+          "governing": false,
+          "native_quality": true,
+          "observations": false
+        },
+        "same_market_observation_fields": {
+          "book_policy": true,
+          "books": true,
+          "connections": true,
+          "instruments": true,
+          "last_invalidation": true,
+          "legacy_global": false,
+          "legacy_verdicts": false,
+          "listings": true,
+          "quality": false,
+          "quality_policy": true,
+          "risk_listings": true,
+          "schedule": true,
+          "series": true,
+          "series_source": true,
+          "source": true,
+          "store_epoch": true,
+          "watched": true
+        },
+        "same_root": false,
+        "same_root_fields": {
+          "books": true,
+          "clock": true,
+          "contexts": true,
+          "market": false,
+          "receipts": true,
+          "records": true
+        },
+        "same_task": true
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+  },
+  "owned_label_absent": true,
+  "measured_cause": "Real EXPIRY returned original no-successor/no-step/no-physical-commit calculation, but post-await same-Root check rejects moved market quality root; expire_due_async closes owner, turning best-effort expiry into later CALC_FAILURE before primary approval. No actual financial mutation authorized by this outcome."
+}

@@ -1,0 +1,31 @@
+{
+  "base_source": {
+    "src/trader/sys/service/brain.py": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+    "src/trader/sys/service/brain_admin.py": "68b665e0b1be313de31f28fdd921e5970f3ed7a0cd577e3383ba9812eae3a93d",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5"
+  },
+  "design": [
+    "TEST stays outside settings materialization verbs",
+    "Concrete same runtime/journal/clock/files/contexts/invocation producer owner",
+    "Nonce used for echo only; scope/request IDs derive deterministic durable HUMAN entry hash",
+    "Existing configured HUMAN forecaster lifetime capped300s; original admission/STATUS/installation/budget guards stay",
+    "One outstanding provider index; original Future done/cancel never clears native pending debt",
+    "Pure owned completion callback retains actual Future result/error; no watcher task/loop",
+    "Close owner admission before first service shutdown await; no cancellation/refund/retry hidden"
+  ],
+  "format": "p6.human-canary-author-checkpoint.v1",
+  "next": "Implement new owner and additive existing-source bindings, then notify Root for WIP commit",
+  "remaining": [
+    "Implement coherent production owner/L0 helper/admin/service binding",
+    "Author explicit Codex ChatGPT STATUS and publisher fixtures/controls",
+    "Run source-only static and inverse proof; no tests/native/Git"
+  ],
+  "runtime_dependency_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+  "scope": "Concrete HUMAN TEST -> durable audit -> one budgeted original PROBE; dependency acceptance HELD",
+  "state": "SOURCE_CONTRACT_READY_IMPLEMENTATION_STARTING",
+  "unresolved": [
+    "Parent formal17 acceptance still running/HELD",
+    "Full automatic canary triggers/backoff and actual native roles remain future phase6 obligations, not acceptance of manual producer"
+  ],
+  "utc": "2026-11-13T06:29:37.252756+00:00"
+}

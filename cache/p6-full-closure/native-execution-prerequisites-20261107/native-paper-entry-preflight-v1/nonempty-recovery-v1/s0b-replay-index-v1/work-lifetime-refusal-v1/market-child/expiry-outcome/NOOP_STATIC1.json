@@ -1,0 +1,10 @@
+{
+  "status": "STATIC_PREPARATION_REFUSED_RUNTIME_UNRUN",
+  "ruff": 0,
+  "format": 0,
+  "mypy": 1,
+  "errors": [
+    "read_cases.physical_census is imported but not explicitly re-exported at new test896 and934"
+  ],
+  "correction": "Import physical_census directly from its defining initial_state module; original physical function/arguments/assertions unchanged"
+}

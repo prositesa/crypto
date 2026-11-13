@@ -1,0 +1,195 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\canary_status_fixture.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | import asyncio
+11 | | import hashlib
+12 | | import json
+13 | | from contextlib import asynccontextmanager
+14 | | from dataclasses import dataclass, replace
+15 | | from typing import TYPE_CHECKING
+16 | |
+17 | | from tests.unit.brain import record_builders as old
+18 | | from tests.unit.brain.test_runtime import Channel
+19 | | from tests.unit.config.support import HUMAN, row, valid_bootstrap
+20 | | from tests.unit.service import brain_status_fixture as status_data
+21 | | from trader.agent.brain.journal import BrainJournal
+22 | | from trader.agent.brain.providers_state import provider_state_digest
+23 | | from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer
+24 | | from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
+25 | | from trader.config.settings import build_settings
+26 | | from trader.config.secret_scan import looks_like_secret
+27 | | from trader.sys.service.brain_account_context import AccountContextPublisher
+28 | | from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, snapshot
+29 | | from trader.sys.service.brain_canary import HumanCanaryOwner
+30 | | from trader_domain import brain_adminwire as aw
+31 | | from trader_domain.brain_catalog import ProviderId, VendorPlan
+32 | | from trader_domain.brain_records import AdminVerb, SwitchReason
+33 | | from trader_domain.brain_specs import CODEX_SPEC
+34 | | from trader_domain.brain_wire import (
+35 | |     AccountStatusCheckV1,
+36 | |     AccountStatusReportV1,
+37 | |     BrainCallResult,
+38 | |     BrainInvocationV1,
+39 | |     LinkFrame,
+40 | |     LinkVerb,
+41 | |     RunnerHello,
+42 | |     SignInEvent,
+43 | |     SignInState,
+44 | | )
+45 | | from trader_domain.canonical_json import canonical_bytes
+46 | | from trader_domain.clock import ManualClock
+   | |___________________________________________^
+47 |
+48 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+24 | from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
+25 + from trader.config.secret_scan import looks_like_secret
+26 | from trader.config.settings import build_settings
+   - from trader.config.secret_scan import looks_like_secret
+27 | from trader.sys.service.brain_account_context import AccountContextPublisher
+   |
+
+pytest-parameter-with-default-argument: Test function parameter `digest` has default argument
+  --> tests\unit\service\canary_status_fixture.py:95:57
+   |
+95 | def test_request(rig: CodexRig, *, digest: str | None = None) -> aw.AdminWriteV2:
+   |                                                         ^^^^
+96 |     return aw.AdminWriteV2(
+97 |         v=2,
+   |
+help: Remove default argument
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\canary_status_fixture.py:276:101
+    |
+274 |         try:
+275 |             session, account = await _connect(
+276 |                 runtime, controller, files, contexts, channel, owned_status_files, model_set=model_set
+    |                                                                                                     ^^
+277 |             )
+278 |             await runtime.start()
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_brain_human_canary.py:3:1
+   |
+ 1 |   """Actual HUMAN audit/publisher/STATUS/queue mechanics with declared Codex input DATA."""
+ 2 |
+ 3 | / import asyncio
+ 4 | | from pathlib import Path
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from tests.unit.service import canary_status_fixture as data
+ 9 | | from tests.unit.service.brain_status_fixture import (
+10 | |     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Actual-file custody DATA only, unchanged global defaults.
+11 | | )
+12 | | from trader.agent.brain.runtime import RuntimeRefusedError
+13 | | from trader_domain import brain_adminwire as aw
+14 | | from trader_domain.brain_invocation import InvocationKind
+15 | | from trader_domain.brain_records import (
+16 | |     AdminVerb,
+17 | |     AiCallRecord,
+18 | |     AiDispatchRecord,
+19 | |     AiInvocationRecord,
+20 | |     BrainAdminRecord,
+21 | |     ProviderBookState,
+22 | | )
+23 | | from trader_domain.brain_wire import BrainInvocationV1, BrainReason, LinkFrame, LinkVerb, ProviderStatusReport
+   | |______________________________________________________________________________________________________________^
+help: Organize imports
+   |
+22 | )
+   - from trader_domain.brain_wire import BrainInvocationV1, BrainReason, LinkFrame, LinkVerb, ProviderStatusReport
+23 + from trader_domain.brain_wire import (
+24 +     BrainInvocationV1,
+25 +     BrainReason,
+26 +     LinkFrame,
+27 +     LinkVerb,
+28 +     ProviderStatusReport,
+29 + )
+30 |
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> tests\unit\service\test_brain_human_canary.py:23:101
+   |
+21 |     ProviderBookState,
+22 | )
+23 | from trader_domain.brain_wire import BrainInvocationV1, BrainReason, LinkFrame, LinkVerb, ProviderStatusReport
+   |                                                                                                     ^^^^^^^^^^
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_brain_human_canary.py:112:101
+    |
+110 |     async def run() -> None:
+111 |         async with data.rig(
+112 |             tmp_path, owned_status_files, model_set=blocked != "model", bind_owner=blocked != "absent"
+    |                                                                                                     ^^
+113 |         ) as rig:
+114 |             if blocked == "status":
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\service\test_brain_human_canary.py:128:101
+    |
+126 |                 rig.owner.close()
+127 |             before = rig.journal.tip, rig.files.current_digest
+128 |             reply = rig.admin.handle(data.test_request(rig, digest="f" * 64 if blocked == "stale" else None))
+    |                                                                                                     ^^^^^^^^^
+129 |             assert type(reply) is aw.AdminRefusedV2
+130 |             expected = {
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_brain_human_canary.py:165:101
+    |
+163 |             assert not issued.future.done()
+164 |             assert not issued.future.cancelled()
+165 |             assert rig.runtime._pending[issued.job.request.request_id].queued.future is issued.future
+    |                                                                                                     ^
+166 |             assert rig.runtime.budget.view(data.P).hour == rig.runtime.budget.view(data.P).in_flight == 1
+167 |             assert len(_human_tests(rig)) == 1
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_brain_human_canary.py:166:101
+    |
+164 |             assert not issued.future.cancelled()
+165 |             assert rig.runtime._pending[issued.job.request.request_id].queued.future is issued.future
+166 |             assert rig.runtime.budget.view(data.P).hour == rig.runtime.budget.view(data.P).in_flight == 1
+    |                                                                                                     ^^^^^
+167 |             assert len(_human_tests(rig)) == 1
+168 |             assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_brain_human_canary.py:191:101
+    |
+189 |             assert type(busy) is aw.AdminRefusedV2
+190 |             assert busy.code == "CALLS_BUSY"
+191 |             assert rig.runtime._pending[issued.job.request.request_id].queued.future is issued.future
+    |                                                                                                     ^
+192 |             assert rig.runtime.budget.view(data.P).hour == rig.runtime.budget.view(data.P).in_flight == 1
+193 |             assert len(_human_tests(rig)) == 1
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_brain_human_canary.py:192:101
+    |
+190 |             assert busy.code == "CALLS_BUSY"
+191 |             assert rig.runtime._pending[issued.job.request.request_id].queued.future is issued.future
+192 |             assert rig.runtime.budget.view(data.P).hour == rig.runtime.budget.view(data.P).in_flight == 1
+    |                                                                                                     ^^^^^
+193 |             assert len(_human_tests(rig)) == 1
+194 |             assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 1
+    |
+
+Found 11 errors.
+[*] 2 fixable with the `--fix` option.

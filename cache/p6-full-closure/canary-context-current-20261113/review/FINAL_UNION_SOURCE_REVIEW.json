@@ -1,0 +1,180 @@
+{
+  "actions": {
+    "only_write": "This structured review in the explicitly leased review directory.",
+    "source_test_git_handoff_mutations": false,
+    "tests_static_tools_native_provider_or_router_execution": false
+  },
+  "controls_review": {
+    "baseline_runtime_evidence": {
+      "baseline-actual/ROOT_ACTUAL_RESULT.json": {
+        "receipt": {
+          "deselected": 0,
+          "failures": [
+            {
+              "fingerprint": "f1e6df37c186ee182d3b8d831bbb5007157b97ee659f0d7a85eff0117b9bf43f",
+              "id": "tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]",
+              "kind": "failed",
+              "lines": [
+                "E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}",
+                "E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"
+              ]
+            }
+          ],
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "inner_head": "unknown",
+          "inner_head_not_rewritten": true,
+          "machine": "x86_64",
+          "native_or_paid_call": false,
+          "original_runtime_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+          "outcomes": {
+            "failed": 1,
+            "passed": 1
+          },
+          "own_exact_label_container_absent": true,
+          "python": "3.14.8",
+          "raw_sha256": {
+            "OUTER_RESULT.json": "7397e4287a1b0b708b5afd4f8b32c95b45a86ddcc9c3e2a09df04d0d4a60a94e",
+            "pytest-A.log": "3d18212acc2932745f5189d4483acd9d0bbcd568ec6927d4a3397944b68d052c",
+            "receipt.json": "94c1693679308c8d0c9cabffc6a7e4a5daf515e093578116c1e229bb9c759870",
+            "summary.json": "12cb2d1585882134aae7ea6584e85c4def86ce771f45678b2fa4dddcabf6495a"
+          },
+          "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+          "source_all2488_public_and_metadata_held": true,
+          "source_head": "789a7dcbe2ef8788ecc04d294da2ab1eb71e147c",
+          "status": "TERMINAL_CAUSAL_BASELINE_RED",
+          "utc": "2026-11-13T05:54:49.247717+00:00"
+        },
+        "sha256": "1c2b0017d4208039b2bf270fa4e4d50b0b7efff6934827da069fc0d17c141986"
+      },
+      "retest-baseline-actual/ROOT_ACTUAL_RESULT.json": {
+        "receipt": {
+          "deselected": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "machine": "x86_64",
+          "measured_boundary": "Original previous canary tuple remains present during newly dispatched original canary; both tests complete their exact two debit/invocation/result/future/pending assertions before failed captured-inflight oracle.",
+          "outcomes": {
+            "failed": 2
+          },
+          "own_exact_label_container_absent": true,
+          "post_invalid_final_grant_assertion": "UNREACHED_AFTER_INFLIGHT_ORACLE; do not claim separately measured",
+          "python": "3.14.8",
+          "raw_sha256": {
+            "OUTER_RESULT.json": "9e9e3b4c779551da9c2b73ed98503853c173a7f5107a128a8d990928b9fa5cf5",
+            "pytest-A.log": "e5450d781967be47efaea58985944b1736a45a65cb183ca760a2efada0e3c5a7",
+            "receipt.json": "8b1abe9920f03eb6c9244bce940f4dd447dfe3497c234776fc267c9f0f917f1e",
+            "summary.json": "bc47b6b966ab1d32b62ee8d57431af2708361733460f553f60c5c1a786c61bcf"
+          },
+          "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+          "source_all2488_public_and_metadata_held": true,
+          "source_head": "d47b2187252d2dda9e771e05cfe8f529d5666a2b",
+          "status": "TERMINAL_CAUSAL_BASELINE_RED",
+          "strict_findings_preserved": [
+            "step pytest-A failed with exit 1",
+            "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+            "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]",
+            "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]"
+          ],
+          "utc": "2026-11-13T06:02:06.298777+00:00"
+        },
+        "sha256": "7a186e052369169785798d5d6681530a85a7ce706bdd845967a05c7b276c2636"
+      }
+    },
+    "new_retest_positive_and_wrong_echo": "Verified genuine first success and second unique actual PROBE after original configured gap; old-grant observation captured during flight, both original completions/accounting finish before withdrawal assertion; correct/wrong echo carries matching output SHA and valid transport outcome.",
+    "original_invalid_final_grant_assertion": "UNREACHED in old retest baseline after captured in-flight failure; no separately measured final-invalid-result claim.",
+    "original_positive_and_revoked": "Verified matching positive and real negative STATUS ingestion after original actual dispatch; accounting and no-extra-send assertions precede grant oracle.",
+    "source_only_review_never_upgrades_diagnostic_baselines": true
+  },
+  "findings": [],
+  "format": "p6.canary-context-final-union-independent-source-review.v1",
+  "historical_review_findings": [
+    {
+      "disposition": "Closed in reviewed union: only CLI_ERROR cooldown is suppressed; every other reason re-raised. No broad RuntimeError/ValueError suppression added.",
+      "issue": "Broad BudgetRefusedError suppression in an earlier WIP proposal"
+    },
+    {
+      "disposition": "No such fixture exists in reviewed four controls. Original _status_capacity prevents same-provider STATUS dispatch while a PROBE remains pending; exact-row identity is defensive correlation, not fabricated runtime proof.",
+      "issue": "Tempting restored-STATUS fixture could bypass genuine dispatch capacity"
+    }
+  ],
+  "independent_inverse_proof": {
+    "all_other_original_named_functions_exact": true,
+    "changed_original_named_functions": [
+      "BrainRuntime._one",
+      "BrainRuntime._probe"
+    ],
+    "remove_only_admitted_probe_discard_restores_context_only_sha256": "fb099e0246cbda13a03bb24e3403d04f519d1224b9957068b0eae7d69a739b68",
+    "restored_original_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+    "whole_original_bytes_exact": true,
+    "whole_original_source_exact_after_removing_only_authorized_hunks": true,
+    "whole_receive_accounting_function_AST_exact": true
+  },
+  "merge_ready": false,
+  "phase6_complete": false,
+  "reused_static_evidence": {
+    "path": "author-final-v1/STATIC_RESULT.json",
+    "rerun_by_reviewer": false,
+    "sha256": "52b8762d7a9576af13aed78d8ef83c3f905a06fdbc0eb7686b49561dadefd1a9",
+    "status": "AUTHOR_STATIC_PASS_ONLY"
+  },
+  "reviewer": "/root/p6_acceptance_audit",
+  "scope": "Bounded source repair of measured revoked STATUS completion and prior-grant retest lifecycle only; not scheduler, installed/native runtime, merge-ready or whole Phase6 acceptance.",
+  "source": {
+    "all_four_controls_sha256": "a67f3207b8133becfd5beede7cb1a8e7645004c455f9ee676b4f158a128bacf5",
+    "baseline_commit": "d47b2187252d2dda9e771e05cfe8f529d5666a2b",
+    "baseline_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+    "path": "src/trader/agent/brain/runtime.py",
+    "reviewed_union_ast_sha256": "1c36e8d8d4656ff0006ad1d633fd82a22503b17d711989aecd43dff28de4d5dd",
+    "reviewed_union_bytes": 106441,
+    "reviewed_union_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+    "test_path": "tests/unit/brain/test_canary_context_current.py",
+    "tests_exact_frozen_baseline": true
+  },
+  "source_contract_review": {
+    "accounting": "Original durable AiCall append, state handling, pending deletion, original future/result, slot retirement, window debits and uncertain-delivery behavior are source-exact outside the new grant/correlation checks. No reserve/refund/retry is added.",
+    "correlation": "Capture the original current _CompletedStatus row in the sole _Pending constructor after unchanged synchronous prepare/reserve and before first transport await. Missing receipt has no fallback.",
+    "exceptions": {
+      "propagated": "Other RuntimeRefusedError and BudgetRefusedError reasons, ACCOUNT_CONTEXT_UNAVAILABLE/owner failures, arbitrary RuntimeError/ValueError, Pydantic validation and journal errors are not broadly suppressed. Existing strict JSON ValueError handling in _probe is unchanged.",
+      "suppressed_budget_reason": "CLI_ERROR only (original eligible-state cooldown)",
+      "suppressed_runtime_codes": [
+        "INSTALLATION_UNAVAILABLE",
+        "STATUS_OPERATION_IN_PROGRESS",
+        "SIGNED_IN_CONTEXT_REQUIRED",
+        "ACTIVE_ACCOUNT_REQUIRED",
+        "PROVIDER_DISABLED"
+      ]
+    },
+    "generation_zero": "Original added-account generation0 may transition to OK on a valid current result, but original context_generation>0 guard alone admits a decision canary and remains exact.",
+    "retest_withdrawal": "Discard only exact admitted debit provider/account/model prior tuple inside the original PROBE branch after successful durable reserve, before transport; no queue/refusal/other-context withdrawal.",
+    "terminal_currentness": [
+      "Original exact status row is current by object identity before AND after original owner checks.",
+      "Current same native session, available owner, fresh _completed_status validation and installed-owner check.",
+      "Existing eligible-account state plus exact current configured model/spec.",
+      "Current probe activation record ref, context generation and canonical full context equal original debit.",
+      "Original deadline holds both in old _probe answer validation and terminal helper."
+    ]
+  },
+  "specific_remaining_qualification_risks": [
+    {
+      "description": "Four source controls use declared channel/report DATA and actual tester-owned files; native Core/UID/installed IMAGE owner/role/mount acceptance remains open.",
+      "id": "CURRENTNESS_NATIVE"
+    },
+    {
+      "description": "Source preserves preactivation generation0 behavior, but these four new controls cover generation>0; affected existing positive/preactivation/regression scope must qualify this source before broader acceptance.",
+      "id": "GENERATION_ZERO_POSITIVE"
+    },
+    {
+      "description": "A manually synthesized or older receiptless _Pending now fails closed. No legacy readiness fallback is allowed; expected real STATUS fixtures/current producer must be used for affected checks.",
+      "id": "LEGACY_RECEIPTLESS_POSITIVE"
+    },
+    {
+      "description": "Unexpected owner/schema/journal failures remain visible; the original receive flow is not rewritten to convert them into a clean success or benign completion. Appropriate affected failure/lifecycle controls remain required.",
+      "id": "OWNER_FAILURE_PROPAGATION"
+    },
+    {
+      "description": "The reviewer ran no repaired tests. Root must qualify all four unchanged causal controls on this exact union and retain both original REDs, then required affected architecture/current gates/integrated batch/verified merge/release.",
+      "id": "CURRENT_FOUR_RUNTIME"
+    }
+  ],
+  "status": "CLOSED0_SOURCE_ONLY",
+  "utc": "2026-11-13T06:06:34.538270+00:00"
+}

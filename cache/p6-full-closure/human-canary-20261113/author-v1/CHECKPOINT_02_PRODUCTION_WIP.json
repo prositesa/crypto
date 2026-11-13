@@ -1,0 +1,36 @@
+{
+  "format": "p6.human-canary-author-checkpoint.v1",
+  "next": "Fix source-only API/static findings while Root preserves this honest WIP; then author source tests",
+  "no_tests_native_provider_git_or_docs": true,
+  "remaining": [
+    "Review actual linked API names and defining-operation identity",
+    "Ruff/format/strictMypy source corrections",
+    "Explicit Codex ChatGPT STATUS and publisher fixtures/negative tests",
+    "Final source inverse/review/gates; parent formal17 and phase acceptance HELD"
+  ],
+  "source": {
+    "src/trader/sys/service/brain.py": {
+      "ast_sha256": "9c814b0f9955dcb6145d0fa45bdb5f9520663ad1cfd8777213e561689f79f9d3",
+      "bytes": 24964,
+      "sha256": "a0bc41b6991785151e421a4bdb18dcae9844fcdf4ff8a5244ca8db756b60491e"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "ast_sha256": "73eb67542b6f33861e503289332ac1b723ddd4b0683ef6227c34ca179be9e201",
+      "bytes": 53250,
+      "sha256": "192f2a2117082e6e94b19b6bd6604cd51251b5ad1af9d51ed31cd35c976947b6"
+    },
+    "src/trader/sys/service/brain_canary.py": {
+      "ast_sha256": "67b4d16aabafb400f34869a98f8896f3c85c9c494f2128e1a4e0709032191871",
+      "bytes": 13400,
+      "sha256": "5a8bacbf1f0641d501e0b2fdc7993e99ea3461471664cdefec602b9a0080b8ea"
+    },
+    "src/trader_domain/brain_ids.py": {
+      "ast_sha256": "08373db29667d7dd34e4b364119df9391e59838122b54121d3088f0d82d6db69",
+      "bytes": 11698,
+      "sha256": "f340c7bcb1cdd24dae40261f012c765c274e432ba1d0c68e5f4d72841d1787f9"
+    }
+  },
+  "state": "FIRST_SYNTACTICALLY_COHERENT_PRODUCTION_WIP",
+  "status": "COMPILED_ONLY_STATIC_AND_RUNTIME_UNRUN",
+  "utc": "2026-11-13T06:33:12.374215+00:00"
+}

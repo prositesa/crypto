@@ -1,0 +1,146 @@
+{
+  "all_old_named_functions_ast_equal": true,
+  "bundle": {
+    "after_file_DRAFT.py.txt": {
+      "bytes": 8735,
+      "exact": true,
+      "expected_sha256": "0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24",
+      "sha256": "0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24"
+    },
+    "check_anyio_transport_preparation.py.txt": {
+      "bytes": 24170,
+      "exact": true,
+      "expected_sha256": "56262e4c21745e2e56c90c421538bddd0fa23904613aae5cc6c693c752cf331e",
+      "sha256": "56262e4c21745e2e56c90c421538bddd0fa23904613aae5cc6c693c752cf331e"
+    },
+    "inputs/requirements.lock": {
+      "bytes": 8721,
+      "exact": true,
+      "expected_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    "native_maintenance_DRAFT.py.txt": {
+      "bytes": 24210,
+      "exact": true,
+      "expected_sha256": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+      "sha256": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084"
+    },
+    "sync_state_original_c186.py.txt": {
+      "bytes": 158719,
+      "exact": true,
+      "expected_sha256": "ba251eee7f9d262899cdca42d5a8af49b377c2df12087f7989f9b1c5a957a6d9",
+      "sha256": "ba251eee7f9d262899cdca42d5a8af49b377c2df12087f7989f9b1c5a957a6d9"
+    },
+    "transport_host_DRAFT.py.txt": {
+      "bytes": 16034,
+      "exact": true,
+      "expected_sha256": "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd",
+      "sha256": "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd"
+    }
+  },
+  "data_sha256": "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd",
+  "http_inputs": {
+    "deps/locks/core.lock": {
+      "bytes": 5152,
+      "matches_original_6c8_asset": true,
+      "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88"
+    },
+    "deps/locks/ctl.lock": {
+      "bytes": 1717,
+      "matches_original_6c8_asset": true,
+      "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e"
+    },
+    "deps/locks/dash.lock": {
+      "bytes": 3573,
+      "matches_original_6c8_asset": true,
+      "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6"
+    },
+    "deps/locks/harness.lock": {
+      "bytes": 2681,
+      "matches_original_6c8_asset": true,
+      "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e"
+    },
+    "deps/locks/lab.lock": {
+      "bytes": 2097,
+      "matches_original_6c8_asset": true,
+      "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd"
+    },
+    "deps/locks/shim.lock": {
+      "bytes": 6040,
+      "matches_original_6c8_asset": true,
+      "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4"
+    },
+    "pyproject.toml": {
+      "bytes": 41197,
+      "matches_original_6c8_asset": true,
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    "requirements-dev.lock": {
+      "bytes": 13986,
+      "matches_original_6c8_asset": true,
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "requirements.lock": {
+      "bytes": 8721,
+      "matches_original_6c8_asset": true,
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    "scripts/lock.py": {
+      "bytes": 55848,
+      "matches_original_6c8_asset": true,
+      "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df"
+    }
+  },
+  "http_inputs_unchanged": 10,
+  "literal_parametrize_names": [
+    "case_name"
+  ],
+  "native_ssh_docker_runs": 0,
+  "old_named_functions": [
+    "_materialize_models",
+    "_model_class",
+    "test_original_transport_preparation_case"
+  ],
+  "old_wrapper_sha256": "6e58777f085503c443c92da46f31a0f92dfb6a9a9be6bcf9b92ac3f20111e071",
+  "preparation_read_failures": [
+    {
+      "effect": "No source/test/native execution; canonical _wf tools remain at original checkout.",
+      "kind": "READ_ONLY_MISSING_IN_LINKED_WORKTREE",
+      "paths": [
+        "scripts/devtools.py",
+        "_wf/claude-85437152/pregate.py"
+      ]
+    }
+  ],
+  "reserved_request_absent": true,
+  "scope": "CHANGED_ONE_PYTHON_WRAPPER_SOURCE_STATIC_ONLY",
+  "selectors": [
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_exact_after_subset]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_envelope_positive_and_bootstrap]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_envelope_hostile_inputs]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_invalid_asset_refuses_before_open]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_file_check_first_id_original_id_and_mismatch]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_file_check_rejects_symlink_multiple_links_and_changed_named_file]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_unknown_namespace_stops_cleanup_before_unlink]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_census_tmp_and_sidecars_are_not_owned]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_cleanup_does_not_unlink_changed_original]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_observer_original_done_failure_exception_and_wrong_argv]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_frozen_context_all_other_identities_held]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_first_after_ids_cannot_be_freshly_adopted_or_duplicated]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_manifest_exact_original_parser_and_windows_command_bound]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_root_release_refuses_wrong_action_binding_window]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_bounded_drain_keeps_exact_prefix_and_never_signals_or_reaps]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_retire_requires_verified_original_unreaped_session]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_owned_retire_signals_only_original_group_then_reaps]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_existing_runner_lock_open_is_nonblocking_and_never_created_or_written]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_original_resolution_missing_eof_holds_and_refuses_cleanup]",
+    "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case[test_cleanup_requires_archived_original_resolver_reaped_and_exact_bytes]"
+  ],
+  "test_sha256": "025947c7291a1d4c9cf647c8d3fa52d4d844cc8e574da926f1f0154961e9aa87",
+  "tests_run": false,
+  "unchanged_other_model_bundle_files": 5,
+  "utc": "2026-11-13T06:19:15.986694+00:00",
+  "whole_host_four_literal_inverse_exact": true,
+  "whole_tree_physical_identity": "NOT_CLAIMED_ROOT_DEFAULT_PREGATE_PENDING",
+  "whole_wrapper_inverse": "EXACT_ONE_HOST_HASH_LITERAL_REPLACEMENT"
+}

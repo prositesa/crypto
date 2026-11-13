@@ -1,0 +1,53 @@
+{
+  "status": "GREEN_CURRENT_COMPLETE_AFFECTED_LINUX_A_ONLY",
+  "source_head": "39018634e7c2e29489bbeeec6dab952ed214f5ed",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "scope": {
+    "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/integration/brain/test_core_runner_loopback.py",
+      "tests/unit/brain/test_account_context_cleanup.py",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_admin_account_rules.py",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_canary_context_current.py",
+      "tests/unit/brain/test_cycle.py",
+      "tests/unit/brain/test_cycle_repair.py",
+      "tests/unit/brain/test_invocation_runtime.py",
+      "tests/unit/brain/test_link_server.py",
+      "tests/unit/brain/test_pool_runtime.py",
+      "tests/unit/brain/test_runtime.py",
+      "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+      "tests/unit/service"
+    ]
+  },
+  "outcomes": {
+    "passed": 3120
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "source_all2488_public_and_metadata_before_after_held": true,
+  "four_current_controls_in_complete_selected_file_no_skips": true,
+  "own_exact_label_container_absent": true,
+  "inner_head_unknown_preserved": true,
+  "pytest_seconds": 1072.8,
+  "raw_sha256": {
+    "receipt.json": "4ae85650a728aeb8def7155c1db16a655a40af7826c03a2c138897c0f1cf5df4",
+    "summary.json": "ce306c339beef6c66c2ec25c6ee87eff2919ec6e116b19156c728ea1b62892d5",
+    "pytest-A.log": "1fd6cca8c7028458cef7e70e87ca8a3d977acb8903e751fb4f91501a17de494c",
+    "OUTER_RESULT.json": "d057d11e2a0ad66c644000b7905c163a6f9055ec9f270286f4d365ed3dcbce68"
+  },
+  "parent_baselines_preserved": [
+    "1c2b0017d4208039b2bf270fa4e4d50b0b7efff6934827da069fc0d17c141986",
+    "7a186e052369169785798d5d6681530a85a7ce706bdd845967a05c7b276c2636"
+  ],
+  "no_native_whole_gate_merge_deploy_or_phase_acceptance": true,
+  "utc": "2026-11-13T06:33:27.222173+00:00"
+}

@@ -1,3 +1,28 @@
+class NativePaperPrimaryHorizonNotSentError(NativePaperFinancialUnavailableError):
+    """Original synchronous fixed-horizon refusal, before QUERY publication."""
+
+
+class NativePaperPrimaryPublicationError(NativePaperFinancialUnavailableError):
+    code = "PAPER_PRIMARY_QUERY_PUBLICATION_REFUSED"
+
+    def __init__(self, original: BaseException, disposition: PaperPrimaryQueryDisposition | None) -> None:
+        self.original, self.disposition = original, disposition
+        super().__init__(self.code)
+        self.__cause__ = original
+
+
+class NativePaperPrimaryCommittedThenRefusedError(NativePaperPrimaryPublicationError):
+    code = "PAPER_PRIMARY_QUERY_COMMITTED_THEN_REFUSED"
+
+
+class NativePaperPrimaryNotSentError(NativePaperPrimaryPublicationError):
+    code = "PAPER_PRIMARY_QUERY_NOT_SENT"
+
+
+class NativePaperPrimaryOutcomeUnknownError(NativePaperPrimaryPublicationError):
+    code = "PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN"
+
+
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _PrimaryReadLoan:
     role: Literal["RECEIVER"]
@@ -40,6 +65,9 @@ class _PrimaryKey:
     capture: object | None = None
     revoked: bool = False
     reason: str | None = None
+    boot_witness: tuple[object, object, _ActorOwner, ExecEngine, str] | None = None
+    query_attempted: bool = False
+    confirmation: Literal["CONFIRMED", "UNCONFIRMED"] | None = None
 
 
 @dataclass(slots=True, eq=False, weakref_slot=True)

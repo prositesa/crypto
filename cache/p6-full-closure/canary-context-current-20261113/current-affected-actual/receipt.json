@@ -1,0 +1,74 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-canary-repair-pg",
+ "label": "PRE-P6-CANARY-CURRENT-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-CANARY-CURRENT-A",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain/test_account_context_cleanup.py",
+  "tests/unit/brain/test_account_operation_current_rpc.py",
+  "tests/unit/brain/test_account_operation_journal.py",
+  "tests/unit/brain/test_admin.py",
+  "tests/unit/brain/test_admin_account_rules.py",
+  "tests/unit/brain/test_admin_accounts.py",
+  "tests/unit/brain/test_canary_context_current.py",
+  "tests/unit/brain/test_cycle.py",
+  "tests/unit/brain/test_cycle_repair.py",
+  "tests/unit/brain/test_invocation_runtime.py",
+  "tests/unit/brain/test_link_server.py",
+  "tests/unit/brain/test_pool_runtime.py",
+  "tests/unit/brain/test_runtime.py",
+  "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-13T06:12:52Z",
+  "head": "39018634e7c2e29489bbeeec6dab952ed214f5ed",
+  "tree": "7fa90cfef85c1365dbdac728bab4f48b21338aac",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "c43e2c60309f1eea97e6fa496f15ee51d0ddc58cca174e7ef3884bed637f36df"
+ },
+ "after": {
+  "utc": "2026-11-13T06:31:16Z",
+  "head": "39018634e7c2e29489bbeeec6dab952ed214f5ed",
+  "tree": "7fa90cfef85c1365dbdac728bab4f48b21338aac",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "c43e2c60309f1eea97e6fa496f15ee51d0ddc58cca174e7ef3884bed637f36df"
+ },
+ "scope": {
+  "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/integration/brain/test_core_runner_loopback.py",
+   "tests/unit/brain/test_account_context_cleanup.py",
+   "tests/unit/brain/test_account_operation_current_rpc.py",
+   "tests/unit/brain/test_account_operation_journal.py",
+   "tests/unit/brain/test_admin.py",
+   "tests/unit/brain/test_admin_account_rules.py",
+   "tests/unit/brain/test_admin_accounts.py",
+   "tests/unit/brain/test_canary_context_current.py",
+   "tests/unit/brain/test_cycle.py",
+   "tests/unit/brain/test_cycle_repair.py",
+   "tests/unit/brain/test_invocation_runtime.py",
+   "tests/unit/brain/test_link_server.py",
+   "tests/unit/brain/test_pool_runtime.py",
+   "tests/unit/brain/test_runtime.py",
+   "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+   "tests/unit/service"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-CANARY-CURRENT-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,50 @@
+{
+  "status": "SOURCE_STATIC_READY_RUNTIME_UNRUN",
+  "measured_cause_sha256": "cd176d4d2e58c06a984324dbca019a995f09fee2b81111703d26bb58fa0856e5",
+  "files": {
+    "src/trader/risk/native_paper.py": "ced90d0429681f88eb77c14fe7bc4a2ac07f7535c684bbb2ecae410f97449adc",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "188e4155132fd08af1e4142719892f2b5dc62039a5ac14b9378a1d38724aac6b"
+  },
+  "native_old_method_AST_exact_after_removing_single_original_math_noop_return": true,
+  "all_old_test_nodes_AST_unchanged": [
+    "_AbortFullError",
+    "_current",
+    "_identity",
+    "_completion_rows",
+    "_EnumeratorBudgetCutError",
+    "_assert_enumerator_budget_cut",
+    "_product_refuses_real_debts",
+    "_identity_refusals",
+    "_aborted_full",
+    "_synthetic_rollback_then_completion",
+    "_synthetic_survives_full_replay",
+    "_forge",
+    "_event_of_other_kind",
+    "_first_publication_without_debt",
+    "_mutate_in_place",
+    "_forge_risk_record",
+    "_hostile_cases",
+    "_hostile_full",
+    "_hostile_rows",
+    "_product_refuses_unverifiable_rows",
+    "_receiver_scenario",
+    "test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+    "_observe_original_lifetime_refusal"
+  ],
+  "only_new_test_import": "physical_census directly from its defining module",
+  "selectors": [
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+  ],
+  "statics": {
+    "ruff": 0,
+    "format": 0,
+    "mypy": 0
+  },
+  "failures_retained": [
+    "NOOP_APPLY_REFUSAL.json",
+    "NOOP_STATIC1.json"
+  ],
+  "runtime": "UNRUN",
+  "guards": "Every original issued-cut/Work/Writer/FULL/currentness/physical/retirement statement after the pure no-op return unchanged; no financial writes or authority on no-op"
+}

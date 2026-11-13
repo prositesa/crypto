@@ -1,0 +1,39 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_protection_source.py",
+    "sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": []
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+    "sha256": "f6f2675cf228793ccf7873500587f06afe843c26c6c4a2e25059cecf20e6656c",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": [
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_receiver_reads_refuses_foreign_source_before_getters",
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_actual_receiver_reads_refuses_unissued_loan_before_getters_or_native_read",
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_query_journal.py",
+    "sha256": "767eeca75d2b327970d3fc235e3fedc141d7f0ed1829a17479fb68d363611c8a",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": [
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_has_exact_accepted_thirteen_fields",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_every_missing_field",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_changed_shape_or_identity",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_noncanonical_outer_and_inner_json",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_duplicate_original_fill_identity",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_input_refuses_unissued_shell_before_fields",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_input_refuses_donated_class_and_restores_original",
+      "tests/unit/service/test_native_paper_query_journal.py::test_model_query_disposition_does_not_guess_commit_or_rollback"
+    ]
+  }
+]

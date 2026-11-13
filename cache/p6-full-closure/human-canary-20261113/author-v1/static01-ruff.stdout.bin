@@ -1,0 +1,58 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\brain.py:451:101
+    |
+449 |         self._closed = True
+450 |         if self._canary is not None:
+451 |             HumanCanaryOwner.close(self._canary)  # Admission closes before the first shutdown await.
+    |                                                                                                     ^
+452 |         if self._installation is not None:
+453 |             self._installation.begin_close()  # Close admission before the first shutdown await.
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader\sys\service\brain_admin.py:835:9
+    |
+833 |         return self._state(native.request_id, version=native.v, applied=True)
+834 |
+835 |     def _write_request(self, native: aw.AdminWrite | aw.AdminWriteV2) -> aw.AdminReply:
+    |         ^^^^^^^^^^^^^^
+836 |         if native.verb is AdminVerb.TEST:
+837 |             if type(native) is not aw.AdminWriteV2:
+    |
+
+typing-only-standard-library-import: Move standard library import `asyncio` into a type-checking block
+  --> src\trader\sys\service\brain_canary.py:11:8
+   |
+ 9 | from __future__ import annotations
+10 |
+11 | import asyncio
+   |        ^^^^^^^
+12 | import os
+13 | from dataclasses import dataclass
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (104 > 100)
+  --> src\trader\sys\service\brain_canary.py:94:101
+   |
+92 |             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+93 |         self.runtime, self.files, self.contexts = runtime, files, contexts
+94 |         self._original_runtime, self._original_files, self._original_contexts = runtime, files, contexts
+   |                                                                                                     ^^^^
+95 |         self._producer = producer
+96 |         self._journal, self._clock = runtime.journal, runtime.clock
+   |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\sys\service\brain_canary.py:275:101
+    |
+273 |             deadline_utc_ns=now + duration,
+274 |         )
+275 |         job = BrainJob(target.provider_id, request, None, None, 0, 0, None, nonce, InvocationIntent.probe())
+    |                                                                                                     ^^^^^^^^
+276 |         future = BrainRuntime.submit(self.runtime, job)
+277 |         issued = _Issued(job, future)
+    |
+
+Found 5 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\build_candidate.py", line 203, in <module>
+    exec(compile((E / "assemble_runtime_source.py").read_text(encoding="utf-8"), str(E / "assemble_runtime_source.py"), "exec"))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\assemble_runtime_source.py", line 97, in <module>
+    source = once(source, "from trader.risk.paper_prepared import (\n", "from trader.risk.native_paper import NativePaperPrimaryQueryPreQueueDeadlineError\nfrom trader.risk.paper_prepared import (\n")
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-primary-receiver\r6-query-producer-v1\build_candidate.py", line 15, in once
+    assert text.count(old) == 1, (old[:100], text.count(old))
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('from trader.risk.paper_prepared import (\n', 0)

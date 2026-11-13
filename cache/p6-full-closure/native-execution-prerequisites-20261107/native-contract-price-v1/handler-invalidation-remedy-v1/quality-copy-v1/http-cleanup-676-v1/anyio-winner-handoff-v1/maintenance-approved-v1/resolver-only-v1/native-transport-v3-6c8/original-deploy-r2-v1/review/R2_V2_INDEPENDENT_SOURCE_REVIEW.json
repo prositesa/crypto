@@ -1,0 +1,321 @@
+{
+  "actions": {
+    "only_write": "Structured source-review evidence in the explicitly leased R2/review directory.",
+    "source_test_Git_Handoff_mutations": false,
+    "tests_or_cli_or_ssh_or_native_execution": false
+  },
+  "current_file_presence_snapshot": {
+    "ACTUAL_DEPLOY_INTENT.json": true,
+    "ACTUAL_DEPLOY_RESULT.json": true,
+    "BOUND_TRANSPORT.json": true,
+    "LOCAL_CONTROLS.json": true,
+    "ROOT_CURRENT_MODEL20_RESULT.json": true,
+    "ROOT_DEPLOY_ACK.json": true,
+    "ROOT_DEPLOY_RELEASE.json": true
+  },
+  "driver_review": {
+    "break_lock": false,
+    "exception_and_capture": "Original operation failure retained in operation_failure; capture/pin/terminal-write failures latch HOLD, preserve first original failure and are recorded/printed. No capture failure becomes success; raw original captures are not overwritten.",
+    "new_exclusive_create_intent_separate_from_C186": true,
+    "no_resolver_bootstrap_cleanup_adoption_id_refresh_or_role_flow": true,
+    "one_original_deploy_once_call": true,
+    "original_fresh_remote_preflight_before_tests_copies_after": true,
+    "original_mutex_wait_s": 3600,
+    "put_names_all_static_literals": [
+      "ACTUAL_DEPLOY_AFTER.json",
+      "ACTUAL_DEPLOY_PREFLIGHT.stderr.bin",
+      "ACTUAL_DEPLOY_PREFLIGHT.stdout.bin",
+      "ACTUAL_DEPLOY_RESULT.json",
+      "JOINED_ENVELOPE.json"
+    ],
+    "put_names_are_separate_R2_files_only": true,
+    "release_schema_boundary": "Driver validates the pinned release fields it consumes; closed operational host ACK independently pins exact action/source/host/window/binding. Preparation lists future release fields, not an executed release proof.",
+    "source_and_receipt_pins_before_after": [
+      "driver self",
+      "host through pinned bound_inputs and LOCAL_CONTROLS host digest",
+      "original CLI",
+      "new ACK/release",
+      "original CLI qualification",
+      "current model20 result and new local controls",
+      "original recovery/intent/release",
+      "original native/after/envelope/manifests/ten sources"
+    ]
+  },
+  "findings_and_disposition": [
+    {
+      "accepted_minimal_disposition": "Root directed separate fresh READ-ONLY local process census immediately before exact P5 ACK/release, bound to original225cc/46b4/a2f intent/source. It must establish no already-running matching or unresolved opaque original continuation; preserve intent/source. Fresh original launch is already denied by two original one-attempt guards. Existing original mutex and fresh native preflight serialize allowed copies. No new registry/watcher/kill or host behavior needed.",
+      "finding": "Prepared driver has no fresh local PID census; old-result absence is checked before entering host mutex wait and after operation, not inside acquired mutex. Existing native recovery receipt contains native empty/runner IDs, not local process absence.",
+      "id": "R2-PID-ABSENCE-01",
+      "reachable_overlap_if_manual_proof_missing": "An original process that had already crossed intent creation and was merely waiting for the same mutex could resume later; consumed-intent alone blocks new launches, not that existing process.",
+      "source_claim_correction": "Preparation must not claim an executable PID guard exists. Review does not claim that pending manual census or P5 ACK has happened.",
+      "status": "CLOSED_SOURCE_DISPOSITION_WITH_OPEN_MANUAL_OPERATIONAL_PREREQUISITE"
+    }
+  ],
+  "format": "root.anyio-r2-independent-source-preparation-review.v1",
+  "host_inverse": {
+    "four_literal_changes": {
+      "ACTUAL_DEPLOY_INTENT_C186.json": {
+        "new": "original-deploy-r2-v1/ACTUAL_DEPLOY_INTENT.json",
+        "new_occurrences": 1,
+        "old_occurrences": 1
+      },
+      "BOUND_TRANSPORT_C186.json": {
+        "new": "original-deploy-r2-v1/BOUND_TRANSPORT.json",
+        "new_occurrences": 1,
+        "old_occurrences": 1
+      },
+      "ROOT_DEPLOY_ACK_C186.json": {
+        "new": "original-deploy-r2-v1/ROOT_DEPLOY_ACK.json",
+        "new_occurrences": 1,
+        "old_occurrences": 1
+      },
+      "longpath-c186/LOCAL_CONTROLS.json": {
+        "new": "original-deploy-r2-v1/LOCAL_CONTROLS.json",
+        "new_occurrences": 1,
+        "old_occurrences": 1
+      }
+    },
+    "old_and_restored_functions_classes_AST_exact": true,
+    "tests_copier_after_call_semantics_original_unchanged": true,
+    "whole_bytes_exact_original_after_inverse": true
+  },
+  "merge_ready": false,
+  "model_preparation": {
+    "all_old_wrapper_function_AST_exact": {
+      "_materialize_models": true,
+      "_model_class": true,
+      "test_original_transport_preparation_case": true
+    },
+    "coverage_limit": "Existing20 models do not execute host.bound_inputs or host.deploy_once; four-path semantics have source-inverse proof, not operational/runtime execution credit. Old20/native20/CLI1926+Windows8 remain separately retained, not relabelled new-host evidence.",
+    "current20_claim": "UNRUN_PENDING_ROOT_QUALIFICATION",
+    "existing_carrier_head": "28e43e429f843f08f8eda95acc1f9f94f2643bf1",
+    "model_patch_sha256": "5d35ceea629a474f45cfece31d73e36d82c05d881b1b9fd0462aa1a0acd74da1",
+    "wrapper_literal_pin_inverse_exact": true
+  },
+  "open_operational_prerequisites": [
+    "Apply/freeze proposed model-carrier delta in its existing claimed branch and current original pre-gate.",
+    "Actual current20 x86 Linux receipt on the new host bytes; retain raw/source before-after identity.",
+    "Derive new LOCAL_CONTROLS from that actual result and freeze real binding, exact ACK and Root release.",
+    "Fresh separate local process absence observation, immutable original intent/source proof and P5 exact ACK of complete frozen caller/binding/qualification before dispatch.",
+    "Keep original .3 exclusive maintenance lease; no native runner, resolver, image/role work or other native job overlaps.",
+    "Root only may dispatch a distinct one-attempt R2; actual per-file original tests/copy/after results and current source/receipt identity determine outcome."
+  ],
+  "operational_accepted": false,
+  "original_inputs": {
+    "exact_ten_allowlisted_inputs": {
+      "deps/locks/core.lock": {
+        "bytes": 5152,
+        "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88"
+      },
+      "deps/locks/ctl.lock": {
+        "bytes": 1717,
+        "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e"
+      },
+      "deps/locks/dash.lock": {
+        "bytes": 3573,
+        "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6"
+      },
+      "deps/locks/harness.lock": {
+        "bytes": 2681,
+        "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e"
+      },
+      "deps/locks/lab.lock": {
+        "bytes": 2097,
+        "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd"
+      },
+      "deps/locks/shim.lock": {
+        "bytes": 6040,
+        "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4"
+      },
+      "pyproject.toml": {
+        "bytes": 41197,
+        "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+      },
+      "requirements-dev.lock": {
+        "bytes": 13986,
+        "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+      },
+      "requirements.lock": {
+        "bytes": 8721,
+        "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+      },
+      "scripts/lock.py": {
+        "bytes": 55848,
+        "sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df"
+      }
+    },
+    "native_sha256": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+    "no_original_input_writes": true,
+    "pins": {
+      ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8/ACTUAL_DEPLOY_INTENT_C186.json": "a2f7901082071c0a3ca84967c27255fd7e42558bfaf9d8bf2d5c38b461a57524",
+      ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8/BOUND_ENVELOPE.json": "419d6e5266dd4eb152957acc3308e2f4a9e6fb7ad4849cff1968b61b95e0615a",
+      ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8/ROOT_DEPLOY_RELEASE_C186.json": "f0afc27791104d57239dc226f0f0b310d8cfe4a4eab5e3d8168ced4f4c5f5f44",
+      ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8/after_file_DRAFT.py": "0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24",
+      ".cache/sync-router/anyio-416-6c8fe9bc8-c186.json": "336832b325dd5c9f55c0ed467d5508ad7319c167ec39569dd9eed8406798fc1b",
+      ".cache/sync-router/manifest.json": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+      ".claude/worktrees/run-p6-longpath-c186-pg/scripts/sync_state.py": "ba251eee7f9d262899cdca42d5a8af49b377c2df12087f7989f9b1c5a957a6d9"
+    }
+  },
+  "original_unknown_attempt": {
+    "fresh_restart_source_proof": {
+      "consumed_original_intent_sha256": "a2f7901082071c0a3ca84967c27255fd7e42558bfaf9d8bf2d5c38b461a57524",
+      "current_original_driver_exact_retained225cc": true,
+      "does_not_prove_already_running_original_process_absent": true,
+      "fresh_original_launch_cannot_pass_guards_while_intent_preserved": true,
+      "original_driver_guard": "Original225cc line35 refuses while ACTUAL_DEPLOY_INTENT_C186.json exists, before line41 deploy_once; prior operations are public input validation/imports only.",
+      "original_host_guard": "Original46b4 host x-creates same C186 intent at258-260 before original_cli, context, mutex, tests or native transport."
+    },
+    "original_result_absences_current_read": {
+      "ACTUAL_DEPLOY_AFTER_C186.json": true,
+      "ACTUAL_DEPLOY_PREFLIGHT_C186.stderr.bin": true,
+      "ACTUAL_DEPLOY_PREFLIGHT_C186.stdout.bin": true,
+      "ACTUAL_DEPLOY_RESULT_C186.json": true,
+      "JOINED_ENVELOPE_C186.json": true
+    },
+    "recovery_receipts": {
+      "ACTUAL_READONLY_RECOVERY.stdout.bin": {
+        "body": {
+          "format": "root.anyio-interrupted-deploy-readonly.v1",
+          "no_replay_or_adoption": true,
+          "original_native_sha256": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+          "original_operation_status": "UNKNOWN_INTERRUPTED_NO_TERMINAL_CAPTURE",
+          "original_preflight": {
+            "created": [],
+            "data_after": [
+              66304,
+              22549396,
+              1000,
+              1000,
+              488
+            ],
+            "format": "anyio.native-observation.v1",
+            "mode": "preflight",
+            "removed_directories": [],
+            "removed_files": [],
+            "runtime": {
+              "gid": [
+                1000,
+                1000,
+                1000
+              ],
+              "glibc": [
+                "glibc",
+                "2.41"
+              ],
+              "hostname": "trader-test",
+              "machine": "aarch64",
+              "python": "3.14.8",
+              "python_executable": "/usr/local/bin/python3",
+              "system": "linux",
+              "uid": [
+                1000,
+                1000,
+                1000
+              ]
+            },
+            "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+            "status": "FRESH_EMPTY_TASK_OBSERVED"
+          },
+          "runner_after": {
+            "runner_lock_id": [
+              66304,
+              23728252,
+              33152,
+              1000,
+              1000,
+              1,
+              0,
+              1794532286699769054,
+              1794532286699769054
+            ],
+            "runs_id": [
+              66304,
+              23726523,
+              1000,
+              1000,
+              448
+            ]
+          },
+          "runner_before": {
+            "runner_lock_id": [
+              66304,
+              23728252,
+              33152,
+              1000,
+              1000,
+              1,
+              0,
+              1794532286699769054,
+              1794532286699769054
+            ],
+            "runs_id": [
+              66304,
+              23726523,
+              1000,
+              1000,
+              448
+            ]
+          },
+          "runtime": {
+            "gid": [
+              1000,
+              1000,
+              1000
+            ],
+            "glibc": [
+              "glibc",
+              "2.41"
+            ],
+            "hostname": "trader-test",
+            "machine": "aarch64",
+            "python": "3.14.8",
+            "python_executable": "/usr/local/bin/python3",
+            "system": "linux",
+            "uid": [
+              1000,
+              1000,
+              1000
+            ]
+          },
+          "scope": "CURRENT_EMPTY_TASK_AND_ORIGINAL_RUNNER_ONLY",
+          "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+          "status": "CURRENT_EMPTY_TASK_AND_ORIGINAL_RUNNER_OBSERVED"
+        },
+        "sha256": "fbb65d8bcbfe56387699c7e06d992405aaa3f768f572d4dad3d686da649d13b6",
+        "source_identity": "PINNED_EXISTING_RECEIPT_READ_ONLY_REUSED"
+      },
+      "ACTUAL_READONLY_RECOVERY_RESULT.json": {
+        "body": {
+          "format": "root.anyio-interrupted-deploy-readonly-result.v1",
+          "native_exit": 0,
+          "native_requests_attempted": 1,
+          "original_operation_status": "UNKNOWN_INTERRUPTED_NO_TERMINAL_CAPTURE",
+          "release_sha256": "f55e54ce7a68412046863fca88175c3440fce2d985bfb8dd20ee1a12b65bc9b0",
+          "source_head": "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519",
+          "source_inputs_still_pinned": true,
+          "status": "CURRENT_EMPTY_TASK_AND_ORIGINAL_RUNNER_OBSERVED_ONLY",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "fbb65d8bcbfe56387699c7e06d992405aaa3f768f572d4dad3d686da649d13b6"
+        },
+        "sha256": "96d525d6a3cb3ca55121dc0e05be3a164ec885823a36e604514bd6a6b371989b",
+        "source_identity": "PINNED_EXISTING_RECEIPT_READ_ONLY_REUSED"
+      }
+    },
+    "status": "UNKNOWN_INTERRUPTED_NO_TERMINAL_CAPTURE"
+  },
+  "phase_accepted": false,
+  "review_scope": "R2 V2 prepared host, driver, candidate model-wrapper delta and exact retained original inputs; not model runtime qualification or dispatch approval.",
+  "reviewer": "/root/p6_acceptance_audit",
+  "source_pins": {
+    "PREPARATION_V2.json": "583678f6b2febd7794941d1d86df19ad31e105d7584712433ec8775b8d3a4859",
+    "SOURCE_INVERSE_V2.json": "4ae70b83094038c2be12cf2bbdfd4b42771e7248b08274b61c8199241aa61992",
+    "driver_R2": "787734f5b04c0081e9d206552f29384d157991d262b78e5b7d392bee3ec5feb7",
+    "host_R2": "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd",
+    "host_old": "46b4c5d4c5829b26dda19d8b02f92f875624a378c5bfdbac14ecebaf9c653f63",
+    "model_wrapper_candidate": "025947c7291a1d4c9cf647c8d3fa52d4d844cc8e574da926f1f0154961e9aa87",
+    "model_wrapper_old": "6e58777f085503c443c92da46f31a0f92dfb6a9a9be6bcf9b92ac3f20111e071",
+    "original_driver_C186": "225cc5bf7ea5cee65ee050e9e9e96f5dd969f53255eb8141f1d630da9e467d87"
+  },
+  "status": "CLOSED0_SOURCE_PREPARATION_ONLY_NOT_OPERATIONAL_ACCEPTANCE",
+  "utc": "2026-11-13T06:13:54.089802+00:00"
+}

@@ -1,0 +1,6 @@
+base origin/main merge-base 515194933, HEAD bf9069ae6, 20 changed files (16 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening", "tests/security/test_byte_sweep.py", "tests/security/test_faulthandler_sink.py", "tests/security/test_log_sink.py", "tests/security/test_ms_round.py", "tests/security/test_proc_sweep.py", "tests/security/test_prompt_guard.py", "tests/security/test_secret_sinks.py", "tests/security/test_sqlite_sweep.py", "tests/security/test_untrusted_text.py"]
+PREGATE GREEN (static). Now run the focused leg on the 11 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/hardening tests/security/test_byte_sweep.py tests/security/test_faulthandler_sink.py tests/security/test_log_sink.py tests/security/test_ms_round.py tests/security/test_proc_sweep.py tests/security/test_prompt_guard.py tests/security/test_secret_sinks.py tests/security/test_sqlite_sweep.py tests/security/test_untrusted_text.py

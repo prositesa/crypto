@@ -1,0 +1,13 @@
+{
+  "owner": "Codex01a1d35d / win-naji",
+  "status": "SOURCE_REPAIR_CLAIM_BEFORE_EDIT",
+  "source": "SAME PR181; native_paper expiry region lease released by S5 owner",
+  "cause_evidence_sha256": "cd176d4d2e58c06a984324dbca019a995f09fee2b81111703d26bb58fa0856e5",
+  "files": [
+    "src/trader/risk/native_paper.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "repair": "Use SAME original expire(owned ledger, original corrected now) to recognize unchanged math BEFORE any Work/Writer/await. Return None with no state/receipt/source/authority grant. Any changed transition stays on existing original issued-cut/Store/FULL/currentness/physical-accounting/retirement path unchanged. No currentness/deadline/risk guard relaxation.",
+  "control": "Real empty-ledger owner: no native Work is constructed, exact financial census unchanged and owner stays usable; retain original failed genuine scenario and meaningful subsequent Linux check.",
+  "runtime": "UNRUN"
+}

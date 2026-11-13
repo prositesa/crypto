@@ -1,0 +1,60 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p20",
+ "label": "PRE-lane-p20-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-lane-p20-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_routeros_static.py",
+  "tests/unit/domain/test_deploy_checklist.py",
+  "tests/unit/domain/test_ops_alerts.py",
+  "tests/unit/domain/test_release_gates.py",
+  "tests/unit/domain/test_release_model_mutants.py",
+  "tests/unit/domain/test_release_status.py",
+  "tests/unit/domain/test_restore_plan.py",
+  "tests/unit/domain/test_wizard_status.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T06:10:05Z",
+  "head": "805d39abe463f6ace555860a320679efdcddf436",
+  "tree": "f85ed32adaa55157cb12a79fa9aa5e0dc02a2685",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "c93e19190e740099f440db78684281b567b8d6a3f3e65a0973968cccad01881f"
+ },
+ "after": {
+  "utc": "2026-11-13T06:16:59Z",
+  "head": "805d39abe463f6ace555860a320679efdcddf436",
+  "tree": "f85ed32adaa55157cb12a79fa9aa5e0dc02a2685",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "c93e19190e740099f440db78684281b567b8d6a3f3e65a0973968cccad01881f"
+ },
+ "scope": {
+  "base": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_routeros_static.py",
+   "tests/unit/domain/test_deploy_checklist.py",
+   "tests/unit/domain/test_ops_alerts.py",
+   "tests/unit/domain/test_release_gates.py",
+   "tests/unit/domain/test_release_model_mutants.py",
+   "tests/unit/domain/test_release_status.py",
+   "tests/unit/domain/test_restore_plan.py",
+   "tests/unit/domain/test_wizard_status.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]",
+  "RED PRE-lane-p20-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

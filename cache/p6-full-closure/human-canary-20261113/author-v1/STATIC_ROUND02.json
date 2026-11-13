@@ -1,0 +1,71 @@
+{
+  "utc": "2026-11-13T06:37:00.220506+00:00",
+  "status": "SOURCE_STATIC_RED",
+  "returncode": 1,
+  "steps": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/sys/service/brain_canary.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader_domain/brain_ids.py"
+      ],
+      "returncode": 0,
+      "stdout": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\static02-ruff.stdout.bin",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "stderr": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\static02-ruff.stderr.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/brain_canary.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader_domain/brain_ids.py"
+      ],
+      "returncode": 0,
+      "stdout": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\static02-format.stdout.bin",
+        "sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+      },
+      "stderr": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\static02-format.stderr.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\mypy-cache",
+        "src/trader/sys/service/brain_canary.py",
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader_domain/brain_ids.py"
+      ],
+      "returncode": 1,
+      "stdout": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\static02-mypy.stdout.bin",
+        "sha256": "7b9d4a9035e27bb52ded6eb60c4255e7a5be5e992435347222d1581f9062b77d"
+      },
+      "stderr": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\static02-mypy.stderr.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "runtime_tests": "UNRUN"
+}

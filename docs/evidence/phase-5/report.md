@@ -40,8 +40,12 @@ actual failed2 839e; defaultPG0/9 and integrated sourceIR76463 are valid.
 Original one-use native cleanup completed0: resultd234/raw4c48/Rootcbf, exactly10
 ownedfiles+6dirs removed with original data identity/absence/FDclosure and all47
 inputs held. Root released .3 ONLY to governed HTTP3 lifecycle selectors/six native
-cases on unchanged sourcea131; dispatch37511 is in progress. No Phase6 ordinary
-role/ARM admission; C186 stays UNKNOWN and is never replayed.
+cases on unchanged sourcea131: actual6PASS/CLEAN7.6s a852a1b6, all2487 sources
+held and native run removed. The exclusive HTTP window has ended; the resource is
+idle for the next coordinated5/6 prerequisite, without blanket role/RouterOS/product
+grant. C186 stays UNKNOWN and is never replayed. Offline extra proof assertion5997
+expected a pip-tail line that was not retained; original6PASS was untouched. Actual
+pinned lock and original install0 qualify its dependency context without runtime replay.
 
 Final carrier, full gates/mutations/native qualification, integrated acceptance review,
 verified merges, required release/deploy and user acceptance remain OPEN. Unchanged

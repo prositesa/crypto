@@ -475,10 +475,22 @@ def _status_provenance(
 
 _CURRENT_STATUS_FIELDS: Final = frozenset(
     {
-        "format", "purpose", "provider_id", "runner_uid", "account_id",
-        "account_add_record_hash", "activation_record_hash", "context_generation",
-        "start_nonce", "boot_id", "time_namespace", "issued_mono_ns", "expires_mono_ns",
-        "stable_installation_sha256", "observed_installation_sha256", "operation_id",
+        "format",
+        "purpose",
+        "provider_id",
+        "runner_uid",
+        "account_id",
+        "account_add_record_hash",
+        "activation_record_hash",
+        "context_generation",
+        "start_nonce",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "stable_installation_sha256",
+        "observed_installation_sha256",
+        "operation_id",
     }
 )
 
@@ -516,12 +528,13 @@ def _current_status_document(data: bytes) -> dict[str, object]:
     _require(
         condition=type(row["runner_uid"]) is int
         and row["runner_uid"] == UID_OF[operation.provider] + 30
-        and type(issued) is int and type(expires) is int
-        and 0 <= cast("int", issued) < cast("int", expires) <= _MAX
-        and cast("int", expires) - cast("int", issued) <= _LIFETIME_NS
+        and type(issued) is int
+        and type(expires) is int
+        and 0 <= issued < expires <= _MAX
+        and expires - issued <= _LIFETIME_NS
         and row["operation_id"] == current_status_operation_id_of(operation)
         and type(row["observed_installation_sha256"]) is str
-        and _SHA.fullmatch(cast("str", row["observed_installation_sha256"])) is not None
+        and _SHA.fullmatch(row["observed_installation_sha256"]) is not None
     )
     return row
 
@@ -533,11 +546,17 @@ def _current_status_recovery_provenance(
     _require(condition=operation.provider is provider)
     book = AccountBook(entries)
     account = book.account(provider, operation.account_id)
-    _require(condition=account is not None and account.added_hash == operation.account_add_record_hash)
+    _require(
+        condition=account is not None and account.added_hash == operation.account_add_record_hash
+    )
     _require(
         condition=any(
             (activation.account_id, activation.record_hash, activation.generation)
-            == (operation.account_id, operation.activation_record_hash, operation.context_generation)
+            == (
+                operation.account_id,
+                operation.activation_record_hash,
+                operation.context_generation,
+            )
             for activation in book.activations(provider)
         )
     )
@@ -552,7 +571,8 @@ def _current_status_provenance(
     account = book.account(operation.provider, operation.account_id)
     active = book.current(operation.provider, now)
     _require(
-        condition=account is not None and account.removed_utc_ns is None
+        condition=account is not None
+        and account.removed_utc_ns is None
         and account.added_hash == operation.account_add_record_hash
         and active is not None
         and (active.account_id, active.record_hash, active.generation)
@@ -820,10 +840,14 @@ class AccountContextPublisher:
             raise StatusContextIOError from None
 
     def publish_current_status(
-        self, runner: Session, operation: CurrentStatusOperationData,
-        observed_installation_sha256: str, *, deadline_utc_ns: int | None = None,
+        self,
+        runner: Session,
+        operation: CurrentStatusOperationData,
+        observed_installation_sha256: str,
+        *,
+        deadline_utc_ns: int | None = None,
     ) -> CurrentStatusIntent:
-        """Publish current HUMAN metadata; the actual producer separately owns code/session proof."""
+        """Publish HUMAN metadata; the original producer owns code/session proof."""
         try:
             _require(condition=type(runner) is Session)
             current_status_operation_id_of(operation)
@@ -837,8 +861,10 @@ class AccountContextPublisher:
             entries = self._entries()
             _current_status_provenance(entries, operation, self.clock.now_utc_ns())
             measured = self._measured()
-            _require(condition=(operation.boot_id, operation.time_namespace)
-                     == (measured.boot_id, measured.time_namespace))
+            _require(
+                condition=(operation.boot_id, operation.time_namespace)
+                == (measured.boot_id, measured.time_namespace)
+            )
             issued, expires = self._window(self.clock.now_utc_ns(), deadline_utc_ns)
             document: dict[str, object] = {
                 "format": "brain.account-current-status-context.v1",
@@ -863,8 +889,12 @@ class AccountContextPublisher:
             _require(condition=self._entries() == entries)
             result = self._publish("status", f"{operation.provider.value}.json", document)
             return CurrentStatusIntent(
-                operation, result.context_ref, result.context_sha256,
-                observed_installation_sha256, issued, expires,
+                operation,
+                result.context_ref,
+                result.context_sha256,
+                observed_installation_sha256,
+                issued,
+                expires,
             )
         except (OSError, ValueError, RuntimeError):
             if self._failed:
@@ -894,9 +924,12 @@ class AccountContextPublisher:
             _current_status_provenance(entries, intent.operation, self.clock.now_utc_ns())
             measured = self._measured()
             now = self.clock.monotonic_ns()
-            _require(condition=type(now) is int and intent.issued_mono_ns <= now < intent.expires_mono_ns
-                     and (measured.boot_id, measured.time_namespace)
-                     == (intent.operation.boot_id, intent.operation.time_namespace))
+            _require(
+                condition=type(now) is int
+                and intent.issued_mono_ns <= now < intent.expires_mono_ns
+                and (measured.boot_id, measured.time_namespace)
+                == (intent.operation.boot_id, intent.operation.time_namespace)
+            )
             _check_recovery_candidate(directories, candidate)
             _require(condition=self._entries() == entries and self._measured() == measured)
             after = self.clock.monotonic_ns()
@@ -910,12 +943,16 @@ class AccountContextPublisher:
             with ExitStack() as stack:
                 directories = _Directories("status")
                 stack.callback(directories.close)
-                candidate = _recovery_candidate(directories, f"{intent.provider_id.value}.json", stack)
+                candidate = _recovery_candidate(
+                    directories, f"{intent.provider_id.value}.json", stack
+                )
                 if candidate is None:
                     return
                 document = _current_status_document(candidate.data)
-                _require(condition=document["operation_id"] == intent.operation_id
-                         and hashlib.sha256(candidate.data).hexdigest() == intent.context_sha256)
+                _require(
+                    condition=document["operation_id"] == intent.operation_id
+                    and hashlib.sha256(candidate.data).hexdigest() == intent.context_sha256
+                )
                 _remove_status(directories, candidate)
         except (OSError, ValueError, RuntimeError, KeyError, TypeError):
             self._failed = True

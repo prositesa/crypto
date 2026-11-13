@@ -194,7 +194,10 @@ class CurrentStatusIntent:
         current_status_operation_id_of(self.operation)
         if self.operation.purpose != "STARTUP":
             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
-        if type(self.context_ref) is not str or self.context_ref != f"status/{self.provider_id.value}.json":
+        if (
+            type(self.context_ref) is not str
+            or self.context_ref != f"status/{self.provider_id.value}.json"
+        ):
             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
         for value in (self.context_sha256, self.observed_installation_sha256):
             if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:

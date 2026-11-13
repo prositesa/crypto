@@ -177,7 +177,6 @@ class CoreStatusCurrentProducer:
         except (OSError, ValueError, RuntimeError, KeyError, TypeError, StopIteration):
             raise StatusCurrentUnavailableError from None
 
-
     def _startup_selection(self, session: Session) -> tuple[str, str, str, int]:
         self._owner()
         if (

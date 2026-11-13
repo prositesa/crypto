@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-newpipe1",
+ "label": "DIAG-P6-STARTUP-NEWPIPE1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-NEWPIPE1-A",
+  "--",
+  "tests/safebox/attestd/test_current_status_native_execution.py::test_pregrant_fixture_failure_preserves_primary_and_joins_actual_pipe_reader"
+ ],
+ "before": {
+  "utc": "2026-11-13T19:10:31Z",
+  "head": "18f2dac9a02eee6bcc06a2bed3a87cc60b1a0d4a",
+  "tree": "8b32c13dd6f25333f90b6a126d00be866b260e30",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "be3a548ee46df3ad0e9752f4c7c1649c313eef57d6ad603a45698e7fa1037a2b"
+ },
+ "after": {
+  "utc": "2026-11-13T19:11:18Z",
+  "head": "18f2dac9a02eee6bcc06a2bed3a87cc60b1a0d4a",
+  "tree": "8b32c13dd6f25333f90b6a126d00be866b260e30",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "be3a548ee46df3ad0e9752f4c7c1649c313eef57d6ad603a45698e7fa1037a2b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-STARTUP-NEWPIPE1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

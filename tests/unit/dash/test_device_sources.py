@@ -7,11 +7,12 @@ actual-uid production factory, whose deployment remains unqualified.
 
 from __future__ import annotations
 
+import inspect
 import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from types import FunctionType, MethodType
+from types import FunctionType, GetSetDescriptorType, MethodType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -403,3 +404,27 @@ def test_normal_callback_source_refusal_does_not_annotate_callers_handled_error(
         True,
         (),
     )
+
+
+def test_original_slotted_entropy_capture_uses_instance_storage_not_type_metadata() -> None:
+    clock = ManualClock(original.START_MS * NS_PER_MS)
+    random_data = original.RandomData()
+    assert "__dict__" not in original.RandomData.__dict__
+    metadata = inspect.getattr_static(type(random_data), "__dict__")
+    assert type(metadata) is GetSetDescriptorType
+    assert metadata.__objclass__ is type
+    with pytest.raises(TypeError):
+        metadata.__get__(random_data, type(random_data))
+    absent = object()
+    assert inspect.getattr_static(random_data, "__dict__", absent) is absent
+    # The genuine original constructor capsule must accept this ordinary DATA
+    # source. No file, host reading or production identity is supplied here.
+    captured = source._Sources.capture(clock, random_data)
+    captured.check(clock, random_data)
+    observed_time = captured.read_clock()
+    observed_random = captured.read_random(5)
+    captured.check(clock, random_data)
+    assert observed_time == original.START_MS * NS_PER_MS
+    assert type(observed_random) is bytes
+    assert len(observed_random) == 5
+    assert random_data.counter == 1

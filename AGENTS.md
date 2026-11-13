@@ -807,6 +807,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Source postchecks run on success and failure; latch a changed source independently while preserving the actual caught primary error identity. Pass that actual error explicitly, never infer it from an ambient sys.exception() handler; record a secondary source failure with a fixed nonsecret note. Missing required defining operations use an exact lookup sentinel and typed refusal, not broad AttributeError suppression.
 
+- Resolve instance storage against the original instance during static introspection. Looking up __dict__ on its class can select the metaclass descriptor for a supported slotted collaborator. Treat genuine absent instance storage as absent, preserve owner/method/code guards, and test both ordinary and slotted original collaborators before interpreting a normalized open refusal.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

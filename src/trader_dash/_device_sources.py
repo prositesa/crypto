@@ -37,7 +37,7 @@ def _same(*, condition: bool) -> None:
 
 
 def _storage(owner: object) -> dict[str, object] | None:
-    descriptor: object = inspect.getattr_static(type(owner), "__dict__", None)
+    descriptor: object = inspect.getattr_static(owner, "__dict__", None)
     if descriptor is None:
         return None
     _same(condition=type(descriptor) is GetSetDescriptorType)

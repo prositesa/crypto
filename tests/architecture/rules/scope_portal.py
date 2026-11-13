@@ -82,3 +82,26 @@ EARLY_PORTAL_GRANTS: tuple[Grant, ...] = (
         "Return the committed private reply only after original custody and peer rechecks.",
     ),
 )
+
+
+# L12/B11: one native read of the closed private Core display family.
+# Identity/count, endpoint, peer-before-bytes, frame/EOF and cleanup guards are
+# mandatory in test_tripwires; the socket import grants no second transport.
+PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_dash/core.py",
+        "SCOPE-NET",
+        "imports socket",
+        EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "Only SO_PEERCRED for actual Core UID1001 from actual portal UID1002; protected "
+        "selected core.sock and native descriptor identity precede private request bytes.",
+    ),
+    Grant(
+        "src/trader_dash/core.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "One selected protected native Core Unix endpoint; exact private-portal/v1 read, "
+        "bounded existing framing, correlation, EOF, peer rechecks and owned cleanup.",
+    ),
+)

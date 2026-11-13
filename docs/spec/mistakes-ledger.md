@@ -369,3 +369,5 @@ Root used the prepared handover header as an executed transfer and wrote estimat
 
 
 2026-11-13 native maintenance capture: A capture or after-operation source-pin failure must not mask the original operation outcome or prevent the terminal result record. Preserve the original exception type and report capture/pin failures separately, mark HOLD, and never promote partial native observations into successful deployment. Bind each released orchestration driver to its own final file bytes before and after execution.
+
+2026-11-13 S5-IR01 (source-review finding; runtime UNRUN): four post-FULL dynamic risk-journal capture calls could install an exact-type donated source carrying the current publication ID. The fix captures and validates the defining journal/graph/head functions and descriptors before getters, selects the authenticated closed helper from the original economic census, then directly calls its retained original. Independent bounded source review474934c8 CLOSED1/OPEN0 and static8 pass; actual new/affected Linux/native qualification remains pending. Rule88 applies; earlier source/error/retirement failures and refinements remain in r6-postcommit-source-v1.

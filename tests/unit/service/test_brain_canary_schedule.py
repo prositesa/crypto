@@ -9,28 +9,40 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import os
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.unit.brain import record_builders as old
+from tests.unit.brain import test_runtime as runtime_data
+from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.marketdata.hubrig import make_hub
+from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service import canary_status_fixture as data
 from tests.unit.service.brain_status_fixture import (
     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file custody DATA, no global authority defaults.
 )
 from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackPolicy
-from trader.agent.brain.runtime import RuntimeRefusedError
-from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS
+from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
+from trader.config.brain_keys import AI_MAX_CONCURRENT_CALLS, MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
+from trader.config.secret_scan import looks_like_secret
+from trader.config.settings import build_settings
 from trader.sys.service.brain import BrainService
-from trader.sys.service.brain_admin import SettingsRefusedError
+from trader.sys.service.brain_account_context import AccountContextPublisher
+from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, SettingsRefusedError, snapshot
+from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner, _signin_source
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BrainServer
 from trader_domain import brain_adminwire as aw
+from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import signin_canary_scope_id_of
 from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_records import (
@@ -44,6 +56,7 @@ from trader_domain.brain_records import (
     DayAnchorRecord,
     ProviderBookState,
 )
+from trader_domain.brain_specs import CLAUDE_SPEC, CODEX_SPEC
 from trader_domain.brain_wire import (
     BrainCallResult,
     BrainInvocationV1,
@@ -55,12 +68,13 @@ from trader_domain.brain_wire import (
     SignInState,
 )
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_S
+from trader_domain.clock import NS_PER_S, ManualClock
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
     from pathlib import Path
 
+    from trader.agent.brain.runtime import Session
     from trader.sys.service.brain_canary import _Issued
 
 
@@ -781,5 +795,270 @@ def test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_sourc
                 # Future are retained before checking the preserved source.
                 assert automatic is not None
                 assert owner._calls[data.P].job.request.request_id != issued.job.request.request_id
+
+    asyncio.run(run())
+
+
+class _HeldInvocationChannel(runtime_data.Channel):
+    """Transport-delay DATA only; actual Core publication precedes this send."""
+
+    def __init__(self, journal: BrainJournal) -> None:
+        super().__init__(journal)
+        self.hold_next = False
+        self.entered = asyncio.Event()
+        self.release = asyncio.Event()
+        self.held: LinkFrame | None = None
+
+    async def send(self, frame: LinkFrame) -> None:
+        if self.hold_next and frame.verb is LinkVerb.CALL_INVOKE:
+            self.hold_next = False
+            self.held = frame
+            self.entered.set()
+            await self.release.wait()
+        await super().send(frame)
+
+
+@asynccontextmanager
+async def _two_provider_queue_rig(
+    tmp_path: Path, root: Path
+) -> AsyncIterator[tuple[data.CodexRig, status_data.CompletedData, _HeldInvocationChannel]]:
+    """Two real Core owner paths over explicit Codex/Claude installation/peer DATA."""
+    clock = ManualClock(old.AT_NS)
+    journal_dir, settings_dir = tmp_path / "queue-journal", tmp_path / "queue-settings"
+    journal_dir.mkdir(mode=0o700)
+    settings_dir.mkdir(mode=0o700)
+    providers = ((data.P, data.MODEL), (ProviderId.CLAUDE_CLI, "sonnet"))
+    rows = [row(AI_MAX_CONCURRENT_CALLS, "2", actor=HUMAN)]
+    for provider, model in providers:
+        rows.extend(
+            (
+                row(MODEL_KEYS[provider, "forecaster"], json.dumps(model), actor=HUMAN),
+                row(MIN_GAP_KEYS[provider], "0", actor=HUMAN),
+                row(RAMP_KEYS[provider], "false", actor=HUMAN),
+            )
+        )
+    base = build_settings(valid_bootstrap(), rows)
+    policy, models = snapshot(base)
+    with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
+        runtime = BrainRuntime(
+            journal,
+            clock,
+            policy,
+            {
+                data.P: replace(CODEX_SPEC, tree_sha256=data.TREE),
+                ProviderId.CLAUDE_CLI: replace(CLAUDE_SPEC, tree_sha256=runtime_data.TREE),
+            },
+            models,
+            prompt_guard=looks_like_secret,
+            charter_hash=None,
+        )
+        contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())
+        runtime.bind_login_contexts(contexts)
+        runtime.bind_status_contexts(contexts)
+        producer = CoreInvocationProducer(journal, clock, publisher=contexts)
+        runtime.bind_invocations(producer)
+        files = SettingsFile(settings_dir, journal, base)
+        controller = BrainAdmin(base, runtime, files, contexts=contexts)
+        human = HumanCanaryOwner(runtime, files, contexts, producer)
+        controller.bind_canary(human)
+        target_channel, other_channel = (
+            runtime_data.Channel(journal),
+            _HeldInvocationChannel(journal),
+        )
+        try:
+            session, account = await data._connect(
+                runtime, controller, files, contexts, target_channel, root, model_set=True
+            )
+            other = await status_data.StatusOwnerData(runtime, root, contexts, controller).connect(
+                other_channel
+            )
+            await runtime.start()
+            human.start()
+            yield (
+                data.CodexRig(
+                    clock,
+                    journal,
+                    runtime,
+                    files,
+                    controller,
+                    contexts,
+                    producer,
+                    human,
+                    target_channel,
+                    account,
+                    session,
+                ),
+                other,
+                other_channel,
+            )
+        finally:
+            other_channel.release.set()
+            human.close()
+            try:
+                await runtime.close()
+            finally:
+                files.close()
+
+
+def _two_provider_answer(rig: data.CodexRig, issued: _Issued, session: Session) -> BrainCallResult:
+    job = issued.job
+    text = canonical_bytes({"ok": True, "echo": job.probe_echo}).decode("ascii")
+    return old.call_result(
+        request_id=job.request.request_id,
+        provider_id=job.provider_id,
+        account_id=job.request.account_id,
+        model=job.request.model_id,
+        model_reported=job.request.model_id,
+        cli_version=session.hello.cli_version,
+        output_json=text,
+        output_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        started_utc_ns=rig.clock.now_utc_ns(),
+        received_utc_ns=rig.clock.now_utc_ns(),
+        latency_ms=0,
+    )
+
+
+async def _other_probe_before_hidden_queue(
+    rig: data.CodexRig,
+    owner: AutomaticCanaryOwner,
+    other: status_data.CompletedData,
+    channel: _HeldInvocationChannel,
+) -> None:
+    async with asyncio.timeout(2):
+        frame = await channel.sent.get()
+    assert type(frame.body) is BrainInvocationV1
+    assert frame.body.context.provider_id is ProviderId.CLAUDE_CLI
+    issued = owner._calls[ProviderId.CLAUDE_CLI]
+    result = rig.runtime.receive(other.session, _two_provider_answer(rig, issued, other.session))
+    assert result is issued.future.result()
+    await asyncio.sleep(0)
+    assert ProviderId.CLAUDE_CLI in owner._seen
+    assert data.P not in owner._seen
+    assert data.P not in owner._calls
+
+
+async def _hold_other_human_send(rig: data.CodexRig, channel: _HeldInvocationChannel) -> _Issued:
+    rig.clock.advance_ns(1)  # Target's original deadline sorts before the other provider's.
+    channel.hold_next = True
+    accepted = rig.admin.handle(
+        aw.AdminWriteV2(
+            v=2,
+            request_id="human-claude-blocked-original-send-DATA",
+            verb=AdminVerb.TEST,
+            device_id="synthetic-human-device",
+            provider_id=ProviderId.CLAUDE_CLI,
+            if_settings_sha256=rig.files.current_digest,
+            changes=(),
+        )
+    )
+    assert type(accepted) is aw.AdminStateV2
+    assert accepted.state == "APPLIED"
+    async with asyncio.timeout(2):
+        await channel.entered.wait()
+    return rig.owner._calls[ProviderId.CLAUDE_CLI]
+
+
+def _published_hidden_queue_snapshot(
+    rig: data.CodexRig, target: _Issued, other: _Issued, channel: _HeldInvocationChannel
+) -> None:
+    assert target.job.request.request_id in rig.runtime._queued
+    assert not any(row[3].future is target.future for row in rig.runtime._queue)
+    assert target.job.request.request_id not in rig.runtime._pending
+    assert rig.runtime._pending[other.job.request.request_id].queued.future is other.future
+    assert not other.future.done()
+    assert channel.held is not None
+    assert type(channel.held.body) is BrainInvocationV1
+    context = channel.held.body.context
+    assert context.provider_id is ProviderId.CLAUDE_CLI
+    assert any(
+        type(e.record) is AiInvocationRecord and e.record.context == context
+        for e in rig.journal.replay()
+    )
+    assert rig.runtime.budget.view(data.P).hour == 1
+    assert rig.runtime.budget.view(data.P).in_flight == 0
+    assert rig.runtime.budget.view(ProviderId.CLAUDE_CLI).hour == 2
+    assert rig.runtime.budget.view(ProviderId.CLAUDE_CLI).in_flight == 1
+
+
+async def _finish_two_provider_original_work(
+    rig: data.CodexRig,
+    owner: AutomaticCanaryOwner,
+    other: status_data.CompletedData,
+    channel: _HeldInvocationChannel,
+) -> None:
+    issued = rig.owner._calls[ProviderId.CLAUDE_CLI]
+    channel.release.set()  # Release actual transport DATA, never the automatic Event.
+    async with asyncio.timeout(2):
+        frame = await channel.sent.get()
+    assert frame is channel.held
+    receipt = rig.runtime.receive(other.session, _two_provider_answer(rig, issued, other.session))
+    assert receipt is issued.future.result()
+    rig.clock.advance_ns(rig.runtime.settings.budget(data.P).min_gap_s * NS_PER_S + 1)
+    rig.runtime.wake()  # Actual clock advance lets the original native sweep retire its row.
+    async with asyncio.timeout(2):
+        automatic = await rig.channel.sent.get()
+    assert type(automatic.body) is BrainInvocationV1
+    assert automatic.body.context.provider_id is data.P
+    current = owner._calls[data.P]
+    completed = rig.runtime.receive(rig.session, _two_provider_answer(rig, current, rig.session))
+    assert completed is current.future.result()
+
+
+def _two_provider_final_accounting(rig: data.CodexRig, cancelled: _Issued) -> None:
+    entries = rig.journal.replay()
+    debits = [e for e in entries if type(e.record) is AiDispatchRecord]
+    calls = [e for e in entries if type(e.record) is AiCallRecord]
+    invocations = [e for e in entries if type(e.record) is AiInvocationRecord]
+    assert len(debits) == len(calls) == len(invocations) == 4
+    assert all(
+        e.record.request_id != cancelled.job.request.request_id
+        for e in debits
+        if type(e.record) is AiDispatchRecord
+    )
+    assert {
+        e.record.context.dispatch_record_hash
+        for e in invocations
+        if type(e.record) is AiInvocationRecord
+    } == {e.record_hash for e in debits}
+    for provider in (data.P, ProviderId.CLAUDE_CLI):
+        assert rig.runtime.budget.view(provider).hour == 2
+        assert rig.runtime.budget.view(provider).in_flight == 0
+    assert cancelled.future.cancelled()
+    assert not rig.runtime._pending
+    assert not rig.runtime._queued
+    assert not rig.runtime._queue
+
+
+def test_hidden_native_retained_human_queue_still_blocks_unattempted_source(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with _two_provider_queue_rig(tmp_path, owned_status_files) as (rig, other, channel):
+            target = await _paced_human_job(rig)
+            async with _owner(rig) as owner:
+                await _other_probe_before_hidden_queue(rig, owner, other, channel)
+                assert target.future in owner._watching
+                issued_other = await _hold_other_human_send(rig, channel)
+                _published_hidden_queue_snapshot(rig, target, issued_other, channel)
+                assert not target.future.done()
+                assert target.future.cancel()
+                # Only the actual original Future callback wakes the native
+                # automatic pump. Cancellation leaves original _queued owned.
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
+                admitted_while_hidden = data.P in owner._calls
+                seen_while_hidden = data.P in owner._seen
+                _published_hidden_queue_snapshot(rig, target, issued_other, channel)
+                assert target.future.cancelled()
+                await _finish_two_provider_original_work(rig, owner, other, channel)
+                _two_provider_final_accounting(rig, target)
+                assert rig.channel.sent.empty()
+                assert channel.sent.empty()
+                assert owner._task is not None
+                assert not owner._task.done()
+                # Every original/automatic call and the actual cancelled-row
+                # retirement is complete before either captured final oracle.
+                assert not admitted_while_hidden
+                assert not seen_while_hidden
 
     asyncio.run(run())

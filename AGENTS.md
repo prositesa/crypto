@@ -819,6 +819,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Distinguish unrelated HUMAN UNKNOWN debt from a never-admitted automatic sign-in source. Its first probe may resume only after actual original retirement; UNKNOWN is not an invented automatic failure. This exception covers only absent/UNKNOWN verdicts: an actual joined native HUMAN REJECTED seeds the first15min progression and holds unpaid automatic sign-in work. The implementation must explicitly test the missing native fact before skipping that source; last=None and TEST verb alone also discard a real rejection. A new explicit HUMAN TEST retains its original budgeted authority. Fresh sign-in/account/model/settings never reset or bypass an extant known failure chain; only genuine qualified native ACCEPTED_CURRENT may reset it. Coalesce a later real automatic admission with an unpaid sign-in, without rewriting a HUMAN TEST as that work.
 
+- Runtime sign-in views are per-provider current state and may replace prior sessions. Prove historical sign-in counts with original durable HUMAN SIGNIN_START records and the real SID mint-prefix lineage; never turn a private live-view count into a historical-retention requirement or change product retention to satisfy that oracle.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

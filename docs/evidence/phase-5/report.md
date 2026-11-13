@@ -59,8 +59,14 @@ Clock provenance; DECISION may select the original no-effect Stale without FULL.
 Strict writes, horizon, financial/head checks and exact session/close ownership
 remain. Source send/aclose retain their actual preawait links; the original read
 failure remains primary and custody refusal latches before any later publication.
-Current pre-gate and genuine quality/probe/invalidate3 are NEXT. Runtime is UNRUN;
-the earlier collection failure is not claimed cured. E2 actual same-FULL QUERY
+Source37 current pre-gate passed0/207/all2588metadata+2587publicRAWexact.
+Its actual genuine3 run failed collection before any test (`3fda63c8`):
+CPython3.14.8 asyncio.current_task is native and has no Python __code__. Root
+source-only remedy a021fdd9 preserves native immutable alias identity and full
+Python-function witnesses, rejecting other callable kinds; exact inverse/static
+pass (`c90d232a`), narrow review/current pre-gate and uncollected3 remain NEXT.
+The initial source review applies to the unchanged portions; it is not runtime
+acceptance. The earlier genuine collection cause is not claimed cured. E2 actual same-FULL QUERY
 completion remains in progress; PROTECT and full acceptance remain OPEN.
 
 Evidence remains under `.cache/p6-full-closure/native-execution-prerequisites-20261107/`

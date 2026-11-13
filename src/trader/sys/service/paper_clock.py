@@ -16,7 +16,13 @@ import weakref
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from threading import RLock
-from types import FunctionType, MappingProxyType, MethodType, ModuleType
+from types import (
+    BuiltinFunctionType,
+    FunctionType,
+    MappingProxyType,
+    MethodType,
+    ModuleType,
+)
 from typing import TYPE_CHECKING, Any, cast
 
 from trader.adapters.binance.client import ReadClient
@@ -851,12 +857,20 @@ def _complete_session_loan_originals() -> Callable[[], None]:
     namespace = raw_vars(kind)
     layout, mro, bases = raw_tuple(namespace.items()), kind.__mro__, kind.__bases__
     current_task = asyncio.current_task
+    if (
+        raw_type(current_task) is not function_type
+        and raw_type(current_task) is not BuiltinFunctionType
+    ):
+        raise error("PAPER_CLOCK_ORIGINAL_SESSION_METHOD_REQUIRED")
+    # A native built-in has no mutable Python Code/globals. Its original
+    # callable identity remains pinned by the closed asyncio namespace below.
+    task_operations = (current_task,) if raw_type(current_task) is function_type else ()
     operations = (
         guard,
         namespace["__init__"],
         namespace["send"],
         namespace["aclose"],
-        current_task,
+        *task_operations,
         _CLOCK_METADATA,
     )
     roles = raw_tuple(

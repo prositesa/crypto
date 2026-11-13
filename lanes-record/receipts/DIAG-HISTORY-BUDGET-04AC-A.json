@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-history-budget-04ac-a",
+ "label": "DIAG-HISTORY-BUDGET-04AC-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HISTORY-BUDGET-04AC-A",
+  "--",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "before": {
+  "utc": "2026-11-13T01:50:09Z",
+  "head": "04acde609bfbbcbb79f9e1c30bf370fb5509cefd",
+  "tree": "d88557c689f502ec091c455b3f12885663cea008",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "5cdcebff84f94086587db8f6e0975a99e2dcde1e9aa12ca9e781478bb4739a52"
+ },
+ "after": {
+  "utc": "2026-11-13T01:50:52Z",
+  "head": "04acde609bfbbcbb79f9e1c30bf370fb5509cefd",
+  "tree": "d88557c689f502ec091c455b3f12885663cea008",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "5cdcebff84f94086587db8f6e0975a99e2dcde1e9aa12ca9e781478bb4739a52"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HISTORY-BUDGET-04AC-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

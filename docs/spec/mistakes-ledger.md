@@ -862,3 +862,5 @@ The first actual Mypy21 union of source471 and protection8ba16f with proposed sh
 
 
 2026-11-13 post-FULL source custody: JOURNAL and SYSTEM receipts carry only the original Store-registered post-commit source, or None joined to its preserved actual post-commit exception. Their one existing accounting installer updates root, digest, machine and source together after original registry verification. Account the committed machine before re-raising that same error; retire the source/error registry with the original work. Never treat failed post-commit replay as rollback or refresh a source through a second setter.
+
+2026-11-13 refusal diagnostics: Do not infer the failing work kind from the surrounding scenario. Cover the complete original finite kind census and capture only the actual failed guard branch; keep unknown distinct from a measured failure, preserve the subject exception on observer/output errors, and never relax the lifetime check to reach a downstream control.

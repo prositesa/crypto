@@ -40,8 +40,11 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import inspect
+import json
 import sqlite3
 import sys
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -55,7 +58,7 @@ from tests.unit.store.test_paper_primary_effect_completion import (
     synthetic_verify_order_discharge,
 )
 from trader.execution.engine import ExecStatus
-from trader.risk.native_paper import encode_paper_root
+from trader.risk.native_paper import NativePaperWork, NativePaperWorkKind, encode_paper_root
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.repos import risk as risk_repo
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
@@ -78,7 +81,8 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
+    from types import CodeType
     from typing import Literal
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
@@ -707,4 +711,119 @@ async def _receiver_scenario(
 def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
+    with _observe_original_lifetime_refusal():
+        asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
+
+
+@contextmanager
+def _observe_original_lifetime_refusal() -> Iterator[None]:
+    """Finite DATA at the original failing branch; no changed guard, task or root.
+
+    LINE is local to the one original check code. Only the exact refusal line
+    reads ephemeral locals, retaining booleans and fixed labels, never frames.
+    This is failure diagnosis, not performance or acceptance evidence.
+    """
+    original = NativePaperWork.check
+    code = original.__code__
+    source, first = inspect.getsourcelines(original)
+    matches = [
+        first + index
+        for index, line in enumerate(source)
+        if 'raise InvalidCommit("native PAPER operation lifetime/root/task changed")' in line
+    ]
+    assert len(matches) == 1
+    target_line = matches[0]
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    rows: list[dict[str, object]] = []
+    observation_failed = False
+    overflow = False
+
+    def observed(actual: CodeType, line: int) -> None:
+        nonlocal observation_failed, overflow
+        if actual is not code or line != target_line:
+            return
+        if len(rows) >= 8:
+            overflow = True
+            return
+        try:
+            local = sys._getframe(1).f_locals
+            work, owner = local["self"], local["owner"]
+            accounted = work._accounted_root
+            expected = work._before if accounted is None else accounted
+            current = local.get("current")
+            kind = next(
+                label
+                for value, label in (
+                    (NativePaperWorkKind.READ, "READ"),
+                    (NativePaperWorkKind.DECISION, "DECISION"),
+                    (NativePaperWorkKind.EXPIRY, "EXPIRY"),
+                    (NativePaperWorkKind.STATE, "STATE"),
+                    (NativePaperWorkKind.ENTRY, "ENTRY"),
+                    (NativePaperWorkKind.JOURNAL, "JOURNAL"),
+                    (NativePaperWorkKind.SYSTEM, "SYSTEM"),
+                )
+                if work._kind is value
+            )
+            rows.append(
+                {
+                    "kind": kind,
+                    "exact_work": type(work) is NativePaperWork,
+                    "consumed": work._consumed is True,
+                    "owner_closed": owner._closed is True,
+                    "same_backend": owner._store is work._backend,
+                    "same_configuration": owner._configuration is work._config,
+                    "same_clock": owner._store._clock is work._clock,
+                    "same_controller": owner._clock_controller is work._controller,
+                    "same_controller_clock": work._controller._clock is work._clock,
+                    "accounted": accounted is not None,
+                    "caller": local["caller"],
+                    "same_task": asyncio.current_task() is work._task if local["caller"] else None,
+                    "current_was_read": "current" in local,
+                    "same_root": current is expected,
+                    "same_head": current.head == expected.head if current is not None else None,
+                    "same_root_fields": {
+                        name: getattr(current, name) is getattr(expected, name)
+                        for name in ("books", "receipts", "contexts", "records", "clock", "market")
+                    }
+                    if current is not None
+                    else None,
+                }
+            )
+        except Exception:  # noqa: BLE001 -- Observation must not replace the original rejection.
+            observation_failed = True
+
+    monitor.use_tool_id(tool, "original-paper-lifetime-refusal")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.get_local_events(tool, code) == 0
+        assert monitor.register_callback(tool, monitor.events.LINE, observed) is None
+        monitor.set_local_events(tool, code, monitor.events.LINE)
+        yield
+    finally:
+        subject_error = sys.exception()
+        try:
+            monitor.set_local_events(tool, code, 0)
+            monitor.register_callback(tool, monitor.events.LINE, None)
+            assert monitor.get_events(tool) == 0
+            assert monitor.get_local_events(tool, code) == 0
+            monitor.free_tool_id(tool)
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            sys.stdout.write(
+                "ORIGINAL_WORK_LIFETIME "
+                + json.dumps(
+                    {
+                        "rows": rows,
+                        "observation_failed": observation_failed,
+                        "overflow": overflow,
+                        "retired": True,
+                        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE",
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        except Exception:  # Preserve the exact scenario failure on output/retirement failure.
+            if subject_error is None:
+                raise

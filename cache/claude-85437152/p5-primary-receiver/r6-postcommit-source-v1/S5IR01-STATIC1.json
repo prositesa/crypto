@@ -1,0 +1,29 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "exit": 1,
+    "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `C901`, `PLR0912`)\n    --> src\\trader\\store\\repos\\paper.py:4224:19\n     |\n4222 |     error_kind = RepositoryError\n4223 |\n4224 |     def capture(  # noqa: C901, PLR0912 -- One finite before-getter census over the defining supplier and its actually dispatched me\u2026\n     |                   ^^^^^^^^^^^^^^^^^^^^^\n4225 |         paper: PaperRepository,\n4226 |         journal: PaperRiskRepository,\n     |\nhelp: Remove unused `noqa` directive\n     |\n4223 |\n     -     def capture(  # noqa: C901, PLR0912 -- One finite before-getter census over the defining supplier and its actually dispatched methods/globals.\n4224 +     def capture(\n4225 |         paper: PaperRepository,\n     |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\store\\repos\\paper.py:4272: error: Item \"None\" of \"Any | None\" has no attribute \"__code__\"  [union-attr]\r\nsrc\\trader\\store\\repos\\paper.py:4273: error: Item \"None\" of \"Any | None\" has no attribute \"__globals__\"  [union-attr]\r\nsrc\\trader\\store\\repos\\paper.py:4277: error: \"None\" not callable  [misc]\r\nFound 3 errors in 1 file (checked 3 source files)\r\n",
+    "stderr": ""
+  }
+]

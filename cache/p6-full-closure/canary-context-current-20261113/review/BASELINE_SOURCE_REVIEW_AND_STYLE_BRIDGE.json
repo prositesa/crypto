@@ -1,0 +1,115 @@
+{
+  "actions": {
+    "git_handoff_or_memory_mutations": false,
+    "native_ssh_router_provider_execution": false,
+    "only_writes": "Structured review evidence under the explicitly leased review directory.",
+    "read_only_git": true,
+    "source_and_test_writes": false,
+    "tests_or_static_check_tools_run": false
+  },
+  "causal_review": {
+    "accounting_oracles": [
+      "One unchanged durable dispatch and one unchanged AiInvocationRecord",
+      "Exact original result and future completion",
+      "One actual AiCallRecord and consumed pending entry",
+      "Budget hour remains1 and in_flight becomes0; no refund",
+      "No additional sent frame or second dispatch"
+    ],
+    "actual_owners": [
+      "BrainJournal",
+      "BrainRuntime queue/_prepare/CallBudget.reserve/receive",
+      "Admin account add/activate/enable and protected STATUS fixture files",
+      "CoreInvocationProducer with AccountContextPublisher",
+      "Explicit InvocationIntent.probe and CALL_INVOKE/BrainInvocationV1"
+    ],
+    "findings": [],
+    "matching_positive": "Without revocation, the exact original current STATUS plus original PROBE result yields canary admission and ProviderBookState.OK.",
+    "no_guard_bypass": true,
+    "no_inflight_configuration_mutation": true,
+    "revoked_negative": "After observing the genuine original dispatch, the actual runtime.status ingestion receives declared same-session signed_in=False DATA; actual _completed_status rejects. The exact original delayed successful result before deadline must not restore canary or OK.",
+    "runner_report_channel_data_is_not_native_cli_authentication": true
+  },
+  "format": "p6.canary-context-baseline-independent-source-review.v1",
+  "original_source": {
+    "commit": "58d9a7b4098cc3f18ed6b211f4c8baac57b44c79",
+    "file_sha256": "8a003a66b711ec5761a25ca38316b15cd5b8177d3e5c8661c4b795f32f9b8865",
+    "git_blob": "3d952816892ff6199edbda11fb8e19065fcabf79"
+  },
+  "phase6_complete": false,
+  "product": {
+    "exact_original_and_style_sources": true,
+    "git_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3",
+    "path": "src/trader/agent/brain/runtime.py",
+    "sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb"
+  },
+  "remaining": [
+    "Root current pre-gate and original two-case runtime baseline",
+    "No production repair until actual causal RED evidence",
+    "Root-managed integrated review/current gates/native acceptance/release/deployment and full Phase6 obligations"
+  ],
+  "review_scope": "Causal positive/revoked STATUS completion baseline plus style-only immutable source bridge; not a production repair, scheduler, native proof or integrated phase acceptance.",
+  "reviewed_relevant_refs": {
+    "claude/p07-lane": {
+      "head": "1739fe1795657c86a3bff7e6005c270d2cc15cd6",
+      "runtime_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3"
+    },
+    "claude/p09-lane": {
+      "head": "4d99736c9184055370ede09994d6c979f09d3f9a",
+      "runtime_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3"
+    },
+    "claude/p6-si9-init": {
+      "head": "a1cadf7ad86d9b8080318a4dd740631380f772b1",
+      "runtime_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3"
+    },
+    "claude/p6-si9-routeb": {
+      "head": "e277a4c78fb386b6ca7da2072f6bb9126c166428",
+      "runtime_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3"
+    },
+    "codex/p6-image-input-identity": {
+      "head": "ff528ede3c033f7fc7953ddf6813228613dc63f1",
+      "runtime_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3"
+    },
+    "codex/p9-ensemble": {
+      "head": "14e01236752f9578141b811ca886b2e59caf82a3",
+      "runtime_blob": "eb3ee9459fdd2c8e7b23f7c4be2ef2a45b953b84"
+    },
+    "main": {
+      "head": "d4dcfcfb49a1cf8f6e73f2d20d79fae557031876",
+      "runtime_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3"
+    },
+    "origin/main": {
+      "head": "d4dcfcfb49a1cf8f6e73f2d20d79fae557031876",
+      "runtime_blob": "2b2566ca905a8968811ca1c544331e1949c4c7b3"
+    }
+  },
+  "reviewer": "/root/p6_acceptance_audit",
+  "runtime_verdict": "UNRUN_BY_REVIEWER",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "style_bridge": {
+    "exact_normalized_equality": true,
+    "historical_proof_input_drift": {
+      "path": ".cache/p6-full-closure/canary-context-current-20261113/review/HISTORICAL_MUTABLE_HEAD_PROOF_INPUT_DRIFT.json",
+      "sha256": "fb0211a63c31af3eabde36aa25d32202d137c16ed4def33df230d0a71f159540"
+    },
+    "new_normalized_test_ast_sha256": "5ceb2eb5c94d60f4f5bfca0492df0b3a6b073f30caa10c8f031c0677611cec40",
+    "new_sha256": "781b61012dfa9b83284569d0cf9b45253ec5811e48a5a0133fe5434aaf1d9706",
+    "old_normalized_test_ast_sha256": "5ceb2eb5c94d60f4f5bfca0492df0b3a6b073f30caa10c8f031c0677611cec40",
+    "old_sha256": "8a003a66b711ec5761a25ca38316b15cd5b8177d3e5c8661c4b795f32f9b8865",
+    "other_changes": "Type annotation imports for the extracted helper; formatting only. No product source changed.",
+    "payload_and_oracle_order_exact": true,
+    "transformations": [
+      "Inline only the exact _original_dispatch(runtime,journal,job,frame,connected.account) helper call, substitute helper account loads with connected.account, omit its tuple return.",
+      "Split only original boolean-AND Assert nodes into sequential Assert nodes preserving short-circuit failure order.",
+      "Ignore source positions and formatting through ast.dump(include_attributes=False); test decorator and complete test body remain included."
+    ]
+  },
+  "style_source": {
+    "commit": "789a7dcbe2ef8788ecc04d294da2ab1eb71e147c",
+    "file_sha256": "781b61012dfa9b83284569d0cf9b45253ec5811e48a5a0133fe5434aaf1d9706",
+    "git_blob": "663167b8c6b69108fd2b7f70f57d8f516f98bc82",
+    "working_bytes_exact": true
+  },
+  "test_path": "tests/unit/brain/test_canary_context_current.py",
+  "utc": "2026-11-13T05:47:56.202937+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-canary-context-current"
+}

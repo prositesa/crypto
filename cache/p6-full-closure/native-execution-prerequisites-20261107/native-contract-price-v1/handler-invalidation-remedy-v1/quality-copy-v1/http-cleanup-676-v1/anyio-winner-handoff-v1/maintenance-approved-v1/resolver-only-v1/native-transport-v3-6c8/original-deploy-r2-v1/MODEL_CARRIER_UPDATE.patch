@@ -1,0 +1,38 @@
+--- a/tests/unit/scaffold/test_anyio_native_transport_controls.py
++++ b/tests/unit/scaffold/test_anyio_native_transport_controls.py
+@@ -32,7 +32,7 @@
+     (
+         "transport_host_DRAFT.py.txt",
+         "transport_host_DRAFT.py",
+-        "46b4c5d4c5829b26dda19d8b02f92f875624a378c5bfdbac14ecebaf9c653f63",
++        "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd",
+     ),
+     (
+         "sync_state_original_c186.py.txt",
+--- a/tests/data/anyio_native_transport_6c8/transport_host_DRAFT.py.txt
++++ b/tests/data/anyio_native_transport_6c8/transport_host_DRAFT.py.txt
+@@ -206,7 +206,7 @@
+     for field,name in [("bootstrap_receipt_sha256","ACTUAL_BOOTSTRAP.json"),
+                        ("image_receipt_sha256","ACTUAL_IMAGE_JOIN.json"),
+                        ("source_qualification_sha256","ROOT_SOURCE_QUALIFICATION.json"),
+-                       ("local_controls_sha256","longpath-c186/LOCAL_CONTROLS.json")]:
++                       ("local_controls_sha256","original-deploy-r2-v1/LOCAL_CONTROLS.json")]:
+         receipts[field] = json.loads(pinned(BASE/name,document[field]))
+     helper = load_helper(native)
+     bound = helper.envelope(envelope.decode("utf-8"), True)
+@@ -253,12 +253,12 @@
+     require(type(wait_s) in (int,float) and 0 < wait_s <= 7200, "FINITE_MUTEX_WAIT_REQUIRED")
+     require(type(capture) is dict and capture == {}, "EMPTY_CALLER_CAPTURE_REQUIRED")
+     adapter_sha=digest(io(Path(__file__)).read_bytes())
+-    require(ack_path == BASE/"ROOT_DEPLOY_ACK_C186.json", "EXACT_ROOT_ACK_PATH_REQUIRED")
++    require(ack_path == BASE/"original-deploy-r2-v1/ROOT_DEPLOY_ACK.json", "EXACT_ROOT_ACK_PATH_REQUIRED")
+     validate_ack(json.loads(pinned(ack_path,ack_sha256)),binding_sha256,"DEPLOY_TEN_INPUTS",adapter_sha)
+-    intent=io(BASE/"ACTUAL_DEPLOY_INTENT_C186.json")
++    intent=io(BASE/"original-deploy-r2-v1/ACTUAL_DEPLOY_INTENT.json")
+     with intent.open("x",encoding="utf-8") as stream:
+         json.dump({"one_attempt":True,"ack_sha256":ack_sha256,"binding_sha256":binding_sha256},stream)
+-    binding_path=BASE/"BOUND_TRANSPORT_C186.json"
++    binding_path=BASE/"original-deploy-r2-v1/BOUND_TRANSPORT.json"
+     with original_cli(pinned(CLI,CLI_SHA)) as cli:
+         args=cli.build_parser().parse_args(["deploy","--repo",str(R),"--yes","--manifest",SELECTED])
+         host=cli.Host()

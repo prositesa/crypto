@@ -1,0 +1,5 @@
+base origin/main merge-base 0f94522cd, HEAD 789a7dcbe, 2 changed files (1 .py)
+PREGATE-AFFECTED ["tests/unit/brain/test_canary_context_current.py"]
+PREGATE GREEN (static). Now run the focused leg on the 1 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/unit/brain/test_canary_context_current.py

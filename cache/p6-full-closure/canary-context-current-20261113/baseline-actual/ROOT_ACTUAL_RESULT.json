@@ -1,0 +1,37 @@
+{
+  "status": "TERMINAL_CAUSAL_BASELINE_RED",
+  "source_head": "789a7dcbe2ef8788ecc04d294da2ab1eb71e147c",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "failures": [
+    {
+      "id": "tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]",
+      "kind": "failed",
+      "fingerprint": "f1e6df37c186ee182d3b8d831bbb5007157b97ee659f0d7a85eff0117b9bf43f",
+      "lines": [
+        "E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}",
+        "E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"
+      ]
+    }
+  ],
+  "deselected": 0,
+  "source_all2488_public_and_metadata_held": true,
+  "native_or_paid_call": false,
+  "inner_head": "unknown",
+  "inner_head_not_rewritten": true,
+  "own_exact_label_container_absent": true,
+  "original_runtime_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+  "raw_sha256": {
+    "receipt.json": "94c1693679308c8d0c9cabffc6a7e4a5daf515e093578116c1e229bb9c759870",
+    "summary.json": "12cb2d1585882134aae7ea6584e85c4def86ce771f45678b2fa4dddcabf6495a",
+    "pytest-A.log": "3d18212acc2932745f5189d4483acd9d0bbcd568ec6927d4a3397944b68d052c",
+    "OUTER_RESULT.json": "7397e4287a1b0b708b5afd4f8b32c95b45a86ddcc9c3e2a09df04d0d4a60a94e"
+  },
+  "utc": "2026-11-13T05:54:49.247717+00:00"
+}

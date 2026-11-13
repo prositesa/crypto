@@ -1,0 +1,71 @@
+[
+  {
+    "argv": [
+      "ruff",
+      "format",
+      "src/trader/store/repos/paper.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "ruff",
+      "format",
+      "src/trader/risk/native_paper.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "ruff",
+      "format",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "ruff",
+      "format",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 1,
+    "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `C901`, `PLR0912`)\n    --> src\\trader\\store\\repos\\paper.py:4224:19\n     |\n4222 |     error_kind = RepositoryError\n4223 |\n4224 |     def capture(  # noqa: C901, PLR0912 -- One finite before-getter census over the defining supplier and its actually dispatched me\u2026\n     |                   ^^^^^^^^^^^^^^^^^^^^^\n4225 |         paper: PaperRepository,\n4226 |         journal: PaperRiskRepository,\n     |\nhelp: Remove unused `noqa` directive\n     |\n4223 |\n     -     def capture(  # noqa: C901, PLR0912 -- One finite before-getter census over the defining supplier and its actually dispatched methods/globals.\n4224 +     def capture(\n4225 |         paper: PaperRepository,\n     |\n\nimport-shadowed-by-loop-var: Import `field` from line 17 shadowed by loop variable\n   --> tests\\unit\\service\\test_native_paper_system_journal.py:620:9\n    |\n618 |     assert terminal[1].economic_audit_sequence == outcome[\"economic_audit_sequence\"]\n619 |     assert terminal[1].economic_cut_sha256 == outcome[\"economic_cut_sha256\"]\n620 |     for field in (\"result_json\", \"readback_json\"):\n    |         ^^^^^\n621 |         encoded = outcome[field]\n622 |         assert type(encoded) is str\n    |\n\ntoo-many-statements: Too many statements (52 > 50)\n   --> tests\\unit\\service\\test_native_paper_system_journal.py:641:5\n    |\n641 | def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n642 |     initial_inputs: InitialInputs,\n643 |     monkeypatch: pytest.MonkeyPatch,\n    |\n\ntoo-many-statements: Too many statements (55 > 50)\n    --> tests\\unit\\service\\test_native_paper_system_journal.py:1799:5\n     |\n1798 | @contextmanager\n1799 | def _fail_actual_post_full_source(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1800 |     case: InitialCase,\n1801 |     variant: Literal[\"journal\", \"system\", \"primary_observed\"],\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_native_paper_system_journal.py:2046:9\n     |\n2044 |             return\n2045 |         assert actual is code\n2046 |         assert \"post_source\" in parent.f_locals and \"post_error\" in parent.f_locals\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2047 |         journal, writer, cut = (\n2048 |             frame.f_locals[\"journal\"],\n     |\nhelp: Break down assertion into multiple parts\n     |\n2045 |         assert actual is code\n     -         assert \"post_source\" in parent.f_locals and \"post_error\" in parent.f_locals\n2046 +         assert \"post_source\" in parent.f_locals\n2047 +         assert \"post_error\" in parent.f_locals\n2048 |         journal, writer, cut = (\n     |\n\nFound 5 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "src/trader/store/repos/paper.py",
+      "src/trader/risk/native_paper.py",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\store\\repos\\paper.py:4272: error: Item \"None\" of \"Any | None\" has no attribute \"__code__\"  [union-attr]\r\nsrc\\trader\\store\\repos\\paper.py:4273: error: Item \"None\" of \"Any | None\" has no attribute \"__globals__\"  [union-attr]\r\nsrc\\trader\\store\\repos\\paper.py:4277: error: \"None\" not callable  [misc]\r\nFound 3 errors in 1 file (checked 4 source files)\r\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "status": "RED_DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "990528017cce0bebda19647a960381b4a3c200f1",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 0
+  },
+  "observed": {
+    "observation_failed": false,
+    "overflow": false,
+    "retired": true,
+    "rows": [
+      {
+        "accounted": false,
+        "caller": true,
+        "consumed": false,
+        "current_was_read": true,
+        "exact_work": true,
+        "kind": "EXPIRY",
+        "owner_closed": false,
+        "same_backend": true,
+        "same_clock": true,
+        "same_configuration": true,
+        "same_controller": true,
+        "same_controller_clock": true,
+        "same_head": true,
+        "same_market_fields": {
+          "fences": false,
+          "governing": false,
+          "native_quality": true,
+          "observations": false
+        },
+        "same_market_observation_fields": {
+          "book_policy": true,
+          "books": true,
+          "connections": true,
+          "instruments": true,
+          "last_invalidation": true,
+          "legacy_global": false,
+          "legacy_verdicts": false,
+          "listings": true,
+          "quality": false,
+          "quality_policy": true,
+          "risk_listings": true,
+          "schedule": true,
+          "series": true,
+          "series_source": true,
+          "source": true,
+          "store_epoch": true,
+          "watched": true
+        },
+        "same_root": false,
+        "same_root_fields": {
+          "books": true,
+          "clock": false,
+          "contexts": true,
+          "market": false,
+          "receipts": true,
+          "records": true
+        },
+        "same_task": true
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+  },
+  "physical_expiry_outcome": "UNKNOWN_NOT_CAPTURED_BY_THIS_OBSERVER",
+  "exact_label_owned_containers_absent": true,
+  "files": {
+    "ACTUAL_RECEIPT.json": "9ecf28e4d2a51f1d142c39492aa2f7565256695b37794f3e8e171fc00bf4fabb",
+    "ACTUAL_PYTEST_A.log": "6afb9e6734a68540a797610e7017f88733224f87d2e8d5942fee62fc94405c9d",
+    "ACTUAL_SUMMARY.json": "5dd8e66a8feb12b315e687f873daea60ac447cfb95658862b2732873a4d55d75"
+  },
+  "next": "Only scalar no-op/physical flags on SAME original failing work, no guard or deadline change"
+}

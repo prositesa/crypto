@@ -1,0 +1,29 @@
+{
+  "status": "TERMINAL_CAUSAL_BASELINE_RED",
+  "source_head": "d47b2187252d2dda9e771e05cfe8f529d5666a2b",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 2
+  },
+  "deselected": 0,
+  "strict_findings_preserved": [
+    "step pytest-A failed with exit 1",
+    "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]",
+    "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]"
+  ],
+  "measured_boundary": "Original previous canary tuple remains present during newly dispatched original canary; both tests complete their exact two debit/invocation/result/future/pending assertions before failed captured-inflight oracle.",
+  "post_invalid_final_grant_assertion": "UNREACHED_AFTER_INFLIGHT_ORACLE; do not claim separately measured",
+  "own_exact_label_container_absent": true,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "source_all2488_public_and_metadata_held": true,
+  "raw_sha256": {
+    "receipt.json": "8b1abe9920f03eb6c9244bce940f4dd447dfe3497c234776fc267c9f0f917f1e",
+    "summary.json": "bc47b6b966ab1d32b62ee8d57431af2708361733460f553f60c5c1a786c61bcf",
+    "pytest-A.log": "e5450d781967be47efaea58985944b1736a45a65cb183ca760a2efada0e3c5a7",
+    "OUTER_RESULT.json": "9e9e3b4c779551da9c2b73ed98503853c173a7f5107a128a8d990928b9fa5cf5"
+  },
+  "utc": "2026-11-13T06:02:06.298777+00:00"
+}

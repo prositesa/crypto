@@ -1,0 +1,70 @@
+{
+  "head": "c1863841c300bd46692e84824434a6d85a348a4e",
+  "tree": "f2f43b936a1d9b186a0e617ab6860cc66be91498",
+  "label": "PRE-P6-DEPLOY-C186-A",
+  "scope": {
+    "base": "06add968e5ae974cafa82b1bfdfe6585fe7a7469",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_sync_state.py",
+      "tests/unit/test_laptop_consolidation.py"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 1926
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "seconds": 352.6,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 3243,
+      "sha256": "2fc88cf435239f08fb4a300456ca7f5f3875f8a03cf41674684268f374439a91"
+    },
+    "summary.json": {
+      "bytes": 753,
+      "sha256": "015f7f06fe5ca66c4e848236c31acf59dd1b517e1341d56de7faeb33d6cced6d"
+    },
+    "receipt.json": {
+      "bytes": 1451,
+      "sha256": "3e4205129946a2909ad6b0c394c4ab1a05a6a7fc859950f60e724d9ce8a8655b"
+    },
+    "ROOT_START.json": {
+      "bytes": 1035,
+      "sha256": "a72b30e3cab5a284ea81899a7d17da6d3cefa3dbe17074a00620ff50cc9927ea"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 754408,
+      "sha256": "dd7bf84dcfcbb01237344bfdddde82950c940031d934a29b444cc0b36b936c2b"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 754408,
+      "sha256": "dd7bf84dcfcbb01237344bfdddde82950c940031d934a29b444cc0b36b936c2b"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 415,
+      "sha256": "622ad0097b353a5fba82aba375b62c4f2cfe908c37660eff569b91bdf4269801"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3100,
+      "sha256": "770c63d7418fc51f1d74bc63441ec5e18b6e75eea34e9facb9bb5004840d61e1"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "exact_label_absent_tool_chunk": "fe1f27",
+  "not_done": [
+    "Final integrated full gates, review, verified merge, actual transport, whole phase5/6"
+  ]
+}

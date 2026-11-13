@@ -1,0 +1,33 @@
+patches
+                )
+                assert (
+                    tuple(
+                        entry.record
+                        for entry in journal.replay()
+                        if type(entry.record) is AiInvocationRecord
+                    )
+                    == invocations
+                )
+                calls = tuple(
+                    entry.record for entry in journal.replay() if type(entry.record) is AiCallRecord
+                )
+                assert len(calls) == 1
+                assert calls[0].result == result
+                assert channel.sent.empty()
+                final_state = runtime.book.state_record(P, connected.account)
+                assert final_state is not None
+                if revoked:
+>                   assert canary not in runtime._canaries
+E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}
+E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x73fc6d6d5400>._canaries
+
+tests/unit/brain/test_canary_context_current.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]
+1 failed, 1 passed in 2.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T05:51:58.819811+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102920, "steps": {"snapshot": {"exit": 0, "seconds": 25.6, "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}", "files": 2489, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]", "kind": "failed", "fingerprint": "f1e6df37c186ee182d3b8d831bbb5007157b97ee659f0d7a85eff0117b9bf43f", "lines": ["E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}", "E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]
+RED DIAG-P6-CANARY-BASE-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 789a7dcbe DIAG-P6-CANARY-BASE-A (DIAGNOSTIC, not qualifying)

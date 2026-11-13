@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="8" time="0.786" timestamp="2026-11-13T07:50:23.102042+03:00" hostname="NAJI"><testcase classname="tests.unit.scaffold.test_sync_state" name="test_deploy_copy_reads_the_real_deep_source[short]" time="0.021" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_deploy_copy_reads_the_real_deep_source[long]" time="0.008" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_deploy_plan_reads_deep_source_and_checks_it[short]" time="0.154" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_deploy_plan_reads_deep_source_and_checks_it[long]" time="0.009"><failure message="AssertionError: assert ['check: test...e is invalid'] == []&#10;  &#10;  Left contains one more item: 'check: test failed: C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe: NotADirectoryError: [WinError 267] The directory name is invalid'&#10;  Use -v to get more diff">deploy_io_case = (Context(repo=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/sync-deploy-longpath-20261113/windows-actual/t...r=('/data/recorder/venv/bin/python', '-I', '/home/trader/check.py', '--self test;x'), restart=None),), refused=()), [])
+
+    def test_deploy_plan_reads_deep_source_and_checks_it(
+        deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+    ) -&gt; None:
+        ctx, manifest, copied = deploy_io_case
+        plan = sync.deploy_plan(ctx, manifest, ())
+&gt;       assert plan.refused == []
+E       AssertionError: assert ['check: test...e is invalid'] == []
+E         
+E         Left contains one more item: 'check: test failed: C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe: NotADirectoryError: [WinError 267] The directory name is invalid'
+E         Use -v to get more diff
+
+tests\unit\scaffold\test_sync_state.py:1342: AssertionError</failure></testcase><testcase classname="tests.unit.scaffold.test_sync_state" name="test_deploy_test_child_reads_from_deep_working_directory[short]" time="0.074" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_deploy_test_child_reads_from_deep_working_directory[long]" time="0.007"><failure message="assert {TestSpec(cwd...e is invalid'} == {}&#10;  &#10;  Left contains 1 more item:&#10;  {TestSpec(cwd='cache/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', argv=('{python}', '-I', '-c', &quot;from pathlib import Path; assert Path('check.py').read_bytes() == b'public deployment fixture\\n'&quot;)): 'test '&#10;                                                                                                                ...&#10;  &#10;  ...Full output truncated (11 lines hidden), use '-vv' to show">deploy_io_case = (Context(repo=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/sync-deploy-longpath-20261113/windows-actual/t...r=('/data/recorder/venv/bin/python', '-I', '/home/trader/check.py', '--self test;x'), restart=None),), refused=()), [])
+
+    def test_deploy_test_child_reads_from_deep_working_directory(
+        deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+    ) -&gt; None:
+        ctx, manifest, copied = deploy_io_case
+&gt;       assert sync.run_tests(ctx, manifest.entries) == {}
+E       assert {TestSpec(cwd...e is invalid'} == {}
+E         
+E         Left contains 1 more item:
+E         {TestSpec(cwd='cache/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', argv=('{python}', '-I', '-c', "from pathlib import Path; assert Path('check.py').read_bytes() == b'public deployment fixture\\n'")): 'test '
+E                                                                                                                       ...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+tests\unit\scaffold\test_sync_state.py:1351: AssertionError</failure></testcase><testcase classname="tests.unit.scaffold.test_sync_state" name="test_inventory_compares_the_real_deep_source[short]" time="0.006" /><testcase classname="tests.unit.scaffold.test_sync_state" name="test_inventory_compares_the_real_deep_source[long]" time="0.007" /></testsuite></testsuites>

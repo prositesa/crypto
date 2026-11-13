@@ -1,0 +1,33 @@
+def _make_primary_query_order() -> Callable[[], Callable[..., Awaitable[OrderEvidence | None]]]:
+    module = sys.modules["trader.execution.tools"]
+    namespace = vars(module)
+    operation = _query_order
+    role = (
+        operation.__code__, operation.__globals__, operation.__closure__,
+        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
+        operation.__defaults__, operation.__kwdefaults__,
+    )
+    aliases = tuple((name, namespace[name]) for name in (
+        "VenueResult", "VenueOrder", "OrderEvidence", "EvidenceSource", "OutcomeClass", "ToolError",
+    ))
+
+    def require() -> Callable[..., Awaitable[OrderEvidence | None]]:
+        if (
+            sys.modules.get("trader.execution.tools") is not module
+            or namespace.get("query_order") is not operation
+            or _query_order is not operation
+            or operation.__code__ is not role[0] or operation.__globals__ is not role[1]
+            or operation.__closure__ is not role[2]
+            or operation.__defaults__ is not role[4] or operation.__kwdefaults__ is not role[5]
+            or any(cell.cell_contents is not value for cell, value in zip(operation.__closure__ or (), role[3], strict=True))
+            or any(namespace.get(name) is not value for name, value in aliases)
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_QUERY_ORIGINAL_TOOL_REQUIRED")
+        return operation
+
+    return require
+
+
+_primary_query_order = _make_primary_query_order()
+
+

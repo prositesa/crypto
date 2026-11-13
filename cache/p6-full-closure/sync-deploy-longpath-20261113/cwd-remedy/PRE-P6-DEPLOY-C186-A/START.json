@@ -1,0 +1,28 @@
+{
+  "head": "c1863841c300bd46692e84824434a6d85a348a4e",
+  "tree": "f2f43b936a1d9b186a0e617ab6860cc66be91498",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-longpath-c186-pg",
+  "label": "PRE-P6-DEPLOY-C186-A",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "PRE-P6-DEPLOY-C186-A",
+    "--",
+    "tests/architecture",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py",
+    "tests/unit/test_laptop_consolidation.py"
+  ],
+  "actual_affected_paths": [
+    "tests/architecture",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py",
+    "tests/unit/test_laptop_consolidation.py"
+  ],
+  "scope": "CURRENT_FULL_AFFECTED_NO_DIAGNOSTIC_OR_BASE_OVERRIDE",
+  "pregate_result_sha256": "ea0fe9c728585c9022208333b4fb6756d9a91f26ce3ab654cca55d58cd4802db",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "no_reserved_literal_request": true
+}

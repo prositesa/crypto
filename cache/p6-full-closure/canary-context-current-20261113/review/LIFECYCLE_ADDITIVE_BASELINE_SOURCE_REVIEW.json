@@ -1,0 +1,62 @@
+{
+  "actions": {
+    "native_or_provider_operations": false,
+    "only_write": "This review JSON under the leased review directory.",
+    "runtime_tests_or_static_check_tools": false,
+    "source_test_or_git_handoff_writes": false
+  },
+  "format": "p6.canary-lifecycle-additive-independent-source-review.v1",
+  "frozen_product": {
+    "path": "src/trader/agent/brain/runtime.py",
+    "sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb"
+  },
+  "literal_selectors": [
+    {
+      "function": "test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion",
+      "literal_cases": [
+        false,
+        true
+      ],
+      "parametrize_name": "valid_second",
+      "reserved_request_name_absent": true
+    }
+  ],
+  "old_named_function_AST_exact": {
+    "_original_dispatch": true,
+    "test_original_canary_completion_cannot_restore_a_revoked_status": true
+  },
+  "prior_source": {
+    "commit": "789a7dcbe2ef8788ecc04d294da2ab1eb71e147c",
+    "sha256": "781b61012dfa9b83284569d0cf9b45253ec5811e48a5a0133fe5434aaf1d9706"
+  },
+  "remaining": [
+    "Root actual frozen-old-product baseline result for exactly the two newly added cases",
+    "No retest-invalidation source credit before actual causal RED",
+    "Final product repair source review and appropriate current tests/gates remain separate"
+  ],
+  "review": {
+    "expected_assertions": "Old grant must be absent during retest; only the current valid second answer may restore grant+OK; invalid echo remains absent/CHECKING.",
+    "findings": [],
+    "genuine_initial_success": "Real original dispatch/result through existing fixture/producer/publisher establishes initial canary+OK.",
+    "no_configuration_busy_bypass": true,
+    "no_native_or_provider_claim": true,
+    "no_private_receipt_replacement": true,
+    "old_source_preserved": true,
+    "oracle_order": "Capture prior grant during second in-flight call, then consume original correct or wrong-echo result with matching output SHA and outcomeOK/no reason. Verify both original debits/invocations/results, counts2/inflight0/pending retired/no extra frame before judging grant withdrawal.",
+    "second_dispatch": "Original registered provider min-gap advanced by its actual setting plus1ns; second original unique request uses explicit PROBE intent and actual CALL_INVOKE. No timeout or budget alteration."
+  },
+  "reviewed_source": {
+    "commit": "d47b2187252d2dda9e771e05cfe8f529d5666a2b",
+    "path": "tests/unit/brain/test_canary_context_current.py",
+    "sha256": "a67f3207b8133becfd5beede7cb1a8e7645004c455f9ee676b4f158a128bacf5",
+    "working_test_exact": true
+  },
+  "reviewer": "/root/p6_acceptance_audit",
+  "scope": "Additive second-PROBE lifecycle baseline, not current uncommitted product repair or runtime acceptance.",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "utc": "2026-11-13T06:01:56.567004+00:00",
+  "working_product_is_separate_unreviewed_WIP": {
+    "excluded_from_this_source_review": true,
+    "sha256": "fb099e0246cbda13a03bb24e3403d04f519d1224b9957068b0eae7d69a739b68"
+  }
+}

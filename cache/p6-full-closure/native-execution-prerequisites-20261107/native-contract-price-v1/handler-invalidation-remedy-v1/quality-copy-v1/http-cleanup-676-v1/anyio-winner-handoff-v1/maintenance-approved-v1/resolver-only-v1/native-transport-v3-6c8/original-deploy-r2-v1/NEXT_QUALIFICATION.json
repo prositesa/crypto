@@ -1,0 +1,14 @@
+{
+  "no_success_flags_created": true,
+  "proposed_current20": "Apply only MODEL_CARRIER_UPDATE.patch under Root claimed PR179 scope, freeze/pre-gate with original tools, then run current20 Linux x86 via original receipt tool. No Windows tests/native runner.",
+  "reason": "Current controls bind full host bytes; four local path literals change host digest. Old20 PASS/native20 remain retained but cannot be copied to new-host PASS flags.",
+  "required_after_run": [
+    "Actual current model20 result raw receipt on new frozen carrier",
+    "ROOT_CURRENT_MODEL20_RESULT.json exact bytes copied with original provenance",
+    "New LOCAL_CONTROLS.json honestly derived from actual current result and host SHA",
+    "Root integrated source review plus binding inverse",
+    "Publish actual new binding and Root ACK/release only after P5 exact caller/binding/qualification ACK"
+  ],
+  "reuse_scope": "Native helperc0e49/after0dbc/originalCLIba25/model methods56262 and exact actual ten original public inputs remain unchanged; no repeat native helper20 or prior CLI1926/Windows8.",
+  "status": "PROPOSED_UNRUN"
+}

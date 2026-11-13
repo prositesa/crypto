@@ -1,0 +1,34 @@
+base origin/main merge-base 0f94522cd, HEAD 58d9a7b40, 2 changed files (1 .py)
+PREGATE RED:
+ - ruff check:
+      |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  128 |                 assert channel.sent.empty()
+  129 |                 final_state = runtime.book.state_record(P, connected.account)
+      |
+  help: Break down assertion into multiple parts
+      |
+  126 |                 )
+      -                 assert len(calls) == 1 and calls[0].result == result
+  127 +                 assert len(calls) == 1
+  128 +                 assert calls[0].result == result
+  129 |                 assert channel.sent.empty()
+      |
+  
+  Found 5 errors.
+  [*] 3 fixable with the `--fix` option.
+ - ruff format --check:
+  119 +                     )
+  120 +                     == dispatches
+  121 +                 )
+  122 +                 assert (
+  123 +                     tuple(
+  124 +                         entry.record
+  125 +                         for entry in journal.replay()
+  126 +                         if type(entry.record) is AiInvocationRecord
+  127 +                     )
+  128 +                     == invocations
+  129 +                 )
+  130 |                 calls = tuple(
+      |
+  
+  1 file would be reformatted

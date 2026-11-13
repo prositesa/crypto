@@ -1,0 +1,210 @@
+    def _primary_read_check(self, writer: WriterConnection, deadline_ns: int) -> Callable[[], None]:
+        self._verify_native_owner()
+        owner, clock = self.owner, self.owner.clock
+        if type(deadline_ns) is not int or deadline_ns <= 0 or not owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_PRIMARY_ORIGINAL_PHYSICAL_READ_REQUIRED")
+
+        def check() -> None:
+            self._verify_native_owner()
+            if self.owner is not owner or owner.clock is not clock or not owner.audit_connection_is_owned(writer):
+                raise RepositoryConflictError("PAPER_PRIMARY_ORIGINAL_PHYSICAL_READ_REQUIRED")
+            if clock.monotonic_ns() >= deadline_ns:
+                raise NativePaperPrimaryReadDeadlineError("PAPER_PRIMARY_PHYSICAL_READ_DEADLINE_EXPIRED")
+
+        check()
+        return check
+
+    def _read_native_primary_stage(
+        self, writer: WriterConnection, history: _NativeFlatHistory,
+        repository: NativePaperRiskRepository, *, deadline_ns: int,
+    ) -> tuple[DispatchKey, ...]:
+        if writer.transaction_active or repository is not self._native_owner:
+            raise RepositoryConflictError("PAPER_PRIMARY_STAGE_ORIGINAL_COMMITTED_READER_REQUIRED")
+        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            journal, current = self._risk, self._risk_publication
+            if journal is None or current is None or history.risk is None:
+                raise AuditIntegrityError("PAPER_PRIMARY_STAGE_NATIVE_HISTORY_REQUIRED")
+            machine = repository.machine_snapshot()
+            if machine.publication_id != current.event_id or history.risk.risk_publication_id != current.event_id:
+                raise RepositoryConflictError("PAPER_PRIMARY_STAGE_CURRENT_HISTORY_REQUIRED")
+            debts = journal.primary_effects_pending(writer, current)
+            required = {EffectKind.VERIFY_ORDER, EffectKind.FREEZE_ENTRY, EffectKind.ADOPT, EffectKind.TWO_STABLE_READS}
+            debt_keys: set[DispatchKey] = set()
+            states = dict(machine.dispatch_states)
+            for debt in debts:
+                writer.check_read_budget()
+                if any(effect.kind in required for effect in debt.effects):
+                    if states.get(debt.dispatch_key) != "SENT":
+                        raise AuditIntegrityError("PAPER_PRIMARY_STAGE_UNSENT_QUERY_DEBT")
+                    debt_keys.add(debt.dispatch_key)
+            rows = []
+            orders = dict(machine.orders)
+            for key, body in machine.dispatches:
+                writer.check_read_budget()
+                if key.purpose is not DispatchPurpose.PRIMARY:
+                    continue
+                record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+                raw = orders.get(key)
+                if raw is None:
+                    raise AuditIntegrityError("PAPER_PRIMARY_STAGE_ORIGINAL_ORDER_REQUIRED")
+                order = TypeAdapter(OrderRecord).validate_json(raw, strict=True)
+                if states.get(key) == "SENT" and (order.state not in TERMINAL or key in debt_keys):
+                    queries = journal.verified_queries(writer, key)
+                    last = None if not queries else queries[-1].event.sequence
+                    rows.append((last is not None, 0 if last is None else last, canonical_bytes(record.body()), key))
+            writer.check_read_budget()
+            return tuple(row[3] for row in sorted(rows, key=lambda row: row[:3]))
+
+    def _native_primary_query_plan(
+        self, writer: WriterConnection, repository: NativePaperRiskRepository,
+        key: DispatchKey, *, deadline_ns: int,
+    ) -> tuple[object, NativePaperMachineSnapshot, DispatchRecord, PaperSaved, NativePaperSourceV2]:
+        if writer.transaction_active or repository is not self._native_owner:
+            raise RepositoryConflictError("PAPER_PRIMARY_QUERY_ORIGINAL_COMMITTED_READER_REQUIRED")
+        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            current, journal, cut = self._risk_publication, self._risk, self._financial_cut
+            if current is None or journal is None or cut is None or type(key) is not DispatchKey:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_CURRENT_PUBLICATION_REQUIRED")
+            root, machine = repository._capture_root(), repository.machine_snapshot()
+            raw = dict(machine.dispatches).get(key)
+            if raw is None or dict(machine.dispatch_states).get(key) != "SENT":
+                raise RepositoryConflictError("PAPER_PRIMARY_QUERY_ORIGINAL_SENT_REQUIRED")
+            record = DispatchRecord.from_body(loads_strict(raw.encode("ascii")))
+            chain = self._chains.get(_scope(record.scope))
+            source = self._primary_query_source(writer, journal, cut)
+            if (
+                chain is None or record.key.purpose is not DispatchPurpose.PRIMARY
+                or current.event_id != machine.publication_id
+                or source != repository._source
+                or source.risk_audit_head != root.head
+                or source.risk_revision != root.books[RiskBook.PAPER].revision
+                or source.reservation_ledger != root.books[RiskBook.PAPER].ledger
+            ):
+                raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED")
+            writer.check_read_budget()
+            return root, machine, record, chain.latest, source
+
+    def _primary_query_source(self, writer: WriterConnection, journal: PaperRiskRepository, cut: PaperFinancialCut) -> NativePaperSourceV2:
+        self._verify_native_owner()
+        backend = self._native_backend
+        if type(backend) is not NativePaperBackend:
+            raise RepositoryError("PAPER_PRIMARY_ORIGINAL_BACKEND_REQUIRED")
+        NativePaperBackend.check_metadata(backend)
+        issuer = backend._issuer
+        issuer.canonical(current=False)
+        capture = next(operation for name, operation, _code, _globals, _bound in issuer.economic if name == "_native_journal_source")
+        return cast("NativePaperSourceV2", capture(self, journal, writer, cut))
+
+    def _native_primary_stage_debts(self, writer: WriterConnection, *, deadline_ns: int) -> tuple[PaperPrimaryEffectDebt, ...]:
+        if writer.transaction_active:
+            raise RepositoryConflictError("PAPER_PRIMARY_STAGE_ORIGINAL_COMMITTED_READER_REQUIRED")
+        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            journal, current = self._risk, self._risk_publication
+            if journal is None or current is None:
+                raise AuditIntegrityError("PAPER_PRIMARY_STAGE_NATIVE_HISTORY_REQUIRED")
+            return journal.primary_effects_pending(writer, current)
+
+    def _publish_native_primary_query(
+        self, work: NativePaperWork, captured: _NativePaperQueryInput,
+    ) -> PaperObservedCalculation:
+        """Same owned Writer FULL for one authenticated QUERY, without a venue write."""
+        if (
+            type(work) is not NativePaperWork or work._owner is not self._native_owner
+            or work._backend is not self._native_backend or work._kind is not NativePaperWorkKind.JOURNAL
+        ):
+            raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_WORK_REQUIRED")
+        work.check(caller=False)
+        self._verify_native_owner()
+        _check_native_paper_journal(work._capture.journal, caller=False)
+        owner, financial, clock = self.owner, self.financial, self.owner.clock
+
+        def publish(writer: WriterConnection) -> PaperObservedCalculation:
+            if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+                raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+            check = self._primary_read_check(writer, captured.deadline_ns)
+            with writer.read_budget(check):
+                self._sync(writer, self._financial_scopes)
+                before, trusted = self._fingerprint(writer), self._trust
+                journal, current, cut = self._risk, self._risk_publication, self._financial_cut
+                if journal is None or current is None or cut is None:
+                    raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
+                digest = work._capture.risk_digest
+                machine = self._capture_machine_pending(writer, digest)
+                served = self._primary_query_saved(writer, {"plan_origin_json": captured.origin_json})
+                if (
+                    machine != captured.machine or current.event_id != captured.machine.publication_id
+                    or captured.repository is not work._owner or captured.root is not work._before
+                    or served is not captured.served
+                    or self._primary_query_source(writer, journal, cut) != captured.source_before
+                ):
+                    raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_CAPTURE_CHANGED")
+                calculated = prepare_native_paper_query(
+                    captured.root, machine, captured.record, captured.evidence,
+                    captured.origin_json, captured.served, parent=digest,
+                )
+                value = _native_primary_query_value(machine, captured, calculated, current, cut)
+                step = calculated.step
+            with writer.transaction():
+                with writer.read_budget(check):
+                    work.check(caller=False)
+                    if (
+                        self._fingerprint(writer) != before or self.owner is not owner
+                        or self.financial is not financial or owner.clock is not clock
+                        or self._risk_publication is not current or self._financial_cut is not cut
+                        or self._primary_query_saved(writer, {"plan_origin_json": captured.origin_json}) is not captured.served
+                        or captured.repository._source != captured.source_before
+                    ):
+                        raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CAPTURE_CHANGED_BEFORE_EFFECT")
+                    journal._check_primary_query(writer, value, captured.served)
+                if journal.append_records_pending(writer, value, query_served=captured.served):
+                    raise RepositoryConflictError("PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD")
+                publication_id = journal.publish_pending(
+                    writer, value, cut, query_served=captured.served, read_check=check,
+                )
+                with writer.read_budget(check):
+                    machine_after = journal.preview_machine(value)
+                    checkpoint = native_paper_machine_snapshot_type()(
+                        publication_id, digest if step is None else sha256(step).hexdigest(),
+                        machine_after.dispatches, machine_after.orders, machine_after.dispatch_states,
+                    )
+            after = self._fingerprint(writer)
+            if (
+                trusted is not None and self._trust is trusted and trusted.writer() is writer
+                and trusted.fingerprint == before and after[1] == before[1]
+            ):
+                self._trust = _Trust(weakref.ref(writer), after)
+            else:
+                self._trust = None
+            post_source: NativePaperSourceV2 | None = None
+            post_error: BaseException | None = None
+            try:
+                issuer = work._capture.backend._issuer
+                issuer.canonical(current=False)
+                capture_source = next(operation for name, operation, _code, _globals, _bound in issuer.economic if name == "_native_journal_source")
+                with writer.read_budget(check):
+                    self._sync(writer, self._financial_scopes)
+                    post_cut = self._financial_cut
+                    if post_cut is None:
+                        raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")
+                    post_source = capture_source(self, journal, writer, post_cut)
+            except BaseException as failure:
+                post_error = failure
+            receipt = _issue_native_paper_journal_commit(work, calculated, owner, publication_id, checkpoint, source=post_source)
+            self._native_commits[work] = receipt
+            self._native_machine_commits[work] = receipt, checkpoint
+            self._native_journal_sources[work] = post_source, post_error
+            work._machine_snapshot, work._physical_commit = checkpoint, receipt
+            _account_native_paper_journal(work._owner, work, receipt)
+            if post_error is not None:
+                raise post_error
+            work._publication, work._cut = self._risk_publication, self._financial_cut
+            return calculated
+
+        result = owner.call(publish)
+        self._native_returns[work] = result
+        work._physical_result = result
+        return result
+

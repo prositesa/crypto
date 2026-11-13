@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P6-CANARY-BASE-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]"
+ ],
+ "started_utc": "2026-11-13T05:51:58.819811+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 102920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.6,
+   "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}",
+   "files": 2489,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 4.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]",
+      "kind": "failed",
+      "fingerprint": "f1e6df37c186ee182d3b8d831bbb5007157b97ee659f0d7a85eff0117b9bf43f",
+      "lines": [
+       "E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}",
+       "E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

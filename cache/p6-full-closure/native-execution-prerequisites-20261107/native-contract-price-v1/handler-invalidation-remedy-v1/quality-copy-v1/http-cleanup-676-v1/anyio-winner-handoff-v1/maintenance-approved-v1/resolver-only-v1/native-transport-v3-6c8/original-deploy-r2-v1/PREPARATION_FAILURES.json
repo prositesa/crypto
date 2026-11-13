@@ -1,0 +1,12 @@
+{
+  "facts": [
+    {
+      "command": "Get-Content tests/data/anyio_native_transport_6c8/transport_host_DRAFT.py.txt from canonical main",
+      "correction": "All subsequent model reads from existing p5-anyio-native-transport-controls worktree",
+      "effects": "READ_ONLY_NO_WRITE_NO_TEST_NO_NATIVE",
+      "kind": "WRONG_READ_CONTEXT",
+      "outcome": "Path not found; file exists only on PR179 carrier"
+    }
+  ],
+  "status": "PREPARATION_READ_FAILURE_RETAINED"
+}

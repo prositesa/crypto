@@ -1,0 +1,50 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+cachedir: C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\sync-deploy-longpath-20261113\windows-actual\pytest-cache
+rootdir: C:\Users\NSDAA\CRYPTO\.claude\worktrees\run-p6-longpath-317-pg
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collected 8 items
+
+tests\unit\scaffold\test_sync_state.py ...F.F..                          [100%]
+
+================================== FAILURES ===================================
+___________ test_deploy_plan_reads_deep_source_and_checks_it[long] ____________
+
+deploy_io_case = (Context(repo=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/sync-deploy-longpath-20261113/windows-actual/t...r=('/data/recorder/venv/bin/python', '-I', '/home/trader/check.py', '--self test;x'), restart=None),), refused=()), [])
+
+    def test_deploy_plan_reads_deep_source_and_checks_it(
+        deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+    ) -> None:
+        ctx, manifest, copied = deploy_io_case
+        plan = sync.deploy_plan(ctx, manifest, ())
+>       assert plan.refused == []
+E       AssertionError: assert ['check: test...e is invalid'] == []
+E         
+E         Left contains one more item: 'check: test failed: C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe: NotADirectoryError: [WinError 267] The directory name is invalid'
+E         Use -v to get more diff
+
+tests\unit\scaffold\test_sync_state.py:1342: AssertionError
+_______ test_deploy_test_child_reads_from_deep_working_directory[long] ________
+
+deploy_io_case = (Context(repo=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/sync-deploy-longpath-20261113/windows-actual/t...r=('/data/recorder/venv/bin/python', '-I', '/home/trader/check.py', '--self test;x'), restart=None),), refused=()), [])
+
+    def test_deploy_test_child_reads_from_deep_working_directory(
+        deploy_io_case: tuple[Context, sync.Manifest, list[bytes]],
+    ) -> None:
+        ctx, manifest, copied = deploy_io_case
+>       assert sync.run_tests(ctx, manifest.entries) == {}
+E       assert {TestSpec(cwd...e is invalid'} == {}
+E         
+E         Left contains 1 more item:
+E         {TestSpec(cwd='cache/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/owned-input-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', argv=('{python}', '-I', '-c', "from pathlib import Path; assert Path('check.py').read_bytes() == b'public deployment fixture\\n'")): 'test '
+E                                                                                                                       ...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+tests\unit\scaffold\test_sync_state.py:1351: AssertionError
+- generated xml file: C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\sync-deploy-longpath-20261113\windows-actual\junit.xml -
+=========================== short test summary info ===========================
+FAILED tests/unit/scaffold/test_sync_state.py::test_deploy_plan_reads_deep_source_and_checks_it[long]
+FAILED tests/unit/scaffold/test_sync_state.py::test_deploy_test_child_reads_from_deep_working_directory[long]
+========================= 2 failed, 6 passed in 0.79s =========================

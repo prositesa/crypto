@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-longpath-c186-pg",
+ "label": "PRE-P6-DEPLOY-C186-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-DEPLOY-C186-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T05:00:29Z",
+  "head": "c1863841c300bd46692e84824434a6d85a348a4e",
+  "tree": "f2f43b936a1d9b186a0e617ab6860cc66be91498",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "016f78bec37bfe6ba2465743e8f8d23210b7544d78c6b3737ca6359e1aa10930"
+ },
+ "after": {
+  "utc": "2026-11-13T05:07:09Z",
+  "head": "c1863841c300bd46692e84824434a6d85a348a4e",
+  "tree": "f2f43b936a1d9b186a0e617ab6860cc66be91498",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "016f78bec37bfe6ba2465743e8f8d23210b7544d78c6b3737ca6359e1aa10930"
+ },
+ "scope": {
+  "base": "06add968e5ae974cafa82b1bfdfe6585fe7a7469",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py",
+   "tests/unit/test_laptop_consolidation.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-DEPLOY-C186-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

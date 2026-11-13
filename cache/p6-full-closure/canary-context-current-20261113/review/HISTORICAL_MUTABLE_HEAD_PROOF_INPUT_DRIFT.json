@@ -1,0 +1,12 @@
+{
+  "cause": "The initial read-only normalization script read mutable HEAD after Root had committed the style-only source. It therefore compared the already-extracted helper version to itself while inlining only one side. Its assumed original source was not the reviewed 8a003a66 input.",
+  "disposition": "No source-only bridge was accepted from this result. Corrected proof uses immutable original commit and asserts its exact old SHA before normalization. No test, product change, retry of a runtime test, or acceptance result arose from either proof.",
+  "format": "p6.canary-source-review-proof-input-drift.v1",
+  "observed_output": {
+    "new_sha256": "781b61012dfa9b83284569d0cf9b45253ec5811e48a5a0133fe5434aaf1d9706",
+    "old_sha256": "781b61012dfa9b83284569d0cf9b45253ec5811e48a5a0133fe5434aaf1d9706",
+    "product_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+    "test_body_exact_after_helper_inlining_and_assert_split_normalization": false
+  },
+  "status": "HISTORICAL_REVIEW_HARNESS_INPUT_DRIFT_NOT_PRODUCT_OR_RUNTIME_FAILURE"
+}

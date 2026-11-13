@@ -1,0 +1,104 @@
+{
+  "format": "p6.canary-author-retained-failures.v1",
+  "original_baselines": {
+    "baseline-actual/ROOT_ACTUAL_RESULT.json": {
+      "bytes": 1821,
+      "receipt": {
+        "deselected": 0,
+        "failures": [
+          {
+            "fingerprint": "f1e6df37c186ee182d3b8d831bbb5007157b97ee659f0d7a85eff0117b9bf43f",
+            "id": "tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]",
+            "kind": "failed",
+            "lines": [
+              "E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}",
+              "E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"
+            ]
+          }
+        ],
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "inner_head": "unknown",
+        "inner_head_not_rewritten": true,
+        "machine": "x86_64",
+        "native_or_paid_call": false,
+        "original_runtime_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "own_exact_label_container_absent": true,
+        "python": "3.14.8",
+        "raw_sha256": {
+          "OUTER_RESULT.json": "7397e4287a1b0b708b5afd4f8b32c95b45a86ddcc9c3e2a09df04d0d4a60a94e",
+          "pytest-A.log": "3d18212acc2932745f5189d4483acd9d0bbcd568ec6927d4a3397944b68d052c",
+          "receipt.json": "94c1693679308c8d0c9cabffc6a7e4a5daf515e093578116c1e229bb9c759870",
+          "summary.json": "12cb2d1585882134aae7ea6584e85c4def86ce771f45678b2fa4dddcabf6495a"
+        },
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+        "source_all2488_public_and_metadata_held": true,
+        "source_head": "789a7dcbe2ef8788ecc04d294da2ab1eb71e147c",
+        "status": "TERMINAL_CAUSAL_BASELINE_RED",
+        "utc": "2026-11-13T05:54:49.247717+00:00"
+      },
+      "sha256": "1c2b0017d4208039b2bf270fa4e4d50b0b7efff6934827da069fc0d17c141986"
+    },
+    "retest-baseline-actual/ROOT_ACTUAL_RESULT.json": {
+      "bytes": 1641,
+      "receipt": {
+        "deselected": 0,
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "machine": "x86_64",
+        "measured_boundary": "Original previous canary tuple remains present during newly dispatched original canary; both tests complete their exact two debit/invocation/result/future/pending assertions before failed captured-inflight oracle.",
+        "outcomes": {
+          "failed": 2
+        },
+        "own_exact_label_container_absent": true,
+        "post_invalid_final_grant_assertion": "UNREACHED_AFTER_INFLIGHT_ORACLE; do not claim separately measured",
+        "python": "3.14.8",
+        "raw_sha256": {
+          "OUTER_RESULT.json": "9e9e3b4c779551da9c2b73ed98503853c173a7f5107a128a8d990928b9fa5cf5",
+          "pytest-A.log": "e5450d781967be47efaea58985944b1736a45a65cb183ca760a2efada0e3c5a7",
+          "receipt.json": "8b1abe9920f03eb6c9244bce940f4dd447dfe3497c234776fc267c9f0f917f1e",
+          "summary.json": "bc47b6b966ab1d32b62ee8d57431af2708361733460f553f60c5c1a786c61bcf"
+        },
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+        "source_all2488_public_and_metadata_held": true,
+        "source_head": "d47b2187252d2dda9e771e05cfe8f529d5666a2b",
+        "status": "TERMINAL_CAUSAL_BASELINE_RED",
+        "strict_findings_preserved": [
+          "step pytest-A failed with exit 1",
+          "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+          "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]",
+          "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]"
+        ],
+        "utc": "2026-11-13T06:02:06.298777+00:00"
+      },
+      "sha256": "7a186e052369169785798d5d6681530a85a7ce706bdd845967a05c7b276c2636"
+    }
+  },
+  "retest_original_scope_limit": "Both original second-call controls completed accounting before failing old_grant_in_flight; later malformed final-grant assertion was UNREACHED. Preserve strict zero-pass finding in original receipt; do not relabel it separately measured.",
+  "source_preparation_events": [
+    {
+      "description": "Five Ruff issues (statement counts and composite assertions) and formatting; runtime unrun at that checkpoint; parent retains raw log.",
+      "kind": "INITIAL_BASELINE_PREGATE_STATIC_RED",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\baseline-pregate\\PREGATE.stdout.log"
+    },
+    {
+      "description": "One Ruff I001 before import sorting; no test execution. Original command stdout not persisted as raw bytes by author; no raw-hash claim.",
+      "kind": "ADDITIVE_TEST_IMPORT_SORT_REFUSAL"
+    },
+    {
+      "description": "redundant-expr on final self.available reread after early property narrowing; corrected by retaining initial owner sample in local variable and keeping final actual owner reread. No test execution. Original stdout not persisted as raw bytes by author.",
+      "kind": "CONTEXT_FENCE_MYPY_REFUSAL"
+    },
+    {
+      "description": "Proof initially added an extra trailing newline when removing additive functions; code unchanged, proof corrected and exact original781b6101 recovered. Original failed proof output not persisted.",
+      "kind": "TEST_INVERSE_PROOF_REFUSAL"
+    },
+    {
+      "description": "Proof initially expected an extra blank separator after new helper; code unchanged, proof corrected and exact originale08e0bd9 recovered. Original failed proof output not persisted.",
+      "kind": "PRODUCT_INVERSE_PROOF_REFUSAL"
+    }
+  ],
+  "status": "HISTORICAL_PRESERVED_NOT_REJUDGED"
+}

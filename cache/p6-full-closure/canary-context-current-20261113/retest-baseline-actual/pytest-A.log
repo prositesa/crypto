@@ -1,0 +1,293 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_new_canary_withdraws_the_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_new_canary_withdraws_the_0/owned-status-context-DATA')
+valid_second = False
+
+    @pytest.mark.parametrize("valid_second", [False, True])
+    def test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion(
+        tmp_path: Path, owned_status_files: Path, valid_second: bool
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            directory = tmp_path / "journal"
+            directory.mkdir(mode=0o700)
+            with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    runtime.bind_invocations(
+                        CoreInvocationProducer(journal, clock, publisher=owner_data.publisher)
+                    )
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    await runtime.start()
+                    first_job, first_result, canary = await _successful_original_probe(
+                        runtime, journal, clock, connected, channel
+                    )
+                    clock.advance_ns(runtime.settings.budget(P).min_gap_s * NS_PER_S + 1)
+                    second_job = replace(connected.probe(clock, 1), invocation=InvocationIntent.probe())
+                    assert second_job.request.request_id != first_job.request.request_id
+                    future = runtime.submit(second_job)
+                    async with asyncio.timeout(2):
+                        frame = await channel.sent.get()
+                    assert frame.verb is LinkVerb.CALL_INVOKE
+                    assert type(frame.body) is BrainInvocationV1
+                    assert frame.body.request == second_job.request
+                    assert frame.body.context.kind is InvocationKind.PROBE
+                    assert frame.body.context.probe_only
+                    # Capture, then finish the exact original call before judging
+                    # whether an older successful probe survived this new dispatch.
+                    old_grant_in_flight = canary in runtime._canaries
+                    second_result = connected.answer(clock, second_job)
+                    if not valid_second:
+                        wrong_echo = '{"ok":true,"echo":"wrong-echo"}'
+                        second_result = connected.answer(
+                            clock,
+                            second_job,
+                            output_json=wrong_echo,
+                            output_sha256=hashlib.sha256(wrong_echo.encode("utf-8")).hexdigest(),
+                        )
+                    assert second_result.outcome is CallOutcome.OK
+                    assert second_result.reason is None
+                    receipt = runtime.receive(connected.session, second_result)
+                    assert receipt is not None
+                    assert receipt is await future
+                    assert receipt.result == second_result
+                    _two_original_completions(
+                        runtime, journal, channel, first_job, first_result, second_job, second_result
+                    )
+                    state = runtime.book.state_record(P, connected.account)
+                    assert state is not None
+                    assert not old_grant_in_flight
+                    if valid_second:
+                        assert canary in runtime._canaries
+                        assert state.state is ProviderBookState.OK
+                    else:
+                        assert canary not in runtime._canaries
+                        assert state.state is ProviderBookState.CHECKING
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_canary_context_current.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            runtime = owner(journal, clock)
+            async with status_data.owned_runtime(
+                runtime, owned_status_files, tmp_path
+            ) as owner_data:
+                runtime.bind_invocations(
+                    CoreInvocationProducer(journal, clock, publisher=owner_data.publisher)
+                )
+                channel = Channel(journal)
+                connected = await owner_data.connect(channel)
+                await runtime.start()
+                first_job, first_result, canary = await _successful_original_probe(
+                    runtime, journal, clock, connected, channel
+                )
+                clock.advance_ns(runtime.settings.budget(P).min_gap_s * NS_PER_S + 1)
+                second_job = replace(connected.probe(clock, 1), invocation=InvocationIntent.probe())
+                assert second_job.request.request_id != first_job.request.request_id
+                future = runtime.submit(second_job)
+                async with asyncio.timeout(2):
+                    frame = await channel.sent.get()
+                assert frame.verb is LinkVerb.CALL_INVOKE
+                assert type(frame.body) is BrainInvocationV1
+                assert frame.body.request == second_job.request
+                assert frame.body.context.kind is InvocationKind.PROBE
+                assert frame.body.context.probe_only
+                # Capture, then finish the exact original call before judging
+                # whether an older successful probe survived this new dispatch.
+                old_grant_in_flight = canary in runtime._canaries
+                second_result = connected.answer(clock, second_job)
+                if not valid_second:
+                    wrong_echo = '{"ok":true,"echo":"wrong-echo"}'
+                    second_result = connected.answer(
+                        clock,
+                        second_job,
+                        output_json=wrong_echo,
+                        output_sha256=hashlib.sha256(wrong_echo.encode("utf-8")).hexdigest(),
+                    )
+                assert second_result.outcome is CallOutcome.OK
+                assert second_result.reason is None
+                receipt = runtime.receive(connected.session, second_result)
+                assert receipt is not None
+                assert receipt is await future
+                assert receipt.result == second_result
+                _two_original_completions(
+                    runtime, journal, channel, first_job, first_result, second_job, second_result
+                )
+                state = runtime.book.state_record(P, connected.account)
+                assert state is not None
+>               assert not old_grant_in_flight
+E               assert not True
+
+tests/unit/brain/test_canary_context_current.py:289: AssertionError
+_ test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_new_canary_withdraws_the_1')
+owned_status_files = PosixPath('/scratch/basetemp/test_new_canary_withdraws_the_1/owned-status-context-DATA')
+valid_second = True
+
+    @pytest.mark.parametrize("valid_second", [False, True])
+    def test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion(
+        tmp_path: Path, owned_status_files: Path, valid_second: bool
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            directory = tmp_path / "journal"
+            directory.mkdir(mode=0o700)
+            with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    runtime.bind_invocations(
+                        CoreInvocationProducer(journal, clock, publisher=owner_data.publisher)
+                    )
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    await runtime.start()
+                    first_job, first_result, canary = await _successful_original_probe(
+                        runtime, journal, clock, connected, channel
+                    )
+                    clock.advance_ns(runtime.settings.budget(P).min_gap_s * NS_PER_S + 1)
+                    second_job = replace(connected.probe(clock, 1), invocation=InvocationIntent.probe())
+                    assert second_job.request.request_id != first_job.request.request_id
+                    future = runtime.submit(second_job)
+                    async with asyncio.timeout(2):
+                        frame = await channel.sent.get()
+                    assert frame.verb is LinkVerb.CALL_INVOKE
+                    assert type(frame.body) is BrainInvocationV1
+                    assert frame.body.request == second_job.request
+                    assert frame.body.context.kind is InvocationKind.PROBE
+                    assert frame.body.context.probe_only
+                    # Capture, then finish the exact original call before judging
+                    # whether an older successful probe survived this new dispatch.
+                    old_grant_in_flight = canary in runtime._canaries
+                    second_result = connected.answer(clock, second_job)
+                    if not valid_second:
+                        wrong_echo = '{"ok":true,"echo":"wrong-echo"}'
+                        second_result = connected.answer(
+                            clock,
+                            second_job,
+                            output_json=wrong_echo,
+                            output_sha256=hashlib.sha256(wrong_echo.encode("utf-8")).hexdigest(),
+                        )
+                    assert second_result.outcome is CallOutcome.OK
+                    assert second_result.reason is None
+                    receipt = runtime.receive(connected.session, second_result)
+                    assert receipt is not None
+                    assert receipt is await future
+                    assert receipt.result == second_result
+                    _two_original_completions(
+                        runtime, journal, channel, first_job, first_result, second_job, second_result
+                    )
+                    state = runtime.book.state_record(P, connected.account)
+                    assert state is not None
+                    assert not old_grant_in_flight
+                    if valid_second:
+                        assert canary in runtime._canaries
+                        assert state.state is ProviderBookState.OK
+                    else:
+                        assert canary not in runtime._canaries
+                        assert state.state is ProviderBookState.CHECKING
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_canary_context_current.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            runtime = owner(journal, clock)
+            async with status_data.owned_runtime(
+                runtime, owned_status_files, tmp_path
+            ) as owner_data:
+                runtime.bind_invocations(
+                    CoreInvocationProducer(journal, clock, publisher=owner_data.publisher)
+                )
+                channel = Channel(journal)
+                connected = await owner_data.connect(channel)
+                await runtime.start()
+                first_job, first_result, canary = await _successful_original_probe(
+                    runtime, journal, clock, connected, channel
+                )
+                clock.advance_ns(runtime.settings.budget(P).min_gap_s * NS_PER_S + 1)
+                second_job = replace(connected.probe(clock, 1), invocation=InvocationIntent.probe())
+                assert second_job.request.request_id != first_job.request.request_id
+                future = runtime.submit(second_job)
+                async with asyncio.timeout(2):
+                    frame = await channel.sent.get()
+                assert frame.verb is LinkVerb.CALL_INVOKE
+                assert type(frame.body) is BrainInvocationV1
+                assert frame.body.request == second_job.request
+                assert frame.body.context.kind is InvocationKind.PROBE
+                assert frame.body.context.probe_only
+                # Capture, then finish the exact original call before judging
+                # whether an older successful probe survived this new dispatch.
+                old_grant_in_flight = canary in runtime._canaries
+                second_result = connected.answer(clock, second_job)
+                if not valid_second:
+                    wrong_echo = '{"ok":true,"echo":"wrong-echo"}'
+                    second_result = connected.answer(
+                        clock,
+                        second_job,
+                        output_json=wrong_echo,
+                        output_sha256=hashlib.sha256(wrong_echo.encode("utf-8")).hexdigest(),
+                    )
+                assert second_result.outcome is CallOutcome.OK
+                assert second_result.reason is None
+                receipt = runtime.receive(connected.session, second_result)
+                assert receipt is not None
+                assert receipt is await future
+                assert receipt.result == second_result
+                _two_original_completions(
+                    runtime, journal, channel, first_job, first_result, second_job, second_result
+                )
+                state = runtime.book.state_record(P, connected.account)
+                assert state is not None
+>               assert not old_grant_in_flight
+E               assert not True
+
+tests/unit/brain/test_canary_context_current.py:289: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]
+FAILED tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]
+2 failed in 2.32s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T06:00:05.608225+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 104756, "steps": {"snapshot": {"exit": 0, "seconds": 27.4, "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}", "files": 2489, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]", "kind": "failed", "fingerprint": "72f696623f2acaf80669f9e2c115f582af1a04b71316ffaee725018e45d4d5ef", "lines": ["E               assert not True"]}, {"id": "tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]", "kind": "failed", "fingerprint": "72f696623f2acaf80669f9e2c115f582af1a04b71316ffaee725018e45d4d5ef", "lines": ["E               assert not True"]}], "skips": {}, "skip_ids": {}}}}}

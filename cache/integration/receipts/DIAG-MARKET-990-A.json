@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-market990-a",
+ "label": "DIAG-MARKET-990-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-MARKET-990-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T05:41:05Z",
+  "head": "990528017cce0bebda19647a960381b4a3c200f1",
+  "tree": "f7113913d1090e764a1c9cfb8c175f31bbaaba45",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "087d336190dd66bdd44e73280f24f9f665fdabed6afa1ed1d946cf9a5e02fa64"
+ },
+ "after": {
+  "utc": "2026-11-13T05:42:43Z",
+  "head": "990528017cce0bebda19647a960381b4a3c200f1",
+  "tree": "f7113913d1090e764a1c9cfb8c175f31bbaaba45",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "087d336190dd66bdd44e73280f24f9f665fdabed6afa1ed1d946cf9a5e02fa64"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-MARKET-990-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

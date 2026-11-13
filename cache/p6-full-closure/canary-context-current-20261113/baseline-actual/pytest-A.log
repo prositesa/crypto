@@ -1,0 +1,208 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_canary_context_current.py
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_original_canary_completion_cannot_restore_a_revoked_status[True] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_canary_completio1')
+owned_status_files = PosixPath('/scratch/basetemp/test_original_canary_completio1/owned-status-context-DATA')
+revoked = True
+
+    @pytest.mark.parametrize("revoked", [False, True])
+    def test_original_canary_completion_cannot_restore_a_revoked_status(
+        tmp_path: Path, owned_status_files: Path, revoked: bool
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            directory = tmp_path / "journal"
+            directory.mkdir(mode=0o700)
+            with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    runtime.bind_invocations(
+                        CoreInvocationProducer(journal, clock, publisher=owner_data.publisher)
+                    )
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    await runtime.start()
+                    job = replace(connected.probe(clock), invocation=InvocationIntent.probe())
+                    future = runtime.submit(job)
+                    async with asyncio.timeout(2):
+                        frame = await channel.sent.get()
+                    dispatches, invocations, canary = _original_dispatch(
+                        runtime, journal, job, frame, connected.account
+                    )
+    
+                    if revoked:
+                        runtime.status(
+                            session,
+                            ProviderStatusReport(
+                                provider_id=P,
+                                account_id=connected.account,
+                                installed=True,
+                                cli_version=session.hello.cli_version,
+                                tree_sha256=session.hello.tree_sha256,
+                                version_ok=True,
+                                signed_in=False,
+                                auth_method=None,
+                                reason=BrainReason.NOT_SIGNED_IN,
+                                observed_utc_ns=clock.now_utc_ns(),
+                            ),
+                        )
+                        with pytest.raises(RuntimeRefusedError, match="SIGNED_IN_CONTEXT_REQUIRED"):
+                            runtime._completed_status(session, connected.account)
+                        assert canary not in runtime._canaries
+    
+                    result = connected.answer(clock, job)
+                    assert result.received_utc_ns <= job.request.deadline_utc_ns
+                    receipt = runtime.receive(session, result)
+                    assert receipt is not None
+                    assert receipt is await future
+                    assert receipt.result == result
+                    assert receipt.parsed is None
+                    # Revocation is no refund or fabricated result: consume this exact
+                    # original completion and retain its sole durable debit/call record.
+                    assert runtime.budget.view(P).hour == 1
+                    assert runtime.budget.view(P).in_flight == 0
+                    assert job.request.request_id not in runtime._pending
+                    assert (
+                        tuple(
+                            entry.record
+                            for entry in journal.replay()
+                            if type(entry.record) is AiDispatchRecord
+                        )
+                        == dispatches
+                    )
+                    assert (
+                        tuple(
+                            entry.record
+                            for entry in journal.replay()
+                            if type(entry.record) is AiInvocationRecord
+                        )
+                        == invocations
+                    )
+                    calls = tuple(
+                        entry.record for entry in journal.replay() if type(entry.record) is AiCallRecord
+                    )
+                    assert len(calls) == 1
+                    assert calls[0].result == result
+                    assert channel.sent.empty()
+                    final_state = runtime.book.state_record(P, connected.account)
+                    assert final_state is not None
+                    if revoked:
+                        assert canary not in runtime._canaries
+                        assert final_state.state is ProviderBookState.CHECKING
+                    else:
+                        assert canary in runtime._canaries
+                        assert final_state.state is ProviderBookState.OK
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_canary_context_current.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+            runtime = owner(journal, clock)
+            async with status_data.owned_runtime(
+                runtime, owned_status_files, tmp_path
+            ) as owner_data:
+                runtime.bind_invocations(
+                    CoreInvocationProducer(journal, clock, publisher=owner_data.publisher)
+                )
+                channel = Channel(journal)
+                connected = await owner_data.connect(channel)
+                session = connected.session
+                await runtime.start()
+                job = replace(connected.probe(clock), invocation=InvocationIntent.probe())
+                future = runtime.submit(job)
+                async with asyncio.timeout(2):
+                    frame = await channel.sent.get()
+                dispatches, invocations, canary = _original_dispatch(
+                    runtime, journal, job, frame, connected.account
+                )
+    
+                if revoked:
+                    runtime.status(
+                        session,
+                        ProviderStatusReport(
+                            provider_id=P,
+                            account_id=connected.account,
+                            installed=True,
+                            cli_version=session.hello.cli_version,
+                            tree_sha256=session.hello.tree_sha256,
+                            version_ok=True,
+                            signed_in=False,
+                            auth_method=None,
+                            reason=BrainReason.NOT_SIGNED_IN,
+                            observed_utc_ns=clock.now_utc_ns(),
+                        ),
+                    )
+                    with pytest.raises(RuntimeRefusedError, match="SIGNED_IN_CONTEXT_REQUIRED"):
+                        runtime._completed_status(session, connected.account)
+                    assert canary not in runtime._canaries
+    
+                result = connected.answer(clock, job)
+                assert result.received_utc_ns <= job.request.deadline_utc_ns
+                receipt = runtime.receive(session, result)
+                assert receipt is not None
+                assert receipt is await future
+                assert receipt.result == result
+                assert receipt.parsed is None
+                # Revocation is no refund or fabricated result: consume this exact
+                # original completion and retain its sole durable debit/call record.
+                assert runtime.budget.view(P).hour == 1
+                assert runtime.budget.view(P).in_flight == 0
+                assert job.request.request_id not in runtime._pending
+                assert (
+                    tuple(
+                        entry.record
+                        for entry in journal.replay()
+                        if type(entry.record) is AiDispatchRecord
+                    )
+                    == dispatches
+                )
+                assert (
+                    tuple(
+                        entry.record
+                        for entry in journal.replay()
+                        if type(entry.record) is AiInvocationRecord
+                    )
+                    == invocations
+                )
+                calls = tuple(
+                    entry.record for entry in journal.replay() if type(entry.record) is AiCallRecord
+                )
+                assert len(calls) == 1
+                assert calls[0].result == result
+                assert channel.sent.empty()
+                final_state = runtime.book.state_record(P, connected.account)
+                assert final_state is not None
+                if revoked:
+>                   assert canary not in runtime._canaries
+E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}
+E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x73fc6d6d5400>._canaries
+
+tests/unit/brain/test_canary_context_current.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]
+1 failed, 1 passed in 2.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T05:51:58.819811+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102920, "steps": {"snapshot": {"exit": 0, "seconds": 25.6, "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}", "files": 2489, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_canary_context_current.py::test_original_canary_completion_cannot_restore_a_revoked_status[True]", "kind": "failed", "fingerprint": "f1e6df37c186ee182d3b8d831bbb5007157b97ee659f0d7a85eff0117b9bf43f", "lines": ["E                   AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}", "E                    +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"]}], "skips": {}, "skip_ids": {}}}}}

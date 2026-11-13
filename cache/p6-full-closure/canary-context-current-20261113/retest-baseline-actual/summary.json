@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P6-CANARY-RETEST-BASE-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]",
+  "failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]"
+ ],
+ "started_utc": "2026-11-13T06:00:05.608225+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104756,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.4,
+   "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}",
+   "files": 2489,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 4.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]",
+      "kind": "failed",
+      "fingerprint": "72f696623f2acaf80669f9e2c115f582af1a04b71316ffaee725018e45d4d5ef",
+      "lines": [
+       "E               assert not True"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]",
+      "kind": "failed",
+      "fingerprint": "72f696623f2acaf80669f9e2c115f582af1a04b71316ffaee725018e45d4d5ef",
+      "lines": [
+       "E               assert not True"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

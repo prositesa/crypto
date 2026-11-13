@@ -1,0 +1,48 @@
+{
+  "all_outputs_exact_allowlist": true,
+  "allowed_outputs": [
+    "OBSERVATION_INTENT.json",
+    "SOURCE_BEFORE.json",
+    "PROCESS_BEFORE.json",
+    "PROCESS_DISPATCH.json",
+    "NATIVE.stdout.bin",
+    "NATIVE.stderr.bin",
+    "SOURCE_AFTER.json",
+    "RESULT.json"
+  ],
+  "disposition": "ALREADY_INITIALIZED_IN_EXACT_FROZEN_V2_BEFORE_TRY",
+  "dynamic_output_derivation": {
+    "native_key_loop": [
+      "stdout",
+      "stderr"
+    ],
+    "process_output_name": [
+      "PROCESS_BEFORE.json",
+      "PROCESS_DISPATCH.json"
+    ]
+  },
+  "finding": "result_hash unbound on terminal put failure",
+  "initializer_ast": "Assign(targets=[Name(id='result_hash', ctx=Store())], value=Constant(value=None))",
+  "initializer_line": 171,
+  "native_or_ssh_requests": 0,
+  "prepared_driver_sha256_equal": true,
+  "prepared_v2_sha256": "1f8f6d35bb78d36bab5acb277c3de4cb1efcace4111c24f0f019d59b3f63a4ca",
+  "script_executed": false,
+  "snapshot_bytes_equal": true,
+  "source_changed": false,
+  "source_sha256": "76353e6c084f846fd696703aef0698f90c2d3d39c2425adab6fcc3e583563c4e",
+  "statically_derived_outputs": [
+    "NATIVE.stderr.bin",
+    "NATIVE.stdout.bin",
+    "OBSERVATION_INTENT.json",
+    "PROCESS_BEFORE.json",
+    "PROCESS_DISPATCH.json",
+    "RESULT.json",
+    "SOURCE_AFTER.json",
+    "SOURCE_BEFORE.json"
+  ],
+  "status": "SOURCE_ONLY_REVIEW_DISPOSITION_NO_CHANGE",
+  "tests_run": false,
+  "try_line": 172,
+  "utc": "2026-11-13T05:42:05.823657+00:00"
+}

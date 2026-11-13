@@ -1,0 +1,85 @@
+{
+  "format": "p6.canary-author-static.v1",
+  "no_tests_native_or_provider_execution": true,
+  "product_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+  "proof": {
+    "bytes": 2129,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\SOURCE_PROOF.json",
+    "sha256": "606e4ebddd0e941d7dd958e6e54608af85de7cb681630e59cbc9dd1b44cdc2a0"
+  },
+  "retained_failures": {
+    "bytes": 6049,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\RETAINED_FAILURES.json",
+    "sha256": "5b5729d511c77bf34addca2ddd77a471ae9d464f8a79058f41f68d6f57f8cd5f"
+  },
+  "returncode": 0,
+  "source_before_after_held": true,
+  "status": "AUTHOR_STATIC_PASS_ONLY",
+  "steps": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/agent/brain/runtime.py",
+        "tests/unit/brain/test_canary_context_current.py"
+      ],
+      "name": "ruff-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\ruff-check.stderr.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 19,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\ruff-check.stdout.bin",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      }
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/agent/brain/runtime.py",
+        "tests/unit/brain/test_canary_context_current.py"
+      ],
+      "name": "ruff-format-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\ruff-format-check.stderr.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 26,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\ruff-format-check.stdout.bin",
+        "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+      }
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\mypy-cache",
+        "src/trader/agent/brain/runtime.py",
+        "tests/unit/brain/test_canary_context_current.py"
+      ],
+      "name": "mypy-strict",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\mypy-strict.stderr.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 44,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-context-current-20261113\\author-final-v1\\mypy-strict.stdout.bin",
+        "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+      }
+    }
+  ],
+  "test_sha256": "a67f3207b8133becfd5beede7cb1a8e7645004c455f9ee676b4f158a128bacf5",
+  "utc": "2026-11-13T06:04:29.588549+00:00"
+}

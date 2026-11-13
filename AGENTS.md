@@ -825,6 +825,18 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Check retained direct constructor and delegate definitions before resolving native getters. Use one explicit known-source-refusal set at constructor, read and failure postcheck boundaries; a secondary expected IO refusal must preserve the original unexpected primary and add only a fixed note.
 
+(88) A post-FULL source value is authenticated by its defining capture callback and every consumed graph/property/slot operand BEFORE a getter or dispatch, not by exact result type/publication id alone. Retain the original callback and authenticate the existing closed helper alias/census; a mutable cast/selector must not transform its return. Supplier refusal preserves original committed accounting and the exact source error; it never makes the FULL a rollback. Keep genuine donor0/refusal/restoration controls and physical retirement separate from source acceptance.
+
+(89) A truly unchanged expiry is recognized by the SAME original pure transition over the actual owned ledger and corrected time before issuing asynchronous Writer work. It returns no state, receipt, source or grant and retains every counted reservation. Keep the existing changed-transition issuance/FULL/currentness/physical-accounting guards intact; prove no native work, unchanged physical census and continued genuine owner use. A caller no-op flag or unknown outcome never replaces that calculation.
+
+- Retain the original Clock and entropy owners, defining operations, code and source namespace on open; check them before and after each captured consumption. A substituted owner or operation must be refused before its value affects custody. Native factories separately require the original SystemClock and os.urandom; initial test dependency injection remains DATA, never production authority.
+
+- Source postchecks run on success and failure; latch a changed source independently while preserving the actual caught primary error identity. Pass that actual error explicitly, never infer it from an ambient sys.exception() handler; record a secondary source failure with a fixed nonsecret note. Missing required defining operations use an exact lookup sentinel and typed refusal, not broad AttributeError suppression.
+
+- Resolve instance storage against the original instance during static introspection. Looking up __dict__ on its class can select the metaclass descriptor for a supported slotted collaborator. Treat genuine absent instance storage as absent, preserve owner/method/code guards, and test both ordinary and slotted original collaborators before interpreting a normalized open refusal.
+
+- A partial HTTP metadata prelude grants nothing. Ordinary writes AND CSRF rotation require the original actual current cookie and old valid stored-hash CSRF, then recheck currentness before private completion. Lost raw CSRF uses genuine one-use operator re-pairing; only the required initial code exchange is bootstrap. Pin the actual authority-bearing method/helper definitions and code, reject instance delegate shadows before foreign calls, and keep one redacted refusal event with no replay after an uncertain committed response.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
@@ -908,3 +920,7 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - Effective-scope pins must name the authoritative current amendment bytes and the task checkout's actual inherited bytes separately. On mismatch, preserve both and qualify the exact Git/source delta before reconciling the same path; never strip text or repin a hash merely to satisfy a preflight.
 
 2026-11-13 IMAGE identity-pin propagation: a reviewed helper's changed whole-file identity must reach every actual consumer pin, including test pins of the policy that pins that helper, in the same delivery. Trace and compute that finite transitive hash chain before editing; preserve original bytes and prove only the declared identity literals changed. Existing pre-gate stale-pin guards remain authoritative. This never changes a frozen file's kind/binding, policy logic, permissions, limits or assertions, and grants no native/deployment acceptance.
+
+- Before granting exact architecture vocabulary, derive occurrence counts and owning AST contexts from the FINAL corrected frozen source. A historical snapshot's count does not qualify added current-policy calls; retain its refusal, exact row identities, scanner semantics and context-expansion controls.
+
+- A pinned closed declaration includes its complete class header and the actual defining import: decorators, keywords and type parameters stay empty, import level/module/name/alias are exact, and wildcard or duplicate binders refuse. Independent binder controls remain separate when needed to satisfy existing complexity limits; no lint/scanner waiver.

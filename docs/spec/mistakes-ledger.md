@@ -850,3 +850,6 @@ The first actual Mypy21 union of source471 and protection8ba16f with proposed sh
 
 
 2026-11-13 empty-engine projection reads: A per-order SQL budget does not cover engines with zero orders. Check the original Writer read budget at each engine before entering its order loop. Prove the cut and unchanged retry using the genuine GR1 publication/Saved and original Writer; do not donate a model publication merely to reach the branch. Other order loops and production-size costs retain their own acceptance debt.
+
+
+2026-11-13 branch handoff rows: Inspect the task branch work board independently of canonical main before preparing an edit. A row present on main may be absent on an older task branch. Insert one current row at the measured board anchor when absent; replace exactly one when present. A failed preparation must preserve its immutable files and resume by byte equality, never overwrite or imply a runtime launch.

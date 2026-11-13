@@ -1,0 +1,26 @@
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\unit\service\test_brain_canary_schedule.py:13:21
+   |
+11 | import hashlib
+12 | from contextlib import asynccontextmanager
+13 | from pathlib import Path
+   |                     ^^^^
+14 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\service\test_brain_canary_schedule.py:206:9
+    |
+204 |   ) -> None:
+205 |       async def run() -> None:
+206 | /         async with data.rig(tmp_path, owned_status_files, model_set=False) as rig:
+207 | |             async with _owner(rig) as owner:
+    | |____________________________________________^
+208 |                   owner.consume()
+209 |                   assert data.P not in rig.runtime.settings.enabled
+    |
+help: Combine `with` statements
+
+Found 3 errors (1 fixed, 2 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

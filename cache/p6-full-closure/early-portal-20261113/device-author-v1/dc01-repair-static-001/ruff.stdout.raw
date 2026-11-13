@@ -1,0 +1,64 @@
+banned-api: `time.time_ns` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.
+  --> src\trader_dash\_device_sources.py:27:23
+   |
+25 | _SYSTEM_OPERATION: Final = _SYSTEM_CLOCK.now_utc_ns
+26 | _SYSTEM_CODE: Final = _SYSTEM_OPERATION.__code__
+27 | _NATIVE_TIME: Final = time.time_ns
+   |                       ^^^^^^^^^^^^
+28 | _ABSENT: Final = object()
+   |
+
+assert: Use of `assert` detected
+  --> src\trader_dash\_device_sources.py:45:5
+   |
+43 |         return None
+44 |     _same(condition=type(descriptor) is GetSetDescriptorType)
+45 |     assert isinstance(descriptor, GetSetDescriptorType)
+   |     ^^^^^^
+46 |     raw: object = descriptor.__get__(owner, type(owner))
+47 |     _same(condition=type(raw) is dict)
+   |
+
+assert: Use of `assert` detected
+  --> src\trader_dash\_device_sources.py:74:9
+   |
+72 |         definition: object = inspect.getattr_static(type(owner), name)
+73 |         _same(condition=type(definition) is FunctionType)
+74 |         assert isinstance(definition, FunctionType)
+   |         ^^^^^^
+75 |         return cls._capture(owner, name, storage, definition, MethodType(definition, owner))
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> src\trader_dash\_device_sources.py:93:101
+   |
+91 |         namespace = definition.__globals__
+92 |         bindings = tuple((name, namespace.get(name, _ABSENT)) for name in code.co_names)
+93 |         result = cls(owner, name, type(owner), storage, definition, code, namespace, bindings, captured)
+   |                                                                                                     ^^^^
+94 |         result.check()
+95 |         return result
+   |
+
+assert: Use of `assert` detected
+   --> src\trader_dash\_device_sources.py:115:13
+    |
+113 |                 and type(self.captured) is MethodType
+114 |             )
+115 |             assert isinstance(self.captured, MethodType)
+    |             ^^^^^^
+116 |             _same(
+117 |                 condition=self.captured.__self__ is self.owner
+    |
+
+banned-api: `time.time_ns` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.
+   --> src\trader_dash\_device_sources.py:131:13
+    |
+129 |         and _SYSTEM_OPERATION.__code__ is _SYSTEM_CODE
+130 |         and _SYSTEM_OPERATION.__globals__.get("time") is time
+131 |         and time.time_ns is _NATIVE_TIME
+    |             ^^^^^^^^^^^^
+132 |     )
+    |
+
+Found 6 errors.

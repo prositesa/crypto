@@ -1,0 +1,18 @@
+{
+  "status": "DIAGNOSTIC_SOURCE_STATIC_ONLY_UNRUN_MYPY_PENDING_CURRENT_UNIONPG",
+  "before": "9a4f6fe562a7891bcb34f4b43347191bd2706a13c78a08473a0dc25a0a5f9d0a",
+  "after": "9a4f6fe562a7891bcb34f4b43347191bd2706a13c78a08473a0dc25a0a5f9d0a",
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 1,
+      "stdout": "too-many-statements: Too many statements (51 > 50)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1460:5\n     |\n1459 | @contextmanager\n1460 | def _observe_original_stale_refusal() -> Iterator[None]:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1461 |     \"\"\"Freeze only clause booleans at the actual original no-effect guard raise.\"\"\"\n1462 |     original = NativePaperWork.stale_decision\n     |\n\nFound 1 error.\n",
+      "stderr": ""
+    }
+  ]
+}

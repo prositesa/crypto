@@ -1,0 +1,28 @@
+{
+  "format": "p6.canary-schedule-author-lifecycle-checkpoint.v1",
+  "utc": "2026-11-13T08:04:56.530682+00:00",
+  "state": "FROZEN_CHANGED2_SOURCE_STATIC_PASS_RUNTIME_UNRUN",
+  "base_commit": "3854f71b61a6744d9aed9ab2d12c4b452af5e8fe",
+  "sources": {
+    "src/trader/sys/service/brain.py": {
+      "sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "bytes": 26282
+    },
+    "tests/unit/service/test_brain_canary_schedule.py": {
+      "sha256": "a475f234f2782d44df09788d10fb3b01e643e234b6528cdc7fb807b32f1101c0",
+      "bytes": 22928
+    }
+  },
+  "static_receipt_sha256": "a843ab2452818056af733851ad93385cbd4da56263b57d71f8627edb86570423",
+  "inverse_receipt_sha256": "b0f40b0220e063253120b9896a3f68e71a7c3e6fb76c878e16dbf1817551c5bb",
+  "source_inverse_to3854_exact": true,
+  "all20oldcases_AST_payloads_exact": true,
+  "new_selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+  "literal_case_total": 21,
+  "runtime": "UNRUN_BY_AUTHOR; Root owns actual Linux/gates/review",
+  "defect_origin": "SOURCE_DIAGNOSIS_ONLY; old RED NOT measured",
+  "first_coherent_snapshot": "LIFECYCLE_WIP01 + CHECKPOINT_03_LIFECYCLE_WIP.json",
+  "retained_failure": "LIFECYCLE_STATIC01_REFUSAL.json: Ruff/format passed, Mypy unreachable after static treatment of assigned attribute. Changed new assertion only to vars(service)[_event_task] exact live namespace read; no old20test edits.",
+  "suggested_agents_rule": "When adding an awaited shutdown component, put existing owned task cancellation/await and cleanup in finally so the new component failure cannot skip original teardown. Validate both propagation of the actual original error and retirement of genuine owned tasks; Future completion/cancellation alone is no process/slot/debit-retirement proof.",
+  "next": "HOLD changed2 and prior other5 source. Root preserve/commit dependency fix, integrated review and actual21controls; full durable backoff/startup STATUS remain open."
+}

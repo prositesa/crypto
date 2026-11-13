@@ -1,0 +1,74 @@
+{
+  "all_old27_named_function_method_ast_exact": true,
+  "all_product5_bytes_exact_checkpoint002": {
+    "src/trader_dash/__init__.py": "13cc3ceb4a9efa5a7932d468447b5cd8f5492816105ea0c2bc296b6a648f7fee",
+    "src/trader_dash/_device_files.py": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "src/trader_dash/devices.py": "689ead666f08ec9d1e7f00d096a4e574a2e6724f068664a80d236fac1bc27589",
+    "tests/unit/dash/__init__.py": "6548449d5189c7024854d06d72825f604455557107a3cced067414bb37f8f1d6"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_devices.py"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tool": "RUFF"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_devices.py"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "tool": "FORMAT"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/dash/test_devices.py"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "tool": "MYPY"
+    }
+  ],
+  "current_source_compile_ast": "PASS_NO_MODULE_EXECUTION",
+  "first_mypy_refusal_sha256": "d08954080c9f08c53b5ed37b438a043dace909dd84e45ae73d1aaa417745dd41",
+  "git_handoff_docs_architecture_edits": false,
+  "native_ssh_docker_browser_runs": 0,
+  "new_cases": 5,
+  "new_selectors": [
+    "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]",
+    "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]",
+    "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+    "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]",
+    "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]"
+  ],
+  "no_native_factory_approval": "ManualClock and deterministic RNG remain declared ordinary-UID mechanics DATA; future original SystemClock/os.urandom/nativeUID1002 composition separate",
+  "old_test_sha256": "be80a79842553b5c599c3e1a375c8265cc197685b6cb3c1c7b71b64be9432164",
+  "repair": "Only new _dc_files local dict annotation; exact whole-byte inverse to initial new-test draft held. No payload/assertion/product change.",
+  "runtime_tests": "UNRUN",
+  "scope": "Original-source causal controls with actual owned files; original Clock owner/instance/defining op and RNG owner/defining op substitution, restore then genuine original reopen before final assertions",
+  "status": "STATIC_PASS_FIVE_NEW_DC01_BASELINES_RUNTIME_UNRUN",
+  "test_sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+  "total_literal_cases": 32,
+  "utc": "2026-11-13T07:39:23.664937+00:00"
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "p6-portal-device-dc01-five-baseline-control-source-review-v1",
+  "utc": "2026-11-13T07:45:07.870013+00:00",
+  "reviewer": "Codex /root/p6_acceptance_audit independent source control reviewer",
+  "status": "CLOSED0_FIVE_CONTROLS_SOURCE_ONLY_DC01_PRODUCT_FINDING_STILL_OPEN_NO_RUNTIME_RESULT",
+  "blocking_control_source_findings": [],
+  "frozen_inputs": {
+    "root_reported_source_commit": "fe7d01aa3aae14afa7686589681eb66b9ef0afd3",
+    "root_reported_PR": 184,
+    "test_path": "tests/unit/dash/test_devices.py",
+    "test_sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "checkpoint_path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-baseline-source-v2\\CHECKPOINT.json",
+    "checkpoint_sha256": "e96269200bd189b862db2b2af08463c6c01e398705498ee8a97d404e74d2467d",
+    "snapshot_sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "old_test_sha256": "be80a79842553b5c599c3e1a375c8265cc197685b6cb3c1c7b71b64be9432164",
+    "five_fixed_checkpoint002_inputs": {
+      "src/trader_dash/__init__.py": "13cc3ceb4a9efa5a7932d468447b5cd8f5492816105ea0c2bc296b6a648f7fee",
+      "src/trader_dash/_device_files.py": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5",
+      "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+      "src/trader_dash/devices.py": "689ead666f08ec9d1e7f00d096a4e574a2e6724f068664a80d236fac1bc27589",
+      "tests/unit/dash/__init__.py": "6548449d5189c7024854d06d72825f604455557107a3cced067414bb37f8f1d6"
+    },
+    "all_live_snapshot_before_after_exact": true,
+    "identity_limit": "No Git command by reviewer; Root-reported commit/freeze is joined to direct snapshot/live hashes. No actual PG/Linux result consumed in this source disposition."
+  },
+  "independent_AST": {
+    "all_old_named_functions_methods_AST_exact": true,
+    "old_named_function_method_count": 26,
+    "new_named_definitions": [
+      "_dc_bound_definition",
+      "_dc_files",
+      "_dc_try_issuance",
+      "_dc_clock_substitution",
+      "_dc_rng_substitution",
+      "_dc_healthy_reopen",
+      "test_clock_source_replacement_is_refused_before_call_or_state_effect",
+      "test_rng_source_replacement_is_refused_before_call_or_state_effect"
+    ],
+    "old_27_literal_cases_preserved": true,
+    "new_case_count": 5,
+    "total_literal_case_count": 32,
+    "new_cases": [
+      {
+        "function": "test_clock_source_replacement_is_refused_before_call_or_state_effect",
+        "cases": 3,
+        "parametrize_names": [
+          "attack"
+        ]
+      },
+      {
+        "function": "test_rng_source_replacement_is_refused_before_call_or_state_effect",
+        "cases": 2,
+        "parametrize_names": [
+          "attack"
+        ]
+      }
+    ],
+    "reserved_request_parametrize_absent": true,
+    "new_definition_line_refs": {
+      "_dc_bound_definition": 444,
+      "_dc_files": 456,
+      "_dc_try_issuance": 477,
+      "_dc_clock_substitution": 486,
+      "_dc_rng_substitution": 537,
+      "_dc_healthy_reopen": 565,
+      "test_clock_source_replacement_is_refused_before_call_or_state_effect": 575,
+      "test_rng_source_replacement_is_refused_before_call_or_state_effect": 616
+    }
+  },
+  "causal_review": [
+    {
+      "subject": "Original source identity before substitution",
+      "finding": "_dc_bound_definition proves actual bound MethodType __self__/__func__ plus actual defining code filename. Original ManualClock class operation and actual RandomData class operation are retained from their actual source, not executed copies or caller-provided source receipts."
+    },
+    {
+      "subject": "Clock owner case",
+      "finding": "A fresh ManualClock with the same original integer value replaces only the stored owner. A scoped current-thread sys.setprofile observer records calls only for original ManualClock defining code and exact replacement self. It modifies no return value/production method, reads no unrelated frames,does not enable other-thread profiling and restores the exact prior hook in finally before healthy continuation. This is an explicitly instrumented mechanics test, not native SystemClock approval."
+    },
+    {
+      "subject": "Clock instance/defining-operation cases",
+      "finding": "Raw instance dictionary now_utc_ns or ManualClock defining method is replaced for one scoped attempt. Both callbacks record the attempted dispatch and return the captured original bound operation result, avoiding recursion or a changed time/expiry policy. Original owner/method/instance namespace and profile state are captured restored after scope."
+    },
+    {
+      "subject": "RNG callback/defining-operation cases",
+      "finding": "Only stored RNG field or RandomData.__call__ defining method is replaced. Callbacks record and return original actual deterministic RNG bytes, retaining ordinary payload size/counter semantics. No weakened entropy assertion or native RNG credential approval is inferred. Exact stored owner/defining method restore follows scope."
+    },
+    {
+      "subject": "Capture before final oracle",
+      "finding": "Each test captures refusal type,attempted callback list,actual original directory file bytes+dev/inode/mode/owner/group/link/size/mtime/ctime and original RNG counter before final assertions. Expected contract exceptions alone are caught; unexpected errors remain visible. No final refusal assertion aborts before restoration. Under unchanged checkpoint002 source, a valid-shaped replacement is expected from source reading to run/issue/mutate; no actual RED is claimed."
+    },
+    {
+      "subject": "Honest restored positive",
+      "finding": "After substitution state is restored and first store closes, _dc_healthy_reopen opens the SAME actual disk state with original Clock/RNG, issues using original operation, then checks original timestamp and exactly one entropy increment. This verifies ordinary DI/file mechanics still work before final negative tuple oracle. It does not force a latched failed owner back into service or reinitialize/reset lockout/files."
+    },
+    {
+      "subject": "Exact negative oracle",
+      "finding": "Final tuple requires exact CustodyHeldError,no substituted operation call,no actual persisted file identity/byte mutation and no original entropy use. This is the declared original-operation consumption contract and offers no HTTP/operator permission or patched UID evidence. Existing27 controls are AST unchanged; no product/policy/model/account/auth payload was altered."
+    }
+  ],
+  "retained_preparation": {
+    "current_static_checkpoint": {
+      "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-baseline-source-v2\\CHECKPOINT.json",
+      "sha256": "e96269200bd189b862db2b2af08463c6c01e398705498ee8a97d404e74d2467d",
+      "reported_Ruff_format_Mypy": "PASS only on new test file",
+      "all_six_raw_stream_hashes_verified": true,
+      "runtime_tests": "UNRUN in frozen checkpoint; reviewer runs none"
+    },
+    "first_static_refusal": {
+      "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-baseline-source-v1\\STATIC_RESULT.json",
+      "sha256": "d08954080c9f08c53b5ed37b438a043dace909dd84e45ae73d1aaa417745dd41",
+      "disposition": "Initial Mypy return annotation mismatch retained. V2 changes only new _dc_files local dict annotation; no product/assertion/payload change. Not runtime failure."
+    }
+  },
+  "explicit_limits": [
+    "Clock DI and ManualClock/RandomData mechanics DATA are legitimate; native actual composition-root SystemClock/os.urandom/uid1002/default origin remains separately unqualified",
+    "sys.setprofile observer may perturb this one synthetic attempt; it is solely a current-owner call detector, not timing/native/system-wide measurement",
+    "No conditional same-UID state-file replacement race exercised or exploit claimed",
+    "Actual first32 Linux diagnostic/current PG/native productrepair/integrated acceptance remain Root-owned; source review does not release execution or source repair",
+    "Prior product DC-01 remains OPEN1 under b93856ec8baaf271fc97b16c6cf29fc59e80cd56e35170418dddbfdb2840c695; source registration CLOSED0 017ad5e3907e9d398e796d23462501fd910c384fd8ab81334dc2ae4e4eafa3a2 is separate"
+  ],
+  "next": "Root finish current defaultPG/source-held qualification then the authorized first32 Linux diagnostic without product repair. Preserve actual expected new5 failures and all original27 outcomes/identity/cleanup; only actual baseline receipt and explicit Root release allow repair on same component.",
+  "reviewer_execution": "Read-only source/hash/AST/evidence,sole ignored review artifact write. No test,product import,Git,source/docs/architecture edit,Docker/native/SSH/provider/browser/credential operation.",
+  "phase6_closed": false
+}

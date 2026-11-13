@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-HUMAN-REGISTRY1-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T08:02:35.724347+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 190316,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.1,
+   "tail": "{\"files\": 2493, \"directories\": 203, \"skipped\": 0}",
+   "files": 2493,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 14.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

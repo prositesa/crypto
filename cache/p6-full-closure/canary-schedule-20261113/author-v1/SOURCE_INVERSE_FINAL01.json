@@ -1,0 +1,158 @@
+{
+  "format": "p6.canary-schedule-source-inverse.v1",
+  "state": "PASS_SOURCE_ONLY",
+  "proof": {
+    "src/trader/agent/brain/runtime.py": {
+      "base_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+      "current_sha256": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+      "inverse_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+      "byte_inverse_exact": true,
+      "diff_only_insertions": true,
+      "insertions": [
+        {
+          "source_start_line": 600,
+          "source_end_line_exclusive": 601,
+          "bytes_sha256": "b906893539f660b27cb2bbe38d1daefc543106ee8667b416ae878ed279c59a0a"
+        },
+        {
+          "source_start_line": 1651,
+          "source_end_line_exclusive": 1657,
+          "bytes_sha256": "95f4ff46cdc0097f0233f2aee8c4166718ce38074d0f9612714422bff006f05e"
+        },
+        {
+          "source_start_line": 1826,
+          "source_end_line_exclusive": 1828,
+          "bytes_sha256": "482d0bf00b503572417529a7c2043b5bf552f01247d047190df5366af2309937"
+        }
+      ],
+      "changed_original_functions": [
+        "BrainRuntime.__init__",
+        "BrainRuntime._finish_signin"
+      ],
+      "unchanged_original_function_count": 119,
+      "added_functions": [
+        "BrainRuntime.bind_canary_event"
+      ]
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "base_sha256": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+      "current_sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "inverse_sha256": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+      "byte_inverse_exact": true,
+      "diff_only_insertions": true,
+      "insertions": [
+        {
+          "source_start_line": 19,
+          "source_end_line_exclusive": 20,
+          "bytes_sha256": "034c9cdd42f8d88c04425373a7336209f6b2a2dcebec32b4d40593f90be2bb28"
+        },
+        {
+          "source_start_line": 712,
+          "source_end_line_exclusive": 713,
+          "bytes_sha256": "b906893539f660b27cb2bbe38d1daefc543106ee8667b416ae878ed279c59a0a"
+        },
+        {
+          "source_start_line": 722,
+          "source_end_line_exclusive": 728,
+          "bytes_sha256": "b19322e5f34708b7521ba0a48852138b3b03dfa737ab32b195cea29343deb782"
+        },
+        {
+          "source_start_line": 885,
+          "source_end_line_exclusive": 887,
+          "bytes_sha256": "4d0785c25d93205a0dc08a16fd4eb7dc715be78c72b2f5b310257abc6666c488"
+        }
+      ],
+      "changed_original_functions": [
+        "BrainAdmin.__init__",
+        "BrainAdmin._write_request"
+      ],
+      "unchanged_original_function_count": 56,
+      "added_functions": [
+        "BrainAdmin.bind_canary_event"
+      ]
+    },
+    "src/trader/sys/service/brain.py": {
+      "base_sha256": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+      "current_sha256": "fd807f8105adbcc95e4f2a1f9d5080ef4c7f66ce3824626f48010607c8205479",
+      "inverse_sha256": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+      "byte_inverse_exact": true,
+      "diff_only_insertions": true,
+      "insertions": [
+        {
+          "source_start_line": 37,
+          "source_end_line_exclusive": 38,
+          "bytes_sha256": "4949f819019c8db16bd5589dc1250fe9a753955cadc3742aa166fc9c05f856ef"
+        },
+        {
+          "source_start_line": 339,
+          "source_end_line_exclusive": 340,
+          "bytes_sha256": "edca06550d890cc94ea3eeb1defd782ab3bd2986bd9af450b246a3a3657a07fc"
+        },
+        {
+          "source_start_line": 361,
+          "source_end_line_exclusive": 372,
+          "bytes_sha256": "bdf3006d1211310e6ff1c31ddc9db4fd3d5cacc126b7b7a699ad27996ab8b84c"
+        },
+        {
+          "source_start_line": 450,
+          "source_end_line_exclusive": 452,
+          "bytes_sha256": "f350e7d2566c6c8edc8c37ea9a82ecd69d37d7a3c99a4a01b7ea0e6ccb59ade7"
+        },
+        {
+          "source_start_line": 465,
+          "source_end_line_exclusive": 467,
+          "bytes_sha256": "184bb453e9f1db1812ea82f26e8ff528445774cbbd88660d1dd2e31436ba3c8f"
+        },
+        {
+          "source_start_line": 478,
+          "source_end_line_exclusive": 480,
+          "bytes_sha256": "1e976fe9bbbfe44594013c597ebb5092492e06cc1a066305aa32a669df393efa"
+        },
+        {
+          "source_start_line": 567,
+          "source_end_line_exclusive": 569,
+          "bytes_sha256": "b84cc31d53ae9f300f5093f88820f01c03f199b380a1866a49c3c008185aced1"
+        },
+        {
+          "source_start_line": 583,
+          "source_end_line_exclusive": 584,
+          "bytes_sha256": "9d790de2a99715710651a18048f29a04c40d3a9452abef6b7b870d865928ee43"
+        }
+      ],
+      "changed_original_functions": [
+        "BrainService.__init__",
+        "BrainService.close",
+        "BrainService.start",
+        "production_brain"
+      ],
+      "unchanged_original_function_count": 28,
+      "added_functions": []
+    },
+    "src/trader_domain/brain_ids.py": {
+      "base_sha256": "005cc14d493c913e81123c18c475363be844479ab03bbf79d9fcadb7808469a9",
+      "current_sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "inverse_sha256": "005cc14d493c913e81123c18c475363be844479ab03bbf79d9fcadb7808469a9",
+      "byte_inverse_exact": true,
+      "diff_only_insertions": true,
+      "insertions": [
+        {
+          "source_start_line": 172,
+          "source_end_line_exclusive": 190,
+          "bytes_sha256": "379297a7e71bf127727cdd381499c2490ee2917282bae70c43568dc218c0e77b"
+        }
+      ],
+      "changed_original_functions": [],
+      "unchanged_original_function_count": 14,
+      "added_functions": [
+        "signin_canary_scope_id_of"
+      ]
+    }
+  },
+  "protected_unchanged_inputs": {
+    "src/trader/sys/service/brain_canary.py": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "tests/unit/service/test_brain_human_canary.py": "59f9ef5f9c501c37774dba1f65d07c58295c10d199c2d6e5cfe43b0d3e4d58ee",
+    "tests/unit/brain/test_canary_scope_ids.py": "3e112ec4e39e06ca7b6081dc034c0c9c822bb65ef71a0809b1de433c5cf905a8",
+    "tests/unit/brain/test_canary_context_current.py": "a67f3207b8133becfd5beede7cb1a8e7645004c455f9ee676b4f158a128bacf5"
+  }
+}

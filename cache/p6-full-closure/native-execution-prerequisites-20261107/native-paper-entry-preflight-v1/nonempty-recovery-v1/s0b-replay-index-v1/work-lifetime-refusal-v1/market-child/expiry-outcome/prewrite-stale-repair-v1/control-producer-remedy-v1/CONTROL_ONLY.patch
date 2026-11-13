@@ -1,0 +1,247 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -1185,74 +1185,184 @@
+     assert work not in paper._native_commits
+ 
+ 
++def _advance_original_decision_quality(
++    actual: system_cases._ActualSettingChain, work: NativePaperWork
++) -> None:
++    """Run the same legacy quality producer already owned by this manual chain."""
++    source = actual.original.plans._owned().market
++    hub = source._hub_required()
++    before = work._before
++    assert before.market is not None
++    controller = work._owner.market_source()
++    assert source._controller is controller
++    assert controller._owner is source
++    assert before.market.observations.source is before.clock.source
++    assert hub._store._source_operations._sink is source
++    publisher = hub._publisher
++    passes = publisher.passes
++    result = publisher.run_pass()
++    assert publisher.passes == passes + 1
++    assert result.as_of_mono_ns > 0
++    current = work._owner._capture_root()
++    assert current.market is not None
++    assert controller._owner is source
++    assert current.market.observations.source is before.market.observations.source
++    assert current.market.observations.quality is not before.market.observations.quality
++    assert current.market.native_quality is before.market.native_quality
++
++
++@contextmanager
++def _preserve_stale_control_error(errors: list[BaseException]) -> Iterator[None]:
++    """Keep the subject's exact error even when original fixture retirement also fails."""
++    try:
++        yield
++    except BaseException as cleanup:
++        if errors and cleanup is not errors[0]:
++            original = errors[0]
++            original.add_note("STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:" + type(cleanup).__name__)
++            raise original from cleanup
++        raise
++
++
++async def _join_stale_subject(
++    subject: asyncio.Task[object], original: BaseException | None
++) -> None:
++    """Join the real subject after all three gates release; never replace its caller error."""
++    try:
++        await subject
++    except BaseException as cleanup:
++        if original is None:
++            raise
++        if cleanup is not original:
++            original.add_note("STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:" + type(cleanup).__name__)
++
++
+ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """Removing no-effect normalization closes the real owner at first stale root."""
+ 
+     async def scenario() -> None:
+-        async with (
+-            read_cases._active_case(initial_inputs, monkeypatch) as active,
+-            system_cases._actual_setting_chain(active, initial_inputs) as actual,
+-        ):
+-            case, original = active.case, actual.original
+-            paper = case.paper
+-            census = await physical_census(case)
+-            with _genuine_decision_stale_gates() as gates:
+-                entered, start, stale_returned, stale, full_returned, full, selected, returns = (
+-                    gates
+-                )
+-                subject = asyncio.create_task(
+-                    original.intake.evaluate(
+-                        original.intent,
+-                        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+-                    )
+-                )
+-                try:
+-                    await read_cases._stage(case, entered, subject)
+-                    (work,) = selected
+-                    assert case.owner._works[work] is work._capture
+-                    assert work._task is subject
+-                    assert work._physical_commit is None
+-                    # The same genuine market producer moves only metadata; no root substitution.
+-                    publication = case.public_source.produce_native_quality()
+-                    assert publication is not None
+-                    current, before = case.owner._capture_root(), work._before
+-                    assert current is not before
+-                    assert current.head == before.head
+-                    assert current.clock is before.clock
+-                    assert all(
+-                        getattr(current, name) is getattr(before, name)
+-                        for name in (
+-                            "books",
+-                            "receipts",
+-                            "contexts",
+-                            "records",
++        errors: list[BaseException] = []
++        with _preserve_stale_control_error(errors):
++            async with (
++                read_cases._active_case(initial_inputs, monkeypatch) as active,
++                system_cases._actual_setting_chain(active, initial_inputs) as actual,
++            ):
++                case, original = active.case, actual.original
++                census = await physical_census(case)
++                with _genuine_decision_stale_gates() as gates:
++                    (
++                        entered,
++                        start,
++                        stale_returned,
++                        stale,
++                        full_returned,
++                        full,
++                        selected,
++                        returns,
++                    ) = gates
++                    subject = asyncio.create_task(
++                        original.intake.evaluate(
++                            original.intent,
++                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
++                                original.intent
++                            ),
+                         )
+                     )
+-                    _actual_stale_work_refusal_controls(work, monkeypatch)
+-                    start.set()
+-                    await read_cases._stage(case, stale_returned, subject)
+-                    result = _actual_no_effect_stale_return(case, work, returns[0])
+-                    assert await physical_census(case) == census
+-                    stale.set()
+-                    await read_cases._stage(case, full_returned, subject)
+-                    _actual_recollected_full_return(case, work, result, returns[-1])
+-                    full.set()
+-                    intake = await subject
+-                    assert intake.answer is not None
+-                    assert intake.answer.approval is not None, intake.answer.verdict
+-                    intake.answer.approval.verify()
+-                    assert not case.owner._closed
+-                    assert case.runtime.repository is case.owner
+-                    assert not case.owner._works
+-                    assert not case.runtime._job.uncollected
+-                    assert await paper.owner.run(lambda writer: not writer.transaction_active)
++                    try:
++                        await read_cases._stage(case, entered, subject)
++                        (work,) = selected
++                        assert case.owner._works[work] is work._capture
++                        assert work._task is subject
++                        assert work._physical_commit is None
++                        # The original bound producer moves metadata.
++                        # Financial and Clock identities are asserted below.
++                        _advance_original_decision_quality(actual, work)
++                        current, before = case.owner._capture_root(), work._before
++                        assert current is not before
++                        assert current.head == before.head
++                        assert current.clock is before.clock
++                        assert all(
++                            getattr(current, name) is getattr(before, name)
++                            for name in (
++                                "books",
++                                "receipts",
++                                "contexts",
++                                "records",
++                            )
++                        )
++                        _actual_stale_work_refusal_controls(work, monkeypatch)
++                        start.set()
++                        await read_cases._stage(case, stale_returned, subject)
++                        result = _actual_no_effect_stale_return(case, work, returns[0])
++                        assert await physical_census(case) == census
++                        stale.set()
++                        await read_cases._stage(case, full_returned, subject)
++                        _actual_recollected_full_return(case, work, result, returns[-1])
++                        full.set()
++                        intake = await subject
++                        assert intake.answer is not None
++                        assert intake.answer.approval is not None, intake.answer.verdict
++                        intake.answer.approval.verify()
++                        assert not case.owner._closed
++                        assert case.runtime.repository is case.owner
++                        assert not case.owner._works
++                        assert not case.runtime._job.uncollected
++                        assert await case.paper.owner.run(
++                            lambda writer: not writer.transaction_active
++                        )
++                    except BaseException as error:
++                        errors.append(error)
++                        raise
++                    finally:
++                        start.set()
++                        stale.set()
++                        full.set()
++                        await _join_stale_subject(subject, errors[0] if errors else None)
++
++    asyncio.run(scenario())
++
++
++def test_stale_control_preserves_original_error_through_subject_and_fixture_cleanup() -> None:
++    """Harness-only error DATA: a cleanup failure cannot make the first exception disappear."""
++    first = RuntimeError("original stale-control failure")
++    subject_error = RuntimeError("subject cleanup failure")
++    fixture_error = RuntimeError("fixture cleanup failure")
++
++    async def cleanup_subject() -> None:
++        raise subject_error
++
++    async def original_failure() -> None:
++        raise first
++
++    async def scenario() -> None:
++        errors: list[BaseException] = []
++        subject = asyncio.create_task(cleanup_subject())
++
++        async def exercise() -> None:
++            with _preserve_stale_control_error(errors):
++                try:
++                    try:
++                        await original_failure()
++                    except BaseException as error:
++                        errors.append(error)
++                        raise
++                    finally:
++                        await _join_stale_subject(subject, errors[0])
+                 finally:
+-                    start.set()
+-                    stale.set()
+-                    full.set()
+-                    if not subject.done():
+-                        await subject
++                    raise fixture_error
++
++        with pytest.raises(RuntimeError) as caught:
++            await exercise()
++        assert caught.value is first
++        assert caught.value.__cause__ is fixture_error
++        assert subject.done()
++        assert not subject.cancelled()
++        assert subject.exception() is subject_error
++        assert first.__notes__ == [
++            "STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:RuntimeError",
++            "STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError",
++        ]
+ 
+     asyncio.run(scenario())

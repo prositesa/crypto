@@ -1,0 +1,197 @@
+{
+  "format": "p6.automatic-canary-contract-preflight.v1",
+  "utc": "2026-11-13T07:37:02.648557+00:00",
+  "state": "READ_ONLY_CONTRACT_PREFLIGHT_COMPLETE_NO_SOURCE_RELEASE",
+  "source_head_reported_by_root": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "root_status_reused": {
+    "manual_candidate": "PR183 frozen; Root reports PG GREEN2492 and IR CLOSED0_SOURCE_ONLY",
+    "runtime_controls": "Root owns first18 actual Linux run; not executed or accepted by author",
+    "parent_runtime": "Root formal17 actual3120 pass retained; no replay by author"
+  },
+  "inputs": {
+    ".cache/brain-design/PLAN.md": {
+      "owner": "canonical",
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "owner": "canonical",
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727"
+    },
+    "docs/spec/readme-answers.md": {
+      "owner": "canonical",
+      "sha256": "d9f57ddc9665fa3298279133a665fb6eeb02f65409ebb138b5cb65713d6d5179"
+    },
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": {
+      "owner": "canonical",
+      "sha256": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+    },
+    ".cache/p6-full-closure/whole-phase6-closure-inventory-20261031.json": {
+      "owner": "canonical",
+      "sha256": "0c313c0d221ce0976b3474c04665a18666fa86992c7f8e469890bd10a4d03739"
+    },
+    ".cache/p6-full-closure/human-canary-20261113/author-v1/CHECKPOINT_01_CONTRACT.json": {
+      "owner": "canonical",
+      "sha256": "9b6e17b808ccba417eb00aaf31fe68015f7b1091e2d9d6415c849e96f2e1d1cf"
+    },
+    ".cache/p6-full-closure/human-canary-20261113/author-v1/CHECKPOINT_04_FINAL_SOURCE_STATIC.json": {
+      "owner": "canonical",
+      "sha256": "f02805a3b6c7a307d16adfa7f92a14131e868deaddc1e22e9509039f0605bb18"
+    },
+    ".cache/p6-full-closure/human-canary-20261113/review/INDEPENDENT_SOURCE_REVIEW_V1.json": {
+      "owner": "canonical",
+      "sha256": "47f16513620d5d3eda46088e85bee43e07bbb68ace5818f35aad7e883a203e11"
+    }
+  },
+  "source_hashes": {
+    "src/trader/sys/service/brain_canary.py": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+    "src/trader/sys/service/brain_admin.py": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+    "src/trader/sys/service/brain.py": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+    "src/trader_domain/brain_ids.py": "005cc14d493c913e81123c18c475363be844479ab03bbf79d9fcadb7808469a9",
+    "src/trader/agent/brain/runtime.py": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+    "src/trader/agent/brain/budget.py": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+    "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+    "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+    "src/trader/agent/brain/cycle.py": "0510dd0f306b3f3ff2dc500a330f9a7d1a29e6f094bb78c89736cbed0ee5c1a0",
+    "src/trader/sys/service/brain_cycle.py": "3b8d317d286440391f92891f3cfdf571d8ab2242e7c9449f769ee9aa71ab9382",
+    "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+    "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+    "src/trader_domain/brain_canary.py": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "tests/unit/service/test_brain_human_canary.py": "59f9ef5f9c501c37774dba1f65d07c58295c10d199c2d6e5cfe43b0d3e4d58ee",
+    "tests/unit/brain/test_canary_scope_ids.py": "3e112ec4e39e06ca7b6081dc034c0c9c822bb65ef71a0809b1de433c5cf905a8"
+  },
+  "effective_contract": [
+    {
+      "ref": ".cache/brain-design/PLAN.md:904",
+      "fact": "Core canary exact ok/echo after sign-in, version change, first call after known QUOTA reset, HUMAN click, or daily after idle24h. Backoff15min to6h, never tight loop. Startup/model change are prerequisites implied by currentness/DECISION admission, not extra explicit line904 triggers."
+    },
+    {
+      "ref": ".cache/claude-85437152/p7-p10/P78-2-design/design.md:448-451",
+      "fact": "Supersedes old canary-before-DONE ordering: runner STATUS then DONE_OK, Core after-signin canary; no DECISION before success."
+    },
+    {
+      "ref": ".cache/brain-design/PLAN.md:465-466,961,967,969-978,1363-1374,1387",
+      "fact": "Providers default disabled; no model default; HUMAN model before enable; canaries counted under ordinary provider budgets; zero calls while QUOTA parked; HUMAN-only activation; one provider attempt per backoff step and bounded state transitions. M30/M32/M33/M35/M36/M37 remain."
+    },
+    {
+      "ref": "docs/spec/RULES-PRECEDENCE.md:87-103; brain plan later amendments1832+",
+      "fact": "Selective external-component amendments do not authorize P6 rewrite, second authority, new default, paid call, native permission or readiness shortcut. P17 React amendment has separate owner. Independent reviewer knows no superseding automatic-backoff waiver."
+    }
+  ],
+  "actual_native_contract": [
+    {
+      "ref": "runtime.py:1699-1725;1802-1818",
+      "fact": "Sign-in may occur while provider disabled. Genuine STATUS/DONE stores exact _CompletedStatus and CHECKING, not OK/readiness. Only _finish_signin writes completed-STATUS index."
+    },
+    {
+      "ref": "budget.py:340-391;417-453",
+      "fact": "reserve refuses disabled PROBE too; original caps/min_gap/global+provider slots apply; unknown QUOTA remains parked; known reset only removes parking when clock actually reaches it. No scheduler exception permitted."
+    },
+    {
+      "ref": "runtime.py:1547-1562;2356-2378;brain_admin.py:1174-1181",
+      "fact": "New spare account must use original validated sign-in account. Real generation0 probe can make it OK so HUMAN may later switch; it cannot activate or grant DECISION tuple. Reusing manual active-account-only prepare would miss/deadlock this intended flow."
+    },
+    {
+      "ref": "runtime.py:1395-1419;brain_admin.py:850-878",
+      "fact": "Configure refuses live original calls, clears all canary tuples on every configuration change, and drops STATUS only for disabled providers. Model/enable HUMAN writes therefore need fresh scheduled eligibility notification; reacting only to model delta misses other invalidations. Do not hijack the existing singular B8 cycle wake."
+    },
+    {
+      "ref": "runtime.py:610,838-894,1039-1052,1814;brain_account_context.py:507-514",
+      "fact": "Fresh runtime has no completed STATUS. General positive ProviderStatusReport is insufficient. Startup/version reattachment needs a real validated current account-STATUS producer before a canary can be admitted; recover_logins explicitly revokes rather than restores authority."
+    },
+    {
+      "ref": "runtime.py:2249-2285;brain_records.py:743-746",
+      "fact": "PROBE AiCall is durably NOT_CHECKED even with outcomeOK; AiCall is written before exact echo/currentness check. Wrong echo OK is not success. Schema forbids simply writing PARSED for PROBE."
+    },
+    {
+      "ref": "runtime.py:2112-2129,2374-2378,2399-2469",
+      "fact": "Current source first transitions admitted PROBE to CHECKING; only _probe calls OK, while _state with reasonNone does nothing. The adjacent matching AiCall->ProviderState.OK could be researched as source-specific scheduling evidence, but is not an explicit versioned canary verdict/correlation and is not accepted here as durable success authority."
+    },
+    {
+      "ref": "brain_canary.py:188-237,241-279,282-323",
+      "fact": "Manual HUMAN owner is active-account-only, exact TEST-anchored, one provider local index, no scheduler. Its Future result/error callback does not certify canary grant. Future done/cancel/deadline is not process/slot retirement."
+    },
+    {
+      "ref": "brain_account_context.py:1256-1305,1335,1346;runtime.py:300-303",
+      "fact": "Native publish_login already checks original durable HUMAN SIGNIN_START + actual mint-tip lineage and SID, but retired login permit holds that durable admin hash. CompletedStatus only retains native session/intent/report. Auto trigger needs exact original durable source lineage, not latest-account row, raw operation id, nonce/time or forged HUMAN TEST."
+    },
+    {
+      "ref": "brain_cycle.py:66-99;cycle.py:708-795",
+      "fact": "Existing B8 loop is owned-exchange-clock cycle scheduling with missing production preparer, not automatic canary scheduler. Reuse event/one-deadline-heap pattern only; do not invent CYCLE_STARTED or early ensemble authority."
+    }
+  ],
+  "producer_sequence": [
+    "First-account valid existing path: add -> first HUMAN activate NEW -> HUMAN configured model -> HUMAN enable/terms -> real sign-in/STATUS DONE_OK -> one original budgeted PROBE; success grants only current active context.",
+    "Portal may sign in before HUMAN model/enable. Retain a bounded trigger and defer with zero dispatch; actual later HUMAN configuration wake rechecks original account/receipt/current model. Never enable automatically or exempt PROBE.",
+    "For spare account, consume original current validated sign-in target, not active-account substitution. Added-account generation0 remains no automatic switch and no DECISION permission.",
+    "Wake signals carry no authority. Consume against same concrete original runtime/journal/clock/settings/files/context/producer and original native STATUS row; deduplicate original trigger; submit through unchanged BrainRuntime.submit and actual publisher.",
+    "Every new request has deterministic scope derived from verified durable trigger hash+purpose/source tag (and durable attempt anchor where retries exist), nonce only in echo, bounded current HUMAN deadline capped original300s. No fake cycle journal.",
+    "Pacing due is never earlier than actual backoff, min_gap, known quota-reset, cooldown and original slot/debt eligibility. Unknown reset/absent source/installation/status/missing model/disabled means HOLD, zero calls, wait for real owner notification.",
+    "On shutdown close automatic admission before first await; cancel only owned scheduling wait; preserve original Future/debit/pending/native lifecycle; no retry/refund on Future failure or cancellation."
+  ],
+  "recommended_next_smallest_goal": {
+    "name": "P6 Core-owned after-signin canary producer with disabled deferral and exact original account lineage",
+    "boundary": "One concrete DONE_OK trigger to one existing accounted PROBE/CALL_INVOKE, including generation0 spare-account case; no new wire, no runtime/provider/runner/Root bypass, no default model, no fake readiness. This bounded patch does not close automatic schedule/backoff or Phase6.",
+    "proposed_base": "PR1834f2d91de989486edbb0f37651e544666e2cc07c2 only after Root authorizes dependency/source release; runtimee02e unchanged baseline input",
+    "new_disjoint_paths": [
+      "src/trader/sys/service/brain_canary_schedule.py",
+      "tests/unit/service/test_brain_canary_schedule.py",
+      "tests/unit/brain/test_canary_trigger_ids.py"
+    ],
+    "later_existing_path_lease_required": [
+      {
+        "path": "src/trader/agent/brain/runtime.py",
+        "bounded_change": "Non-authoritative wake after actual _finish_signin stores receipt; preserve _one/_probe/receive original parent fences/accounting. Original validated source may be retained or strictly resolved; no raw readiness DTO."
+      },
+      {
+        "path": "src/trader/sys/service/brain_admin.py",
+        "bounded_change": "Notify after actual durable HUMAN settings effect; retain all original configuration/terms/model/account rules and existing cycle wake."
+      },
+      {
+        "path": "src/trader/sys/service/brain.py",
+        "bounded_change": "Concrete optional owner exact composition; start after runtime, close admission before awaits, own scheduler wait lifetime."
+      },
+      {
+        "path": "src/trader_domain/brain_ids.py",
+        "bounded_change": "Pure domain-separated automatic trigger scope helper from verified durable source; do not relabel manual TEST helper or fabricate cycle."
+      }
+    ],
+    "not_leased_now": [
+      "All source paths remain frozen; proposed files do not yet constitute release",
+      "No app.py/runner/provider/SafeBox/root-helper/HTTP changes",
+      "No journal schema extension approved by this preflight"
+    ],
+    "minimum_reviewable_controls": [
+      "Genuine original STATUS/DONE_OK with explicit Codex ChatGPT/UID1133 DATA and actual publisher -> exactly one PROBE/CALL_INVOKE/debit; source HUMAN record precedes dispatch; no fake cycle.",
+      "Disabled signin -> DONE_OK -> zero sends; missing model -> actual enable MODEL_REQUIRED -> no capability success; real later HUMAN model+enable -> one original-target dispatch, no automatic enable/default.",
+      "Spare-account generation0 -> successful actual result gives OK but no activation/DECISION grant; no active-account substitution.",
+      "Duplicate/stale/foreign wake, original STATUS revoked/replaced, stale settings/model/install/native owner shadow -> no new authority; reuse unchanged parent stale-result/accounting controls.",
+      "Valid echo vs outcomeOK wrong echo; original debt/pending/result/slot retirement preserved; busy/delivery-uncertain/done-cancelled Future cannot trigger retry/refund.",
+      "Absent automatic owner/closed admission -> refusal or bounded hold; close before first shutdown await; original future/runtime debt remain owned."
+    ]
+  },
+  "full_automatic_blockers_and_following_goals": [
+    {
+      "goal": "Durable result-driven backoff15min-to6h + retry/idle/known-reset scheduler",
+      "blocker": "No explicit durable exact canary success/currentness verdict in existing AiCall schema. Do not reset from outcomeOK or _canaries. Root must release a bounded explicit verdict/correlation representation or independently qualify source-specific journal derivation. Changing PROBE check semantics needs schema/compatibility acceptance; not silently in first producer patch. Exact geometric intermediate delays are not specified beyond endpoints; choose and document a deterministic bounded policy within original caps, not hidden retries."
+    },
+    {
+      "goal": "Fresh-start and version-change account STATUS acquisition",
+      "blocker": "Current native completed-STATUS producer is signin-only and runtime receipt is session-scoped. A startup poll cannot invent it, replay old permit, or accept generic status report. Requires a separately leased genuine current STATUS owner path using existing native metadata/retirement controls."
+    },
+    {
+      "goal": "Forecaster/model/settings eligibility",
+      "blocker": "Current configure clears all providers canary permissions for any setting. Auto scheduling must explicitly account for this current conservative behavior without silently broadening paid fan-out; no unrelated-model repair or guard relaxation authorized."
+    },
+    {
+      "goal": "FullHB4/M37/mutations/native/review/verified merge/release",
+      "blocker": "All remain Root-owned and unexecuted by author. First after-signin producer would be bounded component only, not phase closure. Existing parent3120 and manual source review should be reused for unchanged source; changed runtime/config/source inputs need affected architecture qualification before gate."
+    }
+  ],
+  "author_validation": {
+    "method": "Read-only UTF8 source/plan reads, SHA256 pin checks and AST parse only; no imports/test/Docker/SSH/provider/Git/source edits",
+    "source_snapshot_reused": "Existing immutable FINAL01/source freeze; no duplicate full source snapshot made",
+    "read_only_lookup_diagnostics": "One targeted lookup used nonexistent brain_enums.py and brain_call.py and returned rg exit1; actual definitions were located in brain_records.py/brain_canary.py. No readiness/gate claim derived. A broad cache filename listing was not used as evidence."
+  },
+  "next_action": "Root may claim/release the bounded after-signin producer once manual first18 qualifies, or first resolve durable-backoff/status producer lease. Keep Phase6 acceptance HELD; no further source work performed by this preflight."
+}

@@ -1,0 +1,126 @@
+{
+  "format": "p6.canary-schedule-author-checkpoint.v1",
+  "utc": "2026-11-13T07:55:36.171747+00:00",
+  "state": "FROZEN_SOURCE_STATIC_PASS_RUNTIME_UNRUN",
+  "sources": {
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "sha256": "36024366040518379846c02dc729b4b14b9502a809f34dbb894a51f1737c5e18",
+      "bytes": 13578,
+      "lf_only": true
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "e5b36a6f7b99236ea71a12ef24f531304cb88f3bffdf3b9fac4f245e02e18477",
+      "bytes": 106940,
+      "lf_only": true
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "bytes": 53799,
+      "lf_only": true
+    },
+    "src/trader/sys/service/brain.py": {
+      "sha256": "fd807f8105adbcc95e4f2a1f9d5080ef4c7f66ce3824626f48010607c8205479",
+      "bytes": 26224,
+      "lf_only": true
+    },
+    "src/trader_domain/brain_ids.py": {
+      "sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "bytes": 12406,
+      "lf_only": true
+    },
+    "tests/unit/service/test_brain_canary_schedule.py": {
+      "sha256": "573328c1a24021cd4616c7019168c06543db0dc7a62a8604f4a8049a152330d5",
+      "bytes": 19580,
+      "lf_only": true
+    },
+    "tests/unit/brain/test_canary_trigger_ids.py": {
+      "sha256": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+      "bytes": 1006,
+      "lf_only": true
+    }
+  },
+  "static": [
+    {
+      "label": "RUFF",
+      "returncode": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "FORMAT",
+      "returncode": 0,
+      "stdout_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "MYPY",
+      "returncode": 0,
+      "stdout_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_identity_before_after_equal": true,
+  "inverse_receipt_sha256": "f5b5e4cad90e00420223a70b7367bb5cabd36f3fe615e709381ac5be10338e66",
+  "literal_selectors": [
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_done_dispatches_one_original_accounted_probe_without_retry",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_disabled_signin_waits_for_actual_human_model_and_enable",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_spare_signin_probes_original_account_at_generation_zero_without_switch",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_day_rollover_preserves_original_signin_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_and_shared_human_debt_do_not_cancel_retry_or_refund",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_general_positive_status_cannot_replace_revoked_original_receipt",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_admission_precedes_native_done_notification",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_substituted_source_operation_is_refused_before_consumption",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_is_deterministic_and_domain_separated",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_refuses_non_sha256",
+      "literal_cases": 7
+    }
+  ],
+  "literal_case_total": 20,
+  "guard_scope": "Concrete same native owners; original SID/HUMAN journal rollover lineage + completed STATUS row; lifecycle/source-operation checks at consumption; one original PROBE per source; disabled/model defer; gen0 preserved; no fake cycle/refund/readiness/result verdict/backoff",
+  "runtime_tests": "UNRUN_BY_AUTHOR; Root owns Linux/native/architecture/gates",
+  "remaining": [
+    "Root dependency registration fix from HUMAN full4 RED; preserve existing7608passes",
+    "Root integrated source review, actual focused20 controls/affected gates",
+    "Durable outcome/backoff and startup/version genuine STATUS remain separate unimplemented Phase6 obligations"
+  ],
+  "first_checkpoint_preserved": "CHECKPOINT_01_PRODUCTION_WIP.json",
+  "retained_failures": [
+    "ROUND01 Ruff3 (import + complexity/branches)",
+    "ROUND02 Ruff--fix import repaired, remaining line104>100; dependentformat not run",
+    "ROUND04 newtests Ruff import/type-only Path/multiplewith; Mypy not run after nonzero",
+    "SOURCE_INVERSE_ATTEMPT01_REFUSAL.json: static/inverse passed then AST literal_eval case counter refused before final freeze writes; corrected proof only, no source edit or static replay"
+  ],
+  "next": "Root preserve/freeze exact7source; author HOLDS all seven paths pending explicit Root delta."
+}

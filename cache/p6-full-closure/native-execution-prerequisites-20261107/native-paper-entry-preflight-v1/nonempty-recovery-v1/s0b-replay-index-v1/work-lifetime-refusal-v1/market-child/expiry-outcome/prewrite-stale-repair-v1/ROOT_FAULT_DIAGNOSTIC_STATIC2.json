@@ -1,0 +1,44 @@
+{
+  "before_sha256": "86f0f131e4f40614479076f5cbc975e0d4a34a72edd271504a8d8862a051b23a",
+  "after_sha256": "86f0f131e4f40614479076f5cbc975e0d4a34a72edd271504a8d8862a051b23a",
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "runtime": "UNRUN"
+}

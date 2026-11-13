@@ -1,0 +1,34 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "sha256": "d16d4e07fdef5934780f5b6392bd4fb66fa913a3a5c8ec775092e40da2d324ae"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "d16d4e07fdef5934780f5b6392bd4fb66fa913a3a5c8ec775092e40da2d324ae"
+  }
+]

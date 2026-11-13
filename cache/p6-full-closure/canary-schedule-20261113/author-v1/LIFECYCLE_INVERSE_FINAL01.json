@@ -1,0 +1,110 @@
+{
+  "format": "p6.canary-schedule-lifecycle-inverse.v1",
+  "state": "PASS_SOURCE_ONLY",
+  "base_commit": "3854f71b61a6744d9aed9ab2d12c4b452af5e8fe",
+  "product": {
+    "base_sha256": "fd807f8105adbcc95e4f2a1f9d5080ef4c7f66ce3824626f48010607c8205479",
+    "current_sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "inverse_sha256": "fd807f8105adbcc95e4f2a1f9d5080ef4c7f66ce3824626f48010607c8205479",
+    "inverse_exact": true,
+    "only_original_function_changed": "BrainService.close",
+    "original_automatic_await_AST_exact": true,
+    "original_market_cancel_await_AST_exact_in_new_finally": true,
+    "original_outer_installation_components_finally_AST_exact": true
+  },
+  "tests": {
+    "base_sha256": "573328c1a24021cd4616c7019168c06543db0dc7a62a8604f4a8049a152330d5",
+    "current_sha256": "a475f234f2782d44df09788d10fb3b01e643e234b6528cdc7fb807b32f1101c0",
+    "inverse_exact_insertion_only": true,
+    "every_original_helper_and_test_AST_exact": true,
+    "original20literal_cases_preserved": true,
+    "new21st_case": "test_failed_automatic_task_still_retires_genuine_owned_market_task",
+    "insertions": [
+      {
+        "start_line": 12,
+        "end_line_exclusive": 13,
+        "sha256": "3727adff524e0616022eadd8f4af21a0778b29fc4c77bdfefd1afce2cbf5e4b7"
+      },
+      {
+        "start_line": 19,
+        "end_line_exclusive": 20,
+        "sha256": "cccb0b4eb93d16cfbcdb2398276625884434f4a7281d0f1dd9b39685328fddd8"
+      },
+      {
+        "start_line": 25,
+        "end_line_exclusive": 26,
+        "sha256": "f2290dba0f269bb27efa3310b559f82a2834f1c9133e3ea5a7553f0ea18bda3c"
+      },
+      {
+        "start_line": 28,
+        "end_line_exclusive": 30,
+        "sha256": "cc060d20a3c53f4835b567297e31080635ba4e2fe20955bf6c8dadb0bd239b6c"
+      },
+      {
+        "start_line": 31,
+        "end_line_exclusive": 33,
+        "sha256": "b705579a7fbac8c26778fa2e1d10f28dd3e86c8af5dc9a789378b6c291af3fc2"
+      },
+      {
+        "start_line": 471,
+        "end_line_exclusive": 545,
+        "sha256": "23137c9996119b83692dba12a516aa4840162af33ca20de638b8d72016231ff5"
+      }
+    ]
+  },
+  "other_five_frozen_paths_unchanged": true,
+  "literal_selectors": [
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_done_dispatches_one_original_accounted_probe_without_retry",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_disabled_signin_waits_for_actual_human_model_and_enable",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_spare_signin_probes_original_account_at_generation_zero_without_switch",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_native_day_rollover_preserves_original_signin_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_and_shared_human_debt_do_not_cancel_retry_or_refund",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_general_positive_status_cannot_replace_revoked_original_receipt",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_close_admission_precedes_native_done_notification",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_substituted_source_operation_is_refused_before_consumption",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_schedule.py::test_failed_automatic_task_still_retires_genuine_owned_market_task",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_is_deterministic_and_domain_separated",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_trigger_ids.py::test_signin_trigger_scope_refuses_non_sha256",
+      "literal_cases": 7
+    }
+  ],
+  "literal_case_total": 21,
+  "reserved_parametrize_request_absent": true,
+  "old_red": "NOT_MEASURED_SOURCE_CONTROL_FLOW_DIAGNOSIS_ONLY",
+  "native_tests_executed": false
+}

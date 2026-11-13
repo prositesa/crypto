@@ -1,0 +1,118 @@
+{
+  "recorded_utc": "2026-11-13T07:52:38.128775+00:00",
+  "status": "RED1_FAILED_0_PASSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "3771fce5cac236f64bce5473a70b20f835ba06e9",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "failed": 1
+  },
+  "fault_observations": [
+    {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.risk.memory_store",
+            "InvalidCommit"
+          ],
+          "stage": "publication",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_settle",
+              1336
+            ],
+            [
+              "/work/src/trader/risk/engine.py",
+              "_commit",
+              1164
+            ],
+            [
+              "/work/src/trader/risk/native_paper.py",
+              "commit_async",
+              4135
+            ],
+            [
+              "/work/src/trader/sys/service/paper_runtime.py",
+              "_publish",
+              767
+            ],
+            [
+              "/work/src/trader/sys/service/paper_runtime.py",
+              "_observe",
+              664
+            ],
+            [
+              "/work/src/trader/sys/service/paper_runtime.py",
+              "_run",
+              752
+            ],
+            [
+              "/work/src/trader/sys/service/paper_runtime.py",
+              "<lambda>",
+              768
+            ],
+            [
+              "/work/src/trader/risk/native_paper.py",
+              "publish",
+              2126
+            ],
+            [
+              "/work/src/trader/store/repos/paper.py",
+              "_publish_native_decision",
+              2568
+            ],
+            [
+              "/work/src/trader/store/writer_thread.py",
+              "call",
+              360
+            ],
+            [
+              "/usr/local/lib/python3.14/concurrent/futures/_base.py",
+              "result",
+              454
+            ],
+            [
+              "/usr/local/lib/python3.14/concurrent/futures/_base.py",
+              "__get_result",
+              396
+            ],
+            [
+              "/usr/local/lib/python3.14/concurrent/futures/thread.py",
+              "run",
+              86
+            ],
+            [
+              "/usr/local/lib/python3.14/concurrent/futures/thread.py",
+              "run",
+              73
+            ],
+            [
+              "/work/src/trader/store/writer_thread.py",
+              "_admitted_work",
+              170
+            ],
+            [
+              "/work/src/trader/store/writer_thread.py",
+              "_work",
+              151
+            ]
+          ],
+          "trace_overflow": true
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    }
+  ],
+  "files": {
+    "ACTUAL_RECEIPT.json": "11f030c8fce79f5d6de69a21dfb22274738a2a5a73bae193fa2ec80cf1cec211",
+    "ACTUAL_SUMMARY.json": "fa3973b4220b0b975e64cd4bd016558394526dfbffb0a751e01547cb1a2dd967",
+    "ACTUAL_PYTEST_A.log": "d399038b3176ded603154d025c7323d4f2b41c757c77b80de0069e98f012bfcd"
+  },
+  "exact_owned_label_absent": true,
+  "observed_new_exception": "InvalidCommit native PAPER unchanged pre-write metadata refusal required in actual stale_decision; initial cause type/trace captured separately, exact predicate not yet proven",
+  "next": "Cache-only independent/source-author causal inspection of actual stale_decision guard fields and call order; no speculative relaxation",
+  "limits": "No whole gate/ARM/phase cure; oldRED retained, corrected control runtimeUNRUN and QUERYcurrent qualification remainsOPEN"
+}

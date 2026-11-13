@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\_device_sources.py:93:22
+   |
+92 |         bindings = tuple((name, namespace.get(name, _ABSENT)) for name in code.co_names)
+   -         result = cls(owner, name, type(owner), storage, definition, code, namespace, bindings, captured)
+93 +         result = cls(
+94 +             owner, name, type(owner), storage, definition, code, namespace, bindings, captured
+95 +         )
+96 |         result.check()
+   |
+
+1 file would be reformatted, 2 files already formatted

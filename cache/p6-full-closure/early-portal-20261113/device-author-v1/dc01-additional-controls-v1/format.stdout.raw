@@ -1,0 +1,19 @@
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_device_sources.py:72:30
+    |
+71  |     original_code = definition.__code__
+    -     replacement_definition = (
+    -         _replacement_clock if changing == "clock" else _replacement_random
+    -     )
+72  +     replacement_definition = _replacement_clock if changing == "clock" else _replacement_random
+73  |     calls: list[str] = []
+--------------------------------------------------------------------------------
+117 |     # Reach the healthy SAME-files control before checking any failure oracle.
+    -     healthy, healthy_before, healthy_after = original._dc_healthy_reopen(
+    -         root, clock, random_data
+    -     )
+118 +     healthy, healthy_before, healthy_after = original._dc_healthy_reopen(root, clock, random_data)
+119 |     assert healthy.issued_ms == initial.issued_ms
+    |
+
+1 file would be reformatted

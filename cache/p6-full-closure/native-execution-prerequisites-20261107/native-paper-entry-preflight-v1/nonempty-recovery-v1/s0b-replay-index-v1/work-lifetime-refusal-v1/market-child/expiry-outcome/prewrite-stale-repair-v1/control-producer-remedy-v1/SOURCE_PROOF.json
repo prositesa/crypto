@@ -1,0 +1,47 @@
+{
+  "utc": "2026-11-13T07:44:26.562079+00:00",
+  "status": "STATIC_TEST_SOURCE_ONLY_RUNTIME_UNRUN",
+  "candidate_sha256": "ca162105e8d9cf40b04d830b960c68b4e58c6911c37f3a15095dad9ad7ae9ce3",
+  "original_frozen_test_sha256": "3aba125e3e1e5d7819200d102b1e5ec1e0158beb4064147d929e978d8bd0f70b",
+  "old_top_nodes_changed": [
+    "test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision"
+  ],
+  "old_diagnostic_observer_AST_unchanged": true,
+  "new_top_nodes": [
+    "_advance_original_decision_quality",
+    "_join_stale_subject",
+    "_preserve_stale_control_error",
+    "test_stale_control_preserves_original_error_through_subject_and_fixture_cleanup"
+  ],
+  "helper_original_calls_in_order": [
+    "actual.original.plans._owned",
+    "source._hub_required",
+    "work._owner.market_source",
+    "publisher.run_pass",
+    "work._owner._capture_root"
+  ],
+  "source_inputs_original_unchanged": {
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/marketdata/session.py": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+    "tests/unit/service/test_native_paper_order_records.py": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "src/trader/risk/market_source.py": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d"
+  },
+  "native_quality_unadopted_guard_unchanged": true,
+  "same_current_Source_controller_owner_hub_sink_and_producer_pass_counter_asserted": true,
+  "MarketRows_source_is_VenueId_not_bridge": "Both original/current VenueId pointers preserved; actual bridge custody via Source._controller/Controller._owner, matching original _publish487",
+  "no_Root_substitution_method_replacement_cancellation_or_timeout_change": true,
+  "join_always_awaits_same_subject": [
+    "subject"
+  ],
+  "error_preservation": "Primary exact BaseException captured before await/join and original fixture __aexit__; subject secondary retained as fixed class-only note, outer cleanup raised as explicit cause while first actual error identity is final exception. If no original error, cleanup failure still propagates.",
+  "selectors_AST_exact": [
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_stale_control_preserves_original_error_through_subject_and_fixture_cleanup"
+  ],
+  "parametrize_reserved_request_check": "PASS_AST_ONLY",
+  "minimal_patch_sha256": "599b8d86974ae2a420521ab9aab41243ce4a6205b018d321b0a0635ab053ed88",
+  "physical_merge_requirement": "Apply CONTROL_ONLY.patch hunks to new-test/helper region only. Root independently edits old receiver diagnostic; never replace physical file from full candidate.",
+  "failure_reuse": "actual_RED2_pytest-A.log sha5b1c1015114bf83b34b340744d16b5766995f3830b26982cf6268a14a5a8551e retained; original receiver remains separate Root diagnosis, no cure claim"
+}

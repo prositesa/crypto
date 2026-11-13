@@ -1,0 +1,52 @@
+{
+  "utc": "2026-11-13T07:53:58.231993+00:00",
+  "original_sha256": "0f7079c9a7470c5dbb2baeb2aa0d33ce19b15a0881069e319c9501cb19e0ddfa",
+  "current_sha256": "9867cbe6ffbdf4d445b9ca1c9757b05e0279878c3f7a5347895f67a419eb2462",
+  "all_other_original_top_level_functions_classes_AST_exact": true,
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_admin_accounts.py"
+      ]
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_admin_accounts.py"
+      ]
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/brain/test_admin_accounts.py"
+      ]
+    }
+  ],
+  "status": "SOURCE_STATIC_PASS",
+  "no_product_source_change": true,
+  "runtime": "UNRUN"
+}

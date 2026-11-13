@@ -1,0 +1,34 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (51 > 50)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1236:5\n     |\n1236 | def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1237 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch\n1238 | ) -> None:\n     |\n\nline-too-long: Line too long (101 > 100)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1276:101\n     |\n1274 |                         assert work._task is subject\n1275 |                         assert work._physical_commit is None\n1276 |                         # The same genuine market producer moves only metadata; no root substitution.\n     |                                                                                                     ^\n1277 |                         _advance_original_decision_quality(actual, work)\n1278 |                         current, before = case.owner._capture_root(), work._before\n     |\n\npytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1333:9\n     |\n1331 |           errors: list[BaseException] = []\n1332 |           subject = asyncio.create_task(cleanup_subject())\n1333 | /         with pytest.raises(RuntimeError) as caught, _preserve_stale_control_error(errors):\n1334 | |             try:\n1335 | |                 try:\n1336 | |                     raise first\n1337 | |                 except BaseException as error:\n1338 | |                     errors.append(error)\n1339 | |                     raise\n1340 | |                 finally:\n1341 | |                     await _join_stale_subject(subject, errors[0])\n1342 | |             finally:\n1343 | |                 raise fixture_error\n     | |___________________________________^\n1344 |           assert caught.value is first\n1345 |           assert caught.value.__cause__ is fixture_error\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1336:21\n     |\n1334 |             try:\n1335 |                 try:\n1336 |                     raise first\n     |                     ^^^^^^^^^^^\n1337 |                 except BaseException as error:\n1338 |                     errors.append(error)\n     |\n\nFound 4 errors.\n",
+    "stderr": "",
+    "sha256": "b63cbb99f8018ad1520af7cb7c370c20218623274e964183439b176cdcabf440"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "b63cbb99f8018ad1520af7cb7c370c20218623274e964183439b176cdcabf440"
+  }
+]

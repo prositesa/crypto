@@ -1,0 +1,42 @@
+def test_stale_control_preserves_original_error_through_subject_and_fixture_cleanup() -> None:
+    """Harness-only error DATA: a cleanup failure cannot make the first exception disappear."""
+    first = RuntimeError("original stale-control failure")
+    subject_error = RuntimeError("subject cleanup failure")
+    fixture_error = RuntimeError("fixture cleanup failure")
+
+    async def cleanup_subject() -> None:
+        raise subject_error
+
+    async def original_failure() -> None:
+        raise first
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        subject = asyncio.create_task(cleanup_subject())
+
+        async def exercise() -> None:
+            with _preserve_stale_control_error(errors):
+                try:
+                    try:
+                        await original_failure()
+                    except BaseException as error:
+                        errors.append(error)
+                        raise
+                    finally:
+                        await _join_stale_subject(subject, errors[0])
+                finally:
+                    raise fixture_error
+
+        with pytest.raises(RuntimeError) as caught:
+            await exercise()
+        assert caught.value is first
+        assert caught.value.__cause__ is fixture_error
+        assert subject.done()
+        assert not subject.cancelled()
+        assert subject.exception() is subject_error
+        assert first.__notes__ == [
+            "STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:RuntimeError",
+            "STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError",
+        ]
+
+    asyncio.run(scenario())

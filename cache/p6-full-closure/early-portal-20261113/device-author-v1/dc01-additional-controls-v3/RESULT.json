@@ -1,0 +1,55 @@
+{
+  "status": "SOURCE_ONLY_ALL8_UNRUN",
+  "test_sha256": "e5100fff79cf54492748e3d56430dc122966744beb0a7dcfb0f157cc0c17d2cb",
+  "selectors": [
+    {
+      "function": "test_original_consumption_checks_sources_after_the_actual_call",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ],
+        "mutation": [
+          "owner",
+          "code"
+        ]
+      }
+    },
+    {
+      "function": "test_native_source_predicate_is_current_without_reading_clock_or_claiming_uid",
+      "params": {
+        "substitution": [
+          "manual_clock",
+          "random_callback",
+          "clock_namespace",
+          "random_namespace"
+        ]
+      }
+    }
+  ],
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "compile_AST": true,
+  "no_reserved_request": true,
+  "product3_and_original32_still_byte_exact": true,
+  "product3_frozen_checkpoint": "f3e3a5a302e745dfde8c65034fc0920cf6d1b79eb7c2e267bde1733826ce1c20",
+  "controls": "Real original ManualClock/RandomData defining method code+self profile observer; original source restores and healthy SAME-files reopen reached before final oracles. Positive native predicate is DATA only, no host clock reading/uid1002/path I/O."
+}

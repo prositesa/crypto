@@ -1,0 +1,335 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_devices.py
+...........................FFFFF                                         [100%]
+=================================== FAILURES ===================================
+_ test_clock_source_replacement_is_refused_before_call_or_state_effect[owner] __
+
+custody_root = PosixPath('/scratch/basetemp/test_clock_source_replacement_0/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x775fe239aa50>
+random_data = RandomData(counter=3)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x775fe23ad9d0>
+attack = 'owner'
+
+    @pytest.mark.parametrize("attack", ["owner", "instance_operation", "defining_operation"])
+    def test_clock_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = ManualClock.__dict__["now_utc_ns"]
+        profile_before = sys.getprofile()
+        with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+            initial = store.issue_pairing()
+            before = _dc_files(custody_root)
+            counter_before = random_data.counter
+            with _dc_clock_substitution(store, clock, attack, calls, monkeypatch):
+                refusal = _dc_try_issuance(store)
+                after = _dc_files(custody_root)
+                counter_after = random_data.counter
+                called = tuple(calls)
+            owner_restored = store._clock is clock
+            definition_restored = ManualClock.__dict__["now_utc_ns"] is original_definition
+            instance_restored = "now_utc_ns" not in vars(clock)
+            profile_restored = sys.getprofile() is profile_before
+        # A held original object need not become usable again: restore actual inputs,
+        # close it and reopen the SAME real files for the honest positive control.
+        healthy, healthy_before, healthy_after = _dc_healthy_reopen(custody_root, clock, random_data)
+        assert healthy.issued_ms == initial.issued_ms == START_MS
+        assert healthy_after == healthy_before + 1
+        assert owner_restored
+        assert definition_restored
+        assert instance_restored
+        assert profile_restored
+>       assert (type(refusal), called, before == after, counter_after == counter_before) == (
+            CustodyHeldError,
+            (),
+            True,
+            True,
+        )
+E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_OWNER_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)
+E         
+E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>
+E         
+E         Full diff:
+E           (
+E         -     <class 'trader_dash._device_files.CustodyHeldError'>,
+E         +     <class 'NoneType'>,
+E         -     (),
+E         ?      --
+E         +     (
+E         -     True,
+E         -     True,
+E         +         'CLOCK_OWNER_DATA',
+E         +     ),
+E         +     False,
+E         +     False,
+E           )
+
+tests/unit/dash/test_devices.py:607: AssertionError
+_ test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation] _
+
+custody_root = PosixPath('/scratch/basetemp/test_clock_source_replacement_1/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x775fe23d1310>
+random_data = RandomData(counter=3)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x775fe24d3950>
+attack = 'instance_operation'
+
+    @pytest.mark.parametrize("attack", ["owner", "instance_operation", "defining_operation"])
+    def test_clock_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = ManualClock.__dict__["now_utc_ns"]
+        profile_before = sys.getprofile()
+        with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+            initial = store.issue_pairing()
+            before = _dc_files(custody_root)
+            counter_before = random_data.counter
+            with _dc_clock_substitution(store, clock, attack, calls, monkeypatch):
+                refusal = _dc_try_issuance(store)
+                after = _dc_files(custody_root)
+                counter_after = random_data.counter
+                called = tuple(calls)
+            owner_restored = store._clock is clock
+            definition_restored = ManualClock.__dict__["now_utc_ns"] is original_definition
+            instance_restored = "now_utc_ns" not in vars(clock)
+            profile_restored = sys.getprofile() is profile_before
+        # A held original object need not become usable again: restore actual inputs,
+        # close it and reopen the SAME real files for the honest positive control.
+        healthy, healthy_before, healthy_after = _dc_healthy_reopen(custody_root, clock, random_data)
+        assert healthy.issued_ms == initial.issued_ms == START_MS
+        assert healthy_after == healthy_before + 1
+        assert owner_restored
+        assert definition_restored
+        assert instance_restored
+        assert profile_restored
+>       assert (type(refusal), called, before == after, counter_after == counter_before) == (
+            CustodyHeldError,
+            (),
+            True,
+            True,
+        )
+E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_INSTANCE_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)
+E         
+E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>
+E         
+E         Full diff:
+E           (
+E         -     <class 'trader_dash._device_files.CustodyHeldError'>,
+E         +     <class 'NoneType'>,
+E         -     (),
+E         ?      --
+E         +     (
+E         -     True,
+E         -     True,
+E         +         'CLOCK_INSTANCE_OPERATION_DATA',
+E         +     ),
+E         +     False,
+E         +     False,
+E           )
+
+tests/unit/dash/test_devices.py:607: AssertionError
+_ test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation] _
+
+custody_root = PosixPath('/scratch/basetemp/test_clock_source_replacement_2/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x775fe23d13d0>
+random_data = RandomData(counter=3)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x775fe251a6c0>
+attack = 'defining_operation'
+
+    @pytest.mark.parametrize("attack", ["owner", "instance_operation", "defining_operation"])
+    def test_clock_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = ManualClock.__dict__["now_utc_ns"]
+        profile_before = sys.getprofile()
+        with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+            initial = store.issue_pairing()
+            before = _dc_files(custody_root)
+            counter_before = random_data.counter
+            with _dc_clock_substitution(store, clock, attack, calls, monkeypatch):
+                refusal = _dc_try_issuance(store)
+                after = _dc_files(custody_root)
+                counter_after = random_data.counter
+                called = tuple(calls)
+            owner_restored = store._clock is clock
+            definition_restored = ManualClock.__dict__["now_utc_ns"] is original_definition
+            instance_restored = "now_utc_ns" not in vars(clock)
+            profile_restored = sys.getprofile() is profile_before
+        # A held original object need not become usable again: restore actual inputs,
+        # close it and reopen the SAME real files for the honest positive control.
+        healthy, healthy_before, healthy_after = _dc_healthy_reopen(custody_root, clock, random_data)
+        assert healthy.issued_ms == initial.issued_ms == START_MS
+        assert healthy_after == healthy_before + 1
+        assert owner_restored
+        assert definition_restored
+        assert instance_restored
+        assert profile_restored
+>       assert (type(refusal), called, before == after, counter_after == counter_before) == (
+            CustodyHeldError,
+            (),
+            True,
+            True,
+        )
+E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_DEFINING_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)
+E         
+E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>
+E         
+E         Full diff:
+E           (
+E         -     <class 'trader_dash._device_files.CustodyHeldError'>,
+E         +     <class 'NoneType'>,
+E         -     (),
+E         ?      --
+E         +     (
+E         -     True,
+E         -     True,
+E         +         'CLOCK_DEFINING_OPERATION_DATA',
+E         +     ),
+E         +     False,
+E         +     False,
+E           )
+
+tests/unit/dash/test_devices.py:607: AssertionError
+_ test_rng_source_replacement_is_refused_before_call_or_state_effect[callback] _
+
+custody_root = PosixPath('/scratch/basetemp/test_rng_source_replacement_is0/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x775fe23d17f0>
+random_data = RandomData(counter=3)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x775fe2547cb0>
+attack = 'callback'
+
+    @pytest.mark.parametrize("attack", ["callback", "defining_operation"])
+    def test_rng_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = RandomData.__dict__["__call__"]
+        with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+            initial = store.issue_pairing()
+            before = _dc_files(custody_root)
+            counter_before = random_data.counter
+            with _dc_rng_substitution(store, random_data, attack, calls, monkeypatch):
+                refusal = _dc_try_issuance(store)
+                after = _dc_files(custody_root)
+                counter_after = random_data.counter
+                called = tuple(calls)
+            owner_restored = store._random_bytes is random_data
+            definition_restored = RandomData.__dict__["__call__"] is original_definition
+        healthy, healthy_before, healthy_after = _dc_healthy_reopen(custody_root, clock, random_data)
+        assert healthy.issued_ms == initial.issued_ms == START_MS
+        assert healthy_after == healthy_before + 1
+        assert owner_restored
+        assert definition_restored
+>       assert (type(refusal), called, before == after, counter_after == counter_before) == (
+            CustodyHeldError,
+            (),
+            True,
+            True,
+        )
+E       AssertionError: assert (<class 'NoneType'>, ('RNG_CALLBACK_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)
+E         
+E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>
+E         
+E         Full diff:
+E           (
+E         -     <class 'trader_dash._device_files.CustodyHeldError'>,
+E         +     <class 'NoneType'>,
+E         -     (),
+E         ?      --
+E         +     (
+E         -     True,
+E         -     True,
+E         +         'RNG_CALLBACK_DATA',
+E         +     ),
+E         +     False,
+E         +     False,
+E           )
+
+tests/unit/dash/test_devices.py:641: AssertionError
+_ test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation] _
+
+custody_root = PosixPath('/scratch/basetemp/test_rng_source_replacement_is1/owned-portal-device-DATA')
+clock = <trader_domain.clock.ManualClock object at 0x775fe23d1fd0>
+random_data = RandomData(counter=3)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x775fe2ac6bd0>
+attack = 'defining_operation'
+
+    @pytest.mark.parametrize("attack", ["callback", "defining_operation"])
+    def test_rng_source_replacement_is_refused_before_call_or_state_effect(
+        custody_root: Path,
+        clock: ManualClock,
+        random_data: RandomData,
+        monkeypatch: pytest.MonkeyPatch,
+        attack: str,
+    ) -> None:
+        calls: list[str] = []
+        original_definition = RandomData.__dict__["__call__"]
+        with DeviceCustody.create_owned(custody_root, clock, random_bytes=random_data) as store:
+            initial = store.issue_pairing()
+            before = _dc_files(custody_root)
+            counter_before = random_data.counter
+            with _dc_rng_substitution(store, random_data, attack, calls, monkeypatch):
+                refusal = _dc_try_issuance(store)
+                after = _dc_files(custody_root)
+                counter_after = random_data.counter
+                called = tuple(calls)
+            owner_restored = store._random_bytes is random_data
+            definition_restored = RandomData.__dict__["__call__"] is original_definition
+        healthy, healthy_before, healthy_after = _dc_healthy_reopen(custody_root, clock, random_data)
+        assert healthy.issued_ms == initial.issued_ms == START_MS
+        assert healthy_after == healthy_before + 1
+        assert owner_restored
+        assert definition_restored
+>       assert (type(refusal), called, before == after, counter_after == counter_before) == (
+            CustodyHeldError,
+            (),
+            True,
+            True,
+        )
+E       AssertionError: assert (<class 'NoneType'>, ('RNG_DEFINING_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)
+E         
+E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>
+E         
+E         Full diff:
+E           (
+E         -     <class 'trader_dash._device_files.CustodyHeldError'>,
+E         +     <class 'NoneType'>,
+E         -     (),
+E         ?      --
+E         +     (
+E         -     True,
+E         -     True,
+E         +         'RNG_DEFINING_OPERATION_DATA',
+E         +     ),
+E         +     False,
+E         +     False,
+E           )
+
+tests/unit/dash/test_devices.py:641: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]
+FAILED tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]
+FAILED tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]
+FAILED tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]
+FAILED tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]
+5 failed, 27 passed in 2.87s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T07:45:38.561956+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70708, "steps": {"snapshot": {"exit": 0, "seconds": 26.5, "tail": "{\"files\": 2498, \"directories\": 204, \"skipped\": 0}", "files": 2498, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 27}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]", "kind": "failed", "fingerprint": "c2f81c27958e6a06e5da6abbbdd424e644be009d963f66bc0d5a4387ba28b95f", "lines": ["E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_OWNER_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)", "E", "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>", "E", "E         Full diff:", "E           (", "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,", "E         +     <class 'NoneType'>,", "E         -     (),", "E         ?      --", "E         +     (", "E         -     True,", "E         -     True,", "E         +         'CLOCK_OWNER_DATA',", "E         +     ),", "E         +     False,", "E         +     False,", "E           )"]}, {"id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]", "kind": "failed", "fingerprint": "4e637be8f83335ce21259ddf1acc9030d98a5585d8d4dd50f4ae08b4f8fc4013", "lines": ["E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_INSTANCE_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)", "E", "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>", "E", "E         Full diff:", "E           (", "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,", "E         +     <class 'NoneType'>,", "E         -     (),", "E         ?      --", "E         +     (", "E         -     True,", "E         -     True,", "E         +         'CLOCK_INSTANCE_OPERATION_DATA',", "E         +     ),", "E         +     False,", "E         +     False,", "E           )"]}, {"id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]", "kind": "failed", "fingerprint": "dcb7e31272ef734d368789df7fd225f0dfced5a406802e1349529d1f1844dd70", "lines": ["E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_DEFINING_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)", "E", "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>", "E", "E         Full diff:", "E           (", "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,", "E         +     <class 'NoneType'>,", "E         -     (),", "E         ?      --", "E         +     (", "E         -     True,", "E         -     True,", "E         +         'CLOCK_DEFINING_OPERATION_DATA',", "E         +     ),", "E         +     False,", "E         +     False,", "E           )"]}, {"id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]", "kind": "failed", "fingerprint": "3da0d7ae8614d111d2fbab0f981c598a6bc1a6e91d586fd7281ca642b530e828", "lines": ["E       AssertionError: assert (<class 'NoneType'>, ('RNG_CALLBACK_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)", "E", "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>", "E", "E         Full diff:", "E           (", "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,", "E         +     <class 'NoneType'>,", "E         -     (),", "E         ?      --", "E         +     (", "E         -     True,", "E         -     True,", "E         +         'RNG_CALLBACK_DATA',", "E         +     ),", "E         +     False,", "E         +     False,", "E           )"]}, {"id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]", "kind": "failed", "fingerprint": "17c632bcfa90dd618171f4bb33c9897c8d320fdcac324012271ad086a4dccdd9", "lines": ["E       AssertionError: assert (<class 'NoneType'>, ('RNG_DEFINING_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)", "E", "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>", "E", "E         Full diff:", "E           (", "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,", "E         +     <class 'NoneType'>,", "E         -     (),", "E         ?      --", "E         +     (", "E         -     True,", "E         -     True,", "E         +         'RNG_DEFINING_OPERATION_DATA',", "E         +     ),", "E         +     False,", "E         +     False,", "E           )"]}], "skips": {}, "skip_ids": {}}}}}

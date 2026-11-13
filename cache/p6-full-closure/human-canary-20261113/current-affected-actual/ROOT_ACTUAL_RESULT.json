@@ -1,0 +1,66 @@
+{
+  "utc": "2026-11-13T07:49:40.098034+00:00",
+  "status": "RED_CURRENT_FULL4_AFFECTED_LINUX_A_ONLY",
+  "source_head": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "tree": "c2a227829bb98ac3dd85817d64b51fc20e5d5c4e",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 7608
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "kind": "failed",
+      "fingerprint": "10d5f7b86cee2aa2efc98d81925952b3095f54c23b3eb6f4d25e60c8c531ac98",
+      "lines": [
+        "E       AssertionError: assert {('trader/sys/service/brain_admin.py', '_activate'), ('trader/sys/service/brain_admin.py', '_signin_code'), ('trader/sys/service/brain_admin.py', '_test_request'), ('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_write_request')} == {('trader/sys/service/brain_admin.py', '_write_request'), ('trader/sys/service/brain_admin.py',",
+        "E",
+        "E         Extra items in the left set:",
+        "E         ('trader/sys/service/brain_admin.py', '_test_request')",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               (",
+        "E                   'trader/sys/service/brain_admin.py',",
+        "E                   '_action',",
+        "E               ),",
+        "E               (",
+        "E                   'trader/sys/service/brain_admin.py',",
+        "E                   '_activate',",
+        "E               ),",
+        "E               (",
+        "E                   'trader/sys/service/brain_admin.py',",
+        "E                   '_signin_code',",
+        "E               ),",
+        "E               (",
+        "E                   'trader/sys/service/brain_admin.py',",
+        "E         +         '_test_request',",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         'trader/sys/service/brain_admin.py',",
+        "E                   '_write_request',",
+        "E               ),",
+        "E           }"
+      ]
+    }
+  ],
+  "skips": {},
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "all2492_public_and_metadata_held": true,
+  "own_exact_label_container_absent": true,
+  "inner_head_unknown_preserved": true,
+  "raw_sha256": {
+    "receipt.json": "d6c8307cede5337b5e263f8d454f628e847bb6e989e6eae197c3e33b9ade91f0",
+    "summary.json": "fc260ecc6818297bd3d131c94572fc0e1a9c53f67b509e4a4bf7e01391164f73",
+    "pytest-A.log": "521b0a1b9710c391eff8dee3d932db6fdc95717c9e3d2921df41277ad088c97d",
+    "OUTER_RESULT.json": "17b8cc419034786e2cb65c33d3e5c00e56a619dc78015f3d251f35c99e4597a0"
+  },
+  "scope": "ORIGINAL_FORMAL_FULL4_AFFECTED_NOT_DIAGNOSTIC_OR_BASE_OVERRIDE",
+  "finding": "Existing static constructor allowlist omits actual new _test_request HUMAN TEST journal caller; no product runtime failure asserted",
+  "next": "Narrow exact new TEST-constructor registration with closed actor/verb/switch fields, preserve original ACCOUNT_ACTIVATE solewriter guards; failed-only validation before eventual finaltrain gates",
+  "no_whole_gate_phase_acceptance": true
+}

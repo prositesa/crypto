@@ -1,0 +1,15 @@
+{
+  "format": "p6.canary-schedule-author-lifecycle-checkpoint.v1",
+  "utc": "2026-11-13T08:02:25.459793+00:00",
+  "state": "COHERENT_AST_COMPILE_ONLY_LIFECYCLE_DELTA",
+  "base_commit": "3854f71b61a6744d9aed9ab2d12c4b452af5e8fe",
+  "sources": {
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "tests/unit/service/test_brain_canary_schedule.py": "2fff19ca75eaf8b5970e109a1fc6a648cedb50ff81130f33312070122f3d21ed"
+  },
+  "finding_origin": "Source control-flow diagnosis only; old-source runtime RED was NOT measured. No old RED invented.",
+  "change": "Only close-block nested try/finally preserves unconditional original market-task cancel+await before unchanged installation/components outer cleanup.",
+  "new_control": "Actual native SettingsFile corruption fails actual automatic _pump task; genuine BrainService._market_events task over real Hub subscription and production cycle must be cancelled/awaited; original exception identity preserved. No replacement coroutine/Future/cleanup receipt.",
+  "remaining": "Static changed2 plus exact delta/old20 AST proof and source freeze; actual21cases Root-owned UNRUN",
+  "suggested_agents_rule": "When adding an awaited shutdown component, put existing owned task cancellation/await and cleanup in finally so the new component failure cannot skip original teardown. Validate both propagation of the actual original error and retirement of genuine owned tasks; Future completion/cancellation alone is no process/slot/debit-retirement proof."
+}

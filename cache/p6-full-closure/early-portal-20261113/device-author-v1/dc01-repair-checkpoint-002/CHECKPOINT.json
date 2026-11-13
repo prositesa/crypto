@@ -1,0 +1,82 @@
+{
+  "status": "SOURCE_STATIC_ONLY_TESTS_UNRUN",
+  "before": {
+    "src/trader_dash/_device_sources.py": "c833f81806be6b55ee39e34237940c401cfb8ab40fc9dde1d99d64c86c0a14a3",
+    "src/trader_dash/_device_files.py": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+    "src/trader_dash/devices.py": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815"
+  },
+  "after": {
+    "src/trader_dash/_device_sources.py": "c833f81806be6b55ee39e34237940c401cfb8ab40fc9dde1d99d64c86c0a14a3",
+    "src/trader_dash/_device_files.py": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+    "src/trader_dash/devices.py": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815"
+  },
+  "proof": {
+    "src/trader_dash/_device_files.py": {
+      "old_sha256": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5",
+      "current_sha256": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+      "all_other_named_AST_exact": true,
+      "changed_named_AST": [
+        "_DeviceFiles.__init__",
+        "_DeviceFiles._current"
+      ],
+      "literal_inverse_old_bytes_exact": true
+    },
+    "src/trader_dash/devices.py": {
+      "old_sha256": "689ead666f08ec9d1e7f00d096a4e574a2e6724f068664a80d236fac1bc27589",
+      "current_sha256": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb",
+      "all_other_named_AST_exact": true,
+      "changed_named_AST": [
+        "DeviceCustody._now",
+        "DeviceCustody._random",
+        "_production",
+        "create_portal_devices",
+        "open_portal_devices"
+      ],
+      "literal_inverse_old_bytes_exact": true
+    },
+    "src/trader_domain/portal_devices.py": {
+      "retained_byte_exact": true,
+      "sha256": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b"
+    },
+    "src/trader_domain/portal_security.py": {
+      "retained_byte_exact": true,
+      "sha256": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+    },
+    "tests/unit/domain/test_portal_devices.py": {
+      "retained_byte_exact": true,
+      "sha256": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b"
+    },
+    "tests/unit/domain/test_portal_security.py": {
+      "retained_byte_exact": true,
+      "sha256": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130"
+    },
+    "tests/unit/dash/test_devices.py": {
+      "frozen_all32_byte_exact": true,
+      "sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815"
+    }
+  },
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "conditional_sameUID_race": "UNMEASURED_UNCHANGED",
+  "native_UID1002": "UNQUALIFIED"
+}

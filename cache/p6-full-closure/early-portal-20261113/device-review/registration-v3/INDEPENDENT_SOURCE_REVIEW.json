@@ -1,0 +1,93 @@
+{
+  "schema": "p6-early-portal-minimal-architecture-registration-source-review-v1",
+  "utc": "2026-11-13T07:35:05.820251+00:00",
+  "reviewer": "Codex /root/p6_acceptance_audit; Root authored exact registration",
+  "status": "CLOSED0_SOURCE_ONLY_REGISTRATION_NOT_CUSTODY_OR_PHASE_ACCEPTANCE",
+  "blocking_findings": [],
+  "scope": "Only new tests/architecture/rules/scope_portal.py and additive tests/architecture/test_tripwires.py. No author custody/source/test WIP read or changed in this registration disposition.",
+  "source_hashes": {
+    "tests/architecture/rules/scope_portal.py": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+    "tests/architecture/test_tripwires.py": "b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14"
+  },
+  "source_before_after_held": true,
+  "registration_source": {
+    "assignments": {
+      "EARLY_PORTAL_PLANS": "(\".cache/linux-design/PLAN.md\", \".cache/brain-design/PLAN.md\")",
+      "EARLY_PORTAL_PACKAGES": "frozenset({\"trader_dash\"})"
+    },
+    "physical_lines": 11,
+    "result": "Exactly trader_dash package may hold code, owner Linux L12+brain B11. No Grant table or scanner exception is introduced. Existing scope rules continue to judge every actual network/process/credential/trading/private-stream finding. No import contract,dependency,setting/runtime permission or production code altered."
+  },
+  "independent_inverse": {
+    "base_snapshot": ".cache\\p6-full-closure\\early-portal-20261113\\root-registration-v2\\ORIGINAL_BASE_test_tripwires.py",
+    "base_sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+    "current_sha256": "b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14",
+    "three_explicit_inserted_blocks_removed_once": true,
+    "whole_byte_inverse_exact": true,
+    "added_lines": 17,
+    "all_120_original_top_level_function_class_AST_exact": true,
+    "new_functions": [
+      "test_the_early_portal_opens_only_its_own_package_and_names_both_plans"
+    ],
+    "proof_limit": "Source-only AST/bytes; unchanged checks do not imply unchanged behavior for newly opened package. Actual whole architecture current-source runtime checks still required."
+  },
+  "reviewed_policy_invariant": {
+    "refs": [
+      "tests/architecture/rules/scope_portal.py:1-11",
+      "tests/architecture/test_tripwires.py:67-70",
+      "tests/architecture/test_tripwires.py:149-151",
+      "tests/architecture/test_tripwires.py:1251-1258"
+    ],
+    "finding": "One new invariant pins exactly trader_dash,disjoint prior packages,actual package existence/current _may_hold_code admission,both owner-plan strings present in actual UTF8 package docstring,and no Phase1 owner. It does not waive source scanner findings or permit any concrete restricted capability."
+  },
+  "retained_preparation_results": {
+    "current_static": {
+      "path": ".cache\\p6-full-closure\\early-portal-20261113\\root-registration-v3\\RESULT.json",
+      "sha256": "5079f00d25007c7c83fff5215ca0e9de4a35ba242f45546e3898c108a94a0c13",
+      "reported_result": "Static Ruff/format/Mypy both files PASS",
+      "all_six_raw_hashes_verified": true,
+      "runtime_or_architecture_tests": "Not run by reviewer; static is not runtime acceptance"
+    },
+    "original_Ruff2": "root-registration-v1 exact failed snapshots/raw retained; import ordering corrected only",
+    "original_root_format_RED": {
+      "proof_path": ".cache\\p6-full-closure\\early-portal-20261113\\root-registration-v2\\FORMAT_PROOF.json",
+      "proof_sha256": "a3432dce48c23eae4e86b9837b55f4061031863f4040e4ae76e6ed9f9aabdb33",
+      "correction_path": ".cache\\p6-full-closure\\early-portal-20261113\\root-registration-v2\\FORMAT_CAUSE_CORRECTION.json",
+      "correction_sha256": "d6cbcfa1ab67f35259990f7a38b2516bff0556969fbecf71c9d0cf5b40c1837b",
+      "correction": {
+        "preserved_proof_sha256": "a3432dce48c23eae4e86b9837b55f4061031863f4040e4ae76e6ed9f9aabdb33",
+        "original_inherited_format_debt_claim": "WITHDRAWN_UNSUPPORTED_original_stdin_format_passed",
+        "cause": "Root Python write_text default newline converted source to CRLF; original/current LF counts below; formatter only fixes line endings and any mechanical formatting with full AST identity",
+        "rows": {
+          "original": {
+            "CRLF": 0,
+            "LF": 3577,
+            "sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07"
+          },
+          "beforeformat": {
+            "CRLF": 3594,
+            "LF": 3594,
+            "sha256": "8aaf34748e7bbc767aab1d31fe5446acf04c5d7fb2df1a807cad37fdb005933d"
+          },
+          "current": {
+            "CRLF": 0,
+            "LF": 3594,
+            "sha256": "b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14"
+          }
+        },
+        "whole_before_after_AST_exact": true,
+        "all120_original_function_class_AST_exact": true,
+        "no_product_execution": true
+      },
+      "disposition": "Old proof field existing_format_debt_not_scanner_relaxation is withdrawn/misleading. Actual original stdin format was PASS; Root write_text introduced CRLF before current LF correction. Never label this inherited formatting debt. Current17-line addition inverse recovers original exact LF bytes."
+    }
+  },
+  "remaining": [
+    "PR184 custody checkpoint002 DC-01 remains OPEN1 under b93856ec8baaf271fc97b16c6cf29fc59e80cd56e35170418dddbfdb2840c695",
+    "Current literal new Clock/RNG baselines still owned by source author/Root; do not commit or qualify their uncommitted bytes from this2-file review",
+    "Root current actual architecture/scope and Linux custody checks on correctly frozen integration input; native UID1002/default/auth/portal/runtime release remain open",
+    "Full P6 acceptance/gates/native/integrated review/verified merge/governed deploy not implied"
+  ],
+  "no_source_tests_git_native_or_docs_action": true,
+  "phase6_closed": false
+}

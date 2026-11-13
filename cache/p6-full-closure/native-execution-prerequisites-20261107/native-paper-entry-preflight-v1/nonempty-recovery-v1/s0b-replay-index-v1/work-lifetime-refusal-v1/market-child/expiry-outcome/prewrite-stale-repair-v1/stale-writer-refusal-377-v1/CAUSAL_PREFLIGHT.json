@@ -1,0 +1,122 @@
+{
+  "utc": "2026-11-13T07:56:02.104898+00:00",
+  "owner": "/root/postcommit_controls",
+  "status": "CAUSAL_SOURCE_PREFLIGHT_COMPLETE_EXACT_REFUSAL_PREDICATE_UNMEASURED_NO_CANDIDATE",
+  "actual_failure": {
+    "label": "DIAG-FAULT-377-A",
+    "outcomes": {
+      "failed": 1,
+      "passed": 0
+    },
+    "identity": "CLEAN perRoot receipt (Root owns raw fullgate acceptance)",
+    "raw_log_sha256": "d399038b3176ded603154d025c7323d4f2b41c757c77b80de0069e98f012bfcd",
+    "original_exception_type": [
+      "trader.risk.memory_store",
+      "InvalidCommit"
+    ],
+    "original_stage": "publication",
+    "exact_source_raise": "native PAPER unchanged pre-write metadata refusal required",
+    "original_work_lifetime_rows": [],
+    "fault_trace_first16_overflow": true,
+    "later_fixture_error": "PAPER_RUNTIME_LIFETIME_CHANGED retained as secondary; actual original publisher error appears at runtime.close"
+  },
+  "sources": {
+    "src/trader/risk/native_paper.py": {
+      "frozen_SHA": "c3280f8cd6734b7be7cb06a9c55f17fcc258d45c1dfa14f947557c9f0ad8d983",
+      "current_SHA": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153"
+    },
+    "src/trader/store/repos/paper.py": {
+      "frozen_SHA": "1b203c2f7d3c0dafd93e8a3696968e401d8d6c129593d28c1d04606bb795e698",
+      "current_SHA": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "frozen_SHA": "4d31286e5667a1153a0865d9b177cc2279e41854e9e2e8de85af8245728f5446",
+      "current_SHA": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144"
+    }
+  },
+  "methods": {
+    "NativePaperWork._metadata_stale": {
+      "frozen_and_current_AST_exact": true,
+      "AST_sha256": "9b83502fc9aa834d161d134aa4f64d4e8cd11936632ef43a1d8113db9d1a11b1",
+      "current_line": 3840,
+      "frozen_line": 3477
+    },
+    "NativePaperWork.check_prewrite": {
+      "frozen_and_current_AST_exact": true,
+      "AST_sha256": "4591fef6650a2335a27d6984e1cb341211e8841764fdc3ad9c3b0382cb844fd4",
+      "current_line": 3882,
+      "frozen_line": 3519
+    },
+    "NativePaperWork.stale_decision": {
+      "frozen_and_current_AST_exact": true,
+      "AST_sha256": "43799d8cab34e8cab1915f08ecc2f40eb83327d1ce098bf1bb5d6dd93506dfe6",
+      "current_line": 3907,
+      "frozen_line": 3544
+    },
+    "NativePaperWork._check_lifetime": {
+      "frozen_and_current_AST_exact": true,
+      "AST_sha256": "c85ea7ff70f40fb9ef59c7b0cfb405552f91d55f08d9720c8bf168c87928f992",
+      "current_line": 3788,
+      "frozen_line": 3425
+    },
+    "PaperRepository._publish_native_decision": {
+      "frozen_and_current_AST_exact": true,
+      "AST_sha256": "bdebfdce010917f466c20db590ac72478316cfd5d7c47a6573d284241882f07d",
+      "current_line": 2900,
+      "frozen_line": 2270
+    }
+  },
+  "proven_order": [
+    "NativePaperBackend.publish checks original backend then Work.check_prewrite; no effect-write authorization from returned bool.",
+    "Store outer captures prewrite_stale=original check_prewrite(work) BEFORE owner verification, original configuration lookups and owner.call.",
+    "Actual owned Writer callback checks non-transaction ownership, captures fingerprint, _sync, current digest, original source revision/head/ledger.",
+    "Only if prewrite_stale OR Writer-time check_prewrite is true enters stale_decision.",
+    "stale_decision runs original class/instance issue guards then original _check_lifetime; reached custom refusal proves those completed successfully.",
+    "Remaining custom guard OR: not _metadata_stale(capturedcurrent) or physical_result/publication/cut notNone. The _metadata_stale covers DECISION, deadlinepresent, noaccounted/nophysical, exactRoot, differentRoot, samehead+financialpointerset+Rootclockpointer.",
+    "Work result/publication/cut/commit/accounted initializedNone; current original pre-helper Writer path performs no writes to those Work fields. Pub/cut set only AFTER successful stale_decision; actual result registry and physical_result only AFTER owner.call returns.",
+    "Actual transaction/FULL/effects appends occur only in later normal calculation path. No source change to earlier strict write/currentness guard is justified by this failure."
+  ],
+  "inferences_not_runtime_facts": [
+    "A successful check_prewrite occurred earlier (outer or inner); its then-current metadata predicate/Noneflags passed.",
+    "Kind/deadline/returnflags have no natural mutation in this code interval, so no justified flag or kind normalization.",
+    "A changed current Root snapshot may differ by Clock or financial pointers or same-root condition; actual logs do not contain the decisive livepoint booleans. Do not label Clock as measured cause.",
+    "rows[] means old Work.check refusal observer does not cover this later custom guard; it does not prove absence of stale refusal."
+  ],
+  "required_oracle": {
+    "owner": "Root",
+    "choice": "Exact original stale_decision LINE at final custom raise before unwind (preferred to late traceback Workflag reads)",
+    "bounded_fields": [
+      "outer prewrite_stale from actual original publish frame ifsafe",
+      "capture.kind DECISION/deadlinepresent",
+      "physical_result/publication/cut/physical_commit/accounted present",
+      "exact current/before Root types",
+      "current is before",
+      "current head equals beforehead",
+      "current books/receipts/contexts/records/Clock pointer matches before"
+    ],
+    "rules": [
+      "Use existing frame.current captured by original _check_lifetime; no recapture/current source call",
+      "Original code+exact line+type matches only, fixed labels/booleans, no exception args or arbitrarylocals",
+      "Monitor callback failure cannot replace original error; original masks/tool/cleanup retired on all paths"
+    ],
+    "execution": "Root prepares newcurrent2587PG and only original failed Linux case; no dispatch from this author"
+  },
+  "independent_causal_disposition": "maintenance_recovery independently agrees original issue/lifetimepassed, pre-helper flags notnaturallywritten, exact predicate unmeasured; no codecandidate justified",
+  "candidate_authored": false,
+  "actions": [
+    "Read exact frozen failedlog and currente3da original function/call ordering",
+    "Compared frozen/current ASTs for core prewrite methods and Store publisher; all same despite Q merge adding other source",
+    "Traced all Work publication/cut/result/accounted assignments and actual configuration/check/sync callbacks",
+    "Coordinated independent read-only causality; Root owns exact LINE observer and next qualification",
+    "Preserved original failure and this bounded report only in same prewrite evidence hierarchy"
+  ],
+  "restrictions_held": {
+    "physical_source_edits": false,
+    "test_edits": false,
+    "native_or_tests": false,
+    "PG": false,
+    "guard_or_budget_changes": false,
+    "exception_string_normalization": false
+  },
+  "next": "Await Root exact at-refusal predicate result; only then isolate actual cause and author the smallest cache-only candidate/real controls without altering correct refusal or postFULL accounting."
+}

@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-human-canary-pg",
+ "label": "PRE-P6-HUMAN-CANARY-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-HUMAN-CANARY-A",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-13T07:26:43Z",
+  "head": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "tree": "c2a227829bb98ac3dd85817d64b51fc20e5d5c4e",
+  "status_porcelain": [],
+  "tracked_files": 2492,
+  "tracked_index_sha256": "914746d0ac9c149c175d59907bbf9b72c8072c0ffba74db82c88517245a395b3"
+ },
+ "after": {
+  "utc": "2026-11-13T07:45:49Z",
+  "head": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "tree": "c2a227829bb98ac3dd85817d64b51fc20e5d5c4e",
+  "status_porcelain": [],
+  "tracked_files": 2492,
+  "tracked_index_sha256": "914746d0ac9c149c175d59907bbf9b72c8072c0ffba74db82c88517245a395b3"
+ },
+ "scope": {
+  "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/integration/brain/test_core_runner_loopback.py",
+   "tests/unit/brain",
+   "tests/unit/service"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+  "RED PRE-P6-HUMAN-CANARY-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

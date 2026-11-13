@@ -1,0 +1,9 @@
+{
+  "command": "ruff check --fix on five changed production paths",
+  "returncode": 1,
+  "actual_diagnostics": [
+    "unsorted-imports fixed in new file",
+    "line-too-long at new brain_canary_schedule.py:219 length104>100 remains"
+  ],
+  "dependent_format": "NOT_RUN_due_checked_nonzero"
+}

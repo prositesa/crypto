@@ -1,0 +1,127 @@
+{
+  "schema": "p6-portal-device-dc01-repair-checkpoint002-independent-source-review-v1",
+  "utc": "2026-11-13T08:07:43.661704+00:00",
+  "reviewer": "Codex /root/p6_acceptance_audit; independent of source author",
+  "status": "OPEN1_PRIMARY_CALLBACK_ERROR_MASKED_BY_POST_SOURCE_CHECK_SOURCE_ONLY",
+  "source_frozen": {
+    "checkpoint_path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-repair-checkpoint-002\\CHECKPOINT.json",
+    "checkpoint_sha256": "f3e3a5a302e745dfde8c65034fc0920cf6d1b79eb7c2e267bde1733826ce1c20",
+    "three_product_source_hashes": {
+      "src/trader_dash/_device_sources.py": "c833f81806be6b55ee39e34237940c401cfb8ab40fc9dde1d99d64c86c0a14a3",
+      "src/trader_dash/_device_files.py": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+      "src/trader_dash/devices.py": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb"
+    },
+    "all32_test_sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "snapshots_live_before_after_exact": true,
+    "new_source_helper_lines": 181,
+    "source_commit": "Not yet inferred; Root preserves frozen3 through ordinary commit after finding. No Git command by reviewer."
+  },
+  "actual_original_baseline": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\baseline32-actual\\ROOT_ACTUAL_RESULT.json",
+    "sha256": "217c860378f6f85bb70af3a1cece3cf38cfd206763a26e2910bf9c547875505d",
+    "source": "fe7d01aa3aae14afa7686589681eb66b9ef0afd3",
+    "status": "RED_ORIGINAL_DEVICE_SOURCE_CAUSAL_BASELINE",
+    "outcomes": {
+      "failed": 5,
+      "passed": 27
+    },
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "raw_four_hashes_verified": {
+      "receipt.json": "dfd266e5d0f609cd8a5aa1c4a480fc334ed9b976e52156f781e3c879a7698d1a",
+      "summary.json": "4cdd3a38e264ec9b4fd2aa65af93a5c9564fbfdfb57aaf494aeddb1d68f2b346",
+      "pytest-A.log": "f739b0c1dd7f8faadb65163aa0075ad3ab2aac224ab9f5783637fe6e4f3e14b8",
+      "OUTER_RESULT.json": "13230da36a9d7a9d3873cb5486c38040ee49ee4ff75cc27e68967a05c1961ce3"
+    },
+    "original27_passed_and_new5_actual_call_effect_failures": true,
+    "restoration_and_same_state_reopen_before_tuple_oracles": true,
+    "limit": "Original diagnostic source RED is retained; current3 repair runtime is not executed or qualified here. No current GREEN inferred."
+  },
+  "independent_source_inverse": {
+    "src/trader_dash/_device_files.py": {
+      "changed_named_functions": [
+        "_DeviceFiles.__init__",
+        "_DeviceFiles._current"
+      ],
+      "all_other_named_AST_exact": true,
+      "old_named_count": 21,
+      "whole_explicit_inverse_bytes_exact": true,
+      "old_sha256": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5",
+      "new_sha256": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0"
+    },
+    "src/trader_dash/devices.py": {
+      "changed_named_functions": [
+        "DeviceCustody._now",
+        "DeviceCustody._random",
+        "_production",
+        "create_portal_devices",
+        "open_portal_devices"
+      ],
+      "all_other_named_AST_exact": true,
+      "old_named_count": 22,
+      "whole_explicit_inverse_bytes_exact": true,
+      "old_sha256": "689ead666f08ec9d1e7f00d096a4e574a2e6724f068664a80d236fac1bc27589",
+      "new_sha256": "bdf6d04e36f08e129c5e4d314ebdeea89d940029edf913503c8a494735bbefeb"
+    }
+  },
+  "measured_five_source_path_disposition": {
+    "status": "CLOSED0_BOUNDED_SOURCE_PATHS_NOT_RUNTIME_CURE",
+    "refs": [
+      "src/trader_dash/_device_files.py:175-185",
+      "src/trader_dash/_device_files.py:214-230",
+      "src/trader_dash/_device_sources.py:39-120",
+      "src/trader_dash/_device_sources.py:148-172",
+      "src/trader_dash/devices.py:173-201"
+    ],
+    "finding": "Original Clock/RNG owner identity,actual instance dictionary,ordinary defining method/function,code/global namespace bindings and captured __self__/__func__ are retained before file custody. _current checks sources at later consumption. _now/_random validate both before and after original captured call and reject replacement of the retained _Sources during call. SourceChangedError is ValueError,so existing _guard holds/latches _failed before any successful credential result. These source paths address exact five measured owner/instance/defining-op/RNG swaps without changing time value,entropy payload,policy,settings or native UID claims."
+  },
+  "open_findings": [
+    {
+      "id": "DC-REPAIR-01",
+      "severity": "Bounded source correctness/exception evidence; no permission grant observed",
+      "status": "OPEN_SOURCE_BRANCH_BASELINE_UNRUN",
+      "refs": [
+        "src/trader_dash/devices.py:173-184 DeviceCustody._now",
+        "src/trader_dash/devices.py:191-202 DeviceCustody._random",
+        "src/trader_dash/_device_files.py:248-260 _guard"
+      ],
+      "trigger": "The original captured Clock/RNG operation raises an unexpected callback error (e.g.RuntimeError,which original _guard would propagate) and also changes a retained source owner/definition/global binding or _Sources identity during that call.",
+      "actual_source_behavior": "The finally post-check raises ValueError/_SourceChangedError,which replaces the callback error as the propagating exception. _guard catches the replacement and returns generic CustodyHeldError fromNone while latching. No raw result is returned,but the original unexpected callback failure is masked in the caller-visible outcome. This differs from an unchanged-source callback failure,whose original exception propagates normally after a successful post-check.",
+      "why_in_changed_scope": "This path is introduced by the new before/after source-consumption finally blocks; it is not a demand to monitor arbitrary transitive objects or add a new authority. Existing primary-exception preservation in close/error handling remains unchanged and should not be contradicted by the new guard.",
+      "required_disposition": "Retain actual primary callback error and a fail-closed source-currentness hold when both fail; do not replace the original unknown error with a successful/expected source refusal or silently restore a failed owner. Root preserves frozen3+this finding,then releases the same author narrowly for primary/post-check preservation and dual-error controls. No implementation or execution is released by this review.",
+      "minimal_failure_oracle": "On exact frozen repair source,use original permitted mechanics DI that can be activated after capture to change its own source and raise one exact synthetic unexpected error object. Capture actual error/file/counter/source/held facts,restore and close,then genuine same-state reopen before final assertions. Require primary identity/error retained and subsequent admission held,no credential/state authority from callback. Separate unchanged-source error and successful changed-source cases; actual Linux baseline/new result required,not source-only RED."
+    }
+  ],
+  "native_factory_source_disposition": {
+    "refs": [
+      "src/trader_dash/_device_sources.py:22-27",
+      "src/trader_dash/_device_sources.py:123-137",
+      "src/trader_dash/devices.py:348-374"
+    ],
+    "finding": "Actual Linux real/effective/saved UID/GID1002 remains first requirement; native SystemClock defining class/method/code/global time-module binding and original os.urandom identity are checked before path IO. This distinguishes actual production factory source boundary from ordinary injected ManualClock/RNG mechanics. It reads no host clock API outside clock.py and adds no caller-auth DTO.",
+    "native_runtime": "Actual UID1002 positive/SystemClock/os.urandom/default path provenance and process/runtime acceptance remain UNQUALIFIED; no elevated/native test or factory execution by reviewer."
+  },
+  "qualification_limits": [
+    "Global binding pin checks original module object identity; it does not recursively freeze mutable attributes of that module or arbitrary referenced state/defaults/closures. No claim that changing time-module attributes is detected,or expanded transitive whole-heap source authority. This is a qualification limit,not a new measured defect/remote exploit or new source lease.",
+    "Conditional uncooperative same-UID state replacement race remains UNMEASURED/unchanged under b938 review; cooperative actors remain flock serialized.",
+    "Process-local clock reversal and post-rename directory-fsync restart limits from b938 remain; this guard is not a new persistent-time/uncertainty protocol.",
+    "Original32 test file byte138e is unchanged; original27 actual pass reused. New test_device_sources file being authored separately is not frozen/reviewed/adopted by this3-source review.",
+    "Unchanged old file/pair/commit policy function AST is bounded preservation,not proof of unchanged behavior after source-input guarding. Actual changed-source controls/current affected checks remain required."
+  ],
+  "static_evidence": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\dc01-repair-checkpoint-002\\CHECKPOINT.json",
+    "reported": "Ruff/format/strictMypy frozen repair inputs PASS only",
+    "raw_streams": {
+      "ruff.stdout.raw": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "ruff.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "format.stdout.raw": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "format.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mypy.stdout.raw": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "mypy.stderr.raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reviewer_rerun": false,
+    "inline_note": "Retain actual raw newline bytes; no Windows product-test acceptance cited."
+  },
+  "next_exact_step": "Root preserves exact3 source with OPEN1; author receives bounded release for two-branch exception preservation+actual dual-error baseline controls. Re-review resulting exact delta together with frozen new source tests. No original27 replay without changed affected-input reason; native image/R2 window remains separate.",
+  "operations": "Read-only source/hash/AST/evidence; only ignored review packet written. No source/tests/Git/HANDOFF/architecture/native/Docker/SSH/provider/browser/credential actions.",
+  "phase6_closed": false
+}

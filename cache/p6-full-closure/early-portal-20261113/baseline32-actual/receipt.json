@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-portal-device-first32",
+ "label": "DIAG-PORTAL-DC01-BASE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-PORTAL-DC01-BASE-A",
+  "--",
+  "tests/unit/dash/test_devices.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T07:45:36Z",
+  "head": "fe7d01aa3aae14afa7686589681eb66b9ef0afd3",
+  "tree": "e715c6f93a6756cf88cdb4454900f67775451af6",
+  "status_porcelain": [],
+  "tracked_files": 2497,
+  "tracked_index_sha256": "806db2b1fdf62c49415e3398a338215d5db5804421a6b54b63f3c2a1377729ad"
+ },
+ "after": {
+  "utc": "2026-11-13T07:46:12Z",
+  "head": "fe7d01aa3aae14afa7686589681eb66b9ef0afd3",
+  "tree": "e715c6f93a6756cf88cdb4454900f67775451af6",
+  "status_porcelain": [],
+  "tracked_files": 2497,
+  "tracked_index_sha256": "806db2b1fdf62c49415e3398a338215d5db5804421a6b54b63f3c2a1377729ad"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]",
+  "  - failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]",
+  "  - failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+  "  - failed: tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]",
+  "  - failed: tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+  "RED DIAG-PORTAL-DC01-BASE-A: pytest-A: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

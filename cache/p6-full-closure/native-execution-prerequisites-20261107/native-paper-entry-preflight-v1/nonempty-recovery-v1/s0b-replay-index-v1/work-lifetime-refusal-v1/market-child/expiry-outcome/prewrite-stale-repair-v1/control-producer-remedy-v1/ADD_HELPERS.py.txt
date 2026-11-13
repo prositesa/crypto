@@ -1,0 +1,52 @@
+def _advance_original_decision_quality(
+    actual: system_cases._ActualSettingChain, work: NativePaperWork
+) -> None:
+    """Run the same legacy quality producer already owned by this manual chain."""
+    source = actual.original.plans._owned().market
+    hub = source._hub_required()
+    before = work._before
+    assert before.market is not None
+    controller = work._owner.market_source()
+    assert source._controller is controller
+    assert controller._owner is source
+    assert before.market.observations.source is before.clock.source
+    assert hub._store._source_operations._sink is source
+    publisher = hub._publisher
+    passes = publisher.passes
+    result = publisher.run_pass()
+    assert publisher.passes == passes + 1
+    assert result.as_of_mono_ns > 0
+    current = work._owner._capture_root()
+    assert current.market is not None
+    assert controller._owner is source
+    assert current.market.observations.source is before.market.observations.source
+    assert current.market.observations.quality is not before.market.observations.quality
+    assert current.market.native_quality is before.market.native_quality
+
+
+@contextmanager
+def _preserve_stale_control_error(errors: list[BaseException]) -> Iterator[None]:
+    """Keep the subject's exact error even when original fixture retirement also fails."""
+    try:
+        yield
+    except BaseException as cleanup:
+        if errors and cleanup is not errors[0]:
+            original = errors[0]
+            original.add_note("STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:" + type(cleanup).__name__)
+            raise original from cleanup
+        raise
+
+
+async def _join_stale_subject(
+    subject: asyncio.Task[object], original: BaseException | None
+) -> None:
+    """Join the real subject after all three gates release; never replace its caller error."""
+    try:
+        await subject
+    except BaseException as cleanup:
+        if original is None:
+            raise
+        if cleanup is not original:
+            original.add_note("STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:" + type(cleanup).__name__)
+
+

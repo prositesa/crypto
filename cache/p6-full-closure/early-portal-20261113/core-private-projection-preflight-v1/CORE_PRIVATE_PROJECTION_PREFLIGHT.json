@@ -1,0 +1,330 @@
+{
+  "schema": "p6-core-private-account-signin-projection-prerequisite-preflight-v1",
+  "utc": "2026-11-13T07:59:09.440375+00:00",
+  "status": "PREFLIGHT_COMPLETE_IMPLEMENTATION_NOT_RELEASED_NO_PHASE_ACCEPTANCE",
+  "reviewer": "Codex /root/p6_acceptance_audit; Root coordinates leases",
+  "basis": {
+    "original_early_portal_preflight": {
+      "path": ".cache/p6-full-closure/early-portal-20261113/P6_EARLY_PORTAL_PREREQUISITE_PREFLIGHT.json",
+      "sha256": "a604a88835d80c17b0e04afb2eff38a398d85c6eed5abae09169d394b44c0740"
+    },
+    "frozen_Core_source_commit_reported_by_Root": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+    "scope_limit": "Read only frozen PR183 files,existing current canonical contracts/plans and three exact Root-exported known9fbd source files. PR185 WIP is owned by automatic-canary author and not reviewed/adopted here. No broad mapping/ref scan/Git commands.",
+    "source_sha256": {
+      "src/trader/sys/service/brain_admin.py": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+      "src/trader/sys/service/brain.py": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+      "src/trader/agent/brain/runtime.py": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+      "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+      "src/trader/sys/service/server.py": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+      "src/trader_domain/brain_identity.py": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+      "src/trader_domain/brain_status.py": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+      "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+      "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+      "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+      "src/trader/agent/brain/budget.py": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+      "src/trader_domain/brain_specs.py": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a"
+    },
+    "plan_sha256": {
+      "linux": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "brain": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "p17": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      "RULES_PRECEDENCE": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "readme_answers": "d9f57ddc9665fa3298279133a665fb6eeb02f65409ebb138b5cb65713d6d5179"
+    },
+    "coordination_packet": {
+      "path": ".cache/continuation-20261024/portal-coordination-20261026/phase-interfaces.json",
+      "sha256": "acb4d0ba23661bdec243112b056c01f186c3dda38b5136fc143acea21fa79288"
+    }
+  },
+  "main_point": "Existing brain.status already projects HUMAN configured model values/settings identity. Missing surface is a private coherent account/signin/current-status view, not a new model catalogue or brain verb. Smallest disjoint source lease can add a Core-owned read producer+closed L0 models/tests in four new files, then stage native wire/Admin binding only after PR185 owner releases those shared files. No frontend readiness is manufactured.",
+  "effective_contract": [
+    {
+      "refs": [
+        ".cache/linux-design/PLAN.md:586-623",
+        ".cache/brain-design/PLAN.md:108-120",
+        ".cache/brain-design/PLAN.md:451-466",
+        ".cache/brain-design/PLAN.md:1140-1198"
+      ],
+      "finding": "L12 pairedHTTPS/core.sock boundary+B11 HUMAN account/settings/official signin/model/test caller are earlyP6 prerequisites. Core is sole account/settings/process owner. GETs are display reads,not activation/signin/model/canary/refresh authority. C13 provider-ledger/switch defer semantics remain."
+    },
+    {
+      "refs": [
+        ".cache/brain-design/PLAN.md:1152",
+        "docs/spec/RULES-PRECEDENCE.md:71-78"
+      ],
+      "finding": "Official linked email metadata is private current-provider/account/context/generation-bound KNOWN/ABSENT/UNKNOWN,escaped+bidi+no-store. No raw credentials,auth-file/JWT inference,new model call,prompt/log/genericSSE/journal identity copy."
+    },
+    {
+      "refs": [
+        ".cache/brain-design/PLAN.md:1864-1876",
+        ".cache/p17-design/PLAN.md:837-855",
+        ".cache/p17-design/PLAN.md:1097-1123"
+      ],
+      "finding": "FullP17 React/TS/FN1 broader read leases/FN8 projects,scoring,discussion/log/trading/fastpath are later owners. Reuse existing typed models and same future private API; no P6 React migration,financial fields or SafeBox authority."
+    },
+    {
+      "refs": [
+        "docs/spec/readme-answers.md:1985-1987"
+      ],
+      "finding": "Latest P8-CODEX-COPILOT-LLAMA decision assigns Codex/Copilot provider/artifact work to P8 alongside Gemini/Grok/Kimi/local models. Generic P6 projection consumes qualified actual provider facts; no duplicate install/capture/collector/default model decision. This is not an early-portal acceptance waiver."
+    }
+  ],
+  "exact_existing_hooks": [
+    {
+      "refs": [
+        "src/trader/sys/service/server.py:192-225"
+      ],
+      "finding": "Actual SO_PEERCRED portalUID1002-only brain frames before decoding/reply; public healthUID0/1003 cannot enter this path. No app.py/PRIMARY/HTTP change is needed for later brain.* dispatch reuse. Device ID is not independently authenticated by Core; real HTTP pairing authority belongs portal request adapter."
+    },
+    {
+      "refs": [
+        "src/trader/sys/service/brain_admin.py:729-758",
+        "src/trader_domain/brain_adminwire.py:192-232"
+      ],
+      "finding": "Current AdminReadV2 brain.status has only v/request_id/verb, no provider/account/SID filter. _state returns effective settings rows,current settings generation/digest/materialization revision and dispatch_capability UNVERIFIED. Those rows already contain configured provider.<id>.models.*. settings journal_hash is settings materialization provenance,not necessarily full current journal tip."
+    },
+    {
+      "refs": [
+        "src/trader/sys/service/brain_admin.py:1250-1263",
+        "src/trader_domain/brain_adminwire.py:322-327",
+        "src/trader_domain/brain_adminwire.py:377-391"
+      ],
+      "finding": "Only brain.status read implemented; stream/scoring/log/discussion refuse CAPABILITY_UNAVAILABLE. Existing request/reply TypeAdapters and exact native-type tuples must later explicitly include any tagged private read/view model; a new standalone model cannot become reachable by being constructed. Preserve existing status/write/action codec bytes/semantics."
+    },
+    {
+      "refs": [
+        "src/trader/sys/service/brain_admin.py:390",
+        "src/trader_domain/brain_adminwire.py:61"
+      ],
+      "finding": "PRIVATE_ADMIN_READER_REVISION2 also selects persisted settings document decoding. Do not bump that constant to version a display/IPC projection. Preserve SettingsFile and settings materialization behavior; separate projection schema/version."
+    },
+    {
+      "refs": [
+        "src/trader/agent/brain/accounts.py:54-77",
+        "src/trader/agent/brain/accounts.py:490-541"
+      ],
+      "finding": "Actual AccountBook exposes accounts/account/current/waiting and recorded activation reason/generation/effective time from journal. There is no friendly account label field or email here. Never invent a label; an opaque account ID can be displayed. A due C13 read is pure effective-state projection,not permission to call account_switched or mutate a setting."
+    },
+    {
+      "refs": [
+        "src/trader/agent/brain/providers_state.py:131-149",
+        "src/trader_domain/brain_records.py:1283-1307",
+        "src/trader_domain/brain_status.py:1-39",
+        "src/trader_domain/brain_status.py:105-142"
+      ],
+      "finding": "Reuse durable last transition/state/cause/until and exact M80 mapping; book documentation explicitly says last state is not live readiness. probe_display never shows Connected on STATUS alone; AiCall outcomeOK/NOT_CHECKED is not parsed-canary proof. A new display module must not recreate current readiness by reading _canaries or duplicating runtime guard predicates."
+    },
+    {
+      "refs": [
+        "src/trader/agent/brain/runtime.py:856-894",
+        "src/trader/agent/brain/runtime.py:1297-1337"
+      ],
+      "finding": "Runtime owns actual completed STATUS/session/tree/spec/current account checks; these are private defining owner operations. forecast_routes is current native decision admission candidate view but requires charter/other later inputs,so empty routes is not a generic provider-auth verdict. A future native read-only normalized current verdict hook needs PR185 owner integration; no DTO or displayed row is this authority."
+    },
+    {
+      "refs": [
+        "src/trader/agent/brain/runtime.py:1787-1818",
+        "src/trader/agent/brain/runtime.py:1820-1874",
+        "src/trader_domain/brain_adminwire.py:294-307"
+      ],
+      "finding": "Actual signin_view(SID) exposes official challenge URL/device user_code/needs_paste/state/expiry after native runner/session and login-host validation; final state clears URL/code. HUMAN SIGNIN_START action reply already supplies SID/account. Requested provider/account/SID must match the actual view; SID is a selector,not authentication. user_code is official display challenge,not pasted code/PTY/token. Avoid raw SignInView repr/serialization in logs."
+    },
+    {
+      "refs": [
+        "src/trader_domain/brain_identity.py:109-178",
+        "src/trader_domain/brain_identity.py:335-407"
+      ],
+      "finding": "IdentityBinding/Observation/View/project_identity already implement private generation/scope clearing and no email repr. They are display DATA,not authentication/current native collector proof. Official collection/bound owner is still absent in this inspected path. Initial private view may return explicit UNKNOWN/NO_OBSERVATION. Do not substitute AccountBook activation generation for identity refresh/context generation."
+    },
+    {
+      "refs": [
+        "src/trader_domain/brain_catalog.py:222-254",
+        "src/trader_domain/brain_catalog.py:513-532",
+        "src/trader/agent/brain/budget.py:315-339",
+        "src/trader_domain/brain_specs.py:236-237"
+      ],
+      "finding": "Reuse terms_of/recheck_due with actual injected Clock date; current policy caps and original budget.view for optional usage. Current specs model_regex is syntax validation,not account-entitled model list. Missing p50/token/cost/weight/entitlement measurements stay UNKNOWN,not zero/default."
+    }
+  ],
+  "explicitly_wrong_reuse_to_avoid": {
+    "refs": [
+      "src/trader/sys/service/brain_status_current.py:57-89",
+      "src/trader/sys/service/brain_status_current.py:134-156",
+      "src/trader/sys/service/brain_status_query.py:54-91"
+    ],
+    "finding": "CoreStatusCurrentProducer+protected status-current.sock is a different pending-operation SafeBox native seam: _fence requires exact runtime.pending_status intent and exports protected identity/release/process fields. It is not a post-login private display service and must not be exposed or called from portal to refresh/query auth. No raw StatusCurrent/AccountStatusReport/context token/nonce/home/path/metadata authority enters browser models."
+  },
+  "retained_P17_reuse": {
+    "export_manifest": {
+      "path": ".cache\\p6-full-closure\\early-portal-20261113\\core-private-projection-preflight-v1\\RETAINED_SOURCE_EXPORT.json",
+      "sha256": "924ed8650f1eb4917c6a7d8d7b4257711209018016e8672b95afa611b1d10af1"
+    },
+    "files": {
+      "src/trader_domain/portal_rows.py": {
+        "source": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+        "sha256": "f3710f62dbe450eeb53510c6f53651041d49db6fe9699f82caf3a79068e3bca4",
+        "cache_name": "portal_rows.py"
+      },
+      "src/trader_domain/portal_wire_schema.py": {
+        "source": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+        "sha256": "da10674cb8b071b9fdcb362d909c7db220fe760d3bdd9ae40bc13ba899094cc6",
+        "cache_name": "portal_wire_schema.py"
+      },
+      "src/trader_domain/portal_view.py": {
+        "source": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+        "sha256": "6bc1ad6740034276309c907e09a80e401c25162d987f42f8f3039ce5b3c6bf25",
+        "cache_name": "portal_view.py"
+      }
+    },
+    "dispositions": [
+      {
+        "path": "src/trader_domain/portal_rows.py",
+        "refs": [
+          "1-9",
+          "58-88",
+          "474-510"
+        ],
+        "finding": "Strict source-derived typed column/UNKNOWN pattern is reusable design; actual contracts cover candles/outage/guard/release/wizard/income/settings,not private brain accounts/signin. No current producer or native brain authority is supplied. Do not adopt generic P17 financial/Row surface just to carry PII."
+      },
+      {
+        "path": "src/trader_domain/portal_wire_schema.py",
+        "refs": [
+          "1-25",
+          "124-151"
+        ],
+        "finding": "Schema-from-actual-native-model export pattern is reusable later for P17 TypeScript. It derives admin_wire.PortalRequest/replies,not brain_adminwire. Its export cannot stand in for a private brain ABI or server validators; no need to import it for P6 static UI."
+      },
+      {
+        "path": "src/trader_domain/portal_view.py",
+        "refs": [
+          "240-286"
+        ],
+        "finding": "AgeState/FUTURE/STALE display arithmetic may be reused if actual field timestamp/threshold exists. It is pure DATA,not a freshness/readiness proof. Do not invent one global5min expiry or copy pending-STATUS native lifetime into UI. Financial arithmetic elsewhere in this file is outside this P6 goal."
+      }
+    ],
+    "adoption": "Read-only exact-source comparison only; no new source adopted or gate/merge claimed."
+  },
+  "minimum_fields_and_provenance": [
+    {
+      "group": "Snapshot identity",
+      "fields": [
+        "projection schema/version",
+        "as_of_utc_ns from actual same Core Clock",
+        "settings generation/digest/storage_revision",
+        "settings_record_hash separately from actual journal tip/account digest when included"
+      ],
+      "source": "Same actual SettingsFile/Journal/runtime owner; coherent before/after currentness join. Hashes are display provenance,never auth/capability tokens."
+    },
+    {
+      "group": "Provider/account list",
+      "fields": [
+        "ProviderId",
+        "account_id",
+        "vendor plan and current terms register version/status/reason/source/checked date/WARN",
+        "added/removed time",
+        "effective active account",
+        "pending activation account/reason/effective time",
+        "durable last state/cause/quota-or-cooldown-until with original timestamp"
+      ],
+      "source": "AccountBook + actual ProviderBook journal projection + terms_of/recheck_due. Removed/pending/active distinct; no alternate account selection/rotation or live status fabricated."
+    },
+    {
+      "group": "Model settings",
+      "fields": [
+        "Configured forecaster/advisor/final IDs or None",
+        "actual HUMAN settings identity",
+        "validation/installed-spec provenance when available"
+      ],
+      "source": "Reuse existing effective settings rows and current owner spec validation. No new catalogue/default or model entitlement inference. If real available-model catalogue missing,keep UNKNOWN rather than advertise regex matches as offered models."
+    },
+    {
+      "group": "Sign-in private challenge",
+      "fields": [
+        "requested matching provider/account/SID",
+        "actual SignInState",
+        "official allowlisted URL",
+        "device user_code",
+        "needs_paste",
+        "native expires_utc_ns or UNKNOWN"
+      ],
+      "source": "Original runtime.signin_view only. Never return pasted code,PTY/ring,credential/token/authfile/rawSTATUS. Expired challenge display must suppress old challenge material according to actual expiry without triggering cancel/refresh or extending lifetime on GET."
+    },
+    {
+      "group": "Linked identity private view",
+      "fields": [
+        "KNOWN/ABSENT/UNKNOWN",
+        "official source",
+        "observed_utc_ns",
+        "reason/refresh state",
+        "email only when exact actual bound observation valid"
+      ],
+      "source": "Existing IdentityView/project_identity with actual metadata owner binding; until collector wired,UNKNOWN/NO_OBSERVATION. Account activation generation and identity refresh generation remain separate."
+    },
+    {
+      "group": "Optional usage",
+      "fields": [
+        "original budget counts/windows/inflight and policy caps with source/asof",
+        "unknown measured latency/tokens/weight where absent"
+      ],
+      "source": "Original budget.view/policy read only. Never reserve/refund/reset/call CLI or calculate fake entitlement. If original budget currentness fails,explicit refusal/UNKNOWN."
+    },
+    {
+      "group": "Current inference capability",
+      "fields": [
+        "Existing dispatch_capability UNVERIFIED until actual native owner projection accepted"
+      ],
+      "source": "No new custom READY boolean/enum/predicate. Durable last OK,reported sign-in or token/device possession cannot upgrade it. Actual current canary/status/installation projection hook remains staged PR185-owner work."
+    }
+  ],
+  "route_and_auth_boundary": {
+    "existing_B11_routes": [
+      "GET /api/v1/brains",
+      "GET /api/v1/brains/{p}",
+      "GET .../signin/{sid}",
+      "GET /api/v1/brains/stream (redacted generic state only)"
+    ],
+    "future_native_mapping": "Keep existing brain.status verb; preserve legacy untagged settings reply. Proposed later additive strict tagged private-read variant under brain.status,scoped provider/account/SID as needed,with independently versioned closed nested view reply. No new brain.* verb. Exact tag/schema spelling belongs future source claim,not currently implemented.",
+    "device_auth": "Actual HTTP request adapter must check current real paired device/cookie,Host/source and relevant Origin/CSRF rules; Core authenticates native portalUID1002 before private decode. A device_id/SID/ReadView constructor is not a new credential. Custody DC01 repair and actual HTTPS/socket/default factory qualification remain prerequisite. No SafeBox cookie/DB/import/native grant used.",
+    "privacy": [
+      "Private account/email/challenge JSON no-store and bounded,not genericSSE or logs",
+      "Generic SSE excludes email/URL/device challenge/pasted code/metadata context; no whole-private-object broadcast",
+      "Strict model repr/errors exclude email and challenge fields; no input echo/raw frame capture in errors",
+      "Portal renders text escaped/bidi-isolated and official full URL with rel=noopener; no secret browser persistence",
+      "No state-changing GET,new tools/CLI/model calls,SafeBox/trading/LIVE authority"
+    ]
+  },
+  "first_reviewable_disjoint_source_goal": {
+    "title": "Core-owned bounded private account and sign-in read projection over existing owners",
+    "release": "PROPOSED_ONLY_ROOT_CLAIM_REQUIRED_BEFORE_SOURCE",
+    "new_paths_verified_absent_canonical_and_frozen_PR183": [
+      "src/trader_domain/brain_portal_view.py",
+      "src/trader/sys/service/brain_portal_view.py",
+      "tests/unit/domain/test_brain_portal_view.py",
+      "tests/unit/service/test_brain_portal_view.py"
+    ],
+    "deliverable": "Closed L0 provider/account/private-challenge view models plus new Core producer bound to exact runtime/files/journal/Clock. Actually consume existing AccountBook,settings and runtime signin view with coherent original owner checks and bounded rows/fields. Tests use real existing Journal/Admin/account/signin fixture path,strict private schema/error/repr,scope mismatch/stale generation/final challenge clear/coherence/bounds and unchanged healthy reads. No fake store/readiness or separate account book.",
+    "source_scope_limit": "First component can expose truthful last journal/account/model/private challenge metadata and UNKNOWN unavailable identity/capability. It is deliberately not reachable via HTTP/Core wire until the staged hook is integrated; do not label unhooked source product completion.",
+    "base": "Root chooses exact preserved integration base using PR183 interfaces; after PR185 delivery,qualify actual changed runtime/admin inputs before hookup. Reuse existing valid evidence by exact source only; do not overwrite PR185 WIP or P5 app/PRIMARY/HTTP.",
+    "bounds": "Use existing256KiB core framing plus explicit closed field/page/row engineering bounds in source contract. Never silently truncate a current account/active selection or invent an account-count product limit/eviction. Missing source is UNKNOWN/refusal,not empty success.",
+    "excluded_live_paths": [
+      "src/trader/sys/service/brain_admin.py (PR185 owner)",
+      "src/trader/sys/service/brain.py (PR185 owner)",
+      "src/trader/agent/brain/runtime.py (PR185 owner)",
+      "src/trader/sys/service/app.py and PRIMARY/HTTP (P5 Root owner)",
+      "SafeBox/runner/auth files/metadata collector/provider artifact sources",
+      "All P17 full frontend/framework/financial/fastpath sources"
+    ],
+    "architecture": "Root stages minimal actual constructor/ownership/import/scope registrations for new module after source shape frozen,with no scanner waiver. Current HUMAN constructor-registry failure illustrates this changed-input check; no repeat of passed scopes without affected-input reason."
+  },
+  "staged_integration_after_owner_release": [
+    "1 New four-file component under Root disjoint claim; frozen actual source and meaningful Linux controls/source review. No edit to shared busy modules.",
+    "2 After PR185 author releases exact source,Root coordinates minimal BrainAdmin binding/read branch and actual native current-verdict reader hook if needed; reuse same service runtime/files/context/Clock,not caller callback/DTO authority. No event/task/retry loop for read projection.",
+    "3 Separate exact brain_adminwire additive tagged-read/reply TypeAdapter/native tuple changes under existing brain.status; old settings v1/v2 and persisted reader revision2 remain exact. Existing CoreServer portal peer path is reused; app.py/PRIMARY change not needed for this branch.",
+    "4 Portal HTTP adapter/paired HTTPS/brain routes consume only this true private API and original HUMAN writes; genericSSE uses redacted DTO. Stage with native device/auth/factory owner,not direct Core/SafeBox/runner imports in trader_dash.",
+    "5 Qualified official provider account metadata collector/identity binding and native runtime current-canary/readiness hook complete remaining UNKNOWN fields under actual owners/P8 allocation. Full P6 gates/integrated review/verified merges/native release/deployment and real user flows remain explicit."
+  ],
+  "operations": "Read-only existing source/plans/evidence and exact Root exports; only this ignored JSON written. No source/tests/Git/docs/credentials/browser/provider/native/Docker/router operation.",
+  "phase6_closed": false
+}

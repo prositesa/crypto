@@ -1,0 +1,40 @@
+{
+  "state": "REFUSED",
+  "results": [
+    {
+      "label": "FORMAT",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/brain.py",
+        "tests/unit/service/test_brain_canary_schedule.py"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "RUFF",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/sys/service/brain.py",
+        "tests/unit/service/test_brain_canary_schedule.py"
+      ],
+      "returncode": 0
+    },
+    {
+      "label": "MYPY",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "src/trader/sys/service/brain.py",
+        "tests/unit/service/test_brain_canary_schedule.py"
+      ],
+      "returncode": 1
+    }
+  ],
+  "source_sha256": {
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "tests/unit/service/test_brain_canary_schedule.py": "daf1ebbe0cb30a7d8c9278e8bdb931514405c2de6cbe0411e75b1cb2c699fff9"
+  }
+}

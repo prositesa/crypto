@@ -1,0 +1,52 @@
+{
+  "status": "SOURCE_ONLY_ALL8_UNRUN",
+  "test_sha256": "0d6eec12616b09c15f6f0680ac1f401cacaa69e7d58e5de0cadc672c0df00a3f",
+  "selectors": [
+    {
+      "function": "test_original_consumption_checks_sources_after_the_actual_call",
+      "params": {
+        "changing": [
+          "clock",
+          "random"
+        ],
+        "mutation": [
+          "owner",
+          "code"
+        ]
+      }
+    },
+    {
+      "function": "test_native_source_predicate_is_current_without_reading_clock_or_claiming_uid",
+      "params": {
+        "substitution": [
+          "manual_clock",
+          "random_callback",
+          "clock_namespace",
+          "random_namespace"
+        ]
+      }
+    }
+  ],
+  "static": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 1,
+      "stdout": "tests\\unit\\dash\\test_device_sources.py:71: error: Incompatible return value type (got \"tuple[ManualClock | RandomData, Any, Callable[[ManualClock], int] | Callable[[RandomData, int], bytes]]\", expected \"tuple[object, FunctionType, FunctionType]\")  [return-value]\r\nFound 1 error in 1 file (checked 1 source file)\r\n",
+      "stderr": ""
+    }
+  ],
+  "product3_and_original32_still_byte_exact": true,
+  "product3_frozen_checkpoint": "f3e3a5a302e745dfde8c65034fc0920cf6d1b79eb7c2e267bde1733826ce1c20"
+}

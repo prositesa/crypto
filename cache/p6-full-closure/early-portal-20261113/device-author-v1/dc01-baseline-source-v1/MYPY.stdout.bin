@@ -1,0 +1,5 @@
+tests\unit\dash\test_devices.py:474: error: Incompatible return value type (got "dict[str, tuple[bytes, tuple[int, int, int, int, int, int, int, int, int]]]", expected "dict[str, tuple[bytes, tuple[int, ...]]]")  [return-value]
+tests\unit\dash\test_devices.py:474: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\dash\test_devices.py:474: note: Consider using "Mapping" instead, which is covariant in the value type
+tests\unit\dash\test_devices.py:474: note: Perhaps you need a type annotation for "result"? Suggestion: "dict[str, tuple[bytes, tuple[int, ...]]]"
+Found 1 error in 1 file (checked 1 source file)

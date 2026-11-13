@@ -1,0 +1,33 @@
+{
+  "status": "SOURCE_STATIC_ONLY",
+  "before": {
+    "src/trader_dash/_device_sources.py": "28af3942b7918628914ae8c817f6e29e5b690fb6ca50bcff44001acb5a6a2df0",
+    "src/trader_dash/_device_files.py": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+    "src/trader_dash/devices.py": "3b876b8d0fe17811032ec974d5929401ec4e9543708845a27f402318a0c755d5"
+  },
+  "after": {
+    "src/trader_dash/_device_sources.py": "28af3942b7918628914ae8c817f6e29e5b690fb6ca50bcff44001acb5a6a2df0",
+    "src/trader_dash/_device_files.py": "fabb663b02d58f04f3e6e09a12381c7ee119cfa5e603670abd14ebaca20e5af0",
+    "src/trader_dash/devices.py": "3b876b8d0fe17811032ec974d5929401ec4e9543708845a27f402318a0c755d5"
+  },
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 1,
+      "stdout": "banned-api: `time.time_ns` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.\n  --> src\\trader_dash\\_device_sources.py:27:23\n   |\n25 | _SYSTEM_OPERATION: Final = _SYSTEM_CLOCK.now_utc_ns\n26 | _SYSTEM_CODE: Final = _SYSTEM_OPERATION.__code__\n27 | _NATIVE_TIME: Final = time.time_ns\n   |                       ^^^^^^^^^^^^\n28 | _ABSENT: Final = object()\n   |\n\nassert: Use of `assert` detected\n  --> src\\trader_dash\\_device_sources.py:45:5\n   |\n43 |         return None\n44 |     _same(condition=type(descriptor) is GetSetDescriptorType)\n45 |     assert isinstance(descriptor, GetSetDescriptorType)\n   |     ^^^^^^\n46 |     raw: object = descriptor.__get__(owner, type(owner))\n47 |     _same(condition=type(raw) is dict)\n   |\n\nassert: Use of `assert` detected\n  --> src\\trader_dash\\_device_sources.py:74:9\n   |\n72 |         definition: object = inspect.getattr_static(type(owner), name)\n73 |         _same(condition=type(definition) is FunctionType)\n74 |         assert isinstance(definition, FunctionType)\n   |         ^^^^^^\n75 |         return cls._capture(owner, name, storage, definition, MethodType(definition, owner))\n   |\n\nline-too-long: Line too long (104 > 100)\n  --> src\\trader_dash\\_device_sources.py:93:101\n   |\n91 |         namespace = definition.__globals__\n92 |         bindings = tuple((name, namespace.get(name, _ABSENT)) for name in code.co_names)\n93 |         result = cls(owner, name, type(owner), storage, definition, code, namespace, bindings, captured)\n   |                                                                                                     ^^^^\n94 |         result.check()\n95 |         return result\n   |\n\nassert: Use of `assert` detected\n   --> src\\trader_dash\\_device_sources.py:115:13\n    |\n113 |                 and type(self.captured) is MethodType\n114 |             )\n115 |             assert isinstance(self.captured, MethodType)\n    |             ^^^^^^\n116 |             _same(\n117 |                 condition=self.captured.__self__ is self.owner\n    |\n\nbanned-api: `time.time_ns` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.\n   --> src\\trader_dash\\_device_sources.py:131:13\n    |\n129 |         and _SYSTEM_OPERATION.__code__ is _SYSTEM_CODE\n130 |         and _SYSTEM_OPERATION.__globals__.get(\"time\") is time\n131 |         and time.time_ns is _NATIVE_TIME\n    |             ^^^^^^^^^^^^\n132 |     )\n    |\n\nFound 6 errors.\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> src\\trader_dash\\_device_sources.py:93:22\n   |\n92 |         bindings = tuple((name, namespace.get(name, _ABSENT)) for name in code.co_names)\n   -         result = cls(owner, name, type(owner), storage, definition, code, namespace, bindings, captured)\n93 +         result = cls(\n94 +             owner, name, type(owner), storage, definition, code, namespace, bindings, captured\n95 +         )\n96 |         result.check()\n   |\n\n1 file would be reformatted, 2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 1,
+      "stdout": "src\\trader_dash\\_device_sources.py:100: error: Left operand of \"and\" is always true  [redundant-expr]\r\nsrc\\trader_dash\\_device_sources.py:155: error: Redundant cast to \"FunctionType\"  [redundant-cast]\r\nsrc\\trader_dash\\_device_sources.py:157: error: Redundant cast to \"MethodType\"  [redundant-cast]\r\nFound 3 errors in 1 file (checked 3 source files)\r\n",
+      "stderr": ""
+    }
+  ]
+}

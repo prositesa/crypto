@@ -1,0 +1,30 @@
+{
+  "status": "DIAGNOSTIC_SOURCE_STATIC_ONLY_UNRUN_MYPY_PENDING_CURRENT_UNIONPG",
+  "before": "095dfecff8c28dc34d825e0a7e833b00a40fce31207be6a4ef270a593c6e4880",
+  "after": "095dfecff8c28dc34d825e0a7e833b00a40fce31207be6a4ef270a593c6e4880",
+  "checks": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+     '_activate',
+E               ),
+E               (
+E                   'trader/sys/service/brain_admin.py',
+E                   '_signin_code',
+E               ),
+E               (
+E                   'trader/sys/service/brain_admin.py',
+E         +         '_test_request',
+E         +     ),
+E         +     (
+E         +         'trader/sys/service/brain_admin.py',
+E                   '_write_request',
+E               ),
+E           }
+
+tests/unit/brain/test_admin_accounts.py:584: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate
+1 failed, 7608 passed in 1101.76s (0:18:21)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T07:26:47.306287+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 544328, "steps": {"snapshot": {"exit": 0, "seconds": 32.8, "tail": "{\"files\": 2493, \"directories\": 203, \"skipped\": 0}", "files": 2493, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1105.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 7608}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate", "kind": "failed", "fingerprint": "10d5f7b86cee2aa2efc98d81925952b3095f54c23b3eb6f4d25e60c8c531ac98", "lines": ["E       AssertionError: assert {('trader/sys/service/brain_admin.py', '_activate'), ('trader/sys/service/brain_admin.py', '_signin_code'), ('trader/sys/service/brain_admin.py', '_test_request'), ('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_write_request')} == {('trader/sys/service/brain_admin.py', '_write_request'), ('trader/sys/service/brain_admin.py',", "E", "E         Extra items in the left set:", "E         ('trader/sys/service/brain_admin.py', '_test_request')", "E", "E         Full diff:", "E           {", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E                   '_action',", "E               ),", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E                   '_activate',", "E               ),", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E                   '_signin_code',", "E               ),", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E         +         '_test_request',", "E         +     ),", "E         +     (", "E         +         'trader/sys/service/brain_admin.py',", "E                   '_write_request',", "E               ),", "E           }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate
+RED PRE-P6-HUMAN-CANARY-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 4f2d91de9 PRE-P6-HUMAN-CANARY-A 

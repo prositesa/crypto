@@ -1,0 +1,82 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\sys\service\brain_canary_schedule.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import asyncio
+12 | | import os
+13 | | from functools import partial
+14 | | from typing import TYPE_CHECKING
+15 | |
+16 | | from trader.agent.brain.accounts import AccountBook, signin_session_id_of
+17 | | from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+18 | | from trader.agent.brain.journal import BrainJournal
+19 | | from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
+20 | | from trader.config.brain_keys import AI_EARLY_FORECAST_DEADLINE_S
+21 | | from trader.sys.service.brain_canary import (
+22 | |     HumanCanaryOwner,
+23 | |     _consume,
+24 | |     _Issued,
+25 | |     _native_method,
+26 | | )
+27 | | from trader.sys.service.brain_admin import SettingsFile
+28 | | from trader_domain.brain_canary import CANARY_SCHEMA_ID
+29 | | from trader_domain.brain_catalog import ProviderId, Role
+30 | | from trader_domain.brain_ids import MAX_INT64, request_id_of, signin_canary_scope_id_of
+31 | | from trader_domain.brain_invocation import InvocationIntent
+32 | | from trader_domain.brain_records import (
+33 | |     GENESIS_HASH,
+34 | |     AdminVerb,
+35 | |     AiCallRecord,
+36 | |     AiDispatchRecord,
+37 | |     BrainAdminRecord,
+38 | |     CheckpointRecord,
+39 | |     CheckpointRecordV2,
+40 | |     DayAnchorRecord,
+41 | |     JournalEntry,
+42 | | )
+43 | | from trader_domain.brain_specs import model_accepted
+44 | | from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose, SignInState
+45 | | from trader_domain.canonical_json import canonical_bytes
+46 | | from trader_domain.clock import NS_PER_S
+   | |________________________________________^
+47 |
+48 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+20 | from trader.config.brain_keys import AI_EARLY_FORECAST_DEADLINE_S
+21 + from trader.sys.service.brain_admin import SettingsFile
+22 | from trader.sys.service.brain_canary import (
+--------------------------------------------------------------------------------
+27 | )
+   - from trader.sys.service.brain_admin import SettingsFile
+28 | from trader_domain.brain_canary import CANARY_SCHEMA_ID
+   |
+
+complex-structure: `consume` is too complex (14 > 12)
+   --> src\trader\sys\service\brain_canary_schedule.py:167:9
+    |
+165 |         )
+166 |
+167 |     def consume(self) -> None:
+    |         ^^^^^^^
+168 |         """Revalidate original owners and current native facts at every consumption."""
+169 |         AutomaticCanaryOwner.check_binding(self)
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader\sys\service\brain_canary_schedule.py:167:9
+    |
+165 |         )
+166 |
+167 |     def consume(self) -> None:
+    |         ^^^^^^^
+168 |         """Revalidate original owners and current native facts at every consumption."""
+169 |         AutomaticCanaryOwner.check_binding(self)
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

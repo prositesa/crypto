@@ -40,7 +40,14 @@ store = once(store, "from trader_domain.exec_ids import DispatchPurpose\n", "fro
 store = once(store, "    from trader_domain.exec_ids import DispatchKey\n", "")
 store = once(store, "    _NativePaperObservedInput,\n", "    _NativePaperObservedInput,\n    _NativePaperQueryInput,\n")
 store = once(store, "    prepare_native_paper_observed,\n", "    prepare_native_paper_observed,\n    prepare_native_paper_query,\n")
+store = once(store, "    _primary_query_data,\n", "    _primary_query_data,\n    _primary_reservation,\n")
 store = once(store, "from trader_domain.exec_machine import TERMINAL, EvidenceSource, LocalAction, OrderRecord, PendingOp\n", "from trader_domain.exec_machine import TERMINAL, EffectKind, EvidenceSource, LocalAction, OrderRecord, PendingOp\n")
+store = once(store, "from trader_domain.canonical_json import", "from trader_domain.risk_reservations import ReservationItem, ReservationPhase\nfrom trader_domain.canonical_json import")
+store = once(store, "if TYPE_CHECKING:\n", "if TYPE_CHECKING:\n    from trader_domain.risk_reservations import ReservationLedger\n")
+store = once(store, "_NATIVE_PAPER_ISSUER = _make_native_paper_issuer()\n", (E / "query_unknown_supplier.py.txt").read_text(encoding="utf-8") + "_NATIVE_PAPER_ISSUER = _make_native_paper_issuer()\n")
+native = once(native, '        ("_primary_query_source", True),\n', '        ("_primary_query_source", True),\n        ("_primary_unknown_reservation", False),\n        ("_primary_reservation_originals", False),\n')
+native = once(native, '\n                "_native_system_context",\n', '\n                "_native_system_context",\n                "_primary_unknown_reservation",\n                "_primary_reservation_originals",\n')
+native = once(native, '\n            "_native_system_context",\n', '\n            "_native_system_context",\n            "_primary_unknown_reservation",\n            "_primary_reservation_originals",\n')
 value_fn = node_text(load(store_name), ["_native_primary_observed_value"])
 value_fn = value_fn.replace("_native_primary_observed_value", "_native_primary_query_value").replace("_NativePaperObservedInput", "_NativePaperQueryInput")
 store = once(store, "\n\nclass PaperRepository:\n", "\n\n" + value_fn + "\n\nclass PaperRepository:\n")
@@ -135,6 +142,8 @@ for method_name, marker in (
 source = once(source, '        binding = origin.bound[0]\n        operating_tasks = tuple(binding.operating_pending)\n', '        binding = origin.bound[0]\n        await NativePaperFinancialSource._quiesce_primary_stage(self, binding)\n        operating_tasks = tuple(binding.operating_pending)\n')
 source = once(source, '        for binding in origin.bound:\n            for operating_pending, _witness in binding.operating_pending.values():\n', '        for binding in origin.bound:\n            life = binding.primary\n            if life is not None:\n                life.revoked = True\n                for key in life.keys.values():\n                    with key.lock:\n                        key.revoked = True\n                retained = retained or bool(life.tasks or life.errors or any(\n                    key.loan is not None or key.capture is not None for key in life.keys.values()\n                ))\n            for operating_pending, _witness in binding.operating_pending.values():\n')
 
+source = once(source, "retained = retained or bool(life.tasks or life.errors or any(", "retained = retained or bool(life.tasks or any(")
+source = once(source, "key.loan is not None or key.capture is not None for key in life.keys.values()\n                ))", "key.loan is not None or key.capture is not None\n                    or (key.resources_started and not key.resources_closed) for key in life.keys.values()\n                ))")
 outputs.update({np_name:native,risk_name:risk,store_name:store,runtime_name:runtime,source_name:source})
 records_name = "src/trader/sys/service/paper_order_records.py"
 records = load(records_name)
@@ -154,4 +163,5 @@ effects = once(effects, "from trader.store.repos.base import RepositoryError\n",
 effects = once(effects, "@dataclass(frozen=True, slots=True)\nclass PaperPrimaryEffectRefusal:", '__all__ = ["NativePaperPrimaryReceiver", "PaperPrimaryEffectReceipt", "PaperPrimaryEffectRefusal", "complete_primary_effects_pending"]\n\n\n@dataclass(frozen=True, slots=True)\nclass PaperPrimaryEffectRefusal:')
 outputs[effects_name] = effects
 exec(compile((E / "assemble_query_disposition.py").read_text(encoding="utf-8"), str(E / "assemble_query_disposition.py"), "exec"))
+exec(compile((E / "assemble_closed_stage_census.py").read_text(encoding="utf-8"), str(E / "assemble_closed_stage_census.py"), "exec"))
 exec(compile((E / "assemble_boot_custody.py").read_text(encoding="utf-8"), str(E / "assemble_boot_custody.py"), "exec"))

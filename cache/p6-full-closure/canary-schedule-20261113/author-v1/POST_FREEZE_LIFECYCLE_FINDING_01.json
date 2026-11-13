@@ -1,0 +1,13 @@
+{
+  "format": "p6.canary-schedule-source-finding.v1",
+  "utc": "2026-11-13T07:56:30.819618+00:00",
+  "state": "OPEN_SOURCE_FINDING_NO_RUNTIME_EXECUTION",
+  "source_checkpoint_sha256": "af9432192db836a3ff857ab64cba569b5ee55c9707caf4d0a68ba9d5aabd89c5",
+  "affected_source": "src/trader/sys/service/brain.py",
+  "affected_sha256": "fd807f8105adbcc95e4f2a1f9d5080ef4c7f66ce3824626f48010607c8205479",
+  "finding": "If AutomaticCanaryOwner task already failed, awaiting its close raises the original unknown owner error before the existing market event task cancel/await in BrainService.close. Outer cleanup still runs, but original market task retirement is skipped.",
+  "proposed_narrow_fix": "In current BrainService.close try, wrap automatic owner await in nested try/finally whose finally always runs original market task cancel/await; keep original outer installation/components finally unchanged. Preserve original unknown error propagation.",
+  "required_control": "Actual service close with failed automatic task and owned market event task proves both original error propagation and market task retirement; preserve existing runtime/Future debt ownership.",
+  "source_edited_after_freeze": false,
+  "root_release": "Requested explicit delta only; no source changed under HOLD."
+}

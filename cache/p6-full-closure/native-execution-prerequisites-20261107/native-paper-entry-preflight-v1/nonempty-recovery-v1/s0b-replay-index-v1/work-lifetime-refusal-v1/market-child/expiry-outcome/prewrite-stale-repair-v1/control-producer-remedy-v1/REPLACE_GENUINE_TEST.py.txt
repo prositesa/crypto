@@ -1,0 +1,85 @@
+def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Removing no-effect normalization closes the real owner at first stale root."""
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        with _preserve_stale_control_error(errors):
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                case, original = active.case, actual.original
+                census = await physical_census(case)
+                with _genuine_decision_stale_gates() as gates:
+                    (
+                        entered,
+                        start,
+                        stale_returned,
+                        stale,
+                        full_returned,
+                        full,
+                        selected,
+                        returns,
+                    ) = gates
+                    subject = asyncio.create_task(
+                        original.intake.evaluate(
+                            original.intent,
+                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                original.intent
+                            ),
+                        )
+                    )
+                    try:
+                        await read_cases._stage(case, entered, subject)
+                        (work,) = selected
+                        assert case.owner._works[work] is work._capture
+                        assert work._task is subject
+                        assert work._physical_commit is None
+                        # The original bound producer moves metadata.
+                        # Financial and Clock identities are asserted below.
+                        _advance_original_decision_quality(actual, work)
+                        current, before = case.owner._capture_root(), work._before
+                        assert current is not before
+                        assert current.head == before.head
+                        assert current.clock is before.clock
+                        assert all(
+                            getattr(current, name) is getattr(before, name)
+                            for name in (
+                                "books",
+                                "receipts",
+                                "contexts",
+                                "records",
+                            )
+                        )
+                        _actual_stale_work_refusal_controls(work, monkeypatch)
+                        start.set()
+                        await read_cases._stage(case, stale_returned, subject)
+                        result = _actual_no_effect_stale_return(case, work, returns[0])
+                        assert await physical_census(case) == census
+                        stale.set()
+                        await read_cases._stage(case, full_returned, subject)
+                        _actual_recollected_full_return(case, work, result, returns[-1])
+                        full.set()
+                        intake = await subject
+                        assert intake.answer is not None
+                        assert intake.answer.approval is not None, intake.answer.verdict
+                        intake.answer.approval.verify()
+                        assert not case.owner._closed
+                        assert case.runtime.repository is case.owner
+                        assert not case.owner._works
+                        assert not case.runtime._job.uncollected
+                        assert await case.paper.owner.run(
+                            lambda writer: not writer.transaction_active
+                        )
+                    except BaseException as error:
+                        errors.append(error)
+                        raise
+                    finally:
+                        start.set()
+                        stale.set()
+                        full.set()
+                        await _join_stale_subject(subject, errors[0] if errors else None)
+
+    asyncio.run(scenario())

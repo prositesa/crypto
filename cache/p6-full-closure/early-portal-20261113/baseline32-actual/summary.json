@@ -1,0 +1,174 @@
+{
+ "label": "DIAG-PORTAL-DC01-BASE-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]",
+  "failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]",
+  "failed: tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+  "failed: tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]",
+  "failed: tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]"
+ ],
+ "started_utc": "2026-11-13T07:45:38.561956+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 70708,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.5,
+   "tail": "{\"files\": 2498, \"directories\": 204, \"skipped\": 0}",
+   "files": 2498,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 4.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 27
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[owner]",
+      "kind": "failed",
+      "fingerprint": "c2f81c27958e6a06e5da6abbbdd424e644be009d963f66bc0d5a4387ba28b95f",
+      "lines": [
+       "E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_OWNER_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)",
+       "E",
+       "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,",
+       "E         +     <class 'NoneType'>,",
+       "E         -     (),",
+       "E         ?      --",
+       "E         +     (",
+       "E         -     True,",
+       "E         -     True,",
+       "E         +         'CLOCK_OWNER_DATA',",
+       "E         +     ),",
+       "E         +     False,",
+       "E         +     False,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[instance_operation]",
+      "kind": "failed",
+      "fingerprint": "4e637be8f83335ce21259ddf1acc9030d98a5585d8d4dd50f4ae08b4f8fc4013",
+      "lines": [
+       "E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_INSTANCE_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)",
+       "E",
+       "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,",
+       "E         +     <class 'NoneType'>,",
+       "E         -     (),",
+       "E         ?      --",
+       "E         +     (",
+       "E         -     True,",
+       "E         -     True,",
+       "E         +         'CLOCK_INSTANCE_OPERATION_DATA',",
+       "E         +     ),",
+       "E         +     False,",
+       "E         +     False,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_devices.py::test_clock_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+      "kind": "failed",
+      "fingerprint": "dcb7e31272ef734d368789df7fd225f0dfced5a406802e1349529d1f1844dd70",
+      "lines": [
+       "E       AssertionError: assert (<class 'NoneType'>, ('CLOCK_DEFINING_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)",
+       "E",
+       "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,",
+       "E         +     <class 'NoneType'>,",
+       "E         -     (),",
+       "E         ?      --",
+       "E         +     (",
+       "E         -     True,",
+       "E         -     True,",
+       "E         +         'CLOCK_DEFINING_OPERATION_DATA',",
+       "E         +     ),",
+       "E         +     False,",
+       "E         +     False,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[callback]",
+      "kind": "failed",
+      "fingerprint": "3da0d7ae8614d111d2fbab0f981c598a6bc1a6e91d586fd7281ca642b530e828",
+      "lines": [
+       "E       AssertionError: assert (<class 'NoneType'>, ('RNG_CALLBACK_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)",
+       "E",
+       "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,",
+       "E         +     <class 'NoneType'>,",
+       "E         -     (),",
+       "E         ?      --",
+       "E         +     (",
+       "E         -     True,",
+       "E         -     True,",
+       "E         +         'RNG_CALLBACK_DATA',",
+       "E         +     ),",
+       "E         +     False,",
+       "E         +     False,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_devices.py::test_rng_source_replacement_is_refused_before_call_or_state_effect[defining_operation]",
+      "kind": "failed",
+      "fingerprint": "17c632bcfa90dd618171f4bb33c9897c8d320fdcac324012271ad086a4dccdd9",
+      "lines": [
+       "E       AssertionError: assert (<class 'NoneType'>, ('RNG_DEFINING_OPERATION_DATA',), False, False) == (<class 'trader_dash._device_files.CustodyHeldError'>, (), True, True)",
+       "E",
+       "E         At index 0 diff: <class 'NoneType'> != <class 'trader_dash._device_files.CustodyHeldError'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <class 'trader_dash._device_files.CustodyHeldError'>,",
+       "E         +     <class 'NoneType'>,",
+       "E         -     (),",
+       "E         ?      --",
+       "E         +     (",
+       "E         -     True,",
+       "E         -     True,",
+       "E         +         'RNG_DEFINING_OPERATION_DATA',",
+       "E         +     ),",
+       "E         +     False,",
+       "E         +     False,",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

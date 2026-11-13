@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-fault-377-a",
+ "label": "DIAG-FAULT-377-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-FAULT-377-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T07:47:27Z",
+  "head": "3771fce5cac236f64bce5473a70b20f835ba06e9",
+  "tree": "4995d9d3e851f3f72720bc1bf1282b7f39f1506f",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "26d08196f779c78ea4e1d28f65a45ae60a06500d75943679f5d94f5765412480"
+ },
+ "after": {
+  "utc": "2026-11-13T07:48:24Z",
+  "head": "3771fce5cac236f64bce5473a70b20f835ba06e9",
+  "tree": "4995d9d3e851f3f72720bc1bf1282b7f39f1506f",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "26d08196f779c78ea4e1d28f65a45ae60a06500d75943679f5d94f5765412480"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-FAULT-377-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--no-incremental",
+    "--shadow-file",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\control-producer-remedy-v1\\candidate_primary_test.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "exit": 1,
+  "stdout": "tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1196: error: Non-overlapping identity check (left operand type: \"VenueId\", right operand type: \"BinanceMarketSource\")  [comparison-overlap]\r\ntests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1197: error: Statement is unreachable  [unreachable]\r\nFound 2 errors in 1 file (checked 1 source file)\r\n",
+  "stderr": "",
+  "before": "d16d4e07fdef5934780f5b6392bd4fb66fa913a3a5c8ec775092e40da2d324ae",
+  "after": "d16d4e07fdef5934780f5b6392bd4fb66fa913a3a5c8ec775092e40da2d324ae",
+  "identity": true,
+  "runtime": "UNRUN"
+}

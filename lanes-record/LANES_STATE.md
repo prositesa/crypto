@@ -1,6 +1,6 @@
 # Claude 85437152 agent lanes: state record
 
-Refreshed 2026-11-13 00:56 UTC. 889 agents finished, 38 running or cut off, 255 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `0ea636689eaad8a26fc6a57eca8d7cab006243fe`.
+Refreshed 2026-11-13 01:01 UTC. 889 agents finished, 38 running or cut off, 0 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `None`.
 
 This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How to read it and how to continue a lane from its exact stopping point: README.md in this folder. Evidence level of every lane: the pre-gate static part only. Any Windows host test run an agent made before the 18:10 UTC restart is UNQUALIFIED and never cited (AGENTS lesson 82, readme-answers NO-WINDOWS-TESTS-20261112); since the restart lane tests are UNRUN-PENDING-LINUX. Nothing merged to main, no Docker leg, no native run.
 
@@ -29,16 +29,7 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - finding MINOR: The crash tests are rollbacks in a live process, and live continuation after a completion is not tested.
 
 ## p7  (runs wf_1bf8a0ce-214, wf_b7dd4c06-4ce, wf_c4c5a6fd-5f1)
-- Lane branch `claude/p07-lane` on origin: `0eb40fd6b48ab87676304630aea007ffb550fb2f`
-  - slice branch `claude/p07-b12-readme-r4a` `aa2b40e3a990`
-  - slice branch `claude/p07-b12-runbook-r2b` `872226db0514`
-  - slice branch `claude/p07-bundle-bindings-r1a` `b96c633711aa`
-  - slice branch `claude/p07-bundle-identity-r2a` `0268b3ac0356`
-  - slice branch `claude/p07-bundle-verify-r1b` `0597ffa884cd`
-  - slice branch `claude/p07-cli-install-image-r4b` `5bbb6a940d70`
-  - slice branch `claude/p07-cli-install-intake-r5a` `16f0aceee391`
-  - slice branch `claude/p07-cli-intake-release-r4c` `14eeb83f6a45`
-  - slice branch `claude/p07-image-census-r5b` `9642137a726b`
+- Lane branch `claude/p07-lane` on origin: `None`
 - `plan:p07:r1`: DONE
 - `build:p07:r1:p07-bundle-bindings-r1a`: DONE; branch=claude/p07-bundle-bindings-r1a; head_sha=b96c633711aa4e5fd010623a21cbad8ef098f00e; pushed=True
 - `build:p07:r1:p07-bundle-verify-r1b`: DONE; branch=claude/p07-bundle-verify-r1b; head_sha=ba1148336ac8cb3dda1a68287bf7c0384d0ee11d; pushed=True
@@ -157,24 +148,7 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - remaining [BLOCKED] Use trader-test2/test3 for lane native jobs. | blocked by: scripts/linux_gate.py has no target selector, and target_problems refuses every host except trader-test. Shared infrastructure owned by Root.
 
 ## p8  (runs wf_278db439-861, wf_a4a8534d-aa7)
-- Lane branch `claude/p08-lane` on origin: `e3d88f4e0ce1cc8a5f7af5230125b542218f7bf1`
-  - slice branch `claude/p08-agy-bundle-verify-r3c` `b7c8d3a86c79`
-  - slice branch `claude/p08-codex-copilot-bundle-r5a` `4ef7220b3d1b`
-  - slice branch `claude/p08-codex-copilot-evidence-r2b` `6f697d7aa883`
-  - slice branch `claude/p08-codex-m80-record-r3e` `33b7676dfed6`
-  - slice branch `claude/p08-codex-parser-truth-r2a` `04066f8f05e7`
-  - slice branch `claude/p08-codex-status-r5b` `8f213dc55508`
-  - slice branch `claude/p08-codex-wire-replay-r3d` `e00c5a18981c`
-  - slice branch `claude/p08-evidence-report-r2a` `089a3ea2b586`
-  - slice branch `claude/p08-grok-bundle-repair-r2e` `7ec958f3ba65`
-  - slice branch `claude/p08-grok-close-audit-r3d` `577a8a51fb7c`
-  - slice branch `claude/p08-grok-npm-bundle-r3b` `66388ea771a3`
-  - slice branch `claude/p08-grok-status-r1a` `1dcc33940094`
-  - slice branch `claude/p08-llama-bundle-verify-r3f` `cfd92fef9196`
-  - slice branch `claude/p08-llama-model-bundle-r2d` `d00c615c5231`
-  - slice branch `claude/p08-one-cli-producer-r2f` `aa87159916a9`
-  - slice branch `claude/p08-pinned-bundle-verify-r3e` `c3457a0a7066`
-  - slice branch `claude/p08-pinned-cli-bundle-r3a` `58ad617d829c`
+- Lane branch `claude/p08-lane` on origin: `None`
 - `plan:p08:r1`: DONE
 - `build:p08:r1:p08-grok-status-r1a`: DONE; branch=claude/p08-grok-status-r1a; head_sha=1dcc33940094e0c49784f371bc95bd9509c9e4d6; pushed=True
 - `review:p08:r1:p08-grok-status-r1a`: DONE; verdict=CLEAN
@@ -207,23 +181,7 @@ This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How 
   - remaining [BLOCKED] Installer/activation, B11 portal sign-in tiles, B12 dress rehearsal, official sign-ins and canaries for agy/grok/kimi, full x86+ARM gates, integrated review, final train, merge, release | blocked by: Needs full acceptance of Phases 5/6 (and Phase 7 for formal closure), plus user acts (sign-in, subscription), router runs and merge/deploy, all outside this lane.
 
 ## p9  (runs wf_44d42c90-935, wf_d02b348a-16c, wf_cfe98485-082)
-- Lane branch `claude/p09-lane` on origin: `fc2936ea9712f161c65528d33c2ed7137e0888e6`
-  - slice branch `claude/p09-advisor-critiques-r2b` `8f29f627297a`
-  - slice branch `claude/p09-ai-availability-fix-r4b` `55fc55e54356`
-  - slice branch `claude/p09-ai-availability-r3a` `1b26b6aa2627`
-  - slice branch `claude/p09-all-brains-coverage-r5d` `4a0585b2bd2f`
-  - slice branch `claude/p09-candidate-gate-fix-r4d` `16c0a7144989`
-  - slice branch `claude/p09-candidate-gate-r3b` `b1abee73efda`
-  - slice branch `claude/p09-debate-engine-r2c` `46d0db0a6549`
-  - slice branch `claude/p09-discussion-material-r1d` `60bb7ee8411e`
-  - slice branch `claude/p09-family-voting-units-r1c` `6ce5cc86b1c3`
-  - slice branch `claude/p09-outcome-labels-r1a` `b1e2d2491912`
-  - slice branch `claude/p09-phase-evidence-r3d` `78b40429cad3`
-  - slice branch `claude/p09-provider-performance-fix-r4c` `f63790ed419b`
-  - slice branch `claude/p09-provider-performance-r3c` `e5f790b3bb4a`
-  - slice branch `claude/p09-read-views-fix-r4a` `2a74be17f02f`
-  - slice branch `claude/p09-read-views-r2a` `213b32604506`
-  - slice branch `claude/p09-score-weight-books-r1b` `2e1348b51c98`
+- Lane branch `claude/p09-lane` on origin: `None`
 - `plan:p09:r1`: DONE
 - `build:p09:r1:p09-outcome-labels-r1a`: DONE; branch=claude/p09-outcome-labels-r1a; head_sha=b1e2d24919123deed5324ebb3d863c22e825891a; pushed=True
 - `build:p09:r1:p09-score-weight-books-r1b`: DONE; branch=claude/p09-score-weight-books-r1b; head_sha=a598af3396654d5950f8548670e22bf8d3f19786; pushed=True
@@ -467,20 +425,7 @@ An installation hold (runtime._installation_hold and _installation_check) clears
   - remaining [BLOCKED] Router legs, the HB5 mutation run, the integrated review, the final train, the merge to main, the release and Phase 9 acceptance. | blocked by: PARALLEL-PHASES-7-20-20261112: Phases 5 and 6 are accepted first, the Phase 7/8 exits come before Phase 9 (M§84), and router test capacity stays with Root's 5/6 work.
 
 ## p10  (runs wf_250cf52a-41b, wf_d7a6e282-1aa, wf_ad086c08-b64)
-- Lane branch `claude/p10-lane` on origin: `861c5a36bf184494b58680f7cb8ba347182fdc59`
-  - slice branch `claude/p10-bar-context-r4d` `a699aefd164f`
-  - slice branch `claude/p10-bar-primitives-r3b` `8ee0eb38bad3`
-  - slice branch `claude/p10-op2` `33799a53ba66`
-  - slice branch `claude/p10-op6r-cadence-r4a` `bb8debbc26c2`
-  - slice branch `claude/p10-op6r-failopen-r1a` `91d9485660c4`
-  - slice branch `claude/p10-op6r-vocab-r2a` `12c9af8de57f`
-  - slice branch `claude/p10-op7c-donchian-r2b` `a01fd3b757b6`
-  - slice branch `claude/p10-op7r-regime-lock-r1b` `ac3272c0f860`
-  - slice branch `claude/p10-s5-admission-r3a` `35cb47874cf4`
-  - slice branch `claude/p10-swing-measures-r4b` `e18024f06a3d`
-  - slice branch `claude/p10-swing-pivots-r3c` `35571698a009`
-  - slice branch `claude/p10-trading-range-r4c` `7408fb6daf12`
-  - slice branch `claude/p10-weis-waves-r3d` `3b628f95563d`
+- Lane branch `claude/p10-lane` on origin: `None`
 - `plan:p10:r1`: DONE
 - `build:p10:r1:p10-op6r-failopen-r1a`: DONE; branch=claude/p10-op6r-failopen-r1a; head_sha=91d9485660c45a26712229a7fd88202778184c89; pushed=True
 - `build:p10:r1:p10-op7r-regime-lock-r1b`: DONE; branch=claude/p10-op7r-regime-lock-r1b; head_sha=ac3272c0f860c41370c976009fbf935f9a22363b; pushed=True
@@ -638,31 +583,7 @@ An installation hold (runtime._installation_hold and _installation_check) clears
   - remaining [BLOCKED] OP15-OP18 position management, ExitEngine, brain reviews, Phase 11 campaigns; OP-H1..H5 hardening and OP-V | blocked by: manage_vocab.py/manage_eval.py and src/trader/plans/review.py are changed on open codex/p11-position-management and claude/p11-lane (Phase 11 owner). OP16-OP18 need OP11, E12 and E19; hardening and V 
 
 ## p11  (runs wf_56aceace-d02, wf_4816961f-339, wf_cda99683-0fd)
-- Lane branch `claude/p11-lane` on origin: `eef5a6b87c88d541ec91bdc3f50f9ee24e0dd0a1`
-  - slice branch `claude/p11-btc-shock-oracles-r6d` `0e47d005e3cd`
-  - slice branch `claude/p11-btc-shock-r5d` `26617edad454`
-  - slice branch `claude/p11-campaign-paths-r2d` `57122368c2c4`
-  - slice branch `claude/p11-cluster-binding-r1c` `45cf6e58d41e`
-  - slice branch `claude/p11-crash-days-r4b` `d13d72604143`
-  - slice branch `claude/p11-crash-days-r5a` `e5684c7f2aba`
-  - slice branch `claude/p11-entry-profile-r2c` `22f0aced424e`
-  - slice branch `claude/p11-exit-order-r5b` `2183b1b15369`
-  - slice branch `claude/p11-exit-scenarios-r1d` `81f59e34073b`
-  - slice branch `claude/p11-facts-assembly-r2a` `a95e552dead0`
-  - slice branch `claude/p11-fault-campaign-r3d` `db3ad503d504`
-  - slice branch `claude/p11-handle-versions-r6a` `92b72fc3d16a`
-  - slice branch `claude/p11-liq-binding-r1a` `0b5acc57b240`
-  - slice branch `claude/p11-manage-pack-r3b` `70acf3d21d7c`
-  - slice branch `claude/p11-manage-params-r1b` `75c6f0b406a8`
-  - slice branch `claude/p11-manage-view-r6c` `aea66755b8c0`
-  - slice branch `claude/p11-power-cut-r4c` `5b34df2e3119`
-  - slice branch `claude/p11-recover-exits-r4a` `1fe7fc797623`
-  - slice branch `claude/p11-review-bridge-r3a` `5732c5dba329`
-  - slice branch `claude/p11-review-misses-r5c` `1cd20ca8363c`
-  - slice branch `claude/p11-review-quota-r4d` `be5e3699cba0`
-  - slice branch `claude/p11-review-v1-r2b` `4f80e225e8cf`
-  - slice branch `claude/p11-review-wakes-r6b` `1bbf4eb65413`
-  - slice branch `claude/p11-training-record-r3c` `0f4ab31b69d7`
+- Lane branch `claude/p11-lane` on origin: `None`
 - `plan:p11:r1`: DONE
 - `build:p11:r1:p11-liq-binding-r1a`: DONE; branch=claude/p11-liq-binding-r1a; head_sha=0b5acc57b240c86a874273dca8dd3cc062a9ade9; pushed=True
 - `build:p11:r1:p11-manage-params-r1b`: DONE; branch=claude/p11-manage-params-r1b; head_sha=bf805af05; pushed=True
@@ -937,27 +858,7 @@ An installation hold (runtime._installation_hold and _installation_check) clears
   - remaining [BLOCKED] OP-V verifier, and the user's ctl plans/manage/bench runs and approval | blocked by: OP-H5; router; user act
 
 ## p12  (runs wf_1113ccb0-cc2, wf_fa724d37-ce8, wf_937ae94a-4e2)
-- Lane branch `claude/p12-lane` on origin: `4daa53a186848cb194231f5a9edc5aa2e4fcf77b`
-  - slice branch `claude/p12-archive-sync-r3c` `d7bed3b196e0`
-  - slice branch `claude/p12-chunk-stream-r3a` `499eaf1e0930`
-  - slice branch `claude/p12-cost-table-l0-r4a` `a0ce178a197b`
-  - slice branch `claude/p12-cost-table-r2c` `38a9fcdf0006`
-  - slice branch `claude/p12-crash-days-r4d` `b732dab6eac2`
-  - slice branch `claude/p12-epochs-r2d` `e9dde608f1d0`
-  - slice branch `claude/p12-fill-model-r2a` `e5c58c709f39`
-  - slice branch `claude/p12-filter-history-r3d` `b7aae0254146`
-  - slice branch `claude/p12-import-plan-r1c` `a15727e01ddf`
-  - slice branch `claude/p12-importer-r2b` `34b9720ec5f2`
-  - slice branch `claude/p12-lab-gate-r1a` `f25c61e24607`
-  - slice branch `claude/p12-lab-static-r1d` `4e4f5a9c96d6`
-  - slice branch `claude/p12-lab-static-r4b` `d472de2bfb07`
-  - slice branch `claude/p12-replay-facts-r5b` `eda84ab34298`
-  - slice branch `claude/p12-replay-loop-r1b` `54152b30702f`
-  - slice branch `claude/p12-replay-merge-r4c` `daa557d02310`
-  - slice branch `claude/p12-report-metrics-r5c` `4e9203a995d1`
-  - slice branch `claude/p12-rest-backfill-r3b` `0491ed3b870c`
-  - slice branch `claude/p12-trial-ledger-r5a` `2b200123c497`
-  - slice branch `claude/p12-walkforward-r5d` `12f1cc198ba1`
+- Lane branch `claude/p12-lane` on origin: `None`
 - `plan:p12:r1`: DONE
 - `build:p12:r1:p12-lab-gate-r1a`: DONE; branch=claude/p12-lab-gate-r1a; head_sha=f25c61e2460769bdd4b15c7eb7a3a07e071ad7b2; pushed=True
 - `build:p12:r1:p12-replay-loop-r1b`: DONE; branch=claude/p12-replay-loop-r1b; head_sha=54152b30702f8a93cc0d8b082e60063ca894cf70; pushed=True
@@ -1205,31 +1106,7 @@ An installation hold (runtime._installation_hold and _installation_check) clears
   - remaining [BLOCKED] BT16 acceptance workload and Phase 12 exit keys (SL-C1..C6 reports, rerun_hash_equal, sim_parity) | blocked by: All of BT0-BT15; the user's Q2 yes for real-data runs; router native runs; M§84 phase order (Phases 4-11 gates first)
 
 ## p13  (runs wf_f0e9d059-599, wf_8c5ca986-6d4, wf_f9eea441-fa7)
-- Lane branch `claude/p13-lane` on origin: `cae1880dc88d8364bbc3d939c8c3229db458ed32`
-  - slice branch `claude/p13-bt17-closure-r5c` `e44041013596`
-  - slice branch `claude/p13-bt17-latency-kernel-r1a` `d2bcf49bf597`
-  - slice branch `claude/p13-bt19-fill-calibration-kernel-r1b` `62695c22a6eb`
-  - slice branch `claude/p13-bt21-live-ladder-kernel-r1d` `6b03d76ddc5d`
-  - slice branch `claude/p13-bt21-readiness-kernel-r1c` `73386e7d0ef1`
-  - slice branch `claude/p13-evidence-chain-r4c` `2f6db12b3a9b`
-  - slice branch `claude/p13-evidence-exit-closure-r5d` `00ccdd67fe5b`
-  - slice branch `claude/p13-exit-facts-r3b` `e0959d2d73fd`
-  - slice branch `claude/p13-exit-integrity-r4b` `238a511c7629`
-  - slice branch `claude/p13-failsafe-inputs-r4d` `ea68ad33970d`
-  - slice branch `claude/p13-failsafe-repair-r5a` `40d6c1d9f996`
-  - slice branch `claude/p13-feed-close-r6c` `674975c6ad44`
-  - slice branch `claude/p13-feed-plan-r2a` `a2e99a9efdbe`
-  - slice branch `claude/p13-feed-route-r4a` `9e0cc8ae9e5f`
-  - slice branch `claude/p13-gate-close-r6d` `b3730ce07408`
-  - slice branch `claude/p13-ladder-auto-r3d` `b6a5e12e10d6`
-  - slice branch `claude/p13-ladder-close-r6a` `f265acf32a52`
-  - slice branch `claude/p13-paper-evidence-r2c` `acb12132c20b`
-  - slice branch `claude/p13-paper-gate-r3a` `6673dde83a2a`
-  - slice branch `claude/p13-readiness-amend-r3c` `612ab43d1a0b`
-  - slice branch `claude/p13-shadow-admission-r5b` `d6195a842a76`
-  - slice branch `claude/p13-shadow-thin-r2b` `fcda3c9649a0`
-  - slice branch `claude/p13-thin-close-r6b` `b8f5b2769c79`
-  - slice branch `claude/p13-twin-exit-keys-r2d` `9fd45f0bfcc8`
+- Lane branch `claude/p13-lane` on origin: `None`
 - `plan:p13:r1`: DONE
 - `build:p13:r1:p13-bt17-latency-kernel-r1a`: DONE; branch=claude/p13-bt17-latency-kernel-r1a; head_sha=d2bcf49bf5971f25c83acc42729bd602c1b1e415; pushed=True
 - `build:p13:r1:p13-bt19-fill-calibration-kernel-r1b`: DONE; branch=claude/p13-bt19-fill-calibration-kernel-r1b; head_sha=62695c22a6eb88d79e5c3f0cf4ba8cd78c97a72c; pushed=True
@@ -1466,28 +1343,7 @@ An installation hold (runtime._installation_hold and _installation_check) clears
   - remaining [BLOCKED] Phase 13 acceptance: BT17-BT22 GREEN on x86 and arm64, integrated review, merge and release. | blocked by: Phase 12 is not accepted, and P5 E15, E16 and E17 are not complete. The shells above, the router legs, a PR and a merge to main are outside this lane's mandate.
 
 ## p14  (runs wf_b0f54b57-31f, wf_741a4312-39c, wf_87c750d3-cef)
-- Lane branch `claude/p14-lane` on origin: `97aad5dbeb0294b1f2ddcf0302866cef8b829bda`
-  - slice branch `claude/p14-gate-properties-r2c` `7c1b73ba6db8`
-  - slice branch `claude/p14-gate-stage-harden-r5a` `09f93619a0fb`
-  - slice branch `claude/p14-learn-admission-r3b` `1c6fe5a4962c`
-  - slice branch `claude/p14-learn-admission-r4a` `aa87605a1e18`
-  - slice branch `claude/p14-learn-admission-r5b` `99c8e4df6c1c`
-  - slice branch `claude/p14-learn-autopsy-r3c` `1caee59525cb`
-  - slice branch `claude/p14-learn-autopsy-r4b` `25cec2db29ab`
-  - slice branch `claude/p14-learn-gate-s1-r1a` `c44ae42191e4`
-  - slice branch `claude/p14-learn-gate-s2-r2a` `48596f7b089f`
-  - slice branch `claude/p14-learn-hypothesis-r6d` `212d0c3723a1`
-  - slice branch `claude/p14-learn-lessons-pack-r5d` `d8d1f246cdd1`
-  - slice branch `claude/p14-learn-memory-r2d` `2349789deba6`
-  - slice branch `claude/p14-learn-pack-r4d` `abddd9d31c39`
-  - slice branch `claude/p14-learn-pack-report-r3d` `56d84226a09f`
-  - slice branch `claude/p14-learn-queue-r5c` `cc92bb82179e`
-  - slice branch `claude/p14-learn-queue-r6b` `da72d5de3c87`
-  - slice branch `claude/p14-learn-report-r4c` `a1ecb32d6d19`
-  - slice branch `claude/p14-learn-stage-r3a` `95e4149e4e56`
-  - slice branch `claude/p14-rollback-report-r6c` `d8e56616bb99`
-  - slice branch `claude/p14-rollback-triggers-r2b` `16406afc67c8`
-  - slice branch `claude/p14-verdict-identity-r6a` `652a484c18f7`
+- Lane branch `claude/p14-lane` on origin: `None`
 - `plan:p14:r1`: DONE
 - `build:p14:r1:p14-learn-gate-s1-r1a`: DONE; branch=claude/p14-learn-gate-s1-r1a; head_sha=353bacbb85e7f3dc8d02f716cfb2fa4869ccaee7; pushed=True
 - `review:p14:r1:p14-learn-gate-s1-r1a`: DONE; verdict=FINDINGS
@@ -1806,20 +1662,7 @@ Also the le | blocked by:
 All of these are outside this lane.
 
 ## p15  (runs wf_28007745-0d2, wf_e6b42096-5d4, wf_00279948-f99)
-- Lane branch `claude/p15-lane` on origin: `30fe38481f34946e4d5fc0ce7ae871b8abadfdfd`
-  - slice branch `claude/p15-retune-design-r2b` `481b6615d08b`
-  - slice branch `claude/p15-retune-gate-r1c` `e6d6904ebcc0`
-  - slice branch `claude/p15-retune-gate-r2a` `1129a614b881`
-  - slice branch `claude/p15-retune-gate-r3a` `971d15ef786a`
-  - slice branch `claude/p15-retune-grid-codec-r5b` `bcf9251d6636`
-  - slice branch `claude/p15-retune-grid-r1a` `a3d49bf08310`
-  - slice branch `claude/p15-retune-history-r5d` `33690917ade4`
-  - slice branch `claude/p15-retune-ingest-r5a` `e4d5b2f0ac10`
-  - slice branch `claude/p15-retune-plan-codec-r5c` `6fe34f9934cd`
-  - slice branch `claude/p15-retune-plan-r3b` `2ba1ad8c56e0`
-  - slice branch `claude/p15-retune-schedule-r1b` `c5ed58d823a0`
-  - slice branch `claude/p15-retune-static-r4b` `34c3f5e1ae43`
-  - slice branch `claude/p15-retune-study-r4a` `5bc943c07c40`
+- Lane branch `claude/p15-lane` on origin: `None`
 - `plan:p15:r1`: DONE
 - `build:p15:r1:p15-retune-grid-r1a`: DONE; branch=claude/p15-retune-grid-r1a; head_sha=fa3b926ebc4dde6afd754b9e10451443aaee0c01; pushed=True
 - `build:p15:r1:p15-retune-schedule-r1b`: DONE; branch=claude/p15-retune-schedule-r1b; head_sha=a3e9adcae48e9ab697280b1589bd1d126741e752; pushed=True
@@ -1966,25 +1809,7 @@ All of these are outside this lane.
   - remaining [BLOCKED] Phase 15 acceptance: Linux Docker focused legs for every UNRUN-PENDING-LINUX lane test, router A/B legs, mutation run, integrated review, merge to main, release | blocked by: coordinator/router runs and the FINAL TRAIN after Phase 5/6 closure; Phase 12 and LE10 acceptance first
 
 ## p16  (runs wf_7b7dfe27-168, wf_ce09ce6c-75e, wf_296106c4-e66)
-- Lane branch `claude/p16-lane` on origin: `6db9819ead0e1b586376929b8e3652180dbd6d0f`
-  - slice branch `claude/p16-alloc-handover-r2d` `91fe7f3d0d5c`
-  - slice branch `claude/p16-alloc-inforce-r3c` `627a58129817`
-  - slice branch `claude/p16-criteria-alloc-r4c` `f4a07dd7bddc`
-  - slice branch `claude/p16-criteria-stage-r3d` `61c33ec71a76`
-  - slice branch `claude/p16-demote-episode-r5a` `287e04f7ab71`
-  - slice branch `claude/p16-demote-landing-r4b` `98ccb1767cf5`
-  - slice branch `claude/p16-demote-stage-r3b` `64e3a05eebb8`
-  - slice branch `claude/p16-demotion-kernel-r1c` `20de751bb682`
-  - slice branch `claude/p16-desk-promote-r5d` `638e0dcc3ecd`
-  - slice branch `claude/p16-direction-pin-r1b` `3822e2a941c7`
-  - slice branch `claude/p16-gate-criteria-r2b` `553b4923789e`
-  - slice branch `claude/p16-key-table-r5c` `f3433f9a2965`
-  - slice branch `claude/p16-pin-domain-r3a` `23cd45a75bb5`
-  - slice branch `claude/p16-pin-waiver-r4a` `304d1532f0a7`
-  - slice branch `claude/p16-review-minors-r5b` `e8022960ae09`
-  - slice branch `claude/p16-stage-ladder-r2c` `33b3c2850b3d`
-  - slice branch `claude/p16-verdict-kernel-r1a` `2967f9d30851`
-  - slice branch `claude/p16-verdict-sign-r2a` `d6fdbfad9388`
+- Lane branch `claude/p16-lane` on origin: `None`
 - `plan:p16:r1`: DONE
 - `build:p16:r1:p16-verdict-kernel-r1a`: DONE; branch=claude/p16-verdict-kernel-r1a; head_sha=c509529f0a05c2e29de952e6f10dd78fce93eafc; pushed=True
 - `build:p16:r1:p16-direction-pin-r1b`: DONE; branch=claude/p16-direction-pin-r1b; head_sha=c81d534dcdd9aa2219b9abb72eeb7f40b5b9b0e9; pushed=True
@@ -2247,22 +2072,7 @@ New case created by the fix:
   - remaining [BLOCKED] Hardening LH1-LH6 and the learning verifier LE-VL2 (.cache/ROADMAP.md:452-457). | blocked by: LE13 must be complete first (ROADMAP rows 156-161 depend on LE13).
 
 ## p17  (runs wf_8bb19f9f-2ca, wf_d49ea557-ade, wf_852eb7f1-085)
-- Lane branch `claude/p17-lane` on origin: `9fbd6d51b9a3926f68245e008adff3d48a34d83f`
-  - slice branch `claude/p17-account-kernel-r4c` `58375ecfc12f`
-  - slice branch `claude/p17-admin-wire-text` `8128fc10f235`
-  - slice branch `claude/p17-asset-rules-r1d` `34431557158b`
-  - slice branch `claude/p17-candle-reads-r3a` `b3c765dcf172`
-  - slice branch `claude/p17-devices-r3c` `097dcf8f47d7`
-  - slice branch `claude/p17-markets-r3d` `0715e90dee8a`
-  - slice branch `claude/p17-markets-r4b` `b1cb31361e57`
-  - slice branch `claude/p17-notify-templates-r1b` `d42eb4a46bf5`
-  - slice branch `claude/p17-read-rows-r2b` `fab4735e1a24`
-  - slice branch `claude/p17-read-rows-r4a` `5ffc916d2658`
-  - slice branch `claude/p17-request-policy-r4d` `b2e46480eee2`
-  - slice branch `claude/p17-stream-envelope-r2a` `cf32891b3236`
-  - slice branch `claude/p17-verb-schemas-r1a` `7fdcb04a15a6`
-  - slice branch `claude/p17-watch-leases-r3b` `d155ace2c25b`
-  - slice branch `claude/p17-wire-jsonschema-r2c` `3cb79529a44f`
+- Lane branch `claude/p17-lane` on origin: `None`
 - `plan:p17:r1`: DONE
 - `build:p17:r1:p17-verb-schemas-r1a`: DONE; branch=claude/p17-verb-schemas-r1a; head_sha=7fdcb04a15a61a581c3e6b4bcbca2c5e6a065baf; pushed=True
 - `build:p17:r1:p17-notify-templates-r1b`: DONE; branch=claude/p17-notify-templates-r1b; head_sha=3ad81b24c7dddacc5330990714ffef8abb7577d6; pushed=True
@@ -2486,19 +2296,7 @@ HANDOFF notes:
   - remaining [BLOCKED] Router legs, deployment and Phase 17 acceptance (router portal serving, release, merge to main). | blocked by: Native router test capacity stays with Phase 5/6 (E2E-PATH-FIRST-20261109, TEST CAPACITY). Also needs Phase 20 release tooling, the FINAL TRAIN merge rules and the user's approval. This lane may not m
 
 ## p18  (runs wf_18b114e4-026, wf_109302fc-8c6, wf_e9e1921f-5cb)
-- Lane branch `claude/p18-lane` on origin: `bf9069ae6bb2fc9b2794d31a54f03a249807f8b4`
-  - slice branch `claude/p18-archive-sweep-fix-r3b` `f880f93bcbef`
-  - slice branch `claude/p18-archive-sweep-r2d` `7e4100a4022c`
-  - slice branch `claude/p18-byte-sweep-json-r2a` `86b4d208c4b5`
-  - slice branch `claude/p18-byte-sweep-r1b` `143dab59a0a2`
-  - slice branch `claude/p18-core-log-sink-r1a` `49b735f5b138`
-  - slice branch `claude/p18-ms-catalogue-r3d` `865d9c2a5e1c`
-  - slice branch `claude/p18-proc-sweep-r2c` `e5481f9e008c`
-  - slice branch `claude/p18-prompt-guard-r1c` `48ed4cb70663`
-  - slice branch `claude/p18-sqlite-sweep-fix-r3a` `2bb762a8a313`
-  - slice branch `claude/p18-sqlite-sweep-r2b` `e348fa130d15`
-  - slice branch `claude/p18-sweep-followups-r3c` `6686f782ea60`
-  - slice branch `claude/p18-untrusted-text-r1d` `8204ee444bff`
+- Lane branch `claude/p18-lane` on origin: `None`
 - `plan:p18:r1`: DONE
 - `build:p18:r1:p18-byte-sweep-r1b`: DONE; branch=claude/p18-byte-sweep-r1b; head_sha=143dab59a0a29f2523528fe43ad1de1ca1147737; pushed=True
 - `build:p18:r1:p18-prompt-guard-r1c`: DONE; branch=claude/p18-prompt-guard-r1c; head_sha=48ed4cb7066316e33c2f2a171486f36eff62b56a; pushed=True
@@ -2652,27 +2450,7 @@ HANDOFF notes:
   - remaining [BLOCKED] FN22 threat-model table (tests/security/test_threat_model.py) and V18. | blocked by: A row without a check is RED by design, and the FN16-FN21 checks do not exist yet. V18 needs the gate twice, arm64, the container, the MS list twice, and the user's Arabic report and approval.
 
 ## p19  (runs wf_d32bfd83-439, wf_62d2dfa6-c5b, wf_158ba1ec-06b)
-- Lane branch `claude/p19-lane` on origin: `88dd9bdbd4b41bd955743cc646ed65c17cf880bd`
-  - slice branch `claude/p19-alive-loop-r2a` `b01256717a85`
-  - slice branch `claude/p19-alive-record-r1a` `47f64ee2cca3`
-  - slice branch `claude/p19-anchor-fix-r3d` `bb8b44df1dd4`
-  - slice branch `claude/p19-crash-log-credit-r4a` `608f088cc361`
-  - slice branch `claude/p19-crash-log-fix-r3a` `7327c9f7f933`
-  - slice branch `claude/p19-crash-log-r2b` `0ef6875d8171`
-  - slice branch `claude/p19-data-volume-anchor-r1c` `29d80a258d22`
-  - slice branch `claude/p19-durability-static-r5b` `cc9a317967ec`
-  - slice branch `claude/p19-gap-binding-r4b` `8442f47e14c5`
-  - slice branch `claude/p19-gap-evidence-r3b` `1edb9c32482d`
-  - slice branch `claude/p19-guard-page-r5c` `6c92376164a8`
-  - slice branch `claude/p19-on-battery-r2d` `022c9180fb43`
-  - slice branch `claude/p19-power-guards-r3c` `16a0cd58dded`
-  - slice branch `claude/p19-power-hardening` `dc3b7313bb4d`
-  - slice branch `claude/p19-power-start-r5a` `2df8add360b1`
-  - slice branch `claude/p19-restart-classify-r1b` `c9c89432f045`
-  - slice branch `claude/p19-resume-gap-r2c` `58db3c1fea9d`
-  - slice branch `claude/p19-resume-outcome-r4d` `59c8167605bc`
-  - slice branch `claude/p19-snapshot-names-r5d` `62f341de70e6`
-  - slice branch `claude/p19-snapshot-policy-r4c` `4221d30c2dff`
+- Lane branch `claude/p19-lane` on origin: `None`
 - `plan:p19:r1`: DONE
 - `build:p19:r1:p19-alive-record-r1a`: DONE; branch=claude/p19-alive-record-r1a; head_sha=47f64ee2cca3b00f59df42437ca0de59249bd713; pushed=True
 - `build:p19:r1:p19-restart-classify-r1b`: DONE; branch=claude/p19-restart-classify-r1b; head_sha=c9c89432f045e7eb49157d8e0e9d9aad7e1eb0a8; pushed=True
@@ -2904,26 +2682,7 @@ The plan does not require these checks, but the page can show self-contradicting
   - remaining [BLOCKED] V19 and Phase 19 acceptance; the open decisions RD-Q-58 (SQLite 3.46.1 WAL_RESET grade before V19) and the WEEKLY snapshot rule. | blocked by: needs V18 and the user's approval, Phases 5/6 accepted first, router runs; the decisions are the user's
 
 ## p20  (runs wf_70c607dc-5fe, wf_a1c7c87f-885, wf_3bd12f70-88f)
-- Lane branch `claude/p20-lane` on origin: `805d39abe463f6ace555860a320679efdcddf436`
-  - slice branch `claude/p20-backup-container-r2a` `5a5d0df3e6bb`
-  - slice branch `claude/p20-backup-container-r3b` `67bf192a4666`
-  - slice branch `claude/p20-deploy-checklist-r1b` `6d8d1ae617ae`
-  - slice branch `claude/p20-deploy-checklist-r3d` `b2cb0c00e1e3`
-  - slice branch `claude/p20-deploy-checklist-r4a` `0f56c8195016`
-  - slice branch `claude/p20-deploy-checklist-r5a` `8db60bbd467b`
-  - slice branch `claude/p20-fn32-owner-questions-r4b` `f2effb8f6717`
-  - slice branch `claude/p20-ops-alerts-r2d` `ef8eba932544`
-  - slice branch `claude/p20-release-gates-r1a` `0e1ecf13f07c`
-  - slice branch `claude/p20-release-gates-r5c` `dfe3e3be5510`
-  - slice branch `claude/p20-release-mutants-r4c` `d0bd8b067ca4`
-  - slice branch `claude/p20-release-mutants-r5b` `911e229dd41c`
-  - slice branch `claude/p20-release-status-r2b` `ea68d1d9be12`
-  - slice branch `claude/p20-restore-plan-r2c` `2ff9df124834`
-  - slice branch `claude/p20-restore-plan-r3a` `92ed91a68a92`
-  - slice branch `claude/p20-routeros-static-r1d` `2d0ecb9c04fc`
-  - slice branch `claude/p20-routeros-static-r3c` `14c021975ccd`
-  - slice branch `claude/p20-routeros-static-r5d` `4b39cb629fa3`
-  - slice branch `claude/p20-wizard-status-r1c` `cf50c3384b4c`
+- Lane branch `claude/p20-lane` on origin: `None`
 - `plan:p20:r1`: DONE
 - `build:p20:r1:p20-release-gates-r1a`: DONE; branch=claude/p20-release-gates-r1a; head_sha=0e1ecf13f07c834e4f7eb4b476fb71d901647685; pushed=True
 - `build:p20:r1:p20-wizard-status-r1c`: DONE; branch=claude/p20-wizard-status-r1c; head_sha=1cc9ef9a96e8d0edde50ecc511ccb65de17b96f5; pushed=True

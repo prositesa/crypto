@@ -1,0 +1,46 @@
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\dash\test_app.py:265:9
+    |
+263 |           # The original borrowed fixture also re-observes its retained failed
+264 |           # cleanup Task. Record that same failure; never clear/detach the Task.
+265 | /         with pytest.raises(OSError, match="synthetic original cleanup DATA") as fixture:
+266 | |             async with http_data(tmp_path, monkeypatch) as value:
+267 | |                 cookie, _csrf = await value.pair()
+268 | |
+269 | |                 async def failed_send(_message: Message) -> None:
+270 | |                     raise primary
+271 | |
+272 | |                 with pytest.raises(LookupError, match="synthetic original send DATA") as original:
+273 | |                     await exchange(value.application, cookie=cookie, delivery=failed_send)
+274 | |                 close = core._close_exchange
+275 | |
+276 | |                 async def cleanup(
+277 | |                     writer: asyncio.StreamWriter | None, endpoint: core._Endpoint
+278 | |                 ) -> None:
+279 | |                     await close(writer, endpoint)
+280 | |                     raise secondary
+281 | |
+282 | |                 with monkeypatch.context() as leaf:
+283 | |                     leaf.setattr(core, "_close_exchange", cleanup)
+284 | |                     try:
+285 | |                         await exchange(value.application, cookie=cookie, delivery=capture)
+286 | |                     except OSError as error:
+287 | |                         read_error = error
+288 | |                 runtime = resource_runtime(value)
+289 | |                 runtime._failure = original.value  # Actual caller error; resource-phase DATA only.
+290 | |                 try:
+291 | |                     await runtime.close()
+292 | |                 except LookupError as error:
+293 | |                     closed_error = error
+294 | |                 observed = (
+295 | |                     runtime._pair is not None and runtime._pair._closed,
+296 | |                     value.custody._closed,
+297 | |                     value.native.client._cleanup is not None,
+298 | |                     runtime._cleanup is not None and runtime._cleanup.done(),
+299 | |                 )
+    | |_________________^
+300 |           response = next(row for row in delivered if row["type"] == "http.response.start")
+301 |           assert response["status"] == 503
+    |
+
+Found 1 error.

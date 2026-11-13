@@ -1,0 +1,23 @@
+complex-structure: `__call__` is too complex (13 > 12)
+   --> src\trader_dash\app.py:328:15
+    |
+326 |             self._check()
+327 |
+328 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+329 |         if scope["type"] != "http":
+330 |             raise PortalHTTPHeldError
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_dash\app.py:328:15
+    |
+326 |             self._check()
+327 |
+328 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+329 |         if scope["type"] != "http":
+330 |             raise PortalHTTPHeldError
+    |
+
+Found 2 errors.

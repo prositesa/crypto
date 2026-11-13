@@ -1,0 +1,79 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\dash\test_app.py:75:9
+   |
+73 |         assert runtime._client is None
+74 |         assert runtime._closing
+75 |         assert runtime._cleanup is not None and runtime._cleanup.done()
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+76 |
+77 |     asyncio.run(run())
+   |
+help: Break down assertion into multiple parts
+   |
+74 |         assert runtime._closing
+   -         assert runtime._cleanup is not None and runtime._cleanup.done()
+75 +         assert runtime._cleanup is not None
+76 +         assert runtime._cleanup.done()
+77 |
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_app.py:217:13
+    |
+215 |             assert value.custody._closed
+216 |             assert runtime._pair._closed
+217 |             assert runtime._cleanup is not None and runtime._cleanup.done()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+218 |
+219 |     asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+216 |             assert runtime._pair._closed
+    -             assert runtime._cleanup is not None and runtime._cleanup.done()
+217 +             assert runtime._cleanup is not None
+218 +             assert runtime._cleanup.done()
+219 |
+    |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\dash\test_http_reads.py:49:101
+   |
+47 |     @property
+48 |     def status(self) -> int:
+49 |         value: object = next(row["status"] for row in self.messages if row["type"] == "http.response.start")
+   |                                                                                                     ^^^^^^^^
+50 |         assert type(value) is int
+51 |         return value
+   |
+
+line-too-long: Line too long (106 > 100)
+  --> tests\unit\dash\test_http_reads.py:55:101
+   |
+53 |     @property
+54 |     def headers(self) -> dict[bytes, bytes]:
+55 |         return dict(next(row["headers"] for row in self.messages if row["type"] == "http.response.start"))
+   |                                                                                                     ^^^^^^
+56 |
+57 |     @property
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\dash\test_http_reads.py:59:101
+   |
+57 |     @property
+58 |     def body(self) -> bytes:
+59 |         return b"".join(row.get("body", b"") for row in self.messages if row["type"] == "http.response.body")
+   |                                                                                                     ^^^^^^^^^
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+  --> tests\unit\dash\test_http_reads.py:62:11
+   |
+62 | async def exchange(
+   |           ^^^^^^^^
+63 |     application: FastAPI,
+64 |     path: str = PATH,
+   |
+
+Found 6 errors.
+[*] 2 fixable with the `--fix` option.

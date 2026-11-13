@@ -1,0 +1,12 @@
+{
+  "utc": "2026-11-13T20:54:34.409547+00:00",
+  "owner": "RootCodex01a1d35d-6f16/win-naji; source1 /root/p6_safebox_failure; Root exclusive Git/index/HF",
+  "file": "tests/unit/brain/test_adminwire.py",
+  "before": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+  "function": "test_private_projection_envelope_cap_refuses_instead_of_truncating_rows",
+  "original_actual": "NEW74=73PASS1FAIL/CLEAN ROOT95c6e7f3/raw1dac0289, capsubject UNQUALIFIED from sanitized exception alone",
+  "diagnosis": "Original _encode catches ValueError including WireError from _private_pack and rethrows exact invalid message. This public sanitization is unchanged. Prove actual valid-schema oversized subject and original cap separately instead of only changing regex.",
+  "scope": "ONE existing test function only, imports already available; keep original128rows/three4096strings/message. SAME original freshfield dictionary and aw._REPLY.validate_python(strict=True), assert exactnative type and equality. Actual canonical_bytes(model_dump json warnings error) len>MAX_FRAME_BYTES. Strict original aw._private_pack(validated) raises ^frame size refused$. Separately original public aw.encode_reply(message) raises ^invalid message$. Original rows tuple and length128 unchanged after both refusals.",
+  "fixed": "All original production source8/legacy37/other73 tests/functions/imports/payloads/casecount/codec ABI/limits/Source9review634590 reused; no broad raises or oracle relaxation/product message change.",
+  "next": "source1 exact Ruff/format/strictMypy/inverse allotherbytes/census/checkpoint ->Rootsource review/commit -> ordinaryjoin Current3 fixture/MF source8fb + explicitinputqualification ->newPG ->ONLY failedcap1; normal64 only after this and upstream3 qualification."
+}

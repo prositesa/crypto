@@ -1,0 +1,121 @@
+{
+  "utc": "2026-11-13T21:40:45.362181+00:00",
+  "owner": "RootCodex01a1d35d-6f16/win-naji; sameauthor5 /root/p6_transport_continuation; independent p6_acceptance_audit; parentRoot exclusive Git/index/HF",
+  "base": "c9438790227642b9721d24dac95f71dd5d11deaf",
+  "checkpoint": "a174227d3ecd067b263f28f25f76ae85902a100f3708dcf9ef55e61299fb4608",
+  "independent_review": "faad44a1c594df4822709da92e7f1849c5f1bfc3ee14f7f77ca5d435a378e7ba",
+  "exact_paths5": {
+    "src/trader_dash/security.py": {
+      "sha256": "ea945dee991216ff497a2a4c18f543df7a9507371e64d275e0ac3255bf437dfc",
+      "bytes": 19635,
+      "lines": 536
+    },
+    "src/trader_dash/app.py": {
+      "sha256": "24a12c7b170d0cb0248663c4d66852e20ea3eb9021729e3d319f0763bdb00c5f",
+      "bytes": 23657,
+      "lines": 657
+    },
+    "src/trader_dash/__init__.py": {
+      "sha256": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+      "bytes": 441,
+      "lines": 8
+    },
+    "tests/unit/dash/test_http_reads.py": {
+      "sha256": "b57cf6a3b0e07455210cdf01677965cec68c88563de5bde76f729626845b3be4",
+      "bytes": 20050,
+      "lines": 523
+    },
+    "tests/unit/dash/test_app.py": {
+      "sha256": "52e6c068d4881ee4b577f3981458ba696e155b4807b49e0a421b5f107f3a223c",
+      "bytes": 12808,
+      "lines": 311
+    }
+  },
+  "verified_source_findings": [
+    {
+      "id": "HTTP5-01",
+      "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+      "title": "Original in-flight HTTP consumer is not retired before custody close",
+      "refs": [
+        "src/trader_dash/app.py:441",
+        "src/trader_dash/app.py:466",
+        "src/trader_dash/app.py:498",
+        "src/trader_dash/app.py:190",
+        "src/trader_dash/app.py:299"
+      ],
+      "actual_chain": "Runtime dispatch awaits _http but records no actual request Task. Runtime.close closes admission and _finish awaits only client.close, pair.close and observer before custody.close. PortalCoreClient owns only its read/cleanup interval. A genuine HTTP task waiting for request body or actual ASGI send exists outside that client interval and is not cancelled/joined by Runtime.",
+      "reachable_effect": "When send is paused after actual Core read has completed, native client._operation is already None. Runtime.close can close original custody and finish while the admitted HTTP task and paired_read send scope remain pending. Body-receive wait has the same absence of client-owned debt. This is unmet ownership/lifetime ordering, not a claimed native exploit or executed result.",
+      "narrow_remedy": "Retain the actual admitted HTTP operation before its first await using the existing one-slot ownership; synchronously close admission, cancel/join the original operation and original Core cleanup before custody close. Retain cleanup debt/first error and handle close/cancellation without awaiting/cancelling self or inventing a queue/poller/retry/new grant.",
+      "causal_controls": "Use original lower resource Runtime + actual framework/HTTP/custody/Core chain, explicitly DATA ordinary UID. Parameterize a genuine ASGI receive wait and actual ASGI send wait; hold original Task on Events, then invoke original Runtime.close. At actual retained _CUSTODY_CLOSE.original() return (code+self profile) capture original request.done/client operation/cleanup/busy facts immediately before original custody close submission. Complete/retire all originals in finally before final ordering oracle. Old source should show pending request at custody-close boundary; repaired owner must retire it. No fake production peer/start/admission."
+    },
+    {
+      "id": "HTTP5-02",
+      "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+      "title": "Runtime composition does not retain and consume original owner joins",
+      "refs": [
+        "src/trader_dash/app.py:430",
+        "src/trader_dash/app.py:441",
+        "src/trader_dash/app.py:448",
+        "src/trader_dash/app.py:466",
+        "src/trader_dash/app.py:522",
+        "src/trader_dash/app.py:138"
+      ],
+      "actual_chain": "Factory initially constructs same custody/security/pair/client/HTTP in order, but Runtime stores no retained original owner tuple or custody-join capsule. _sources(self) checks defining Runtime methods only. Runtime.__call__ dereferences current _http, _observe current _pair, and _finish current _client/_pair/_custody. _HTTP anchors its own provided security/client and security anchors its own custody; this does not prove they are still the original Runtime composition.",
+      "reachable_effect": "Substitute Runtime._http with a second genuine exact _HTTP whose genuine PortalSecurity owns another actual persistent custody. A cookie paired only in that foreign book is admitted through Runtime A; all exact original class/method guards still pass. Swapping a cleanup pointer can instead close a different real owner and leave original custody/debt unretired. No forged DTO/function, UID or native admission is necessary for the lower-composition causal witness.",
+      "narrow_remedy": "Capture original constructed pointers and actual same-custody relationships before first production await, revalidate them before HTTP/observer/effect consumption, and clean up retained original owners even when current fields are replaced. Keep startup partial-construction cleanup valid and preserve errors; no alternate production factory/auth flag/default or caller DTO authority.",
+      "causal_controls": "Build two genuine ordinary-UID resource compositions with distinct native custody files and original objects; pair real cookies through original HTTP. Swap one Runtime field at a time with the other original object, submit an actual request/close as appropriate, capture state/revision/entropy/native Core call count/resource closure before final refusal/foreign-zero oracles, restore pointer and prove original healthy request. Include _http foreign-book proof and retained original cleanup/foreign-owner untouched proof. These are resource DATA, not production1002/1003 positive acceptance."
+    },
+    {
+      "id": "HTTP5-03",
+      "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+      "title": "Initial-pair directly delegated metadata/body operations lack current original-source checks",
+      "refs": [
+        "src/trader_dash/app.py:328",
+        "src/trader_dash/app.py:283",
+        "src/trader_dash/app.py:584",
+        "src/trader_dash/security.py:419",
+        "src/trader_dash/security.py:424",
+        "src/trader_dash/security.py:448",
+        "src/trader_dash/security.py:199",
+        "src/trader_dash/security.py:516"
+      ],
+      "actual_chain": "App pins _initial_metadata/initial_pair but not actual PortalSecurity._metadata or _read_body. Original _initial_metadata dynamically invokes self._metadata; original initial_pair dynamically invokes self._read_body. Security._check checks custody and domain grammar, not these instance delegates; READ capsule covers only the new READ methods. The owned module JSON body/_pairs/_constant code likewise has no declaring-origin capsule for this HTTP consumer.",
+      "reachable_effect": "A forwarding instance shadow of either direct method is invoked despite the current source guards. More causally, _read_body shadow can return the genuine originally issued one-use code for malformed raw input; the original custody.pair then commits actual credentials. An in-place owned _body.__code__ donor that returns {code: raw.decode(ascii)} can similarly pair a genuine raw code that original JSON would reject, without replacing the helper object. These are finite directly consumed parser/metadata sources, not a recursive/all-heap requirement.",
+      "narrow_remedy": "Within owned app/security only, retain declaration-origin code/bindings for the direct initial-pair metadata/body methods and selected owned JSON parser/hooks, reject instance/class/defining-code/selected namespace substitution before foreign getters/calls and before native pair effects. Preserve every original write/bootstrap/rotation/revoke body, domain grammar and old91 payload/oracle; additive capsules/consumption checks suffice, no policy fork/new bypass.",
+      "causal_controls": "Genuine initial code from original custody, full valid native request metadata, actual ASGI route. Shadow _metadata and _read_body with original-forwarding counters; capture all outcomes/attempts/revision/entropy/cookie/CSRF before final foreign-call-zero assertions, restore and complete genuine healthy pairing. Add malformed JSON with genuine raw issued code under same-function _body code mutation, and restore original code in finally before healthy JSON pair. Original code under current source would invoke foreign delegate/consume code; source repair must refuse before native pair effect. Do not weaken payloads or use a fake paired/auth flag."
+    },
+    {
+      "id": "HTTP5-04",
+      "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+      "title": "Runtime caller source-HOLD escapes original API error/security-header boundary",
+      "refs": [
+        "src/trader_dash/app.py:441",
+        "src/trader_dash/app.py:357",
+        "src/trader_dash/app.py:341",
+        "src/trader_dash/app.py:399",
+        ".venv/Lib/site-packages/starlette/middleware/errors.py:163",
+        ".venv/Lib/site-packages/starlette/middleware/errors.py:258"
+      ],
+      "actual_chain": "Final _HTTP handles expected refusals and unexpected pre-send failures using own redacted response+headers. Production Runtime.__call__ calls _sources(self) outside that boundary. A retained defining operation/source change raises PortalHTTPHeldError before _HTTP is entered. Original Starlette then emits default PlainTextResponse Internal Server Error500 with no original no-store/CSP API headers and rethrows original exception.",
+      "narrow_remedy": "Give the original Runtime caller its own source-safe bounded admission/error boundary so expected source-HOLD produces original fixed API headers/event/refusal before physical start. Preserve original unexpected primary and secondary causes, never retransmit after response start and do not call a replaced error/header delegate. Keep lower _HTTP protections and no raw request/private data in event/client error.",
+      "causal_controls": "Use original framework mounted around genuine resource Runtime, healthy actual HTTP pair/read first. Mutate an already retained original class operation (e.g. client read) so _sources refuses before it is called; capture actual ASGI messages and original exception, custody/core/FD/accounting, restore original source and perform healthy request before final oracle. Expected503/no-store/CSP/fixed event and zero foreign call; current original middleware branch is500 without those headers. This is source-only predicted, not an executed failure."
+    }
+  ],
+  "lint1": "Only existing new dual-failure test scope: pytest.raises surrounds one meaningful subject call; move unchanged setup/lifecycle into an explicit original coroutine helper. Preserve original primary identity, distinct A/B cleanup/task facts, all payloads/assertions. No broadening or waiver.",
+  "source_scope": "Same original task only, no new routes/interfaces/framework/defaults/Root permission. Runtime tracks actual HTTP operation before first await and until actual response send completes, closes admission/cancels+joins original consumers before custodyclose. Retain original constructed same-custody owner joins and cleanup original retained owners under substitution. Add finite declaration-origin guards for direct initialpair metadata/readbody/selected actual JSON helpers without changing old method bodies/domain grammar. Own Runtime source-HOLD bounded header/refusal boundary independent of replaced delegates; preserve primary/secondary and no retransmit started response.",
+  "controls": "Exact genuine ASGI/native Core/custody/resource compositions, ordinaryUID DATA distinguished from physicalRole positive. Paused body+send close, genuine foreign-book/cleanup-pointer substitution with restored healthy, original-forwarding metadata/readbody and same-function JSON body donor with genuine issuedcode/malformed input, real Runtime early-sourceHOLD response headers/event. Capture actual effects before final oracle; do not short-circuit cleanup on expected failure. No fake paired flags, callback authorizers, relaxed payloads or alternate production book.",
+  "fixed": "All oldSecuritymethodbytes and old91/domain/kernel/write/bootstrap/rotate/revoke/Source9 bytes and P5 app/IMAGE/.3 untouched; additive finite producer declarations in same security file allowed. Existing captured initial31 source and all failures retained. No new unboundedqueue/poller/timeout/providerrequest/authority DTO.",
+  "enablement_debt": {
+    "id": "HTTP5-ENABLEMENT-LOGGING",
+    "status": "OPEN_FUTURE_LAUNCHER_PROFILE_DEPENDENCY_NOT_APP_PRIVATE_RESPONSE_LEAK_CLAIM",
+    "library_sources_sha256": {
+      ".venv/Lib/site-packages/starlette/middleware/errors.py": "135e006618f26dc7d11fbd81ca2690ecc76dd00c27619aa2bfacc6b42d05d313",
+      ".venv/Lib/site-packages/uvicorn/protocols/http/h11_impl.py": "a3154a6c2cfaaaebe19ac7aa255dfe9b6b7b490de1da95274c033aa093e8c322",
+      ".venv/Lib/site-packages/starlette/responses.py": "e58a5be9477e30b9680bb270e0f1b0fc6e252ae1ba65765e70d3946732d327f7"
+    },
+    "actual_source": "Starlette ServerErrorMiddleware always rethrows exc at186, and Uvicorn h11 RequestResponseCycle.run_asgi414-420 logs logger.error(...,exc_info=exc), including causes/notes, even when a response already started. access_log=False governs a different access logger and does not redact this error sink.",
+    "requirement": "Future official single-worker/no-reload/nonproxy TLS launcher must explicitly redact/filter its error logging while retaining actual exceptions/cause internally and preserving diagnostics. Do not claim app suppresses unknown primary or that access_log=False protects private exception values. Current app launches no Uvicorn/TLS; no existing raw private data was found added to current client/event payloads.",
+    "other_enablement": "Actual portal1002/deploy1003/Core1001 cohort, fixed modes/provision/selectedCore/TLS/current cert, default/supervisor/ForceCommand wiring, approved assets/SSE/release/native/fullPhase6 remain separate OPEN. Real accounts remainBLOCKEDP7P8."
+  },
+  "next": "Author5 causalcontrols/exactstatic5/inverse/fixedinputs/census/immutablecheckpoint ->HOLD; Root preserve+independent integrated delta closes4 only with proof ->ordinary upstreamjoin/architecturequalification/currentPG/actualhealthy1+remaining. No currentruntime c0/phaseacceptance inferred."
+}

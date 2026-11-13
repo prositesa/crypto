@@ -1,0 +1,65 @@
+{
+  "before": {
+    "src/trader_dash/security.py": "2cd2860f0398c2ef554b063f6b5800a4b448773d560f5afda700bd4178a37631",
+    "src/trader_dash/app.py": "efe7eb60e2b662e9d79fdbe1bed0f7e4ec6b2c5470bc55c42c5f8984a99aba42",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "e4bd0b75f46a86cfc774e2aa7f0f0222731d9430816bf7f7383f12ca3b8592de",
+    "tests/unit/dash/test_app.py": "068eb13125e89534ae561f3eeb2e517dbf9b08244959fe19ff5ae7d5b833b7a8"
+  },
+  "after": {
+    "src/trader_dash/security.py": "2cd2860f0398c2ef554b063f6b5800a4b448773d560f5afda700bd4178a37631",
+    "src/trader_dash/app.py": "efe7eb60e2b662e9d79fdbe1bed0f7e4ec6b2c5470bc55c42c5f8984a99aba42",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "e4bd0b75f46a86cfc774e2aa7f0f0222731d9430816bf7f7383f12ca3b8592de",
+    "tests/unit/dash/test_app.py": "068eb13125e89534ae561f3eeb2e517dbf9b08244959fe19ff5ae7d5b833b7a8"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "3bc5fd7b5a9cdcf4a847f2a26a1af7f6aaeac29b1e4044615c2b0770a20dcb99",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\author-v1\\static-003-all5\\mypy-cache",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "09653fd3915e68eb14d581eec191caf38c665b6df2a30fef1d25359261245087",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "status": "STATIC_REFUSAL"
+}

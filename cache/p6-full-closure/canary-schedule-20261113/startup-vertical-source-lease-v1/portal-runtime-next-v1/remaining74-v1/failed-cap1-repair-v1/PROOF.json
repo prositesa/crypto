@@ -1,0 +1,55 @@
+{
+  "utc": "2026-11-13T20:57:48.286132+00:00",
+  "status": "FROZEN_PORTAL_CAP_SOURCE1_STATIC_PASS_RUNTIME_REQUIRED",
+  "claim_commit": "0422bc48e3b713c4337a304d9a1816a70906aef2",
+  "claim_sha256": "3abe6731b42d25ddfd07afabada7c30cea9156e39eeab8f587675932090d2be9",
+  "source": "tests/unit/brain/test_adminwire.py",
+  "before_sha256": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+  "after_sha256": "23e3d05726ee91c2fb1a90dd7ad7382c33bd36ecf8815c625f5d1a971e6e4f35",
+  "whole_byte_inverse_exact": true,
+  "all_other_definitions_source_AST_exact": true,
+  "all_imports_and_outside_function_bytes_exact": true,
+  "same_original3_setup_statements_source_AST_exact": true,
+  "same128rows_three4096strings_original_message": true,
+  "new_oracles": [
+    "same original freshfield dict + original _REPLY.validate_python(strict=True)",
+    "exact native AdminPortalStateV2 type and original message equality",
+    "actual canonical_bytes json serialization length > unchanged MAX_FRAME_BYTES",
+    "ORIGINAL _private_pack strict anchored frame size refused",
+    "ORIGINAL public encode_reply strict anchored invalid message",
+    "original account rows tuple equality and exact count128 after both refusals"
+  ],
+  "original_public_encoder_call_source_AST_exact": true,
+  "no_product_codec_error_contract_limit_payload_import_function_case_changes": true,
+  "new_noqa_or_lint_waiver": false,
+  "testfunctions": 16,
+  "literal_cases": 58,
+  "all_old_casecounts_and_literal_parametrize_names_held": true,
+  "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows",
+  "selected_literal_cases": 1,
+  "fixed_dependencies_before_after": {
+    "tests/unit/domain/test_brain_portal_view.py": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda"
+  },
+  "actual_prior": {
+    "source_head": "45c3b662e4a51bcb9f3d79473f03eef01546c124",
+    "ROOT": "95c6e7f3b59e25b629bb9ccb908b3aeedb2dc364651aed924655ee8142a18cd2",
+    "raw_sha256": "1dac028984598c591f2518e287d0ff444ecbdb7448cac54d7bdc2d5faed15b7e",
+    "receipt_sha256": "b5519224ab01c6d122753955a1651f02e469b11ee97710b9115f7b3ad05454b2",
+    "outcomes": {
+      "passed": 73,
+      "failed": 1
+    },
+    "interpretation": "actual public sanitized error alone did not prove inner cap reach. Strengthened one test must now prove valid schema and both actual refusal paths, no earlier RED relabeled."
+  },
+  "prior_original37_and_other73": "all other test definitions/imports/bytes fixed; existing exact passes retained, no replay by author",
+  "static_result_sha256": "9fa2599bf95f4c749d6578079c268349b49eae39d02b7cb8d6dbf91916380d2d",
+  "historical_static": "static001 PT029 raw-string syntax2, format+MypyPASS; only add raw prefix preserving identical constant AST; static002allPASS",
+  "author_effects": "only claimed test function and ignored evidence/workflow; no product imports/pytest/runtime/Docker/native/GitHF/index/stage",
+  "next": "Root ordinary preservation/review delta + join fixedCurrent8fb source/MF, qualify changed input + freshPG, then ONLY failedcap1. Existing other73/healthy1/legacy37 held; normal64/formal/fullphase/merge/deploy OPEN"
+}

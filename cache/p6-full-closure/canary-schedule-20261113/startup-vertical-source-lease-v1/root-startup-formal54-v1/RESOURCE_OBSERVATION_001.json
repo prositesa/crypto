@@ -1,0 +1,11 @@
+{
+  "observed_utc": "2026-11-13 21:36:15 UTC",
+  "source_head": "8fb909673c07d0307fdc737ac0e1b7f829c3f4c5",
+  "label": "PRE-P6-STARTUP-CURRENT54-A",
+  "container": "084cfaa4a4af1aa693848a212bcd709c8ab1875ff95bfc9ccc49b78aca649a59",
+  "command": ["docker", "stats", "--no-stream", "--format", "{{.CPUPerc}} {{.MemUsage}} {{.PIDs}}", "084cfaa4a4af1aa693848a212bcd709c8ab1875ff95bfc9ccc49b78aca649a59"],
+  "exit": 0,
+  "actual_stdout": "99.94% 851.3MiB / 4GiB 6\n",
+  "interpretation_boundary": "One read-only resource sample only; no terminal result, pass count, rate, sole cause or process change inferred.",
+  "effect": "No source/Git/HF/test replay/container exec/signal/stop/resource-limit or deadline mutation"
+}

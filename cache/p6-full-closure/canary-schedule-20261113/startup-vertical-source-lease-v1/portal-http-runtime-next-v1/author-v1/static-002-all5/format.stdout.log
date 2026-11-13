@@ -1,0 +1,208 @@
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_app.py:89:25
+    |
+88  |             await runtime.close()
+    -             observed = (value.native.client._closed, runtime._pair._closed,
+    -                         value.custody._closed, runtime._cleanup.done())
+89  +             observed = (
+90  +                 value.native.client._closed,
+91  +                 runtime._pair._closed,
+92  +                 value.custody._closed,
+93  +                 runtime._cleanup.done(),
+94  +             )
+95  |             await runtime.close()
+--------------------------------------------------------------------------------
+155 |                 await runtime.close()
+    -             observed = (runtime._failure, runtime._http._closed,
+    -                         runtime._pair._closed, value.custody._closed)
+156 +             observed = (
+157 +                 runtime._failure,
+158 +                 runtime._http._closed,
+159 +                 runtime._pair._closed,
+160 +                 value.custody._closed,
+161 +             )
+162 |             assert healthy.status == 200
+--------------------------------------------------------------------------------
+198 |                     def at_close(frame: FrameType, event: str, _arg: object) -> None:
+    -                         if (event == "call" and frame.f_code is close_code
+    -                                 and frame.f_locals.get("self") is runtime):
+199 +                         if (
+200 +                             event == "call"
+201 +                             and frame.f_code is close_code
+202 +                             and frame.f_locals.get("self") is runtime
+203 +                         ):
+204 |                             closing_started.set()
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_http_reads.py:49:30
+    |
+48  |     def status(self) -> int:
+    -         value: object = next(row["status"] for row in self.messages if row["type"] == "http.response.start")
+49  +         value: object = next(
+50  +             row["status"] for row in self.messages if row["type"] == "http.response.start"
+51  +         )
+52  |         assert type(value) is int
+--------------------------------------------------------------------------------
+56  |     def headers(self) -> dict[bytes, bytes]:
+    -         return dict(next(row["headers"] for row in self.messages if row["type"] == "http.response.start"))
+57  +         return dict(
+58  +             next(row["headers"] for row in self.messages if row["type"] == "http.response.start")
+59  +         )
+60  |
+61  |     @property
+62  |     def body(self) -> bytes:
+    -         return b"".join(row.get("body", b"") for row in self.messages if row["type"] == "http.response.body")
+63  +         return b"".join(
+64  +             row.get("body", b"") for row in self.messages if row["type"] == "http.response.body"
+65  +         )
+66  |
+--------------------------------------------------------------------------------
+97  |     await application(
+    -         {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+    -          "method": method, "scheme": "https", "path": path, "raw_path": path.encode("ascii"),
+    -          "root_path": "", "query_string": query, "headers": raw_headers,
+    -          "client": ("192.168.0.100", 53000), "server": ("172.31.0.2", 8443)},
+    -         receive, send,
+98  +         {
+99  +             "type": "http",
+100 +             "asgi": {"version": "3.0"},
+101 +             "http_version": "1.1",
+102 +             "method": method,
+103 +             "scheme": "https",
+104 +             "path": path,
+105 +             "raw_path": path.encode("ascii"),
+106 +             "root_path": "",
+107 +             "query_string": query,
+108 +             "headers": raw_headers,
+109 +             "client": ("192.168.0.100", 53000),
+110 +             "server": ("172.31.0.2", 8443),
+111 +         },
+112 +         receive,
+113 +         send,
+114 |     )
+--------------------------------------------------------------------------------
+130 |         reply = await exchange(
+    -             self.application, app.PAIR_PATH, method="POST",
+131 +             self.application,
+132 +             app.PAIR_PATH,
+133 +             method="POST",
+134 |             body=json.dumps({"code": issued.code}).encode("utf-8"),
+    -             headers=((b"origin", b"https://172.31.0.2:8443"),
+    -                      (b"sec-fetch-site", b"same-origin"),
+    -                      (b"content-type", b"application/json")),
+135 +             headers=(
+136 +                 (b"origin", b"https://172.31.0.2:8443"),
+137 +                 (b"sec-fetch-site", b"same-origin"),
+138 +                 (b"content-type", b"application/json"),
+139 +             ),
+140 |         )
+--------------------------------------------------------------------------------
+150 |         return (
+    -             device_data._dc_files(self.root), self.custody.revision(),
+    -             self.custody.records(), self.entropy.counter,
+    -             self.native.journal.tip, self.native.files.generation,
+    -             tuple(self.native.runtime._outbox), self.native.runtime.budget.view(native_core.P),
+    -             self.native.client._cleanup, self.native.client._busy,
+151 +             device_data._dc_files(self.root),
+152 +             self.custody.revision(),
+153 +             self.custody.records(),
+154 +             self.entropy.counter,
+155 +             self.native.journal.tip,
+156 +             self.native.files.generation,
+157 +             tuple(self.native.runtime._outbox),
+158 +             self.native.runtime.budget.view(native_core.P),
+159 +             self.native.client._cleanup,
+160 +             self.native.client._busy,
+161 |         )
+--------------------------------------------------------------------------------
+168 |             application = app.compose_http_app(security, core.client)
+    -             yield HTTPData(application, core, custody, security, clock, entropy,
+    -                            tmp_path / "native-custody-DATA")
+169 +             yield HTTPData(
+170 +                 application,
+171 +                 core,
+172 +                 custody,
+173 +                 security,
+174 +                 clock,
+175 +                 entropy,
+176 +                 tmp_path / "native-custody-DATA",
+177 +             )
+178 |
+--------------------------------------------------------------------------------
+239 |     ("headers", "method", "expected"),
+    -     [(((b"host", b"foreign-DATA"),), "GET", 400),
+    -      (((b"sec-fetch-site", b"cross-site"),), "GET", 403),
+    -      ((), "HEAD", 405), ((), "POST", 405)],
+240 +     [
+241 +         (((b"host", b"foreign-DATA"),), "GET", 400),
+242 +         (((b"sec-fetch-site", b"cross-site"),), "GET", 403),
+243 +         ((), "HEAD", 405),
+244 +         ((), "POST", 405),
+245 +     ],
+246 | )
+247 | def test_original_host_and_method_refusals_precede_private_effects(
+    -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    -     headers: tuple[tuple[bytes, bytes], ...], method: str, expected: int,
+248 +     tmp_path: Path,
+249 +     monkeypatch: pytest.MonkeyPatch,
+250 +     headers: tuple[tuple[bytes, bytes], ...],
+251 +     method: str,
+252 +     expected: int,
+253 | ) -> None:
+--------------------------------------------------------------------------------
+266 |
+    - @pytest.mark.parametrize("query", [b"unknown=x", b"page_size=1&page_size=2", b"page_size=true",
+    -                                     b"provider_id=CODEX_CLI", b"page_size=9999999"])
+267 + @pytest.mark.parametrize(
+268 +     "query",
+269 +     [
+270 +         b"unknown=x",
+271 +         b"page_size=1&page_size=2",
+272 +         b"page_size=true",
+273 +         b"provider_id=CODEX_CLI",
+274 +         b"page_size=9999999",
+275 +     ],
+276 + )
+277 | def test_closed_query_refuses_without_empty_success_or_state_change(
+--------------------------------------------------------------------------------
+339 |                 await exchange(value.application, cookie=cookie, delivery=actual_send)
+    -             observed = (tuple(row["type"] for row in sent), value.native.client._cleanup,
+    -                         value.native.client._busy)
+340 +             observed = (
+341 +                 tuple(row["type"] for row in sent),
+342 +                 value.native.client._cleanup,
+343 +                 value.native.client._busy,
+344 +             )
+345 |             new_cookie, _new_csrf = await value.pair()
+--------------------------------------------------------------------------------
+392 |             if attack == "replay":
+    -                 accepted = await exchange(value.application, app.PAIR_PATH, method="POST",
+    -                                           body=body, headers=headers)
+393 +                 accepted = await exchange(
+394 +                     value.application, app.PAIR_PATH, method="POST", body=body, headers=headers
+395 +                 )
+396 |                 assert accepted.status == 200
+397 |             before = value.observation()
+    -             reply = await exchange(value.application, app.PAIR_PATH, method="POST",
+    -                                    body=body, headers=headers)
+398 +             reply = await exchange(
+399 +                 value.application, app.PAIR_PATH, method="POST", body=body, headers=headers
+400 +             )
+401 |             after = value.observation()
+--------------------------------------------------------------------------------
+439 |             def at_completion(frame: FrameType, event: str, result: object) -> None:
+    -                 if (event == "return" and frame.f_code is code
+    -                         and frame.f_locals.get("self") is value.native.client
+    -                         and type(result) is BrainPortalView and not observed):
+440 +                 if (
+441 +                     event == "return"
+442 +                     and frame.f_code is code
+443 +                     and frame.f_locals.get("self") is value.native.client
+444 +                     and type(result) is BrainPortalView
+445 +                     and not observed
+446 +                 ):
+447 |                     observed.append("ORIGINAL_COMPLETED_CORE_READ_DATA")
+    |
+
+2 files would be reformatted, 3 files already formatted

@@ -1,0 +1,25 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_adminwire.py:454:41
+    |
+452 |     payload = canonical_bytes(validated.model_dump(mode="json", warnings="error"))
+453 |     assert len(payload) > MAX_FRAME_BYTES
+454 |     with pytest.raises(WireError, match="^frame size refused$"):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^
+455 |         aw._private_pack(validated)
+456 |     with pytest.raises(WireError, match="^invalid message$"):
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_adminwire.py:456:41
+    |
+454 |     with pytest.raises(WireError, match="^frame size refused$"):
+455 |         aw._private_pack(validated)
+456 |     with pytest.raises(WireError, match="^invalid message$"):
+    |                                         ^^^^^^^^^^^^^^^^^^^
+457 |         aw.encode_reply(message)
+458 |     assert message.view.accounts == rows
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 2 errors.

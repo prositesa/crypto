@@ -1,0 +1,147 @@
+{
+  "status": "LITERAL_AST_ONLY_ALL31_UNRUN",
+  "functions": 16,
+  "literal_cases": 31,
+  "reserved_request_absent": true,
+  "per_file": {
+    "tests/unit/dash/test_http_reads.py": [
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 187
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core",
+        "literal_cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 5
+          }
+        ],
+        "line": 214
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_original_host_and_method_refusals_precede_private_effects",
+        "literal_cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "headers",
+              "method",
+              "expected"
+            ],
+            "literal_rows": 4
+          }
+        ],
+        "line": 254
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_closed_query_refuses_without_empty_success_or_state_change",
+        "literal_cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "query"
+            ],
+            "literal_rows": 5
+          }
+        ],
+        "line": 284
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy",
+        "literal_cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "target"
+            ],
+            "literal_rows": 2
+          }
+        ],
+        "line": 304
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_at_response_start_blocks_private_body_send",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 333
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 363
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract",
+        "literal_cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 4
+          }
+        ],
+        "line": 389
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_on_original_core_completion_blocks_private_http_reply",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 437
+      },
+      {
+        "selector": "tests/unit/dash/test_http_reads.py::test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 476
+      }
+    ],
+    "tests/unit/dash/test_app.py": [
+      {
+        "selector": "tests/unit/dash/test_app.py::test_production_factory_refuses_actual_wrong_uid_before_path_io",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 49
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_resource_only_owned_shutdown_retires_original_consumers_before_custody",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 84
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_resource_only_shutdown_preserves_actual_asgi_send_primary",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 109
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_original_pair_worker_error_is_observed_and_holds_resource_http_owner",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 151
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 184
+      },
+      {
+        "selector": "tests/unit/dash/test_app.py::test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary",
+        "literal_cases": 1,
+        "parameters": [],
+        "line": 250
+      }
+    ]
+  },
+  "healthy_first_selector": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+  "scope_boundaries": "ASGI peer/HTTPS scope and Core expectedUID are DATA; original Core Unix/FD/frame/EOF real. Production factory actualwrongUID negative only; resource-only shutdown/Pair observer controls never start/bypass nativePair1002/1003."
+}

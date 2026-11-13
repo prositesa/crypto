@@ -1,0 +1,52 @@
+{
+  "source_sha256": "a6b228be5c3c1b9789143423fa4d20a579340c48e18b58d2bcd497958cf4ae07",
+  "source_before_after_held": true,
+  "dependency_pins_before_after_held": {
+    "tests/unit/domain/test_brain_portal_view.py": "d5990ec1168596aa733087f0af5ba2ec7d0080a3897d1d3bfb27df004a8ff160",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_adminwire.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "5cfdc34ea039f01b92b219701bc374d45a7f2807238cd77969baaa162188cb00",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\brain\\test_adminwire.py:454:41\n    |\n452 |     payload = canonical_bytes(validated.model_dump(mode=\"json\", warnings=\"error\"))\n453 |     assert len(payload) > MAX_FRAME_BYTES\n454 |     with pytest.raises(WireError, match=\"^frame size refused$\"):\n    |                                         ^^^^^^^^^^^^^^^^^^^^^^\n455 |         aw._private_pack(validated)\n456 |     with pytest.raises(WireError, match=\"^invalid message$\"):\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\brain\\test_adminwire.py:456:41\n    |\n454 |     with pytest.raises(WireError, match=\"^frame size refused$\"):\n455 |         aw._private_pack(validated)\n456 |     with pytest.raises(WireError, match=\"^invalid message$\"):\n    |                                         ^^^^^^^^^^^^^^^^^^^\n457 |         aw.encode_reply(message)\n458 |     assert message.view.accounts == rows\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 2 errors.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_adminwire.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-runtime-next-v1\\remaining74-v1\\failed-cap1-repair-v1\\mypy",
+        "tests/unit/brain/test_adminwire.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  }
+}

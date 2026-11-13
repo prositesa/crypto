@@ -1,0 +1,21 @@
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\dash\test_app.py:182:5
+    |
+182 | def test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+183 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+184 | ) -> None:
+    |
+
+undefined-name: Undefined name `PortalData`
+   --> tests\unit\dash\test_http_reads.py:125:13
+    |
+123 | class HTTPData:
+124 |     application: FastAPI
+125 |     native: PortalData
+    |             ^^^^^^^^^^
+126 |     custody: DeviceCustody
+127 |     security: PortalSecurity
+    |
+
+Found 2 errors.

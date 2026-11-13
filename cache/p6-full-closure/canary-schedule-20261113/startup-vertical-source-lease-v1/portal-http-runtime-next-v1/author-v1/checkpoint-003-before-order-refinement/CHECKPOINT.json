@@ -1,0 +1,13 @@
+{
+  "status": "STATIC5_PASS_BEFORE_CONCRETE_SOURCE_REVIEW_REFINEMENT_NOT_FINAL",
+  "sources": {
+    "src/trader_dash/security.py": "2cd2860f0398c2ef554b063f6b5800a4b448773d560f5afda700bd4178a37631",
+    "src/trader_dash/app.py": "efe7eb60e2b662e9d79fdbe1bed0f7e4ec6b2c5470bc55c42c5f8984a99aba42",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "35bd2273d402e638dcff43fadb40941fd8239b6b8bafa8713eef086cee62cec4",
+    "tests/unit/dash/test_app.py": "be972d3b5fa28739b5260351db8a36017e9dce27727a352f8146645fd3c63476"
+  },
+  "static_sha256": "e40ada158f3b2bc12e6f5ab1c6b156757013d41781773ce4b6d817b22e6e223c",
+  "source_finding": "Busy was checked before native request metadata; during actual outstanding read a malformed Host/cookie could get operational OWNER_HELD rather than original first metadata refusal. No runtime RED claimed. Refine same-source sequencing and add actual outstanding-read control.",
+  "runtime": "ALL_NEW_TESTS_UNRUN"
+}

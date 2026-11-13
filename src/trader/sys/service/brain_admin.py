@@ -21,7 +21,9 @@ import fcntl
 import json
 import os
 import stat
-from types import MappingProxyType
+from dataclasses import dataclass
+from inspect import getattr_static
+from types import CodeType, FunctionType, MappingProxyType, MethodType
 from typing import TYPE_CHECKING, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -61,6 +63,7 @@ from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
+from trader_domain.brain_portal_view import PrivateProjectionRefusedError
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
@@ -80,6 +83,7 @@ if TYPE_CHECKING:
     from trader.agent.brain.accounts import AccountRow
     from trader.config.registry import AnyKey, Key, Registry
     from trader.sys.service.brain_canary import HumanCanaryOwner
+    from trader.sys.service.brain_portal_view import BrainPortalProjection
     from trader_domain.brain_records import JournalEntry
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -685,6 +689,94 @@ def _shown_terms(row: AccountRow) -> TermsStatus | None:
     return row.terms_status if register is None else register.status
 
 
+@dataclass(frozen=True)
+class _PortalBinding:
+    projection: BrainPortalProjection
+    kind: type[BrainPortalProjection]
+    sources: tuple[tuple[str, object, FunctionType, CodeType, tuple[tuple[str, object], ...]], ...]
+
+    @classmethod
+    def of(
+        cls, projection: BrainPortalProjection, runtime: BrainRuntime, files: SettingsFile
+    ) -> _PortalBinding:
+        from trader.sys.service.brain_portal_view import BrainPortalProjection
+
+        if type(projection) is not BrainPortalProjection:
+            raise PrivateProjectionRefusedError
+        sources = []
+        for name in (
+            "__init__",
+            "_check",
+            "_stamp",
+            "_signin",
+            "_challenge",
+            "_page",
+            "read",
+            "_read",
+        ):
+            raw = getattr_static(BrainPortalProjection, name, None)
+            function = raw.__func__ if type(raw) is staticmethod else raw
+            if type(function) is not FunctionType:
+                raise PrivateProjectionRefusedError
+            bindings = tuple(
+                (key, function.__globals__.get(key)) for key in function.__code__.co_names
+            )
+            sources.append((name, raw, function, function.__code__, bindings))
+        value = cls(projection, BrainPortalProjection, tuple(sources))
+        value.check(runtime, files)
+        return value
+
+    def check(self, runtime: BrainRuntime, files: SettingsFile) -> None:
+        for name, raw, function, code, bindings in self.sources:
+            if (
+                getattr_static(self.kind, name, None) is not raw
+                or function.__code__ is not code
+                or any(function.__globals__.get(key) is not original for key, original in bindings)
+            ):
+                raise PrivateProjectionRefusedError
+        projection = self.projection
+        if (
+            type(projection) is not self.kind
+            or getattr_static(projection, "_runtime", None) is not runtime
+            or getattr_static(projection, "_files", None) is not files
+            or getattr_static(projection, "_journal", None) is not runtime.journal
+            or getattr_static(projection, "_clock", None) is not runtime.clock
+        ):
+            raise PrivateProjectionRefusedError
+        for name, _raw, function, _code, _bindings in self.sources:
+            if name in ("read", "_check"):
+                bound = getattr(projection, name, None)
+                if (
+                    type(bound) is not MethodType
+                    or bound.__self__ is not projection
+                    or bound.__func__ is not function
+                ):
+                    raise PrivateProjectionRefusedError
+        self.kind._check(projection)
+
+    def read(
+        self, request: aw.AdminPortalReadV2, runtime: BrainRuntime, files: SettingsFile
+    ) -> aw.AdminPortalStateV2:
+        self.check(runtime, files)
+        try:
+            view = self.kind.read(self.projection, request.query)
+        except BaseException as primary:
+            try:
+                self.check(runtime, files)
+            except (OSError, ValueError, RuntimeRefusedError):
+                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
+            raise
+        self.check(runtime, files)
+        return aw.AdminPortalStateV2(
+            v=2,
+            request_id=request.request_id,
+            verb="brain.reply",
+            projection="private-portal/v1",
+            query=request.query,
+            view=view,
+        )
+
+
 class BrainAdmin:
     """Synchronous event-loop transaction: native portal listener is its sole IPC caller."""
 
@@ -708,6 +800,7 @@ class BrainAdmin:
         self._contexts = contexts
         self._account_operations: AccountOperationOwner | None = None
         self._cycle_wake: Callable[[], None] | None = None
+        self._portal: _PortalBinding | None = None
         self._canary: HumanCanaryOwner | None = None
         self._canary_event: asyncio.Event | None = None
         files.validate_base(base)
@@ -725,6 +818,12 @@ class BrainAdmin:
         if type(event) is not asyncio.Event or self._canary_event is not None:
             raise SettingsRefusedError
         self._canary_event = event
+
+    def bind_portal_projection(self, projection: BrainPortalProjection) -> None:
+        """Bind the one actual projection after the original settings configure."""
+        if type(self) is not BrainAdmin or self._portal is not None:
+            raise PrivateProjectionRefusedError
+        self._portal = _PortalBinding.of(projection, self._runtime, self._files)
 
     def bind_canary(self, owner: HumanCanaryOwner) -> None:
         from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Concrete same-package binding after BrainAdmin/SettingsFile finish importing.
@@ -1258,6 +1357,10 @@ class BrainAdmin:
         )
 
     def _dispatch(self, native: aw.AdminRequest) -> aw.AdminReply:
+        if type(native) is aw.AdminPortalReadV2:
+            if self._portal is None:
+                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+            return self._portal.read(native, self._runtime, self._files)
         if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):
             if native.verb != "brain.status":
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")

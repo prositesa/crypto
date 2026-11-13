@@ -21,6 +21,7 @@ from tests.unit.dash import test_core as native_core
 from tests.unit.dash import test_devices as device_data
 from tests.unit.dash import test_security as native_security
 from trader_dash import app
+from trader_dash import security as security_module
 from trader_dash.core import PortalCoreClient
 from trader_dash.security import MAX_BODY_BYTES, PAIR_PATH, AdmissionRefusedError
 from trader_domain.brain_portal_view import BrainPortalView
@@ -33,7 +34,7 @@ if TYPE_CHECKING:
     from types import FrameType
 
     from fastapi import FastAPI
-    from starlette.types import Message, Send
+    from starlette.types import Message, Receive, Send
 
     from trader.sys.service.server import PeerIdentity, PeerSocket
     from trader_dash.devices import DeviceCustody
@@ -69,6 +70,14 @@ class Result:
         )
 
 
+@dataclass
+class ASGIHooks:
+    """Only test transport suspension/observation, never authentication facts."""
+
+    receive: Receive | None = None
+    send: Send | None = None
+
+
 async def exchange(
     application: FastAPI,
     target: str = PATH,
@@ -77,7 +86,7 @@ async def exchange(
     cookie: str | None = None,
     body: bytes = b"",
     headers: tuple[tuple[bytes, bytes], ...] = (),
-    delivery: Send | None = None,
+    delivery: Send | ASGIHooks | None = None,
 ) -> Result:
     path, _separator, query_text = target.partition("?")
     query = query_text.encode("ascii")
@@ -89,13 +98,18 @@ async def exchange(
 
     async def receive() -> Message:
         nonlocal consumed
+        if isinstance(delivery, ASGIHooks) and delivery.receive is not None:
+            return await delivery.receive()
         if consumed:
             return {"type": "http.disconnect"}
         consumed = True
         return {"type": "http.request", "body": body, "more_body": False}
 
     async def send(message: Message) -> None:
-        if delivery is not None:
+        if isinstance(delivery, ASGIHooks):
+            if delivery.send is not None:
+                await delivery.send(message)
+        elif delivery is not None:
             await delivery(message)
         sent.append(message)
 
@@ -519,5 +533,148 @@ def test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold(
             assert isinstance(results[0], Result)
             assert results[0].status == 200
             assert healthy.status == 200
+
+    asyncio.run(run())
+
+
+_PAIR_HEADERS = (
+    (b"origin", b"https://172.31.0.2:8443"),
+    (b"sec-fetch-site", b"same-origin"),
+    (b"content-type", b"application/json"),
+)
+
+
+async def pair_body(value: HTTPData, body: bytes) -> Result:
+    return await exchange(
+        value.application, PAIR_PATH, method="POST", body=body, headers=_PAIR_HEADERS
+    )
+
+
+@pytest.mark.parametrize("target", ["_metadata", "_read_body"])
+def test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as value:
+            issued = value.custody.issue_pairing()
+            body = json.dumps({"code": issued.code}).encode("utf-8")
+            calls: list[str] = []
+            original = getattr(value.security, target)
+
+            def changed(*args: object) -> object:
+                calls.append("FOREIGN_INITIAL_DELEGATE_DATA")
+                return original(*args)
+
+            before = value.observation()
+            with monkeypatch.context() as mutation:
+                mutation.setitem(vars(value.security), target, changed)
+                reply = await pair_body(value, body)
+                after = value.observation()
+            restored = await pair_body(value, body)
+            assert reply.status == 503
+            assert b"set-cookie" not in reply.headers
+            assert b"csrf" not in reply.body
+            assert calls == []
+            assert before == after
+            assert restored.status == 200
+            assert b"set-cookie" in restored.headers
+
+    asyncio.run(run())
+
+
+def test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as value:
+            issued = value.custody.issue_pairing()
+            calls: list[str] = []
+
+            def changed(*_args: object) -> dict[str, object]:
+                calls.append("FOREIGN_CODE_PARSER_DATA")
+                return {"code": issued.code}
+
+            before = value.observation()
+            with monkeypatch.context() as mutation:
+                mutation.setitem(vars(value.security), "_read_body", changed)
+                reply = await pair_body(value, issued.code.encode("ascii"))
+                after = value.observation()
+            restored = await pair_body(value, json.dumps({"code": issued.code}).encode("utf-8"))
+            assert reply.status == 503
+            assert calls == []
+            assert before == after
+            assert b"set-cookie" not in reply.headers
+            assert restored.status == 200
+
+    asyncio.run(run())
+
+
+def _raw_code_body(raw: bytes, _keys: frozenset[str]) -> dict[str, object]:
+    return {"code": raw.decode("ascii")}
+
+
+def test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as value:
+            issued = value.custody.issue_pairing()
+            function = security_module._body
+            code, changed = function.__code__, _raw_code_body.__code__
+            namespace = function.__globals__
+            previous = sys.getprofile()
+            calls: list[str] = []
+
+            def observe(frame: FrameType, event: str, _arg: object) -> None:
+                if event == "call" and frame.f_code is changed and frame.f_globals is namespace:
+                    calls.append("FOREIGN_JSON_CODE_DATA")
+
+            before = value.observation()
+            function.__code__ = changed
+            sys.setprofile(observe)
+            try:
+                reply = await pair_body(value, issued.code.encode("ascii"))
+                after = value.observation()
+            finally:
+                sys.setprofile(previous)
+                function.__code__ = code
+            restored = await pair_body(value, json.dumps({"code": issued.code}).encode("utf-8"))
+            assert function is security_module._body
+            assert function.__code__ is code
+            assert sys.getprofile() is previous
+            assert reply.status == 503
+            assert calls == []
+            assert before == after
+            assert b"set-cookie" not in reply.headers
+            assert restored.status == 200
+
+    asyncio.run(run())
+
+
+def test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as value:
+            issued = value.custody.issue_pairing()
+            body = json.dumps({"code": issued.code}).encode("utf-8")
+            original = security_module._pairs
+            calls: list[str] = []
+
+            def changed(rows: list[tuple[str, object]]) -> dict[str, object]:
+                calls.append("FOREIGN_JSON_HOOK_DATA")
+                return original(rows)
+
+            before = value.observation()
+            with monkeypatch.context() as mutation:
+                mutation.setattr(security_module, "_pairs", changed)
+                reply = await pair_body(value, body)
+                after = value.observation()
+            restored = await pair_body(value, body)
+            assert reply.status == 503
+            assert calls == []
+            assert before == after
+            assert b"set-cookie" not in reply.headers
+            assert restored.status == 200
 
     asyncio.run(run())

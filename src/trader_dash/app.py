@@ -423,8 +423,10 @@ _SAFE_BODY: Final = b'{"code":"PORTAL_REQUEST_REFUSED"}'
 _SAFE_HEADERS: Final = tuple(
     (key.lower().encode("ascii"), value.encode("ascii"))
     for key, value in policy.response_headers(policy.ResponseKind.API)
-) + ((b"content-type", b"application/json"),
-     (b"content-length", str(len(_SAFE_BODY)).encode("ascii")))
+) + (
+    (b"content-type", b"application/json"),
+    (b"content-length", str(len(_SAFE_BODY)).encode("ascii")),
+)
 
 
 async def _safe_error(send: Send, status: int) -> None:
@@ -456,19 +458,36 @@ class _Owned:
     http: _HTTP = field(repr=False)
 
     def check(self, runtime: _Runtime) -> None:
-        _held(condition=all(type(owner) is kind for owner, kind in (
-            (self.custody, DeviceCustody), (self.security, PortalSecurity),
-            (self.pair, PortalPairingServer), (self.client, PortalCoreClient), (self.http, _HTTP)
-        )))
-        fields = (
-            ("_path", self.path), ("_custody", self.custody), ("_pair", self.pair),
-            ("_client", self.client), ("_http", self.http),
-            ("_original_custody", self.custody), ("_original_pair", self.pair),
-            ("_original_client", self.client), ("_original_http", self.http),
-            ("_owned", self), ("_original_owned", self),
+        _held(
+            condition=all(
+                type(owner) is kind
+                for owner, kind in (
+                    (self.custody, DeviceCustody),
+                    (self.security, PortalSecurity),
+                    (self.pair, PortalPairingServer),
+                    (self.client, PortalCoreClient),
+                    (self.http, _HTTP),
+                )
+            )
         )
-        _held(condition=all(inspect.getattr_static(runtime, key, _ABSENT) is value
-                            for key, value in fields))
+        fields = (
+            ("_path", self.path),
+            ("_custody", self.custody),
+            ("_pair", self.pair),
+            ("_client", self.client),
+            ("_http", self.http),
+            ("_original_custody", self.custody),
+            ("_original_pair", self.pair),
+            ("_original_client", self.client),
+            ("_original_http", self.http),
+            ("_owned", self),
+            ("_original_owned", self),
+        )
+        _held(
+            condition=all(
+                inspect.getattr_static(runtime, key, _ABSENT) is value for key, value in fields
+            )
+        )
         joins = (
             (self.security, "_custody", self.custody),
             (self.security, "_original_custody", self.custody),
@@ -480,8 +499,11 @@ class _Owned:
             (self.http, "_original_client", self.client),
             (self.client, "_path", self.path),
         )
-        _held(condition=all(inspect.getattr_static(owner, key, _ABSENT) is value
-                            for owner, key, value in joins))
+        _held(
+            condition=all(
+                inspect.getattr_static(owner, key, _ABSENT) is value for owner, key, value in joins
+            )
+        )
         _sources(runtime, self, self.http, self.security, self.pair, self.client)
 
 
@@ -558,6 +580,7 @@ class _Runtime:
             await send(message)
 
         try:
+            _sources(self)
             owned = self._prepare(scope)
             task = asyncio.current_task()
             if task is None:
@@ -572,9 +595,10 @@ class _Runtime:
         except BaseException as primary:
             if not started:
                 try:
-                    await cast("Awaitable[None]", _RUNTIME_REFUSED.original()(
-                        self, send, PortalHTTPHeldError()
-                    ))
+                    await cast(
+                        "Awaitable[None]",
+                        _RUNTIME_REFUSED.original()(self, send, PortalHTTPHeldError()),
+                    )
                 except BaseException as secondary:
                     raise primary from secondary
             raise
@@ -625,10 +649,13 @@ class _Runtime:
             self._collect(await asyncio.gather(_stop_http(http), return_exceptions=True))
         consumers_retired = await self._retire_request()
         for owner, operation in (
-            (self._original_client, _CLIENT_CLOSE), (self._original_pair, _PAIR_CLOSE)
+            (self._original_client, _CLIENT_CLOSE),
+            (self._original_pair, _PAIR_CLOSE),
         ):
             if owner is not None:
-                results = await asyncio.gather(_close_original(operation, owner), return_exceptions=True)
+                results = await asyncio.gather(
+                    _close_original(operation, owner), return_exceptions=True
+                )
                 consumers_retired = consumers_retired and not any(
                     isinstance(result, BaseException) for result in results
                 )
@@ -662,7 +689,9 @@ class _Runtime:
         primary: BaseException | None = self._failure
         while not self._cleanup.done():
             try:
-                results = await asyncio.gather(asyncio.shield(self._cleanup), return_exceptions=True)
+                results = await asyncio.gather(
+                    asyncio.shield(self._cleanup), return_exceptions=True
+                )
             except asyncio.CancelledError as error:
                 primary = _retain(primary, error)
             else:
@@ -794,8 +823,23 @@ _SOURCES: Final = tuple(
             ),
         ),
         (_Owned, ("__init__", "check")),
-        (_Runtime, ("__init__", "_seal", "_binding", "_prepare", "_refused", "__call__",
-                    "_observe", "_retire_request", "_finish", "_collect", "close", "lifespan")),
+        (
+            _Runtime,
+            (
+                "__init__",
+                "_seal",
+                "_binding",
+                "_prepare",
+                "_refused",
+                "__call__",
+                "_observe",
+                "_retire_request",
+                "_finish",
+                "_collect",
+                "close",
+                "lifespan",
+            ),
+        ),
         (_Runtime.lifespan, ("__wrapped__",)),
         (_Input, ("of",)),
     )

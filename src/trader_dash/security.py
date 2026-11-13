@@ -543,9 +543,10 @@ _HTTP_METHOD_SOURCES: Final = tuple(
 )
 _HTTP_JSON_SOURCES: Final = tuple(
     (
-        name, function, function.__code__,
-        tuple((key, function.__globals__.get(key, _ABSENT))
-              for key in function.__code__.co_names),
+        name,
+        function,
+        function.__code__,
+        tuple((key, function.__globals__.get(key, _ABSENT)) for key in function.__code__.co_names),
     )
     for name, source in (("_body", _body), ("_pairs", _pairs), ("_constant", _constant))
     for function in (cast("FunctionType", source),)
@@ -560,10 +561,13 @@ def http_source_declarations() -> None:
         for definition in _HTTP_METHOD_SOURCES:
             definition.check()
         for name, function, code, bindings in _HTTP_JSON_SOURCES:
-            if (function.__globals__.get(name, _ABSENT) is not function
-                    or function.__code__ is not code
-                    or any(function.__globals__.get(key, _ABSENT) is not value
-                           for key, value in bindings)):
+            if (
+                function.__globals__.get(name, _ABSENT) is not function
+                or function.__code__ is not code
+                or any(
+                    function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
+                )
+            ):
                 raise _SourceHeldError
         _HTTP_JSON_LOADS.check()
         _HTTP_HEADERS.check()

@@ -12,16 +12,18 @@ import asyncio
 import os
 import sys
 from contextlib import contextmanager
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
 from starlette.routing import Mount
 
-from tests.unit.dash.test_http_reads import exchange, http_data
+from tests.unit.dash.test_http_reads import ASGIHooks, HTTPData, exchange, http_data
 from trader_dash import app, core
 from trader_dash._device_files import _DeviceFiles
 from trader_dash.devices import PORTAL_UID, CustodyHeldError
 from trader_dash.pairing import PortalPairingServer
+from trader_domain import portal_security as original_policy
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -30,7 +32,6 @@ if TYPE_CHECKING:
 
     from starlette.types import Message
 
-    from tests.unit.dash.test_http_reads import HTTPData
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
 
@@ -38,10 +39,11 @@ pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary
 def resource_runtime(value: HTTPData) -> app._Runtime:
     """Resource phase DATA only: never call/bypass production PairUnix start."""
     runtime = app._Runtime(value.native.path)
-    runtime._custody = value.custody
-    runtime._client = value.native.client
-    runtime._pair = PortalPairingServer(value.custody)
-    runtime._http = app._HTTP(value.security, value.native.client)
+    runtime._custody = runtime._original_custody = value.custody
+    runtime._client = runtime._original_client = value.native.client
+    runtime._pair = runtime._original_pair = PortalPairingServer(value.custody)
+    runtime._http = runtime._original_http = app._HTTP(value.security, value.native.client)
+    runtime._seal(value.security)
     assert not runtime._pair._started
     return runtime
 
@@ -253,7 +255,9 @@ def test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_second
     async def run() -> None:
         primary = LookupError("synthetic original send DATA")
         secondary = OSError("synthetic original cleanup DATA")
-        read_error = closed_error = None
+        read_error: OSError | None = None
+        closed_error: LookupError | None = None
+        original: pytest.ExceptionInfo[LookupError]
         observed: tuple[object, ...] = ()
         delivered: list[Message] = []
 
@@ -262,7 +266,8 @@ def test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_second
 
         # The original borrowed fixture also re-observes its retained failed
         # cleanup Task. Record that same failure; never clear/detach the Task.
-        with pytest.raises(OSError, match="synthetic original cleanup DATA") as fixture:
+        async def subject() -> None:
+            nonlocal read_error, closed_error, observed, original
             async with http_data(tmp_path, monkeypatch) as value:
                 cookie, _csrf = await value.pair()
 
@@ -297,6 +302,9 @@ def test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_second
                     value.native.client._cleanup is not None,
                     runtime._cleanup is not None and runtime._cleanup.done(),
                 )
+
+        with pytest.raises(OSError, match="synthetic original cleanup DATA") as fixture:
+            await subject()
         response = next(row for row in delivered if row["type"] == "http.response.start")
         assert response["status"] == 503
         assert dict(response["headers"])[b"cache-control"] == b"no-store"
@@ -307,5 +315,233 @@ def test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_second
         assert primary.__cause__ is secondary
         # Unknown consumer close is not retirement: custody remains owned/HELD.
         assert observed == (True, False, True, True)
+
+    asyncio.run(run())
+
+
+def runtime_data(value: HTTPData) -> tuple[app._Runtime, HTTPData]:
+    """Exact original resource composition, no production native-start bypass."""
+    runtime = resource_runtime(value)
+    return runtime, replace(value, application=app._framework(runtime))
+
+
+@pytest.mark.parametrize("boundary", ["body", "send"])
+def test_runtime_retires_actual_http_before_original_custody_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as original:
+            runtime, value = runtime_data(original)
+            cookie, _csrf = await value.pair()
+            entered, release = asyncio.Event(), asyncio.Event()
+            facts: list[tuple[object, ...]] = []
+            previous = sys.getprofile()
+            origin = app._Operation.original.__code__
+            reading: asyncio.Task[object] | None = None
+
+            async def receive() -> Message:
+                entered.set()
+                await release.wait()
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def send(message: Message) -> None:
+                if message["type"] == "http.response.body":
+                    entered.set()
+                    await release.wait()
+
+            def at_original_close(frame: FrameType, event: str, _result: object) -> None:
+                if (
+                    event == "return"
+                    and frame.f_code is origin
+                    and frame.f_locals.get("self") is app._CUSTODY_CLOSE
+                ):
+                    facts.append(
+                        (
+                            reading is not None and reading.done(),
+                            value.native.client._operation is None,
+                            value.native.client._cleanup is None,
+                            value.native.client._busy,
+                        )
+                    )
+
+            hooks = ASGIHooks(receive=receive) if boundary == "body" else ASGIHooks(send=send)
+            closing = None
+            sys.setprofile(at_original_close)
+            try:
+                reading = asyncio.create_task(
+                    exchange(value.application, cookie=cookie, delivery=hooks)
+                )
+                async with asyncio.timeout(5):
+                    await entered.wait()
+                closing = asyncio.create_task(runtime.close())
+                await closing
+            finally:
+                release.set()
+                if reading is not None:
+                    reading.cancel()
+                    await asyncio.gather(reading, return_exceptions=True)
+                if closing is not None:
+                    await asyncio.gather(closing, return_exceptions=True)
+                sys.setprofile(previous)
+            closed = (runtime._operation, value.custody._closed, value.native.client._cleanup)
+            assert facts == [(True, True, True, False)]
+            assert closed == (None, True, None)
+            assert runtime._pair is not None
+            assert not runtime._pair._started
+
+    asyncio.run(run())
+
+
+def test_runtime_never_cancels_or_awaits_its_own_http_operation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as original:
+            runtime, value = runtime_data(original)
+            cookie, _csrf = await value.pair()
+            observed: list[tuple[object, ...]] = []
+
+            async def self_close(_message: Message) -> None:
+                try:
+                    await runtime.close()
+                finally:
+                    observed.append((runtime._cleanup, value.custody._closed))
+
+            with pytest.raises(app.PortalHTTPHeldError):
+                await exchange(value.application, cookie=cookie, delivery=self_close)
+            await runtime.close()
+            assert observed == [(None, False)]
+            assert runtime._operation is None
+            assert value.custody._closed
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("field_name", ["_http", "_client", "_pair", "_custody"])
+def test_runtime_rejects_genuine_foreign_owner_then_restores_original_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field_name: str
+) -> None:
+    left, right = tmp_path / "left", tmp_path / "right"
+    left.mkdir(mode=0o700)
+    right.mkdir(mode=0o700)
+
+    async def run() -> None:
+        async with http_data(left, monkeypatch) as original:
+            async with http_data(right, monkeypatch) as foreign:
+                runtime, value = runtime_data(original)
+                other, other_value = runtime_data(foreign)
+                cookie, _csrf = await value.pair()
+                foreign.custody.issue_pairing()  # Genuine extra issuance keeps tokens distinct.
+                foreign_cookie, _other_csrf = await other_value.pair()
+                first = await exchange(value.application, cookie=cookie)
+                before = (value.observation(), foreign.observation())
+                with monkeypatch.context() as mutation:
+                    mutation.setattr(runtime, field_name, getattr(other, field_name))
+                    response = await exchange(value.application, cookie=foreign_cookie)
+                    after = (value.observation(), foreign.observation())
+                restored = await exchange(value.application, cookie=cookie)
+                untouched = await exchange(other_value.application, cookie=foreign_cookie)
+                assert cookie != foreign_cookie
+                assert response.status == 503
+                assert before == after
+                assert restored.status == untouched.status == 200
+                assert restored.body == first.body
+                assert runtime._operation is None
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("field_name", ["_http", "_client", "_pair", "_custody"])
+def test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field_name: str
+) -> None:
+    left, right = tmp_path / "left", tmp_path / "right"
+    left.mkdir(mode=0o700)
+    right.mkdir(mode=0o700)
+
+    async def run() -> None:
+        async with http_data(left, monkeypatch) as original:
+            async with http_data(right, monkeypatch) as foreign:
+                runtime, value = runtime_data(original)
+                other, other_value = runtime_data(foreign)
+                cookie, _csrf = await value.pair()
+                foreign.custody.issue_pairing()
+                foreign_cookie, _other_csrf = await other_value.pair()
+                await exchange(value.application, cookie=cookie)
+                before = foreign.observation()
+                with monkeypatch.context() as mutation:
+                    mutation.setattr(runtime, field_name, getattr(other, field_name))
+                    with pytest.raises(app.PortalHTTPHeldError):
+                        await runtime.close()
+                    after = foreign.observation()
+                    originals = (
+                        original.custody._closed,
+                        original.native.client._closed,
+                        runtime._original_pair is not None and runtime._original_pair._closed,
+                    )
+                    others = (
+                        foreign.custody._closed,
+                        foreign.native.client._closed,
+                        other._pair is not None and other._pair._closed,
+                    )
+                healthy = await exchange(other_value.application, cookie=foreign_cookie)
+                assert before == after
+                assert originals == (True, True, True)
+                assert others == (False, False, False)
+                assert healthy.status == 200
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("target", ["client", "error", "headers"])
+def test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as original:
+            runtime, value = runtime_data(original)
+            cookie, _csrf = await value.pair()
+            first = await exchange(value.application, cookie=cookie)
+            calls: list[str] = []
+            sent: list[Message] = []
+            failure = None
+
+            async def changed(*_args: object) -> None:
+                calls.append("FOREIGN_DELEGATE_DATA")
+
+            def headers(_kind: object) -> tuple[tuple[str, str], ...]:
+                calls.append("FOREIGN_HEADERS_DATA")
+                return ()
+
+            async def capture(message: Message) -> None:
+                sent.append(message)
+
+            before = value.observation()
+            with monkeypatch.context() as mutation:
+                if target == "client":
+                    mutation.setattr(core.PortalCoreClient, "read", changed)
+                elif target == "error":
+                    mutation.setattr(app, "_error", changed)
+                else:
+                    mutation.setattr(original_policy, "response_headers", headers)
+                try:
+                    await exchange(value.application, cookie=cookie, delivery=capture)
+                except app.PortalHTTPHeldError as error:
+                    failure = error
+                after = value.observation()
+            restored = await exchange(value.application, cookie=cookie)
+            start = next(row for row in sent if row["type"] == "http.response.start")
+            assert failure is None
+            assert start["status"] == 503
+            assert dict(start["headers"])[b"cache-control"] == b"no-store"
+            assert (
+                dict(start["headers"])[b"content-security-policy"]
+                == original_policy.CONTENT_SECURITY_POLICY.encode()
+            )
+            assert calls == []
+            assert before == after
+            assert value.security.events()[-1].status == 503
+            assert restored.body == first.body
+            assert runtime._operation is None
 
     asyncio.run(run())

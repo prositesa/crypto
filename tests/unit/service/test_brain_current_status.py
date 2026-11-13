@@ -225,7 +225,7 @@ async def startup_data(
         runtime.bind_invocations(invocation)
         listener = BrainStatusListener(runtime, contexts, timeout_ms=1000)
         producer = listener.producer
-        server = BrainServer(runtime, path=tmp_path / "startup-brain.sock", socket_gid=0)
+        server = BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=0)
         owner = brain._bind_current_status(server, files, contexts, listener)
         channel = Channel(journal)
         session = runtime.attach(

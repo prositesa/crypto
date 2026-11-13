@@ -932,3 +932,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 - Before granting exact architecture vocabulary, derive occurrence counts and owning AST contexts from the FINAL corrected frozen source. A historical snapshot's count does not qualify added current-policy calls; retain its refusal, exact row identities, scanner semantics and context-expansion controls.
 
 - A pinned closed declaration includes its complete class header and the actual defining import: decorators, keywords and type parameters stay empty, import level/module/name/alias are exact, and wildcard or duplicate binders refuse. Independent binder controls remain separate when needed to satisfy existing complexity limits; no lint/scanner waiver.
+
+2026-11-13 native fixture basenames: before first healthy integration execution, validate concrete constructor literals against their defining source contract. Synthetic fixture path labels keep required production basenames. Correct fixture-only contract errors without weakening guards, preserve original actual results, and rerun only failed/unexecuted/concretely affected scope.

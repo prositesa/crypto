@@ -1257,14 +1257,21 @@ def retire_current_from_native(
     stdout: bytes,
     stderr: bytes,
 ) -> AccountStatusReportV2:
-    """Join original Runner codec/parser and Core consumer after measured cleanup.
+    """Join original Runner output/refusal mapping and the Core consumer.
 
-    The caller's real HelperSession fixture owns native terminal/EOF/FD proof;
-    these bytes and ordinary-UID/profile leaves do not prove production roles.
+    The caller owns real fixture terminal/EOF/FD proof for output, or verifies
+    no Root grant/descriptor for pre-start refusal. These bytes and ordinary
+    UID/profile leaves do not prove production roles or authentication.
     """
     row = runner_current.decode_current_status(encoded_reply, check, value.session.hello)
-    assert row["stdout_sha256"] == hashlib.sha256(stdout).hexdigest()
-    assert row["stderr_sha256"] == hashlib.sha256(stderr).hexdigest()
+    if row["type"] == "account.status.output":
+        assert row["stdout_sha256"] == hashlib.sha256(stdout).hexdigest()
+        assert row["stderr_sha256"] == hashlib.sha256(stderr).hexdigest()
+    else:
+        assert row["type"] == "account.status.refused"
+        assert stdout == b""
+        assert stderr == b""
+        assert runner_current.read_output(row, []) == (stdout, stderr)
     native = runner_current.AccountStatusClient(
         value.session.hello,
         value.runtime._specs[P],

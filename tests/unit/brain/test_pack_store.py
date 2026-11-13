@@ -11,10 +11,10 @@ import pytest
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.brain.test_pack_builder import COUNTS, CUT, Facts, built
 from tests.unit.brain.test_runtime import owner
-from tests.unit.service.test_app import settings_at
-from tests.unit.service.test_brain_account_context import (
-    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+from tests.unit.service.brain_status_fixture import (
+    owned_status_files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
 )
+from tests.unit.service.test_app import settings_at
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.pack import PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest

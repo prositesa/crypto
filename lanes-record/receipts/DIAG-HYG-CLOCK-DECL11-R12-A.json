@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-hyg-clock-decl11-r12-a",
+ "label": "DIAG-HYG-CLOCK-DECL11-R12-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HYG-CLOCK-DECL11-R12-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_clock.py::test_original_clock_port_registry_and_constructor_are_closed",
+  "tests/unit/service/test_native_paper_market_clock.py::test_donated_global_clock_registry_or_constructor_cannot_issue_copied_ports",
+  "tests/unit/service/test_native_paper_market_clock.py::test_original_clock_declaration_cannot_be_reissued",
+  "tests/unit/service/test_native_paper_market_clock.py::test_clock_declaration_requires_the_completed_defining_module",
+  "tests/unit/service/test_native_paper_market_clock.py::test_copied_or_replaced_clock_metadata_cannot_run_a_donated_operation"
+ ],
+ "before": {
+  "utc": "2026-11-13T17:04:36Z",
+  "head": "395082f6dfcb29461aba670dfc39f6e05dd90776",
+  "tree": "4234d7aa4b0d690141a626d13d5c53bfe15b29dc",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "16bf2623f47b30387bbe85be8ae2dcc85662c6f7c86639ea5a3426c6e55e82a6"
+ },
+ "after": {
+  "utc": "2026-11-13T17:05:27Z",
+  "head": "395082f6dfcb29461aba670dfc39f6e05dd90776",
+  "tree": "4234d7aa4b0d690141a626d13d5c53bfe15b29dc",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "16bf2623f47b30387bbe85be8ae2dcc85662c6f7c86639ea5a3426c6e55e82a6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HYG-CLOCK-DECL11-R12-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

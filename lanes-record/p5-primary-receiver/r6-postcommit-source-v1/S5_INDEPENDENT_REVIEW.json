@@ -59,6 +59,25 @@
     }
   ],
   "format": "root.independent-s5-source-review.v1",
+  "interim_delta_review": {
+    "initial_report_sha256": "cbc24aa44d889bb940023820a08f867e7a7e8c271848d4cb26c3ec2d976d700b",
+    "notes": "New helper original alias/closure census and fixed supplier callback/frame chain reviewed in-progress, not closed. No source/Git/runtime edits by reviewer. Final reviewed hashes/disposition will replace this current interim state after author delivers exact source.",
+    "observations": [
+      {
+        "cause": "Runtime paper.py global typing.cast wraps genuine original result but is not included in supplier risk-module namespace snapshot; changed cast can transform returned source. Author notified to type retained Callable at trusted factory time and directly return original result.",
+        "id": "S5-IR01-return-transform",
+        "source": "src/trader/store/repos/paper.py::_make_native_journal_source_capture.capture return",
+        "status": "AUTHOR_REPAIR_IN_PROGRESS_NOT_YET_REVIEWED"
+      },
+      {
+        "cause": "Capture-source function remains original while its imported graph.ledger method/property can be substituted; imported class binding identity does not authenticate the consumed graph class methods or own instance overrides.",
+        "id": "S5-IR01-graph-supplier",
+        "source": "src/trader/store/repos/paper_risk.py::capture_source -> native_paper.py::PaperRiskGraph.ledger/revision/audit_head",
+        "status": "AUTHOR_TO_BIND_OR_IDENTIFY_EXISTING_FENCE"
+      }
+    ],
+    "status": "SAME_FINDING_OPEN_AUTHOR_REPAIR_IN_PROGRESS_RUNTIME_UNRUN"
+  },
   "next": "Same author implements S5-IR01 repair under Root physical leases; reviewer audits actual repair delta, Root records/dispatches required Linux controls on frozen source.",
   "other_review_disposition": [
     "Three publisher paths perform fallible replay/source capture after original transaction exit and retain post_error before registering physical receipt.",

@@ -100,9 +100,7 @@ def _native_invocation(
     return entry
 
 
-def _root_source(
-    prefix: tuple[JournalEntry, ...], debit: AiDispatchRecord
-) -> JournalEntry | None:
+def _root_source(prefix: tuple[JournalEntry, ...], debit: AiDispatchRecord) -> JournalEntry | None:
     matches = [
         row
         for row in prefix
@@ -284,6 +282,28 @@ class CanaryScheduleHistory:
             and row.record.request_id == request
             for row in self.entries
         )
+
+    def signin_consumed(self, provider: ProviderId, account: str, source: JournalEntry) -> bool:
+        """One actual automatic admission also satisfies a newer unpaid sign-in.
+
+        An unrelated HUMAN TEST is never rewritten as that automatic work.
+        This coalesces real sources without minting a second durable record.
+        """
+        if source not in self.entries:
+            raise JournalBrokenError
+        if self.consumed(provider, signin_canary_scope_id_of(source.record_hash)):
+            return True
+        for attempt in self.attempts:
+            debit = attempt.dispatch.record
+            root = attempt.source.record
+            if (
+                type(debit) is AiDispatchRecord
+                and (debit.provider_id, debit.account_id) == (provider, account)
+                and not (type(root) is BrainAdminRecord and root.verb is AdminVerb.TEST)
+                and self.entries.index(attempt.dispatch) > self.entries.index(source)
+            ):
+                return True
+        return False
 
     def backoff(self, provider: ProviderId) -> ScheduledCanary | None:
         return _backoff(self.attempts, provider, self.entries)

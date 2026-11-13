@@ -67,6 +67,7 @@ _RUNTIME_OPERATIONS = {
 }
 _PARKED = CallBudget._parked  # noqa: SLF001 -- Retain the defining original pure budget guard.
 _BUDGET_AVAILABLE = CallBudget.check_probe_availability
+_BUDGET_VIEW = CallBudget.view
 _ROLLOVER = {DayAnchorRecord, CheckpointRecord, CheckpointRecordV2}
 _HELD = frozenset(
     {
@@ -166,7 +167,10 @@ class AutomaticCanaryOwner:
             )
             or CallBudget._parked is not _PARKED  # noqa: SLF001 -- A substituted availability guard cannot qualify consumption.
             or type(human.runtime.budget) is not CallBudget
-            or not _native_method(human.runtime.budget, "check_probe_availability", _BUDGET_AVAILABLE)
+            or not _native_method(
+                human.runtime.budget, "check_probe_availability", _BUDGET_AVAILABLE
+            )
+            or not _native_method(human.runtime.budget, "view", _BUDGET_VIEW)
             or human.runtime.budget._journal is not human.runtime.journal  # noqa: SLF001 -- Advisory projection must read the original financial owner.
             or human.runtime.budget._clock is not human.runtime.clock  # noqa: SLF001
         ):
@@ -253,35 +257,48 @@ class AutomaticCanaryOwner:
         now = due_after(runtime.clock.now_utc_ns(), 0)
         history = CanaryScheduleHistory(runtime.journal)
         for provider in sorted(policy.enabled, key=lambda value: value.value):
+            # Validate original clock progress/ledger even while a source is due
+            # in the future. The returned accounting view grants nothing.
+            _BUDGET_VIEW(runtime.budget, provider)
             if AutomaticCanaryOwner._busy(self, provider):
                 continue
             model = models.get((provider, "forecaster"))
             spec = runtime._specs.get(provider)  # noqa: SLF001 -- Original installation-owned catalog only.
             if type(model) is not str or spec is None or not model_accepted(spec, model):
                 continue
-            retry = history.backoff(provider)
-            if retry is not None:
-                AutomaticCanaryOwner._scheduled(self, retry, provider, model, history, now)
+            AutomaticCanaryOwner._consume_provider(self, provider, model, history, now)
+
+    def _consume_provider(
+        self, provider: ProviderId, model: str, history: CanaryScheduleHistory, now: int
+    ) -> None:
+        runtime = self.human.runtime
+        retry = history.backoff(provider)
+        if retry is not None:
+            AutomaticCanaryOwner._scheduled(self, retry, provider, model, history, now)
+            return
+        # Original unattempted sign-in sources retain their identity through
+        # no-debit deferral. No in-memory seen flag substitutes for admission.
+        submitted = False
+        for (owner, account), completed in tuple(runtime._status_completed.items()):  # noqa: SLF001 -- Native original receipts only; unknown future families are held.
+            if owner is not provider or not AutomaticCanaryOwner._old_receipt(
+                self, provider, account, completed
+            ):
                 continue
-            # Original unattempted sign-in sources retain their identity through
-            # no-debit deferral. No in-memory seen flag substitutes for admission.
-            submitted = False
-            for (owner, account), completed in tuple(runtime._status_completed.items()):  # noqa: SLF001 -- Native original receipts only; unknown future families are held.
-                if owner is not provider or not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
-                    continue
-                source = _signin_source(history.entries, provider, account, completed.intent.session_id)
-                if not history.consumed(provider, signin_canary_scope_id_of(source.record_hash)):
-                    AutomaticCanaryOwner._consider(self, provider, account, completed, model)
-                    submitted = True
-                    break
-            if submitted:
-                continue
-            active = AccountBook.of(runtime.journal).current(provider, now)
-            if active is None:
-                continue
-            candidate = history.quota(provider, active.account_id) or history.idle(provider, active.account_id)
-            if candidate is not None:
-                AutomaticCanaryOwner._scheduled(self, candidate, provider, model, history, now)
+            source = _signin_source(history.entries, provider, account, completed.intent.session_id)
+            if not history.signin_consumed(provider, account, source):
+                AutomaticCanaryOwner._consider(self, provider, account, completed, model)
+                submitted = True
+                break
+        if submitted:
+            return
+        active = AccountBook.of(runtime.journal).current(provider, now)
+        if active is None:
+            return
+        candidate = history.quota(provider, active.account_id) or history.idle(
+            provider, active.account_id
+        )
+        if candidate is not None:
+            AutomaticCanaryOwner._scheduled(self, candidate, provider, model, history, now)
 
     def _arm(self, due: int) -> None:
         due_after(due, 0)

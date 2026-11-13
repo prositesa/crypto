@@ -7,21 +7,25 @@ receipt, Ready flag, verdict, process retirement or budget permission.
 from __future__ import annotations
 
 import asyncio
+import json
 from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.service import canary_status_fixture as data
 from tests.unit.service import test_brain_canary_schedule as original
 from tests.unit.service.brain_status_fixture import (
     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file DATA; no global defaults changed.
 )
 from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.budget import BudgetRefusedError
 from trader.agent.brain.canary_history import CanaryHistory
 from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory
 from trader.agent.brain.runtime import RuntimeRefusedError
-from trader.config.brain_keys import MIN_GAP_KEYS
+from trader.config.brain_keys import AI_MAX_CONCURRENT_CALLS, MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
+from trader.config.settings import build_settings
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns
@@ -34,12 +38,20 @@ from trader_domain.brain_records import (
     CanaryVerdictRecordV1,
     CheckStatus,
 )
-from trader_domain.brain_wire import BrainInvocationV1, BrainReason, CallOutcome, LinkFrame, ProviderStatusReport
+from trader_domain.brain_wire import (
+    BrainInvocationV1,
+    BrainReason,
+    CallOutcome,
+    LinkFrame,
+    ProviderStatusReport,
+)
 from trader_domain.clock import NS_PER_S, ManualClock
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
     from pathlib import Path
+
+    from trader.config.settings import Settings
 
 
 class TimeDataWaiter:
@@ -75,7 +87,9 @@ async def settled() -> None:
 
 
 @asynccontextmanager
-async def automatic(rig: data.CodexRig) -> AsyncIterator[tuple[AutomaticCanaryOwner, TimeDataWaiter]]:
+async def automatic(
+    rig: data.CodexRig,
+) -> AsyncIterator[tuple[AutomaticCanaryOwner, TimeDataWaiter]]:
     waiter = TimeDataWaiter(rig.clock)
     owner = AutomaticCanaryOwner(rig.owner, waiter=waiter)
     rig.admin.bind_canary_event(owner.event)
@@ -135,7 +149,9 @@ def accounting(rig: data.CodexRig, count: int) -> None:
     assert len([e for e in entries if type(e.record) is AiInvocationRecord]) == count
     assert len([e for e in entries if type(e.record) is AiCallRecord]) == count
     assert len([e for e in entries if type(e.record) is CanaryVerdictRecordV1]) == count
-    assert all(e.record.check is CheckStatus.NOT_CHECKED for e in entries if type(e.record) is AiCallRecord)
+    assert all(
+        e.record.check is CheckStatus.NOT_CHECKED for e in entries if type(e.record) is AiCallRecord
+    )
     assert not rig.runtime._pending
     assert not rig.runtime._queued
 
@@ -274,7 +290,9 @@ def test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_with
             async with automatic(rig) as (owner, waiter):
                 await settled()
                 issued = owner._calls[data.P]
-                with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN") as original_error:
+                with pytest.raises(
+                    RuntimeRefusedError, match="DELIVERY_UNCERTAIN"
+                ) as original_error:
                     await asyncio.shield(issued.future)
                 request = issued.job.request
                 assert request.request_id in rig.runtime._pending
@@ -292,7 +310,10 @@ def test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_with
                 assert source is not None
                 waiter.advance(source.due_utc_ns - rig.clock.now_utc_ns())
                 await complete(rig, owner, await frame(rig))
-                assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 2
+                assert (
+                    len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
+                    == 2
+                )
                 assert len([e for e in rig.journal.replay() if type(e.record) is AiCallRecord]) == 1
                 assert len(CanaryHistory(rig.journal).snapshot()) == 1
                 assert rig.runtime.budget.view(data.P).hour == 2
@@ -303,24 +324,28 @@ def test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_with
 
 
 def test_actual_budget_due_beyond_request_lifetime_preserves_unpaid_original_source(
-    tmp_path: Path, owned_status_files: Path
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    def paced_base(*, model_set: bool) -> Settings:
+        # Explicit HUMAN settings input DATA before original owner construction;
+        # BrainAdmin.ROLES_SET does not own budget keys and is not widened here.
+        rows = [
+            row(MIN_GAP_KEYS[data.P], "3600", actor=HUMAN),
+            row(RAMP_KEYS[data.P], "false", actor=HUMAN),
+        ]
+        if model_set:
+            rows.append(row(MODEL_KEYS[data.P, "forecaster"], json.dumps(data.MODEL), actor=HUMAN))
+        return build_settings(valid_bootstrap(), rows)
+
     async def run() -> None:
         async with data.rig(tmp_path, owned_status_files) as rig:
-            # Actual HUMAN setting, durable before its original configure effect.
-            applied = rig.admin.handle(
-                aw.AdminWriteV2(
-                    v=2, request_id="paced-canary-HUMAN-DATA", verb=AdminVerb.ROLES_SET,
-                    device_id="synthetic-human-device", provider_id=data.P,
-                    if_settings_sha256=rig.files.current_digest,
-                    changes=(aw.SettingChangeV2(key=MIN_GAP_KEYS[data.P].name, value=3600),),
-                )
-            )
-            assert type(applied) is aw.AdminStateV2
             human = rig.admin.handle(data.canary_request(rig))
             assert type(human) is aw.AdminStateV2
             sent = await frame(rig)
-            assert rig.runtime.receive(rig.session, data.answer(rig, sent)) is await rig.owner._calls[data.P].future
+            assert (
+                rig.runtime.receive(rig.session, data.answer(rig, sent))
+                is await rig.owner._calls[data.P].future
+            )
             async with automatic(rig) as (owner, waiter):
                 await settled()
                 assert not owner._calls
@@ -331,7 +356,9 @@ def test_actual_budget_due_beyond_request_lifetime_preserves_unpaid_original_sou
                 accounting(rig, 2)
                 assert owner._calls[data.P].job.request.deadline_utc_ns > rig.clock.now_utc_ns()
 
-    asyncio.run(run())
+    with monkeypatch.context() as scoped_input:
+        scoped_input.setattr(data, "_base", paced_base)
+        asyncio.run(run())
 
 
 def test_unknown_future_receipt_family_is_data_rejected_before_legacy_sid_access(
@@ -341,7 +368,7 @@ def test_unknown_future_receipt_family_is_data_rejected_before_legacy_sid_access
         async with data.rig(tmp_path, owned_status_files) as rig:
             key = data.P, rig.account
             saved = rig.runtime._status_completed[key]
-            rig.runtime._status_completed[key] = cast("object", object())  # type: ignore[assignment]
+            rig.runtime._status_completed[key] = object()  # type: ignore[assignment]
             async with automatic(rig) as (owner, _waiter):
                 try:
                     await settled()
@@ -354,10 +381,18 @@ def test_unknown_future_receipt_family_is_data_rejected_before_legacy_sid_access
                 # Actual durable HUMAN settings publication wakes the same owner.
                 reply = rig.admin.handle(
                     aw.AdminWriteV2(
-                        v=2, request_id="restored-old-status-settings-DATA", verb=AdminVerb.ROLES_SET,
-                        device_id="synthetic-human-device", provider_id=data.P,
+                        v=2,
+                        request_id="restored-old-status-settings-DATA",
+                        verb=AdminVerb.CYCLE_SET,
+                        device_id="synthetic-human-device",
+                        provider_id=None,
                         if_settings_sha256=rig.files.current_digest,
-                        changes=(aw.SettingChangeV2(key=MIN_GAP_KEYS[data.P].name, value=1),),
+                        changes=(
+                            aw.SettingChangeV2(
+                                key=AI_MAX_CONCURRENT_CALLS.name,
+                                value=1 if rig.runtime.settings.max_concurrent_calls != 1 else 2,
+                            ),
+                        ),
                     )
                 )
                 assert type(reply) is aw.AdminStateV2
@@ -411,11 +446,175 @@ def test_one_provider_24h_failure_storm_has_bounded_steps_and_native_accounting(
             current = AccountBook.of(rig.journal).current(data.P, rig.clock.now_utc_ns())
             assert current is not None
             assert current.account_id == rig.account
-            assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == count
-            assert len([e for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1]) == count
+            assert (
+                len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
+                == count
+            )
+            assert (
+                len([e for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1])
+                == count
+            )
             assert all(
                 e.record.verdict in {CanaryVerdict.ACCEPTED_CURRENT, CanaryVerdict.REJECTED}
-                for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1
+                for e in rig.journal.replay()
+                if type(e.record) is CanaryVerdictRecordV1
             )
+
+    asyncio.run(run())
+
+
+def test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_account(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with (
+            data.rig(tmp_path, owned_status_files) as rig,
+            automatic(rig) as (owner, waiter),
+        ):
+            await complete(rig, owner, await frame(rig), correct=False)
+            prior = CanaryScheduleHistory(rig.journal).backoff(data.P)
+            assert prior is not None
+            sid = await original._start(rig, rig.account)
+            await original._verified(rig, owned_status_files, sid, rig.account)
+            waiter.advance(backoff_ns(1) - 1)
+            await settled()
+            assert rig.channel.sent.empty()
+            waiter.advance(1)
+            admitted = await frame(rig)
+            assert type(admitted.body) is BrainInvocationV1
+            assert admitted.body.request.cycle_id == prior.scope_id
+            assert admitted.body.request.account_id == rig.account
+            await complete(rig, owner, admitted)
+            accounting(rig, 2)
+            assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
+            assert len(rig.runtime._signins) == 2
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("blocked", ["revoked_status", "human_disabled"])
+def test_due_timer_revalidates_actual_revocation_or_human_disable_without_new_debit(
+    tmp_path: Path, owned_status_files: Path, blocked: str
+) -> None:
+    async def run() -> None:
+        async with (
+            data.rig(tmp_path, owned_status_files) as rig,
+            automatic(rig) as (owner, waiter),
+        ):
+            await complete(rig, owner, await frame(rig), correct=False)
+            if blocked == "revoked_status":
+                rig.runtime.status(
+                    rig.session,
+                    ProviderStatusReport(
+                        provider_id=data.P,
+                        account_id=rig.account,
+                        installed=True,
+                        cli_version=rig.session.hello.cli_version,
+                        tree_sha256=rig.session.hello.tree_sha256,
+                        version_ok=True,
+                        signed_in=False,
+                        auth_method=None,
+                        reason=BrainReason.NOT_SIGNED_IN,
+                        observed_utc_ns=rig.clock.now_utc_ns(),
+                    ),
+                )
+            else:
+                reply = rig.admin.handle(
+                    aw.AdminWriteV2(
+                        v=2,
+                        request_id="disable-before-real-timer-HUMAN-DATA",
+                        verb=AdminVerb.PROVIDER_DISABLE,
+                        device_id="synthetic-human-device",
+                        provider_id=data.P,
+                        if_settings_sha256=rig.files.current_digest,
+                        changes=(),
+                    )
+                )
+                assert type(reply) is aw.AdminStateV2
+            waiter.advance(backoff_ns(1))
+            await settled()
+            accounting(rig, 1)
+            assert rig.channel.sent.empty()
+            assert not rig.runtime._canaries
+            assert owner._task is not None
+            assert not owner._task.done()
+
+    asyncio.run(run())
+
+
+def test_owned_timer_close_stops_admission_without_cancelling_or_refunding_original_call(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with (
+            data.rig(tmp_path, owned_status_files) as rig,
+            automatic(rig) as (owner, waiter),
+        ):
+            await complete(rig, owner, await frame(rig), correct=False)
+            original_issued = owner._calls[data.P]
+            result = original_issued.future.result()
+            owner.begin_close()
+            waiter.gate.set()
+            await owner.close()
+            await owner.close()
+            waiter.advance(IDLE_NS)
+            owner.consume()
+            accounting(rig, 1)
+            assert rig.channel.sent.empty()
+            assert original_issued.future.result() is result
+            assert not original_issued.future.cancelled()
+            assert owner._task is None
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("wall_step", [-1, 3600 * NS_PER_S])
+def test_original_clock_fault_propagates_before_a_future_timer_can_hide_it(
+    tmp_path: Path, owned_status_files: Path, wall_step: int
+) -> None:
+    async def run() -> None:
+        observed: list[BudgetRefusedError] = []
+
+        async def fails() -> None:
+            async with (
+                data.rig(tmp_path, owned_status_files) as rig,
+                automatic(rig) as (owner, waiter),
+            ):
+                await complete(rig, owner, await frame(rig), correct=False)
+                rig.clock.step_utc_ns(wall_step)
+                waiter.advance(0)
+                assert owner._task is not None
+                async with asyncio.timeout(2):
+                    with pytest.raises(BudgetRefusedError) as primary:
+                        await owner._task
+                observed.append(primary.value)
+                assert primary.value.reason is BrainReason.STALE_RESPONSE
+                assert rig.channel.sent.empty()
+                assert (
+                    len(
+                        [
+                            entry
+                            for entry in rig.journal.replay()
+                            if type(entry.record) is AiDispatchRecord
+                        ]
+                    )
+                    == 1
+                )
+                assert (
+                    len(
+                        [
+                            entry
+                            for entry in rig.journal.replay()
+                            if type(entry.record) is AiCallRecord
+                        ]
+                    )
+                    == 1
+                )
+                # Original owned close propagates that same task primary.
+
+        with pytest.raises(BudgetRefusedError) as refused:
+            await fails()
+        assert len(observed) == 1
+        assert refused.value is observed[0]
 
     asyncio.run(run())

@@ -811,6 +811,14 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - When adding a durable outcome after a native acceptance branch, preserve the original currentness fence/effect order, reuse the actual recorded completion observation, and latch admission plus bare-rethrow any newly added reference/model/append failure; never infer accepted history from missing verdict or restore readiness on replay.
 
+- Canary timer controls must use the actual Admin verb/key contract: ROLES_SET owns model keys, not MIN_GAP. Set budgets through an already-supported CYCLE_SET path or explicit scoped HUMAN fixture input before owner construction; never widen an admin verb or global fixture default to make setup pass.
+
+- A negative activity/timing control must anchor the actual latest provider activity record (including a later AiCall), so it isolates the timing fence rather than also failing because its source is stale. Original native ACCEPTED_CURRENT plus real invocation/source lineage alone resets canary backoff; old OK/NOT_CHECKED or reconstructed echo does not.
+
+- Validate the original budget clock/ledger while a canary timer is still in the future; a due time must not hide regression, drift or source errors. Propagate the original primary, retain original debt and counted debits, and never turn a no-effect budget view into admission.
+
+- Distinguish unrelated HUMAN UNKNOWN debt from a never-admitted automatic sign-in source. Its first probe may resume only after actual original retirement; UNKNOWN is not an invented automatic failure. Once an automatic failure chain is admitted, fresh sign-in/account/model/settings do not reset or bypass it. Coalesce a later real automatic admission with an unpaid sign-in, without rewriting a HUMAN TEST as that work.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

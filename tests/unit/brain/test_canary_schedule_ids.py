@@ -44,7 +44,9 @@ def test_trigger_string_is_not_native_closed_trigger() -> None:
 @pytest.mark.parametrize(
     ("failures", "minutes"), [(1, 15), (2, 30), (3, 60), (4, 120), (5, 240), (6, 360), (99, 360)]
 )
-def test_failures_have_bounded_nondecreasing_engineering_delays(failures: int, minutes: int) -> None:
+def test_failures_have_bounded_nondecreasing_engineering_delays(
+    failures: int, minutes: int
+) -> None:
     assert backoff_ns(failures) == minutes * 60 * NS_PER_S
 
 

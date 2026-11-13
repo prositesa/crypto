@@ -593,3 +593,82 @@ def decode_status_reply_v2(raw: bytes) -> StatusOutputV2 | StatusRefusedV2:
     if encode_status_reply_v2(value) != raw:
         raise StatusProtocolError("invalid current STATUS reply encoding")
     return value
+
+
+@dataclass(frozen=True, slots=True)
+class StatusBindingV2:
+    """Current-account metadata DATA; native AccountBindings owns its proof."""
+
+    provider_id: str
+    runner_uid: int
+    cli_uid: int
+    request: AccountStatusRequestV2
+    issued_mono_ns: int
+    expires_mono_ns: int
+    boot_id: str
+    time_namespace: str
+    start_nonce: str
+    purpose: str
+    account_add_record_hash: str
+    activation_record_hash: str
+    context_generation: int
+    stable_installation_sha256: str
+    observed_installation_sha256: str
+
+    @property
+    def context_ref(self) -> str:
+        return "status/" + self.provider_id + ".json"
+
+    def __post_init__(self) -> None:
+        _text(self.provider_id, _TOKEN)
+        encode_status_request_v2(self.request)
+        if (
+            _count(self.cli_uid, _MAX_NS) == 0
+            or _count(self.runner_uid, _MAX_NS) != self.cli_uid + 30
+            or type(self.purpose) is not str
+            or self.purpose != "STARTUP"
+            or _count(self.context_generation, _MAX_NS) == 0
+        ):
+            raise StatusProtocolError("invalid current STATUS binding")
+        issued = _count(self.issued_mono_ns, _MAX_NS)
+        expires = _count(self.expires_mono_ns, _MAX_NS)
+        if not 0 < expires - issued <= 300000 * 1_000_000:
+            raise StatusProtocolError("invalid current STATUS lifetime")
+        _text(self.boot_id, _BOOT)
+        _text(self.time_namespace, _DOMAIN)
+        _text(self.start_nonce, _NONCE)
+        for digest in (
+            self.account_add_record_hash,
+            self.activation_record_hash,
+            self.stable_installation_sha256,
+            self.observed_installation_sha256,
+        ):
+            _text(digest, _SHA)
+
+
+class StatusBindingPortV2(Protocol):
+    async def for_current_status(
+        self, profile: LaunchProfile, request: AccountStatusRequestV2
+    ) -> StatusBindingV2: ...
+
+    async def revalidate_current_status(
+        self, binding: StatusBindingV2, profile: LaunchProfile
+    ) -> StatusBindingV2:
+        """Cached native proof only; no nested CLOCK after Root authentication."""
+        ...
+
+
+def validate_status_binding_v2(
+    binding: StatusBindingV2, profile: LaunchProfile, request: AccountStatusRequestV2
+) -> None:
+    if type(binding) is not StatusBindingV2 or type(profile) is not LaunchProfile:
+        raise StatusProtocolError("invalid current STATUS binding type")
+    binding.__post_init__()
+    profile.require_ready()
+    encode_status_request_v2(request)
+    if binding.request != request or (binding.provider_id, binding.runner_uid, binding.cli_uid) != (
+        profile.provider,
+        profile.runner_uid,
+        profile.cli_uid,
+    ):
+        raise StatusProtocolError("foreign current STATUS binding")

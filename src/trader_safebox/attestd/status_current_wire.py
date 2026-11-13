@@ -6,7 +6,11 @@ from dataclasses import asdict
 from typing import cast
 
 from trader_safebox.attestd.helper_client import HelperHeldError
-from trader_safebox.attestd.status_protocol import AccountStatusRequestV1, _object
+from trader_safebox.attestd.status_protocol import (
+    AccountStatusRequestV1,
+    AccountStatusRequestV2,
+    _object,
+)
 from trader_safebox.gate.attest import canonical
 
 CAP = 4096
@@ -50,6 +54,37 @@ def decode_reply(payload: bytes, nonce: str) -> dict[str, object]:
         condition=set(value) == {"format", "nonce", "identity"}
         and value["format"] == "brain.status-current.reply.v1"
         and value["nonce"] == nonce
+        and type(value["identity"]) is dict
+    )
+    return cast("dict[str, object]", value["identity"])
+
+
+def encode_request_v2(
+    provider: str, start_nonce: str, nonce: str, check: AccountStatusRequestV2
+) -> bytes:
+    require(condition=type(check) is AccountStatusRequestV2)
+    check.__post_init__()
+    require(condition=all(type(value) is str for value in (provider, start_nonce, nonce)))
+    result = canonical(
+        {
+            "format": "brain.status-current.request.v2",
+            "provider_id": provider,
+            "start_nonce": start_nonce,
+            "nonce": nonce,
+            "check": {"operation_version": 2, **asdict(check)},
+        }
+    )
+    require(condition=0 < len(result) <= CAP)
+    return result
+
+
+def decode_reply_v2(payload: bytes, nonce: str) -> dict[str, object]:
+    require(condition=type(payload) is bytes and 0 < len(payload) <= CAP)
+    value = _object(payload)
+    require(
+        condition=set(value) == {"format", "nonce", "identity"}
+        and value["format"] == "brain.status-current.reply.v2"
+        and type(value["nonce"]) is str and value["nonce"] == nonce
         and type(value["identity"]) is dict
     )
     return cast("dict[str, object]", value["identity"])

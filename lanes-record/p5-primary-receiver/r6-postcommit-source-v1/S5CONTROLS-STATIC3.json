@@ -1,0 +1,39 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\r\n",
+    "stderr": ""
+  }
+]

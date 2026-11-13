@@ -1,0 +1,36 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "exit": 1,
+    "stdout": "unformatted: File would be reformatted\n    --> tests\\unit\\service\\test_native_paper_system_journal.py:1721:23\n     |\n1720 |\n     -     def retire_return(\n     -         self, code: CodeType, _offset: int, result: object, frame: FrameType\n     -     ) -> None:\n1721 +     def retire_return(self, code: CodeType, _offset: int, result: object, frame: FrameType) -> None:\n1722 |         if frame.f_locals[\"work\"] is not self.work:\n--------------------------------------------------------------------------------\n1805 |         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, observation.capture)\n1806 +\n1807 |         # One PY_RETURN callback selects the two defining original operations.\n--------------------------------------------------------------------------------\n1861 |     \"\"\"Omitting committed accounting, source/error custody or retirement turns RED.\"\"\"\n1862 +\n1863 |     async def scenario() -> None:\n     |\n\n1 file would be reformatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "tests/unit/service/test_native_paper_system_journal.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\r\n",
+    "stderr": ""
+  }
+]

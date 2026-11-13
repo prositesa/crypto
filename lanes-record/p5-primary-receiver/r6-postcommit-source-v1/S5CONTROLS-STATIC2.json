@@ -1,0 +1,39 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 1,
+    "stdout": "pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n   --> tests\\unit\\service\\test_native_paper_primary_observed.py:798:9\n    |\n797 |       async def scenario() -> None:\n798 | /         with pytest.raises(\n799 | |             NativePaperFinancialUnavailableError, match=\"^PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT$\"\n800 | |         ):\n801 | |             async with (\n802 | |                 read_cases._active_case(initial_inputs, monkeypatch) as active,\n803 | |                 system_cases._actual_setting_chain(active, initial_inputs) as actual,\n804 | |             ):\n805 | |                 deadline = await _prepare_original_primary_for_source_error(actual)\n806 | |                 _origin, binding = defining_source._economic_bound(active.case.financial)\n807 | |                 economic = binding.economic\n808 | |                 assert economic is not None\n809 | |                 with system_cases._fail_actual_post_full_source(\n810 | |                     active.case, \"primary_observed\"\n811 | |                 ) as observed:\n812 | |                     with pytest.raises(system_cases._PostFullSourceError) as caught:\n813 | |                         await actual.engine.submit(actual.original.intent, deadline_ns=deadline)\n814 | |                     await system_cases._assert_failed_full_retirement(observed, caught.value)\n815 | |                 key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)\n816 | |                 machine = active.case.owner.machine_snapshot()\n817 | |                 assert dict(machine.dispatch_states)[key] == \"SENT\"\n818 | |                 order = TypeAdapter(OrderRecord).validate_json(\n819 | |                     dict(machine.orders)[key], strict=True\n820 | |                 )\n821 | |                 assert order.state is OrderState.ACKED\n822 | |                 assert order.cumulative_quantity == 0\n823 | |                 assert len(economic.operations) == 1\n824 | |                 operation = next(iter(economic.operations.values()))\n825 | |                 assert type(operation) is defining_source._EconomicOperation\n826 | |                 completion = operation.phase.primary\n827 | |                 assert completion is not None\n828 | |                 assert completion.progress.pending is not None\n829 | |                 assert completion.progress.finished is False\n830 | |                 assert economic.primary_results[id(operation)] is completion\n831 | |                 assert economic.failures[-1] is caught.value\n832 | |                 assert economic.issued[id(operation)][0] is operation\n833 | |                 events = await actor_cases._actual_paper_risk_events(active)\n834 | |                 assert machine.publication_id == events[-1][0]\n835 | |                 assert events[-1][1].plan_origin_json is not None\n836 | |                 origin = _primary_observed_data(events[-1][1].plan_origin_json)\n837 | |                 assert origin[\"dispatch_json\"] == dict(machine.dispatches)[key]\n    | |_______________________________________________________________________________^\n838 |\n839 |       asyncio.run(scenario())\n    |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\service\\test_native_paper_primary_observed.py:799:57\n    |\n797 |     async def scenario() -> None:\n798 |         with pytest.raises(\n799 |             NativePaperFinancialUnavailableError, match=\"^PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT$\"\n    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n800 |         ):\n801 |             async with (\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_primary_observed.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\r\n",
+    "stderr": ""
+  }
+]

@@ -16,10 +16,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.brain.test_budget import P
 from tests.unit.dash import test_core as native_core
 from tests.unit.dash import test_devices as device_data
 from tests.unit.dash import test_security as native_security
 from trader_dash import app
+from trader_dash.core import PortalCoreClient
+from trader_dash.security import MAX_BODY_BYTES, PAIR_PATH, AdmissionRefusedError
 from trader_domain.brain_portal_view import BrainPortalView
 from trader_domain.clock import NS_PER_MS
 from trader_domain.portal_devices import token_digest
@@ -32,12 +35,13 @@ if TYPE_CHECKING:
     from fastapi import FastAPI
     from starlette.types import Message, Send
 
+    from trader.sys.service.server import PeerIdentity, PeerSocket
     from trader_dash.devices import DeviceCustody
     from trader_dash.security import PortalSecurity
     from trader_domain.clock import ManualClock
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
-PATH = "/api/v1/brains/" + native_core.P.value
+PATH = "/api/v1/brains/" + P.value
 
 
 @dataclass
@@ -46,30 +50,37 @@ class Result:
 
     @property
     def status(self) -> int:
-        value: object = next(row["status"] for row in self.messages if row["type"] == "http.response.start")
+        value: object = next(
+            row["status"] for row in self.messages if row["type"] == "http.response.start"
+        )
         assert type(value) is int
         return value
 
     @property
     def headers(self) -> dict[bytes, bytes]:
-        return dict(next(row["headers"] for row in self.messages if row["type"] == "http.response.start"))
+        return dict(
+            next(row["headers"] for row in self.messages if row["type"] == "http.response.start")
+        )
 
     @property
     def body(self) -> bytes:
-        return b"".join(row.get("body", b"") for row in self.messages if row["type"] == "http.response.body")
+        return b"".join(
+            row.get("body", b"") for row in self.messages if row["type"] == "http.response.body"
+        )
 
 
 async def exchange(
     application: FastAPI,
-    path: str = PATH,
+    target: str = PATH,
     *,
     method: str = "GET",
     cookie: str | None = None,
     body: bytes = b"",
-    query: bytes = b"",
     headers: tuple[tuple[bytes, bytes], ...] = (),
     delivery: Send | None = None,
 ) -> Result:
+    path, _separator, query_text = target.partition("?")
+    query = query_text.encode("ascii")
     raw_headers = [(b"host", b"172.31.0.2:8443"), *headers]
     if cookie is not None:
         raw_headers.append((b"cookie", cookie.encode("ascii")))
@@ -89,11 +100,22 @@ async def exchange(
         sent.append(message)
 
     await application(
-        {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
-         "method": method, "scheme": "https", "path": path, "raw_path": path.encode("ascii"),
-         "root_path": "", "query_string": query, "headers": raw_headers,
-         "client": ("192.168.0.100", 53000), "server": ("172.31.0.2", 8443)},
-        receive, send,
+        {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": method,
+            "scheme": "https",
+            "path": path,
+            "raw_path": path.encode("ascii"),
+            "root_path": "",
+            "query_string": query,
+            "headers": raw_headers,
+            "client": ("192.168.0.100", 53000),
+            "server": ("172.31.0.2", 8443),
+        },
+        receive,
+        send,
     )
     return Result(sent)
 
@@ -111,13 +133,19 @@ class HTTPData:
     async def pair(self) -> tuple[str, str]:
         issued = self.custody.issue_pairing()  # Original issuance DATA, no deploy peer claim.
         reply = await exchange(
-            self.application, app.PAIR_PATH, method="POST",
+            self.application,
+            PAIR_PATH,
+            method="POST",
             body=json.dumps({"code": issued.code}).encode("utf-8"),
-            headers=((b"origin", b"https://172.31.0.2:8443"),
-                     (b"sec-fetch-site", b"same-origin"),
-                     (b"content-type", b"application/json")),
+            headers=(
+                (b"origin", b"https://172.31.0.2:8443"),
+                (b"sec-fetch-site", b"same-origin"),
+                (b"content-type", b"application/json"),
+            ),
         )
         assert reply.status == 200
+        assert reply.headers[b"set-cookie"].endswith(b"; HttpOnly; Secure; SameSite=Strict; Path=/")
+        assert reply.headers[b"cache-control"] == b"no-store"
         cookie = reply.headers[b"set-cookie"].decode("ascii").split(";", 1)[0]
         content = json.loads(reply.body)
         assert list(content) == ["csrf"]
@@ -127,11 +155,16 @@ class HTTPData:
 
     def observation(self) -> tuple[object, ...]:
         return (
-            device_data._dc_files(self.root), self.custody.revision(),
-            self.custody.records(), self.entropy.counter,
-            self.native.journal.tip, self.native.files.generation,
-            tuple(self.native.runtime._outbox), self.native.runtime.budget.view(native_core.P),
-            self.native.client._cleanup, self.native.client._busy,
+            device_data._dc_files(self.root),
+            self.custody.revision(),
+            self.custody.records(),
+            self.entropy.counter,
+            self.native.journal.tip,
+            self.native.files.generation,
+            tuple(self.native.runtime._outbox),
+            self.native.runtime.budget.view(P),
+            self.native.client._cleanup,
+            self.native.client._busy,
         )
 
 
@@ -140,8 +173,15 @@ async def http_data(tmp_path: Path, patch: pytest.MonkeyPatch) -> AsyncIterator[
     async with native_core.portal_case(tmp_path, patch) as core:
         with native_security.owners(tmp_path) as (custody, security, clock, entropy):
             application = app.compose_http_app(security, core.client)
-            yield HTTPData(application, core, custody, security, clock, entropy,
-                           tmp_path / "native-custody-DATA")
+            yield HTTPData(
+                application,
+                core,
+                custody,
+                security,
+                clock,
+                entropy,
+                tmp_path / "native-custody-DATA",
+            )
 
 
 def test_original_paired_http_read_reaches_native_core_without_mutation(
@@ -178,13 +218,13 @@ def test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core(
         async with http_data(tmp_path, monkeypatch) as value:
             cookie, _csrf = await value.pair()
             await exchange(value.application, cookie=cookie)
-            candidate = cookie
+            candidate: str | None = cookie
             if attack == "missing":
                 candidate = None
             elif attack == "malformed":
                 candidate = "__Host-trader_dev=bad-DATA"
             elif attack == "duplicate":
-                candidate += "; " + cookie
+                candidate = cookie + "; " + cookie
             elif attack == "revoked":
                 value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
             else:
@@ -204,13 +244,19 @@ def test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core(
 
 @pytest.mark.parametrize(
     ("headers", "method", "expected"),
-    [(((b"host", b"foreign-DATA"),), "GET", 400),
-     (((b"sec-fetch-site", b"cross-site"),), "GET", 403),
-     ((), "HEAD", 405), ((), "POST", 405)],
+    [
+        (((b"host", b"foreign-DATA"),), "GET", 400),
+        (((b"sec-fetch-site", b"cross-site"),), "GET", 403),
+        ((), "HEAD", 405),
+        ((), "POST", 405),
+    ],
 )
 def test_original_host_and_method_refusals_precede_private_effects(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-    headers: tuple[tuple[bytes, bytes], ...], method: str, expected: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    headers: tuple[tuple[bytes, bytes], ...],
+    method: str,
+    expected: int,
 ) -> None:
     async def run() -> None:
         async with http_data(tmp_path, monkeypatch) as value:
@@ -225,8 +271,16 @@ def test_original_host_and_method_refusals_precede_private_effects(
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("query", [b"unknown=x", b"page_size=1&page_size=2", b"page_size=true",
-                                    b"provider_id=CODEX_CLI", b"page_size=9999999"])
+@pytest.mark.parametrize(
+    "query",
+    [
+        b"unknown=x",
+        b"page_size=1&page_size=2",
+        b"page_size=true",
+        b"provider_id=CODEX_CLI",
+        b"page_size=9999999",
+    ],
+)
 def test_closed_query_refuses_without_empty_success_or_state_change(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: bytes
 ) -> None:
@@ -234,7 +288,9 @@ def test_closed_query_refuses_without_empty_success_or_state_change(
         async with http_data(tmp_path, monkeypatch) as value:
             cookie, _csrf = await value.pair()
             before = value.observation()
-            reply = await exchange(value.application, cookie=cookie, query=query)
+            reply = await exchange(
+                value.application, PATH + "?" + query.decode("ascii"), cookie=cookie
+            )
             after = value.observation()
             healthy = await exchange(value.application, cookie=cookie)
             assert reply.status == 400
@@ -288,10 +344,13 @@ def test_actual_revoke_at_response_start_blocks_private_body_send(
                 if message["type"] == "http.response.start":
                     value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
 
-            with pytest.raises(app.AdmissionRefusedError):
+            with pytest.raises(AdmissionRefusedError):
                 await exchange(value.application, cookie=cookie, delivery=actual_send)
-            observed = (tuple(row["type"] for row in sent), value.native.client._cleanup,
-                        value.native.client._busy)
+            observed = (
+                tuple(row["type"] for row in sent),
+                value.native.client._cleanup,
+                value.native.client._busy,
+            )
             new_cookie, _new_csrf = await value.pair()
             healthy = await exchange(value.application, cookie=new_cookie)
             # A sent status cannot be retracted. No private BODY was sent.
@@ -337,15 +396,17 @@ def test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract(
             origin = b"https://172.31.0.2:8443" if attack != "origin" else b"https://foreign-DATA"
             media = b"application/json" if attack != "media" else b"text/plain"
             if attack == "oversize":
-                body = b"x" * (app.MAX_BODY_BYTES + 1)
+                body = b"x" * (MAX_BODY_BYTES + 1)
             headers = ((b"origin", origin), (b"content-type", media))
             if attack == "replay":
-                accepted = await exchange(value.application, app.PAIR_PATH, method="POST",
-                                          body=body, headers=headers)
+                accepted = await exchange(
+                    value.application, PAIR_PATH, method="POST", body=body, headers=headers
+                )
                 assert accepted.status == 200
             before = value.observation()
-            reply = await exchange(value.application, app.PAIR_PATH, method="POST",
-                                   body=body, headers=headers)
+            reply = await exchange(
+                value.application, PAIR_PATH, method="POST", body=body, headers=headers
+            )
             after = value.observation()
             assert reply.status in (400, 403, 415)
             assert b"set-cookie" not in reply.headers
@@ -356,9 +417,9 @@ def test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract(
 
 
 @contextmanager
-def core_reads(client: app.PortalCoreClient) -> Iterator[list[str]]:
+def core_reads(client: PortalCoreClient) -> Iterator[list[str]]:
     previous = sys.getprofile()
-    code = app.PortalCoreClient.read.__code__
+    code = PortalCoreClient.read.__code__
     calls: list[str] = []
 
     def observe(frame: FrameType, event: str, _arg: object) -> None:
@@ -381,13 +442,17 @@ def test_actual_revoke_on_original_core_completion_blocks_private_http_reply(
             cookie, _csrf = await value.pair()
             await exchange(value.application, cookie=cookie)
             previous = sys.getprofile()
-            code = app.PortalCoreClient.read.__code__
+            code = PortalCoreClient.read.__code__
             observed: list[str] = []
 
             def at_completion(frame: FrameType, event: str, result: object) -> None:
-                if (event == "return" and frame.f_code is code
-                        and frame.f_locals.get("self") is value.native.client
-                        and type(result) is BrainPortalView and not observed):
+                if (
+                    event == "return"
+                    and frame.f_code is code
+                    and frame.f_locals.get("self") is value.native.client
+                    and type(result) is BrainPortalView
+                    and not observed
+                ):
                     observed.append("ORIGINAL_COMPLETED_CORE_READ_DATA")
                     value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
 
@@ -403,6 +468,56 @@ def test_actual_revoke_on_original_core_completion_blocks_private_http_reply(
             assert reply.status == 403
             assert b"accounts" not in reply.body
             assert cleanup == (None, False)
+            assert healthy.status == 200
+
+    asyncio.run(run())
+
+
+def test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with http_data(tmp_path, monkeypatch) as value:
+            cookie, _csrf = await value.pair()
+            entered, release = asyncio.Event(), asyncio.Event()
+            original = value.native.service._admin_frame
+
+            async def pause(
+                frame: bytes,
+                identity: PeerIdentity,
+                peer: PeerSocket,
+                writer: asyncio.StreamWriter,
+            ) -> bool:
+                entered.set()
+                await release.wait()
+                return await original(frame, identity, peer, writer)
+
+            with monkeypatch.context() as leaf:
+                leaf.setattr(value.native.service, "_admin_frame", pause)
+                reading = asyncio.create_task(exchange(value.application, cookie=cookie))
+                try:
+                    async with asyncio.timeout(5):
+                        await entered.wait()
+                    before = value.observation()
+                    with core_reads(value.native.client) as calls:
+                        malformed = await exchange(
+                            value.application, cookie=cookie, headers=((b"host", b"foreign-DATA"),)
+                        )
+                        unpaired = await exchange(value.application)
+                        busy = await exchange(value.application, cookie=cookie)
+                    after = value.observation()
+                finally:
+                    release.set()
+                    results = await asyncio.gather(reading, return_exceptions=True)
+            healthy = await exchange(value.application, cookie=cookie)
+            assert malformed.status == 400
+            assert unpaired.status == 403
+            assert busy.status == 503
+            assert calls == []
+            assert before == after
+            assert len(results) == 1
+            assert isinstance(results[0], Result)
+            assert results[0].status == 200
             assert healthy.status == 200
 
     asyncio.run(run())

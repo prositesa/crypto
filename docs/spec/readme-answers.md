@@ -1938,3 +1938,7 @@ The user said: «خفف اعتمادك على كلاودي شوي». Decision RE
 
 
 P17 migration acceptance includes visual parity of representative existing/new pages across Arabic RTL, English LTR, mobile and keyboard/accessibility, preserving semantic stale/UNKNOWN/error/risk-control states. Any accessibility/responsive refinement stays consistent with the chosen style; a new visual direction needs a later explicit decision. React/framework/Lightweight Charts, static router serving, P18-20 qualification and original CSP/local assets/financial authority remain as approved. No change to phases5/6, no product code/install/gate replay or new source lease in this reaffirmation.
+
+## 2026-11-13 - Document every action while completing Phase 5
+
+Decision DOCUMENT-EVERY-ACTION-20261113: the user reaffirmed documenting everything done during the continuation. Every meaningful source edit, command/check result, failure, review disposition, merge or deployment is recorded as it happens with the actual status, exact source/evidence, owner, remaining work and next step. Keep the existing HANDOFF Now/work-board/summary in the same commit as each result; retain detailed action/evidence logs inside the original project at their existing logical paths. Preserve failed/interrupted/unknown results without promoting them to acceptance, reuse passed evidence, and carry cache/workflow/shared memory through the existing synchronizer. No transcripts or credentials are copied into these records. This adds no phase-closure waiver or new runtime authority.

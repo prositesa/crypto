@@ -781,6 +781,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Preserve the effective phase owner of every real exchange/PAPER write: route VenueWrites through the original execution dispatcher, retaining the same issued token/request/task/deadline and producer custody. A new service path is not a reason to widen scope grants or suppress the scope scanner. When a captured dispatcher role is added, qualify replacement before consumer import as well as its genuine write path.
 
+- Hostile replacement of a heap type __new__ may alter CPython tp_new after its Python namespace is restored. Isolate that control in a bounded fresh interpreter with the unchanged genuine Core/refusal/no-write assertions; qualify a genuine parent constructor afterward. Require child exit, expected output and empty diagnostic stderr rather than accepting a marker while dropping unraisable/thread errors. Never repair test contamination by weakening product allocation or factory guards.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

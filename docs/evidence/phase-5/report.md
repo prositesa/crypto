@@ -106,8 +106,22 @@ The paired Store fence checks original operations and cell contents before
 delegation. Builders are sealed; no weak GC, raw mutator or Source grant.
 Configured Ruff3 and final Mypy5 PASS3/f532/full2085 physical context held;
 independent integrated source reviewa7ef plus guard delta8ac is CLOSED0.
-Earlier RED5/5/1 typing results remain historical. New1+old4 actual Linux
-controls and composed current pre-gate remain pending; no whole-HYG/phase pass.
+Earlier RED5/5/1 typing results remain historical. Composed117 current default pre-gate passed0/207, all2589metadata/2588publicRAW
+held, result934d36fb. Original changed-dependency QUERY cold metadata control
+passed1/CLEAN11.9s, Root4479a411; original constructors/boot-role refusal and
+metadata checks all remain. New1+other3 genuine cases remain UNRUN pending
+original approval. No whole-HYG/phase pass.
+
+Causal preflight6b5f identifies two original fixture composition defects: a fixed
+unit-test intent is reused at real-time ingress, and HubRiskInputs.quote always
+returns volume=None, which the collector copies into LiquidityFacts. The actual
+L0 liquidity predicate must reject that missing observation. A real observed
+last24h quote-volume producer is absent from the current MarketClient/Hub; its
+read-only endpoint/schema/weight contract and smallest source lease are being
+qualified before repair. No hardcoded favorable data, candle proxy, old-intent
+restamping or limit changes are authorized. Initial stale-market/CALC causes and
+the actual Stale constructor remain unqualified, so these defects alone are not
+claimed to explain every failure or establish a cure.
 
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.

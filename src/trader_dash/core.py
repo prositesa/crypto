@@ -24,6 +24,7 @@ from trader_domain.health_wire import FRAME_HEADER_BYTES, WireError, frame_lengt
 _CORE_UID: Final = 1001
 _PORTAL_UID: Final = 1002
 _SOCKET_MODE: Final = 0o660
+_VERSION: Final = 2
 _TIMEOUT_S: Final = 5.0
 _DIRECTORY: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _PEER: Final = struct.Struct("3i")
@@ -68,13 +69,9 @@ class _Endpoint:
             and self.path.name == "core.sock"
             and ".." not in self.path.parts
         )
-        descriptor = os.open("/", _DIRECTORY)
-        self.directories.append((descriptor, _identity(os.fstat(descriptor))))
-        _directory(os.fstat(descriptor))
+        descriptor = self._open_directory("/")
         for name in self.path.parts[1:-1]:
-            descriptor = os.open(name, _DIRECTORY, dir_fd=descriptor)
-            self.directories.append((descriptor, _identity(os.fstat(descriptor))))
-            _directory(os.fstat(descriptor))
+            descriptor = self._open_directory(name, parent=descriptor)
         info = os.stat(self.path.name, dir_fd=descriptor, follow_symlinks=False)
         _require(
             condition=stat.S_ISSOCK(info.st_mode)
@@ -85,6 +82,20 @@ class _Endpoint:
         self.socket_identity = _identity(info)
         self.check()
 
+    def _open_directory(self, name: str, *, parent: int | None = None) -> int:
+        descriptor = os.open(name, _DIRECTORY, dir_fd=parent)
+        try:
+            info = os.fstat(descriptor)
+        except BaseException as primary:
+            try:
+                os.close(descriptor)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        self.directories.append((descriptor, _identity(info)))
+        _directory(info)
+        return descriptor
+
     def check(self) -> None:
         _require(condition=os.geteuid() == _PORTAL_UID and bool(self.directories))
         for index, (descriptor, original) in enumerate(self.directories):
@@ -92,7 +103,7 @@ class _Endpoint:
             _directory(info)
             _require(condition=_identity(info) == original)
             path_info = (
-                os.stat("/", follow_symlinks=False)
+                Path("/").stat(follow_symlinks=False)
                 if index == 0
                 else os.stat(
                     self.path.parts[index],
@@ -116,7 +127,7 @@ class _Endpoint:
             try:
                 _require(condition=_identity(os.fstat(descriptor)) == original)
                 os.close(descriptor)
-            except BaseException as error:
+            except BaseException as error:  # noqa: BLE001 -- Retain first failure while attempting every actual owned descriptor.
                 retained.append((descriptor, original))
                 if failure is None:
                     failure = error
@@ -149,7 +160,13 @@ async def _close_exchange(writer: asyncio.StreamWriter | None, endpoint: _Endpoi
             writer.close()
             async with asyncio.timeout(_TIMEOUT_S):
                 await writer.wait_closed()
-    finally:
+    except BaseException as primary:
+        try:
+            endpoint.close()
+        except BaseException as secondary:
+            raise primary from secondary
+        raise
+    else:
         endpoint.close()
 
 
@@ -161,10 +178,12 @@ class PortalCoreClient:
     """
 
     def __init__(self, path: Path) -> None:
-        _require(
-            condition=isinstance(path, Path) and path.is_absolute() and path.name == "core.sock"
-        )
-        self._path = path
+        raw_path: object = path
+        _require(condition=isinstance(raw_path, Path))
+        if not isinstance(raw_path, Path):
+            raise PortalCoreRefusedError
+        _require(condition=raw_path.is_absolute() and raw_path.name == "core.sock")
+        self._path = raw_path
         self._busy = False
         self._closed = False
         self._cleanup: asyncio.Task[None] | None = None
@@ -183,7 +202,7 @@ class PortalCoreClient:
                     raise primary from secondary
             raise
         finally:
-            if task.done():
+            if task.done() and not task.cancelled() and task.exception() is None:
                 self._cleanup = None
 
     async def read(self, query: PortalRead) -> BrainPortalView:
@@ -221,16 +240,15 @@ class PortalCoreClient:
                     header = await reader.readexactly(FRAME_HEADER_BYTES)
                     body = await reader.readexactly(frame_length(header))
                     reply = aw.decode_reply(header + body)
-                    _require(condition=reply.request_id == message.request_id and reply.v == 2)
+                    _require(
+                        condition=reply.request_id == message.request_id and reply.v == _VERSION
+                    )
                     if type(reply) is aw.AdminRefusedV2:
                         raise PortalCoreRefusedError
                     _require(condition=type(reply) is aw.AdminPortalStateV2)
                     if type(reply) is not aw.AdminPortalStateV2:
                         raise PortalCoreRefusedError
-                    _require(
-                        condition=reply.projection == message.projection
-                        and reply.query == native_query
-                    )
+                    _require(condition=reply.query == native_query)
                     _require(condition=await reader.read(1) == b"")
                     _require(condition=_peer(writer, endpoint) == original)
                     result = reply.view
@@ -255,9 +273,21 @@ class PortalCoreClient:
     async def close(self) -> None:
         self.begin_close()
         task = self._operation
+        primary: BaseException | None = None
         if task is not None and task is not asyncio.current_task():
             task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
-        cleanup = self._cleanup
-        if cleanup is not None:
-            await asyncio.shield(cleanup)
+            result = await asyncio.gather(task, return_exceptions=True)
+            if isinstance(result[0], BaseException) and not isinstance(
+                result[0], asyncio.CancelledError
+            ):
+                primary = result[0]
+        try:
+            cleanup = self._cleanup
+            if cleanup is not None:
+                await asyncio.shield(cleanup)
+        except BaseException as secondary:
+            if primary is not None:
+                raise primary from secondary
+            raise
+        if primary is not None:
+            raise primary

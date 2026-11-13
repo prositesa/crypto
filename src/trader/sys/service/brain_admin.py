@@ -699,7 +699,7 @@ class _PortalBinding:
     def of(
         cls, projection: BrainPortalProjection, runtime: BrainRuntime, files: SettingsFile
     ) -> _PortalBinding:
-        from trader.sys.service.brain_portal_view import BrainPortalProjection
+        from trader.sys.service.brain_portal_view import BrainPortalProjection  # noqa: PLC0415 -- Concrete cyclic owner is imported only after SettingsFile exists.
 
         if type(projection) is not BrainPortalProjection:
             raise PrivateProjectionRefusedError
@@ -726,7 +726,7 @@ class _PortalBinding:
         value.check(runtime, files)
         return value
 
-    def check(self, runtime: BrainRuntime, files: SettingsFile) -> None:
+    def _sources_current(self) -> None:
         for name, raw, function, code, bindings in self.sources:
             if (
                 getattr_static(self.kind, name, None) is not raw
@@ -734,6 +734,9 @@ class _PortalBinding:
                 or any(function.__globals__.get(key) is not original for key, original in bindings)
             ):
                 raise PrivateProjectionRefusedError
+
+    def check(self, runtime: BrainRuntime, files: SettingsFile) -> None:
+        self._sources_current()
         projection = self.projection
         if (
             type(projection) is not self.kind
@@ -752,18 +755,26 @@ class _PortalBinding:
                     or bound.__func__ is not function
                 ):
                     raise PrivateProjectionRefusedError
-        self.kind._check(projection)
+        self.sources[1][2](projection)
+        self._sources_current()
 
     def read(
         self, request: aw.AdminPortalReadV2, runtime: BrainRuntime, files: SettingsFile
     ) -> aw.AdminPortalStateV2:
         self.check(runtime, files)
         try:
-            view = self.kind.read(self.projection, request.query)
+            view = self.sources[6][2](self.projection, request.query)
         except BaseException as primary:
             try:
                 self.check(runtime, files)
-            except (OSError, ValueError, RuntimeRefusedError):
+            except (
+                OSError,
+                ValueError,
+                TypeError,
+                SettingsRefusedError,
+                JournalBrokenError,
+                RuntimeRefusedError,
+            ):
                 BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
             raise
         self.check(runtime, files)
@@ -1357,7 +1368,7 @@ class BrainAdmin:
         )
 
     def _dispatch(self, native: aw.AdminRequest) -> aw.AdminReply:
-        if type(native) is aw.AdminPortalReadV2:
+        if isinstance(native, aw.AdminPortalReadV2):
             if self._portal is None:
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
             return self._portal.read(native, self._runtime, self._files)

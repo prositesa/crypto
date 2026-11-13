@@ -774,7 +774,9 @@ async def _prepare_original_primary_for_source_error(
             financial_before.records,
         )
         timeline.mark("conservation_return")
-        with diagnostics._observe_original_evaluate_fault(timeline=timeline):
+        with diagnostics._observe_original_evaluate_fault(
+            timeline=timeline, expected=(original.risk, original.intent, case.owner)
+        ):
             timeline.mark("before_intake")
             intake = await original.intake.evaluate(
                 original.intent,

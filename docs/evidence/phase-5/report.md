@@ -78,6 +78,18 @@ from the73 baseline remain open. New3 and retained actual clock declaration
 controls passed in the actual11-case result above after the current composed
 pre-gate. No whole-HYG pass.
 
+R13 associated return observation74b/44e is source-integrated, freeze8b657/Root
+source review7cc0 CLOSED0/Ruff2 and Mypy2/full2084 identity PASS. Existing one
+monitoring tool observes exact original decide/commit/capture_root returns with
+actual receiver/repository/canonical-intent/Task association and returned/local
+Root identity flags; no additional Clock or producer read/capture/getter. The
+original tests, runners, first deadline and decision oracles are unchanged.
+Current pre-gate then ONE original commit are NEXT; no first-return/root cause
+or functional cure is claimed. Strong QUERY registry ownership is a separate
+cache-only three-file candidate: fullsource/projection/static and semantic review
+retain evidence, final typing has a preserved redundant-check RED1 awaiting its
+narrow type-guard ordering repair. It is not installed or runtime-qualified.
+
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.
 R7 fixture227e partitions all16 negative helpers and their three-mode cross-product

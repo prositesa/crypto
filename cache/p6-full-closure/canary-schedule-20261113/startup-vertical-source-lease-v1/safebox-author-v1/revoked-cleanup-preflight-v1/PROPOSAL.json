@@ -1,0 +1,48 @@
+{
+  "baseline_frozen_sha256": "f0da73968fc6bf91528233797fdb8a8451a64fa8026c3f61d35dd665f860d92c",
+  "cause": [
+    "Original current _operate obtains actual terminal+drain+EOF, awaits same HelperSession.close, sets confirmed=True before _output_current.",
+    "A sent current operation revoked by Core retains its protected permit and becomes CANCELLING; pending_current_status refuses it for positive RPC2.",
+    "RPC2 currently has only positive exact format/nonce/identity. Core query refusal closes stream. SafeBox generic HelperHeldError/EOF cannot distinguish explicit native revocation from malformed transport/native proof failure.",
+    "Strict _output_current then emits no result. Native physical slot is correctly released, but Runner/Core retain unconfirmed debt without a correlated negative report."
+  ],
+  "existing_invariants": [
+    "Keep generic missing/changed permit/code clean-success controls holding; they prove no specific revocation.",
+    "Only confirmed original _collect/HelperSession.close can precede a retirement-only report.",
+    "Never catch arbitrary HelperHeld/EOF/ValueError/RuntimeError as Core revocation; no terminal reason or cleanup acknowledgement may be synthesized.",
+    "Existing original owned cancellation Event already yields output_stop CANCELLED with actual EXITED when a genuine late cancellation occurs. That is a deny-only local observation, not a claimed Root CANCELLED terminal."
+  ],
+  "minimal_proposal": {
+    "Core_producer": "ONLY actual original row/session/intent matching check/nonce in CANCELLING; UNKNOWN/missing/foreign/current-session failure remains HOLD/connection failure. Do not broaden pending_current_status positive availability.",
+    "Root_Core_companion": "Root determines exact Core runtime/query producer and real integration control lease. No author edits outside current2.",
+    "SafeBox_consumer": "After actual authenticated peer/closed frame/nonce/EOF/time fences, an exact native withdrawal disposition becomes a dedicated typed exception. Generic failures remain primary. Original _output_current catches ONLY that type after actual cleanup, sets its owned cancellation Event and output_stop CANCELLED; native terminal/outputs/hash/code remain original.",
+    "own_additional_companions_needed_before_edit": [
+      "src/trader_safebox/attestd/status_current_wire.py",
+      "src/trader_safebox/attestd/status_core_rpc.py",
+      "src/trader_safebox/attestd/status_protocol.py (additive exception only after exact f6b prefix; optional alternate existing private typed module)",
+      "src/trader_safebox/attestd/status_identity_rpc.py (only if explicit exception propagation/classification needed)",
+      "tests/safebox/attestd/test_current_status_context.py (closed negative frame/native transport controls)"
+    ],
+    "qualification_limit": "Missing/expired/deleted local permit or changed local release may fail positive local revalidation before RPC2; they cannot be silently reclassified as withdrawal. Any extension needs explicit current-owner protocol/controls.",
+    "reply": "Add ONE separately tagged closed withdrawn reply, with exact nonce/provider_id/start_nonce/check echo, no identity/readiness/permission. Positive exact20 reply remains unchanged.",
+    "request": "Existing authenticated RPC2 request unchanged."
+  },
+  "rejected_shortcuts": [
+    "Catch generic HelperHeld/EOF and set cancel: no proof of explicit withdrawal.",
+    "Return PROFILE_HELD/ACCOUNT_METADATA_REFUSED after arbitrary postflight error: could normalize unknown primary and misstate a pre-start refusal.",
+    "Allow positive current RPC2 while CANCELLING: relaxes positive fence."
+  ],
+  "source_changes": false,
+  "source_pins": {
+    "src/trader/agent/brain/runtime.py": "b699992285e0e3ef7d20b902d67fccc6ab40f507dba88badbbbed9334c476f56",
+    "src/trader/sys/service/brain_status_query.py": "1f9f799bebc0655dfbbdf6d001ca7b0c405c45e2440d47c30f0685547460f77c",
+    "src/trader_harness/supervisor/account_control.py": "2cfa4156cb8318f2a38032b7fca7513e6afacf274dce5ebd827e2ad67f1380ce",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/status_core_rpc.py": "353f908a68a73d5f67f30cfa7a9570167bbfceb6e72a74a12708eca1046777f3",
+    "src/trader_safebox/attestd/status_current_wire.py": "c7f5b61dffef6858ce7cd096cd257375d566d2e4c2db7f4ee80c10c8847036ef",
+    "src/trader_safebox/attestd/status_execution.py": "eae0b7de028107fc2dae50e2507f6f69b060d68eaf6505ecd2e0e8af4d629c42",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1"
+  },
+  "status": "SOURCE_FINDING_NO_EXECUTION_MEASUREMENT",
+  "tests": "ALL_UNRUN"
+}

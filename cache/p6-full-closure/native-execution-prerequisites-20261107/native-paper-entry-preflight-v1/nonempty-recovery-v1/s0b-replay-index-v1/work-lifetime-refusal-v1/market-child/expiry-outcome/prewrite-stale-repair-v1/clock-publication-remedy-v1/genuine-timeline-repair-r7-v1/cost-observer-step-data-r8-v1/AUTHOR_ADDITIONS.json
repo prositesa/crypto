@@ -1,0 +1,10 @@
+{
+  "function_scoped_kwargs": [
+    "test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+    "test_genuine_stale_refusal_matrix_retires_without_recollection"
+  ],
+  "original_call": "system_cases._actual_setting_chain(active, initial_inputs)",
+  "new_call": "system_cases._actual_setting_chain(active, initial_inputs, observe_cost=False)",
+  "helper_name": "_observe_original_decision_step",
+  "driver_call": "        _observe_original_decision_step(step)\n"
+}

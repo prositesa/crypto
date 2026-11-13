@@ -1,0 +1,483 @@
+complex-structure: `_operate` is too complex (13 > 12)
+   --> src\trader_safebox\attestd\status_execution.py:221:15
+    |
+219 |             self._abandoned.add(work)
+220 |
+221 |     async def _operate(  # noqa: PLR0912 -- Recheck late cancellation without changing existing cleanup/debt branches.
+    |               ^^^^^^^^
+222 |         self,
+223 |         profile: LaunchProfile,
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader_safebox\attestd\status_execution.py:221:15
+    |
+219 |             self._abandoned.add(work)
+220 |
+221 |     async def _operate(  # noqa: PLR0912 -- Recheck late cancellation without changing existing cleanup/debt branches.
+    |               ^^^^^^^^
+222 |         self,
+223 |         profile: LaunchProfile,
+    |
+
+complex-structure: `test_actual_denial_transport_requires_all_original_correlation_and_native_fences` is too complex (18 > 12)
+   --> tests\safebox\attestd\test_current_status_context.py:500:5
+    |
+498 |     "oversize", "peer", "early-eof", "late-path-swap",
+499 | ])
+500 | def test_actual_denial_transport_requires_all_original_correlation_and_native_fences(  # noqa: PLR0915 -- One owned socket lifetime i…
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+501 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+502 | ) -> None:
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:506:101
+    |
+504 |     custody_data(tmp_path, monkeypatch)
+505 |     if fault == "peer":
+506 |         monkeypatch.setattr(custody, "_CORE_UID", os.geteuid() + 1)  # Expected role DATA; real SO_PEERCRED untouched.
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+507 |     check = check_data(context_data(clock.monotonic_ns()))
+508 |     actual_check = custody.CoreCustody.check
+    |
+
+complex-structure: `run` is too complex (14 > 12)
+   --> tests\safebox\attestd\test_current_status_context.py:523:15
+    |
+521 |     monkeypatch.setattr(custody.CoreCustody, "check", custody_check)
+522 |
+523 |     async def run() -> None:
+    |               ^^^
+524 |         loop = asyncio.get_running_loop()
+525 |         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+    |
+
+too-many-statements: Too many statements (61 > 50)
+   --> tests\safebox\attestd\test_current_status_context.py:523:15
+    |
+521 |     monkeypatch.setattr(custody.CoreCustody, "check", custody_check)
+522 |
+523 |     async def run() -> None:
+    |               ^^^
+524 |         loop = asyncio.get_running_loop()
+525 |         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> tests\safebox\attestd\test_current_status_context.py:532:23
+    |
+530 |             listener.setblocking(False)  # noqa: FBT003 -- Real nonblocking owned listener.
+531 |
+532 |             async def serve() -> None:
+    |                       ^^^^^
+533 |                 peer, _ = await loop.sock_accept(listener)
+534 |                 with peer:
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:538:101
+    |
+536 |                         assert await loop.sock_recv(peer, 1) == b""
+537 |                         return
+538 |                     size = int.from_bytes(await _read_exact(peer, 4, now(clock) + 1_000_000_000, clock), "big")
+    |                                                                                                     ^^^^^^^^^^^
+539 |                     body = _object(await _read_exact(peer, size, now(clock) + 1_000_000_000, clock))
+540 |                     assert await loop.sock_recv(peer, 1) == b""
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:549:101
+    |
+547 |                     }
+548 |                     if fault in {"nonce", "provider", "start"}:
+549 |                         key = {"nonce": "nonce", "provider": "provider_id", "start": "start_nonce"}[fault]
+    |                                                                                                     ^^^^^^
+550 |                         reply[key] = "different"
+551 |                     elif fault in {"account", "operation", "context", "string-version", "bool-version", "sid"}:
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:551:101
+    |
+549 |                         key = {"nonce": "nonce", "provider": "provider_id", "start": "start_nonce"}[fault]
+550 |                         reply[key] = "different"
+551 |                     elif fault in {"account", "operation", "context", "string-version", "bool-version", "sid"}:
+    |                                                                                                     ^^^^^^^^^^^
+552 |                         changed = {"operation_version": 2, **asdict(check)}
+553 |                         if fault in {"account", "operation", "context"}:
+    |
+
+line-too-long: Line too long (141 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:554:101
+    |
+552 | …     changed = {"operation_version": 2, **asdict(check)}
+553 | …     if fault in {"account", "operation", "context"}:
+554 | …         changed[{"account": "account_id", "operation": "operation_id", "context": "context_sha256"}[fault]] = "different"
+    |                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+555 | …     elif fault == "sid":
+556 | …         changed["session_id"] = "sgn_" + "1" * 26
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:558:101
+    |
+556 |                             changed["session_id"] = "sgn_" + "1" * 26
+557 |                         else:
+558 |                             changed["operation_version"] = "2" if fault == "string-version" else True
+    |                                                                                                     ^
+559 |                         reply["check"] = changed
+560 |                     elif fault == "extra":
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:571:101
+    |
+569 |                         descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+570 |                         try:
+571 |                             peer.sendmsg([packet], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", descriptor))])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+572 |                         finally:
+573 |                             os.close(descriptor)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:577:101
+    |
+575 |                         await loop.sock_sendall(peer, packet)
+576 |                     if fault == "no-eof":
+577 |                         await asyncio.Event().wait()  # Actual EOF absent until owned task is cancelled.
+    |                                                                                                     ^^^^
+578 |
+579 |             before = len(tuple(Path("/proc/self/fd").iterdir()))  # noqa: ASYNC240 -- Immediate native FD fence.
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\safebox\attestd\test_current_status_native_execution.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | import asyncio
+11 | | import json
+12 | | import os
+13 | | import socket
+14 | | from pathlib import Path
+15 | | from contextlib import contextmanager
+16 | | from dataclasses import replace
+17 | | from typing import TYPE_CHECKING, cast
+18 | |
+19 | | import pytest
+20 | |
+21 | | from tests.safebox.attestd.test_account_status_operation import (
+22 | |     AccountsData,
+23 | |     IdentityData,
+24 | |     NoAttestsData,
+25 | |     NoCallsData,
+26 | | )
+27 | | from tests.safebox.attestd.test_account_status_protocol import request as signin_request
+28 | | from tests.safebox.attestd.test_current_status_context import binding_data, context_data
+29 | | from tests.safebox.attestd.test_status_core_custody import custody_data
+30 | | from tests.safebox.attestd.test_status_current_release import release_data
+31 | | from tests.safebox.attestd.test_execution import Pipes
+32 | | from tests.safebox.attestd.test_helper_client import frame, terminal
+33 | | from tests.safebox.attestd.test_helper_terminal_eof import _seen_terminal
+34 | | from tests.safebox.attestd.test_slots import profiles
+35 | | from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Genuine publisher f…
+36 | | from tests.unit.service.test_brain_current_status import (
+37 | |     current_denial_query,
+38 | |     install_forward_then_raise,
+39 | |     observe_forward_failure,
+40 | |     retire_current_from_native,
+41 | |     startup_data,
+42 | | )
+43 | | from trader_safebox.attestd import helper_client as transport
+44 | | from trader_safebox.attestd import accounts as context_owner
+45 | | from trader_safebox.attestd.output import read_sealed
+46 | | from trader_safebox.attestd.server import AttestServer
+47 | | from trader_safebox.attestd.slots import SlotPool
+48 | | from trader_safebox.attestd.identity import ContextIdentity
+49 | | from trader_safebox.attestd.status_core_rpc import StatusCoreRpc
+50 | | from trader_safebox.attestd.status_current_release import StatusCurrentRelease
+51 | | from trader_safebox.attestd.status_current_wire import CurrentStatusDeniedError
+52 | | from trader_safebox.attestd.status_execution import HelperStatusExecution, StatusCodeIdentity
+53 | | from trader_safebox.attestd.status_identity_rpc import StatusIdentityRpc
+54 | | from trader_safebox.attestd.status_protocol import (
+55 | |     AccountStatusRequestV2,
+56 | |     StatusBindingV2,
+57 | |     StatusNotStartedError,
+58 | |     StatusOutputV2,
+59 | |     StatusRefused,
+60 | |     StatusRefusedV2,
+61 | |     _object,
+62 | |     decode_status_reply_v2,
+63 | |     encode_status_reply_v2,
+64 | |     validate_status_binding_v2,
+65 | | )
+   | |_^
+66 |
+67 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+13 | import socket
+   - from pathlib import Path
+14 | from contextlib import contextmanager
+15 | from dataclasses import replace
+16 + from pathlib import Path
+17 | from typing import TYPE_CHECKING, cast
+--------------------------------------------------------------------------------
+28 | from tests.safebox.attestd.test_current_status_context import binding_data, context_data
+   - from tests.safebox.attestd.test_status_core_custody import custody_data
+   - from tests.safebox.attestd.test_status_current_release import release_data
+29 | from tests.safebox.attestd.test_execution import Pipes
+30 | from tests.safebox.attestd.test_helper_client import frame, terminal
+31 | from tests.safebox.attestd.test_helper_terminal_eof import _seen_terminal
+32 | from tests.safebox.attestd.test_slots import profiles
+33 + from tests.safebox.attestd.test_status_core_custody import custody_data
+34 + from tests.safebox.attestd.test_status_current_release import release_data
+35 | from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Genuine publisher files, native UID/mount leaves explicitly DATA.
+--------------------------------------------------------------------------------
+42 | )
+   - from trader_safebox.attestd import helper_client as transport
+43 | from trader_safebox.attestd import accounts as context_owner
+44 + from trader_safebox.attestd import helper_client as transport
+45 + from trader_safebox.attestd.identity import ContextIdentity
+46 | from trader_safebox.attestd.output import read_sealed
+47 | from trader_safebox.attestd.server import AttestServer
+48 | from trader_safebox.attestd.slots import SlotPool
+   - from trader_safebox.attestd.identity import ContextIdentity
+49 | from trader_safebox.attestd.status_core_rpc import StatusCoreRpc
+   |
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\safebox\attestd\test_current_status_native_execution.py:14:21
+   |
+12 | import os
+13 | import socket
+14 | from pathlib import Path
+   |                     ^^^^
+15 | from contextlib import contextmanager
+16 | from dataclasses import replace
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (106 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:651:101
+    |
+649 |         self.profile = self.table.for_peer(1133)
+650 |         self.slots = SlotPool(self.table)
+651 |         self.accounts = context_owner.AccountBindings(value.clock, self.table, identity=self.pipes.helper)
+    |                                                                                                     ^^^^^^
+652 |         self.channel = StatusCoreRpc(value.clock, timeout_ms=1000)
+653 |         self.identity = StatusIdentityRpc(release.path, self.accounts, self.channel)
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `ASYNC240`)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:668:45
+    |
+666 | …     assert profile == self.profile
+667 | …     assert selected == self.check
+668 | …     raw = self.value.path.read_bytes()  # noqa: ASYNC240 -- Immediate genuine published public fixture bytes, native custody leaf e…
+    |                                           ^^^^^^^^^^^^^^^^
+669 | …     row = _object(raw[:-1])
+670 | …     stamp = self.value.clock.monotonic_ns()
+    |
+help: Remove unused `noqa` directive
+    |
+667 |         assert selected == self.check
+    -         raw = self.value.path.read_bytes()  # noqa: ASYNC240 -- Immediate genuine published public fixture bytes, native custody leaf explicitly DATA.
+668 +         raw = self.value.path.read_bytes()
+669 |         row = _object(raw[:-1])
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:672:101
+    |
+670 |         stamp = self.value.clock.monotonic_ns()
+671 |         return context_owner._decode_current_status(raw, profile, selected,
+672 |             ContextIdentity(cast("str", row["boot_id"]), cast("str", row["time_namespace"]), stamp), stamp)
+    |                                                                                                     ^^^^^^^
+673 |
+674 |     async def cached_data(self, binding: StatusBindingV2, profile: LaunchProfile) -> StatusBindingV2:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:674:101
+    |
+672 |             ContextIdentity(cast("str", row["boot_id"]), cast("str", row["time_namespace"]), stamp), stamp)
+673 |
+674 |     async def cached_data(self, binding: StatusBindingV2, profile: LaunchProfile) -> StatusBindingV2:
+    |                                                                                                     ^
+675 |         current = await self.permit_data(profile, binding.request)
+676 |         assert current == binding
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:701:101
+    |
+699 |             with peer:
+700 |                 deadline = self.value.clock.monotonic_ns() + 1_000_000_000
+701 |                 size = int.from_bytes(await transport._read_exact(peer, 4, deadline, self.value.clock), "big")
+    |                                                                                                     ^^^^^^^^^^
+702 |                 body = await transport._read_exact(peer, size, deadline, self.value.clock)
+703 |                 assert await loop.sock_recv(peer, 1) == b""
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:704:101
+    |
+702 |                 body = await transport._read_exact(peer, size, deadline, self.value.clock)
+703 |                 assert await loop.sock_recv(peer, 1) == b""
+704 |                 reply = query(body)  # Actual original Core query/owned classifier, never a forged denial.
+    |                                                                                                     ^^^^^^
+705 |                 self.replies.append(cast("str", _object(reply[4:])["format"]))
+706 |                 if self.replies[-1] == "brain.status-current.denied.v2" and self.requests:
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:738:101
+    |
+736 |             release = align_startup_release_data(value, monkeypatch)
+737 |             started, eof = asyncio.Event(), asyncio.Event()
+738 |             primary = install_forward_then_raise(value, monkeypatch, started) if cause == "forward-then-raise" else None
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+739 |             check = await value.check()
+740 |             rig = StartupNativeStatus(value, release, AccountStatusRequestV2(
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:744:101
+    |
+742 |             cancel, seen = asyncio.Event(), _seen_terminal(monkeypatch)
+743 |             with startup_native_listener(tmp_path, monkeypatch) as listener:
+744 |                 rpc = asyncio.create_task(rig.serve(listener, lambda raw: current_denial_query(value, raw)))
+    |                                                                                                     ^^^^^^^^
+745 |
+746 |                 async def peer() -> None:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:748:101
+    |
+746 |                 async def peer() -> None:
+747 |                     assert await asyncio.to_thread(rig.pipes.read_input) == b""
+748 |                     started.set()  # Actual admitted helper stdin EOF observed, not a readiness surrogate.
+    |                                                                                                     ^^^^^^
+749 |                     if primary is not None:
+750 |                         await observe_forward_failure(value, primary)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:752:101
+    |
+750 |                         await observe_forward_failure(value, primary)
+751 |                     else:
+752 |                         value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+    |                                                                                                     ^^^
+753 |                     os.write(rig.pipes.stderr, b"Logged in using ChatGPT\n")
+754 |                     rig.pipes.close_writers()
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:755:101
+    |
+753 |                     os.write(rig.pipes.stderr, b"Logged in using ChatGPT\n")
+754 |                     rig.pipes.close_writers()
+755 |                     await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(terminal()))
+    |                                                                                                     ^
+756 |                     await eof.wait()
+757 |                     rig.pipes.right.shutdown(socket.SHUT_WR)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:789:101
+    |
+787 |                     assert not rig.service._debts
+788 |                     assert result.descriptor is not None
+789 |                     stdout, stderr = read_sealed(result.descriptor, result.metadata.stdout_bytes, result.metadata.stderr_bytes)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+790 |                     assert stdout == b""
+791 |                     assert stderr == b"Logged in using ChatGPT\n"
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:803:101
+    |
+801 | …     assert not value.runtime._canaries
+802 | …     assert not value.runtime._signins
+803 | …     assert not any(type(entry.record).__name__ in {"AiCallRecord", "AiDispatchRecord"} for entry in value.journal.replay())
+    |                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+804 | …     assert rig.replies == ["brain.status-current.reply.v2", "brain.status-current.reply.v2", "brain.status-current.denied.v2"]
+805 | …     assert len(rig.requests) == 1
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:804:101
+    |
+802 | …
+803 | …_name__ in {"AiCallRecord", "AiDispatchRecord"} for entry in value.journal.replay())
+804 | …s-current.reply.v2", "brain.status-current.reply.v2", "brain.status-current.denied.v2"]
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+805 | …
+806 | …
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:830:101
+    |
+828 |             cancel = asyncio.Event()
+829 |             with startup_native_listener(tmp_path, monkeypatch) as listener:
+830 |                 rpc = asyncio.create_task(rig.serve(listener, lambda raw: current_denial_query(value, raw)))
+    |                                                                                                     ^^^^^^^^
+831 |                 result = None
+832 |                 try:
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:842:101
+    |
+840 |                     assert rig.slots.snapshot().total == 0
+841 |                     assert not rig.service._debts
+842 |                     report = retire_current_from_native(value, check, encode_status_reply_v2(result.metadata), b"", b"")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+843 |                     assert report.signed_in is None
+844 |                     assert not value.runtime._current_status_pending
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:864:101
+    |
+862 | ) -> None:
+863 |     async def run() -> None:
+864 |         async with startup_data(tmp_path, owned_status_files, monkeypatch, cleanup_debt=True) as value:
+    |                                                                                                     ^^^
+865 |             release = align_startup_release_data(value, monkeypatch)
+866 |             check = await value.check()
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:873:101
+    |
+871 |             cancel = asyncio.Event()
+872 |             with startup_native_listener(tmp_path, monkeypatch) as listener:
+873 |                 rpc = asyncio.create_task(rig.serve(listener, lambda raw: current_denial_query(value, raw)))
+    |                                                                                                     ^^^^^^^^
+874 |
+875 |                 async def peer() -> None:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:900:101
+    |
+898 |                     assert not value.runtime._status_completed
+899 |                     assert not value.runtime._canaries
+900 |                     assert rig.replies == ["brain.status-current.reply.v2", "brain.status-current.reply.v2"]
+    |                                                                                                     ^^^^^^^^
+901 |                 finally:
+902 |                     await asyncio.gather(native, return_exceptions=True)
+    |
+
+Found 35 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,124 @@
+{
+  "status": "READONLY_CAUSAL_PROPOSAL_NO_CANDIDATE_NO_RUNTIME",
+  "source_pins": {
+    "prepare": {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "current_sha256": "f721dacb86c755996079771c4ffc171a0680aa686bc01014f2ce73c7653af645",
+      "actual_r9_sha256": "f721dacb86c755996079771c4ffc171a0680aa686bc01014f2ce73c7653af645"
+    },
+    "query": {
+      "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "current_sha256": "4a63fea9b85f86c8c90eff2c4f35519dd9571533c7b9d33f6df7ba8c95bd46bb",
+      "actual_r9_sha256": "4a63fea9b85f86c8c90eff2c4f35519dd9571533c7b9d33f6df7ba8c95bd46bb"
+    },
+    "chain": {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "current_sha256": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "actual_r9_sha256": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0"
+    },
+    "observer": {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "current_sha256": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+      "actual_r9_sha256": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314"
+    },
+    "fresh": {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "current_sha256": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+      "actual_r9_sha256": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba"
+    },
+    "physical": {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "current_sha256": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+      "actual_r9_sha256": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846"
+    },
+    "e2": {
+      "path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "current_sha256": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+      "actual_r9_sha256": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03"
+    }
+  },
+  "actual_summary": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-fresh-one-commit-r9-a\\.cache\\linux-gate\\DIAG-E2-FRESH-ONE-COMMIT-R9-A\\run-0001\\summary.json",
+    "sha256": "ac3ec065cc6abdc503a95436960212b0183c33c578250e098bfc50c57be3e20c",
+    "label": "DIAG-E2-FRESH-ONE-COMMIT-R9-A",
+    "verdict": "RED",
+    "outcomes": {
+      "failed": 1
+    },
+    "failed_selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+    "fingerprint": "ec500d669fd7043b1e4e9eb79eeb9d090b12710707ecbdfe9a32d8f07307f62d",
+    "before_primary_approval": true
+  },
+  "parent_reported_observer_only_not_independently_archived_here": {
+    "exception": "PaperFundingUnavailableError",
+    "original_code": "paper_funding._forecast:530",
+    "signed_event_age_ns": 4040190259,
+    "receipt_age_ns": 3986059358,
+    "max_age_ns": 3000000000,
+    "other_predicates_true": 11,
+    "retired": true,
+    "observation_failed": false,
+    "overflow": false,
+    "all_fresh_helper_proofs_passed": true
+  },
+  "source_order": {
+    "fresh_call_line": 754,
+    "postfresh_await_lines": [
+      756,
+      757
+    ],
+    "postfresh_work": [
+      "original Writer transaction-idle observation",
+      "physical_census: original AuditLog.verify plus outbox/order/fill SELECT",
+      "original root capture and five financial-field equality"
+    ],
+    "intake_line": 773,
+    "elapsed_between_points": "UNMEASURED"
+  },
+  "optional_observer": {
+    "entry": "query_lifecycle._genuine_query:82 -> system_journal._actual_setting_chain:522/526 -> order_records._controlled_manual_chain:1803/1831 -> _observe_original_http:1554",
+    "current_effective_observe_cost": true,
+    "optional_codes": [
+      "COST_QUALITY_PASS",
+      "COST_RISK_PUBLISH",
+      "COST_TYPED_COPY"
+    ],
+    "cost_consumed_by_e2_or_query_oracle": false,
+    "observation_use": "http_trace.data only in pre-yield setup failure message:2055; core HTTP mask/retirement checks independent of cost flag",
+    "cost_measurement_label": "INCLUSIVE_PREFIX_OVERHEAD_UNQUALIFIED",
+    "causal_overhead_amount": "UNMEASURED"
+  },
+  "smallest_proposal": {
+    "file": "tests/unit/service/test_native_paper_query_lifecycle.py",
+    "function": "_genuine_query",
+    "change": "pass existing observe_cost=False only to _actual_setting_chain",
+    "preserve": [
+      "one existing refresh",
+      "all noWork/Writer-idle/physical-census/five-field conservation assertions",
+      "original deadline position",
+      "original fault observer",
+      "all intake and E2 oracles",
+      "same 3-second funding limit",
+      "HTTP events and monitoring-mask retirement"
+    ],
+    "source_lease_required": true,
+    "claim": "isolate optional test observation; not a measured fix or product-latency diagnosis"
+  },
+  "rejected_unmeasured_moves": [
+    "moving every postrefresh conservation assertion before refresh would no longer prove refresh conservation",
+    "calling refresh a second time after proofs would change the sampled boundary and confound attribution",
+    "moving source deadlines or increasing max_age would alter product limits"
+  ],
+  "if_optional_observer_isolated_run_still_stale": "collect bounded original-clock timing at fresh-return/postproof/actual funding-read; retain failed run, do not automatically resample or move proofs without measured attribution",
+  "limits": [
+    "only one actual commit selector measured; no cause/pass credit to other five",
+    "E2 SQL/FULL completion body not reached",
+    "no measured Source or E2 latency cause",
+    "no product imports, tests, Git, native calls, source edits or candidate generation"
+  ],
+  "preparation_failures": [
+    "rg Windows explicit read* path was not shell-expanded, exit1/os123; rerun with exact discovered read_data path",
+    "one source-read output truncated; reduced exact spans for final source observations",
+    "initial bounded summary metadata print included a truncated verdict representation; final evidence copies only scalar classification and selector, no payload representation"
+  ]
+}

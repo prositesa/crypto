@@ -1,0 +1,53 @@
+{
+  "utc": "2026-11-13T16:06:47.437092+00:00",
+  "scope": "READONLY original actual65e evidence; no current-source diagnosis or reproduction",
+  "original_failure_selector": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "original_run": "DIAG-MODELS-ARCH-65E-A",
+  "run_verdict": "RED1480PASS8FAIL",
+  "source_commit": "Actual summary head unknown; this historical result is not current095/c117 source qualification",
+  "source_log": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\ACTUAL_pytest-A.log",
+    "sha256": "d443e56d0191f4dc80fda7f28b3157e0b8bf4079079492aaedf730759544fc96",
+    "lines": [
+      124,
+      178
+    ]
+  },
+  "source_summary": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\ACTUAL_summary.json",
+    "sha256": "379a38304ab78a760cdb88e1de8bf5cc185a09822a34e6710e3dd742e6c1ea7b"
+  },
+  "excerpt_sha256": "7e8aa7158ec1d76943c4d17c7b178b2d97e21df7b1e255a26e9299facd676b96",
+  "route": "Cold subprocess sys.executable -I -c; imports tests.unit.ctl.risk_support ScenarioRiskWiring/run_risk_check/scenario_intent; writes temporary intent.json UTF8 from scenario_intent().model_dump_json(); constructs ScenarioRiskWiring(); calls run_risk_check(wiring,[check,--intent,<temporary path>,--wait-s,10,--equity,10000])",
+  "first_failure": "Cold inline script line12 assert result_code==0 receives result_code1; parent _runtime_probe assert subprocess.returncode==0 fails at test_ctl_risk_scope.py463, caller501. No product exception traceback beyond rejection CheckResult was emitted.",
+  "declared_stdout_facts": {
+    "banner": "RISK CHECK (dry run; nothing sent or stored)",
+    "guard": "OFFLINE (dry run)",
+    "book": "PAPER",
+    "decision": "REJECTED",
+    "codes": [
+      "RISK.INSTRUMENT_UNMAPPED"
+    ],
+    "binding_constraint": "none",
+    "metrics": "quantity/notional/effective leverage/margin/liquidation/required distances unknown",
+    "request_weight_used": 184,
+    "Venue": "USD_M",
+    "dry_run": true,
+    "engine_version": "p4-r11",
+    "guard_notes": [
+      "guard facts: PAPER",
+      "guard facts: PAPER (sbox unavailable)",
+      "market integrity: INACTIVE (explicit HUMAN policy)"
+    ],
+    "public_data_gaps": []
+  },
+  "stderr_distinction": "run_risk_check returned err empty string; cold child process stderr contains only assertion failure reporting original CheckResult. Parent result.stdout was empty, not CLI captured out above.",
+  "not_measured_or_not_reached": [
+    "Actual fixture symbol/instrument/profile definition not in historical emitted failure; scenario_intent is named producer only.",
+    "No Root/event/receipt age or freshness predicates printed; do not infer staleness.",
+    "Inline hub/runtime/one-result/dry-run assertions following result_code==0 were not executed.",
+    "CTL_RISK_CLOSURE sys.modules marker follows the failed inline assertion and was not emitted; cold credential-closure acceptance was not established.",
+    "No current-source fix/cure can be inferred until original fixture/contract mapping matches current source."
+  ],
+  "runtime_tests_imports_or_source_changes": false
+}

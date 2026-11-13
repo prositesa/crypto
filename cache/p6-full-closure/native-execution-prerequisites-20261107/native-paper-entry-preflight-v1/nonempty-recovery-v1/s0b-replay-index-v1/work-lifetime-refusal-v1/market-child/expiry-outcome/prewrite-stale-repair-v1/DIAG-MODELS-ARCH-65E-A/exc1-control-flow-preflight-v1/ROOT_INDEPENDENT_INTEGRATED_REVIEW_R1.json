@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-13T15:45:22.599950+00:00",
+  "status": "ROOT_INDEPENDENT_INTEGRATED_EXC4_SOURCE_REVIEW_CLOSED0_RUNTIME_UNRUN",
+  "freeze": "a652745b",
+  "source_before": "a6ab20658cc6c64a3e89e63de7847816907ac531",
+  "originals": {
+    "src/trader/execution/engine.py": {
+      "sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "bytes": 67266
+    },
+    "src/trader/execution/protection.py": {
+      "sha256": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+      "bytes": 80670
+    },
+    "tests/unit/execution/test_async_slice_lifecycle.py": {
+      "sha256": "f833dd6e308a44be7ee9d797e5aca3253d854160e893d916a5ef2b57a10814a6",
+      "bytes": 9189
+    },
+    "tests/unit/execution/test_protection.py": {
+      "sha256": "ed2c2d30f05c7705a49feffd4576a896f04556ab9f32caac06f335dc45a172ad",
+      "bytes": 29201
+    }
+  },
+  "final4": {
+    "src/trader/execution/engine.py": {
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "bytes": 67668
+    },
+    "src/trader/execution/protection.py": {
+      "sha256": "adba0821d16e073ad18a1496ea164fe1bf2961c0b9b98960d369ba2ca7c2c9b1",
+      "bytes": 80725
+    },
+    "tests/unit/execution/test_async_slice_lifecycle.py": {
+      "sha256": "eaa26b1bb98fa1047c04c5b9b28ebb3de67ae1b8428ced2c42d47f90cdc1dfa6",
+      "bytes": 18924
+    },
+    "tests/unit/execution/test_protection.py": {
+      "sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+      "bytes": 37109
+    }
+  },
+  "review": "Readwhole22352patch/all7newcontrolfunctions34MODELDATAcases+actual3originalmethods. EngineLOCAL__exit__ receivesactualcleanupBaseException underSAMETask/ONEoriginalendawait, retainedprimaryalias avoidsclearedexceptcell; exactfixednote/raiseprimaryfromcleanup, sameouterException+Cancelledclassset/syncpath/bareprimaryraise/mapfinally/healthyEND/report. No newTask/shield/retry/helperglobal/grant. Protection completedFalse/await/True/finally onlysetsstickyTrue onnonreturn, preservesallclass automaticrethrow andconcurrentdebt. RemovedonlyobsoleteTRY301comment afteractualRUF100.",
+  "controls_review": "ActualSIMslice0 precedesMODELrunerror;14primary/error-vs-cancel x7cleanup(error/cancel/SystemExit/KeyboardInterrupt/custom/group/sameprimary),2successfulEND,4excludedruncrashes,1realrepeatTaskcancel;13protectionidentity/order/cover/no-submit/sticky/concurrent controls. FatalDATA consumedinsidecoroutine beforeTask.__step__; no nativePAPER/SQL/Sourceauthorityclaimed. Oldtestfunctions/branches rawASTexact via d0ce.",
+  "checks": "FinalRuffformat4PASS/Mypy4b871 PASS/full2085currentdff context beforeafterexact. Allpriorstatic/type/inverse failuresretained.",
+  "runtime": "UNRUN. CurrentdefaultPGthennew34+actualaffectedoldexecutiontests+originalEXCtripwire. No fullgate/phaseacceptance.",
+  "phase5": "OPEN"
+}

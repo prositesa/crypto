@@ -1,0 +1,40 @@
+{
+  "utc": "2026-11-13T15:47:25.661096+00:00",
+  "state": "SOURCE_FIX2_STATIC_PASS_NEWTESTS_WIP_UNRUN_NOT_ACCEPTANCE",
+  "before_commit": "69b4ddc8509096338029912d17dbeeee6502026f",
+  "sources": {
+    "src/trader/sys/service/brain_current_status.py": {
+      "sha256": "cf421d7018bc30b2f8b320fc676b6e4895a1820fec46e91cfe0de4aea0b33efa",
+      "bytes": 13460
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "59cf26da66a3de6a1c3b475f44ab39e38614c55a63c375e25166ae28de429585",
+      "bytes": 128870
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "sha256": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "bytes": 72358
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "sha256": "d7d69c36c0de5d009aa4ff787e6edd0f1dbd54a9216453898be577439bfac7fb",
+      "bytes": 17479
+    },
+    "src/trader/sys/service/brain_status_query.py": {
+      "sha256": "1f9f799bebc0655dfbbdf6d001ca7b0c405c45e2440d47c30f0685547460f77c",
+      "bytes": 5725
+    },
+    "src/trader_harness/supervisor/account_control.py": {
+      "sha256": "b84201dfb7e8390dc8b2ac8a3cc05e7a9f98994ee3b607d979d4c177656f2491",
+      "bytes": 50150
+    },
+    "src/trader_harness/supervisor/control_worker.py": {
+      "sha256": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "bytes": 57727
+    }
+  },
+  "static2_sha256": "242a6d35521692f10910b28740b6544e49ac756ff6b3a0bfcda82531b697eba7",
+  "proof_sha256": "53a061566b4ccd20a2b8e62d94acff7d141ce6f49952a0bc15b975082ecd854e",
+  "source_findings": "Original producer helper capsule now pins defining _owner/_startup_selection/_observe_startup before resolution. Same collector attempts every owned current row and reraises original primary, all original Runtime cleanup always attempted via _close_runtime; owner close shares collector. Findings SOURCE-only; never executed RED.",
+  "tests": "New2 WIP allUNRUN; tests-static-001 initialRuff45/Mypy3 retained, ownstyle corrected; Timer2typing Root-owned pending. New causal controls ongoing.",
+  "next": "Root may preserve exact2+HF ordinary WIP. Hold exact production7 pending Root preservation; continue tests2 only."
+}

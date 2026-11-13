@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "utc": "2026-11-13T16:23:09.175910+00:00",
+  "status": "READONLY_CONTRACT_PREFLIGHT_COMPLETE_IMPLEMENTATION_AND_GATE_OPEN",
+  "effective_owner": "Root same PR181 Phase5 d89/AMENDMENT5 Root7architecture; delegated read-only HYG current closed boundaries claim Wc117/mainc040. No later-phase expansion or source lease inferred.",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "current_source_head": "c11743a10714802ae90df3c5790ff496b87187e7",
+  "current_source_files": 735,
+  "current_count": 73,
+  "current_HYG1": 63,
+  "current_HYG2": 10,
+  "original_failure_selector": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "original_log_sha256": "d443e56d0191f4dc80fda7f28b3157e0b8bf4079079492aaedf730759544fc96",
+  "original_summary_sha256": "379a38304ab78a760cdb88e1de8bf5cc185a09822a34e6710e3dd742e6c1ea7b",
+  "original65e_count": 62,
+  "current_census_sha256": "f3851f51b22b5189b06b93552ca884a03458476d23f243371ddb969dbad61d68",
+  "inventory_sha256": "18c3094b84e941a93b24ac88f19044dec72afe3f45ea3018113fb4dbbb41f155",
+  "current_source_identity_before_after": true,
+  "policy_input_pins": {
+    "AGENTS.md": "d30574b8543211d6d7980a34da176fdaacead512d6e43a6302bfc72538750e39",
+    "docs/HANDOFF.md": "df3051006c0939ac01bda946ce430106e30783d229c7a5b8e0a31d5181c5c888",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "79e86749aa03541b7d03147396471dbe9a23c4611077845f31774bb3718b1525",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/dev-error-protection.md": "4493740819ec85760590314121ca5664f2fe961ed77b29478993416776c5b6c4",
+    "docs/ARCHITECTURE.md": "d028628e125ba23312207b5bdaed677231721f7040fe888d5f65d96cad71fe9d",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/test_tripwires.py": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42"
+  },
+  "policy_disposition": "Existing HYG rule is structural and unconditional: no existing finite closed-metadata exception/table is present in scan_import_time_state. Code Rule59 requires original defining function+all consumed namespace/slot/cell operands before caller/getter, and producer placement cannot add forbidden imports. These obligations do not waive HYG. The73 are current gate findings, not grandfathered false positives; their necessary custody purpose must survive a legitimate source refactor. No new broad whitelist or blanket source grant proposed.",
+  "HYG1_category_counts": {
+    "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE": 28,
+    "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION": 10,
+    "SLOT_PRIMING": 4,
+    "CONDITIONAL_DEFINING_ORIGIN_REFUSAL": 15,
+    "FIXED_DEFINING_ROLE_CENSUS": 6
+  },
+  "registry_inventory": [
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "name": "_PORTS_ISSUED",
+      "kind": "ONE_DEFINING_PORT_DECLARATION",
+      "facts": "_make_declaration.declare125 rejects an existing issued row132/export133, records original class/function/namespace roles157. _canonical88 reads exact issued identity before callbacks. Not a per-Runtime holder; mutable global list remains real HYG2 debt.",
+      "preserve": "One-shot constructor/export shape, actual defining Code/namespace checks, no caller-built ports."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "name": "_NATIVE_FLAT_PORTS_ISSUED",
+      "kind": "DEFINING_SOURCE_MODULE_DECLARATION",
+      "facts": "_make_native_flat...declare captures actual Source class/constructor/Code/globals/cells and protection roles; append659; canonical539 authenticates. Explicit532 comment no Source instance/Runtime/Task/resource retained; exported declaration existence guards duplicate610.",
+      "preserve": "Original instance weak registry remains separate; do not substitute nominal exact type for original port issuance."
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "name": "_FUNDING",
+      "kind": "STATIC_ORIGINAL_METHOD_TABLE",
+      "facts": "dict(_OWNER_METHODS)241; bounded AST consumer trace shows reads only, no writes; capture/validate/refresh/require_source/close original operations are consumed throughout Source.",
+      "preserve": "Actual defining function objects/codes and before-getter checks; real immutable table is a candidate source fix, conditional on exact consumer/type/original-census checks."
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "name": "_QUERY_DISPOSITIONS",
+      "kind": "RETAINED_PHYSICAL_QUERY_DEBT",
+      "facts": "commit_primary_query_async4664 inserts once4677 after Source capture; _query_disposition_cell5979 validates actual holder and source. release_primary_query_disposition4746 refuses outstanding work4751 then retires captured journal and deletes4765. Registry identity also pinned6231/6273.",
+      "preserve": "No delete-on-observer-timeout, no weakification/GC completion; real committed/unknown physical debt stays until original reap/accounting."
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "name": "_LEASES",
+      "kind": "ACTIVE_PREPARED_LEASE",
+      "facts": "_prepare_native_paper_entry uses weakref callback793 and original yield/finally801-803 to remove same entry; _capture584 requires issued identity.",
+      "preserve": "Actual lease/root/task/deadline and one issued object; do not enroll fake shells or reset a lease on exceptions."
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "name": "_ENTRY_CLAIMED",
+      "kind": "WEAK_ONE_USE_ENTRY_GUARD",
+      "facts": "_claim_native_paper_entry944 checks original preparation/stage then stores weakref973; exact-reference callback969-971 removes only same identity. _ENTRY_STAGE_CLAIMED WeakSet separately prevents final-stage reuse.",
+      "preserve": "One-use both prepared entry and stage; correct weakref callback, no permit from caller-held DATA."
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "name": "_PRIMARY_QUERY_CAPTURES",
+      "kind": "ACTIVE_SOURCE_QUERY_CAPTURE",
+      "facts": "_write_primary_key_owned1439 inserts issued key tuple; primary_query_capture1743 and check_primary_query_capture1764 authenticate; _finish_primary_key_owned1511 removes under actual lifecycle finally.",
+      "preserve": "Same Source/runtime/repo/engine/loan/boot/task/root/deadline capture and physical retirement ordering."
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "name": "_ORIGINS",
+      "kind": "OWNED_PROTECTION_STAGE_ORIGIN",
+      "facts": "read_origin501 and _market_origin1098 issue actual origin bindings; begin_stage909 consumes; retire_stage1371-1373 removes same binding; quiesce/has_pending1394-1423 retain real work.",
+      "preserve": "Unknown/held protection debt and same Task ownership; no synthetic restored/healthy state."
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "name": "_STAGES",
+      "kind": "ACTIVE_PROTECTION_STAGE",
+      "facts": "begin_stage922 and begin_market_stage1122 insert original issued stage; _stage_current263 checks membership; retire_stage1368 pops original stage.",
+      "preserve": "Original stage/result/currentness, one-scope/write sequencing and unresolved retained outcomes."
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "name": "_RECEIVER_QUERIES",
+      "kind": "ONE_ACTIVE_RECEIVER_READ",
+      "facts": "_query_enter1537 authenticates actual loan before one-active-read insert1546; _query_scope_retire1520 validates exact same scope/reads1 then deletes1524/decrements. query_current1755 reads actual active scope. Existing receiver_reads test directly checks empty registry and .get at70/111/172/387/396.",
+      "preserve": "No source grant from borrowed or copied loan; one Writer budget/lifetime. Existing direct no-leak oracles need preserved equivalent observability if ownership moves; no field rename or dummy mapping to silence HYG."
+    }
+  ],
+  "weak_registry_limit": {
+    "actual_declarations_in_affected_modules": 48,
+    "meaning": "WeakKeyDictionary/WeakValueDictionary/WeakSet constructors are not recognized by current HYG2 constructor list; absence of a finding is not custody/closure/GC qualification. Preserve actual weak identities and no value\u2192key owner cycles; intentional retained physical debts must not disappear under GC."
+  },
+  "ordering_dependencies": [
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "sequence": "Original slotnames prime757 \u2192 _complete_session_loan_originals wraps original guard949 \u2192 delete raw completer950 \u2192 native clock port declaration954 \u2192 own higher service cofactor957..963.",
+      "hazard": "Moving everything to an earlier EOF-like point can capture the old guard or incomplete ports; moving validation after public construction allows first-seen nomination. Preserve exact own-package import direction."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sequence": "Primary-query completion family6290..6301 \u2192 seal family/builders6302..6311 \u2192 journal-source capture6313/native issuer6315 \u2192 original return verifier6344..6361 \u2192 original replay declaration6365 at true tail.",
+      "hazard": "Q\u2192V2 issuance, original issuer census and mandatory replay declaration must remain paired, with no callback/supplier invoked before originals; do not drop replay declaration as mere import side effect."
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sequence": "Slotnames before dataclass-layout snapshots945/2210/5931; native system execution closure6469..6474 \u2192 authenticate parent original module/class/code/globals/closure cells/defaults6477..6526 \u2192 issue original parent-origin6528 \u2192 delete local scratch6529.",
+      "hazard": "Capture-before-prime yields healthy layout drift; parent/child package import order and actual Code/cell operand identity cannot become current-to-current comparisons or arbitrary registrars."
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "sequence": "Original parent metadata validation1120..1160, original actual native completion validation1173..1215 and issuer-currentness before scratch cleanup1219.",
+      "hazard": "Do not move a call to producer that imports a forbidden higher module or dynamically discover a current alias; defining-origin Rule59 remains mandatory."
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "sequence": "Original Runtime metadata exact type43..45 then original check46 before storing _RUNTIME47; exact Risk metadata48..49 before class/weak-owner definitions52+.",
+      "hazard": "This is intentionally earlier than EOF, before any fields/getter/binding. Moving it past a first external constructor/getter is unsafe even if HYG is quiet."
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "sequence": "Original closed provider completer2421 installs retained operations; exported raw session/builder aliases sealed2422..tail. Memory controller metadata family likewise retains its own closed functions then deletes builder aliases3168+.",
+      "hazard": "Dropping deletes leaves raw build/mint surfaces visible; retaining a naked alias or assigning unused call results is not a source fix. Canonical callbacks/constructor/session origin guards from qualified Clock source must stay intact."
+    }
+  ],
+  "smallest_legal_next_slices": [
+    {
+      "slice": "Static original Funding method table",
+      "scope": "PFS _FUNDING241 and exact affected original-role consumers/tests only, after Root source lease",
+      "proposal": "Make the actual method table genuinely immutable if current consumer/type/census contracts allow; preserve exact same defining functions/codes and original calls. Do not use a proxy over mutable hidden state or permit runtime replacement. AST read-only references already enumerated.",
+      "acceptance_debt": "Root exact source inverse/original-census/donor0+healthy fixture and meaningful Linux affected gate; this preflight ran none."
+    },
+    {
+      "slice": "Existing closed defining completion families, one bounded dependency group at a time",
+      "scope": "Only precise original EOF/early-origin methods and their owning modules/paired architecture controls after Root lease",
+      "proposal": "Localize metadata scratch/loops and canonical alias sealing inside the actual already-used closed completion, preserve slotprime\u2192capture\u2192one-shot issuance\u2192seal order and immutable returned original metadata. Raw creator must remain closed; no unused assignment alias, removed checks, renamed field or delayed first-use trust. Do not alter the scanner merely because code is reviewed.",
+      "acceptance_debt": "Prove no file/network/clock/thread/Task/Store/Scope effects during definition-only initialization, no new upward imports, fixed functions/globals/defaults/cells/slot witnesses before getters. Preserve genuine refusal/restoration/retirement and actual cold-import/cycle behavior under Root Linux checks."
+    },
+    {
+      "slice": "Runtime lifecycle maps",
+      "scope": "7 actual active/retained registries and exact original issuer/reader/retirement consumers; not a constructor-name substitution",
+      "proposal": "Ownership/privacy refactor must preserve same original issuance/currentness/strong debt/weak lifetime and observable no-leak assertions. Existing module aliases are also pinned by Source/issuer census and some tests read them; changing only binding names, Weak* constructors or a live read-only fa\u00e7ade to quiet HYG is insufficient. A concrete paired contract/source plan is needed before mutation.",
+      "acceptance_debt": "Do not drop global emptiness/cause/currentness tests, physical Writer reap or one-read budgets. No new permission from exact DATA class/prospective IDs/frames/caller-supplied registry."
+    }
+  ],
+  "not_done": [
+    "No source/test/scanner/grant edits or candidate produced.",
+    "No imports of product/test packages, pytest/PG/native/replay or operational calls.",
+    "No inference that73 are safe merely because the finite operations are metadata-oriented.",
+    "No changed scope/lifetime/deadline/Ledger/Scope limit, no phase acceptance."
+  ],
+  "next": "Root selects and formally leases one exact source/contract group. Reuse current source manifest/rule pins while unchanged; any subsequent product change requires qualifying affected census inputs, not repeating old accepted gates blindly.",
+  "phase5": "OPEN"
+}

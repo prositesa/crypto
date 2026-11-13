@@ -1,0 +1,176 @@
+typing-only-standard-library-import: Move standard library import `types.FrameType` into a type-checking block
+  --> tests\unit\service\test_brain_current_status.py:15:19
+   |
+13 | from contextlib import asynccontextmanager
+14 | from dataclasses import dataclass, replace
+15 | from types import FrameType
+   |                   ^^^^^^^^^
+16 | from typing import TYPE_CHECKING, cast
+   |
+help: Move into type-checking block
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_brain_current_status.py:247:67
+    |
+245 |             try:
+246 |                 if cleanup_debt:
+247 |                     with pytest.raises(RuntimeRefusedError, match="STATUS_(?:CLEANUP|CONTEXT_RETIREMENT)_UNCONFIRMED"):
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+248 |                         await runtime.close()
+249 |                 else:
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\service\test_brain_current_status.py:247:101
+    |
+245 |             try:
+246 |                 if cleanup_debt:
+247 |                     with pytest.raises(RuntimeRefusedError, match="STATUS_(?:CLEANUP|CONTEXT_RETIREMENT)_UNCONFIRMED"):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+248 |                         await runtime.close()
+249 |                 else:
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\service\test_brain_current_status.py:757:101
+    |
+755 |             check = await value.check()
+756 |             value.runtime.account_current_status(value.session, value.report(check))
+757 |             assert value.runtime._completed_status(value.session, value.account).operation_id == check.operation_id
+    |                                                                                                     ^^^^^^^^^^^^^^^
+758 |     asyncio.run(run())
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_brain_current_status.py:765:101
+    |
+763 | ) -> None:
+764 |     async def run() -> None:
+765 |         async with startup_data(tmp_path, owned_status_files, monkeypatch, cleanup_debt=True) as value:
+    |                                                                                                     ^^^
+766 |             value.owner.notify_startup(value.session)  # No await: actual frame is still queued.
+767 |             assert value.path.exists()
+    |
+
+too-many-statements: Too many statements (66 > 50)
+   --> tests\unit\service\test_brain_current_status.py:800:5
+    |
+800 | def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+801 |     tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch,
+802 | ) -> None:
+    |
+
+too-many-statements: Too many statements (64 > 50)
+   --> tests\unit\service\test_brain_current_status.py:803:15
+    |
+801 |     tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch,
+802 | ) -> None:
+803 |     async def run() -> None:
+    |               ^^^
+804 |         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+805 |             current = await value.check()
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\service\test_brain_current_status.py:822:101
+    |
+820 |                 if previous_profile is not None:
+821 |                     previous_profile(frame, event, arg)
+822 |                 if event == "return" and frame.f_code is defining and frame.f_locals.get("self") is schedule:
+    |                                                                                                     ^^^^^^^^^
+823 |                     observed.set()
+824 |             sys.setprofile(profile)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_brain_current_status.py:833:101
+    |
+831 |                 assert not value.runtime._signins
+832 |                 assert not value.channel.sent.qsize()
+833 |                 assert not any(type(row.record) is AiDispatchRecord for row in value.journal.replay())
+    |                                                                                                     ^^
+834 |                 # No relabelled current receipt: actual HUMAN SIGNIN produces
+835 |                 # the original SID family, whose original budgeted path remains.
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\service\test_brain_current_status.py:836:101
+    |
+834 |                 # No relabelled current receipt: actual HUMAN SIGNIN produces
+835 |                 # the original SID family, whose original budgeted path remains.
+836 |                 reply = applied(value.admin.handle(action(AdminVerb.SIGNIN_START, account=value.account)))
+    |                                                                                                     ^^^^^^
+837 |                 sid = reply.session_id
+838 |                 assert sid is not None
+    |
+
+line-too-long: Line too long (187 > 100)
+   --> tests\unit\service\test_brain_current_status.py:843:101
+    |
+841 | …
+842 | …
+843 | …id=value.account, state=state, url=None, user_code=None, needs_paste=False, expires_utc_ns=None, reason=None)
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+844 | …RIFYING))
+845 | …
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_brain_current_status.py:851:101
+    |
+849 |                 value.runtime.account_status(value.session, AccountStatusReportV1(
+850 |                     operation_version=1, session_id=sid, operation_id=old_check.operation_id,
+851 |                     context_sha256=old_check.context_sha256, provider_id=P, account_id=value.account,
+    |                                                                                                     ^
+852 |                     installed=True, cli_version=CODEX_SPEC.version_pin, tree_sha256=TREE,
+853 |                     version_ok=True, signed_in=True, auth_method="chatgpt", reason=None,
+    |
+
+line-too-long: Line too long (376 > 100)
+   --> tests\unit\service\test_brain_current_status.py:863:101
+    |
+861 | …
+862 | …
+863 | …, account_id=value.account, model=MODEL, model_re…c_ns=value.clock.now_utc_ns(), latency_ms=0)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+864 | …
+865 | …
+    |
+
+undefined-name: Undefined name `MODEL`
+   --> tests\unit\service\test_brain_current_status.py:863:130
+    |
+861 | …     job = human._calls[P].job
+862 | …     output = canonical_bytes({"ok": True, "echo": job.probe_echo}).decode("ascii")
+863 | …     result = old.call_result(request_id=call.body.request.request_id, provider_id=P, account_id=value.account, model=MODEL, model_r…
+    |                                                                                                                        ^^^^^
+864 | …     observed.clear()
+865 | …     assert value.runtime.receive(value.session, result) is not None
+    |
+
+undefined-name: Undefined name `MODEL`
+   --> tests\unit\service\test_brain_current_status.py:863:152
+    |
+861 | …
+862 | …scii")
+863 | …er_id=P, account_id=value.account, model=MODEL, model_reported=MODEL, cli_version=CODEX_SPEC.version_pin, output_json=output, output…
+    |                                                                 ^^^^^
+864 | …
+865 | …
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_brain_current_status.py:868:101
+    |
+866 |                 async with asyncio.timeout(2):
+867 |                     await observed.wait()
+868 |                 assert sum(type(row.record) is AiDispatchRecord for row in value.journal.replay()) == 1
+    |                                                                                                     ^^^
+869 |                 assert sum(type(row.record) is AiCallRecord for row in value.journal.replay()) == 1
+870 |                 assert value.channel.sent.empty()
+    |
+
+Found 17 errors (1 fixed, 16 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

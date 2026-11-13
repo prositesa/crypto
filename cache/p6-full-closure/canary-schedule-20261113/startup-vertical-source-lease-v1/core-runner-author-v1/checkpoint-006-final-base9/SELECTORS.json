@@ -1,0 +1,321 @@
+{
+  "functions": 30,
+  "literal_cases": 60,
+  "tests": "ALL_UNRUN",
+  "no_reserved_request": true,
+  "items": [
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "a89acababfc11915d9983598494d309d312c4378c7e31bcb427841801ff0f35b"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_completed_receipt_survives_original_window_and_same_stable_observation_refresh",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "76a2ff23d7e146ab9d233e9d0d3373ba0dacf9ef0b6823e2952831ce444c53b4"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "0cc8577cd855bce05d8ede22813e24da883bf3e137b6cb7a6e1114565ad9cc7c"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_current_rpc_pairs_exact_twenty_fields_and_original_observed_bytes",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "ddb6b29287f8392dedbd62f5bff66c6b1a57587cc458461400eb395106b64d7c"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_mismatched_report_refuses_then_original_clean_report_completes",
+      "literal_cases": 6,
+      "parametrize": [
+        {
+          "names": [
+            "changed"
+          ],
+          "values_ast": [
+            "Constant(value='operation')",
+            "Constant(value='context')",
+            "Constant(value='account')",
+            "Constant(value='version')",
+            "Constant(value='tree')",
+            "Constant(value='future')"
+          ]
+        }
+      ],
+      "function_AST_sha256": "13fbc83b15b033d440f13fd31cfec3f061e115c5ca9cd3382439b22e789e6f22"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_negative_clean_report_retires_permit_without_grant_or_new_window",
+      "literal_cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "reason"
+          ],
+          "values_ast": [
+            "Constant(value=None)",
+            "Attribute(value=Name(id='BrainReason', ctx=Load()), attr='NOT_SIGNED_IN', ctx=Load())"
+          ]
+        }
+      ],
+      "function_AST_sha256": "565b01b944a8b20700c4596508f4b6a38c653fc99183184932850c926a34ebce"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_expired_sent_operation_retains_debt_until_actual_correlated_report_only",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "288cfef403f2017f369c8c1c71bb8f2934ac89e7ec4e6e085f40a843e8a401f2"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "45fb892128f7ceaf54fb53f6466eedd178ff68c300aa434cc6389d8e2e060ab6"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy",
+      "literal_cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "target"
+          ],
+          "values_ast": [
+            "Constant(value='runtime_method')",
+            "Constant(value='producer_method')",
+            "Constant(value='owner_pointer')"
+          ]
+        }
+      ],
+      "function_AST_sha256": "91d44e2b329e2780114e738abf94ea717ceaf48ddf8590fbee7ea70679117aad"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_same_nonce_reconnect_does_not_mint_a_second_attempt_or_restore_a_receipt",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "4be433edf03086a3328bfbf40f681bb08cf81d1f1fd3739e3f46b9660b5fec7d"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_copied_seed_or_intent_cannot_become_original_producer_proof",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "0c47a052096457d5676d73ec413fc2f3eaf045d1e1ffd76f92811f909a6db624"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run",
+      "literal_cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "automatic_primary"
+          ],
+          "values_ast": [
+            "Constant(value=True)",
+            "Constant(value=False)"
+          ]
+        }
+      ],
+      "function_AST_sha256": "122a1145ba60bd237757e84e9451910c10ea93ae6cd8a6418df9ade53687f51b"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_original_service_start_primary_is_retained_when_current_close_also_fails",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "acfc925b90deab45f44ebbea1f094c69f57f6246453989290853c45288084186"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_actual_factory_disposal_keeps_primary_and_attempts_journal_after_files_failure",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "5a56c6c8d58800e726616de4a6b92225658a28772a3b5a2e265ad21df81eb037"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_defining_producer_helpers_are_checked_before_resolution_and_restore_healthy",
+      "literal_cases": 6,
+      "parametrize": [
+        {
+          "names": [
+            "helper"
+          ],
+          "values_ast": [
+            "Constant(value='_owner')",
+            "Constant(value='_startup_selection')",
+            "Constant(value='_observe_startup')"
+          ]
+        },
+        {
+          "names": [
+            "mutation"
+          ],
+          "values_ast": [
+            "Constant(value='property')",
+            "Constant(value='delete')"
+          ]
+        }
+      ],
+      "function_AST_sha256": "d2fc5bd0ed625fbf0203e0c60a93aec0d464d5541b156dc77727ac99c5e0c29e"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "ec82d436eeddec0fc2f83bc1a5c4b84752526e072aafd473ce31a7c23f2709a1"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "1319fe64aa0c495d1a50d5e89c7fa78df3597f781c8a7f164519881ae351e434"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_unknown_send_failure_latches_admission_but_actual_late_report_retires_debt_only",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "a35b1a30c0272f9b84d897d10c83cef87b2af1b0b2826a36daa16de46bb4736d"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_actual_clock_failure_before_admission_cannot_leave_partial_rows_or_retry",
+      "literal_cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values_ast": [
+            "Constant(value='raise')",
+            "Constant(value='bool')",
+            "Constant(value='overflow')"
+          ]
+        }
+      ],
+      "function_AST_sha256": "25de1b3a74ea706985a73fc26ca30b6384eca3e392d261e5af36376a398eace6"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "0a9a43e4cab9087ceffcd72443b16f9d199ab80dfc25b19d33ac0b65c78765ca"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "3c76cc913d5950e476e78b6dc4eaaded24bf63f42fa4e16f7067c3e421f6bf31"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_original_pump_delivers_current_family_once_without_a_signin_pair",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "28db385ec512d2efe78e64fb9a0fb923b7531b12862809965dbe6a04eb6d4ca5"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_seen_operation_is_reserved_before_transport_await_and_duplicate_never_restarts",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "5400fd7fb020ce478dfe050c04875df3d06cbcf6f54fc19dcd5d62791bd0cad9"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_wrong_result_keeps_shared_debt_and_never_sends_a_core_success",
+      "literal_cases": 5,
+      "parametrize": [
+        {
+          "names": [
+            "changed"
+          ],
+          "values_ast": [
+            "Constant(value='operation')",
+            "Constant(value='context')",
+            "Constant(value='account')",
+            "Constant(value='version')",
+            "Constant(value='tree')"
+          ]
+        }
+      ],
+      "function_AST_sha256": "785a0ba2d1ac0e3f970f0c86de173a2faef60f289b55f1c160bbfa1e56c3c6a7"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_eof_or_cancelled_transport_is_not_a_cleanup_ack",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "2a50fe99218468387c847ea33b346cb0ea1c0a0efe24a73f2607a845a756b8f2"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_current_transport_error_holds_shared_debt_and_original_run_primary_escapes",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "e5d364d796d6f35157d45ad817808925c891c9b66d068f0636a09718d04d065c"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_negative_native_result_is_forwarded_as_data_without_ready_or_new_sid",
+      "literal_cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "reason"
+          ],
+          "values_ast": [
+            "Constant(value=None)",
+            "Attribute(value=Name(id='BrainReason', ctx=Load()), attr='NOT_SIGNED_IN', ctx=Load())"
+          ]
+        }
+      ],
+      "function_AST_sha256": "4fa90dd56b85c8468300045eb5288d67045f2129d39ac2c81a4412a782b903d3"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_independent_runner_current_codec_is_string_two_and_never_contains_a_sid",
+      "literal_cases": 1,
+      "parametrize": [],
+      "function_AST_sha256": "6346f76c73c990bb9c8a7a7a6fc9944270d34d1051c0adf7bfc63bc5b347a916"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_independent_current_response_codec_rejects_mixed_and_uncorrelated_bytes",
+      "literal_cases": 7,
+      "parametrize": [
+        {
+          "names": [
+            "changed"
+          ],
+          "values_ast": [
+            "Constant(value='version')",
+            "Constant(value='native_bool_uid')",
+            "Constant(value='unknown')",
+            "Constant(value='sid')",
+            "Constant(value='operation')",
+            "Constant(value='duplicate')",
+            "Constant(value='overflow')"
+          ]
+        }
+      ],
+      "function_AST_sha256": "e93a566414de097cbed50683e71a76a67e19cf8aba286cd551a95dc063c83751"
+    },
+    {
+      "selector": "tests/unit/brain/test_current_status_control_worker.py::test_actual_v2_exchange_keeps_primary_and_joins_original_cleanup_before_secondary",
+      "literal_cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "main_failure"
+          ],
+          "values_ast": [
+            "Constant(value='unexpected')",
+            "Constant(value='normalized')"
+          ]
+        },
+        {
+          "names": [
+            "cleanup_failure"
+          ],
+          "values_ast": [
+            "Constant(value=False)",
+            "Constant(value=True)"
+          ]
+        }
+      ],
+      "function_AST_sha256": "ac849cffb494444eba49392681474742d81421e5281f553b4c8a3571d60c908b"
+    }
+  ]
+}

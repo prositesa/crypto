@@ -1,0 +1,6 @@
+{
+  "action": "Cache candidate builder before source write",
+  "error": "AssertionError global matching text count exceeds the two selected function-scoped calls",
+  "effect": "No candidate source written; original+before-plan only",
+  "correction": "Apply exact AST-selected call offsets in reverse order, not module-wide string replacement"
+}

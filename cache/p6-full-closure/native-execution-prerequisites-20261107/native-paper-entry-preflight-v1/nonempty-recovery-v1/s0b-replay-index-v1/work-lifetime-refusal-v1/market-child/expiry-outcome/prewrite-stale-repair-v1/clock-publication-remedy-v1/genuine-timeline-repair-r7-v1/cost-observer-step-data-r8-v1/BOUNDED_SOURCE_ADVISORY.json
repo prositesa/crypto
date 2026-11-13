@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "utc": "2026-11-13T15:52:04.134757+00:00",
+  "reviewer": "postcommit_controls bounded source advisory; Root finalreview/runtime owner",
+  "candidate_sha256": "ce46626ff7e8141c2edcbd661306631716517cb671b8b560149e73c7e98045d8",
+  "candidate_bytes": 121921,
+  "original_sha256": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+  "claim_sha256": "09e251e4283d12d61341a2d35cbf4d75fcb1a34ad26447006b2643f56bac3ed8",
+  "dependency_pins": {
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "src/trader_domain/risk_codes.py": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+    "src/trader_domain/risk_ports.py": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+  },
+  "scope": "Read actual original\u21929a84 whole delta then exact 9a84\u2192ce466 import-only type repair; no source edits/imports/runtime/Ruff/Mypy/gate repeated. Author exact raw+AST proof read/reused below.",
+  "reused_author_proof": {
+    "path": "SOURCE_SCOPE_INVERSE_PROOF.json",
+    "sha256": "b50217f0b875d598cea4d8c4da0a614c27a0ebdabf4b0f699ab26d850ace0adc",
+    "scope": "Whole raw+AST inverse preserves all old helpers/oracles/Task/driver/commitStale except exact2 explicit costkwargs+newDATA helper/call+canonical3imports; no test assertions dropped. This artifact is author mechanical proof, not a runtime pass."
+  },
+  "findings": [],
+  "bounded_observer": {
+    "states": [
+      "UNIT",
+      "PLAIN",
+      "RETRY",
+      "UNKNOWN"
+    ],
+    "no_await_clock_or_repr": true,
+    "output_fields": "Fixed kind/data_unknown, two approval-presence booleans, exact declared enum decision string<=64 and reason tuple<=32 each exact enum string<=64; no amounts/inputs/frames or arbitrary repr",
+    "parse_failure": "Only diagnostic Exception caught, emits UNKNOWN; no product operation wrapped",
+    "output_failure": "Only stdout/json Exception caught; function returns without changing original driver checks",
+    "driver_order": "Actual first _decide await \u2192 diagnostic-only call \u2192 unchanged exact Unit check \u2192 unchanged approval presence check \u2192 original commitStale checks. No retry/approval issued."
+  },
+  "cost_forward_trace": "system_journal._actual_setting_chain518/525 forwards exact flags to original _controlled_manual_chain1799/1830 then _observe_original_http1553; observe_cost=False only skips adding three existing cost Codes at1570. Fixed HTTP5 codes1557..1563, page flags/masks, timers, original error rethrow and retirement remain source-exact. No performance/cure claim.",
+  "canonical_typing_delta": "RiskCode and VerdictDecision direct imports are same defining modules imported by risk_engine61/93\u201397; GateAnswer imported TYPE_CHECKING from risk_ports (engine80). No new callback or data authority.",
+  "source_identity_after": "ce46626ff7e8141c2edcbd661306631716517cb671b8b560149e73c7e98045d8",
+  "disposition": "NO_SOURCE_FINDING_WITHIN_BOUNDED_R8_DELTA; Root finalreview/actual changed6 Linux controls and required gates remain; author reported Mypy2 PASS independently, this advisory does not qualify runtime.",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

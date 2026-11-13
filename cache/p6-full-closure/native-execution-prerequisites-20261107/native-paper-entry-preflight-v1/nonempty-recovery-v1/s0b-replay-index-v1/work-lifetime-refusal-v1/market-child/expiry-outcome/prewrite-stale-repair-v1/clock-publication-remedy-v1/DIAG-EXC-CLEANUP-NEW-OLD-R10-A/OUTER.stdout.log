@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_async_slice_lifecycle.py tests/unit/execution/test_protection.py tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+........................................................................ [ 98%]
+.                                                                        [100%]
+73 passed in 7.22s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T15:58:26.631497+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 184748, "steps": {"snapshot": {"exit": 0, "seconds": 22.8, "tail": "{\"files\": 2589, \"directories\": 203, \"skipped\": 1}", "files": 2589, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 9.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 73}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-EXC-CLEANUP-NEW-OLD-R10-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 851ce87c8 DIAG-EXC-CLEANUP-NEW-OLD-R10-A (DIAGNOSTIC, not qualifying)

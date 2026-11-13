@@ -1,0 +1,23 @@
+undefined-name: Undefined name `MODEL`
+   --> tests\unit\service\test_brain_current_status.py:932:15
+    |
+930 |         provider_id=P,
+931 |         account_id=value.account,
+932 |         model=MODEL,
+    |               ^^^^^
+933 |         model_reported=MODEL,
+934 |         cli_version=CODEX_SPEC.version_pin,
+    |
+
+undefined-name: Undefined name `MODEL`
+   --> tests\unit\service\test_brain_current_status.py:933:24
+    |
+931 |         account_id=value.account,
+932 |         model=MODEL,
+933 |         model_reported=MODEL,
+    |                        ^^^^^
+934 |         cli_version=CODEX_SPEC.version_pin,
+935 |         output_json=output,
+    |
+
+Found 3 errors (1 fixed, 2 remaining).

@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-13T16:21:00.015596+00:00",
+  "owner": "RootCodex01a1d35d/win-naji/PR181",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_scope": "Original seven architecture causes in PR181; MV0 exact confinement/MV20-21/FV all-products preserved",
+  "VEN": {
+    "author": "recovery_source",
+    "mode": "CACHE_CANDIDATE_ONLY_ROOT_PHYSICAL_INTEGRATION",
+    "files": [
+      "src/trader/sys/service/binance_capabilities.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_funding.py",
+      "src/trader/sys/service/paper_plans.py",
+      "src/trader/sys/service/paper_profiles.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader_domain/paper_native_flat.py",
+      "src/trader_domain/recon_model.py",
+      "src/trader_domain/usdm_funding_history.py",
+      "tests/architecture/test_venue_static.py",
+      "tests/unit/domain/test_usdm_funding_history.py",
+      "tests/unit/paper/test_native_flat_pool.py",
+      "tests/unit/service/test_binance_capabilities.py",
+      "tests/unit/service/test_paper_profiles.py"
+    ],
+    "allowed": "11 real same-operand original Binance guards and exact11 registration rows, two recon discriminators through original total typed MarginModel table; preserve all original first failures and supplier custody",
+    "forbidden": [
+      "scanner algorithm waiver",
+      "global Binance restriction on shared recon",
+      "source authority donation",
+      "time/financial/UNKNOWN policy changes",
+      "new files/branches/Git/runtime by author"
+    ]
+  },
+  "E2": {
+    "author": "maintenance_recovery",
+    "mode": "READONLY_TIMELINE_FIRST_CACHE_PROPOSAL_ONLY",
+    "files": [
+      "tests/unit/service/test_native_paper_primary_observed.py",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+    ],
+    "actual": "DIAG-E2-COST-OFF-ONE-R11-A RED1/CLEAN original funding ages4.5058/4.5012s>3s; not cured",
+    "allowed": "Trace exact refresh-return, conservation proof, original evaluate and original funding capture. Propose only bounded original Clock deltas around existing observations if no existing causal timeline; no new refresh/getter/capture/deadline sampling or oracle removal."
+  },
+  "HYG": "postcommit_controls remains READONLY; no overlapping source lease",
+  "source": "c11743a10714802ae90df3c5790ff496b87187e7",
+  "phase5": "OPEN",
+  "runtime_gates_review_merge_release_deploy": "OPEN"
+}

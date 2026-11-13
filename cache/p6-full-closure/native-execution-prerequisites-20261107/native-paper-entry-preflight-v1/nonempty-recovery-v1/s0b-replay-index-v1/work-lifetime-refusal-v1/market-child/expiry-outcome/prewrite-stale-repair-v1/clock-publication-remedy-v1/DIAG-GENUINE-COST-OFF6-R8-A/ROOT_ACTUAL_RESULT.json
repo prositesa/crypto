@@ -1,0 +1,417 @@
+{
+  "at": "2026-11-13T16:23:22.509869+00:00",
+  "source_head": "095d66566339a0744593237899a202e0490438fd",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-GENUINE-COST-OFF6-R8-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 6
+  },
+  "seconds": 104.5,
+  "pins": {
+    "receipt.json": {
+      "sha256": "756631ecdb167a8e21601d833a6bcf8329880b4125f3efdf21d3755cdda477c6",
+      "bytes": 2505
+    },
+    "summary.json": {
+      "sha256": "6c4a6f287b4cd0a998e41ecaa3886a768b7324d4ba8abd40ea39f681287384bd",
+      "bytes": 8409
+    },
+    "pytest-A.log": {
+      "sha256": "265da8850addc32ccfccbfb6ff64f077a9656b82a1abb33a1a3a72e26a576ecd",
+      "bytes": 86197
+    }
+  },
+  "source2589meta2588RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-GENUINE-COST-OFF6-R8-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {
+    "ORIGINAL_EVALUATE_FAULT": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "exception_type": [
+              "trader.sys.service.paper_funding",
+              "PaperFundingUnavailableError"
+            ],
+            "funding_pair_predicates": {
+              "event_in_current_interval": true,
+              "funding_interval_matches": true,
+              "history_ordered": true,
+              "next_funding_matches": true,
+              "original_body_page_point_order": true,
+              "original_event_age_in_limit": false,
+              "original_max_age_ns": 3000000000,
+              "original_pair_locals_complete": true,
+              "original_receipt_age_in_limit": false,
+              "original_signed_event_age_ns": 3522675390,
+              "original_signed_receipt_age_ns": 3402897916,
+              "regular_rates_only": true,
+              "request_symbol_matches": true,
+              "request_venue_matches": true,
+              "settlement_after_original_point": true,
+              "two_rows": true
+            },
+            "stage": "collection",
+            "trace_code_lines": [
+              [
+                "/work/src/trader/risk/engine.py",
+                "_decide",
+                1381
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "collect",
+                1556
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_collect",
+                1625
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_read",
+                2000
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_instrument",
+                2053
+              ],
+              [
+                "/work/tests/unit/service/test_native_paper_order_records.py",
+                "funding",
+                1670
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "capture",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "<genexpr>",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "_forecast",
+                530
+              ]
+            ],
+            "trace_overflow": false
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      },
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "exception_type": [
+              "trader.sys.service.paper_funding",
+              "PaperFundingUnavailableError"
+            ],
+            "funding_pair_predicates": {
+              "event_in_current_interval": true,
+              "funding_interval_matches": true,
+              "history_ordered": true,
+              "next_funding_matches": true,
+              "original_body_page_point_order": true,
+              "original_event_age_in_limit": false,
+              "original_max_age_ns": 3000000000,
+              "original_pair_locals_complete": true,
+              "original_receipt_age_in_limit": false,
+              "original_signed_event_age_ns": 3105562245,
+              "original_signed_receipt_age_ns": 3104291077,
+              "regular_rates_only": true,
+              "request_symbol_matches": true,
+              "request_venue_matches": true,
+              "settlement_after_original_point": true,
+              "two_rows": true
+            },
+            "stage": "collection",
+            "trace_code_lines": [
+              [
+                "/work/src/trader/risk/engine.py",
+                "_decide",
+                1381
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "collect",
+                1556
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_collect",
+                1625
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_read",
+                2000
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_instrument",
+                2053
+              ],
+              [
+                "/work/tests/unit/service/test_native_paper_order_records.py",
+                "funding",
+                1670
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "capture",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "<genexpr>",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "_forecast",
+                530
+              ]
+            ],
+            "trace_overflow": false
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      },
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "exception_type": [
+              "trader.sys.service.paper_funding",
+              "PaperFundingUnavailableError"
+            ],
+            "funding_pair_predicates": {
+              "event_in_current_interval": true,
+              "funding_interval_matches": true,
+              "history_ordered": true,
+              "next_funding_matches": true,
+              "original_body_page_point_order": true,
+              "original_event_age_in_limit": false,
+              "original_max_age_ns": 3000000000,
+              "original_pair_locals_complete": true,
+              "original_receipt_age_in_limit": false,
+              "original_signed_event_age_ns": 3128362710,
+              "original_signed_receipt_age_ns": 3126207329,
+              "regular_rates_only": true,
+              "request_symbol_matches": true,
+              "request_venue_matches": true,
+              "settlement_after_original_point": true,
+              "two_rows": true
+            },
+            "stage": "collection",
+            "trace_code_lines": [
+              [
+                "/work/src/trader/risk/engine.py",
+                "_decide",
+                1381
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "collect",
+                1556
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_collect",
+                1625
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_read",
+                2000
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_instrument",
+                2053
+              ],
+              [
+                "/work/tests/unit/service/test_native_paper_order_records.py",
+                "funding",
+                1670
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "capture",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "<genexpr>",
+                669
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "_forecast",
+                530
+              ]
+            ],
+            "trace_overflow": false
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      },
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      },
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      },
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_DECISION_STEP": [
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      },
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      },
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.STALE_INTENT",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      }
+    ]
+  },
+  "original_failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+      "kind": "failed",
+      "fingerprint": "0edbe151fcea3211a595fbdfc1c1d5009f2a1712ff76929ed09872022a5c2c4d",
+      "lines": [
+        "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+        "E                       assert None is not None",
+        "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non",
+        "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap",
+        "E                       STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+      "kind": "failed",
+      "fingerprint": "0edbe151fcea3211a595fbdfc1c1d5009f2a1712ff76929ed09872022a5c2c4d",
+      "lines": [
+        "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+        "E                       assert None is not None",
+        "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non",
+        "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap",
+        "E                       STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+      "kind": "failed",
+      "fingerprint": "0edbe151fcea3211a595fbdfc1c1d5009f2a1712ff76929ed09872022a5c2c4d",
+      "lines": [
+        "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+        "E                       assert None is not None",
+        "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non",
+        "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap",
+        "E                       STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+      "kind": "failed",
+      "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c",
+      "lines": [
+        "E           AssertionError: original single decision was not approved"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+      "kind": "failed",
+      "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c",
+      "lines": [
+        "E           AssertionError: original single decision was not approved"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+      "kind": "failed",
+      "fingerprint": "d1e4b4cf57d71c895ae058b513fdfe090ad5f2890a68cd6c71a4a0f814516b5c",
+      "lines": [
+        "E           AssertionError: original single decision was not approved"
+      ]
+    }
+  ],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

@@ -1,0 +1,42 @@
+def _observe_original_decision_step(step: object) -> None:
+    """Bounded actual-return DATA only; never a decision, retry or approval producer."""
+    row: dict[str, object] = {"kind": "UNKNOWN", "data_unknown": True}
+    try:
+        answer: risk_engine.GateAnswer | None = None
+        if type(step) is risk_engine._Unit:
+            row = {"kind": "UNIT", "data_unknown": False}
+            answer = step.answer
+        elif type(step) is risk_engine._Plain:
+            row = {"kind": "PLAIN", "data_unknown": False}
+            answer = step.answer
+        elif type(step) is risk_engine._Retry:
+            row = {"kind": "RETRY", "data_unknown": False}
+        if answer is not None:
+            verdict, reasons = answer.verdict, answer.verdict.reason_codes
+            row["approval_present"] = answer.approval is not None
+            row["protection_approval_present"] = answer.protection_approval is not None
+            if (
+                type(verdict.decision) is not risk_engine.VerdictDecision
+                or type(verdict.decision.value) is not str
+                or len(verdict.decision.value) > 64
+                or type(reasons) is not tuple
+                or len(reasons) > 32
+                or any(
+                    type(code) is not risk_engine.RiskCode
+                    or type(code.value) is not str
+                    or len(code.value) > 64
+                    for code in reasons
+                )
+            ):
+                row["data_unknown"] = True
+            else:
+                row["decision"] = verdict.decision.value
+                row["reason_codes"] = tuple(code.value for code in reasons)
+    except Exception:  # noqa: BLE001 -- Diagnostic failure must preserve original behavior.
+        row = {"kind": "UNKNOWN", "data_unknown": True}
+    try:
+        sys.stdout.write("ORIGINAL_DECISION_STEP " + json.dumps(row, sort_keys=True) + "\n")
+    except Exception:  # noqa: BLE001 -- Unavailable output must preserve the original failure.
+        return
+
+

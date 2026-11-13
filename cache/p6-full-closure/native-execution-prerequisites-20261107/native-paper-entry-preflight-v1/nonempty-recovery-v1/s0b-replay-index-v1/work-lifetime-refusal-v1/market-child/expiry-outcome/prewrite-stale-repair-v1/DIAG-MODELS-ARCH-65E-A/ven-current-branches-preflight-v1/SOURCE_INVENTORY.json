@@ -1,0 +1,459 @@
+{
+  "status": "READONLY_SOURCE_PREFLIGHT_RUNTIME_UNRUN_NO_CANDIDATE",
+  "owner": "RootCodex01a1d35d / recovery_source readonly / win-naji",
+  "claim_source": "Root Wc117/mainc040; HANDOFF P5 venue branch confinement row",
+  "current_head_root_reported_only_no_git_read": "code095 plus claimc117",
+  "actual_original": {
+    "selector": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "summary": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\ACTUAL_summary.json",
+      "sha256": "379a38304ab78a760cdb88e1de8bf5cc185a09822a34e6710e3dd742e6c1ea7b"
+    },
+    "raw_pytest": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\ACTUAL_pytest-A.log",
+      "sha256": "d443e56d0191f4dc80fda7f28b3157e0b8bf4079079492aaedf730759544fc96"
+    },
+    "before": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\BEFORE.json",
+      "sha256": "758fa201239d3f9398ef2482e5015389c9a11cb5ab84c1600a8d1db46e5c4379"
+    },
+    "receipt": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\ACTUAL_receipt.json",
+      "sha256": "3c727bb1046c23d1df4fe284f9a85cbd139d612a213ddfff6f1d4bb5782c3411"
+    },
+    "source_head": "65e6ae90a0973699c13dda447693a4ed357a626f",
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "outcomes": {
+      "failed": 8,
+      "passed": 1480
+    },
+    "original13": [
+      "src/trader/sys/service/binance_capabilities.py:N [VEN-1] unlisted branch in NativeBinanceCapabilities.snapshot",
+      "src/trader/sys/service/execution_bootstrap.py:N [VEN-1] unlisted branch in _paper_keys",
+      "src/trader/sys/service/paper_financial_source.py:N [VEN-1] unlisted branch in NativePaperFinancialSource.__init__",
+      "src/trader/sys/service/paper_funding.py:N [VEN-1] unlisted branch in _snapshot",
+      "src/trader/sys/service/paper_funding.py:N [VEN-1] unlisted branch in NativePaperFunding.__init__",
+      "src/trader/sys/service/paper_plans.py:N [VEN-1] unlisted branch in NativePaperPlans.__init__",
+      "src/trader/sys/service/paper_profiles.py:N [VEN-1] unlisted branch in native_usdm_paper_profile",
+      "src/trader/sys/service/paper_recovery.py:N [VEN-1] unlisted branch in _joined_flat_census",
+      "src/trader/sys/service/paper_service.py:N [VEN-1] unlisted branch in NativePaperService.__init__",
+      "src/trader_domain/paper_native_flat.py:N [VEN-1] unlisted branch in NativeFlatInstrumentGenesis.paper_only",
+      "src/trader_domain/recon_model.py:N [VEN-1] unlisted branch in same_read_position_config",
+      "src/trader_domain/recon_model.py:N [VEN-1] unlisted branch in _project_position",
+      "src/trader_domain/usdm_funding_history.py:N [VEN-1] unlisted branch in _instrument"
+    ]
+  },
+  "current_case_inventory": [
+    {
+      "path": "src/trader/sys/service/binance_capabilities.py",
+      "function": "NativeBinanceCapabilities.snapshot",
+      "current_file_sha256": "ea799b79b77e57e141134f39455a40f15267896e966ff9f0da463a2859c7f7dc",
+      "original65e_file_sha256": "ea799b79b77e57e141134f39455a40f15267896e966ff9f0da463a2859c7f7dc",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "8c6957d4afb6a85d6e1b75af7d22c339b74ca74b9b057b03098add5e56215cc9",
+      "original65e_function_ast_sha256": "8c6957d4afb6a85d6e1b75af7d22c339b74ca74b9b057b03098add5e56215cc9",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 130,
+      "original65e_branch_line": 130,
+      "branch_expression": "key.segment is ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "function": "_paper_keys",
+      "current_file_sha256": "dcf7a65117b20ed6c3effd1d826403e4a0e66cc8d572cb8e0fce0eb36c878b34",
+      "original65e_file_sha256": "dcf7a65117b20ed6c3effd1d826403e4a0e66cc8d572cb8e0fce0eb36c878b34",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "8ade14d8907cea98dbab4bf4e04e030e741497a71ae7f87ca17c128d3cbba8df",
+      "original65e_function_ast_sha256": "8ade14d8907cea98dbab4bf4e04e030e741497a71ae7f87ca17c128d3cbba8df",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 240,
+      "original65e_branch_line": 240,
+      "branch_expression": "listing.venue is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "function": "NativePaperFinancialSource.__init__",
+      "current_file_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "original65e_file_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "9ea9f2c4bdc837cc37875a91168cafd82ee7f9eb6f58077627126a0c06f59375",
+      "original65e_function_ast_sha256": "9ea9f2c4bdc837cc37875a91168cafd82ee7f9eb6f58077627126a0c06f59375",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 857,
+      "original65e_branch_line": 857,
+      "branch_expression": "key.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "function": "_snapshot",
+      "current_file_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "original65e_file_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "87f157dcb44e899c5f54f4980a72d5621a965d744b9e57368bc935471406ba66",
+      "original65e_function_ast_sha256": "87f157dcb44e899c5f54f4980a72d5621a965d744b9e57368bc935471406ba66",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 485,
+      "original65e_branch_line": 485,
+      "branch_expression": "snapshot.record.venue is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_funding.py",
+      "function": "NativePaperFunding.__init__",
+      "current_file_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "original65e_file_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "ea096e706b290b791cdb05212420158dea622f42905a7429d3fcd010af604f7b",
+      "original65e_function_ast_sha256": "ea096e706b290b791cdb05212420158dea622f42905a7429d3fcd010af604f7b",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 561,
+      "original65e_branch_line": 561,
+      "branch_expression": "k.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "function": "NativePaperPlans.__init__",
+      "current_file_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "original65e_file_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "e97a36182c35306d978c98f1116326945612fedaf51b532ae1133adc2b615cba",
+      "original65e_function_ast_sha256": "e97a36182c35306d978c98f1116326945612fedaf51b532ae1133adc2b615cba",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 242,
+      "original65e_branch_line": 242,
+      "branch_expression": "scope.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_profiles.py",
+      "function": "native_usdm_paper_profile",
+      "current_file_sha256": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+      "original65e_file_sha256": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "28fb4f5352909b2a7ba79b2f622f16991f63e57caf7010242fe94bde551c08b9",
+      "original65e_function_ast_sha256": "28fb4f5352909b2a7ba79b2f622f16991f63e57caf7010242fe94bde551c08b9",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 358,
+      "original65e_branch_line": 358,
+      "branch_expression": "key.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "function": "_joined_flat_census",
+      "current_file_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "original65e_file_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "97a9d396abb3e56309915a9429f766b7bbbd8d98369be6a27f738d508e8048a6",
+      "original65e_function_ast_sha256": "97a9d396abb3e56309915a9429f766b7bbbd8d98369be6a27f738d508e8048a6",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 213,
+      "original65e_branch_line": 213,
+      "branch_expression": "pool.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "function": "NativePaperService.__init__",
+      "current_file_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "original65e_file_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "b1b5779183428dbe60337daf08bd9cba3b23d8cd9792298ae860e091cdbad284",
+      "original65e_function_ast_sha256": "b1b5779183428dbe60337daf08bd9cba3b23d8cd9792298ae860e091cdbad284",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 441,
+      "original65e_branch_line": 441,
+      "branch_expression": "key.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader_domain/paper_native_flat.py",
+      "function": "NativeFlatInstrumentGenesis.paper_only",
+      "current_file_sha256": "49a83a384210a3671d80f2ccc3db4a726a92181d5e47a1ba4c11c3a2efcb25d0",
+      "original65e_file_sha256": "49a83a384210a3671d80f2ccc3db4a726a92181d5e47a1ba4c11c3a2efcb25d0",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "2b5f7e01ec5ce9871e3eedb12dd9158567e81a9b4fde541b7d6d8e31ade440e7",
+      "original65e_function_ast_sha256": "2b5f7e01ec5ce9871e3eedb12dd9158567e81a9b4fde541b7d6d8e31ade440e7",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 60,
+      "original65e_branch_line": 60,
+      "branch_expression": "self.profile.key.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "function": "same_read_position_config",
+      "current_file_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "original65e_file_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "0e34457c8a43220c89d36a264aab8bfcceb47bdf7546094c95c0d7d316c268a3",
+      "original65e_function_ast_sha256": "0e34457c8a43220c89d36a264aab8bfcceb47bdf7546094c95c0d7d316c268a3",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 3313,
+      "original65e_branch_line": 3313,
+      "branch_expression": "row.scope.segment is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "function": "_project_position",
+      "current_file_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "original65e_file_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "9530751a66b1f1e35ab32e6fbf49d4a8d52dcfba87a2bf72a5b87908dd399adf",
+      "original65e_function_ast_sha256": "9530751a66b1f1e35ab32e6fbf49d4a8d52dcfba87a2bf72a5b87908dd399adf",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 3357,
+      "original65e_branch_line": 3357,
+      "branch_expression": "scope.segment is ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    },
+    {
+      "path": "src/trader_domain/usdm_funding_history.py",
+      "function": "_instrument",
+      "current_file_sha256": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8",
+      "original65e_file_sha256": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8",
+      "original_snapshot_matches_actual_before_manifest": true,
+      "current_function_ast_sha256": "3e5bdb26d54216a9476ed2ce00f456dc23e959c3f00abc42db348d176e9c0f40",
+      "original65e_function_ast_sha256": "3e5bdb26d54216a9476ed2ce00f456dc23e959c3f00abc42db348d176e9c0f40",
+      "whole_function_ast_unchanged_from_actual65e": true,
+      "current_branch_line": 20,
+      "original65e_branch_line": 20,
+      "branch_expression": "venue is not ContractVenue.USD_M",
+      "branch_ast_unchanged_from_actual65e": true,
+      "registered_in_current_guarded20": false,
+      "same_function_original_guard_call_present": false
+    }
+  ],
+  "all_original13_branch_ast_still_present_exact": true,
+  "current_guards_registry": {
+    "count": 20,
+    "rows": [
+      [
+        "src/trader/adapters/binance/market_endpoints.py",
+        "_host_of"
+      ],
+      [
+        "src/trader/adapters/binance/market_endpoints.py",
+        "book_ticker_endpoint"
+      ],
+      [
+        "src/trader/adapters/binance/market_endpoints.py",
+        "exchange_info_endpoint"
+      ],
+      [
+        "src/trader/adapters/binance/market_endpoints.py",
+        "premium_index_endpoint"
+      ],
+      [
+        "src/trader/adapters/binance/parse_instrument_risk.py",
+        "_spec"
+      ],
+      [
+        "src/trader/adapters/binance/parse_market_rest.py",
+        "_contract_record"
+      ],
+      [
+        "src/trader/admin/ctl/market_render_history.py",
+        "candles_lines"
+      ],
+      [
+        "src/trader/admin/ctl/market_render_observe.py",
+        "_depth_lines"
+      ],
+      [
+        "src/trader/admin/ctl/marketcheck/checks_listing.py",
+        "check_listing_cross"
+      ],
+      [
+        "src/trader/admin/ctl/marketcheck/facts.py",
+        "MarketFacts.book_of"
+      ],
+      [
+        "src/trader/admin/ctl/marketcheck/facts.py",
+        "MarketFacts.listing_of"
+      ],
+      [
+        "src/trader/marketdata/restmeter.py",
+        "MeteredRest.fetch_book_tickers"
+      ],
+      [
+        "src/trader/marketdata/restmeter.py",
+        "MeteredRest.fetch_mark_prices"
+      ],
+      [
+        "src/trader_domain/binance_write.py",
+        "_amend_params"
+      ],
+      [
+        "src/trader_domain/binance_write.py",
+        "_gate_shape"
+      ],
+      [
+        "src/trader_domain/binance_write.py",
+        "_number"
+      ],
+      [
+        "src/trader_domain/exec_machine.py",
+        "_algo_binance_queries"
+      ],
+      [
+        "src/trader_domain/funding_history.py",
+        "_instrument"
+      ],
+      [
+        "src/trader_domain/market_models.py",
+        "stream_host_for"
+      ],
+      [
+        "src/trader_domain/outcomes.py",
+        "_write_rejection"
+      ]
+    ],
+    "missing_original13_count": 13,
+    "same_scope_guard_missing_count": 13,
+    "no_rule_or_test_execution": true
+  },
+  "existing_typed_margin_vocabulary": {
+    "rows": {
+      "USD_M": "BINANCE_USDM",
+      "COIN_M": "BINANCE_COINM",
+      "BYBIT_LINEAR": "BYBIT_LINEAR",
+      "OKX_SWAP": "OKX_SWAP",
+      "KRAKEN_PF": "KRAKEN_PF"
+    },
+    "current_enum_members": [
+      "USD_M",
+      "COIN_M",
+      "BYBIT_LINEAR",
+      "OKX_SWAP",
+      "KRAKEN_PF"
+    ],
+    "total_table": true,
+    "BINANCE_USDM_is_USD_M_only": true,
+    "equivalence_proof": "AST DATA of original total vocabulary only, not caller model input or product execution",
+    "margin_model_of_source_line": 318
+  },
+  "source_pins": {
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "current_sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "original65e_sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727"
+    },
+    "docs/spec/readme-answers.md": {
+      "current_sha256": "79e86749aa03541b7d03147396471dbe9a23c4611077845f31774bb3718b1525",
+      "original65e_sha256": "44023fd890ca6a1db178c05e212c6053fc9229d77d0836f6ce082b056d7ac1f7"
+    },
+    "src/trader/sys/service/binance_capabilities.py": {
+      "current_sha256": "ea799b79b77e57e141134f39455a40f15267896e966ff9f0da463a2859c7f7dc",
+      "original65e_sha256": "ea799b79b77e57e141134f39455a40f15267896e966ff9f0da463a2859c7f7dc"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "current_sha256": "dcf7a65117b20ed6c3effd1d826403e4a0e66cc8d572cb8e0fce0eb36c878b34",
+      "original65e_sha256": "dcf7a65117b20ed6c3effd1d826403e4a0e66cc8d572cb8e0fce0eb36c878b34"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "current_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "original65e_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f"
+    },
+    "src/trader/sys/service/paper_funding.py": {
+      "current_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "original65e_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f"
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "current_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "original65e_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c"
+    },
+    "src/trader/sys/service/paper_profiles.py": {
+      "current_sha256": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+      "original65e_sha256": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7"
+    },
+    "src/trader/sys/service/paper_recovery.py": {
+      "current_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "original65e_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "current_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "original65e_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098"
+    },
+    "src/trader_domain/contract_family.py": {
+      "current_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "original65e_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "src/trader_domain/funding_history.py": {
+      "current_sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+      "original65e_sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0"
+    },
+    "src/trader_domain/paper_native_flat.py": {
+      "current_sha256": "49a83a384210a3671d80f2ccc3db4a726a92181d5e47a1ba4c11c3a2efcb25d0",
+      "original65e_sha256": "49a83a384210a3671d80f2ccc3db4a726a92181d5e47a1ba4c11c3a2efcb25d0"
+    },
+    "src/trader_domain/recon_model.py": {
+      "current_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "original65e_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    "src/trader_domain/usdm_funding_history.py": {
+      "current_sha256": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8",
+      "original65e_sha256": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8"
+    },
+    "src/trader_domain/venues.py": {
+      "current_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "original65e_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "tests/architecture/test_venue_static.py": {
+      "current_sha256": "3edbeed890c8d7f66cf2d34d2db707559ce129940d69ab91527d183a9efb2d8c",
+      "original65e_sha256": "3edbeed890c8d7f66cf2d34d2db707559ce129940d69ab91527d183a9efb2d8c"
+    }
+  },
+  "effective_policy_pins": {
+    ".cache/p5-design/PLAN.md": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2"
+    },
+    ".cache/mv-design/PLAN.md": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md",
+      "sha256": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08"
+    },
+    ".cache/fv-design/PLAN.md": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\fv-design\\PLAN.md",
+      "sha256": "31f7584f3b67b81df79b1f84bfc298559d8d9ac22a4509e3547027750e6ebef8"
+    },
+    ".cache/kr-design/PLAN.md": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+      "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+    }
+  },
+  "source_and_policy_before_after_identity": true,
+  "limitations": [
+    "This is source inspection, not a replay of the VEN1 architecture test or an authoritative current-pass/fail claim",
+    "Only original13 cases and their exact current source/registry are qualified, not every possible new alias/string branch in the full tree",
+    "No production/test source edits, candidate, imports, runtime, Git, API, role, vault or LIVE changes"
+  ]
+}

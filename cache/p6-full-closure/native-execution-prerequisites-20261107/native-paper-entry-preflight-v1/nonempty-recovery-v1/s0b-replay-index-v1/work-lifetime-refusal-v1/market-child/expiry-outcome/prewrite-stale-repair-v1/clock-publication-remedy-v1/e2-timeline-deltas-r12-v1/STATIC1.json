@@ -1,0 +1,78 @@
+[
+  {
+    "file": "tests/unit/service/test_native_paper_primary_observed.py",
+    "sha256": "07348af82d68c010a9f64747a2d34f510367f4d1d89396b447f69eb44c1d0714",
+    "format": 0,
+    "check": 0,
+    "findings": [],
+    "format_check": 0,
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "sha256": "e5e2e2aab62484a5ffb1965091f5b351236b1e65ad4bbe8554b8bd9582740f7c",
+    "format": 0,
+    "check": 1,
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 39,
+          "row": 2259
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 11,
+          "row": 2259
+        },
+        "message": "Too many statements (51 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 2259,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 37,
+          "row": 2613
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2613
+        },
+        "message": "Too many statements (71 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 2613,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 37,
+          "row": 2613
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 2613
+        },
+        "message": "`_observe_original_evaluate_fault` is too complex (18 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 2613,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      }
+    ],
+    "format_check": 0,
+    "stderr": ""
+  }
+]

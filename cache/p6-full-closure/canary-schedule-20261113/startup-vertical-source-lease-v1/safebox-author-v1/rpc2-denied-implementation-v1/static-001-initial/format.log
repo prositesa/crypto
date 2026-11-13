@@ -1,0 +1,353 @@
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_current_status_context.py:483:25
+    |
+482 |     check = check_data(context_data(1000))
+    -     payload = canonical({
+    -         "format": "brain.status-current.denied.v2", "nonce": "f" * 32,
+    -         "provider_id": "codex_cli", "start_nonce": "c" * 32,
+    -         "check": {"operation_version": 2, **asdict(check)},
+    -     })
+483 +     payload = canonical(
+484 +         {
+485 +             "format": "brain.status-current.denied.v2",
+486 +             "nonce": "f" * 32,
+487 +             "provider_id": "codex_cli",
+488 +             "start_nonce": "c" * 32,
+489 +             "check": {"operation_version": 2, **asdict(check)},
+490 +         }
+491 +     )
+492 |     assert denied_reply_v2(payload, "codex_cli", "c" * 32, "f" * 32, check)
+--------------------------------------------------------------------------------
+498 |
+    - @pytest.mark.parametrize("fault", [
+    -     "valid", "nonce", "provider", "start", "account", "operation", "context",
+    -     "string-version", "bool-version", "sid", "extra", "trailing", "rights", "no-eof",
+    -     "oversize", "peer", "early-eof", "late-path-swap",
+    - ])
+499 + @pytest.mark.parametrize(
+500 +     "fault",
+501 +     [
+502 +         "valid",
+503 +         "nonce",
+504 +         "provider",
+505 +         "start",
+506 +         "account",
+507 +         "operation",
+508 +         "context",
+509 +         "string-version",
+510 +         "bool-version",
+511 +         "sid",
+512 +         "extra",
+513 +         "trailing",
+514 +         "rights",
+515 +         "no-eof",
+516 +         "oversize",
+517 +         "peer",
+518 +         "early-eof",
+519 +         "late-path-swap",
+520 +     ],
+521 + )
+522 | def test_actual_denial_transport_requires_all_original_correlation_and_native_fences(  # noqa: PLR0915 -- One owned socket lifetime includes each closed negative schedule.
+--------------------------------------------------------------------------------
+527 |     if fault == "peer":
+    -         monkeypatch.setattr(custody, "_CORE_UID", os.geteuid() + 1)  # Expected role DATA; real SO_PEERCRED untouched.
+528 +         monkeypatch.setattr(
+529 +             custody, "_CORE_UID", os.geteuid() + 1
+530 +         )  # Expected role DATA; real SO_PEERCRED untouched.
+531 |     check = check_data(context_data(clock.monotonic_ns()))
+--------------------------------------------------------------------------------
+561 |                         return
+    -                     size = int.from_bytes(await _read_exact(peer, 4, now(clock) + 1_000_000_000, clock), "big")
+562 +                     size = int.from_bytes(
+563 +                         await _read_exact(peer, 4, now(clock) + 1_000_000_000, clock), "big"
+564 +                     )
+565 |                     body = _object(await _read_exact(peer, size, now(clock) + 1_000_000_000, clock))
+--------------------------------------------------------------------------------
+569 |                     reply: dict[str, object] = {
+    -                         "format": "brain.status-current.denied.v2", "nonce": body["nonce"],
+    -                         "provider_id": body["provider_id"], "start_nonce": body["start_nonce"],
+570 +                         "format": "brain.status-current.denied.v2",
+571 +                         "nonce": body["nonce"],
+572 +                         "provider_id": body["provider_id"],
+573 +                         "start_nonce": body["start_nonce"],
+574 |                         "check": body["check"],
+575 |                     }
+576 |                     if fault in {"nonce", "provider", "start"}:
+    -                         key = {"nonce": "nonce", "provider": "provider_id", "start": "start_nonce"}[fault]
+577 +                         key = {"nonce": "nonce", "provider": "provider_id", "start": "start_nonce"}[
+578 +                             fault
+579 +                         ]
+580 |                         reply[key] = "different"
+    -                     elif fault in {"account", "operation", "context", "string-version", "bool-version", "sid"}:
+581 +                     elif fault in {
+582 +                         "account",
+583 +                         "operation",
+584 +                         "context",
+585 +                         "string-version",
+586 +                         "bool-version",
+587 +                         "sid",
+588 +                     }:
+589 |                         changed = {"operation_version": 2, **asdict(check)}
+590 |                         if fault in {"account", "operation", "context"}:
+    -                             changed[{"account": "account_id", "operation": "operation_id", "context": "context_sha256"}[fault]] = "different"
+591 +                             changed[
+592 +                                 {
+593 +                                     "account": "account_id",
+594 +                                     "operation": "operation_id",
+595 +                                     "context": "context_sha256",
+596 +                                 }[fault]
+597 +                             ] = "different"
+598 |                         elif fault == "sid":
+599 |                             changed["session_id"] = "sgn_" + "1" * 26
+600 |                         else:
+    -                             changed["operation_version"] = "2" if fault == "string-version" else True
+601 +                             changed["operation_version"] = (
+602 +                                 "2" if fault == "string-version" else True
+603 +                             )
+604 |                         reply["check"] = changed
+--------------------------------------------------------------------------------
+615 |                         try:
+    -                             peer.sendmsg([packet], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", descriptor))])
+616 +                             peer.sendmsg(
+617 +                                 [packet],
+618 +                                 [
+619 +                                     (
+620 +                                         socket.SOL_SOCKET,
+621 +                                         socket.SCM_RIGHTS,
+622 +                                         struct.pack("i", descriptor),
+623 +                                     )
+624 +                                 ],
+625 +                             )
+626 |                         finally:
+--------------------------------------------------------------------------------
+630 |                     if fault == "no-eof":
+    -                         await asyncio.Event().wait()  # Actual EOF absent until owned task is cancelled.
+631 +                         await (
+632 +                             asyncio.Event().wait()
+633 +                         )  # Actual EOF absent until owned task is cancelled.
+634 |
+    |
+
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_current_status_native_execution.py:581:21
+    |
+580 |     release, selected, _approval, _row = release_data(patch)
+    -     table = replace(release.profiles, profiles=tuple(
+    -         replace(profile, tree_sha256=value.session.hello.tree_sha256)
+    -         if profile.provider == value.session.provider_id.value else profile
+    -         for profile in release.profiles.profiles
+    -     ))
+581 +     table = replace(
+582 +         release.profiles,
+583 +         profiles=tuple(
+584 +             replace(profile, tree_sha256=value.session.hello.tree_sha256)
+585 +             if profile.provider == value.session.provider_id.value
+586 +             else profile
+587 +             for profile in release.profiles.profiles
+588 +         ),
+589 +     )
+590 |     old_release = cast("dict[str, object]", value.installation.value["release"])
+--------------------------------------------------------------------------------
+646 |     def __init__(
+    -         self, value: StartupData, release: ReleaseIdentity, selected: AccountStatusRequestV2,
+647 +         self,
+648 +         value: StartupData,
+649 +         release: ReleaseIdentity,
+650 +         selected: AccountStatusRequestV2,
+651 |         patch: pytest.MonkeyPatch,
+--------------------------------------------------------------------------------
+657 |         self.slots = SlotPool(self.table)
+    -         self.accounts = context_owner.AccountBindings(value.clock, self.table, identity=self.pipes.helper)
+658 +         self.accounts = context_owner.AccountBindings(
+659 +             value.clock, self.table, identity=self.pipes.helper
+660 +         )
+661 |         self.channel = StatusCoreRpc(value.clock, timeout_ms=1000)
+662 |         self.identity = StatusIdentityRpc(release.path, self.accounts, self.channel)
+    -         self.service = HelperStatusExecution(self.table, self.slots, self.pipes.helper, value.clock,
+    -                                             accounts=self.accounts, identity=self.identity)
+663 +         self.service = HelperStatusExecution(
+664 +             self.table,
+665 +             self.slots,
+666 +             self.pipes.helper,
+667 +             value.clock,
+668 +             accounts=self.accounts,
+669 +             identity=self.identity,
+670 +         )
+671 |         self.granted = asyncio.Event()
+--------------------------------------------------------------------------------
+685 |         stamp = self.value.clock.monotonic_ns()
+    -         return context_owner._decode_current_status(raw, profile, selected,
+    -             ContextIdentity(cast("str", row["boot_id"]), cast("str", row["time_namespace"]), stamp), stamp)
+686 +         return context_owner._decode_current_status(
+687 +             raw,
+688 +             profile,
+689 +             selected,
+690 +             ContextIdentity(cast("str", row["boot_id"]), cast("str", row["time_namespace"]), stamp),
+691 +             stamp,
+692 +         )
+693 |
+    -     async def cached_data(self, binding: StatusBindingV2, profile: LaunchProfile) -> StatusBindingV2:
+694 +     async def cached_data(
+695 +         self, binding: StatusBindingV2, profile: LaunchProfile
+696 +     ) -> StatusBindingV2:
+697 |         current = await self.permit_data(profile, binding.request)
+--------------------------------------------------------------------------------
+701 |     async def grant_data(
+    -         self, data: bytes, kind: transport.HandoffKind, duration: int,
+702 +         self,
+703 +         data: bytes,
+704 +         kind: transport.HandoffKind,
+705 +         duration: int,
+706 |         revalidate: Callable[[], Awaitable[None]] | None = None,
+--------------------------------------------------------------------------------
+725 |                 deadline = self.value.clock.monotonic_ns() + 1_000_000_000
+    -                 size = int.from_bytes(await transport._read_exact(peer, 4, deadline, self.value.clock), "big")
+726 +                 size = int.from_bytes(
+727 +                     await transport._read_exact(peer, 4, deadline, self.value.clock), "big"
+728 +                 )
+729 |                 body = await transport._read_exact(peer, size, deadline, self.value.clock)
+730 |                 assert await loop.sock_recv(peer, 1) == b""
+    -                 reply = query(body)  # Actual original Core query/owned classifier, never a forged denial.
+731 +                 reply = query(
+732 +                     body
+733 +                 )  # Actual original Core query/owned classifier, never a forged denial.
+734 |                 self.replies.append(cast("str", _object(reply[4:])["format"]))
+--------------------------------------------------------------------------------
+766 |             started, eof = asyncio.Event(), asyncio.Event()
+    -             primary = install_forward_then_raise(value, monkeypatch, started) if cause == "forward-then-raise" else None
+767 +             primary = (
+768 +                 install_forward_then_raise(value, monkeypatch, started)
+769 +                 if cause == "forward-then-raise"
+770 +                 else None
+771 +             )
+772 |             check = await value.check()
+    -             rig = StartupNativeStatus(value, release, AccountStatusRequestV2(
+    -                 check.account_id, check.operation_id, check.context_sha256), monkeypatch)
+773 +             rig = StartupNativeStatus(
+774 +                 value,
+775 +                 release,
+776 +                 AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+777 +                 monkeypatch,
+778 +             )
+779 |             cancel, seen = asyncio.Event(), _seen_terminal(monkeypatch)
+780 |             with startup_native_listener(tmp_path, monkeypatch) as listener:
+    -                 rpc = asyncio.create_task(rig.serve(listener, lambda raw: current_denial_query(value, raw)))
+781 +                 rpc = asyncio.create_task(
+782 +                     rig.serve(listener, lambda raw: current_denial_query(value, raw))
+783 +                 )
+784 |
+--------------------------------------------------------------------------------
+790 |                     else:
+    -                         value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+791 +                         value.runtime.revoke_current_statuses(
+792 +                             value.session.provider_id, value.account
+793 +                         )
+794 |                     os.write(rig.pipes.stderr, b"Logged in using ChatGPT\n")
+795 |                     rig.pipes.close_writers()
+    -                     await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(terminal()))
+796 +                     await asyncio.get_running_loop().sock_sendall(
+797 +                         rig.pipes.right, frame(terminal())
+798 +                     )
+799 |                     await eof.wait()
+--------------------------------------------------------------------------------
+831 |                     assert result.descriptor is not None
+    -                     stdout, stderr = read_sealed(result.descriptor, result.metadata.stdout_bytes, result.metadata.stderr_bytes)
+832 +                     stdout, stderr = read_sealed(
+833 +                         result.descriptor,
+834 +                         result.metadata.stdout_bytes,
+835 +                         result.metadata.stderr_bytes,
+836 +                     )
+837 |                     assert stdout == b""
+--------------------------------------------------------------------------------
+849 |                     assert not value.runtime._signins
+    -                     assert not any(type(entry.record).__name__ in {"AiCallRecord", "AiDispatchRecord"} for entry in value.journal.replay())
+    -                     assert rig.replies == ["brain.status-current.reply.v2", "brain.status-current.reply.v2", "brain.status-current.denied.v2"]
+850 +                     assert not any(
+851 +                         type(entry.record).__name__ in {"AiCallRecord", "AiDispatchRecord"}
+852 +                         for entry in value.journal.replay()
+853 +                     )
+854 +                     assert rig.replies == [
+855 +                         "brain.status-current.reply.v2",
+856 +                         "brain.status-current.reply.v2",
+857 +                         "brain.status-current.denied.v2",
+858 +                     ]
+859 |                     assert len(rig.requests) == 1
+--------------------------------------------------------------------------------
+879 |             value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+    -             rig = StartupNativeStatus(value, release, AccountStatusRequestV2(
+    -                 check.account_id, check.operation_id, check.context_sha256), monkeypatch)
+880 +             rig = StartupNativeStatus(
+881 +                 value,
+882 +                 release,
+883 +                 AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+884 +                 monkeypatch,
+885 +             )
+886 |             cancel = asyncio.Event()
+887 |             with startup_native_listener(tmp_path, monkeypatch) as listener:
+    -                 rpc = asyncio.create_task(rig.serve(listener, lambda raw: current_denial_query(value, raw)))
+888 +                 rpc = asyncio.create_task(
+889 +                     rig.serve(listener, lambda raw: current_denial_query(value, raw))
+890 +                 )
+891 |                 result = None
+--------------------------------------------------------------------------------
+901 |                     assert not rig.service._debts
+    -                     report = retire_current_from_native(value, check, encode_status_reply_v2(result.metadata), b"", b"")
+902 +                     report = retire_current_from_native(
+903 +                         value, check, encode_status_reply_v2(result.metadata), b"", b""
+904 +                     )
+905 |                     assert report.signed_in is None
+--------------------------------------------------------------------------------
+925 |     async def run() -> None:
+    -         async with startup_data(tmp_path, owned_status_files, monkeypatch, cleanup_debt=True) as value:
+926 +         async with startup_data(
+927 +             tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+928 +         ) as value:
+929 |             release = align_startup_release_data(value, monkeypatch)
+930 |             check = await value.check()
+    -             rig = StartupNativeStatus(value, release, AccountStatusRequestV2(
+    -                 check.account_id, check.operation_id, check.context_sha256), monkeypatch)
+931 +             rig = StartupNativeStatus(
+932 +                 value,
+933 +                 release,
+934 +                 AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+935 +                 monkeypatch,
+936 +             )
+937 |             rig.pipes.helper.frame_timeout_ms = 50
+938 |             rig.pipes.helper.cleanup_timeout_ms = 50
+939 |             cancel = asyncio.Event()
+940 |             with startup_native_listener(tmp_path, monkeypatch) as listener:
+    -                 rpc = asyncio.create_task(rig.serve(listener, lambda raw: current_denial_query(value, raw)))
+941 +                 rpc = asyncio.create_task(
+942 +                     rig.serve(listener, lambda raw: current_denial_query(value, raw))
+943 +                 )
+944 |
+--------------------------------------------------------------------------------
+948 |                     rig.pipes.close_writers()
+    -                     packet = terminal() if native_failure == "open-eof" else {
+    -                         "type": "helper.failure", "version": 1, "code": "CLEANUP_FAILED",
+    -                         "cleanup": "FAILED", "wait_status": 0, "peak_rss_bytes": 1,
+    -                     }
+949 +                     packet = (
+950 +                         terminal()
+951 +                         if native_failure == "open-eof"
+952 +                         else {
+953 +                             "type": "helper.failure",
+954 +                             "version": 1,
+955 +                             "code": "CLEANUP_FAILED",
+956 +                             "cleanup": "FAILED",
+957 +                             "wait_status": 0,
+958 +                             "peak_rss_bytes": 1,
+959 +                         }
+960 +                     )
+961 |                     await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(packet))
+--------------------------------------------------------------------------------
+977 |                     assert not value.runtime._canaries
+    -                     assert rig.replies == ["brain.status-current.reply.v2", "brain.status-current.reply.v2"]
+978 +                     assert rig.replies == [
+979 +                         "brain.status-current.reply.v2",
+980 +                         "brain.status-current.reply.v2",
+981 +                     ]
+982 |                 finally:
+    |
+
+2 files would be reformatted, 4 files already formatted

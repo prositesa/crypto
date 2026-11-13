@@ -1,0 +1,60 @@
+{
+  "two_source_inverse": {
+    "src/trader/sys/service/brain_current_status.py": {
+      "before": "44fffa17572a33b1c2aaa7400e03c070bcc61b4da1c850435af878efc6f8b8a9",
+      "inverse": [
+        {
+          "current_start": 245,
+          "current_end": 246,
+          "before_lines": [
+            "        for provider in tuple(self.runtime._sessions):  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.\n",
+            "            BrainRuntime.revoke_current_statuses(self.runtime, provider)\n"
+          ]
+        },
+        {
+          "current_start": 275,
+          "current_end": 276,
+          "before_lines": []
+        },
+        {
+          "current_start": 294,
+          "current_end": 297,
+          "before_lines": []
+        }
+      ],
+      "whole_inverse": true
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "before": "285898a8ab92985f6cfa767004abad5fc03b302c27971cb77e39313d01eaa404",
+      "inverse": [
+        {
+          "current_start": 1208,
+          "current_end": 1209,
+          "before_lines": []
+        },
+        {
+          "current_start": 1210,
+          "current_end": 1219,
+          "before_lines": [
+            "            self._revoke_current_status(operation_id)\n"
+          ]
+        },
+        {
+          "current_start": 2984,
+          "current_end": 2999,
+          "before_lines": []
+        },
+        {
+          "current_start": 3006,
+          "current_end": 3006,
+          "before_lines": [
+            "        self._revoke_all_current_statuses()\n"
+          ]
+        }
+      ],
+      "whole_inverse": true
+    }
+  },
+  "other_five_held": true,
+  "original_one_probe_current_AST_exact": true
+}

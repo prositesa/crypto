@@ -1,0 +1,16 @@
+{
+  "source_commit_reported_byRoot": "851ce87c8354ddd117774e01759313841bcd4b83",
+  "tree_reported_byRoot": "7094f9ee168c3952a931faedf75cd13bfaef5df5",
+  "observed_inputs": {
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "src/trader_domain/risk_ports.py": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "src/trader_domain/risk_codes.py": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+  },
+  "optional_cost_forwarding": "system_journal._actual_setting_chain -> actor._controlled_manual_chain -> original _observe_original_http: only optional3 costcodes use observe_cost; original HTTP5 and mask/error/retirement source unchanged.",
+  "canonical_diagnostic_bindings": "RiskEngine defining imports RiskCode and VerdictDecision match direct domain imports; GateAnswer local annotation TYPE_CHECKING only.",
+  "whole_Mypy_context_inputs": 2084,
+  "runtime": "UNRUN"
+}

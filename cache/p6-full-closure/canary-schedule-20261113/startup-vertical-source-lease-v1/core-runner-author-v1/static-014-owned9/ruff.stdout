@@ -1,0 +1,23 @@
+complex-structure: `check_current` is too complex (13 > 12)
+   --> src\trader_harness\supervisor\account_control.py:444:15
+    |
+442 |         )
+443 |
+444 |     async def check_current(self, check: AccountStatusCheckV2) -> AccountStatusReportV2:
+    |               ^^^^^^^^^^^^^
+445 |         """One actual no-SID exchange; old v1 check and its lifetime stay unchanged."""
+446 |         payload = encode_current_status(check)
+    |
+
+too-many-statements: Too many statements (55 > 50)
+   --> src\trader_harness\supervisor\account_control.py:444:15
+    |
+442 |         )
+443 |
+444 |     async def check_current(self, check: AccountStatusCheckV2) -> AccountStatusReportV2:
+    |               ^^^^^^^^^^^^^
+445 |         """One actual no-SID exchange; old v1 check and its lifetime stay unchanged."""
+446 |         payload = encode_current_status(check)
+    |
+
+Found 2 errors.

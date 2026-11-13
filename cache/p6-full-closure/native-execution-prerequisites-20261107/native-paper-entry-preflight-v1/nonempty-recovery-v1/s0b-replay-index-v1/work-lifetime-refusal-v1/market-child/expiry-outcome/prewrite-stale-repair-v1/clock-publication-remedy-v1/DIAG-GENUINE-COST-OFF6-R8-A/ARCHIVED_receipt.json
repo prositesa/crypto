@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-genuine-cost-off6-r8-a",
+ "label": "DIAG-GENUINE-COST-OFF6-R8-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-GENUINE-COST-OFF6-R8-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection"
+ ],
+ "before": {
+  "utc": "2026-11-13T16:20:02Z",
+  "head": "095d66566339a0744593237899a202e0490438fd",
+  "tree": "880a02d783b0324d6353b3c12780d9424641b447",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "b21eec77a76757ac37629d8cea21f3240cc9cf22aac056ceb7b3568c8bb73810"
+ },
+ "after": {
+  "utc": "2026-11-13T16:22:30Z",
+  "head": "095d66566339a0744593237899a202e0490438fd",
+  "tree": "880a02d783b0324d6353b3c12780d9424641b447",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "b21eec77a76757ac37629d8cea21f3240cc9cf22aac056ceb7b3568c8bb73810"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+  "RED DIAG-GENUINE-COST-OFF6-R8-A: pytest-A: 8 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

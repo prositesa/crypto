@@ -1,0 +1,12 @@
+{
+  "state": "SOURCE_ONLY_UNRUN",
+  "before": "7ccbf69e18a1a74cdf0b198bcb5c3dd5c6450ba1",
+  "cause": "Unknown send failure retains exact UNKNOWN row and latches Runtime admission; report consumption uses genuine exact Session pointer even when admission broken so only actual correlated clean late input can retire debt. Positive current path still requires available pending/current proof, no receipt or grant.",
+  "changed_methods": [
+    "BrainRuntime.account_current_status",
+    "BrainRuntime._flush_current_status"
+  ],
+  "runtime_sha256": "35b06b1173dafcd0731c37768adf4575656791c00c07c69b36bd48c6de798390",
+  "test": "test_unknown_send_failure_latches_admission_but_actual_late_report_retires_debt_only",
+  "tests": "ALL_UNRUN"
+}

@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-exc-cleanup-new-old-r10-a",
+ "label": "DIAG-EXC-CLEANUP-NEW-OLD-R10-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-EXC-CLEANUP-NEW-OLD-R10-A",
+  "--",
+  "tests/unit/execution/test_async_slice_lifecycle.py",
+  "tests/unit/execution/test_protection.py",
+  "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+ ],
+ "before": {
+  "utc": "2026-11-13T15:58:16Z",
+  "head": "851ce87c8354ddd117774e01759313841bcd4b83",
+  "tree": "7094f9ee168c3952a931faedf75cd13bfaef5df5",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "4b1d4a949c4a255bcd4ee43922748d1ec47d7e18623a81f2cfb1ee5dd4cd71d0"
+ },
+ "after": {
+  "utc": "2026-11-13T15:59:01Z",
+  "head": "851ce87c8354ddd117774e01759313841bcd4b83",
+  "tree": "7094f9ee168c3952a931faedf75cd13bfaef5df5",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "4b1d4a949c4a255bcd4ee43922748d1ec47d7e18623a81f2cfb1ee5dd4cd71d0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-EXC-CLEANUP-NEW-OLD-R10-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

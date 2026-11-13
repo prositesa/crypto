@@ -1,0 +1,63 @@
+{
+  "owner": "recovery_source cache-only",
+  "actions": [
+    {
+      "action": "Read exact claim and original lifecycle; hashes verified",
+      "exit": 0
+    },
+    {
+      "action": "Generate one keyword candidate/delivery/patch, whole RAW+AST inverse, compile AST without execution",
+      "exit": 0
+    },
+    {
+      "action": "ruff_check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_query_lifecycle.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": "",
+      "candidate_sha256": "d815da26de99e02df9ca77307cd0fc2d37e677c64ceb7f208253e10c5a7e7dc2"
+    },
+    {
+      "action": "ruff_format_check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_query_lifecycle.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "candidate_sha256": "d815da26de99e02df9ca77307cd0fc2d37e677c64ceb7f208253e10c5a7e7dc2"
+    },
+    {
+      "action": "Assert physical target unchanged and delivery exact",
+      "exit": 0
+    }
+  ],
+  "preparation_failures": [],
+  "mypy": "NOT STARTED per Root context hold",
+  "no_runtime_product_imports_git_physical_source_changes": true
+}

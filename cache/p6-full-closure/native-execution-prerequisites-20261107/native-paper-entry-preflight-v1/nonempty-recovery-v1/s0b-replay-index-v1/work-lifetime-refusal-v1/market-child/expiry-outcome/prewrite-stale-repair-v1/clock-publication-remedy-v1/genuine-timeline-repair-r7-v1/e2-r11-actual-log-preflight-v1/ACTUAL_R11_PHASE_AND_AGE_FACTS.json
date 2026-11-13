@@ -1,0 +1,121 @@
+{
+  "utc": "2026-11-13T16:35:14.476751+00:00",
+  "mode": "READONLY_ACTUAL_LOG_NO_CURRENT_SOURCE_OR_COST_INFERENCE",
+  "log": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-cost-off-one-r11-a\\.cache\\linux-gate\\DIAG-E2-COST-OFF-ONE-R11-A\\run-0001\\pytest-A.log",
+    "sha256": "c2d7d4e52a1e21310e3dc2a5b2df914aa1cee5c614e657b43bf2b3dcd343d518",
+    "bytes": 53778
+  },
+  "summary": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-cost-off-one-r11-a\\.cache\\linux-gate\\DIAG-E2-COST-OFF-ONE-R11-A\\run-0001\\summary.json",
+    "sha256": "c846d77e5d03ee5186dfe2454c304e4af47dec209b7220e93de852e95b8f06ea",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+    ]
+  },
+  "separate_receipt": "No receipt-named file in the exact requested run directory; no outside search. Root CLEAN statement remains its existing operational receipt, not newly requalified here.",
+  "failed_selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "actual_phase_order": [
+    "Original _controlled_manual_chain already constructed/yielded to _actual_setting_chain, then _genuine_query82/84 entering _prepare_original_primary_for_source_error.",
+    "Fixture preparation captured original functional deadline, asserted no works/Writer transaction, took before physical_census and financial root.",
+    "Original _fresh_actual_manual_funding awaited and returned (log412). No-work/no-transaction and physical census equality passed (413\u2013415); head/books/receipts/contexts/records conservation tuple passed (417\u2013429).",
+    "Actual original intake.evaluate invoked with original intent and actual occupancy under _observe_original_evaluate_fault (430\u2013434).",
+    "intake.answer is not None assertion passed (435); next approval-not-None assertion at actual primary_observed778 failed BEFORE_PRIMARY_APPROVAL (436\u2013442).",
+    "_genuine_query had not yielded: QUERY read/loan, Q FULL, V2 append/replay/newWriter/rollback test body and completion oracles were not reached."
+  ],
+  "actual_fault": {
+    "observation_failed": false,
+    "overflow": false,
+    "retired": true,
+    "rows": [
+      {
+        "exception_type": [
+          "trader.sys.service.paper_funding",
+          "PaperFundingUnavailableError"
+        ],
+        "funding_pair_predicates": {
+          "event_in_current_interval": true,
+          "funding_interval_matches": true,
+          "history_ordered": true,
+          "next_funding_matches": true,
+          "original_body_page_point_order": true,
+          "original_event_age_in_limit": false,
+          "original_max_age_ns": 3000000000,
+          "original_pair_locals_complete": true,
+          "original_receipt_age_in_limit": false,
+          "original_signed_event_age_ns": 4505776381,
+          "original_signed_receipt_age_ns": 4501165220,
+          "regular_rates_only": true,
+          "request_symbol_matches": true,
+          "request_venue_matches": true,
+          "settlement_after_original_point": true,
+          "two_rows": true
+        },
+        "stage": "collection",
+        "trace_code_lines": [
+          [
+            "/work/src/trader/risk/engine.py",
+            "_decide",
+            1381
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "collect",
+            1556
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_collect",
+            1625
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_read",
+            2000
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_instrument",
+            2053
+          ],
+          [
+            "/work/tests/unit/service/test_native_paper_order_records.py",
+            "funding",
+            1670
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "capture",
+            669
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "<genexpr>",
+            669
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "_forecast",
+            530
+          ]
+        ],
+        "trace_overflow": false
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+  },
+  "first_cause": "Original collection PaperFundingUnavailableError at _forecast530 produced GateAnswer REJECTED CALC_FAILURE, observed_complete/retired true and no observer overflow. Both exact event/receipt age predicates false; other11 predicates true.",
+  "ages": {
+    "event_ns": 4505776381,
+    "receipt_ns": 4501165220,
+    "max_ns": 3000000000
+  },
+  "secondary": "Teardown _controlled_manual_chain2174 -> paper_runtime418 PAPER_RUNTIME_LIFETIME_CHANGED reported later; it is not substituted for original funding/approval failure.",
+  "elapsed_evidence_limit": "Log emits only ORIGINAL_EVALUATE_FAULT diagnostic, no timestamped refresh-return/conservation-start/end/intake-start/funding-capture phase records. Displayed code orders those acts but does not allocate elapsed between them. Funding signed ages cover original point relative to event/reception only. Untimestamped retained-thread/Writer stack dump is not a cost attribution or proof first retry.",
+  "source_claim": "Historical frozen R11 actual log only; no current source helpers/provider/custody changed/read for this subtask; no R8 assumption.",
+  "runtime_imports_Git_ops_or_source_edits": false
+}

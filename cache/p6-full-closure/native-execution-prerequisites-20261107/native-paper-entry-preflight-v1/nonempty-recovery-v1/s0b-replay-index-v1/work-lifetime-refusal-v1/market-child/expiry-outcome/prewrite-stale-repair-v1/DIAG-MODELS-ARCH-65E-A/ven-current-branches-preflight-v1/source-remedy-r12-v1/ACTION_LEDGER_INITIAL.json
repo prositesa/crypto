@@ -1,0 +1,34 @@
+{
+  "actions": [
+    {
+      "action": "Read current HANDOFF exact VEN R12 row and claim; verify full claim hash/effective d89",
+      "exit": 0
+    },
+    {
+      "action": "Read actual original supplier definitions/EOF and existing original-class/source metadata consumers; no product imports",
+      "exit": 0
+    },
+    {
+      "action": "Report exact missing defining supplier-anchor input and request two existing file leases from Root",
+      "exit": 0
+    },
+    {
+      "action": "Freeze16 exact leased original raw files/AST parse/hash and verify source before/after",
+      "exit": 0
+    }
+  ],
+  "preparation_failures": [
+    {
+      "action": "Inline source-span read",
+      "exit": 1,
+      "cause": "one extra closing parenthesis in read-only Python command; corrected bounded command; no source/candidate writes"
+    },
+    {
+      "action": "Funding source-span read",
+      "exit": 1,
+      "cause": "requested upper line beyond actual EOF; source not truncated or missing; final read uses actual length"
+    }
+  ],
+  "mypy": "NOT_STARTED; Root/HYG coordination required before shared Mypy",
+  "runtime": "UNRUN; no product/test imports, Git, physical W writes, tests or native calls"
+}

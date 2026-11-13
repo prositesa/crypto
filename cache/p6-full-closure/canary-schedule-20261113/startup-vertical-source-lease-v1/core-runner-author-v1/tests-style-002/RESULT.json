@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--fix",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/brain/test_current_status_control_worker.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/brain/test_current_status_control_worker.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "tests": "UNRUN",
+  "other_source_typing_debt": "Timer consumer _old_receipt bool method cannot narrow new native union at287/289; Root informed, own source guard held."
+}

@@ -63,7 +63,7 @@ assert all((W / n).read_bytes() == raw for n, raw in source.items())
 stage_sources = event.get("stage_sources", list(source))
 assert stage_sources and len(stage_sources) == len(set(stage_sources)) and set(stage_sources) <= set(source)
 extra_stage_files = event.get("extra_stage_files", [])
-assert len(extra_stage_files) == len(set(extra_stage_files)) and set(extra_stage_files) <= {"AGENTS.md", "docs/spec/mistakes-ledger.md"}
+assert len(extra_stage_files) == len(set(extra_stage_files)) and set(extra_stage_files) <= {"AGENTS.md", "docs/spec/mistakes-ledger.md", "docs/spec/readme-answers.md"}
 names = [*stage_sources, "docs/HANDOFF.md", *extra_stage_files]
 subprocess.run(["git", "add", "--", *names], cwd=W, check=True)
 assert set(subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=W).decode("utf-8").splitlines()) == set(names)

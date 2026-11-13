@@ -1,0 +1,101 @@
+{
+  "status": "READONLY_MATCHED_ROUTE_PREFLIGHT_CAUSE_NOT_DISTINGUISHED_NO_REPAIR_CANDIDATE",
+  "original_actual": {
+    "selector": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "source_head": "65e6ae90a0973699c13dda447693a4ed357a626f",
+    "source_tree": "264ca7e2b5048f50c7699e3b2002c10c0e1f7268",
+    "facts_receipt_sha256": "07642b6396589d53f838ba7d34d69e4727a3874042c6a610ddbdef5d4a5b4f63",
+    "observation": "Cold child result_code==0 assertion receives1; stdout PAPER/USD_M dry-run REJECTED RISK.INSTRUMENT_UNMAPPED, public_data_gaps empty, weight184, stderr empty. Later hub/dryrun/closure-marker/credentials assertions not reached. No mapping fields, StageA cause, symbol, timestamp or relative age emitted."
+  },
+  "current_fixture_profile": {
+    "entry": "architecture test500-518 -> _runtime_probe444-469 -> cold -I -c child",
+    "arguments": [
+      "check",
+      "--intent",
+      "temporary scenario_intent JSON",
+      "--wait-s",
+      "10",
+      "--equity",
+      "10000"
+    ],
+    "intent_fixture": {
+      "file": "tests/integration/risk/data/intent_btc_long.json",
+      "book": "PAPER",
+      "venue": "USD_M",
+      "symbol": "BTCUSDT",
+      "reference_symbol": "BTCUSDT",
+      "origin": "MANUAL",
+      "action": "ENTER_LONG"
+    },
+    "constructor": "ScenarioRiskWiring() measured=True by defining dataclass default; explicit controlled public transport/resources + MeasuredScenarioInputs test observations.",
+    "real_components": "R12CheckWiring, virtual account/configuration, original clock bundle, MarketHub, native listing/StageA, RiskEngine remain genuine. MeasuredScenarioInputs overrides quote/funding/operating/global quality, does not donate coin mappings or StageA.",
+    "production_distinction": "Default production HubRiskInputs retains unknown public volume/last trade/funding gaps. This cold healthy-scenario test is not evidence that arbitrary production public input must approve."
+  },
+  "route": [
+    {
+      "path": "src/trader/admin/ctl/risk.py",
+      "lines": "1013-1036,1039+",
+      "role": "Parse schema/overrides and tighten-only limits before opening runtime; no LIVE file admitted."
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "lines": "481-526",
+      "role": "Original virtual account+Clock/Source+hub start/bind/bootstrap -> preview -> hub/resource close."
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "lines": "351-378,380-468",
+      "role": "Shared fixed command deadline, watch intent/book symbols, candle readiness, genuine filters with <=3 fresh listing attempts, optional public schedule/depth."
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "lines": "528-596",
+      "role": "Original owned instruments/leverage + build_risk_engine(stage_a=source.collect_stage_a), pinned offline guard, original dry_run. Verify no ledger change, no approval/protection payload, dry_run true, reservation_idNone."
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "lines": "1933-1942,1648-1679",
+      "role": "Original StageA producer NativeStageAUnavailable -> None; maps become empty when no StageA."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "lines": "1759-1789,1841-1876,1913-2000",
+      "role": "CoinMap from same owned native listing fields, no invented cross-venue reads; required keys mapped/reference checked, actual original times and final root/source epoch custody."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "lines": "1382-1416",
+      "role": "One INSTRUMENT_UNMAPPED code covers absent mapping OR failed match/coin/multiplier/reference/freshness/spec/inverse-multiplier/intent reference join."
+    }
+  ],
+  "authoritative_contract": {
+    "P4_R12": "PLAN1163-1205: keyless public hub/watch/bootstrap/filters/schedule -> virtual account -> dry_run, ASCII/no vault/no signed read or write. Exit0 approved/clipped,1 validity/limit rejection,3 unverifiable-only,2 usage,4 notrun.",
+    "P4_AMENDMENT8_R12": "PLAN1779-1783: pinned open OFFLINE GuardFacts for dry_run; limits only tighten mirror; no ceiling writes.",
+    "mapping": "MV2 coin field/reference/multiplier and confirmation fail closed; original L0 mappings1382-1416 requires matched known actualmapping/spec, fresh time and exact intent reference. No skip/default match is authorized.",
+    "cold_assertion": "Existing cold test expects healthy controlled scenario exit0 AND no credential imports. Do not rewrite success to hardcodedstatus or drop the current healthy oracle."
+  },
+  "static_eliminations": {
+    "wrong_BTC_fixture_identity": "No static mismatch: intent BTCUSDT/USD_M/referenceBTCUSDT; fapi wire row BTC baseAsset/USDT quote/PERPETUAL/TRADING/COIN.",
+    "captured_serverTime_rewrite": "Not a justified fix: MarketClient.fetch_listing381 records actual Clock.now_utc_ns, not captured exchangeInfo.serverTime; native map retains original fetched receipt at market_source1770/1787.",
+    "missing_controlled_mapping_field": "Coin facts come from original native build_coin_map/_mapped_keys, not a missing FakeSource mapping field.",
+    "cause_still_unobserved": "Original result does not distinguish missing StageA (many legitimate refusal points) from present mapping predicate failure. Changed Clock/memory/engine dependencies also mean old result cannot be upgraded to current reproduction."
+  },
+  "classification": "UNDETERMINED product-versus-fixture at the exact missing operand/guard. No concrete product or fixture repair justified from current retained trace alone.",
+  "smallest_next_claim_proposal": {
+    "scope": "Existing cold architecture test diagnostic only, keep its original exit0/closure/error/timeout/resource assertions; no product/scanner/default/venue/profile change.",
+    "needed_data": [
+      "Original StageA return present/None and actual handled exception class + bounded original code/line cause chain (no raw exception text/inputs).",
+      "For original Gates.mappings at existing selected locals: mapping presence, match-known, coin-present, multiplier-valid, reference-present/equal, actual spec-present/inverse-multiplier predicate, bounded signed mapping age and actual max-age.",
+      "Use actual already-computed values/locals/returns only; no Clock/capture/getter/collection added and no producer replacement."
+    ],
+    "root_owns": "Claim, exact diagnostic implementation/review, current Linux execution, smallest actual remedy after measured field."
+  },
+  "constraints": [
+    "No imports/runtime/tests/Git/product/source edits by this author",
+    "No new FakeSource, stamp-only DTO or canned approval/status",
+    "No broader defaults or narrowed product/venue scope",
+    "Original1480PASS8FAIL and cold failure remain RED; no current runtime/acceptance claim"
+  ],
+  "source_inputs_sha256": "1b16b59e7f021cca791d3a7affad8093ac6e4fee30ffbf196f4fc4594f863bdf",
+  "runtime": "UNRUN"
+}

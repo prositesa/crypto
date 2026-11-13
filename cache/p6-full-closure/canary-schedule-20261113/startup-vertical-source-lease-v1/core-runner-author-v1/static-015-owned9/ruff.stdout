@@ -1,0 +1,12 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_harness\supervisor\account_control.py:495:16
+    |
+493 | …         except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
+494 | …             raise AccountControlError("current_status_exchange_unconfirmed") from None
+495 | …     except BaseException as primary:
+    |              ^^^^^^^^^^^^^
+496 | …         await _close_failed_current_status(writer, descriptors, self._cancel_s, primary)
+497 | …     await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 -- Original owned transport/descriptor…
+    |
+
+Found 1 error.

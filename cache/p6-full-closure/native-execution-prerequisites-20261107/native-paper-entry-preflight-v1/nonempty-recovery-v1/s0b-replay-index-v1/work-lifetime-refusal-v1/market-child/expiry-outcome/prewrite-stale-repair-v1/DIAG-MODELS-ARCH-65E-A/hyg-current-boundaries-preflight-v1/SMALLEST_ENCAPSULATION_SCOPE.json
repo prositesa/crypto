@@ -1,0 +1,61 @@
+{
+  "utc": "2026-11-13T16:29:44.230233+00:00",
+  "status": "CONCRETE_FIRST_SOURCE_LEASE_PROPOSAL_ONLY",
+  "source_to_edit": [
+    "src/trader/admin/ctl/paper_clock_binding.py"
+  ],
+  "existing_control_file_if_needed": [
+    "tests/unit/service/test_native_paper_market_clock.py"
+  ],
+  "read_only_dependency": [
+    "src/trader/sys/service/paper_clock.py"
+  ],
+  "input_pins": {
+    "src/trader/admin/ctl/paper_clock_binding.py": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+    "src/trader/sys/service/paper_clock.py": "a021fdd97e683cdf430d2446f83aafdc8f2866d408673468a0c0cb1e71ef39b7",
+    "tests/unit/service/test_native_paper_market_clock.py": "28f017fe94812405c8656b42b1933a94111172656a2feb8300fde54da3683e62"
+  },
+  "finding_removed": "HYG-2 _PORTS_ISSUED67 only; this bounded fix does not close other72 findings or phase.",
+  "exact_family": [
+    "module _PORTS_ISSUED67",
+    "_canonical88..116",
+    "_CANONICAL119",
+    "_make_declaration122..162",
+    "_DECLARE_NATIVE_PAPER_CLOCK165",
+    "same-file _make_paper_service_declaration296/326 consumer"
+  ],
+  "actual_repair": "Build ONE private issued-port state in the same original defining completion; original declare and canonical share that exact closure state. Keep existing exported _canonical/_CANONICAL identical callable, _DECLARE_NATIVE_PAPER_CLOCK same zero-arg signature and _NativeClockPorts class unchanged. Close/seal the raw builder inside canonical defining completion; no module-level unused result alias or removed seal. No source candidate prepared.",
+  "critical_requirements": [
+    "Never allocate a fresh issuance domain when an existing builder/declaration is re-invoked; reject second declaration even after attempted export donation/restoration.",
+    "Preserve original identity-only witness membership; do not switch tuple ports to hash/weak keys or first-seen nominal-class acceptance.",
+    "Keep _NativeClockPorts and owner classes at module scope; preserve their module/qualname/slot layouts. Nested function qualnames may naturally change but do not rewrite them to counterfeit originals; all actual consumed function Code/globals/cells must be captured AFTER defining the closed functions and BEFORE genuine SYS declaration.",
+    "Function __globals__ must remain actual binding module namespace; same-file service declaration296/326 captures _ports/_canonical/_CANONICAL and must see the final same original functions/cells.",
+    "Keep original SYS source EOF954/963 declarations/order, no new upward import, callback registrar, Runtime/Task/Source resource retention, clock read, HTTP or transaction.",
+    "Preserve copied/foreign/unissued/redeclared refusal and healthy restoration; no old payload or assertion dropped. Existing no-weak-GC physical debt remains untouched."
+  ],
+  "actual_existing_AST_selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_original_clock_declaration_cannot_be_reissued",
+      "lines": [
+        203,
+        205
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_clock_declaration_requires_the_completed_defining_module",
+      "lines": [
+        209,
+        222
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_clock.py::test_copied_or_replaced_clock_metadata_cannot_run_a_donated_operation",
+      "lines": [
+        226,
+        260
+      ]
+    }
+  ],
+  "authoritative_checks": "Root exact original-byte check+cache source/static/typed inverse+integrated source review, then genuine affected native clock binding/cold construction and current HYG architecture in Linux. All runtime currently UNRUN for future fix.",
+  "lease_constraint": "Root must check R12 exclusive source inventory before release; this report claims no source file. PFS Funding table and7 runtime maps remain separately scoped following groups, not edits under this proposal."
+}

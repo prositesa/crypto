@@ -1,0 +1,9 @@
+{
+  "status": "PREPARATION_READ_FAILURES_RETAINED",
+  "failures": [
+    "Initial rg guessed absent docs/phases and src/trader/ctl",
+    "Initial guessed risk_check.py and src/trader/market paths absent",
+    "One CP1256 stdout encoding failure when printing Arabic digit from source; source read explicit UTF8"
+  ],
+  "correction": "Resolved existing paths with rg --files; explicit UTF8 stdout + Python -Xutf8. No source bytes changed or empty-inventory assumption."
+}

@@ -1,0 +1,50 @@
+{
+  "before_sha256": "b84201dfb7e8390dc8b2ac8a3cc05e7a9f98994ee3b607d979d4c177656f2491",
+  "source_sha256": "38dfc2246e9d5c04a40161a64888ff9b8190de0c675190b60b2d67c60f0d19ce",
+  "changed_function_only": [
+    "AccountStatusClient.check_current"
+  ],
+  "all_other_function_AST_exact": 49,
+  "original_exchange_and_exception_normalization_AST_exact": true,
+  "original_cleanup_await_AST_exact": true,
+  "whole_byte_inverse": [
+    {
+      "start": 466,
+      "end": 499,
+      "before_lines": [
+        "            async with asyncio.timeout(self._frame_ms / 1000):\n",
+        "                current()\n",
+        "                reader, writer = await asyncio.open_unix_connection(\"/run/brain/attestd.sock\")\n",
+        "                peer = attest_client._peer_stamp(writer)  # noqa: SLF001 -- Original UID1120 owner before any write.\n",
+        "                current()\n",
+        "                cast(\"attest_client._PauseTransport\", writer.transport).pause_reading()  # noqa: SLF001 -- Original ancillary FD custody.\n",
+        "                writer.write(len(payload).to_bytes(4, \"big\") + payload)\n",
+        "                await writer.drain()\n",
+        "                body, descriptors = await _read_status_reply(reader, writer, self._frame_ms / 1000)\n",
+        "                row = decode_current_status(body, check, self._hello)\n",
+        "                if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b\"\":  # noqa: SLF001 -- Same authenticated process through EOF.\n",
+        "                    raise AccountControlError(\"current_status_peer_or_eof_refused\")\n",
+        "                current()\n",
+        "                stdout, stderr = read_output(row, descriptors)\n",
+        "                current()\n",
+        "                report = self._current_report(row, stdout, stderr, check)\n",
+        "                current()\n",
+        "        except asyncio.CancelledError:\n",
+        "            if writer is not None:\n",
+        "                with suppress(OSError, RuntimeError):\n",
+        "                    writer.write(b\"C\")\n",
+        "            # A local cancelled Task is not a native terminal/EOF cleanup receipt.\n"
+      ]
+    },
+    {
+      "start": 500,
+      "end": 501,
+      "before_lines": [
+        "        except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):\n",
+        "            raise AccountControlError(\"current_status_exchange_unconfirmed\") from None\n",
+        "        finally:\n"
+      ]
+    }
+  ],
+  "tests": "UNRUN"
+}

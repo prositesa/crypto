@@ -1,0 +1,2487 @@
+{
+  "utc": "2026-11-13T16:18:20.873311+00:00",
+  "census_sha256": "f3851f51b22b5189b06b93552ca884a03458476d23f243371ddb969dbad61d68",
+  "status": "READONLY_SOURCE_FORM_AND_CONSUMER_INVENTORY_NOT_ALLOWLIST",
+  "category_counts": {
+    "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE": 28,
+    "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION": 10,
+    "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE": 10,
+    "SLOT_PRIMING": 4,
+    "CONDITIONAL_DEFINING_ORIGIN_REFUSAL": 15,
+    "FIXED_DEFINING_ROLE_CENSUS": 6
+  },
+  "inventory": [
+    {
+      "path": "src/trader/adapters/paper/state.py",
+      "line": 203,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "78566ce1a6a031fe69f659b1c4afdc0ea808e702b5f3052038e9d37c7135277f",
+      "statement_excerpt": "del _complete_native_paper_operation_clock",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2421,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_excerpt": "_complete_clock_provider()",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2422,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_excerpt": "del _provider_session_values, _provider_session_guard, _provider_session_close",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2423,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_excerpt": "del _complete_clock_provider",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2424,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_excerpt": "del ( _provider_base_values, _provider_make_read, _provider_build_carrier, _provider_build_originals, _provider_build_guard, _provider_build_issued, _provider_build_checked_callbacks, _provider_build_bound, _provider_build_operation_row, _provider_build_service_origin, _provider_build_client_get, _provider_build_sync_read, _provider_build_construct, _provider_build_bind, _provider_build_reject, _provider_build_begin, _provider_build_activate, _provider_build_pause, _provider_build_end, _provider_build_server, _provider_build_construct_service, _provider_build_calibrate, )",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "line": 67,
+      "rule": "HYG-2",
+      "detail": "mutable global _PORTS_ISSUED",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+      "statement_excerpt": "_PORTS_ISSUED: list[ tuple[_NativeClockPorts, dict[str, Any], tuple[tuple[object, object], ...]] ] = []",
+      "later_top_definition_count": 12,
+      "first_later_top_definitions": [
+        {
+          "name": "_canonical",
+          "line": 88,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_make_declaration",
+          "line": 122,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_ports",
+          "line": 168,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "is_native_paper_market_bundle",
+          "line": 179,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_market_bundle_values",
+          "line": 190,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_market_owned_reader",
+          "line": 199,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_defining_operations",
+          "line": 208,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_PaperServiceClockCompletion",
+          "line": 282,
+          "kind": "ClassDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 132,
+          "scope": "_make_declaration.declare",
+          "use": "_PORTS_ISSUED or '_NATIVE_PAPER_CLOCK_PORTS' in namespace or type(owner) is not type or (type(vars(owner).get('__init__')) is not FunctionType) or (type(vars(owner).get('require_current_metadata')) is not FunctionType) or any((type(namespace.get(name)) is not "
+        },
+        {
+          "line": 90,
+          "scope": "_canonical",
+          "use": " for row in _PORTS_ISSUED if row[0] is ports"
+        },
+        {
+          "line": 157,
+          "scope": "_make_declaration.declare",
+          "use": "_PORTS_ISSUED.append"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/execution/settings_writes.py",
+      "line": 441,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "0843afd0e966635aa000cf55fb0a7804cf2e2d72512f5a865e911086e4b0f15c",
+      "statement_excerpt": "del _complete_native_paper_settings_writer",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_issue_native_paper_setting_writer_completion",
+          "line": 448,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/execution/settings_writes.py",
+      "line": 495,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "0843afd0e966635aa000cf55fb0a7804cf2e2d72512f5a865e911086e4b0f15c",
+      "statement_excerpt": "del _issue_native_paper_setting_writer_completion",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "line": 1671,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+      "statement_excerpt": "_paper_hub_origin(\"_declare_native_paper_hub_read_origin\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/marketdata/universe.py",
+      "line": 731,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+      "statement_excerpt": "_paper_universe_origin(\"_declare_native_paper_universe_read_origin\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/recon/recovery.py",
+      "line": 886,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "67335db65c4c774a7ecc016fd7199d98b8605c7c38ade0b246805347c1073274",
+      "statement_excerpt": "del _complete_native_paper_recovery_math",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/__init__.py",
+      "line": 128,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "df326b0f94909d0ce17d215ce82df9f61193461911e6a34494017c7885af02be",
+      "statement_excerpt": "del _complete_native_operating_execution_origin",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "line": 2027,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "statement_excerpt": "del _complete_native_paper_setting_read",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_issue_native_paper_setting_read_completion",
+          "line": 2030,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "line": 2065,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "statement_excerpt": "del _issue_native_paper_setting_read_completion",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "line": 3168,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+      "statement_excerpt": "del _complete_owned_clock_publications",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "line": 3169,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+      "statement_excerpt": "del ( _build_owned_clock_issued, _build_owned_clock_capture, _build_owned_clock_require, _build_owned_clock_constructor, _build_owned_clock_probe_once, _build_owned_clock_invalidate, _build_owned_clock_controller_check, )",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 945,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "SLOT_PRIMING",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "for _system_data_kind in (_NativePaperSystemInput, PaperSystemCalculation): vars(copyreg)[\"_slotnames\"](_system_data_kind)",
+      "later_top_definition_count": 88,
+      "first_later_top_definitions": [
+        {
+          "name": "_system_data_originals",
+          "line": 975,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_system_input_type",
+          "line": 1010,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_system_calculation_type",
+          "line": 1015,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_system_actor_operation",
+          "line": 1020,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_check_native_paper_system",
+          "line": 1047,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "prepare_native_paper_system",
+          "line": 1064,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "NativePaperPrimaryQueryPreQueueDeadlineError",
+          "line": 1161,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "PaperPrimaryQueryDisposition",
+          "line": 1166,
+          "kind": "ClassDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2210,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "SLOT_PRIMING",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "vars(copyreg)[\"_slotnames\"](NativePaperSystemCommitReceipt)",
+      "later_top_definition_count": 59,
+      "first_later_top_definitions": [
+        {
+          "name": "_system_receipt_originals",
+          "line": 2222,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_system_commit_type",
+          "line": 2237,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_issue_native_paper_system_commit",
+          "line": 2242,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "NativePaperBackend",
+          "line": 2265,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_issue_native_paper_backend",
+          "line": 2471,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "NativePaperPublisher",
+          "line": 2477,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_issue_native_paper_publisher",
+          "line": 2581,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "NativePaperWorkKind",
+          "line": 2604,
+          "kind": "ClassDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 3306,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "del _make_operating_runtime_declaration",
+      "later_top_definition_count": 39,
+      "first_later_top_definitions": [
+        {
+          "name": "_NativePaperMetadataStale",
+          "line": 3309,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperWork",
+          "line": 3319,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperRiskRepository",
+          "line": 3968,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_OriginCheck",
+          "line": 5115,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_ConstructorOrigin",
+          "line": 5121,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_NativePaperIssuer",
+          "line": 5130,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_paper_source_module",
+          "line": 5244,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_native_paper_issuer",
+          "line": 5253,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5652,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "raise InvalidCommit(\"native PAPER original READ definitions required\")",
+      "later_top_definition_count": 28,
+      "first_later_top_definitions": [
+        {
+          "name": "_journal_receipt_originals",
+          "line": 5662,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_NativePaperJournalIssuer",
+          "line": 5686,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_journal_issuer_definition",
+          "line": 5750,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_complete_native_paper_journal_issuer",
+          "line": 5766,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_NativePaperJournalInput",
+          "line": 5821,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_NativePaperObservedInput",
+          "line": 5835,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "native_paper_observed_input_type",
+          "line": 5861,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_observed_source",
+          "line": 5877,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5931,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "SLOT_PRIMING",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "vars(copyreg)[\"_slotnames\"](_NativePaperQueryInput)",
+      "later_top_definition_count": 18,
+      "first_later_top_definitions": [
+        {
+          "name": "native_paper_query_input_type",
+          "line": 5942,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_check_native_paper_query",
+          "line": 5957,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_query_disposition_cell",
+          "line": 5979,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_query_disposition_writer",
+          "line": 6012,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_journal_input_type",
+          "line": 6029,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_NativePaperJournalLoan",
+          "line": 6045,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_journal_loan_type",
+          "line": 6060,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_issue_native_paper_journal",
+          "line": 6073,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5976,
+      "rule": "HYG-2",
+      "detail": "mutable global _QUERY_DISPOSITIONS",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "_QUERY_DISPOSITIONS: dict[object, _QueryDisposition] = {}",
+      "later_top_definition_count": 16,
+      "first_later_top_definitions": [
+        {
+          "name": "_query_disposition_cell",
+          "line": 5979,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_query_disposition_writer",
+          "line": 6012,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_journal_input_type",
+          "line": 6029,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_NativePaperJournalLoan",
+          "line": 6045,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_journal_loan_type",
+          "line": 6060,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_issue_native_paper_journal",
+          "line": 6073,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_check_native_paper_journal",
+          "line": 6118,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_finish_native_paper_journal",
+          "line": 6176,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 6231,
+          "scope": "<module>",
+          "use": "_QUERY_DISPOSITION_REGISTRY_ORIGINAL = _QUERY_DISPOSITIONS"
+        },
+        {
+          "line": 6273,
+          "scope": "_journal_repository_definition",
+          "use": "_QUERY_DISPOSITIONS is not _QUERY_DISPOSITION_REGISTRY_ORIGINAL"
+        },
+        {
+          "line": 4674,
+          "scope": "NativePaperRiskRepository.commit_primary_query_async",
+          "use": "handle in _QUERY_DISPOSITIONS"
+        },
+        {
+          "line": 4677,
+          "scope": "NativePaperRiskRepository.commit_primary_query_async",
+          "use": "_QUERY_DISPOSITIONS[handle]"
+        },
+        {
+          "line": 4765,
+          "scope": "NativePaperRiskRepository.release_primary_query_disposition",
+          "use": "_QUERY_DISPOSITIONS[handle]"
+        },
+        {
+          "line": 5983,
+          "scope": "_query_disposition_cell",
+          "use": "_QUERY_DISPOSITIONS.get"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6474,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "del _make_system_execution_originals",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6480,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6486,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6499,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6500,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "FIXED_DEFINING_ROLE_CENSUS",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "for _operating_name, _operating_role in _operating_metadata[5]: if _operating_home.get(_operating_name) is not _operating_role[0]: raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6504,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "FIXED_DEFINING_ROLE_CENSUS",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "for _operating_role in ( *(_role for _name, _role in _operating_metadata[5]), *_operating_metadata[6], ): _operating_function = _operating_role[0] if ( type(_operating_function) is not FunctionType or _operating_function.__code__ is not _operating_role[1] or _operating_function.__globals__ is not _operating_role[2] or _operating_function.__closure__ is not _operating_role[3] or any( cell.cell_contents is not value for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True) ) or _operating_function.__defaults__ is not _operating_role[5] or _operating_function.__kwdefaults__ is not _operating_role[6] or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7]) or any( (_operating_function.__kwdefaults__ or {}).get(name) is not value for name, value in _operating_role[7] ) ): raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6529,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "statement_excerpt": "del ( _operating_parent, _operating_home, _operating_metadata, _operating_name, _operating_role, _operating_function, )",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 572,
+      "rule": "HYG-2",
+      "detail": "mutable global _LEASES",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "_LEASES: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]] = {}",
+      "later_top_definition_count": 18,
+      "first_later_top_definitions": [
+        {
+          "name": "NativePaperPreparedEntry",
+          "line": 576,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_configuration_association",
+          "line": 617,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_runtime_capture",
+          "line": 650,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_prepare_native_paper_entry",
+          "line": 714,
+          "kind": "AsyncFunctionDef"
+        },
+        {
+          "name": "_EntryPlanOriginals",
+          "line": 815,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_EntryPlanMetadata",
+          "line": 820,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_complete_paper_entry_plan_metadata",
+          "line": 870,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_EntryPlanData",
+          "line": 903,
+          "kind": "ClassDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 584,
+          "scope": "NativePaperPreparedEntry._capture",
+          "use": "_LEASES.get"
+        },
+        {
+          "line": 794,
+          "scope": "_prepare_native_paper_entry",
+          "use": "_LEASES[identity]"
+        },
+        {
+          "line": 801,
+          "scope": "_prepare_native_paper_entry",
+          "use": "_LEASES.get"
+        },
+        {
+          "line": 803,
+          "scope": "_prepare_native_paper_entry",
+          "use": "_LEASES[identity]"
+        },
+        {
+          "line": 793,
+          "scope": "_prepare_native_paper_entry",
+          "use": "_LEASES.pop"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 940,
+      "rule": "HYG-2",
+      "detail": "mutable global _ENTRY_CLAIMED",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "_ENTRY_CLAIMED: dict[int, weakref.ReferenceType[NativePaperPreparedEntry]] = {}",
+      "later_top_definition_count": 8,
+      "first_later_top_definitions": [
+        {
+          "name": "_claim_native_paper_entry",
+          "line": 944,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_entry_approval_json",
+          "line": 994,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_check_native_paper_entry",
+          "line": 1003,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_finish_native_paper_entry",
+          "line": 1069,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_entry_plan_originals_type",
+          "line": 1087,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_entry_plan_data_type",
+          "line": 1095,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_entry_plan_metadata_type",
+          "line": 1103,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_entry_loan_type",
+          "line": 1110,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 973,
+          "scope": "_claim_native_paper_entry",
+          "use": "_ENTRY_CLAIMED[identity]"
+        },
+        {
+          "line": 948,
+          "scope": "_claim_native_paper_entry",
+          "use": "_ENTRY_CLAIMED.get"
+        },
+        {
+          "line": 971,
+          "scope": "_claim_native_paper_entry.forget",
+          "use": "_ENTRY_CLAIMED[identity]"
+        },
+        {
+          "line": 970,
+          "scope": "_claim_native_paper_entry.forget",
+          "use": "_ENTRY_CLAIMED.get"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1120,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1126,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1139,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1140,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "FIXED_DEFINING_ROLE_CENSUS",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "for _operating_name, _operating_role in _operating_metadata[5]: if _operating_home.get(_operating_name) is not _operating_role[0]: raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1144,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "FIXED_DEFINING_ROLE_CENSUS",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "for _operating_role in ( *(_role for _name, _role in _operating_metadata[5]), *_operating_metadata[6], ): _operating_function = _operating_role[0] if ( type(_operating_function) is not FunctionType or _operating_function.__code__ is not _operating_role[1] or _operating_function.__globals__ is not _operating_role[2] or _operating_function.__closure__ is not _operating_role[3] or any( cell.cell_contents is not value for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True) ) or _operating_function.__defaults__ is not _operating_role[5] or _operating_function.__kwdefaults__ is not _operating_role[6] or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7]) or any( (_operating_function.__kwdefaults__ or {}).get(name) is not value for name, value in _operating_role[7] ) ): raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1173,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1181,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1189,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1190,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "FIXED_DEFINING_ROLE_CENSUS",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "for _operating_name, _operating_role in zip( (\"_system_execution_originals\", \"_require_native_paper_system_execution\"), _operating_origin[3], strict=True, ): _operating_function = _operating_role[0] if ( vars(_operating_native_module).get(_operating_name) is not _operating_function or type(_operating_function) is not FunctionType or _operating_function.__code__ is not _operating_role[1] or _operating_function.__globals__ is not _operating_role[2] or _operating_function.__closure__ is not _operating_role[3] or any( cell.cell_contents is not value for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True) ) or _operating_function.__defaults__ is not _operating_role[5] or _operating_function.__kwdefaults__ is not _operating_role[6] or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7]) or any( (_operating_function.__kwdefaults__ or {}).get(name) is not value for name, value in _operating_role[7] ) ): raise InvalidCommit(\"PAPER_SYSTEM_ORIGINAL_EX",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1215,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "_operating_origin[3][0][0]()",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1219,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8",
+      "statement_excerpt": "del ( _operating_parent, _operating_home, _operating_metadata, _operating_name, _operating_role, _operating_function, _operating_native_module, _operating_origin, )",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 534,
+      "rule": "HYG-2",
+      "detail": "mutable global _NATIVE_FLAT_PORTS_ISSUED",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "statement_excerpt": "_NATIVE_FLAT_PORTS_ISSUED: list[ tuple[_NativeFlatSourcePorts, dict[str, Any], FunctionType, tuple[Any, ...]] ] = []",
+      "later_top_definition_count": 25,
+      "first_later_top_definitions": [
+        {
+          "name": "_native_flat_ports_canonical",
+          "line": 539,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_make_native_flat_declaration_factory",
+          "line": 596,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_make_native_operating_recovery_completion",
+          "line": 670,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_native_flat_source_ports",
+          "line": 866,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_native_primary_observed_value",
+          "line": 883,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_native_primary_query_value",
+          "line": 922,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_make_primary_unknown_reservation",
+          "line": 961,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_make_primary_stage_census",
+          "line": 1123,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 541,
+          "scope": "_native_flat_ports_canonical",
+          "use": " for row in _NATIVE_FLAT_PORTS_ISSUED if row[0] is ports"
+        },
+        {
+          "line": 659,
+          "scope": "_make_native_flat_declaration_factory.declare",
+          "use": "_NATIVE_FLAT_PORTS_ISSUED.append"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 863,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "statement_excerpt": "del _make_native_operating_recovery_completion",
+      "later_top_definition_count": 22,
+      "first_later_top_definitions": [
+        {
+          "name": "_native_flat_source_ports",
+          "line": 866,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_native_primary_observed_value",
+          "line": 883,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_native_primary_query_value",
+          "line": 922,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_make_primary_unknown_reservation",
+          "line": 961,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_make_primary_stage_census",
+          "line": 1123,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "PaperRepository",
+          "line": 1196,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_native_event_cursor_pending",
+          "line": 4583,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_native_economic_source_for",
+          "line": 4599,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6302,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "statement_excerpt": "del _make_primary_query_completion_family",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_native_system_return_owner",
+          "line": 6344,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6303,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "statement_excerpt": "del _make_primary_query_completion_guard",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_native_system_return_owner",
+          "line": 6344,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6304,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "statement_excerpt": "del ( _build_primary_query_validate, _build_primary_query_issue, _build_primary_query_native_query_completion_inputs, _build_primary_query_complete_primary_effects_with_query, _build_primary_query_release, _build_primary_query_publish_native_primary_query, )",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_native_system_return_owner",
+          "line": 6344,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6365,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "f8edf89fae6ba2bdfb86ed427e2fbdebd268b1f98a741638367dc54e5eb841c7",
+      "statement_excerpt": "_DECLARE_PRIMARY_EFFECT_REPLAY()",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 1979,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+      "statement_excerpt": "del _make_primary_query_completion_access",
+      "later_top_definition_count": 2,
+      "first_later_top_definitions": [
+        {
+          "name": "PaperRiskRepository",
+          "line": 1982,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_make_primary_effect_replay_frame",
+          "line": 3566,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "line": 757,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "SLOT_PRIMING",
+      "source_sha256": "a021fdd97e683cdf430d2446f83aafdc8f2866d408673468a0c0cb1e71ef39b7",
+      "statement_excerpt": "for _original_kind in ( NativePaperClockBundle, _ExchangeReader, _ClockService, _RetainedClockService, _BinanceClockService, _SessionLoan, ): _original_slot_names(_original_kind)",
+      "later_top_definition_count": 5,
+      "first_later_top_definitions": [
+        {
+          "name": "_require_original_clock_class",
+          "line": 811,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_market_bundle_values",
+          "line": 830,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "native_paper_market_owned_reader",
+          "line": 842,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_complete_session_loan_originals",
+          "line": 851,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_complete_paper_service_clock",
+          "line": 957,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "line": 950,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "a021fdd97e683cdf430d2446f83aafdc8f2866d408673468a0c0cb1e71ef39b7",
+      "statement_excerpt": "del _complete_session_loan_originals",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_complete_paper_service_clock",
+          "line": 957,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 45,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_ENTRY_ORIGINAL_RUNTIME_METADATA_REQUIRED\")",
+      "later_top_definition_count": 3,
+      "first_later_top_definitions": [
+        {
+          "name": "_PublicationOwner",
+          "line": 53,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperEntryPublication",
+          "line": 67,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_publication_owner_type",
+          "line": 144,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 46,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "statement_excerpt": "_RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)",
+      "later_top_definition_count": 3,
+      "first_later_top_definitions": [
+        {
+          "name": "_PublicationOwner",
+          "line": 53,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperEntryPublication",
+          "line": 67,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_publication_owner_type",
+          "line": 144,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 49,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_ENTRY_ORIGINAL_RISK_METADATA_REQUIRED\")",
+      "later_top_definition_count": 3,
+      "first_later_top_definitions": [
+        {
+          "name": "_PublicationOwner",
+          "line": 53,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperEntryPublication",
+          "line": 67,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_publication_owner_type",
+          "line": 144,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 241,
+      "rule": "HYG-2",
+      "detail": "mutable global _FUNDING",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "statement_excerpt": "_FUNDING = dict(_OWNER_METHODS)",
+      "later_top_definition_count": 87,
+      "first_later_top_definitions": [
+        {
+          "name": "_class_declaration",
+          "line": 246,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_declaration",
+          "line": 255,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_NoEntryContext",
+          "line": 277,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_NoContractPrice",
+          "line": 282,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_NoEntryWaiter",
+          "line": 287,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_SourceOrigin",
+          "line": 293,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_RuntimeBinding",
+          "line": 314,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperPrimaryHorizonNotSentError",
+          "line": 343,
+          "kind": "ClassDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 5749,
+          "scope": "_core_metadata",
+          "use": "_FUNDING['require_source']"
+        },
+        {
+          "line": 860,
+          "scope": "NativePaperFinancialSource.__init__",
+          "use": "_FUNDING['__init__']"
+        },
+        {
+          "line": 865,
+          "scope": "NativePaperFinancialSource.__init__",
+          "use": "_FUNDING['require_source']"
+        },
+        {
+          "line": 2202,
+          "scope": "NativePaperFinancialSource._new_market_operation",
+          "use": "_FUNDING['capture']"
+        },
+        {
+          "line": 2203,
+          "scope": "NativePaperFinancialSource._new_market_operation",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 2323,
+          "scope": "NativePaperFinancialSource.setting_operation_clock",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 3780,
+          "scope": "NativePaperFinancialSource._prepare_economic_commit",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 3828,
+          "scope": "NativePaperFinancialSource._prepare_market_commit",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 3862,
+          "scope": "NativePaperFinancialSource.capture",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4028,
+          "scope": "NativePaperFinancialSource._restore_existing_history",
+          "use": "_FUNDING['capture']"
+        },
+        {
+          "line": 4082,
+          "scope": "NativePaperFinancialSource._restore_existing_history",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4104,
+          "scope": "NativePaperFinancialSource.check_restored_runtime",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4476,
+          "scope": "NativePaperFinancialSource.enroll",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4520,
+          "scope": "NativePaperFinancialSource.prepare_commit",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4567,
+          "scope": "NativePaperFinancialSource.before_full",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4585,
+          "scope": "NativePaperFinancialSource.after_full",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 5604,
+          "scope": "NativePaperFinancialSource.close",
+          "use": "_FUNDING['close']"
+        },
+        {
+          "line": 867,
+          "scope": "NativePaperFinancialSource.__init__",
+          "use": "_FUNDING['close']"
+        },
+        {
+          "line": 2885,
+          "scope": "NativePaperFinancialSource.submit_setting",
+          "use": "_FUNDING['capture']"
+        },
+        {
+          "line": 3772,
+          "scope": "NativePaperFinancialSource._prepare_economic_commit",
+          "use": "_FUNDING['capture']"
+        },
+        {
+          "line": 3948,
+          "scope": "NativePaperFinancialSource.bootstrap",
+          "use": "_FUNDING['capture']"
+        },
+        {
+          "line": 4008,
+          "scope": "NativePaperFinancialSource.bootstrap",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4039,
+          "scope": "NativePaperFinancialSource._restore_existing_history.restore",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4040,
+          "scope": "NativePaperFinancialSource._restore_existing_history.restore",
+          "use": "_FUNDING['require_source']"
+        },
+        {
+          "line": 4115,
+          "scope": "NativePaperFinancialSource.check_restored_runtime.check",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 1007,
+          "scope": "NativePaperFinancialSource.__init__",
+          "use": "_FUNDING['close']"
+        },
+        {
+          "line": 2198,
+          "scope": "NativePaperFinancialSource._new_market_operation",
+          "use": "_FUNDING['refresh']"
+        },
+        {
+          "line": 3951,
+          "scope": "NativePaperFinancialSource.bootstrap",
+          "use": "_FUNDING['validate']"
+        },
+        {
+          "line": 4021,
+          "scope": "NativePaperFinancialSource._restore_existing_history",
+          "use": "_FUNDING['refresh']"
+        },
+        {
+          "line": 2735,
+          "scope": "NativePaperFinancialSource.submit_economic",
+          "use": "_FUNDING['refresh']"
+        },
+        {
+          "line": 2877,
+          "scope": "NativePaperFinancialSource.submit_setting",
+          "use": "_FUNDING['refresh']"
+        },
+        {
+          "line": 3939,
+          "scope": "NativePaperFinancialSource.bootstrap",
+          "use": "_FUNDING['refresh']"
+        },
+        {
+          "line": 3965,
+          "scope": "NativePaperFinancialSource.bootstrap.construct",
+          "use": "_FUNDING['require_source']"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 462,
+      "rule": "HYG-2",
+      "detail": "mutable global _PRIMARY_QUERY_CAPTURES",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "statement_excerpt": "_PRIMARY_QUERY_CAPTURES: dict[int, tuple[object, ...]] = {}",
+      "later_top_definition_count": 71,
+      "first_later_top_definitions": [
+        {
+          "name": "NativePaperPrimaryReceiver",
+          "line": 465,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_OperatingRecoveryPending",
+          "line": 514,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_EconomicBinding",
+          "line": 529,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_EconomicOperation",
+          "line": 569,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_MarketPending",
+          "line": 597,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_MarketOperation",
+          "line": 617,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_EconomicPhase",
+          "line": 643,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_PrimaryProgress",
+          "line": 659,
+          "kind": "ClassDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 1439,
+          "scope": "NativePaperFinancialSource._write_primary_key_owned",
+          "use": "_PRIMARY_QUERY_CAPTURES[id(key)]"
+        },
+        {
+          "line": 1743,
+          "scope": "NativePaperFinancialSource.primary_query_capture",
+          "use": "_PRIMARY_QUERY_CAPTURES.get"
+        },
+        {
+          "line": 1764,
+          "scope": "NativePaperFinancialSource.check_primary_query_capture",
+          "use": "_PRIMARY_QUERY_CAPTURES.get"
+        },
+        {
+          "line": 1511,
+          "scope": "NativePaperFinancialSource._finish_primary_key_owned",
+          "use": "_PRIMARY_QUERY_CAPTURES.pop"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 101,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "statement_excerpt": "raise InvalidCommit(\"PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED\")",
+      "later_top_definition_count": 31,
+      "first_later_top_definitions": [
+        {
+          "name": "_original",
+          "line": 135,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_json",
+          "line": 157,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_Owners",
+          "line": 164,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_Planned",
+          "line": 186,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_Final",
+          "line": 199,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_State",
+          "line": 208,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperPlans",
+          "line": 221,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_venue_scope",
+          "line": 533,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 102,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "statement_excerpt": "_RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)",
+      "later_top_definition_count": 31,
+      "first_later_top_definitions": [
+        {
+          "name": "_original",
+          "line": 135,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_json",
+          "line": 157,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_Owners",
+          "line": 164,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_Planned",
+          "line": 186,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_Final",
+          "line": 199,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_State",
+          "line": 208,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "NativePaperPlans",
+          "line": 221,
+          "kind": "ClassDef"
+        },
+        {
+          "name": "_venue_scope",
+          "line": 533,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 1223,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "statement_excerpt": "del _issue_native_paper_setting_parent_completion",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 159,
+      "rule": "HYG-2",
+      "detail": "mutable global _ORIGINS",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "statement_excerpt": "_ORIGINS: dict[int, tuple[PaperProtectionOrigin, _ProtectionBinding, asyncio.Task[object]]] = {}",
+      "later_top_definition_count": 61,
+      "first_later_top_definitions": [
+        {
+          "name": "bind_protection",
+          "line": 172,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "protection_stage",
+          "line": 236,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_stage_current",
+          "line": 258,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "select_economic",
+          "line": 326,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "economic_bindings",
+          "line": 365,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_risk_operation",
+          "line": 376,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "protection_cover_kind",
+          "line": 381,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "construct_protection",
+          "line": 388,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 924,
+          "scope": "begin_stage",
+          "use": "_ORIGINS[id(origin)]"
+        },
+        {
+          "line": 501,
+          "scope": "read_origin",
+          "use": "_ORIGINS[id(result)]"
+        },
+        {
+          "line": 909,
+          "scope": "begin_stage",
+          "use": "_ORIGINS.get"
+        },
+        {
+          "line": 1098,
+          "scope": "_market_origin",
+          "use": "_ORIGINS[id(observed)]"
+        },
+        {
+          "line": 1371,
+          "scope": "retire_stage",
+          "use": "_ORIGINS.items"
+        },
+        {
+          "line": 1373,
+          "scope": "retire_stage",
+          "use": "_ORIGINS[key]"
+        },
+        {
+          "line": 1411,
+          "scope": "quiesce",
+          "use": "_ORIGINS.values"
+        },
+        {
+          "line": 1394,
+          "scope": "quiesce",
+          "use": "_ORIGINS.values"
+        },
+        {
+          "line": 1423,
+          "scope": "has_pending",
+          "use": "_ORIGINS.values"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 160,
+      "rule": "HYG-2",
+      "detail": "mutable global _STAGES",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "statement_excerpt": "_STAGES: dict[int, tuple[object, ...]] = {}",
+      "later_top_definition_count": 61,
+      "first_later_top_definitions": [
+        {
+          "name": "bind_protection",
+          "line": 172,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "protection_stage",
+          "line": 236,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_stage_current",
+          "line": 258,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "select_economic",
+          "line": 326,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "economic_bindings",
+          "line": 365,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_risk_operation",
+          "line": 376,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "protection_cover_kind",
+          "line": 381,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "construct_protection",
+          "line": 388,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 922,
+          "scope": "begin_stage",
+          "use": "_STAGES[id(stage)]"
+        },
+        {
+          "line": 1122,
+          "scope": "begin_market_stage",
+          "use": "_STAGES[id(stage)]"
+        },
+        {
+          "line": 263,
+          "scope": "_stage_current",
+          "use": "_STAGES.get"
+        },
+        {
+          "line": 1368,
+          "scope": "retire_stage",
+          "use": "_STAGES.pop"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 1450,
+      "rule": "HYG-2",
+      "detail": "mutable global _RECEIVER_QUERIES",
+      "category_source_form_only": "MUTABLE_GLOBAL_OPERATION_OR_DECLARATION_STATE",
+      "source_sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "statement_excerpt": "_RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}",
+      "later_top_definition_count": 18,
+      "first_later_top_definitions": [
+        {
+          "name": "_receiver_loan",
+          "line": 1453,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_receiver_current",
+          "line": 1464,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_require_receiver_idle",
+          "line": 1470,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "receiver_reads",
+          "line": 1477,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_query_scope_current",
+          "line": 1488,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_query_read_budget",
+          "line": 1497,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_query_saved",
+          "line": 1513,
+          "kind": "FunctionDef"
+        },
+        {
+          "name": "_query_scope_retire",
+          "line": 1520,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": [
+        {
+          "line": 1524,
+          "scope": "_query_scope_retire",
+          "use": "_RECEIVER_QUERIES[scope.loan]"
+        },
+        {
+          "line": 1546,
+          "scope": "_query_enter",
+          "use": "_RECEIVER_QUERIES[loan]"
+        },
+        {
+          "line": 1542,
+          "scope": "_query_enter",
+          "use": "loan in _RECEIVER_QUERIES"
+        },
+        {
+          "line": 1755,
+          "scope": "query_current",
+          "use": "_RECEIVER_QUERIES.get"
+        },
+        {
+          "line": 1522,
+          "scope": "_query_scope_retire",
+          "use": "_RECEIVER_QUERIES.get"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "line": 808,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "statement_excerpt": "_economic_backend_originals()",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "line": 816,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "statement_excerpt": "del _recovery_declaration_issuer, _recovery_declaration",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 1048,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+      "statement_excerpt": "_require_native_paper_system_execution( _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, \"_operating_preparation_current\" )()",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 1252,
+      "rule": "HYG-1",
+      "detail": "statement runs at import",
+      "category_source_form_only": "FIXED_DEFINING_COMPLETION_ORIGINAL_VALIDATION",
+      "source_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "statement_excerpt": "_service_bridge_operation(\"declare\")()",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "line": 900,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "1e33f10a22f4cd5137a3ea9e6340578f024e90caded127e5f91cc19d8e16488f",
+      "statement_excerpt": "del _complete_native_paper_setting_envelope",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_issue_native_paper_setting_envelope_completion",
+          "line": 904,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "line": 940,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "1e33f10a22f4cd5137a3ea9e6340578f024e90caded127e5f91cc19d8e16488f",
+      "statement_excerpt": "del _issue_native_paper_setting_envelope_completion",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "line": 1779,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+      "statement_excerpt": "raise TypeError(\"QUALITY_COPY_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "line": 1782,
+      "rule": "HYG-1",
+      "detail": "For at module level",
+      "category_source_form_only": "FIXED_DEFINING_ROLE_CENSUS",
+      "source_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+      "statement_excerpt": "for _quality_table_name, _quality_names in ( ( \"_QUALITY_COPY_ORIGIN_OPERATIONS\", {\"_declare_quality_copy_origin\", \"_require_quality_copy_origin\"}, ), ( \"_QUALITY_COPY_ORIGIN_DEFINITIONS\", { \"_quality_copy_function_role\", \"_quality_copy_check_role\", \"_quality_copy_parent_current\", \"_quality_copy_declare\", \"_quality_copy_require\", }, ), ): _quality_table = _quality_home.get(_quality_table_name) if type(_quality_table) is not tuple or len(_quality_table) != len(_quality_names): raise TypeError(\"QUALITY_COPY_DEFINING_ORIGIN_REQUIRED\") _quality_seen = set() for _quality_row in _quality_table: if ( type(_quality_row) is not tuple or len(_quality_row) != len((\"name\", \"role\")) or type(_quality_row[0]) is not str ): raise TypeError(\"QUALITY_COPY_DEFINING_ORIGIN_REQUIRED\") _quality_name, _quality_role = _quality_row if ( _quality_name not in _quality_names or _quality_name in _quality_seen or type(_quality_role) is not tuple or len(_quality_role) != len((\"fn\", \"code\", \"home\", \"cells\", \"contents",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "line": 1853,
+      "rule": "HYG-1",
+      "detail": "Raise at module level",
+      "category_source_form_only": "CONDITIONAL_DEFINING_ORIGIN_REFUSAL",
+      "source_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+      "statement_excerpt": "raise TypeError(\"QUALITY_COPY_DEFINING_ORIGIN_REQUIRED\")",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 4211,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+      "statement_excerpt": "del _complete_native_paper_setting_check",
+      "later_top_definition_count": 1,
+      "first_later_top_definitions": [
+        {
+          "name": "_issue_native_paper_setting_check_completion",
+          "line": 4215,
+          "kind": "FunctionDef"
+        }
+      ],
+      "registry_consumers": []
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 4251,
+      "rule": "HYG-1",
+      "detail": "Delete at module level",
+      "category_source_form_only": "DEFINING_ALIAS_SEAL_OR_METADATA_SCRATCH_DELETE",
+      "source_sha256": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+      "statement_excerpt": "del _issue_native_paper_setting_check_completion",
+      "later_top_definition_count": 0,
+      "first_later_top_definitions": [],
+      "registry_consumers": []
+    }
+  ],
+  "weak_registry_declarations_in_affected_modules": [
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 875,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_provider_base_values",
+      "binding": "records"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "line": 2885,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_complete_owned_clock_publications",
+      "binding": "records"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5532,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_NATIVE_PAPER_ECONOMIC_ACCOUNTED"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5631,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_NATIVE_PAPER_MACHINE_INSTALLATIONS"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5739,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_JOURNAL_ISSUERS"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5857,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_OBSERVED_INPUTS"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5939,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_QUERY_INPUTS"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6053,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_JOURNAL_LOANS"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5397,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_native_paper_issuer",
+      "binding": "completed"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 4300,
+      "constructor": "WeakSet",
+      "scope": "NativePaperRiskRepository._account_economic_physical",
+      "binding": "Call"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 867,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_ENTRY_PLAN_METADATA"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 939,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_ENTRY_LOANS"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 941,
+      "constructor": "WeakSet",
+      "scope": "<module>",
+      "binding": "_ENTRY_STAGE_CLAIMED"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 244,
+      "constructor": "WeakSet",
+      "scope": "_make_runtime_declaration",
+      "binding": "issued"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 248,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_runtime_declaration",
+      "binding": "systems"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 251,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_runtime_declaration",
+      "binding": "queries"
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 462,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_engine_completion",
+      "binding": "issued"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 417,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_NATIVE_EVENT_WINDOWS"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 525,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_ECONOMIC_FULLS"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 528,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_ECONOMIC_COMMITS"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 5999,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_primary_query_completion_family",
+      "binding": "issued"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 1278,
+      "constructor": "WeakKeyDictionary",
+      "scope": "PaperRepository.__init__",
+      "binding": "self._native_flat_reads"
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "line": 92,
+      "constructor": "WeakSet",
+      "scope": "<module>",
+      "binding": "_CONSTRUCTED"
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "line": 94,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_ISSUED"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 62,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_OWNERS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 64,
+      "constructor": "WeakSet",
+      "scope": "<module>",
+      "binding": "_ATTEMPTED"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 458,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_PRIMARY_RECEIVERS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 460,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_PRIMARY_READ_LOANS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 702,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_PRIMARY_OUTCOMES"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 707,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_PRIMARY_COMPLETIONS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 710,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_PRIMARY_RECEPTIONS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 6281,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_ECONOMIC_ORIGINS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 6454,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_MARKET_PENDING_ORIGINS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 6457,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_MARKET_ORIGINS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 5679,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_source_factory",
+      "binding": "completed"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 214,
+      "constructor": "WeakSet",
+      "scope": "<module>",
+      "binding": "_ATTEMPTED"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 218,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_OWNERS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 879,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_ENTRY_STAGES"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 319,
+      "constructor": "WeakKeyDictionary",
+      "scope": "NativePaperPlans.__init__",
+      "binding": "Call"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 319,
+      "constructor": "WeakKeyDictionary",
+      "scope": "NativePaperPlans.__init__",
+      "binding": "Call"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 154,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_CHECKPOINTS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 157,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_OUTCOMES"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 166,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_BINDINGS"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 169,
+      "constructor": "WeakKeyDictionary",
+      "scope": "<module>",
+      "binding": "_PENDING"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 98,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_store_paper_origin",
+      "binding": "issued"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 202,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_make_native_query_boot",
+      "binding": "issued"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 810,
+      "constructor": "WeakKeyDictionary",
+      "scope": "_complete_service_lifetime",
+      "binding": "origins"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 812,
+      "constructor": "WeakSet",
+      "scope": "_complete_service_lifetime",
+      "binding": "attempted"
+    }
+  ],
+  "weak_registry_warning": "WeakKeyDictionary/WeakValueDictionary/WeakSet constructors are not in HYG mutable constructors; absence of HYG2 does not authenticate custody or prove no ownercycle. Do not weakify retained physical debt or rename constructors to pass.",
+  "early_definition_warning": "Later definitions are an ordering dependency to inspect, not by themselves a proved missing fence; original reviewed suppliers/census remain required. Preserve exact slotpriming\u2192layout capture\u2192original wrapper\u2192port declaration\u2192sibling completion order."
+}

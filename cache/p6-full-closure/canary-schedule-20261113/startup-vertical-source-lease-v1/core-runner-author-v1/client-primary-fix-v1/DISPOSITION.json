@@ -1,0 +1,10 @@
+{
+  "state": "SOURCE_ONLY_FIX_UNRUN",
+  "before_sha256": "b84201dfb7e8390dc8b2ac8a3cc05e7a9f98994ee3b607d979d4c177656f2491",
+  "source_sha256": "2e201a3b1ffd33f6ea062c54c6625cae91a1564f9e07c601ac97a37a003a54b2",
+  "changed_only": "AccountStatusClient.check_current",
+  "cause": "New V2 finally cleanup secondary could replace actual unexpected primary. Preserve original body normalization; always join original cleanup; immediate original primary with secondary cause and no successful report after cleanup failure.",
+  "oldV1": "All source/functions unchanged",
+  "test": "test_actual_v2_exchange_keeps_primary_and_joins_original_cleanup_before_secondary",
+  "tests": "UNRUN"
+}

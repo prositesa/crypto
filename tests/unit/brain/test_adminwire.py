@@ -445,5 +445,15 @@ def test_private_projection_envelope_cap_refuses_instead_of_truncating_rows() ->
         query=PortalRead(provider_id=portal_data.P, page_size=128),
         view=portal_data._view(accounts=rows, total_accounts=128),
     )
-    with pytest.raises(WireError, match="frame size"):
+    fresh = {name: getattr(message, name) for name in type(message).model_fields}
+    validated = aw._REPLY.validate_python(fresh, strict=True)
+    assert type(validated) is aw.AdminPortalStateV2
+    assert validated == message
+    payload = canonical_bytes(validated.model_dump(mode="json", warnings="error"))
+    assert len(payload) > MAX_FRAME_BYTES
+    with pytest.raises(WireError, match=r"^frame size refused$"):
+        aw._private_pack(validated)
+    with pytest.raises(WireError, match=r"^invalid message$"):
         aw.encode_reply(message)
+    assert message.view.accounts == rows
+    assert len(message.view.accounts) == 128

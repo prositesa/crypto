@@ -147,6 +147,8 @@ not acceptance. The final report still needs the complete per-Phase5 component c
 
 ## 5. Retained results and known debts
 
+- Current23c diagnostic is RED2/PASS1/CLEAN (`0e0cfa0c`): only the harness error-preservation control passed. Instance donor restoration was a test setup defect, now source-repaired without changing the production guard. The original receiver failed earlier at the funding-pair conjunction; its prior stale-Writer refusal remains unresolved. Captured original funding predicate diagnosis and corrected failed-only controls are next; no freshness limit changed.
+
 - The emulated arm64 results stay RED as recorded (the ARM56 timeout and the 180 s attempt);
   per readme-answers 2026-10-29 the laptop never runs emulated arm64 again, and every arm64 leg
   of this phase runs on the router.

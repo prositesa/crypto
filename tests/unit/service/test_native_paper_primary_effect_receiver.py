@@ -789,6 +789,41 @@ def _observe_original_lifetime_refusal() -> Iterator[None]:
                     }
                     if current is not None
                     else None,
+                    "same_market_fields": {
+                        name: getattr(current.market, name) is getattr(expected.market, name)
+                        for name in ("governing", "observations", "fences", "native_quality")
+                    }
+                    if current is not None
+                    and current.market is not None
+                    and expected.market is not None
+                    else None,
+                    "same_market_observation_fields": {
+                        name: getattr(current.market.observations, name)
+                        is getattr(expected.market.observations, name)
+                        for name in (
+                            "source",
+                            "quality_policy",
+                            "book_policy",
+                            "listings",
+                            "schedule",
+                            "instruments",
+                            "connections",
+                            "books",
+                            "series",
+                            "watched",
+                            "quality",
+                            "legacy_verdicts",
+                            "legacy_global",
+                            "last_invalidation",
+                            "store_epoch",
+                            "series_source",
+                            "risk_listings",
+                        )
+                    }
+                    if current is not None
+                    and current.market is not None
+                    and expected.market is not None
+                    else None,
                 }
             )
         except Exception:  # noqa: BLE001 -- Observation must not replace the original rejection.

@@ -1665,3 +1665,5 @@ failed patches and do not claim incomplete producer wiring is runnable.
 2026-11-13 refusal diagnostics: Do not infer the failing work kind from the surrounding scenario. Cover the complete original finite kind census and capture only the actual failed guard branch; keep unknown distinct from a measured failure, preserve the subject exception on observer/output errors, and never relax the lifetime check to reach a downstream control.
 
 2026-11-13 bootstrap fake-peer quiescence: A whole-native-root guard can be disturbed by public families other than markPrice. At the already-owned bootstrap pause, quiesce all declared fake public frames; stable mark timestamps alone prove only mark quiescence. Preserve real transports, source publication, CAS, Clock and deadlines; a fixture correction is not production race acceptance.
+
+For an observed Root-child change, distinguish its governing marker and fixed observation-row identities at the original refusal before proposing a repair. Unchanged financial fields do not authorize relaxing clock, market, Root or publication-currentness guards. Preserve the same failed path and diagnostic-only status.

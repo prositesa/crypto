@@ -432,7 +432,7 @@ def test_rebuild_budget_covers_original_ram_only_paths(
                 if revision == 0
                 else PaperTransition.model_validate(
                     {
-                        **genesis.model_dump(),
+                        **{name: getattr(genesis, name) for name in PaperTransition.model_fields},
                         "operation": "MARKET",
                         "operation_id": f"PUBLIC-BUDGET-{revision}",
                         "expected_revision": revision,

@@ -64,6 +64,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+ANSWER 2026-11-13T02:18:58.564659+00:00 TO ROOT: Actual replay checkpoint diagnostic on edff TERMINAL1PASS3FAIL/CLEAN, result0ece6f4aac24f2c78b007cc45696c6d33eebcf8bb6f55fc9fb2401aed06d7f86. Unbound event control PASS retained. Three rebuild cases failed during PUBLIC DATA preparation BEFORE reaching the checkpoint: model_dump converted InstrumentKey dataclass to dict, strict PaperTransition correctly refused. FIX ONLY typed field transfer using getattr with model_validate(strict=True); product four checkpoints SHA5909 unchanged. Fixture Ruff/format/Mypy PASS, original failures preserved, only the failed three rerun after current original PG. S4/full acceptance still OPEN.
+
 ANSWER 2026-11-13T02:06:04.070603+00:00 TO ROOT: SoleRoot claims R6 S4 original replay CPU checkpoints on PRIMARY4241525/04ac: _consume per-event without assuming a bound Risk journal; _rebuild entry/latest shortcut, backward checkpoint search and per-Saved iteration. Original design89877738 section7 and decisions5e4ca reused; no mirror verifier duplication, census nesting or constructor deadline. Causal controls use actual original Writer/SystemClock and explicit public DATA transitions, not native financial/READY acceptance. Remaining S4 selector/census/cost and R6 stages OPEN. AnyIO actual identity complete; one user READ-ONLY current trader-test image-id requested, no package/deploy release pending that answer.
 SOURCE current: four original RAM replay checkpoints plus four causal controls; Ruff/format2 and strict Mypy2 PASS. Initial composite-assert Ruff refusal preserved and auto-fixed, no assertion change. Runtime four controls/current PG remain UNRUN. No native financial acceptance.
 

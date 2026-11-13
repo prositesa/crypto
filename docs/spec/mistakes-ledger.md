@@ -838,3 +838,6 @@ The first actual Mypy21 union of source471 and protection8ba16f with proposed sh
 
 
 2026-11-13 R6 RAM replay checkpoints: Original Python replay paths that can return or advance entirely in RAM need their own Writer.check_read_budget checkpoint: a bound Risk journal or a later SQL query is not guaranteed. Check before the next event, the latest-Saved shortcut, backward checkpoint search and final-Saved append. Causal tests must remove each checkpoint to expose overrun while retaining actual audited DATA and Writer ownership; constructor/no-budget behavior stays unchanged.
+
+
+2026-11-13 strict nested fixture identity: When copying a strict validated Pydantic fact with nested exact dataclass fields, carry the existing typed field objects into model_validate(strict=True), not model_dump() dictionaries. Check the nested field contract before a fixture is submitted. Preserve the first real validation failure and rerun only the previously unexecuted cases; never weaken strictness or replace original product facts.

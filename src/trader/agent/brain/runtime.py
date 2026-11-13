@@ -994,10 +994,12 @@ class BrainRuntime:
         ) != (session.provider_id, session.hello.start_nonce):
             raise RuntimeRefusedError("CURRENT_STATUS_ADMISSION_REFUSED")
         owner.check_intent(session, intent)
+        issued_utc_ns = self.clock.now_utc_ns()
+        if type(issued_utc_ns) is not int or not 0 <= issued_utc_ns <= MAX_INT64:
+            raise RuntimeRefusedError("CURRENT_STATUS_CLOCK_REFUSED")
+        row = _CurrentStatusExchange(session, intent, issued_utc_ns)
         self._current_status_pending[intent.operation_id] = (session, intent)
-        self._current_status_exchanges[intent.operation_id] = _CurrentStatusExchange(
-            session, intent, self.clock.now_utc_ns()
-        )
+        self._current_status_exchanges[intent.operation_id] = row
         self._drop_status_receipts(session.provider_id)
         self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
         self._relay(
@@ -1093,7 +1095,8 @@ class BrainRuntime:
 
     def account_current_status(self, session: Session, report: AccountStatusReportV2) -> None:
         if (
-            self.runner_session(session.provider_id) is not session
+            type(session) is not Session
+            or self._sessions.get(session.provider_id) is not session
             or type(report) is not AccountStatusReportV2
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
@@ -1198,6 +1201,7 @@ class BrainRuntime:
             await self._send(session, frame)
         except BaseException:
             row.phase = _StatusPhase.UNKNOWN
+            self._broken = True
             raise
         if row.phase is _StatusPhase.SENDING:
             row.phase = _StatusPhase.SENT

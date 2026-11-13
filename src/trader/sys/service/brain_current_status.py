@@ -68,7 +68,7 @@ class CurrentStatusOwner:
         self._journal, self._clock = runtime.journal, runtime.clock
         self._started = self._closed = self._bound = False
         self._waiting: dict[ProviderId, Session] = {}
-        self._notified: list[Session] = []
+        self._notified: dict[ProviderId, Session] = {}
         self._attempts: set[str] = set()
         CurrentStatusOwner.check_binding(self)
         BrainRuntime.bind_current_status_owner(runtime, self)
@@ -144,9 +144,9 @@ class CurrentStatusOwner:
             or BrainRuntime.runner_session(self.runtime, session.provider_id) is not session
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
-        if any(prior is session for prior in self._notified):
+        if self._notified.get(session.provider_id) is session:
             return
-        self._notified.append(session)
+        self._notified[session.provider_id] = session
         self._waiting[session.provider_id] = session
         CurrentStatusOwner.poll(self)
 

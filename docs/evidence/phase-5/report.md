@@ -12,7 +12,11 @@ codec/derive/check is integrated with source review closed2/open0 `d544044a`;
 original V1 remains held. Actual V2 same-FULL completion/replay and PROTECT completion
 are not delivered. Source `65e6ae90` pre-gate passed0/207 with all2588 metadata and
 2587 public raw files held (`9256752c`). Its first V2 MODEL, QUERY DATA and affected
-architecture Linux measurement is active without a terminal result.
+architecture Linux measurement ended RED: 1480passed/8failed/CLEAN (`c34e7052`).
+The final V1-on-QUERY negative expected the wrong error family; original H1/Q/STEP/V2
+positive assertions succeeded and the original strict InvalidCommit refusal is correct.
+A minimal exact-type/message test repair is claimed; seven architecture failures remain
+under Root. Original failures and all passing evidence are retained without replay.
 
 Actual `DIAG-FUNDING-65E-A` ended RED2/0PASS/CLEAN (`17d28d88`). The original
 DECISION refused before Writer after a clock snapshot publication, with the financial
@@ -155,7 +159,7 @@ The actual GitHub state receipt is `expiry-outcome/prewrite-stale-repair-v1/CURR
 
 ## 4. Remaining implementation and acceptance
 
-Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics and bounded integrated source review pass; first model runtime is active without a terminal result. Original V1 bytes remain held around one insertion. V2 Store/replay source work is now claimed as a disjoint cache-only slice under accepted preflight `0bd1dcb9`; the current model/architecture measurement remains active without a pass. Actual same-FULL producer acceptance and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
+Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics and bounded integrated source review pass; first model/runtime batch is RED1480PASS8FAIL/CLEAN, with one precise negative-test expectation repair and seven architecture causes open. Original V1 bytes remain held around one insertion. V2 Store/replay source work is now claimed as a disjoint cache-only slice under accepted preflight `0bd1dcb9`; the current model/architecture measurement remains active without a pass. Actual same-FULL producer acceptance and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
 
 Sources and bounded checks now exist for recovery, admin/runtime composition, PAPER intake,
 protection and campaigns. The former "Not started" paragraph is historical, not current.

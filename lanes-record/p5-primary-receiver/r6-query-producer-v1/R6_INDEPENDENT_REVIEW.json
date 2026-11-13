@@ -224,6 +224,7 @@
       "title": "Require Q13 origin from actual QUERY evidence variant before generic binding fallthrough"
     },
     {
+      "author_repair_review": "ASSEMBLY_STATIC_FIFTEENTH candidate paper206a4707 adds retained original reservation/getter/enum plus class/layout/function/schema fences; new primitive calls still mutable.",
       "cause": "finish READY uses fresh+allVERIFIED+no effects debt. Final Store read returns effects debts only; no independently verified working-key UNKNOWN reservation predicate. Incidental existing VERIFY debt is not that explicit predicate.",
       "contract": "STAGE2_DESIGN_R6.md §9 finish no VERIFIED working reservation UNKNOWN; §12 READY-with-UNKNOWN mutant",
       "control": "Genuine original working reservation UNKNOWN remains HELD even with no pending effect debt; positive healthy nonUNKNOWN census retained. No DATA debt erasure as physical proof.",
@@ -233,6 +234,11 @@
         "sha256": "fce2eba840995c1c7939e59b821a9a3016054a577dccd6f162f0d98288c66bb6"
       },
       "observed_repair": "Finalv3 adds actual same-budget root/machine UNKNOWN working-key enumeration and terminal helper excludes unknownKeys even no effects debt. However new Store global _primary_reservation callable and ReservationItem/ReservationPhase aliases lack original supplier fence before use.",
+      "primitive_entry_gap": {
+        "cause": "First check executes paper globals() dynamically before authenticating defining scope. New runtime dispatches type/vars/any/dict/zip/sys/error aliases too. Injected paper.globals donor executes before original-supplier fence; this is same S5 primitive-dispatch problem. Retaining the original reservation function does not itself prevent newly introduced donor execution before that fence.",
+        "required": "Capture actual paper scope, module mapping, primitive operations and error class at defining factory time; use retained original supplier/getter and censed closure without runtime mutable primitive dispatch. Add actual final-census primitive/lookup donor0/restoration to existing supplier/class/enum controls.",
+        "source": "candidate/src/trader/store/repos/paper.py::_make_primary_unknown_reservation.supplied"
+      },
       "repair": "Same original final census under existing one budget returns current working-reservation unknown truth or refuses READY through equivalent actual original guard; test real UNKNOWN working root independently of effects list. No V2 completion requested.",
       "required_delta": "Close new original callable+class/enum aliases before invocation (or retained censed defining operation), add actual final census donor0/restoration; pure terminal DATA grammar does not prove actual UNKNOWN enumeration.",
       "severity": "P1",
@@ -325,5 +331,5 @@
   "source_repairs_reported": "First5 template corrections and bridge correction described by source owner, not final frozen source qualified. Markers and replay Q-origin enforcement also remain exact accepted-scope obligations.",
   "source_review_open": 1,
   "source_review_resolved": 8,
-  "status": "BOUNDED_REVIEW_CLOSED8_OPEN1_FINALV3_RUNTIME_UNRUN"
+  "status": "BOUNDED_REVIEW_CLOSED8_OPEN1_IR09_SUPPLIER_PRIMITIVE_FENCE_PENDING_RUNTIME_UNRUN"
 }

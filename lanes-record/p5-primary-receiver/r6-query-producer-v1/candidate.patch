@@ -501,15 +501,16 @@
      async def commit_system_async(self, system: object) -> bool:
          """Retain the actual no-order SYSTEM FULL through the existing publisher."""
          _journal_repository_definition(self)
-@@ -4526,6 +4931,7 @@
+@@ -4526,6 +4931,8 @@
                  actual = actual.__func__
              elif name in {
                  "_native_system_context",
 +                "_native_query_disposition_writer",
++                "_primary_unknown_reservation",
                  "_protection_store_operation",
                  "_NATIVE_OPERATING_RECOVERY_CANONICAL",
                  "_DECLARE_NATIVE_OPERATING_RECOVERY",
-@@ -4634,6 +5040,16 @@
+@@ -4634,6 +5041,17 @@
          ("_native_event_window_originals", False),
          ("_native_event_window_bytes", False),
          ("_native_primary_observed_value", False),
@@ -520,21 +521,23 @@
 +        ("_read_native_primary_stage", True),
 +        ("_native_primary_query_plan", True),
 +        ("_primary_query_source", True),
++        ("_primary_unknown_reservation", False),
 +        ("_native_primary_stage_debts", True),
 +        ("_native_primary_query_readback", True),
 +        ("_primary_query_saved", True),
          ("_native_primary_effects", True),
          ("_native_system_context", False),
          ("commit", True),
-@@ -4659,6 +5075,7 @@
+@@ -4659,6 +5077,8 @@
              code = (code, descriptor)
          elif name in {
              "_native_system_context",
 +            "_native_query_disposition_writer",
++            "_primary_unknown_reservation",
              "_protection_store_operation",
              "_NATIVE_OPERATING_RECOVERY_CANONICAL",
              "_DECLARE_NATIVE_OPERATING_RECOVERY",
-@@ -5069,6 +5486,7 @@
+@@ -5069,6 +5489,7 @@
          "_corrected_sample",
          "_retiring_owned",
          "_cleanup_owned",
@@ -542,7 +545,7 @@
          "_snapshot",
          "_system_ledger_owner",
          "_setting_plan_methods",
-@@ -5185,6 +5603,108 @@
+@@ -5185,6 +5606,108 @@
          source, captured.repository, captured.reception, fields, caller=caller, current=current
      )
      return captured
@@ -651,7 +654,7 @@
  
  
  _JOURNAL_INPUT_CLASS = _NativePaperJournalInput
-@@ -5285,7 +5805,9 @@
+@@ -5285,7 +5808,9 @@
  
  def _check_native_paper_journal(
      loan: object, *, caller: bool, current: bool = True
@@ -662,7 +665,7 @@
      if type(loan) is _OBSERVED_INPUT_CLASS:
          return _check_native_paper_observed(loan, caller=caller, current=current)
      loan_type = _journal_loan_type()
-@@ -5340,6 +5862,10 @@
+@@ -5340,6 +5865,10 @@
  
  
  def _finish_native_paper_journal(loan: object) -> None:
@@ -673,7 +676,7 @@
      if type(loan) is _OBSERVED_INPUT_CLASS:
          captured = _check_native_paper_observed(loan, caller=False, current=False)
          del _OBSERVED_INPUTS[captured]
-@@ -5379,11 +5905,23 @@
+@@ -5379,11 +5908,23 @@
          "_restore_operating_async",
          "commit_journal_async",
          "commit_primary_observed_async",
@@ -697,7 +700,7 @@
  )
  
  
-@@ -5410,6 +5948,15 @@
+@@ -5410,6 +5951,15 @@
              for name, value in actual.items()
          ):
              raise InvalidCommit("PAPER_JOURNAL_ORIGINAL_REPOSITORY_LAYOUT_CHANGED")
@@ -1225,11 +1228,12 @@
  from trader_domain.paper_config import native_paper_configuration_bytes
  from trader_domain.paper_financial import encode_financial
  from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
-@@ -171,12 +177,12 @@
+@@ -171,12 +177,13 @@
  from trader_domain.venue_models import VenueOrder, VenueScope
  
  if TYPE_CHECKING:
 +    from trader.risk.native_paper import _QueryDisposition
++    from trader_domain.risk_reservations import ReservationLedger
      from collections.abc import Callable, Iterable, Mapping
  
      from trader.adapters.paper.venue import PaperVenue
@@ -1239,7 +1243,7 @@
      from trader_domain.paper_financial import (
          PaperFinancialCut,
          PaperFinancialInputs,
-@@ -625,7 +631,7 @@
+@@ -625,7 +632,7 @@
                  fn.__defaults__,
                  fn.__kwdefaults__,
              )
@@ -1248,7 +1252,7 @@
              for fn in (cast("FunctionType", namespace[name]),)
          )
          _NATIVE_FLAT_PORTS_ISSUED.append(
-@@ -855,6 +861,45 @@
+@@ -855,6 +862,45 @@
  def _native_primary_observed_value(
      machine: NativePaperMachineSnapshot,
      captured: _NativePaperObservedInput,
@@ -1294,7 +1298,7 @@
      calculated: PaperObservedCalculation,
      current: PaperRiskPublication,
      cut: PaperFinancialCut,
-@@ -1794,6 +1839,18 @@
+@@ -1794,6 +1840,18 @@
          work.check(caller=False)
          self._verify_native_owner()
          captured = _check_native_paper_journal(work._capture.journal, caller=False)  # noqa: SLF001 -- Actual actor/Task loan before Writer queue.
@@ -1313,7 +1317,7 @@
          if type(captured) is _NativePaperObservedInput:
              backend = self._native_backend
              if type(backend) is not NativePaperBackend:
-@@ -1937,6 +1994,290 @@
+@@ -1937,6 +1995,287 @@
                  raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_SEND_CONFIGURATION_REQUIRED")
              configured.check_generation(deadline_ns=deadline)
          return result
@@ -1429,10 +1433,7 @@
 +                order = TypeAdapter(OrderRecord).validate_json(orders[key], strict=True)
 +                if order.state in TERMINAL:
 +                    continue
-+                item = _primary_reservation(root.books[RiskBook.PAPER].ledger, record, order)
-+                if type(item) is not ReservationItem:
-+                    raise AuditIntegrityError("PAPER_PRIMARY_STAGE_ORIGINAL_RESERVATION_REQUIRED")
-+                if item.phase is ReservationPhase.UNKNOWN:
++                if _primary_unknown_reservation(root.books[RiskBook.PAPER].ledger, record, order):
 +                    unknown.append(key)
 +            writer.check_read_budget()
 +            return journal.primary_effects_pending(writer, current), tuple(unknown)
@@ -1604,7 +1605,7 @@
  
      def _publish_native_primary_observed(  # noqa: C901, PLR0915 -- Preserve original observed FULL, source capture and failure accounting together.
          self, work: NativePaperWork, captured: _NativePaperObservedInput
-@@ -2805,6 +3146,7 @@
+@@ -2805,6 +3144,7 @@
                                  self._risk_publication,
                                  economic_saved=self._financial_saved,
                                  observed_saved=self._primary_observed_saved(writer, event.payload),
@@ -1612,7 +1613,7 @@
                              )
                          elif event.kind == PAPER_PRIMARY_EFFECT_COMPLETION_KIND:
                              if self._risk is None:
-@@ -2827,6 +3169,33 @@
+@@ -2827,6 +3167,33 @@
                  != sha256(encode_financial(self._financial_cut)).hexdigest()
              ):
                  raise AuditIntegrityError("PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED")
@@ -1646,10 +1647,72 @@
  
      def _primary_observed_saved(
          self, writer: WriterConnection, payload: Mapping[str, JsonValue]
-@@ -4164,6 +4533,48 @@
+@@ -4164,6 +4531,110 @@
      "Callable[[str], FunctionType]", _make_protection_store_operations()
  )
  
++def _make_primary_unknown_reservation() -> Callable[[ReservationLedger, DispatchRecord, OrderRecord], bool]:
++    """Close the exact H1 supplier and phase schema before any final-census getter."""
++    original, item_kind, phase_kind = _primary_reservation, ReservationItem, ReservationPhase
++    native_scope = original.__globals__
++    module = sys.modules.get("trader_domain.risk_reservations")
++    if type(module) is not ModuleType:
++        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
++    scope = vars(module)
++    if scope.get("ReservationItem") is not item_kind or scope.get("ReservationPhase") is not phase_kind:
++        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
++    phase = vars(item_kind)["phase"]
++    if type(phase) is not property or type(phase.fget) is not FunctionType:
++        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
++    getter, unknown = phase.fget, phase_kind.UNKNOWN
++    native_operands = tuple((name, native_scope[name]) for name in (
++        "_primary_reservation", "Fraction", "RiskBook",
++    ))
++    bindings = tuple((name, value) for name, value in scope.items() if not name.startswith("__"))
++    classes = tuple((kind, kind.__mro__, tuple(vars(kind).items())) for kind in (item_kind, phase_kind))
++    functions = tuple(
++        (fn, fn.__code__, fn.__globals__, fn.__closure__,
++         tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
++        for fn in (original, getter, *(fn for fn in scope.values() if type(fn) is FunctionType and fn.__globals__ is scope))
++    )
++
++    def supplied(ledger: ReservationLedger, record: DispatchRecord, order: OrderRecord) -> bool:
++        if (
++            globals().get("_primary_reservation") is not original
++            or globals().get("ReservationItem") is not item_kind
++            or globals().get("ReservationPhase") is not phase_kind
++            or sys.modules.get("trader_domain.risk_reservations") is not module
++            or vars(module) is not scope
++            or any(native_scope.get(name) is not value for name, value in native_operands)
++            or any(scope.get(name) is not value for name, value in bindings)
++        ):
++            raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
++        for kind, mro, layout in classes:
++            actual, expected = vars(kind), dict(layout)
++            if (
++                kind.__mro__ != mro
++                or any(actual.get(name) is not value for name, value in layout)
++                or any(name not in expected and not (name == "__slotnames__" and type(value) is list and not value) for name, value in actual.items())
++            ):
++                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
++        for fn, code, namespace, closure, cells, defaults, keywords in functions:
++            if (
++                fn.__code__ is not code or fn.__globals__ is not namespace
++                or fn.__closure__ is not closure or fn.__defaults__ is not defaults or fn.__kwdefaults__ is not keywords
++                or any(cell.cell_contents is not value for cell, value in zip(closure or (), cells, strict=True))
++            ):
++                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
++        item = original(ledger, record, order)
++        if type(item) is not item_kind:
++            raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
++        return getter(item) is unknown
++
++    return supplied
++
++
++_primary_unknown_reservation = _make_primary_unknown_reservation()
++
++
 +def _make_native_query_disposition_writer() -> Callable[[NativePaperWork, _NativePaperQueryInput], _QueryDisposition]:
 +    """Pin the one defining marker cell getter before a physical Writer callback."""
 +    original = native_paper_query_disposition_writer

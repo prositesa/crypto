@@ -87,6 +87,7 @@
         return source
 
     def _native_primary_stage_debts(self, writer: WriterConnection, *, deadline_ns: int) -> tuple[tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]]:
+        _primary_reservation_originals()
         if writer.transaction_active:
             raise RepositoryConflictError("PAPER_PRIMARY_STAGE_ORIGINAL_COMMITTED_READER_REQUIRED")
         with writer.read_budget(self._primary_read_check(writer, deadline_ns)):

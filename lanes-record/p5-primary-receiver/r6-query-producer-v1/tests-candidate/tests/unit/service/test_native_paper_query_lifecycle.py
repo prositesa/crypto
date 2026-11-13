@@ -404,7 +404,7 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("donated_role", ["supplier", "item_class", "phase_class"])
+@pytest.mark.parametrize("donated_role", ["supplier", "item_class", "phase_class", "globals", "type", "vars", "any", "dict", "zip", "list", "sys", "RepositoryError"])
 def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
@@ -450,9 +450,9 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                 "supplier": "_primary_reservation",
                 "item_class": "ReservationItem",
                 "phase_class": "ReservationPhase",
-            }[donated_role]
+            }.get(donated_role, donated_role)
             with monkeypatch.context() as changed:
-                changed.setattr(paper_module, name, donated)
+                changed.setattr(paper_module, name, donated, raising=False)
                 with pytest.raises(
                     RepositoryError,
                     match="PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED",

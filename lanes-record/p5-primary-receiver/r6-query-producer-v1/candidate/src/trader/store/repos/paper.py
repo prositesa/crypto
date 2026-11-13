@@ -196,6 +196,7 @@ if TYPE_CHECKING:
         PaperFinancialPolicy,
         PaperFinancialSource,
     )
+    from trader_domain.risk_reservations import ReservationLedger
 
 _KIND = "PAPER_TRANSITION_V1"
 _BATCH = 256
@@ -2146,10 +2147,7 @@ class PaperRepository:
                 order = TypeAdapter(OrderRecord).validate_json(orders[key], strict=True)
                 if order.state in TERMINAL:
                     continue
-                item = _primary_reservation(root.books[RiskBook.PAPER].ledger, record, order)
-                if type(item) is not ReservationItem:
-                    raise AuditIntegrityError("PAPER_PRIMARY_STAGE_ORIGINAL_RESERVATION_REQUIRED")
-                if item.phase is ReservationPhase.UNKNOWN:
+                if _primary_unknown_reservation(root.books[RiskBook.PAPER].ledger, record, order):
                     unknown.append(key)
             writer.check_read_budget()
             return journal.primary_effects_pending(writer, current), tuple(unknown)
@@ -4620,6 +4618,101 @@ def _make_protection_store_operations() -> object:
 _protection_store_operation = cast(
     "Callable[[str], FunctionType]", _make_protection_store_operations()
 )
+
+
+def _make_primary_unknown_reservation() -> Callable[
+    [ReservationLedger, DispatchRecord, OrderRecord], bool
+]:
+    """Close the exact H1 supplier and phase schema before any final-census getter."""
+    original, item_kind, phase_kind = _primary_reservation, ReservationItem, ReservationPhase
+    native_scope = original.__globals__
+    module = sys.modules.get("trader_domain.risk_reservations")
+    if type(module) is not ModuleType:
+        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+    scope = vars(module)
+    if (
+        scope.get("ReservationItem") is not item_kind
+        or scope.get("ReservationPhase") is not phase_kind
+    ):
+        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+    phase = vars(item_kind)["phase"]
+    if type(phase) is not property or type(phase.fget) is not FunctionType:
+        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+    getter, unknown = phase.fget, phase_kind.UNKNOWN
+    native_operands = tuple(
+        (name, native_scope[name])
+        for name in (
+            "_primary_reservation",
+            "Fraction",
+            "RiskBook",
+        )
+    )
+    bindings = tuple((name, value) for name, value in scope.items() if not name.startswith("__"))
+    classes = tuple(
+        (kind, kind.__mro__, tuple(vars(kind).items())) for kind in (item_kind, phase_kind)
+    )
+    functions = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in (
+            original,
+            getter,
+            *(fn for fn in scope.values() if type(fn) is FunctionType and fn.__globals__ is scope),
+        )
+    )
+
+    def supplied(ledger: ReservationLedger, record: DispatchRecord, order: OrderRecord) -> bool:
+        if (
+            globals().get("_primary_reservation") is not original
+            or globals().get("ReservationItem") is not item_kind
+            or globals().get("ReservationPhase") is not phase_kind
+            or sys.modules.get("trader_domain.risk_reservations") is not module
+            or vars(module) is not scope
+            or any(native_scope.get(name) is not value for name, value in native_operands)
+            or any(scope.get(name) is not value for name, value in bindings)
+        ):
+            raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+        for kind, mro, layout in classes:
+            actual, expected = vars(kind), dict(layout)
+            if (
+                kind.__mro__ != mro
+                or any(actual.get(name) is not value for name, value in layout)
+                or any(
+                    name not in expected
+                    and not (name == "__slotnames__" and type(value) is list and not value)
+                    for name, value in actual.items()
+                )
+            ):
+                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+        for fn, code, namespace, closure, cells, defaults, keywords in functions:
+            if (
+                fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), cells, strict=True)
+                )
+            ):
+                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+        item = original(ledger, record, order)
+        if type(item) is not item_kind:
+            raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+        return getter(item) is unknown
+
+    return supplied
+
+
+_primary_unknown_reservation = _make_primary_unknown_reservation()
 
 
 def _make_native_query_disposition_writer() -> Callable[

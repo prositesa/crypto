@@ -4993,6 +4993,7 @@ class _NativePaperIssuer:
             elif name in {
                 "_native_system_context",
                 "_native_query_disposition_writer",
+                "_primary_unknown_reservation",
                 "_protection_store_operation",
                 "_NATIVE_OPERATING_RECOVERY_CANONICAL",
                 "_DECLARE_NATIVE_OPERATING_RECOVERY",
@@ -5108,6 +5109,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_read_native_primary_stage", True),
         ("_native_primary_query_plan", True),
         ("_primary_query_source", True),
+        ("_primary_unknown_reservation", False),
         ("_native_primary_stage_debts", True),
         ("_native_primary_query_readback", True),
         ("_primary_query_saved", True),
@@ -5137,6 +5139,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         elif name in {
             "_native_system_context",
             "_native_query_disposition_writer",
+            "_primary_unknown_reservation",
             "_protection_store_operation",
             "_NATIVE_OPERATING_RECOVERY_CANONICAL",
             "_DECLARE_NATIVE_OPERATING_RECOVERY",

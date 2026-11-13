@@ -155,6 +155,7 @@ class CurrentStatusOwner:
         CurrentStatusOwner.check_binding(self)
         if not self._started or self._closed:
             return
+        CoreStatusCurrentProducer.prune_retired(self.producer)
         for provider, session in tuple(self._waiting.items()):
             if self.runtime._sessions.get(provider) is not session:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
                 del self._waiting[provider]
@@ -236,6 +237,14 @@ class CurrentStatusOwner:
         except StatusCurrentUnavailableError:
             raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED") from None
 
+    def prune_retired(self) -> None:
+        """Pure ownership/definition checks only; no settings/file/Clock IO here."""
+        _definitions()
+        runtime, _files, contexts, producer = self._original
+        if type(self) is not CurrentStatusOwner or self.runtime is not runtime or self.contexts is not contexts or self.producer is not producer:
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        CoreStatusCurrentProducer.prune_retired(producer)
+
     def begin_close(self) -> None:
         """Nonthrowing admission flag; no owner check, IO or retirement here."""
         self._closed = True
@@ -264,6 +273,7 @@ _DEFINITIONS = tuple(
                 "check_completed",
                 "begin_close",
                 "close",
+                "prune_retired",
             ),
         ),
         (
@@ -274,6 +284,7 @@ _DEFINITIONS = tuple(
                 "admit_current_status",
                 "runner_session",
                 "_revoke_all_current_statuses",
+                "current_status_proof_retained",
             ),
         ),
         (SettingsFile, ("check", "preview")),
@@ -295,6 +306,7 @@ _DEFINITIONS = tuple(
                 "_owner",
                 "_startup_selection",
                 "_observe_startup",
+                "prune_retired",
             ),
         ),
         (BrainJournal, ("replay",)),

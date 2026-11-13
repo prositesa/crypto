@@ -133,6 +133,13 @@ class RuntimeRefusedError(RuntimeError):
         self.code = code
 
 
+class AccountOperationHeldError(RuntimeRefusedError):
+    """Known original unrecovered/pending business, not an owner or custody failure."""
+
+    def __init__(self) -> None:
+        super().__init__("ACCOUNT_CONTEXT_UNAVAILABLE")
+
+
 class _StatusCapacityError(RuntimeRefusedError):
     def __init__(self) -> None:
         super().__init__("STATUS_CAPACITY_UNAVAILABLE")
@@ -268,6 +275,8 @@ class CurrentStatusOwnerPort(Protocol):
     def retire_intent(self, intent: CurrentStatusIntent, *, completed: bool) -> None: ...
 
     def check_completed(self, session: Session, intent: CurrentStatusIntent) -> None: ...
+
+    def prune_retired(self) -> None: ...
 
 
 class InstallationHeldError(RuntimeRefusedError):
@@ -932,7 +941,7 @@ class BrainRuntime:
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         methods: dict[str, tuple[FunctionType, object]] = {}
-        for name in ("check_binding", "poll", "check_intent", "retire_intent", "check_completed"):
+        for name in ("check_binding", "poll", "check_intent", "retire_intent", "check_completed", "prune_retired"):
             source = getattr_static(type(owner), name, None)
             if type(source) is not FunctionType or name in vars(owner):
                 raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
@@ -964,11 +973,43 @@ class BrainRuntime:
         owner.check_binding()
         return owner
 
+    def _prune_current_status_proofs(self) -> None:
+        owner = self._current_status_owner
+        if owner is None:
+            return
+        entry = self._current_status_methods.get("prune_retired")
+        if entry is None:
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        source, code = entry
+        if getattr_static(type(owner), "prune_retired", None) is not source or source.__code__ is not code or "prune_retired" in vars(owner):
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        method = getattr(owner, "prune_retired", None)
+        if type(method) is not MethodType or method.__self__ is not owner or method.__func__ is not source:
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        owner.prune_retired()
+
+    def current_status_proof_retained(self, intent: CurrentStatusIntent) -> bool:
+        """Pure native ownership census; uncertainty always retains the proof."""
+        if type(intent) is not CurrentStatusIntent:
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        intent.__post_init__()
+        if intent.operation_id in self._current_status_pending or intent.operation_id in self._current_status_exchanges:
+            return True
+        completed = self._status_completed.get((intent.provider_id, intent.account_id))
+        if completed is None or type(completed) is _CompletedStatus:
+            return False
+        if type(completed) is _CurrentCompletedStatus:
+            return completed.intent is intent
+        return True
+
     def current_status_idle(self, session: Session) -> bool:
         if self.runner_session(session.provider_id) is not session:
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
         self._installation_check(session.provider_id)
-        self.check_account_operation_idle(session.provider_id)
+        try:
+            self.check_account_operation_idle(session.provider_id)
+        except AccountOperationHeldError:
+            return False
         return not (
             self._status_busy(session.provider_id)
             or any(row.session.provider_id is session.provider_id for row in self._pending.values())
@@ -1014,6 +1055,38 @@ class BrainRuntime:
                 ),
             ),
         )
+
+    def current_status_denied(
+        self, provider: ProviderId, start_nonce: str, check: AccountStatusCheckV2
+    ) -> CurrentStatusIntent | None:
+        """Deny only an original revoked/unknown operation, never assert cleanup."""
+        if type(provider) is not ProviderId or type(start_nonce) is not str or type(check) is not AccountStatusCheckV2:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        native = AccountStatusCheckV2.model_validate({name: getattr(check, name) for name in AccountStatusCheckV2.model_fields}, strict=True)
+        self._current_owner()
+        session = self._sessions.get(provider)
+        if session is None:
+            return None
+        if type(session) is not Session or type(session.peer_uid) is not int or session.peer_uid != RUNNER_UID_OF[provider] or session.provider_id is not provider or type(session.hello) is not RunnerHello:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        hello = RunnerHello.model_validate({name: getattr(session.hello, name) for name in RunnerHello.model_fields}, strict=True)
+        if hello.provider_id is not provider or hello.start_nonce != start_nonce:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        pending: object = self._current_status_pending.get(native.operation_id)
+        row = self._current_status_exchanges.get(native.operation_id)
+        if pending is None and row is None:
+            return None
+        if type(pending) is not tuple or len(pending) != 2:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        pending_session, intent = pending
+        if type(row) is not _CurrentStatusExchange or pending_session is not session or row.session is not session or type(intent) is not CurrentStatusIntent or row.intent is not intent or type(row.phase) is not _StatusPhase:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        intent.__post_init__()
+        if (intent.provider_id, intent.account_id, intent.operation_id, intent.context_sha256, intent.start_nonce) != (provider, native.account_id, native.operation_id, native.context_sha256, hello.start_nonce):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        if row.phase in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}:
+            return intent
+        return None
 
     def pending_current_status(
         self, session: Session, operation_id: str
@@ -1063,6 +1136,8 @@ class BrainRuntime:
             raise
         self._current_status_pending.pop(row.intent.operation_id, None)
         self._current_status_exchanges.pop(row.intent.operation_id, None)
+        if not completed:
+            self._prune_current_status_proofs()
         self._wake.set()
 
     def _revoke_current_status(self, operation_id: str) -> None:
@@ -1147,6 +1222,7 @@ class BrainRuntime:
                 {name: getattr(native, name) for name in ProviderStatusReport.model_fields},
                 strict=True,
             )
+            self._prune_current_status_proofs()
             if self._canary_event is not None:
                 self._canary_event.set()
 
@@ -1244,6 +1320,7 @@ class BrainRuntime:
             for key, row in self._status_completed.items()
             if key[0] is not provider or (account is not None and key[1] != account)
         }
+        self._prune_current_status_proofs()
 
     @staticmethod
     def _positive_status(report: AccountStatusReportV1 | AccountStatusReportV2) -> bool:
@@ -2028,6 +2105,7 @@ class BrainRuntime:
             observer(session, report)
         else:
             owner.observe_runner_report(session, cast("AccountOperationReportV1", report))
+        self._wake.set()  # Notification only; actual original owner idle/ledger is reread before admission.
 
     def account_operation_signed_out(self, session: Session, account: str) -> None:
         """Local projection only, called by the fsynced native completion owner."""

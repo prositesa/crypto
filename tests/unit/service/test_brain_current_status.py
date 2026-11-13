@@ -11,6 +11,7 @@ import gc
 import hashlib
 import os
 import sys
+import socket
 import weakref
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
@@ -19,6 +20,9 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.unit.brain import record_builders as old
+from tests.unit.brain.test_account_operation_current_rpc import policy_data
+from tests.unit.brain.test_account_operation_wire import result_data
+from tests.unit.brain.test_admin import published_operation
 from tests.unit.brain.test_runtime import Channel
 from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service import test_brain_installation_factory as factory_data
@@ -29,9 +33,10 @@ from tests.unit.service.test_brain_installation_factory import Log
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
-from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
+from trader.agent.brain.runtime import AccountOperationHeldError, BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
 from trader.config.secret_scan import looks_like_secret
 from trader.sys.service import brain
+from trader.sys.service import brain_account_operation as operation_source
 from trader.sys.service import brain_installation as reader
 from trader.sys.service.brain_account_context import AccountContextPublisher
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, snapshot
@@ -45,11 +50,15 @@ from trader.sys.service.brain_status_current import (
 from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.brain_status_query import StatusCurrentQuery
 from trader.sys.service.server import BrainServer
+from trader_harness.supervisor import account_control as runner_current
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_ids import current_status_operation_id_of
 from trader_domain.brain_records import AdminVerb, AiCallRecord, AiDispatchRecord, BrainAdminRecord
 from trader_domain.brain_specs import CODEX_SPEC, SPECS
 from trader_domain.brain_wire import (
+    AccountOperationReportV1,
+    AccountOperationRequestV1,
+    AccountOperationResultV1,
     AccountStatusCheckV1,
     AccountStatusCheckV2,
     AccountStatusReportV1,
@@ -62,7 +71,7 @@ from trader_domain.brain_wire import (
     SignInEvent,
     SignInState,
 )
-from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.clock import NS_PER_S, ManualClock
 
 if TYPE_CHECKING:
@@ -1211,4 +1220,430 @@ def test_actual_factory_restart_recovers_retained_current_permit_without_restori
         finally:
             await second.close()
 
+    asyncio.run(run())
+
+
+
+def current_denial_query(value: StartupData, raw: bytes) -> bytes:
+    """Actual Core query over original owners; native RPC peer is a separate fence."""
+    return StatusCurrentQuery(value.runtime, value.producer).query(raw)
+
+
+def retire_current_from_native(
+    value: StartupData, check: AccountStatusCheckV2, encoded_reply: bytes,
+    stdout: bytes, stderr: bytes,
+) -> AccountStatusReportV2:
+    """Join original Runner codec/parser and Core consumer after measured cleanup.
+
+    The caller's real HelperSession fixture owns native terminal/EOF/FD proof;
+    these bytes and ordinary-UID/profile leaves do not prove production roles.
+    """
+    row = runner_current.decode_current_status(encoded_reply, check, value.session.hello)
+    assert row["stdout_sha256"] == hashlib.sha256(stdout).hexdigest()
+    assert row["stderr_sha256"] == hashlib.sha256(stderr).hexdigest()
+    native = runner_current.AccountStatusClient(value.session.hello, value.runtime._specs[P], value.clock, frame_timeout_ms=1000, cancel_timeout_ms=1000)
+    report = runner_current.AccountStatusClient._current_report(native, row, stdout, stderr, check)
+    value.runtime.account_current_status(value.session, report)
+    return report
+
+
+def install_forward_then_raise(
+    value: StartupData, patch: pytest.MonkeyPatch, after_started: asyncio.Event,
+) -> LookupError:
+    """Forward original frame, then fail only after actual helper-start observation."""
+    original = value.channel.send
+    primary = LookupError("synthetic Core send failed after genuine forward")
+    async def forward(frame: LinkFrame) -> None:
+        await original(frame)
+        await after_started.wait()
+        raise primary
+    patch.setattr(value.channel, "send", forward)
+    return primary
+
+
+async def observe_forward_failure(value: StartupData, primary: LookupError) -> None:
+    """Observe the original pump outcome; never detach/clear it or relabel phase."""
+    task = value.runtime._task
+    assert task is not None
+    async with asyncio.timeout(2):
+        with pytest.raises(LookupError) as raised:
+            await task
+    assert raised.value is primary
+    assert value.runtime._broken
+    assert not value.runtime.available
+    row = next(iter(value.runtime._current_status_exchanges.values()))
+    assert row.phase.value == "UNKNOWN"
+    assert row.session is value.session
+    assert value.runtime._sessions[P] is value.session
+    assert value.session.channel is value.channel
+
+
+def _current_request(value: StartupData, check: AccountStatusCheckV2) -> dict[str, object]:
+    return {"format": "brain.status-current.request.v2", "provider_id": P.value,
+            "start_nonce": value.session.hello.start_nonce, "nonce": "a" * 32,
+            "check": check.model_dump(mode="json", warnings="error")}
+
+
+@pytest.mark.parametrize("cause", ["revoke", "forward_unknown"])
+def test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, cause: str,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            if cause == "forward_unknown":
+                started = asyncio.Event()
+                primary = install_forward_then_raise(value, monkeypatch, started)
+                check = await value.check()
+                # This standalone Core control observes original dispatch first.
+                # The paired SafeBox helper fixture sets this only at actual start.
+                started.set()
+                await observe_forward_failure(value, primary)
+            else:
+                check = await value.check()
+                value.runtime.revoke_current_statuses(P, value.account)
+            request_body = _current_request(value, check)
+            frame = current_denial_query(value, canonical_bytes(request_body))
+            assert int.from_bytes(frame[:4], "big") == len(frame[4:]) <= 4096
+            denied = cast("dict[str, object]", loads_strict(frame[4:]))
+            assert denied == {"format": "brain.status-current.denied.v2", "nonce": "a" * 32,
+                              "provider_id": P.value, "start_nonce": value.session.hello.start_nonce,
+                              "check": check.model_dump(mode="json", warnings="error")}
+            assert value.runtime._status_busy(P)
+            assert value.path.exists()
+            assert not value.runtime._status_completed
+            # Typed report input DATA retires only the known Core debt. Actual
+            # SafeBox terminal/EOF/close debt is measured in its paired fixture.
+            value.runtime.account_current_status(value.session, value.report(check, signed_in=None, auth_method=None, reason=BrainReason.CANCELLED))
+            assert not value.runtime._status_busy(P)
+            assert not value.path.exists()
+            assert not value.runtime._status_completed
+            with pytest.raises((RuntimeRefusedError, ValueError)):
+                current_denial_query(value, canonical_bytes(request_body))
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("changed", ["nonce", "start_nonce", "provider", "operation", "context", "account", "unknown", "native_version_bool"])
+def test_current_denial_never_authenticates_wrong_or_mixed_request_fields(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, changed: str,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            check = await value.check()
+            value.runtime.revoke_current_statuses(P, value.account)
+            body = _current_request(value, check)
+            if changed == "nonce":
+                body["nonce"] = "Z" * 32
+            elif changed == "start_nonce":
+                body["start_nonce"] = "f" * 32
+            elif changed == "provider":
+                body["provider_id"] = "claude_cli"
+            elif changed == "unknown":
+                body["future"] = None
+            else:
+                choices: dict[str, dict[str, object]] = {"operation": {"operation_id": "f" * 64}, "context": {"context_sha256": "f" * 64}, "account": {"account_id": "acc_" + "0" * 26}, "native_version_bool": {"operation_version": True}}
+                changes = choices[changed]
+                body["check"] = {**check.model_dump(mode="json"), **changes}
+            with pytest.raises((RuntimeRefusedError, ValueError)):
+                current_denial_query(value, canonical_bytes(body))
+            valid = current_denial_query(value, canonical_bytes(_current_request(value, check)))
+            assert b"brain.status-current.denied.v2" in valid
+            value.runtime.account_current_status(value.session, value.report(check))
+            assert not value.runtime._status_completed
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("corruption", ["missing_pending", "copied_intent", "foreign_exchange"])
+def test_denial_requires_both_original_correlated_native_owner_records(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, corruption: str,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            check = await value.check()
+            value.runtime.revoke_current_statuses(P, value.account)
+            pending = value.runtime._current_status_pending[check.operation_id]
+            row = value.runtime._current_status_exchanges[check.operation_id]
+            if corruption == "missing_pending":
+                del value.runtime._current_status_pending[check.operation_id]
+            elif corruption == "copied_intent":
+                value.runtime._current_status_pending[check.operation_id] = (value.session, replace(pending[1]))
+            else:
+                exchanges: dict[str, object] = vars(value.runtime)["_current_status_exchanges"]
+                monkeypatch.setitem(exchanges, check.operation_id, object())
+            try:
+                with pytest.raises((RuntimeRefusedError, ValueError)):
+                    current_denial_query(value, canonical_bytes(_current_request(value, check)))
+            finally:
+                value.runtime._current_status_pending[check.operation_id] = pending
+                value.runtime._current_status_exchanges[check.operation_id] = row
+            assert b"brain.status-current.denied.v2" in current_denial_query(value, canonical_bytes(_current_request(value, check)))
+            value.runtime.account_current_status(value.session, value.report(check))
+            assert not value.runtime._status_completed
+    asyncio.run(run())
+
+
+
+def test_denial_cannot_adopt_unknown_old_session_after_same_nonce_reconnect(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch, cleanup_debt=True) as value:
+            check = await value.check()
+            value.runtime.revoke_current_statuses(P, value.account)
+            original = value.runtime._current_status_exchanges[check.operation_id]
+            value.runtime.detach(value.session)
+            newer = value.runtime.attach(1133, value.session.hello, value.channel)
+            assert newer is not value.session
+            with pytest.raises((RuntimeRefusedError, ValueError)):
+                current_denial_query(value, canonical_bytes(_current_request(value, check)))
+            assert value.runtime._current_status_exchanges[check.operation_id] is original
+            assert original.session is value.session
+            assert original.phase.value == "UNKNOWN"
+            assert value.runtime._status_busy(P)
+            assert not value.runtime._status_completed
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("target", ["runtime", "producer"])
+def test_denial_defining_classifier_substitution_cannot_supply_a_native_intent(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, target: str,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            check = await value.check()
+            value.runtime.revoke_current_statuses(P, value.account)
+            intent = value.runtime._current_status_pending[check.operation_id][1]
+            calls: list[str] = []
+            def substituted(*_args: object) -> object:
+                calls.append(target)
+                return intent
+            with monkeypatch.context() as changed:
+                if target == "runtime":
+                    changed.setattr(BrainRuntime, "current_status_denied", substituted)
+                else:
+                    changed.setattr(CoreStatusCurrentProducer, "denied_startup", substituted)
+                with pytest.raises(ValueError):
+                    current_denial_query(value, canonical_bytes(_current_request(value, check)))
+                assert calls == []
+                assert value.path.exists()
+            assert b"brain.status-current.denied.v2" in current_denial_query(value, canonical_bytes(_current_request(value, check)))
+            value.runtime.account_current_status(value.session, value.report(check))
+            assert not value.runtime._status_completed
+    asyncio.run(run())
+
+
+
+@pytest.mark.parametrize("positive", [False, True])
+def test_retired_obsolete_source_proofs_do_not_accumulate_old_session_channels(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, positive: bool,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            current, channel = value.session, value.channel
+            references: list[weakref.ReferenceType[Channel]] = []
+            for index in range(5):
+                value.owner.notify_startup(current)
+                async with asyncio.timeout(2):
+                    frame = await channel.sent.get()
+                assert type(frame.body) is AccountStatusCheckV2
+                assert len(value.producer._startup_bound) == 1
+                report = value.report(frame.body, signed_in=positive, auth_method="chatgpt" if positive else None)
+                value.runtime.account_current_status(current, report)
+                if positive:
+                    assert len(value.producer._startup_bound) == 1
+                    assert value.runtime._completed_status(current, value.account) == report
+                else:
+                    assert not value.producer._startup_bound
+                    assert not value.runtime._status_completed
+                value.owner.notify_startup(current)
+                await value.runtime._flush()
+                assert channel.sent.empty()
+                assert len(value.owner._attempts) == index + 1
+                if index != 4:
+                    value.runtime.detach(current)
+                    channel = Channel(value.journal)
+                    references.append(weakref.ref(channel))
+                    current = value.runtime.attach(1133, value.session.hello.model_copy(update={"start_nonce": f"{index + 1:032x}"}), channel)
+            gc.collect()
+            assert all(reference() is None for reference in references[:-1])
+            assert len(value.producer._startup_prepared) == 1
+            assert len(value.owner._notified) == 1
+            assert len(value.owner._attempts) == 5
+            # Original tombstone still prevents same-source reconstruction after
+            # genuine retirement/detach, without keeping its obsolete byte proof.
+            value.runtime.detach(current)
+            duplicate_channel = Channel(value.journal)
+            duplicate = value.runtime.attach(1133, current.hello, duplicate_channel)
+            value.owner.notify_startup(duplicate)
+            await value.runtime._flush()
+            assert duplicate_channel.sent.empty()
+            assert not value.producer._startup_bound
+            assert len(value.owner._attempts) == 5
+            assert not value.runtime._status_completed
+    asyncio.run(run())
+
+
+def test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            started = asyncio.Event()
+            primary = install_forward_then_raise(value, monkeypatch, started)
+            check = await value.check()
+            started.set()
+            await observe_forward_failure(value, primary)
+            proof = value.producer._startup_bound[check.operation_id]
+            raw = proof.seed.observed_data
+            value.producer.prune_retired()
+            assert value.producer._startup_bound[check.operation_id] is proof
+            assert proof.seed.observed_data is raw
+            assert value.runtime._status_busy(P)
+            assert len(value.owner._attempts) == 1
+            value.runtime.account_current_status(value.session, value.report(check))
+            assert check.operation_id not in value.producer._startup_bound
+            assert not value.runtime._status_busy(P)
+            assert len(value.owner._attempts) == 1
+            assert not value.runtime._status_completed
+    asyncio.run(run())
+
+
+
+def _operation_policy_for_factory(data: InstallationData, patch: pytest.MonkeyPatch) -> None:
+    value, _template = policy_data()
+    body = cast("dict[str, object]", value["policy"])
+    observed = cast("list[dict[str, object]]", data.value["observations"])[0]
+    budget = cast("list[dict[str, object]]", body["providers"])[0]
+    for name in ("provider_id", "runner_uid", "cli_uid", "cli_version", "tree_pin_sha256", "tree_sha256"):
+        budget[name] = observed[name]
+    body["release"] = data.value["release"]
+    value.update(boot_id=data.value["boot_id"], time_namespace=data.value["time_namespace"], published_mono_ns=data.clock.monotonic_ns(), installation_projection_sha256=hashlib.sha256(data.path.read_bytes()).hexdigest(), policy_sha256=canonical_sha256(body))
+    path = data.path.with_suffix(".operation-policy-DATA")
+    path.write_bytes(canonical_bytes(value) + b"\n")
+    patch.setattr(reader, "_protected_account_policy", path.read_bytes)
+
+
+def _factory_human_accounts(service: brain.BrainService) -> tuple[str, str]:
+    admin = service.admin
+    owner = service._current_status_owner
+    assert type(admin) is BrainAdmin
+    assert type(owner) is CurrentStatusOwner
+    current = status_data._applied(admin.handle(status_data._action(AdminVerb.ACCOUNT_ADD))).account_id
+    assert current is not None
+    status_data._applied(admin.handle(status_data._action(AdminVerb.ACCOUNT_ACTIVATE, account=current)))
+    spare = status_data._applied(admin.handle(status_data._action(AdminVerb.ACCOUNT_ADD).model_copy(update={"request_id": "spare-actual-HUMAN-DATA"}))).account_id
+    assert spare is not None
+    enabled = admin.handle(aw.AdminWriteV2(v=2, request_id="known-business-enable-DATA", verb=AdminVerb.PROVIDER_ENABLE, device_id="synthetic-human-device", provider_id=factory_data._P, if_settings_sha256=owner.files.current_digest, changes=()))
+    assert type(enabled) is aw.AdminStateV2
+    assert enabled.state == "APPLIED"
+    return current, spare
+
+
+def _complete_genuine_no_start(
+    owner: operation_source.AccountOperationOwner, request: AccountOperationRequestV1,
+    patch: pytest.MonkeyPatch,
+) -> AccountOperationReportV1:
+    claim = owner.claim(request, "c" * 32)
+    fields = result_data()
+    for name in tuple(fields):
+        if name in AccountOperationRequestV1.model_fields:
+            fields[name] = getattr(request, name)
+    fields["core_dispatch_claim_sha256"] = claim.core_dispatch_claim_sha256
+    result = AccountOperationResultV1.model_validate(fields, strict=True)
+    assert owner.clean_terminal(result)
+    # Actual SO_PEERCRED measured on a real socketpair. Expected role is tester
+    # DATA only; no UID1120/Root/CLI acceptance or physical launch is claimed.
+    with patch.context() as role_data:
+        role_data.setattr(operation_source, "_ATTESTD_UID", os.geteuid())
+        left, right = socket.socketpair()
+        try:
+            ack = owner.complete(left, result, "d" * 32)
+        finally:
+            left.close()
+            right.close()
+    assert ack.state == "COMMITTED"
+    return AccountOperationReportV1(account_operation_version=1, action="RESULT", result=result)
+
+
+def test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        settings = factory_data._settings(tmp_path, monkeypatch)
+        clock = ManualClock(old.AT_NS, NS_PER_S)
+        data = _factory_installation_data(tmp_path, clock, monkeypatch)
+        _operation_policy_for_factory(data, monkeypatch)
+        category = owned_status_files / "operations"
+        category.mkdir(mode=0o755)
+        category.chmod(0o755)
+        service = brain.production_brain(settings, clock, Log())
+        try:
+            current, spare = _factory_human_accounts(service)
+            admin, status = service.admin, service._current_status_owner
+            operation = service.runtime._account_operation_retirement
+            assert type(admin) is BrainAdmin
+            assert type(status) is CurrentStatusOwner
+            assert type(operation) is operation_source.AccountOperationOwner
+            channel = Channel(service.runtime.journal)
+            session = service.runtime.attach(1131, factory_data._hello(), channel)
+            await service.runtime.start()
+            status.start()
+            reply = admin.handle(status_data._action(AdminVerb.ACCOUNT_SIGNOUT, account=spare).model_copy(update={"request_id": "known-spare-logout-DATA"}))
+            request = published_operation(admin, reply)
+            async with asyncio.timeout(2):
+                forwarded = await channel.sent.get()
+            assert forwarded.body == request
+            before = AccountBook.of(service.runtime.journal).current(factory_data._P, clock.now_utc_ns())
+            status.notify_startup(session)
+            assert not status._attempts
+            assert not service.runtime._current_status_pending
+            assert not (owned_status_files / "status" / f"{factory_data._P.value}.json").exists()
+            assert service.runtime.available
+            assert not service.runtime._broken
+            with pytest.raises(AccountOperationHeldError):
+                operation.check_provider_idle(factory_data._P)
+            report = _complete_genuine_no_start(operation, request, monkeypatch)
+            assert not operation._pending
+            assert not status._attempts
+            service.runtime.account_operation_report(session, report)
+            async with asyncio.timeout(2):
+                sent = await channel.sent.get()
+            assert type(sent.body) is AccountStatusCheckV2
+            assert sent.body.account_id == current
+            assert len(status._attempts) == 1
+            assert AccountBook.of(service.runtime.journal).current(factory_data._P, clock.now_utc_ns()) == before
+            service.runtime.account_current_status(session, AccountStatusReportV2(operation_version=2, operation_id=sent.body.operation_id, context_sha256=sent.body.context_sha256, provider_id=factory_data._P, account_id=current, installed=True, cli_version=session.hello.cli_version, tree_sha256=session.hello.tree_sha256, version_ok=True, signed_in=True, auth_method="oauth", reason=None, observed_utc_ns=clock.now_utc_ns()))
+            assert service.runtime._completed_status(session, current).operation_id == sent.body.operation_id
+            assert not service.runtime._canaries
+        finally:
+            await service.close()
+    asyncio.run(run())
+
+
+def test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            operation = operation_source.AccountOperationOwner(value.runtime, value.contexts)
+            value.runtime.bind_account_operation_retirement(operation)
+            with pytest.raises(AccountOperationHeldError):
+                operation.check_provider_idle(P)  # Actual unrecovered constructor state.
+            assert value.runtime.current_status_idle(value.session) is False
+            operation.recover()
+            with monkeypatch.context() as changed:
+                changed.setattr(operation.budgets, "_clock", object())
+                with pytest.raises(RuntimeRefusedError) as raised:
+                    value.runtime.current_status_idle(value.session)
+                assert type(raised.value) is RuntimeRefusedError
+                assert raised.value.code == "ACCOUNT_CONTEXT_UNAVAILABLE"
+            primary = LookupError("synthetic unknown original owner journal failure")
+            def failed(_provider: object) -> None:
+                raise primary
+            with monkeypatch.context() as changed:
+                changed.setattr(operation, "check_provider_idle", failed)
+                with pytest.raises(LookupError) as raised_unknown:
+                    value.runtime.current_status_idle(value.session)
+                assert raised_unknown.value is primary
+            assert not value.owner._attempts
+            assert not value.path.exists()
     asyncio.run(run())

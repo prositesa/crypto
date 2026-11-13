@@ -446,8 +446,8 @@ class AccountStatusClient:
         payload = encode_current_status(check)
         if os.geteuid() != UID_OF[self._hello.provider_id] + 30:
             raise AccountControlError("status_native_runner_uid_required")
-        if self._spec.status_parser is StatusParser.NONE:
-            raise AccountControlError("current_status_parser_unavailable")
+        if self._spec.status_argv is None or self._spec.status_parser is StatusParser.NONE:
+            return self._current_not_started(check)
         admitted, duration = self._clock.monotonic_ns(), self._frame_ms * 1_000_000
         if type(admitted) is not int or not 0 <= admitted <= _MAX_NS - duration:
             raise AccountControlError("current_status_clock_refused")
@@ -497,6 +497,17 @@ class AccountStatusClient:
         await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 -- Original owned transport/descriptor retirement.
         current()
         return report
+
+    def _current_not_started(self, check: AccountStatusCheckV2) -> AccountStatusReportV2:
+        """Known before any socket/FD/Root IO; no physical cleanup is asserted."""
+        return AccountStatusReportV2(
+            operation_version=2, operation_id=check.operation_id,
+            context_sha256=check.context_sha256, provider_id=self._hello.provider_id,
+            account_id=check.account_id, installed=True,
+            cli_version=self._hello.cli_version, tree_sha256=self._hello.tree_sha256,
+            version_ok=True, signed_in=None, auth_method=None, reason=BrainReason.CLI_ERROR,
+            observed_utc_ns=self._clock.now_utc_ns(),
+        )
 
     def _current_report(
         self,

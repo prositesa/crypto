@@ -1,0 +1,42 @@
+{
+  "utc": "2026-11-13T03:51:02.983907+00:00",
+  "product_exact_inverse": true,
+  "original_test_AST_inverse": true,
+  "initial_static_failures": [
+    {
+      "chunk": "80e72d",
+      "exit": 1,
+      "causes": [
+        "Three extra explicit loops exceeded original complexity/branch limit; method-local justified exemption only",
+        "Composite test assert split"
+      ]
+    },
+    {
+      "chunk": "ff1f94",
+      "exit": 1,
+      "cause": "Expanded comprehension reused nullable lookup local; dedicated listed_debt/pending_debt names fixed it"
+    }
+  ],
+  "checks": [
+    {
+      "tool": "ruff check",
+      "chunk": "efb34e",
+      "exit": 0
+    },
+    {
+      "tool": "mypy two files",
+      "chunk": "1d05cb",
+      "exit": 0
+    },
+    {
+      "tool": "ruff format --check",
+      "chunk": "d93373",
+      "exit": 0
+    }
+  ],
+  "files": {
+    "src/trader/store/repos/paper_risk.py": "58941d2291bafde02ae55eda7c6e351ef927a9556f31b75b2fdb38b211fe122b",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "598954acab59f6cb2ce11c229b40c936fa4314764466ac3158fe683ee74a3ff0"
+  },
+  "status": "STATIC_PASS_CURRENT_PG_AND_CHANGED_CONTROL_UNRUN"
+}

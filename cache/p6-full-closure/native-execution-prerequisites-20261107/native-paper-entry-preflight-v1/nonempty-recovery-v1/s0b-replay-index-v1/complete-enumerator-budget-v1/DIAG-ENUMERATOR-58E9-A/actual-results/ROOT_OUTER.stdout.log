@@ -1,0 +1,30 @@
+_accounted_root)
+                and (
+                    self._kind is not NativePaperWorkKind.READ
+                    or type(current) is not _Root
+                    or type(self._before) is not _Root
+                    or type(current.head) is not str
+                    or type(self._before.head) is not str
+                    or current.head != self._before.head
+                    or current.books is not self._before.books
+                    or current.receipts is not self._before.receipts
+                    or current.contexts is not self._before.contexts
+                    or current.records is not self._before.records
+                )
+            )
+            or (caller and asyncio.current_task() is not self._task)
+        ):
+>           raise InvalidCommit("native PAPER operation lifetime/root/task changed")
+E           trader.risk.memory_store.InvalidCommit: native PAPER operation lifetime/root/task changed
+
+src/trader/risk/native_paper.py:3389: InvalidCommit
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+1 failed in 20.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T04:00:24.043177+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 280116, "steps": {"snapshot": {"exit": 0, "seconds": 29.7, "tail": "{\"files\": 2584, \"directories\": 203, \"skipped\": 1}", "files": 2584, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 22.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified", "kind": "failed", "fingerprint": "7d792c806b692ed9c53d43fafa531ab34c87210617649c9ef7cb6490bdc465b3", "lines": ["E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a", "E           assert None is not None", "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "E           trader.risk.memory_store.InvalidCommit: native PAPER operation lifetime/root/task changed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+RED DIAG-ENUMERATOR-58E9-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 58e9a0022 DIAG-ENUMERATOR-58E9-A (DIAGNOSTIC, not qualifying)

@@ -1,0 +1,56 @@
+{
+ "label": "DIAG-ENUMERATOR-58E9-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "started_utc": "2026-11-13T04:00:24.043177+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 280116,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.7,
+   "tail": "{\"files\": 2584, \"directories\": 203, \"skipped\": 1}",
+   "files": 2584,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 22.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "kind": "failed",
+      "fingerprint": "7d792c806b692ed9c53d43fafa531ab34c87210617649c9ef7cb6490bdc465b3",
+      "lines": [
+       "E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a",
+       "E           assert None is not None",
+       "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E           trader.risk.memory_store.InvalidCommit: native PAPER operation lifetime/root/task changed"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

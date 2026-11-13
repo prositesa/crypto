@@ -1,0 +1,73 @@
+{
+  "head": "58e9a0022e4a36aae1bbfa1e19a33e66e5df6a43",
+  "tree": "5fe94fcb78171ac907866e1c7e4c90ba8421bbaf",
+  "label": "DIAG-ENUMERATOR-58E9-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "kind": "failed",
+      "fingerprint": "7d792c806b692ed9c53d43fafa531ab34c87210617649c9ef7cb6490bdc465b3",
+      "lines": [
+        "E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a",
+        "E           assert None is not None",
+        "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E           trader.risk.memory_store.InvalidCommit: native PAPER operation lifetime/root/task changed"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 22.6,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 14486,
+      "sha256": "04385a2c010eb5ad9b89d80cb08e33ef66122d8c28dc58a7482b350c61c0c225"
+    },
+    "summary.json": {
+      "bytes": 2011,
+      "sha256": "a127afbf8cba34469d9f3c7f97f0ba38ee15bc518cbef62e0719982b22666b51"
+    },
+    "receipt.json": {
+      "bytes": 1521,
+      "sha256": "5a993561213c896e79cdf4757753ddc2e46ca93bc443a4493dabeb58d1f559e3"
+    },
+    "ROOT_START.json": {
+      "bytes": 968,
+      "sha256": "f4cacae00ca89045330c06699e8fb9fc52b3f3fbeebd71467a75604b8d64f4f2"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 784533,
+      "sha256": "d08641dddf17794b1ef054aac280edc1e1f862590abdf7730e2277726d537447"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 784533,
+      "sha256": "d08641dddf17794b1ef054aac280edc1e1f862590abdf7730e2277726d537447"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 454,
+      "sha256": "48119c565aef213c6b7a2c690d4a40b144d43f204b3658ade940bd4809e9bee2"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3127,
+      "sha256": "9a50d687bb3866396c3fa3ec47fa2275738a47d88a63fcaa426922edaa4c70fc"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

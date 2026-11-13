@@ -1,0 +1,34 @@
+{
+  "utc": "2026-11-13T04:08:58.443447+00:00",
+  "status": "PROGRESS_OBSERVED_NOT_FULLY_HEALTHY_OR_FULLY_MIRRORED",
+  "actual_command_chunks": [
+    "130316",
+    "deceb0",
+    "697491"
+  ],
+  "completed_round": {
+    "number": 211,
+    "state_up": 28,
+    "state_down": 0,
+    "conflicts": 0,
+    "refused_local_deletions": 18447,
+    "router_drift_files": 5
+  },
+  "watch_pids": [
+    4920,
+    15144
+  ],
+  "lock_pid": 4920,
+  "task": {
+    "name": "CRYPTO sync",
+    "running": true,
+    "last_task_result": 267009,
+    "multiple_instances_ignore_new": true
+  },
+  "base_metadata_only": {
+    "bytes": 905113324,
+    "mtime_utc": "2026-11-13T03:44:27Z"
+  },
+  "bootstrap": "Actual original native bootstrap completed; next original deploy96519 waiting for original mutex",
+  "actions": "Read-only diagnosis; no watcher termination, lock break, deletion approval, filter change or full-mirror claim"
+}

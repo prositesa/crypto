@@ -1,0 +1,417 @@
+{
+  "format": "p6.current-account-startup-status.independent-contract-review.v1",
+  "utc": "2026-11-13T12:18:18.923608+00:00",
+  "status": "OPEN2_PROPOSAL_INTEGRATION_CONTRACT_ONLY_NO_IMPLEMENTATION_OR_GATE_CREDIT",
+  "reviewer": "/root/p6_transport_continuation",
+  "author": "/root/canary_context_author",
+  "root_assignment": "Existing P6 coordinator HANDOFF b12a2d74d; read-only proposal review, not a code lease.",
+  "proposal": {
+    "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\STARTUP_CURRENT_STATUS_FOCUSED_PROPOSAL_V1.json",
+    "pin": {
+      "sha256": "bc000495722a1886b65cd5a02a70a147182c9387b3c48d0c8249b7015bc5bb11",
+      "bytes": 33252
+    }
+  },
+  "source_scope": "32 pinned actual existing source inputs read/checked in original proposal worktree; full vertical candidate lists22 production paths (one NEW brain_current_status.py is currently absent). Required corrections below do not grant edits.",
+  "existing_source_inputs_before_and_after": {
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "bytes": 109480
+    },
+    "src/trader/agent/brain/accounts.py": {
+      "sha256": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+      "bytes": 22938
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "bytes": 61862
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "bytes": 6514
+    },
+    "src/trader/sys/service/brain_status_query.py": {
+      "sha256": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+      "bytes": 3589
+    },
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "sha256": "30785842d24e29c46fe1b33434e82ef9801cc1f8bb42cb0b67a9d0c391e42f13",
+      "bytes": 10671
+    },
+    "src/trader/sys/service/brain_status_listener.py": {
+      "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+      "bytes": 7238
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "sha256": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+      "bytes": 37039
+    },
+    "src/trader/sys/service/brain.py": {
+      "sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "bytes": 26282
+    },
+    "src/trader/sys/service/server.py": {
+      "sha256": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+      "bytes": 40917
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "bytes": 62228
+    },
+    "src/trader_domain/brain_ids.py": {
+      "sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "bytes": 12406
+    },
+    "src/trader_harness/supervisor/account_control.py": {
+      "sha256": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+      "bytes": 42756
+    },
+    "src/trader_harness/supervisor/control_worker.py": {
+      "sha256": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+      "bytes": 50840
+    },
+    "src/trader_harness/supervisor/startup.py": {
+      "sha256": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+      "bytes": 17933
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "sha256": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
+      "bytes": 19052
+    },
+    "src/trader_harness/supervisor/attest_result.py": {
+      "sha256": "8f99e734e9f7655801d23100f47232f584dfe4cc4babf5f0568dc0c3f878bcd4",
+      "bytes": 7277
+    },
+    "src/trader_safebox/attestd/status_protocol.py": {
+      "sha256": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+      "bytes": 13664
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "sha256": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+      "bytes": 23553
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "sha256": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+      "bytes": 37538
+    },
+    "src/trader_safebox/attestd/accounts.py": {
+      "sha256": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+      "bytes": 25698
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "sha256": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+      "bytes": 73184
+    },
+    "src/trader_safebox/attestd/status_execution.py": {
+      "sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+      "bytes": 15033
+    },
+    "src/trader_safebox/attestd/status_current_wire.py": {
+      "sha256": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+      "bytes": 1744
+    },
+    "src/trader_safebox/attestd/status_core_rpc.py": {
+      "sha256": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+      "bytes": 2160
+    },
+    "src/trader_safebox/attestd/status_identity_rpc.py": {
+      "sha256": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+      "bytes": 3880
+    },
+    "src/trader_safebox/attestd/status_identity_match.py": {
+      "sha256": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+      "bytes": 2260
+    },
+    "src/trader_safebox/attestd/status_current_release.py": {
+      "sha256": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+      "bytes": 1611
+    },
+    "src/trader_safebox/attestd/spawn_profile.py": {
+      "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+      "bytes": 36929
+    },
+    "deploy/router/brain_account_homes.py": {
+      "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "bytes": 41692
+    },
+    "deploy/router/brain_root_policy.py": {
+      "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "bytes": 78305
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "bytes": 119127
+    }
+  },
+  "held_verdict_eight_before_and_after": {
+    "src/trader_domain/brain_records.py": {
+      "sha256": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "bytes": 69745
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "bytes": 109480
+    },
+    "src/trader/agent/brain/canary_history.py": {
+      "sha256": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+      "bytes": 9032
+    },
+    "tests/unit/brain/test_canary_verdict_runtime.py": {
+      "sha256": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+      "bytes": 14096
+    },
+    "tests/unit/brain/test_canary_verdict_journal.py": {
+      "sha256": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "bytes": 13901
+    },
+    "tests/unit/brain/record_builders.py": {
+      "sha256": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+      "bytes": 12203
+    },
+    "tests/unit/brain/test_records.py": {
+      "sha256": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+      "bytes": 22482
+    },
+    "tests/unit/brain/test_record_v2.py": {
+      "sha256": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa",
+      "bytes": 9681
+    }
+  },
+  "effective_plans_and_precedence": {
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "bytes": 190158
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "bytes": 89501
+    },
+    ".cache/si-design/PLAN.md": {
+      "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+      "bytes": 572837
+    },
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": {
+      "sha256": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "bytes": 80909
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+      "bytes": 334297
+    }
+  },
+  "canonical_comparison": {
+    "matches": 29,
+    "differences": {
+      "src/trader/agent/brain/runtime.py": {
+        "canonical": {
+          "sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+          "bytes": 103628
+        },
+        "proposal_worktree": {
+          "sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+          "bytes": 109480
+        }
+      },
+      "src/trader/sys/service/brain.py": {
+        "canonical": {
+          "sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+          "bytes": 24073
+        },
+        "proposal_worktree": {
+          "sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+          "bytes": 26282
+        }
+      },
+      "src/trader_domain/brain_ids.py": {
+        "canonical": {
+          "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+          "bytes": 11176
+        },
+        "proposal_worktree": {
+          "sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+          "bytes": 12406
+        }
+      }
+    },
+    "limit": "Canonical main differs in runtime.py, brain.py and brain_ids.py; proposal worktree identity is explicit and not claimed deployed/main. Root must ordinary-integrate pending components and freeze current source/package/grant/consumer inputs before implementation qualification."
+  },
+  "additional_consumer_pins": {
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "sha256": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "bytes": 14476
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "bytes": 69745
+    }
+  },
+  "effective_scope": {
+    "owner": "Phase6 existing B6/B7 missing genuine current-account STATUS prerequisite under brain AMENDMENT6 retained attestd/Root execution. This is not Phase9/17 expansion or an independent executor/broker.",
+    "refs": [
+      "brain PLAN:444-447 native HELLO acknowledgement",
+      "brain PLAN:859-904 B6 original link/STATUS/canary and failure pacing",
+      "brain PLAN:950-977 B7 HUMAN source/account selection/budgets/journal",
+      "brain PLAN:1363-1376 HB4 no storms/switches",
+      "brain PLAN:1567-1580 AMENDMENT6 real runner1131..1139 ->attestd1120 ->Root official CLI",
+      "RULES-PRECEDENCE:33-49 Linux router runtime/amendment precedence"
+    ],
+    "preserve": "Original HUMAN account-add/activation/C13 waiting selection, actual installed approval/version/tree/boot/domain/runner nonce, model-free frozen official STATUS, shared slot/debt/terminal/EOF/sealed output and current owner fences. No synthetic sign-in, credentials reader, activation/model/default or paid call."
+  },
+  "findings": [
+    {
+      "id": "CS-01",
+      "severity": "BLOCKS_EXECUTABLE_VERTICAL_PUBLICATION_WITH_PROPOSED22_ONLY",
+      "status": "OPEN_CONTRACT_SOURCE_ONLY_NOT_EXECUTED_RED",
+      "title": "New shared completed-status member reaches an unchanged consumer requiring a sign-in session",
+      "proposal_refs": [
+        "recommended_closed_abi_engineering_candidate.new_current_receipt/canary_fence/automatic_consumer_gap",
+        "proposed_source_leases_not_yet_released.full_vertical_goal_required_production_paths/later_canary_goal_only"
+      ],
+      "actual_refs": [
+        "src/trader/sys/service/brain_canary_schedule.py:204-227",
+        "src/trader/agent/brain/runtime.py:859-897,1042-1055"
+      ],
+      "cause": "Proposal inserts a new explicitly typed no-session-id current STATUS member into the same native completed-row ownership while leaving brain_canary_schedule.py entirely for a later lease. Existing AutomaticCanaryOwner.consume iterates every enabled/model-configured _status_completed row and unconditionally calls _consider, whose first action accesses completed.intent.session_id. An actually published proposed current intent has no sign-in session. Mere recognition that it cannot produce the later startup canary does not make this existing consumer safe: unguarded mixed rows can fail the running automatic owner before a later canary slice exists. No new code is implemented or executed here.",
+      "smallest_correction": "Include a narrow same-current-owner reject/dispatch guard in the existing canary_schedule owner before the first new shared row is publishable, or explicitly retain the component unhooked until a coordinated paired consumer branch exists. Classify only exact native closed old/new receipt types; preserve old genuine sign-in path and all original debt/budget/currentness. Do not invent a fake sgn_, dummy SignIn view/session field, ready flag or method bypass. Root must coordinate the currently busy backoff/canary_schedule lease; do not author overlapping source.",
+      "causal_controls": "Through genuine new current-status original producer/receipt with no SignIn, run original automatic consumption and prove it makes no sign-in lookup/extra paid dispatch and remains healthy; then genuine existing post-sign-in lifecycle still emits its one original counted probe. Foreign malformed receipt refuses, current receipt replacement still invalidates original captured probe token. Metadata fixtures remain DATA, not native UID approval."
+    },
+    {
+      "id": "CS-02",
+      "severity": "BIND_BEFORE_STARTUP_VERSION_TRIGGER_ENABLEMENT",
+      "status": "OPEN_TRIGGER_CONTRACT_AMBIGUITY_NOT_EXECUTED_PRODUCT_BUG",
+      "title": "STARTUP and VERIFIED_VERSION must share one event/attempt claim and distinguish initial seed from real approved version change",
+      "proposal_refs": [
+        "genuine_trigger_hooks.startup/verified_version/stable_comparison/same_pin_restore",
+        "recommended_closed_abi_engineering_candidate.protected_context.id/window"
+      ],
+      "actual_refs": [
+        "src/trader/sys/service/server.py:912-946",
+        "src/trader/sys/service/brain.py:199-220,228-277",
+        "src/trader/agent/brain/runtime.py:661-707,754-770"
+      ],
+      "cause": "Both proposed hooks meet at the same newly accepted HELLO after an installation commit; purpose is also included in the new operation_id, so two selected purposes yield distinct Root one-shot claims. Per-provider in-flight exclusion alone prevents concurrency but not a later second STATUS. Existing _installation_stage also treats compiled/missing tree -> first actual installed tree as a change, and _installation_resume handles same-pin hold recovery; a commit/changed flag alone is not proof of a prior-known approved version transition. Proposal already rejects raw refresh and desired pins, but needs an explicit exclusive event classifier/coalescing invariant before these hooks are executable.",
+      "smallest_correction": "Use one concrete owner and original retained attempt key (actual session/nonce + HUMAN add/effective activation generation + boot/domain + verified stable installation), reserved before any publication/send await and shared across both hook notifications. Select one purpose only after real source classification; VERSION requires retained prior and new actually approved stable installation identities plus genuine retirement/commit/new HELLO, not initial seed or timestamp refresh. Initial/no prior-known identity is STARTUP or UNKNOWN/HOLD. Unknown-delivery/expired scope never renews and duplicate notifications never mint a second operation even with another purpose. The first vertical goal may enable STARTUP only and explicitly leave VERSION producer HELD pending that actual release source; a pure closed enum/ID data codec supplies neither event.",
+      "causal_controls": "Initial native installed seed plus first HELLO produces at most1 STARTUP attempt/no VERSION/reset. Real old->new approved identity/retirement followed by the same HELLO delivered via both notifications still yields1 exact original operation; repeat raw snapshot refresh/same-pin resume/duplicate wake yields0 new operation. Negative or late STATUS never resets canary backoff; only later qualified counted canary ACCEPTED_CURRENT does. These are required future controls, not executed evidence."
+    }
+  ],
+  "positive_contract_dispositions": [
+    {
+      "scope": "Actual HUMAN and current selection",
+      "refs": [
+        "src/trader/agent/brain/accounts.py:53-77,164-184,463-483,510-541"
+      ],
+      "result": "Proposal correctly requires fresh AccountBook.of(actual held journal).current(now), original AccountRow.added_hash and effective Activation.record_hash/generation>=1, nonremoved account. last_recorded/waiting/snapshot digest or generation0 spare is not an effective activation. New context operation identity must retain these actual hashes, not hash labels/caller-selected IDs. Existing genuine spare-account post-sign-in route stays separate."
+    },
+    {
+      "scope": "Live STATUS family missing end to end",
+      "refs": [
+        "runtime.py:141-194,859-897,1008-1055,1142-1249",
+        "brain_account_context.py:411-471,580-755",
+        "control_worker.py:911-944,979-1065"
+      ],
+      "result": "Core v1 is genuinely VERIFYING/sign-in/LOGIN rooted; original positive report alone cannot mint receipt. New explicit no-SignIn purpose is necessary. Existing original field/version/grammar and lifecycle cannot be relabelled. Context publication/recovery/retirement must explicitly recognize the new closed family at the same status/provider path without replacing outstanding v1/native debt, restoring receipts on restart or silently deleting foreign bytes."
+    },
+    {
+      "scope": "Paired codecs and independent versions",
+      "refs": [
+        "brain_wire.py:801-841 and closed frame dispatch",
+        "account_control.py:110-163,291-379",
+        "attestd/status_protocol.py:115-235,239-399",
+        "attestd/protocol.py:583-614",
+        "attestd/server.py:650-657,749-795"
+      ],
+      "result": "Explicit operation2/Core and string-version2 runner-attestd codecs are feasible, reject mixed/unknown/downlevel instead of falling back. The current _status_operation_version helper is shared by other fixed v1 account-operation/terminal fields: preserve it and v1 acceptance exactly, add an independent exact-v2 discriminator rather than widening that old helper. Codec2 is DATA only until paired native consumers installed; no new application verb, raw call.run or model/prompt/schema needed."
+    },
+    {
+      "scope": "Installed/current code proof and private RPC",
+      "refs": [
+        "brain_status_current.py:75-156",
+        "brain_status_query.py:58-92",
+        "brain_status_rpc.py:121-126",
+        "attestd/status_current_wire.py:21-55",
+        "status_core_rpc.py:35-56",
+        "status_identity_rpc.py:41-85",
+        "status_identity_match.py:31-67",
+        "status_current_release.py:19-48"
+      ],
+      "result": "New typed current intent/query/reply branches are required at listed exact boundaries; old v1 _fence remains. Original actual installed_snapshot, Kernel boot/time measurement, same HELLO/session, local approved release and account permit must agree before/during/after operation. Separate stable approved identity from observational byte/timestamp refresh. Existing generic StatusCurrentRpc fallback delegates every non-account-operation payload to StatusCurrentQuery, so no new RPC socket or broad brain_status_rpc/listener change is established necessary by this review; preserve and qualify their inputs."
+    },
+    {
+      "scope": "Native executor and protected HOME feasibility",
+      "refs": [
+        "deploy/router/brain_root_policy.py:1123,1207,1253-1287",
+        "deploy/router/brain_account_homes.py:286-385,979-1012,1024-1097",
+        "helper_client.py:1495-1549",
+        "attestd/status_execution.py:138-248,260-288,290-376"
+      ],
+      "result": "Exact RootPolicy23f70 and spawn_helper5b73 can remain BYTEFIXED. Add only AccountHomes closed context/parser/operation-reference family returning SAME exact AccountContext, not subclass/new DTO; keep StatusHomeIdentity/registered existing HOME/actual UID/one-shot Root claim/fence/timeout. Root request remains helper_version2 CALL/STATUS with empty system/prompt/schema and existing account/context selectors; operation_version2/purpose belong above this ABI, never extra Root request fields. Shared slot pool/native terminal+EOF/sealed output+post-run fences remain original. No credential-content reader or new spawner."
+    },
+    {
+      "scope": "Ordinary calls remain refused and status is not canary acceptance",
+      "refs": [
+        "runtime.py:370-385,2315-2401",
+        "supervisor/invocation.py/status route",
+        "supervisor/attest_result.py:108-116",
+        "canary_history.py:97-157"
+      ],
+      "result": "Retain STARTUP_PROBE_OWNER_REQUIRED on normal CoreInvocation STATUS/VERSION and raw status/version result mapping refusals. A positive current STATUS is a native prerequisite only, never ProviderState.OK/DECISION/canary tuple or a backoff reset. Current canary history recognizes only genuine TEST/SIGNIN_START source; a later startup/version canary needs explicit durable source lineage (or remains UNKNOWN). Do not place fake HUMAN or decision scope into PROBE.scope_record_hash or infer accepted history from OK/NOT_CHECKED."
+    },
+    {
+      "scope": "Cancellation/debt boundary needing explicit implementation mechanics",
+      "refs": [
+        "runtime.py:906-1040 and status flush/expiry",
+        "control_worker.py:583-645,979-1015",
+        "account_control.py:327-339",
+        "attestd/server.py:749-795",
+        "status_execution.py:332-376"
+      ],
+      "result": "New no-session family cannot reuse SIGNIN_CANCEL with a fabricated SID. Before wiring, define exact original-operation revocation/cleanup ownership: either paired explicit operation control or revoke permit and hold until actual existing terminal/EOF/cleanup path retires it, with unknown/timeout retained. AccountStatusClient cancellation currently sends existing C only on runner-attestd connection then retains UNCONFIRMED; local Task.done/cancel/transport EOF alone never means native cleanup. New family must join same original host/provider busy, original physical tasks and stop/inbox fences; no independent lease/slot or retry loop."
+    }
+  ],
+  "minimal_reviewable_implementation_slices": [
+    {
+      "slice": 1,
+      "goal": "Pure paired closed operation2 metadata/identity DATA, no executable hook",
+      "paths": [
+        "src/trader_domain/brain_wire.py: additive exact operation2 check/report frame dispatch only",
+        "src/trader_domain/brain_ids.py: pure new current-status identity helper only",
+        "src/trader_safebox/attestd/status_protocol.py: independently closed operation2 metadata codecs only",
+        "NEW tests/unit/brain/test_current_account_status_wire.py",
+        "NEW tests/unit/brain/test_current_status_ids.py",
+        "NEW tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "contract": "Root records exact v2 keys/purpose/ID tag and preserves v1 shared validator/bytes. Tests actual old/new roundtrips/crossversion/mixed/unknown/bool/refusals and fixed scope identity/no remint on time refresh. No factory/producer/current receipt/native approval follows. These6 may be a coherent first additive review goal once Root actually leases current brain_wire/brain_ids/SafeBox protocol ownership."
+    },
+    {
+      "slice": 2,
+      "goal": "One complete STARTUP current-HUMAN-account STATUS vertical chain to original Core receipt",
+      "paths": "The full proposed22 production paths, with CS-01 exact consumer guard coordinated into existing brain_canary_schedule.py BEFORE publication; supporting new5 vertical test modules plus slice1 controls. No arbitrary files/grant changes implied. All new family remains unhooked until paired source boundaries exist together.",
+      "ownership_boundaries": {
+        "Core": "New brain_current_status.py concrete same Runtime/Journal/Clock/Settings/publisher current-source owner; runtime typed intent/exchange/receipt+shared busy/cancel/drop; account_context native closed publication/recovery/retirement; status_current/query native proof; server post-successful HELLO echo and v2 report dispatch; brain service bind/start/close. Shared busy files only after Root coordinates current preserved branches.",
+        "Runner": "account_control independently mirrors v2 metadata/real uid1120/EOF/sealed-output/original parser and current Clock; control_worker owns separate actual task with no _Pair/no SIGNIN_EVENT, shared debt/stop/inbox/retained cleanup.",
+        "SafeBox": "Existing protocol/server/status_protocol/accounts/helper_client/status_execution/status_current_wire/status_core_rpc/status_identity_rpc/status_identity_match exact paired type branches only; same pool/current approval/fixed native owner, no Core/SafeBox policy copying or credential read.",
+        "IMAGE": "Future exact brain_account_homes.py parser/lineage lease coordinated by Root/IMAGE; no RootPolicy/spawn_helper/supervisor_image/release activation change and no native operation from this proposal."
+      },
+      "initial_limit": "Enable STARTUP only unless CS-02 genuine version classifier/coalescing is concretely supplied. Existing official frozen STATUS/parser absent => held; no fake auth for providers with StatusParser.NONE. Successful receipt still no paid canary or readiness."
+    },
+    {
+      "slice": 3,
+      "goal": "Genuine VERIFIED_VERSION source and later automatic canary/backoff lineage",
+      "paths": "Only a separately claimed current installation/brain service + canary_schedule/IDs/history and any necessary independently versioned durable trigger/reader pair; Root determines exact small goal after source preflight.",
+      "contract": "Requires actual prior/new approved stable identity and committed physical retirement, one shared attempt key with STARTUP. Current install.event/version/catalog-release owner remains absent/HELD, not implemented by this proposal. Backoff reset only after actual original counted PROBE and durable ACCEPTED_CURRENT with recognized durable source; current STATUS/HELLO/refreshed bytes/same pin hold never resets. Existing original runtime budget/debt/_probe_current and HUMAN configured model authority remain exact."
+    }
+  ],
+  "unreleased_or_busy_boundaries": [
+    "P5 other Root/app.py/PRIMARY/nativeHTTP/bootstrap and .3 maintenance remain READONLY; no app edit, RouterOS/SSH/native deployment or role mutation authorized.",
+    "Current preserved verdict8/runtime/brain_records, Auto/backoff brain_ids/brain_canary_schedule/brain service and Core shared server/status RPC need Root ordinary dependency integration and explicit disjoint path/hunk ownership before source. No unchanged function AST grants current package/grant behavior acceptance.",
+    "SafeBox and IMAGE parser/current installed-release compatibility are paired owners, not implicitly granted by B6 review. Root executor whole bytes must remain pinned unless its actual owner later proves a separate concrete issue."
+  ],
+  "review_subtask": "Existing private_view_fixture_audit performed only narrow RootPolicy/spawn_helper/AccountHomes ABI feasibility read/hash source subreview and returned FINAL naturally; no waiting child or duplicate actor remains. Integrated22 review/disposition is this reviewer responsibility.",
+  "limits": "No source lease has been issued by this review. Findings are proposed integration-contract corrections, not executed old REDs or claims a new product implementation is broken. No product import/tests/static reruns/native/CLI/paid/credentials/Git/docs/source action. No gate/native/whole Phase6 completion credit.",
+  "operations": "Targeted existing source/plan reads and SHA pins; AST declaration references/literal source analysis; write only this immutable ignored review receipt. Existing source evidence reused; no broad product/front-end remap or new broker/toolchain research.",
+  "next": "Root preserve OPEN2 contract review, select exact first DATA slice or coherent vertical goal with CS-01 consumer boundary and CS-02 trigger classifier/coalescing explicit. Coordinate current Core/Auto/SafeBox/IMAGE owners before source. Keep native/actual official STATUS/release/deployed compatibility/phase acceptance separate and open."
+}

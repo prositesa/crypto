@@ -1,0 +1,254 @@
+[
+  {
+    "action": "format",
+    "exit": 0,
+    "sha256": "bb41cf0f77e9a72e162c500b079665eec23fc63f34d8353bb389a92acd8c73f7",
+    "stderr": ""
+  },
+  {
+    "action": "check",
+    "exit": 1,
+    "sha256": "bb41cf0f77e9a72e162c500b079665eec23fc63f34d8353bb389a92acd8c73f7",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "RUF043",
+        "end_location": {
+          "column": 85,
+          "row": 1620
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 37,
+          "row": 1620
+        },
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+        "name": "pytest-raises-ambiguous-pattern",
+        "noqa_row": 1620,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 38,
+          "row": 1630
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 1630
+        },
+        "message": "`_damage_actual_session_after_send` is too complex (15 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 1630,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 38,
+          "row": 1630
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 1630
+        },
+        "message": "Too many statements (61 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1630,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 84,
+          "row": 1733
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    assert source._SessionLoan.send is send\n    assert source._SessionLoan.aclose is close\n",
+              "end_location": {
+                "column": 1,
+                "row": 1734
+              },
+              "location": {
+                "column": 1,
+                "row": 1733
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 5,
+          "row": 1733
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 1733,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 50,
+          "row": 1755
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert facts[\"sent\"]\n        assert facts[\"refused\"]\n",
+              "end_location": {
+                "column": 1,
+                "row": 1756
+              },
+              "location": {
+                "column": 1,
+                "row": 1755
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 1755
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 1755,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 58,
+          "row": 1756
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert facts[\"close_entered\"]\n        assert facts[\"closed\"]\n",
+              "end_location": {
+                "column": 1,
+                "row": 1757
+              },
+              "location": {
+                "column": 1,
+                "row": 1756
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 1756
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 1756,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 79,
+          "row": 1760
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert context.get() is None and reading.get() is False\n        assert not active\n",
+              "end_location": {
+                "column": 1,
+                "row": 1761
+              },
+              "location": {
+                "column": 1,
+                "row": 1760
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 1760
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 1760,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 55,
+          "row": 1832
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    assert facts[\"inner_returned\"]\n    assert facts[\"closed\"]\n",
+              "end_location": {
+                "column": 1,
+                "row": 1833
+              },
+              "location": {
+                "column": 1,
+                "row": 1832
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 5,
+          "row": 1832
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 1832,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      }
+    ]
+  },
+  {
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "bb41cf0f77e9a72e162c500b079665eec23fc63f34d8353bb389a92acd8c73f7",
+    "stderr": ""
+  }
+]

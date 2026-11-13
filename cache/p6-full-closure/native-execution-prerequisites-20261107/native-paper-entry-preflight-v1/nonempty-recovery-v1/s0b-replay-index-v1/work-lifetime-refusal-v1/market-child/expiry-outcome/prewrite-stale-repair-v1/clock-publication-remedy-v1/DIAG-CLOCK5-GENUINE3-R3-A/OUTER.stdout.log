@@ -1,0 +1,40 @@
+ve_paper_prepared_entry.py:22: in <module>
+    from tests.unit.service.test_app import settings_at
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/service/test_app.py:60: in <module>
+    from trader.sys.service import app, brain
+src/trader/sys/service/app.py:37: in <module>
+    from trader.sys.service.admin_composition import AdminServerFactory, SafetyLifetimeRevokedError
+src/trader/sys/service/admin_composition.py:37: in <module>
+    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+src/trader/sys/service/execution_bootstrap.py:61: in <module>
+    from trader.sys.service import paper_service  # noqa: TC001 -- Complete the actual declaring module before the closed binding bridge; a TYPE-only import would leave a healthy factory unavailable.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:33: in <module>
+    from trader.sys.service import paper_clock, paper_financial_source, paper_runtime
+src/trader/sys/service/paper_clock.py:935: in <module>
+    _require_original_clock_class = _complete_session_loan_originals()
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_clock.py:862: in _complete_session_loan_originals
+    roles = raw_tuple(
+src/trader/sys/service/paper_clock.py:865: in <genexpr>
+    fn.__code__,
+    ^^^^^^^^^^^
+E   AttributeError: 'builtin_function_or_method' object has no attribute '__code__'. Did you mean: '__call__'?
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_native_paper_primary_effect_receiver.py - Attri...
+1 error in 5.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T12:11:24.194523+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 195656, "steps": {"snapshot": {"exit": 0, "seconds": 25.4, "tail": "{\"files\": 2588, \"directories\": 203, \"skipped\": 1}", "files": 2588, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 4, "seconds": 7.1, "tail": "", "report": {"exit_status": 4, "outcomes": {"collect": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py", "kind": "collect", "fingerprint": "b75ebe5425aeaa4730d5c5558f6b6473fc3c7f1efed89bc79a8dd8d7258c7461", "lines": ["E   AttributeError: 'builtin_function_or_method' object has no attribute '__code__'. Did you mean: '__call__'?"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 4
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - collect: tests/unit/service/test_native_paper_primary_effect_receiver.py
+RED DIAG-CLOCK5-GENUINE3-R3-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 37e0807c8 DIAG-CLOCK5-GENUINE3-R3-A (DIAGNOSTIC, not qualifying)

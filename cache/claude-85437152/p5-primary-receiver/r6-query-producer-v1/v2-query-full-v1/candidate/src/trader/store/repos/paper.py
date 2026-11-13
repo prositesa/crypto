@@ -122,6 +122,7 @@ from trader.risk.paper_config import (
     _NativeConfigurationRecord,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.connection import WriterConnection
 from trader.store.migrate import require_full
 from trader.store.repos import paper_delta
 from trader.store.repos.base import (
@@ -140,9 +141,11 @@ from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.repos.paper_risk import (
+    _DECLARE_NATIVE_PRIMARY_QUERY_COMPLETION,
     _DECLARE_PRIMARY_EFFECT_REPLAY,
     PAPER_CONFIGURATION_EVENT_KIND,
     PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+    PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
     PAPER_RISK_EVENT_KIND,
     NativePaperPrimaryReadDeadlineError,
     PaperConfigurationEvent,
@@ -150,7 +153,9 @@ from trader.store.repos.paper_risk import (
     PaperRiskEvent,
     PaperRiskPublication,
     PaperRiskRepository,
+    VerifiedPrimaryQuery,
     _native_system_journal_value,
+    _PrimaryQueryFullData,
 )
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -185,10 +190,9 @@ from trader_domain.venue_models import VenueOrder, VenueScope
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
+    from typing import Protocol
 
-    from trader.adapters.paper.venue import PaperVenue
     from trader.risk.native_paper import _QueryDisposition
-    from trader.store.connection import WriterConnection
     from trader.store.repos.paper_protection import NativePaperProtectionCensus
     from trader_domain.paper_financial import (
         PaperFinancialCut,
@@ -197,6 +201,11 @@ if TYPE_CHECKING:
         PaperFinancialSource,
     )
     from trader_domain.risk_reservations import ReservationLedger
+
+    class _NativeEconomicVenue(Protocol):
+        @property
+        def scope(self) -> VenueScope: ...
+
 
 _KIND = "PAPER_TRANSITION_V1"
 _BATCH = 256
@@ -3479,7 +3488,10 @@ class PaperRepository:
                                 observed_saved=self._primary_observed_saved(writer, event.payload),
                                 query_served=self._primary_query_saved(writer, event.payload),
                             )
-                        elif event.kind == PAPER_PRIMARY_EFFECT_COMPLETION_KIND:
+                        elif event.kind in {
+                            PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+                            PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+                        }:
                             if self._risk is None:
                                 raise AuditIntegrityError(
                                     "PAPER_PRIMARY_EFFECT_COMPLETION_OWNER_REQUIRED"
@@ -4219,7 +4231,7 @@ class PaperRepository:
         return saved, known
 
     async def native_economic_operation(
-        self, venue: PaperVenue, identity: str, operation: object
+        self, venue: _NativeEconomicVenue, identity: str, operation: object
     ) -> PaperSaved | None:
         """Read the original duplicate on this SAME Writer, never on the Core loop."""
         source, methods = _native_economic_source_for(self)
@@ -5143,6 +5155,1000 @@ def _make_native_journal_source_capture() -> Callable[
     capture_code = capture.__code__
     return capture
 
+
+def _make_primary_query_completion_guard() -> Callable[[], None]:
+    """Freeze new bookkeeping operands at the defining Store declaration."""
+    module = sys.modules["trader.store.repos.paper_risk"]
+    namespace = vars(module)
+    kind = PaperRiskRepository
+    bindings = tuple(namespace.items())
+    functions = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for _name, fn in bindings
+        if type(fn) is FunctionType
+    )
+    layout = tuple(vars(kind).items())
+    methods = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for _name, fn in layout
+        if type(fn) is FunctionType
+    )
+    schemas = tuple(
+        (
+            value,
+            value.__mro__,
+            tuple(vars(value).items()),
+            tuple(
+                (base, key, vars(base).get(key))
+                for base in value.__mro__
+                for key in ("__getattribute__", "__getattr__", "__dict__")
+            ),
+        )
+        for label, value in bindings
+        if label
+        in {
+            "PaperPrimaryEffectCompletion",
+            "PaperPrimaryEffectCompletionV2",
+            "VerifiedPrimaryQuery",
+            "_CompletionQueryData",
+            "_PrimaryQueryFullData",
+            "EffectKind",
+            "OrderEffect",
+            "OrderRecord",
+            "OrderEvidence",
+            "DispatchKey",
+            "DispatchRecord",
+            "OutboxEvent",
+            "PaperRiskEvent",
+            "PaperRiskPublication",
+            "TypeAdapter",
+            "BaseModel",
+            "Fraction",
+            "WriterConnection",
+            "WriterThread",
+            "AuditLog",
+            "PaperFinancialCut",
+        }
+        and isinstance(value, type)
+    )
+    adapters = tuple(
+        (value, tuple(vars(value).items()))
+        for label, value in bindings
+        if label in {"_EFFECTS", "_ORDER", "_EVIDENCE"}
+    )
+    schema_functions = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for schema, _mro, _fields, _lookups in schemas
+        for base in schema.__mro__
+        for value in vars(base).values()
+        for fn in (
+            (value,)
+            if type(value) is FunctionType
+            else (value.__func__,)
+            if type(value) in (classmethod, staticmethod)
+            else (value.fget, value.fset, value.fdel)
+            if type(value) is property
+            else ()
+        )
+        if type(fn) is FunctionType
+    )
+    missing = object()
+    primitives = tuple(
+        (name, namespace.get(name, missing))
+        for name in (
+            "type",
+            "vars",
+            "any",
+            "all",
+            "len",
+            "tuple",
+            "dict",
+            "list",
+            "set",
+            "zip",
+            "enumerate",
+            "next",
+            "str",
+            "int",
+            "bool",
+            "bytes",
+            "isinstance",
+            "getattr",
+            "hasattr",
+            "range",
+            "min",
+            "max",
+            "sum",
+        )
+    )
+    kind_of, fields_of, paired, any_true = type, vars, zip, any
+    tuple_of, dict_of, list_kind, set_of = tuple, dict, list, set
+    own_fields = object.__getattribute__
+    error_kind, modules, system = RepositoryError, sys.modules, sys
+
+    def current() -> None:
+        if (
+            system.modules is not modules
+            or modules.get("trader.store.repos.paper_risk") is not module
+            or fields_of(module) is not namespace
+            or any_true(namespace.get(name) is not value for name, value in bindings)
+            or any_true(namespace.get(name, missing) is not value for name, value in primitives)
+            or any_true(fields_of(kind).get(name) is not value for name, value in layout)
+            or any_true(
+                name not in dict_of(layout)
+                and not (name == "__slotnames__" and kind_of(value) is list_kind and not value)
+                for name, value in fields_of(kind).items()
+            )
+            or any_true(
+                fn.__code__ is not code
+                or fn.__globals__ is not scope
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or any_true(
+                    cell.cell_contents is not value
+                    for cell, value in paired(closure or (), cells, strict=True)
+                )
+                for fn, code, scope, closure, cells, defaults, keywords in (
+                    *functions,
+                    *methods,
+                    *schema_functions,
+                )
+            )
+            or any_true(
+                schema.__mro__ != mro
+                or any_true(fields_of(base).get(key) is not value for base, key, value in lookups)
+                or any_true(fields_of(schema).get(key) is not value for key, value in fields)
+                or any_true(
+                    key not in dict_of(fields)
+                    and not (
+                        key == "__slotnames__"
+                        and kind_of(value) is list_kind
+                        and tuple_of(value) == tuple_of(fields_of(schema).get("__slots__", ()))
+                    )
+                    for key, value in fields_of(schema).items()
+                )
+                for schema, mro, fields, lookups in schemas
+            )
+            or any_true(
+                set_of(own_fields(adapter, "__dict__")) != set_of(dict_of(fields))
+                or any_true(
+                    own_fields(adapter, "__dict__").get(key) is not value for key, value in fields
+                )
+                for adapter, fields in adapters
+            )
+        ):
+            raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_OPERANDS_REQUIRED")
+
+    return current
+
+
+def _build_primary_query_validate(
+    values: tuple[Any, ...],
+) -> Callable[..., Any]:
+    (
+        connection_kind,
+        data_kind,
+        error_kind,
+        kind_of,
+        own_fields,
+        paper_kind,
+        query_kind,
+        work_kind,
+    ) = values
+
+    class _Implementation:
+        @staticmethod
+        def validate(record: tuple[Any, ...]) -> _PrimaryQueryFullData:
+            writer, journal, paper, work, captured, disposition, data, _used = record
+            if kind_of(work) is not work_kind or kind_of(captured) is not query_kind:
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
+            work._issued()  # noqa: SLF001 -- Original registered Work, never a nominal DATA assertion.
+            work.check(caller=False)
+            if (
+                kind_of(writer) is not connection_kind
+                or kind_of(paper) is not paper_kind
+                or kind_of(data) is not data_kind
+                or work._capture.journal is not captured  # noqa: SLF001 -- Same original issued query capture.
+                or work._capture.backend._source is not paper  # noqa: SLF001 -- Same registered producer/source.
+                or own_fields(paper, "__dict__").get("_risk") is not journal
+                or journal.owner is not paper.owner
+                or not paper.owner.audit_connection_is_owned(writer)
+                or not writer.transaction_active
+                or writer._read_budget_token is None  # noqa: SLF001 -- Original sequential physical-read budget is mandatory.
+                or work._physical_commit is not None  # noqa: SLF001 -- Original issued Work/Store custody.
+                or work._accounted_root is not None  # noqa: SLF001 -- Restrictive no-commit custody.
+                or journal._publication is not data.current  # noqa: SLF001 -- Actual predecessor remains installed until replay.
+                or data.current.event_id != captured.machine.publication_id
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_FULL_CUSTODY_CHANGED")
+            with disposition.lock:
+                if disposition.body_error is not None or disposition.markers not in {
+                    ("ENTERED",),
+                    ("ENTERED", "BODY_DONE"),
+                }:
+                    raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_FULL_CUSTODY_CHANGED")
+            actual = journal._event(writer, data.query.event.event_id)  # noqa: SLF001 -- Actual same-Writer row, not a prospective id.
+            if (
+                actual != data.query.event
+                or canonical_bytes(actual.payload) != data.query.payload_json
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_EVENT_CHANGED")
+            tail = writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
+                (PAPER_RISK_EVENT_KIND,),
+            )
+            if tail != [(actual.event_id,)]:
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_PENDING_HEAD_CHANGED")
+            anchors = writer.query(
+                "SELECT action,book,component,database_name,actor,risk_record_hash "
+                "FROM audit_log WHERE seq=?",
+                (actual.audit_sequence,),
+            )
+            if anchors != [
+                ("PAPER_RISK_PUBLICATION", "PAPER", "paper.risk", "paper.db", "SYSTEM", None)
+            ] or (
+                AuditLog(writer, paper.owner.clock).payload(actual.audit_sequence) != actual.payload
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_AUDIT_CHANGED")
+            value = PaperRiskEvent.from_bytes(data.query.payload_json)
+            if (
+                value.parent_publication_id != data.current.event_id
+                or value.plan_origin_json != captured.origin_json
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_SOURCE_CHANGED")
+            if (
+                data.served is not captured.served
+                or paper._primary_query_saved(writer, actual.payload) is not data.served  # noqa: SLF001 -- Original issued Work/Store custody.
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_SAVED_CHANGED")
+            journal._check_primary_query(writer, value, data.served)  # noqa: SLF001 -- Original Q13/Saved/projection/machine/E2/H1 checker.
+            writer.check_read_budget()
+            return data
+
+    return _Implementation.validate
+
+
+def _build_primary_query_issue(
+    values: tuple[Any, ...],
+) -> Callable[..., Any]:
+    (
+        delivery_kind,
+        active,
+        active_pop,
+        data_kind,
+        error_kind,
+        id_of,
+        issued,
+        key_get,
+        key_pop,
+        keys,
+        original,
+        reference,
+        validate,
+    ) = values
+
+    class _Implementation:
+        @staticmethod
+        def issue(
+            paper: PaperRepository,
+            writer: WriterConnection,
+            work: NativePaperWork,
+            captured: _NativePaperQueryInput,
+            disposition: _QueryDisposition,
+            plan: tuple[PaperRiskPublication, str, tuple[PaperPrimaryEffectDebt, ...]],
+        ) -> object:
+            current, publication_id, planned = plan
+            original()
+            work._issued()  # noqa: SLF001 -- Registry authentication before original Work members.
+            if work in issued:
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_DELIVERY_ALREADY_ISSUED")
+            journal = paper._risk  # noqa: SLF001 -- Original producer's own journal.
+            if journal is None:
+                raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_ORIGINAL_JOURNAL_REQUIRED")
+            actual = journal._event(writer, publication_id)  # noqa: SLF001 -- Actual id returned by this original append.
+            data = data_kind(
+                current,
+                VerifiedPrimaryQuery(actual, canonical_bytes(actual.payload), captured.record.key),
+                captured.served,
+                planned,
+            )
+            delivery = delivery_kind()
+            record = (writer, journal, paper, work, captured, disposition, data, False)
+            validate(record)
+            identity = id_of(delivery)
+
+            def discard(key: weakref.ReferenceType[object]) -> None:
+                active_pop(key, None)
+                if key_get(identity) is key:
+                    key_pop(identity, None)
+
+            key = reference(delivery, discard)
+            active[key] = record
+            keys[identity] = key
+            issued[work] = reference(delivery)
+            return delivery
+
+    return _Implementation.issue
+
+
+def _build_primary_query_native_query_completion_inputs(
+    values: tuple[Any, ...],
+) -> Callable[..., Any]:
+    (
+        delivery_kind,
+        active,
+        active_values,
+        error_kind,
+        id_of,
+        key_get,
+        kind_of,
+        original,
+        tuple_of,
+        validate,
+        work_check,
+        work_code,
+        work_kind,
+        work_scope,
+    ) = values
+
+    class _Implementation:
+        @staticmethod
+        def _native_query_completion_inputs(
+            writer: WriterConnection, journal: PaperRiskRepository, delivery: object | None = None
+        ) -> _PrimaryQueryFullData | None:
+            if delivery is None:
+                candidates = tuple_of(
+                    record
+                    for record in active_values()
+                    if record[0] is writer and record[1] is journal
+                )
+                if not candidates:
+                    return None
+                if len(candidates) != 1:
+                    raise error_kind("PAPER_PRIMARY_QUERY_ONE_ORIGINAL_FULL_REQUIRED")
+                record = candidates[0]
+            else:
+                if kind_of(delivery) is not delivery_kind:
+                    raise error_kind("PAPER_PRIMARY_QUERY_UNISSUED_COMPLETION_DELIVERY")
+                key = key_get(id_of(delivery))
+                record = None if key is None or key() is not delivery else active.get(key)
+                if record is None or record[0] is not writer or record[1] is not journal:
+                    raise error_kind("PAPER_PRIMARY_QUERY_UNISSUED_COMPLETION_DELIVERY")
+            if (
+                kind_of(record[3]) is not work_kind
+                or work_check.__code__ is not work_code
+                or work_check.__globals__ is not work_scope
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
+            work_check(record[3], caller=False)
+            original()
+            if record is None:
+                return None
+            if not writer.transaction_active:
+                if delivery is None:
+                    return None
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_FULL_REQUIRED")
+            if delivery is not None and not record[-1]:
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_CONSUMER_REQUIRED")
+            return validate(record)
+
+    return _Implementation._native_query_completion_inputs  # noqa: SLF001 -- Defining callback construction only.
+
+
+def _build_primary_query_complete_primary_effects_with_query(
+    values: tuple[Any, ...],
+) -> Callable[..., Any]:
+    (
+        delivery_kind,
+        active,
+        active_get,
+        error_kind,
+        id_of,
+        key_get,
+        kind_of,
+        original,
+        own_fields,
+        paper_kind,
+        validate,
+        work_check,
+        work_code,
+        work_kind,
+        work_scope,
+    ) = values
+
+    class _Implementation:
+        @staticmethod
+        def _complete_primary_effects_with_query(
+            self: PaperRepository,  # noqa: PLW0211 -- Installed original PaperRepository method.
+            writer: WriterConnection,
+            delivery: object,
+        ) -> tuple[tuple[str, str], ...]:
+            if kind_of(self) is not paper_kind:
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_SOURCE_REQUIRED")
+            journal = own_fields(self, "__dict__").get("_risk")
+            if kind_of(delivery) is not delivery_kind:
+                raise error_kind("PAPER_PRIMARY_QUERY_UNISSUED_COMPLETION_DELIVERY")
+            key = key_get(id_of(delivery))
+            record = None if key is None or key() is not delivery else active_get(key)
+            if record is None or record[1] is not journal or record[2] is not self or record[-1]:
+                raise error_kind("PAPER_PRIMARY_QUERY_UNISSUED_OR_USED_COMPLETION_DELIVERY")
+            if (
+                kind_of(record[3]) is not work_kind
+                or work_check.__code__ is not work_code
+                or work_check.__globals__ is not work_scope
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
+            work_check(record[3], caller=False)
+            original()
+            with writer.read_budget(self._primary_read_check(writer, record[4].deadline_ns)):
+                validate(record)
+                key = key_get(id_of(delivery))
+                if key is None or key() is not delivery:
+                    raise error_kind("PAPER_PRIMARY_QUERY_UNISSUED_COMPLETION_DELIVERY")
+                active[key] = (*record[:-1], True)
+                return record[1]._complete_primary_effects_with_query_pending(writer, delivery)  # noqa: SLF001 -- Original issued Work/Store custody.
+
+    return _Implementation._complete_primary_effects_with_query  # noqa: SLF001 -- Defining callback construction only.
+
+
+def _build_primary_query_release(
+    values: tuple[Any, ...],
+) -> Callable[..., Any]:
+    (
+        active_pop,
+        id_of,
+        key_pop,
+    ) = values
+
+    class _Implementation:
+        @staticmethod
+        def release(delivery: object | None) -> None:
+            if delivery is not None:
+                identity = id_of(delivery)
+                key = key_pop(identity, None)
+                if key is not None:
+                    active_pop(key, None)
+
+    return _Implementation.release
+
+
+def _build_primary_query_publish_native_primary_query(  # noqa: C901 -- One original publisher/physical-accounting callback.
+    values: tuple[Any, ...],
+) -> Callable[..., Any]:
+    (
+        error_kind,
+        issue,
+        kind_of,
+        original,
+        release,
+        work_check,
+        work_code,
+        work_kind,
+        work_scope,
+    ) = values
+
+    class _Implementation:
+        @staticmethod
+        def _publish_native_primary_query(  # noqa: C901, PLR0915 -- One original Writer FULL and physical-result accounting boundary.
+            self: PaperRepository,  # noqa: PLW0211 -- Installed original PaperRepository method.
+            work: NativePaperWork,
+            captured: _NativePaperQueryInput,
+        ) -> PaperObservedCalculation:
+            """Same owned Writer FULL for one authenticated QUERY, without a venue write."""
+            if (
+                kind_of(work) is not work_kind
+                or work_check.__code__ is not work_code
+                or work_check.__globals__ is not work_scope
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
+            work_check(work, caller=False)
+            original()
+            if (
+                type(work) is not NativePaperWork
+                or work._owner is not self._native_owner  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                or work._backend is not self._native_backend  # noqa: SLF001 -- Same original NativeWork/issuer custody.
+                or work._kind is not NativePaperWorkKind.JOURNAL  # noqa: SLF001 -- Same original NativeWork kind.
+            ):
+                raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_WORK_REQUIRED")
+            work.check(caller=False)
+            self._verify_native_owner()
+            _check_native_paper_journal(work._capture.journal, caller=False)  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+            owner, financial, clock = self.owner, self.financial, self.owner.clock
+            disposition = _native_query_disposition_writer(work, captured)
+
+            def publish(writer: WriterConnection) -> PaperObservedCalculation:  # noqa: C901, PLR0912, PLR0915 -- Keep original FULL and postcommit accounting together.
+                if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+                    raise RepositoryError("PAPER_JOURNAL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+                check = self._primary_read_check(writer, captured.deadline_ns)
+                with writer.read_budget(check):
+                    self._sync(writer, self._financial_scopes)
+                    before, trusted = self._fingerprint(writer), self._trust
+                    journal, current, cut = self._risk, self._risk_publication, self._financial_cut
+                    if journal is None or current is None or cut is None:
+                        raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
+                    digest = work._capture.risk_digest  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                    machine = self._capture_machine_pending(writer, digest)
+                    served = self._primary_query_saved(
+                        writer, {"plan_origin_json": captured.origin_json}
+                    )
+                    if (
+                        machine != captured.machine
+                        or current.event_id != captured.machine.publication_id
+                        or captured.repository is not work._owner  # noqa: SLF001 -- Same original NativeWork owner.
+                        or captured.root is not work._before  # noqa: SLF001 -- Same original NativeWork predecessor.
+                        or served is not captured.served
+                        or self._primary_query_source(writer, journal, cut)
+                        != captured.source_before
+                    ):
+                        raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_CAPTURE_CHANGED")
+                    calculated = prepare_native_paper_query(
+                        captured.root,
+                        machine,
+                        captured.record,
+                        captured.evidence,
+                        captured.origin_json,
+                        captured.served,
+                        parent=digest,
+                    )
+                    value = _native_primary_query_value(machine, captured, calculated, current, cut)
+                    step = calculated.step
+                    # Identity-only eligible debt plan; no prospective Q/completion id.
+                    planned = tuple(
+                        debt
+                        for debt in journal.primary_effects_pending(writer, current)
+                        if debt.dispatch_key == captured.record.key
+                    )
+                try:
+                    with writer.transaction():
+                        with disposition.lock:
+                            disposition.markers += ("ENTERED",)
+                        try:
+                            with writer.read_budget(check):
+                                work.check(caller=False)
+                                if (
+                                    self._fingerprint(writer) != before
+                                    or self.owner is not owner
+                                    or self.financial is not financial
+                                    or owner.clock is not clock
+                                    or self._risk_publication is not current
+                                    or self._financial_cut is not cut
+                                    or self._primary_query_saved(
+                                        writer, {"plan_origin_json": captured.origin_json}
+                                    )
+                                    is not captured.served
+                                    or captured.repository._source != captured.source_before  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                                ):
+                                    raise RepositoryConflictError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
+                                        "PAPER_PRIMARY_QUERY_CAPTURE_CHANGED_BEFORE_EFFECT"
+                                    )
+                                journal._check_primary_query(writer, value, captured.served)  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                            if journal.append_records_pending(
+                                writer, value, query_served=captured.served
+                            ):
+                                raise RepositoryConflictError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
+                                    "PAPER_JOURNAL_CANNOT_APPEND_RISK_RECORD"
+                                )
+                            publication_id = journal.publish_pending(
+                                writer,
+                                value,
+                                cut,
+                                query_served=captured.served,
+                                read_check=check,
+                            )
+                            delivery = None
+                            try:
+                                with writer.read_budget(check):
+                                    delivery = issue(
+                                        self,
+                                        writer,
+                                        work,
+                                        captured,
+                                        disposition,
+                                        (current, publication_id, planned),
+                                    )
+                                self._complete_primary_effects_with_query(writer, delivery)
+                            finally:
+                                release(delivery)
+                            with writer.read_budget(check):
+                                machine_after = journal.preview_machine(value)
+                                checkpoint = native_paper_machine_snapshot_type()(
+                                    publication_id,
+                                    digest if step is None else sha256(step).hexdigest(),
+                                    machine_after.dispatches,
+                                    machine_after.orders,
+                                    machine_after.dispatch_states,
+                                )
+                            with disposition.lock:
+                                disposition.markers += ("BODY_DONE",)
+                        except BaseException as body_error:
+                            with disposition.lock:
+                                disposition.body_error = body_error
+                            raise
+                except (
+                    BaseException
+                ) as full_error:  # Distinguish actual body rollback from unproved COMMIT outcome.
+                    if (
+                        full_error is disposition.body_error
+                        and not writer.transaction_active  # type: ignore[redundant-expr]  # The original transaction context changes this property after the pre-FULL check.
+                        and disposition.markers == ("ENTERED",)
+                    ):
+                        with disposition.lock:
+                            disposition.markers += ("ROLLED_BACK",)
+                    raise
+                else:
+                    with disposition.lock:
+                        disposition.markers += ("COMMITTED",)
+                post_source: NativePaperSourceV2 | None = None
+                post_error: BaseException | None = None
+                try:
+                    issuer = work._capture.backend._issuer  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                    issuer.canonical(current=False)
+                    for name, _capture_source, _code, _globals, _bound in issuer.economic:
+                        if name == "_native_journal_source":
+                            break
+                    else:
+                        raise RepositoryError(  # noqa: TRY301 -- Preserve actual post-FULL supplier refusal for physical accounting.
+                            "PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED"
+                        )
+                    with writer.read_budget(check):
+                        after = self._fingerprint(writer)
+                        if (
+                            trusted is not None
+                            and self._trust is trusted
+                            and trusted.writer() is writer
+                            and trusted.fingerprint == before
+                            and after[1] == before[1]
+                        ):
+                            self._trust = _Trust(weakref.ref(writer), after)
+                        else:
+                            self._trust = None
+                        self._sync(writer, self._financial_scopes)
+                        post_cut = self._financial_cut
+                        if post_cut is None:
+                            raise RepositoryError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
+                                "PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED"
+                            )
+                        post_source = _capture_source(self, journal, writer, post_cut)
+                except BaseException as failure:  # noqa: BLE001 -- Preserve the actual post-FULL error while accounting the real commit.
+                    post_error = failure
+                receipt = _issue_native_paper_journal_commit(
+                    work, calculated, owner, publication_id, checkpoint, source=post_source
+                )
+                self._native_commits[work] = receipt
+                self._native_machine_commits[work] = receipt, checkpoint
+                self._native_journal_sources[work] = post_source, post_error
+                work._machine_snapshot, work._physical_commit = checkpoint, receipt  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                with disposition.lock:
+                    disposition.markers += ("RECEIPT",)
+                _account_native_paper_journal(work._owner, work, receipt)  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                if post_error is not None:
+                    raise post_error
+                work._publication, work._cut = self._risk_publication, self._financial_cut  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+                return calculated
+
+            result = owner.call(publish)
+            self._native_returns[work] = result
+            work._physical_result = result  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
+            return result
+
+    return _Implementation._publish_native_primary_query  # noqa: SLF001 -- Defining callback construction only.
+
+
+def _make_primary_query_completion_family(
+    _guard_factory: Callable[[], Callable[[], None]] = _make_primary_query_completion_guard,
+    _builders: tuple[Callable[[tuple[Any, ...]], Any], ...] = (
+        _build_primary_query_validate,
+        _build_primary_query_issue,
+        _build_primary_query_native_query_completion_inputs,
+        _build_primary_query_complete_primary_effects_with_query,
+        _build_primary_query_release,
+        _build_primary_query_publish_native_primary_query,
+    ),
+) -> tuple[Any, Any, Any, Any]:
+    """One defining producer owns opaque same-FULL deliveries; no registration API."""
+
+    class Delivery:
+        __slots__ = ("__weakref__",)
+
+    active: dict[weakref.ReferenceType[Delivery], tuple[Any, ...]] = {}
+    keys: dict[int, weakref.ReferenceType[Delivery]] = {}
+    issued: weakref.WeakKeyDictionary[NativePaperWork, weakref.ReferenceType[Delivery]] = (
+        weakref.WeakKeyDictionary()
+    )
+    source_scope = globals()
+    paper_kind = PaperRepository
+    work_kind, query_kind = NativePaperWork, _NativePaperQueryInput
+    connection_kind, data_kind = WriterConnection, _PrimaryQueryFullData
+    kind_of, fields_of, own_fields, id_of = type, vars, object.__getattribute__, id
+    paired, any_true, tuple_of, dict_of, list_kind = zip, any, tuple, dict, list
+    error_kind = RepositoryConflictError
+    active_pop, key_get, key_pop, reference = active.pop, keys.get, keys.pop, weakref.ref
+    key_layout = tuple(vars(Delivery).items())
+    key_mro, key_bases = Delivery.__mro__, Delivery.__bases__
+    owner_lookups = tuple(
+        (base, name, vars(base).get(name))
+        for base in paper_kind.__mro__
+        for name in ("__getattribute__", "__getattr__", "__dict__")
+    )
+    missing = object()
+    primitive_bindings = tuple(
+        (name, source_scope.get(name, missing))
+        for name in (
+            "type",
+            "vars",
+            "any",
+            "all",
+            "len",
+            "tuple",
+            "dict",
+            "list",
+            "set",
+            "zip",
+            "enumerate",
+            "next",
+            "str",
+            "int",
+            "bool",
+            "bytes",
+            "isinstance",
+            "getattr",
+            "hasattr",
+            "range",
+            "min",
+            "max",
+            "sum",
+            "cast",
+        )
+    )
+    surfaces: tuple[tuple[Any, ...], ...] = ()
+    closed_role_width = len(("code", "closure", "cells", "defaults", "keywords"))
+    work_check = NativePaperWork.check
+    work_code, work_scope = work_check.__code__, work_check.__globals__
+    active_get, active_values = active.get, active.values
+
+    class _Operations:
+        @staticmethod
+        def original() -> None:
+            # Work.check already enters the authentic issuer. Missing closed roles
+            # remain a typed no-effect refusal until the separate Native lease joins them.
+            issuer = source_scope.get("_NATIVE_PAPER_ISSUER")
+            expected = (
+                ("_publish_native_primary_query", _publish_native_primary_query, True),
+                (
+                    "_complete_primary_effects_with_query",
+                    _complete_primary_effects_with_query,
+                    True,
+                ),
+                ("_native_query_completion_inputs", _native_query_completion_inputs, False),
+                ("_primary_query_completion_originals", original, False),
+            )
+            rows = tuple_of(
+                row for row in issuer.economic if any_true(row[0] == item[0] for item in expected)
+            )
+            if (
+                len(rows) != len(expected)
+                or any_true(
+                    not any_true(
+                        name == row[0]
+                        and fn is row[1]
+                        and method is row[4]
+                        and kind_of(row[2]) is tuple
+                        and len(row[2]) == closed_role_width
+                        for row in rows
+                    )
+                    for name, fn, method in expected
+                )
+                or source_scope.get("_primary_query_completion_originals") is not original
+                or (
+                    source_scope.get("PaperRepository") is not paper_kind
+                    or source_scope.get("_native_query_completion_inputs")
+                    is not _native_query_completion_inputs
+                    or fields_of(paper_kind).get("_publish_native_primary_query")
+                    is not _publish_native_primary_query
+                    or fields_of(paper_kind).get("_complete_primary_effects_with_query")
+                    is not _complete_primary_effects_with_query
+                    or any_true(
+                        fields_of(base).get(name) is not value
+                        for base, name, value in owner_lookups
+                    )
+                    or any_true(
+                        source_scope.get(name, missing) is not value
+                        for name, value in primitive_bindings
+                    )
+                    or Delivery.__mro__ is not key_mro
+                    or Delivery.__bases__ is not key_bases
+                    or any_true(
+                        fields_of(Delivery).get(name) is not value for name, value in key_layout
+                    )
+                    or any_true(
+                        name not in dict_of(key_layout)
+                        and not (
+                            name == "__slotnames__" and kind_of(value) is list_kind and not value
+                        )
+                        for name, value in fields_of(Delivery).items()
+                    )
+                    or any_true(
+                        fn.__code__ is not code
+                        or fn.__globals__ is not namespace
+                        or fn.__closure__ is not closure
+                        or fn.__defaults__ is not defaults
+                        or fn.__kwdefaults__ is not keywords
+                        or any_true(
+                            cell.cell_contents is not value
+                            for cell, value in paired(closure or (), cells, strict=True)
+                        )
+                        for fn, code, namespace, closure, cells, defaults, keywords in surfaces
+                    )
+                )
+            ):
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_PRODUCER_REQUIRED")
+            operands_current()
+
+    original = _Operations.original
+    validate = _builders[0](
+        (
+            connection_kind,
+            data_kind,
+            error_kind,
+            kind_of,
+            own_fields,
+            paper_kind,
+            query_kind,
+            work_kind,
+        )
+    )
+    issue = _builders[1](
+        (
+            Delivery,
+            active,
+            active_pop,
+            data_kind,
+            error_kind,
+            id_of,
+            issued,
+            key_get,
+            key_pop,
+            keys,
+            original,
+            reference,
+            validate,
+        )
+    )
+    _native_query_completion_inputs = _builders[2](
+        (
+            Delivery,
+            active,
+            active_values,
+            error_kind,
+            id_of,
+            key_get,
+            kind_of,
+            original,
+            tuple_of,
+            validate,
+            work_check,
+            work_code,
+            work_kind,
+            work_scope,
+        )
+    )
+    _complete_primary_effects_with_query = _builders[3](
+        (
+            Delivery,
+            active,
+            active_get,
+            error_kind,
+            id_of,
+            key_get,
+            kind_of,
+            original,
+            own_fields,
+            paper_kind,
+            validate,
+            work_check,
+            work_code,
+            work_kind,
+            work_scope,
+        )
+    )
+    release = _builders[4](
+        (
+            active_pop,
+            id_of,
+            key_pop,
+        )
+    )
+    _publish_native_primary_query = _builders[5](
+        (
+            error_kind,
+            issue,
+            kind_of,
+            original,
+            release,
+            work_check,
+            work_code,
+            work_kind,
+            work_scope,
+        )
+    )
+
+    # One completed defining reader, before the canonical Native issuer exists.
+    source_scope["_native_query_completion_inputs"] = _native_query_completion_inputs
+    source_scope["_primary_query_completion_originals"] = original
+    type.__setattr__(paper_kind, "_publish_native_primary_query", _publish_native_primary_query)
+    type.__setattr__(
+        paper_kind, "_complete_primary_effects_with_query", _complete_primary_effects_with_query
+    )
+    _DECLARE_NATIVE_PRIMARY_QUERY_COMPLETION()
+    operands_current = _guard_factory()
+    surfaces = tuple_of(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple_of(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in (
+            validate,
+            issue,
+            _native_query_completion_inputs,
+            _complete_primary_effects_with_query,
+            release,
+            _publish_native_primary_query,
+        )
+    )
+    return (
+        _publish_native_primary_query,
+        _complete_primary_effects_with_query,
+        _native_query_completion_inputs,
+        original,
+    )
+
+
+(
+    _PRIMARY_QUERY_PUBLISH,
+    _PRIMARY_QUERY_COMPLETE,
+    _native_query_completion_inputs,
+    _primary_query_completion_originals,
+) = _make_primary_query_completion_family()
+del _make_primary_query_completion_family
+del _make_primary_query_completion_guard
+del (
+    _build_primary_query_validate,
+    _build_primary_query_issue,
+    _build_primary_query_native_query_completion_inputs,
+    _build_primary_query_complete_primary_effects_with_query,
+    _build_primary_query_release,
+    _build_primary_query_publish_native_primary_query,
+)
 
 _native_journal_source = _make_native_journal_source_capture()
 

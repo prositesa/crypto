@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-13T12:26:52.197358+00:00",
+  "branch": "codex/p6-portal-request-admission",
+  "source": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "7775015b6c2da7e13ba88fb2107bd2ebd93609883ad47eb4bfa84eba57f705ad"
+  },
+  "author_checkpoint_sha256": "9d473d5f8ac5adab4396f7b0cad694fe5b13e0fb12c5c32bf1b0a91f690f3772",
+  "architecture_proof_sha256": "cc08399ebef3180f974cc695cc689f68fc467118d9b4eeebb5b1f13ac8e661fb",
+  "architecture_static_sha256": "eb881ecab9b49e0f6e497ba421275eedfac9a55587ab74588e0c6f56a58360f4",
+  "distinct_grants": 7,
+  "actual_occurrences": 9,
+  "qualification": "SOURCE_STATIC_ONLY_76_AUTHOR_PLUS9_ARCHITECTURE_CASES_UNRUN",
+  "historical_policy_source": "51415181/0c8fe HISTORICAL_UNQUALIFIED; unsafe old test explicitly corrected, no executed old baseline",
+  "old_ten_fixed": true,
+  "scanner_helpers_fixed": {
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "no_gate_waiver": true
+}

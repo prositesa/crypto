@@ -1,0 +1,5 @@
+Add the fixed portal Unix operator pairing channel. The listener owns its exact endpoint and verifies the native portal identity and real operator peer before reading requests; commands delegate to original device custody.
+
+Current source f5d81f24016137adc6ce349e03ec8f09f93d58f9 repairs cancellation-before-entry accepted-peer cleanup and primary notification when listener cleanup fails. The original two causal failures are preserved. The two repaired cases plus the new parent-directory-descriptor cleanup control passed on Linux x86_64/Python 3.14.8 (b8610e33...), with all 2503 included source entries unchanged. Independent source review of the repair is closed with zero findings (c6896b95...). Current pre-gate is GREEN for all eight affected paths.
+
+The original first baseline was two healthy passes and two causal failures (e62b2ebd...); it remains recorded as that result. The complete current affected scope, native UID1002/peer1003 admission, operator client, IMAGE run-directory/default HTTPS, Core wiring, session revocation/SSE, final gates, verified merge and required release/deployment remain open. Draft; Phase 6 remains open.

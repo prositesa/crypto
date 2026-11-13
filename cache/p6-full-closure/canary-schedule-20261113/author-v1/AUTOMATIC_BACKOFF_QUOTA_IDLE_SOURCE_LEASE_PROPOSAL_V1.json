@@ -1,0 +1,438 @@
+{
+  "format": "p6.automatic-backoff-quota-idle.source-lease-proposal.v1",
+  "utc": "2026-11-13T12:22:49.231525+00:00",
+  "status": "READ_ONLY_PROPOSAL_NOT_A_SOURCE_RELEASE_IMPLEMENTATION_OR_PRODUCTION_CREDIT",
+  "author": "/root/canary_context_author; same Phase6 B6/B7 canary owner",
+  "parent_inputs": {
+    "verdict_source": "Root reports source56f / frozen735e, PG4 GREEN, independent8324 CLOSED0; healthy2 and remaining37 distinct actualPASS/CLEAN held; formal affected4 RUNNING39844 at assignment, not terminal acceptance",
+    "source_worktree_read": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-canary-verdict",
+    "handoff_sha256_at_read": "9647f23227f3d425a2b0b7d169318692a3a5c418270e42e00ce9b273f82933cc",
+    "prior_7d516": "7d5169b927dcfb2cb17bac0099248631699a039f0c1667620b9a1e7a78a3e2fe",
+    "native_verdict_addendum_d87": "d87b181c562272248b8603815816b6d7e52d1f35fdce8667ee7200e2b3a0a4c2",
+    "startup_proposal_bc000495": "Independent transport read-only review owns startup/current STATUS22. Reuse its result only; no duplicated mapping or proposed edit to its22 paths.",
+    "startup_review": "Root reports4c98b97b; CS01 exact old native receipt/intent reject belongs in this scheduler source lease; CS02 startup/version same HELLO coalescing belongs to later startup source owner."
+  },
+  "effective_scope": {
+    "plan_hashes": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+      ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+    },
+    "binding_refs": [
+      "brain PLAN904: after-signin/version/first-call-after-known-QUOTA-reset/HUMANclick/idle24h, backoff15min-to6h, never loop",
+      "B7 PLAN959-963: actual account states, all canaries counted, parked0calls, one original fsynced journal",
+      "HB4 PLAN1363-1376: real ManualClock24h failures, at most1/provider/backoffstep, bounded transition records, no account switch, no tightloop/nondecreasing delays",
+      "P78 design448-451 supersedes B6 old canary-before-DONE sequence: actual native STATUS->DONE, Core canary then DECISION",
+      "RULES-PRECEDENCE45-49 Linux-only runtime and67-68 official tools/account/terms/no rotation",
+      "EXTERNAL-COMPONENTS brain1832-1842 and COMPONENT-PHASE-EXIT1852-1862 retain owning B6/B7/offical-cli/no-tools/quotas/gates; no new scheduler authority",
+      "readme-answers P6-QUALITY-WITHOUT-FREEZE-20261113 lines2023-2025 retains required Phase6 producers in parallel with repairs"
+    ],
+    "supersession_result": "Exact plan/amendment hashes unchanged from prior scoped preflight. No read later amendment waives PLAN904/backoff/HB4. This is B6/B7 Phase6 prerequisite, not P9 expansion or general broker."
+  },
+  "source_pins": {
+    "src/trader/sys/service/brain_canary_schedule.py": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+    "src/trader/agent/brain/budget.py": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+    "src/trader/agent/brain/canary_history.py": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+    "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+    "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+    "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+    "src/trader/sys/service/brain_canary.py": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+    "tests/unit/brain/test_canary_verdict_runtime.py": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+    "tests/unit/brain/test_canary_verdict_journal.py": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d"
+  },
+  "definition_refs": {
+    "src/trader/sys/service/brain_canary_schedule.py": [
+      {
+        "name": "_pump",
+        "line": 169,
+        "end_line": 174,
+        "ast_sha256": "c05403a5bf6f66bf1eedc658533e10ef338c6c12546e5da32887f0d6e1096bc8"
+      },
+      {
+        "name": "_busy",
+        "line": 176,
+        "end_line": 202,
+        "ast_sha256": "dc47511a3198b7b9cdb45e90392b955125b1790923fdccca921dbc7c64e21307"
+      },
+      {
+        "name": "consume",
+        "line": 204,
+        "end_line": 221,
+        "ast_sha256": "3108c1a5909d194e15126c4d3d53a3a68cd39920f6279d928a16bf5d573c7683"
+      },
+      {
+        "name": "_consider",
+        "line": 223,
+        "end_line": 249,
+        "ast_sha256": "1481ab9f8f3253e77b0c66ab4d1862599d27184625a2133f8bec6ed6e110a23f"
+      },
+      {
+        "name": "_available",
+        "line": 251,
+        "end_line": 269,
+        "ast_sha256": "f796794768bf59946ab0ba924da0ce1eaf6fbde62ddc1567c170ebc77049409d"
+      },
+      {
+        "name": "_submit",
+        "line": 271,
+        "end_line": 318,
+        "ast_sha256": "5af1012473d5826c27b2a3581c44e3351b64e5049f27810afa0dbee1efc45c2b"
+      }
+    ],
+    "src/trader/agent/brain/budget.py": [
+      {
+        "name": "_now",
+        "line": 234,
+        "end_line": 254,
+        "ast_sha256": "fd99fa5d23f5e0640adc75413da9cdbed31fc15e3f245a131cb1fd077a7f8cb9"
+      },
+      {
+        "name": "_ledger",
+        "line": 256,
+        "end_line": 263,
+        "ast_sha256": "4ec06d62f782b9c190e206db98224ab726660209d6091ae6ccb4d2d34de5ceda"
+      },
+      {
+        "name": "view",
+        "line": 315,
+        "end_line": 338,
+        "ast_sha256": "60dd89d57f833fa922b0a7f51bdd6e54d3c401481a6d4a8af82a889ff10779d3"
+      },
+      {
+        "name": "reserve",
+        "line": 340,
+        "end_line": 398,
+        "ast_sha256": "5f27de246b9f82f7cc1ab27d715ce4c960a1aa21abde59e280f1551adadb40ce"
+      },
+      {
+        "name": "_windows",
+        "line": 401,
+        "end_line": 420,
+        "ast_sha256": "b98cb23e514f13a8812829e81d8c74cfd40738845c202819ac3659a9220ecd6c"
+      },
+      {
+        "name": "_parked",
+        "line": 423,
+        "end_line": 453,
+        "ast_sha256": "55b904f1219c8131633e7eb6b882d469a625022ab7a72268039f882c45bfbfe9"
+      }
+    ],
+    "src/trader/agent/brain/canary_history.py": [
+      {
+        "name": "_native_entries",
+        "line": 57,
+        "end_line": 63,
+        "ast_sha256": "192259d3d59ef6820ea271b7ef902c7ab36006148ca72235a558f37b5fcbc13c"
+      },
+      {
+        "name": "_source",
+        "line": 138,
+        "end_line": 157,
+        "ast_sha256": "a472dc012fdf90efc76ded4f18e6c04a0e62b408f2e6c0f4e72aa9eb97569df3"
+      },
+      {
+        "name": "_project",
+        "line": 160,
+        "end_line": 218,
+        "ast_sha256": "7115d4dd37627d60ed55dc609dd76adfbf0397ea24d0ba9f1374cc38e88803f7"
+      },
+      {
+        "name": "CanaryHistory",
+        "line": 221,
+        "end_line": 246,
+        "ast_sha256": "d3600e4d2d222e6a1498612263d6ffa6d2c7ea72f0cb80f0978a90fa3ba15fc1"
+      }
+    ],
+    "src/trader/agent/brain/runtime.py": [
+      {
+        "name": "StatusIntent",
+        "line": 141,
+        "end_line": 174,
+        "ast_sha256": "e2f901b93ba4b61e106f2f0d8b9fb943e4ffc2799a248ff72d5605c20d91bac7"
+      },
+      {
+        "name": "_CompletedStatus",
+        "line": 302,
+        "end_line": 305,
+        "ast_sha256": "6749deb81fe98ea38a3e87d0c861478d79b81f1af0d8fb261ae4473a221bd367"
+      },
+      {
+        "name": "_installation_resume",
+        "line": 691,
+        "end_line": 707,
+        "ast_sha256": "4d98c14a447785c3281830f069f1c34b1e398841886ad844c9af199973b8ff7b"
+      },
+      {
+        "name": "configure",
+        "line": 1398,
+        "end_line": 1422,
+        "ast_sha256": "3f92e37b099cab79d65e9e67213a0911afe22cd180ad280599770737580f7295"
+      },
+      {
+        "name": "_probe_context",
+        "line": 1550,
+        "end_line": 1565,
+        "ast_sha256": "5903954a541edc6421406002c8ca76971d1642504adb8cd6a77ab101283eaaa4"
+      },
+      {
+        "name": "_finish_signin",
+        "line": 1811,
+        "end_line": 1829,
+        "ast_sha256": "f00d5d88ce7496cf29e27432d88f64fc080458b5c25d3b6194e9fec65ae34726"
+      },
+      {
+        "name": "submit",
+        "line": 1941,
+        "end_line": 1964,
+        "ast_sha256": "44a3331f297d476bda95a6ac866e5a68a2b41c732924e1ebbe79ba21993ac862"
+      },
+      {
+        "name": "_prepare",
+        "line": 1971,
+        "end_line": 2059,
+        "ast_sha256": "ed1648cd1080b5e1f8416940af2d41dae1713bd292b0a22ad7a1dff5d02ae760"
+      },
+      {
+        "name": "_eligible_state",
+        "line": 2061,
+        "end_line": 2079,
+        "ast_sha256": "b684db04fa5f7a66e5e05124661349e08a2ebaaf75883b384836fa85c7063efc"
+      },
+      {
+        "name": "_one",
+        "line": 2091,
+        "end_line": 2168,
+        "ast_sha256": "0f634043977eb0c8bff628044e432035cf9ab6b10c8c233f75ddc96e47453452"
+      },
+      {
+        "name": "_pump",
+        "line": 2170,
+        "end_line": 2216,
+        "ast_sha256": "ba2f11b956dadef84dfa55cc784ea6ed48de91587ce278b97f17fef510967934"
+      },
+      {
+        "name": "_expire",
+        "line": 2218,
+        "end_line": 2224,
+        "ast_sha256": "eed589a4e80b1135ee0474d3f590eabb0def650ea1399d7143fca8581651bc1e"
+      },
+      {
+        "name": "receive",
+        "line": 2226,
+        "end_line": 2313,
+        "ast_sha256": "d3bb1a30c373b6938c0ea8e64256f246375b0e72e3c5b14fe67cee20646b4281"
+      },
+      {
+        "name": "_probe_current",
+        "line": 2315,
+        "end_line": 2375,
+        "ast_sha256": "c8da98c7b7fe6b7b1c0a7fdd2a3e49b5161a507381d9fe7b0d1d797f1c162174"
+      },
+      {
+        "name": "_probe",
+        "line": 2377,
+        "end_line": 2401,
+        "ast_sha256": "9efe544cfeddbdd4178c56b66ab0f3819001c5298a94a48f721ef436829a15da"
+      },
+      {
+        "name": "_record_canary_verdict",
+        "line": 2403,
+        "end_line": 2443,
+        "ast_sha256": "f6b3fa8b57e472850e29d1f681845092aa1c7e27540b7b2f8682fc3a8f67a890"
+      },
+      {
+        "name": "_set_state",
+        "line": 2464,
+        "end_line": 2493,
+        "ast_sha256": "756317f7c932980e61eadba1cd4a2e54e0bf09e664125140c3535131358cb23e"
+      },
+      {
+        "name": "_state",
+        "line": 2495,
+        "end_line": 2535,
+        "ast_sha256": "08e36bc1a7ec766197e5fb7d6e092ad43dab03da6afc55351c3d2b9285120382"
+      }
+    ],
+    "src/trader/agent/brain/accounts.py": [
+      {
+        "name": "current",
+        "line": 510,
+        "end_line": 512,
+        "ast_sha256": "768b310f222b7ecf0495e591c23f3f1bde37a4c60d5afd7a4b49ddb3c07d8bd3"
+      },
+      {
+        "name": "_at",
+        "line": 518,
+        "end_line": 541,
+        "ast_sha256": "9b485da3945a7cfbc1577aa9ce5b523fd5200ce9e597371cb4ba3ef4a4b6be71"
+      }
+    ],
+    "src/trader/sys/service/brain_admin.py": [
+      {
+        "name": "_write_request",
+        "line": 844,
+        "end_line": 889,
+        "ast_sha256": "792aadf603480ade091261f2848ec2b0a92010e8b775d155a09ee9d881e3a289"
+      }
+    ],
+    "src/trader/sys/service/brain.py": [
+      {
+        "name": "production_brain",
+        "line": 539,
+        "end_line": 610,
+        "ast_sha256": "9b6d034cd3ad981d9537de4e85357d8fd62deed7b327921251ade733e4c487d0"
+      },
+      {
+        "name": "close",
+        "line": 94,
+        "end_line": 94,
+        "ast_sha256": "2a2db2f024e2cca1a545392a3c8d6e44c8bbc115db65b7204a33aaa11a1bcb52"
+      },
+      {
+        "name": "_refresh_owned",
+        "line": 245,
+        "end_line": 285,
+        "ast_sha256": "90ab3aca67c9526c0e3e621a8eeeb55e77473c8bb677e3f6e1f1b7d55ffc0dd9"
+      },
+      {
+        "name": "close",
+        "line": 307,
+        "end_line": 323,
+        "ast_sha256": "50236d2b3b346a4e0f53942a8c058e533a53f8fa375e833190230052c09f7a2b"
+      },
+      {
+        "name": "close",
+        "line": 461,
+        "end_line": 490,
+        "ast_sha256": "edb09a4de7b323c167e5183f3b94997805411c0284d3acc64502f7658b6a0535"
+      }
+    ]
+  },
+  "already_runs": [
+    "production_brain constructs one HumanCanaryOwner, one AutomaticCanaryOwner sharing original runtime/clock/journal/SettingsFile/AccountContextPublisher/CoreInvocationProducer; production start/close already owns their exact lifetimes.",
+    "Original actual _finish_signin stores completed receipt then emits canary Event; post-durable settings effect emits same Event. Actual receive emits after AiCall/native verdict/_state/pending deletion; expiry and final heap publication emit only after original actual retirement.",
+    "Automatic owner proves original HUMAN SIGNIN_START/session mint lineage and genuine DONE_OK, configured forecaster + enabled provider + native completed STATUS/current installation, then submits one actual InvocationIntent.probe through original reserve/CALL_INVOKE. Spare account generation0 remains original-account only and never DECISION.",
+    "AUTO01 notdone original queue/pending Future observations and AUTO02 _queued fullvisibility ambiguityhold are current source prerequisites; neither Future.done nor cancelled clears original debt.",
+    "Native CANARY_VERDICT/v1 occurs after unchanged original _probe result; original AiCall timestamp, dispatchHash+callHash/request/native invocation facts are checked. ACCEPTED_CURRENT is a past fact only; old NOT_CHECKED and missing verdict remain distinct."
+  ],
+  "actual_gaps": [
+    "Original automatic pump waits only Event, with no timed due producer; seen sign-in source never runs daily, at known quota expiry or failure backoff.",
+    "Original _submit marks _seen immediately before actual asynchronous admission. A refused Future with no original AiDispatch can strand the source; retain/recheck that same unattempted source instead of inventing a paid failure/new source.",
+    "Current native history intentionally recognizes only HUMAN TEST and SIGNIN scope IDs. New scheduled scopes need their own strict native prefix/source join before reset eligibility; unqualified sourceNone/legacy/OK-NOT_CHECKED cannot reset.",
+    "Original CallBudget already calculates exact _windows and _parked retry times but has no no-effect public PROBE availability check. Missing it would either strand no-debit sources or force duplicate/refused submit polling."
+  ],
+  "exact_eight_path_lease": [
+    {
+      "path": "src/trader/sys/service/brain_canary_schedule.py",
+      "status": "EXISTING",
+      "change": "Extend the original AutomaticCanaryOwner only: native source selection, original-source no-debit deferral, one deadline/Event wait, actual current model/account/STATUS guards, old receipt-shape reject, native debt/dedup and close. Preserve AUTO01/AUTO02 and all original issued Future lifetimes."
+    },
+    {
+      "path": "src/trader/agent/brain/budget.py",
+      "status": "EXISTING_ADDITIVE_ONLY",
+      "change": "Add advisory check_probe_availability(provider, account) using original _now/_ledger/_parked/_windows/_calls and exact enabled/cadence/slot restrictions. Return None or original typed BudgetRefusedError with exact retry timestamp. No append/reserve/refund/ledger reset; all original functions whole-byte and AST fixed."
+    },
+    {
+      "path": "src/trader_domain/brain_canary_schedule.py",
+      "status": "NEW_PURE",
+      "change": "Closed BACKOFF, QUOTA_RESET, IDLE24H scope tags, deterministic cyc_ from actual native source hash plus tag, bounded delay/time arithmetic. No Clock/I/O/random/default model/account/market CYCLE record. request_id_of remains original, attempt=0; each new backoff source is a new accounted probe, not repair attempt1."
+    },
+    {
+      "path": "src/trader/agent/brain/canary_schedule_history.py",
+      "status": "NEW_NATIVE_PROJECTION",
+      "change": "Read the exact held native journal and original CanaryHistory. Qualify existing HUMAN TEST/SIGNIN roots and new scheduled source hash chains; derive paid attempts, genuine native verdict reset/failure sequence, actual activity, latest relevant QUOTA source, and crash UNKNOWN. No writer/new record/schema/Ready/STATUS/foreign record producer."
+    },
+    {
+      "path": "tests/unit/service/test_brain_canary_backoff.py",
+      "status": "NEW",
+      "change": "Actual original runtime/Journal/Admin/protected STATUS/publisher/metadata, owned automatic pump and deterministic waiter/ManualClock controls including HB4. Preserve old schedule25 literal cases and all tests byte fixed."
+    },
+    {
+      "path": "tests/unit/brain/test_canary_schedule_history.py",
+      "status": "NEW",
+      "change": "Real held Journal/native original producer hash/source joins, actual accepted/reset/rejected/expired UNKNOWN/reopen/day-roll/corruption/legacy controls. No synthetic native accepted verdict as healthy oracle."
+    },
+    {
+      "path": "tests/unit/brain/test_canary_budget_availability.py",
+      "status": "NEW",
+      "change": "Original budget owner no-effect availability parity with reserve refusals/retry clocks, rolling windows/slots/quota/enabled/day+week and broken source controls, no fake allowance."
+    },
+    {
+      "path": "tests/unit/brain/test_canary_schedule_ids.py",
+      "status": "NEW",
+      "change": "Literal golden deterministic source tag IDs, collision/distinct tag/source, strict native inputs, overflow/delay cap controls; no reserved pytest request parameter."
+    }
+  ],
+  "disjointness": {
+    "leave_byte_fixed": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/agent/brain/canary_history.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader_domain/brain_wire.py",
+      "src/trader_domain/brain_ids.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader/sys/service/brain_canary.py",
+      "all original tests and fixtures, including current schedule25 and verdict39"
+    ],
+    "no_startup22_overlap": "New pure scheduling module avoids shared brain_ids.py; no runtime/brain.py/currentSTATUS transport/attestd/IMAGE edit. Startup preflight remains separate owner.",
+    "no_factory_change": "Existing AutomaticCanaryOwner default constructor/start/close remains concrete production integration; one original task gains one bounded deadline wait, no new service/task/loop/broker/database/event bus."
+  },
+  "recommended_implementation_contract": {
+    "reset": "Only actual original qualified CANARY_VERDICT/v1 ACCEPTED_CURRENT, with exact native dispatch/call/invocation and recognized durable root/schedule source, resets provider failure progression. Never reconstruct echo, infer from OK/NOT_CHECKED/Future/state adjacency, or restore native readiness/STATUS. Native generation0 acceptance may be an actual communication success; its no-DECISION semantics stay exact.",
+    "backoff": "Deterministic engineering delays15,30,60,120,240,360minutes capped6h (only endpoints specified). Derive the next BACKOFF scope from the previous original admitted AiDispatch hash. Count original admitted canary steps since most recent qualified accepted native verdict, across model/settings/account changes; those changes do not manufacture reset. Actual native REJECTED is failure data, never a refund. Unknown/missing native verdict stays UNKNOWN. A retired expired original dispatch may conservatively anchor a delayed next probe using deadline+backoff without fabricating a result/rejection/verdict; no next attempt before original pending/queue/native admission permits it. A call written without verdict during broken-owner failure cannot progress while runtime/journal is unhealthy.",
+    "backoff_account": "Use the previous actual dispatch account for its backoff chain, preserving a genuine spare generation0 signin account without automatic activation. Re-read actual live nonremoved account, current HUMAN configured model, genuine completed STATUS/install/session/native context at consumption. A HUMAN model change can supply the current configured model for an unattempted step; a previously admitted source never gains another attempt by changing model/account. No account rotation/fallback selection. If native original account context is no longer admissible, hold until authentic ownership/input change.",
+    "quota": "Use only latest relevant native QUOTA ProviderStateRecord for provider/account, with its actual known until_utc_ns and source record hash. Provider-wide and account parking both apply; greatest actual hold wins. Unknown until=None has no invented deadline and emits0calls until genuine transition. At actual known expiry choose actual HUMAN active AccountBook.current target (no pending switch/default); original genuine receipt must exist. First post-reset admitted action is this PROBE because original quota result withdrew the DECISION tuple; do not create a state transition to unpark or grant readiness. Original reserve rechecks every condition.",
+    "idle": "Use the latest real AiDispatch/AiCall activity entry for this provider (including HUMAN/DECISION/unqualified legacy activity for postponement only). At activity timestamp+24h choose actual HUMAN effective current account and configured accepted forecaster, with original live STATUS/install. No previous actual provider activity means no invented idle origin: genuine after-signin source handles first probe. Every admitted probe becomes new activity; repeated missed days coalesce to one current attempt, no catch-up. A failed canary backoff chain takes precedence over idle so idle cannot bypass delay.",
+    "coalescing": "For each provider select one native pending/queued debt first; then one unpaid due trigger, prioritizing applicable backoff/known-quota eligibility over idle. All sources that become due together coalesce into a single probe; an actual admitted post-expiry probe satisfies that quota source, even if its stable ID was a backoff/idle ID, so no immediate second probe. In-memory seen is advisory only; actual native dispatch request/source prefix proves durable consumption. No new persistent acceptance record is needed.",
+    "no_debit_deferral": "A queued/refused/cancelled Future is not admission. Keep source identity unchanged until actual native AiDispatch exists. Retire only local issued reference after original _queued/_pending bookkeeping has retired; exact advisory budget retry may arm a later wake and rebuild bounded current request deadline with the same deterministic requestID if no original debit exists. No second submit while any original published/hidden queue or pending/native process debt remains. Original submit/reserve/context owner remain final authority.",
+    "budget_day": "One new advisory CallBudget method reuses original native clock-progress/ledger/windows/parking helpers plus enabled/enable-source/cadence-presence/global+provider slots. Same typed refusal+retry time, no bool grant DTO, journal append, extra ledger/state or reserve refactor. Due=max(backoff, knownquota, errorcooldown, budgetwindow/min_gap retry), bounded int64 checked. Budgets are rolling hour/5h/day/week, not UTC-midnight resets; DAY_ANCHOR/CHECKPOINT are not schedule sources. Reopen/day-roll does not erase debits. Zero caps/unknown reset are event-held without timer-spin.",
+    "one_wait": "Extend the existing owned _pump only: consume native prefix, derive earliest future eligible due, then wait original Event or one absolute-deadline timeout. Recompute from fresh actual Clock/journal/settings on every wake/timeout; unrelated wakes cannot count attempts or reset backoff. No periodic scan/retry loop, no catch-up loop, no additional watcher task. HB4 deterministic waiter injection is notification/time DATA only, never availability/Ready/auth authority; actual consumption always revalidates native owners. Clamp/validate time arithmetic; clock regression/drift/overflow and unexpected owner/schema/journal errors propagate, no broad hold catch.",
+    "native_fence": "Keep all original runtime business functions, reserve/terminal currentness/deadline/receipt-pointer/nativeSTATUS/AiCallNOT_CHECKED/verdict serializer/failclosed behavior unchanged. Source delivery/late result/cancel accounting and unknown primary remain original. Availability catches only actual declared expected refusal reasons with real retry; corruption, substituted owner, ACCOUNT_CONTEXT_UNAVAILABLE and unknown reasons propagate.",
+    "CS01_old_receipt_guard": "Before consume/_consider dereferences intent.session_id and again before dispatch, require the exact existing native _CompletedStatus class, exact existing StatusIntent class, original row identity/session and defining original runtime._completed_status revalidation. Refuse/skip unsupported receipt variants failclosed without inspecting invented future fields/class, minting SID or importing a future currentSTATUS class. Actual future row publication/signin coexistence controls require the later paired source; unknown-row DATA control here proves only safe reject.",
+    "settings_disabled_model": "Existing exact SettingsFile/runtime settings+model equality remains at consumption. Disabled providers and absent/unaccepted configured model emit0calls and no synthetic failure step; preserve unpaid source and wait actual durable settings wake. No enable/model default/account activation/settings materialization is introduced. Original configure clears all canary tuples; this lease does not weaken that invalidation. Model-change/startup/version currentSTATUS production is separate and not claimed complete.",
+    "close": "begin_close stops admission synchronously before first await; Event wakes original pump, no original Future cancellation/debt clearing. Existing BrainService nestedfinally/market+installation/components cleanup unchanged and reused."
+  },
+  "meaningful_controls": [
+    "Genuine after-signin actual publisher probe bad echo/native REJECTED -> no pre15min dispatch ->15/30/60/120/240/360/360min, one actual debit/invocation/result per source; actual current accepted native verdict resets next genuine failure to15min. Wrong echo OK/NOT_CHECKED, legacy receiptless/native invocation/sourceNone and missing verdict never reset.",
+    "Actual failed delivery/cancel/queued Future: capture original dispatch/accounting/remaining native debt before any final no-early-call oracle. Native late result/expiry/finalheap publication rechecks unpaid source without new debit/refund. Preserve original AUTO01/AUTO02 controls unchanged.",
+    "Known actual quota until at boundary-1/equal, provider+account maximumhold, superseded quota, unknown untilNone storm24h0calls. Genuine quota result and native state records, no synthetic readiness. Simultaneous backoff+quota+idle ->one accounted call.",
+    "Actual provider activity24h-1/equal, intervening HUMAN/DECISION traffic postpones, other-provider activity does not; no idle-before-first-real-activity, no catchup after long advance, actual current accepted probe/other call becomes next anchor.",
+    "Exact budget advisory/refusal parity including min_gap, rolling caps/day/week, true global/provider slots, unknown quota/disabled0cap, dayroll+reopen no reset, original reserve still wins after competing genuine admission. Advisory call changes no journal/debit/slot.",
+    "HUMAN disabled/missingmodel/currentsettings mismatch/revoked real STATUS/changedaccount/install held, no fallback/default/activation; original sparegen0 accepted never grants DECISION; stale accepted history never rebuildsSTATUS/canaries. Unknown future receipt row safe reject DATA only; later real currentSTATUS producer must qualify integration.",
+    "Restart native chain reconstruct/dedup, incomplete crashed native history UNKNOWN, missing/duplicate/outoforder/foreign source/dispatch/call/invocation hashes, strict scheduled IDs and overflow; true closed heldjournal errors propagate.",
+    "HB4 ManualClock24h all CLIERROR/QUOTAunknown/SIGNINNEEDED/flapping; owned real journal/publisher fixtures, one/provider/step and zero parked, bounded transitions/no switch/nondecreasing failure delays/no busyloop. Waiter never emits a fake readiness event; actual owner task close/error and native accounting retained."
+  ],
+  "dependent_producers_and_remaining_debt": [
+    {
+      "gap": "same-pin installation hold restoration notification",
+      "actual_source": "runtime._installation_resume691-707 clears actual hold and wakes only runtime._wake; not original automatic Event. Due source held there cannot poll back into admission.",
+      "boundary": "No runtime edit authorized in these8. Separate currentSTATUS/installation source owner must coordinate a notification only after actual unchanged-owner publication; no new grant or VERSION inference. All current version/startupSTATUS acceptance remains separate."
+    },
+    {
+      "gap": "startup/current-account or verified-version fresh STATUS",
+      "boundary": "Transport owns independent review of bc00049522path proposal. No duplicate source map/currentSTATUS row production here. SameHELLO startup/version must coalesce one attempt; initial installed seed is not VERSION (CS02). Existing post-signin producer remains supported until genuine new owner exists."
+    },
+    {
+      "gap": "deployment reader/rollback capability",
+      "boundary": "Native verdict25pair/reader7 deployment compatibility remains original open release prerequisite. Scheduler source can consume frozen real verdicts in DATA qualification but has no installed reader/release/RouterOS/paid authority."
+    },
+    {
+      "gap": "whole Phase6 acceptance",
+      "boundary": "Exact source static, causal baselines when appropriate, independent integrated source review, focused/current authoritative/native/fullphase gates, verified merge/release/deploy/current HANDOFF/sharedmemory remain Root-owned. Proposal supplies0productioncredit."
+    }
+  ],
+  "operations": "Targeted existing frozen source/plan/HANDOFF reads, stdlib AST definition hashes and SHA only; no product imports/test collection/execution/static rerun/native/SSH/provider/credentials/Git/docs/source edits. Only this canonical ignored-cache proposal is written.",
+  "next": "Root records exact eight-path effective claim and committed release before any source authoring. Author preserves first coherent WIP/inverses and all initial diagnostics under next explicitly leased evidence directory; then Source/Static only per release, Root owns all gates. Current author source remains HOLD."
+}

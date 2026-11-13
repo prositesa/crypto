@@ -1,0 +1,29 @@
+{
+  "chunk": "0681e5",
+  "scope": "HOST_AST_CONTEXT_REFUSAL_ONLY_BEFORE_TESTS",
+  "cause": "Historical policy source had one POST occurrence; corrected frozen strict source uses three actual policy arguments. Mandatory exact context guard refused before static/gate execution.",
+  "diagnosis_chunk": "386dcc",
+  "actual_POST_uses": [
+    {
+      "line": 363,
+      "call": "self._metadata(facts, WriteMethod.POST)"
+    },
+    {
+      "line": 430,
+      "call": "self._ordinary(facts, cookie, WriteMethod.POST)"
+    },
+    {
+      "line": 435,
+      "call": "self._metadata(facts, WriteMethod.POST)"
+    }
+  ],
+  "old_expected_occurrences": 7,
+  "new_expected_occurrences": 9,
+  "distinct_grant_identities": 7,
+  "root_sources_before_correction": {
+    "tests/architecture/rules/scope_portal.py": "3ab9c6a4e0813df3e26ee5396d0876a629d99015a31d4a21ac3f2e9824c20357",
+    "tests/architecture/test_tripwires.py": "5ab20c60e20b1b6d3557a891942c80eaf14bf9c28de7721913a9063107dd83c7"
+  },
+  "source_or_scanner_waiver": false,
+  "next": "Bind actual strict-source 3 exact policy calls; retain seven identities and reject copied/foreign/extra-use mutations."
+}

@@ -1,0 +1,39 @@
+{
+  "scope": "AST/literal DATA proof only; no test import/execution, no Docker/native action",
+  "changed_functions": {
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "only_function": "test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest",
+      "all_other_AST_and_bytes_exact": true,
+      "original_sha256": "f7e72aa846943a593c76bb3c072f27de2ffd66b9a2b45418c8359cf807ad2854",
+      "candidate_sha256": "b1a6c3263537fdb7209ca1ff1bf12535dfa2924a47c9e5044e1f3dcc53b33492"
+    },
+    "tests/unit/scaffold/test_lock.py": {
+      "only_function": "test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version",
+      "all_other_AST_and_bytes_exact": true,
+      "original_sha256": "8ed0bd2de30fc51fc52f959c6b49c494dc8e31c7294f2524c500127fec0903de",
+      "candidate_sha256": "66be2db6eaf67f3fb3181e51daeae47c3e7db797f7a2defd2cb44ae4ff7f6b32"
+    }
+  },
+  "runtime": "UNRUN",
+  "linux_gate_script_entire_bytes_unchanged": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+  "independently_qualified_target_literals": {
+    "x86_64": {
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "python": "3.14.8",
+      "pip": "26.2.1",
+      "glibc": "2.41"
+    },
+    "aarch64": {
+      "image": "routeros-config-sha256:f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47",
+      "python": "3.14.8",
+      "pip": "26.2.1",
+      "glibc": "2.41"
+    }
+  },
+  "original_from_literals": {
+    "amd64": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+    "arm64": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604"
+  },
+  "same_original_failed_ids_AST_verified": true,
+  "no_reserved_request": true
+}

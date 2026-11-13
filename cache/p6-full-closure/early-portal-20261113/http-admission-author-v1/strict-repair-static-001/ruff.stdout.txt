@@ -1,0 +1,73 @@
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:531:9
+    |
+529 |                             if row.record.token_digest == token_digest(token))
+530 |           assert stored.record.revoked
+531 | /         with pytest.raises(AdmissionRefusedError) as original_revoked:
+532 | |             with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |___________________________________________________________________________________^
+533 |                   pytest.fail("original revoked row admitted")
+534 |           assert original_revoked.value.event.code is original.RequestRefusal.CSRF_UNPAIRED
+    |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:559:9
+    |
+557 |           assert namespace.keys() == saved.keys()
+558 |           assert all(namespace[key] is value for key, value in saved.items())
+559 | /         with pytest.raises(AdmissionRefusedError) as restored_revoked:
+560 | |             with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |___________________________________________________________________________________^
+561 |                   pytest.fail("restored revoked row admitted")
+562 |           with security.paired_write(facts(csrf=healthy_csrf), healthy_cookie, WriteMethod.POST):
+    |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:615:9
+    |
+613 |           assert original_check.__code__ is original_check_code
+614 |           assert sys.getprofile() is previous
+615 | /         with pytest.raises(AdmissionRefusedError) as restored_malformed:
+616 | |             with security.paired_write(selected, cookie, WriteMethod.POST):
+    | |___________________________________________________________________________^
+617 |                   pytest.fail("restored original malformed metadata admitted")
+618 |           with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\dash\test_security.py:636:101
+    |
+634 |     with owners(tmp_path) as (custody, security, _clock, entropy):
+635 |         cookie, csrf, token = paired(custody, security)
+636 |         before = native._dc_files(tmp_path / "native-custody-DATA"), custody.revision(), entropy.counter
+    |                                                                                                     ^^^^
+637 |         reply = None
+638 |         refused: AdmissionRefusedError | None = None
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\dash\test_security.py:643:101
+    |
+641 |         except AdmissionRefusedError as error:
+642 |             refused = error
+643 |         after = native._dc_files(tmp_path / "native-custody-DATA"), custody.revision(), entropy.counter
+    |                                                                                                     ^^^
+644 |         old_hash_current = custody.check_csrf(token, csrf)
+645 |         assert reply is None
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\dash\test_security.py:666:101
+    |
+664 |         # impersonate the future UID1003 operator transport or native HTTP peer.
+665 |         issued = custody.issue_pairing()
+666 |         response = security.initial_pair(facts(), PAIR_PATH, json.dumps({"code": issued.code}).encode())
+    |                                                                                                     ^^^^
+667 |         assert response.set_cookie is not None
+668 |         new_cookie = response.set_cookie.split(";", 1)[0]
+    |
+
+Found 6 errors.

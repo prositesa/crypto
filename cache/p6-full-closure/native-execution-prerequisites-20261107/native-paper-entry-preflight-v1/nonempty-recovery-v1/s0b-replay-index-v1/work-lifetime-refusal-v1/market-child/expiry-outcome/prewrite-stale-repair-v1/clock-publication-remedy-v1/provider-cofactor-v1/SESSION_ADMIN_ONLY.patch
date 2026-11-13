@@ -1,0 +1,287 @@
+--- 8e6b/src/trader/admin/ctl/clock_service.py
++++ SESSION/src/trader/admin/ctl/clock_service.py
+@@ -976,6 +976,93 @@
+     )
+ 
+ 
++def _provider_session_values(values: tuple[Any, ...]) -> Callable[..., Any]:
++    capture_callbacks, require_callbacks, raw_get, raw_type, raw_dict, raw_tuple = values
++
++    def session_values(session: object) -> tuple[Any, ...] | None:
++        if session is None:
++            return None
++        send = capture_callbacks(session, ("send",))
++        close = capture_callbacks(session, ("aclose",))
++        require_callbacks(send)
++        require_callbacks(close)
++        own = send[5]
++        links = raw_tuple(
++            (name, own[name])
++            for name in ("_bundle", "_original", "_transport", "_holder")
++            if raw_type(own) is raw_dict and name in own
++        )
++        original = own.get("_original") if raw_type(own) is raw_dict and "_bundle" in own else None
++        inner_send = None if original is None else capture_callbacks(original, ("send",))
++        inner_close = None if original is None else capture_callbacks(original, ("aclose",))
++        for callback in (inner_send, inner_close):
++            if callback is not None:
++                require_callbacks(callback)
++        inner_own: Any = None if inner_send is None else inner_send[5]
++        inner_links = raw_tuple(
++            (name, inner_own[name])
++            for name in ("_transport", "_holder")
++            if raw_type(inner_own) is raw_dict and name in inner_own
++        )
++        close_callback = raw_get(session, "aclose")
++        return send, close, close_callback, links, inner_send, inner_close, inner_links
++
++    return session_values
++
++
++def _provider_session_guard(values: tuple[Any, ...]) -> Callable[..., Any]:
++    require_callbacks, error, raw_any = values
++
++    def session_current(snapshot_value: object, *, closing: bool = False) -> None:
++        snapshot: Any = snapshot_value
++        if snapshot is None:
++            return
++        send, close, _callback, links, inner_send, inner_close, inner_links = snapshot
++        selected = close if closing else send
++        require_callbacks(selected)
++        if not closing:
++            require_callbacks(close)
++        own = selected[5]
++        if raw_any(own.get(name) is not value for name, value in links):
++            raise error("clock provider original session binding required")
++        inner = inner_close if closing else inner_send
++        if inner is not None:
++            require_callbacks(inner)
++            if not closing:
++                require_callbacks(inner_close)
++            if raw_any(inner[5].get(name) is not value for name, value in inner_links):
++                raise error("clock provider original physical session binding required")
++
++    return session_current
++
++
++def _provider_session_close(values: tuple[Any, ...]) -> Callable[..., Any]:
++    session_current, error, base_exception = values
++
++    async def session_close(
++        snapshot_value: object, subject: BaseException | None, row_value: object
++    ) -> None:
++        snapshot: Any = snapshot_value
++        row: Any = row_value
++        if snapshot is None:
++            failure = error("clock provider original physical close unavailable")
++            if row.get("close_failure") is None:
++                row["close_failure"] = failure
++            if subject is None:
++                raise failure
++            return
++        try:
++            session_current(snapshot, closing=True)
++            await snapshot[2]()
++        except base_exception as failure:
++            if row.get("close_failure") is None:
++                row["close_failure"] = failure
++            if subject is None:
++                raise
++
++    return session_close
++
++
+ def _provider_make_read(values: tuple[Any, ...]) -> Callable[[], Awaitable[int]]:
+     (
+         guard,
+@@ -998,33 +1085,47 @@
+         classified,
+         outcome_class,
+         session_snapshot,
+-        require_callbacks,
++        session_current,
++        base_exception,
++        runtime_error,
+     ) = values
+ 
+     async def read_time() -> int:
+         guard()
+         bound(provider)
+-        operation_row(provider, operation)
++        row = operation_row(provider, operation)
+         service_origin(self, provider)
+-        if session_snapshot is not None:
+-            require_callbacks(session_snapshot)
+-        if raw_type(callback) is method_type and callback.__func__ is original_read_time:
+-            values = bound(provider)
+-            payload = await client_get(provider, values[4], session)
++        session_current(session_snapshot)
++        try:
++            if raw_type(callback) is method_type and callback.__func__ is original_read_time:
++                values = bound(provider)
++                payload = await client_get(provider, values[4], session)
++                session_current(session_snapshot)
++                guard()
++                bound(provider)
++                try:
++                    value: int = parse_time(payload)
++                except parse_failure as failure:
++                    raise exchange_error(
++                        endpoint.name,
++                        classified(outcome_class.INDETERMINATE, f"parse:{failure}", 200),
++                    ) from None
++            else:
++                value = await callback(session)
++                session_current(session_snapshot)
+             guard()
+             bound(provider)
++            operation_row(provider, operation)
++            service_origin(self, provider)
++        except base_exception as primary:
+             try:
+-                value: int = parse_time(payload)
+-            except parse_failure as failure:
+-                raise exchange_error(
+-                    endpoint.name, classified(outcome_class.INDETERMINATE, f"parse:{failure}", 200)
+-                ) from None
+-        else:
+-            value = await callback(session)
+-        guard()
+-        bound(provider)
+-        operation_row(provider, operation)
+-        service_origin(self, provider)
++                session_current(session_snapshot)
++            except runtime_error as refusal:
++                if row.get("read_failure") is None:
++                    row["read_failure"] = primary
++                if row.get("refusal") is None:
++                    row["refusal"] = refusal
++            raise
+         return value
+ 
+     return read_time
+@@ -1255,6 +1356,11 @@
+             or (operation.task is not task_now())
+         ):
+             raise error("clock provider original active operation required")
++        if row.get("refusal") is not None:
++            primary = row.get("read_failure")
++            if primary is not None:
++                raise primary
++            raise error("clock provider original session custody refused") from row["refusal"]
+         checked: dict[str, Any] = row
+         return checked
+ 
+@@ -1770,7 +1876,12 @@
+         client_get,
+         parse_time,
+         original_read_time,
+-        require_callbacks,
++        session_values,
++        session_current,
++        session_close,
++        current_error,
++        base_exception,
++        runtime_error,
+         reject,
+         begin,
+         activate,
+@@ -1786,12 +1897,13 @@
+         async with self._measurement:
+             token = begin(provider)
+             session = None
++            session_snapshot = None
++            operation = issued(provider)[0].get()
++            operation_state = operation_row(provider, operation)
+             try:
+                 service_origin(self, provider)
+                 session = self._open_session()
+-                session_snapshot = (
+-                    None if session is None else capture_callbacks(session, ("send",))
+-                )
++                session_snapshot = session_values(session)
+ 
+                 def make_probe() -> _TimeProbe:
+                     guard()
+@@ -1823,7 +1935,9 @@
+                             classified,
+                             outcome_class,
+                             session_snapshot,
+-                            require_callbacks,
++                            session_current,
++                            base_exception,
++                            runtime_error,
+                         )
+                     )
+                     probe: _TimeProbe = probe_type(read_time)
+@@ -1839,10 +1953,11 @@
+                 activate(provider, probe)
+                 report = await self._round()
+             finally:
++                subject_error = current_error()
+                 pause(provider)
+                 try:
+                     if session is not None:
+-                        await session.aclose()
++                        await session_close(session_snapshot, subject_error, operation_state)
+                 finally:
+                     end(provider, token)
+             if report.installed + report.stale_candidates == 0 and probe.last_error is not None:
+@@ -1856,6 +1971,11 @@
+ def _complete_clock_provider(
+     _base: Callable[[], tuple[Any, ...]] = _provider_base_values,
+     _read_builder: Callable[[tuple[Any, ...]], Callable[[], Awaitable[int]]] = _provider_make_read,
++    _session_builders: tuple[Callable[[tuple[Any, ...]], Callable[..., Any]], ...] = (
++        _provider_session_values,
++        _provider_session_guard,
++        _provider_session_close,
++    ),
+     _builders: tuple[Callable[[tuple[Any, ...]], Callable[..., Any]], ...] = (
+         _provider_build_carrier,
+         _provider_build_originals,
+@@ -1961,6 +2081,13 @@
+         aliases,
+     ) = _base()
+     service_index: dict[int, Any] = {}
++    session_values = _session_builders[0](
++        (capture_callbacks, require_callbacks, raw_get, raw_type, raw_dict, raw_tuple)
++    )
++    base_exception, runtime_error = BaseException, RuntimeError
++    session_current = _session_builders[1]((require_callbacks, error, raw_any))
++    session_close = _session_builders[2]((session_current, error, base_exception))
++    current_error = sys_scope["exception"]
+     make_read = _read_builder
+     carrier = _builders[0]((error,))
+     originals = _builders[1](
+@@ -2176,7 +2303,12 @@
+             client_get,
+             parse_time,
+             original_read_time,
+-            require_callbacks,
++            session_values,
++            session_current,
++            session_close,
++            current_error,
++            base_exception,
++            runtime_error,
+             reject,
+             begin,
+             activate,
+@@ -2215,6 +2347,9 @@
+     classes.extend((kind, raw_tuple(raw_vars(kind).items()), kind.__mro__) for kind in inspected)
+     functions: list[Any] = [
+         make_read,
++        session_values,
++        session_current,
++        session_close,
+         carrier,
+         originals,
+         guard,
+@@ -2284,6 +2419,7 @@
+ 
+ 
+ _complete_clock_provider()
++del _provider_session_values, _provider_session_guard, _provider_session_close
+ del _complete_clock_provider
+ del (
+     _provider_base_values,

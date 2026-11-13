@@ -1,0 +1,17 @@
+{
+  "source": "c56deb8ef1ffc7319fc0f66c19aea1402c83e099",
+  "outcomes": {
+    "passed": 38,
+    "failed": 3
+  },
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "physical_and_metadata_exact": true,
+  "exact_label_absent": true,
+  "files": {
+    "ACTUAL_receipt.json": "d198817713a4459ae6cc7d77ea4c6831fecfa2b49f16bbf39ffa681b8ad19311",
+    "ACTUAL_summary.json": "2c3c9f21f9cec7d30a37cbafead7cf9fb4745faa5eb10f707337e7e380a9e325",
+    "ACTUAL_pytest-A.log": "df5f6e20d6b98e1c1f7ae015b23dec9e23527746cd47f56088c5121332c5eb37"
+  },
+  "qualified": "BOUNDED_DIAGNOSTIC_ORIGINAL_FULL_RED_RETAINED",
+  "cause": "Three genuine cases fail setup on a new retained staticmethod call with an extra client self. 36 new proc DATA controls and original failed import-contract/encoding tests pass. No genuine clock-Stale/new session control reached its acceptance yet."
+}

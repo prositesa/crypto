@@ -1,0 +1,151 @@
+[
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "ba5e7325341065be7ebfad536bc9da29bdd0a3149b8d4f12cc21ec6232c1f1f2",
+    "stderr": "[]",
+    "findings": null
+  },
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "ba5e7325341065be7ebfad536bc9da29bdd0a3149b8d4f12cc21ec6232c1f1f2",
+    "stderr": "",
+    "findings": null
+  },
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "before": "001cb08dd2b75af3398aa7ac41e921c1736e90c3e5a661326d7054b8b46125c7",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLW0211",
+        "end_location": {
+          "column": 34,
+          "row": 5587
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 5587
+        },
+        "message": "First argument of a static method should not be named `self`",
+        "name": "bad-staticmethod-argument",
+        "noqa_row": 5587,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/bad-staticmethod-argument"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 47,
+          "row": 5589
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 93,
+                "row": 5589
+              },
+              "location": {
+                "column": 30,
+                "row": 5589
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 32,
+          "row": 5589
+        },
+        "message": "Unused `noqa` directive (unused: `PLW0211`)",
+        "name": "unused-noqa",
+        "noqa_row": 5589,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      }
+    ]
+  },
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "format_check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "001cb08dd2b75af3398aa7ac41e921c1736e90c3e5a661326d7054b8b46125c7",
+    "stderr": "",
+    "findings": null,
+    "final_sha256": "001cb08dd2b75af3398aa7ac41e921c1736e90c3e5a661326d7054b8b46125c7",
+    "initial_sha256": "ba5e7325341065be7ebfad536bc9da29bdd0a3149b8d4f12cc21ec6232c1f1f2"
+  }
+]

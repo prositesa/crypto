@@ -1,0 +1,155 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\security.py:150:7
+    |
+149 |     _Definition.of(retained, "check_request"),
+    -     *(_Definition.of(retained, name) for name in (
+    -         "_host_with_port", "_clients", "_value_ok", "_fields_well_formed",
+    -         "_method_allowed", "_origin_matches", "_media_type", "_csrf_refusal",
+    -         "_write_refusal", "_first_refusal", "_expected_csrf",
+    -     )),
+150 +     *(
+151 +         _Definition.of(retained, name)
+152 +         for name in (
+153 +             "_host_with_port",
+154 +             "_clients",
+155 +             "_value_ok",
+156 +             "_fields_well_formed",
+157 +             "_method_allowed",
+158 +             "_origin_matches",
+159 +             "_media_type",
+160 +             "_csrf_refusal",
+161 +             "_write_refusal",
+162 +             "_first_refusal",
+163 +             "_expected_csrf",
+164 +         )
+165 +     ),
+166 |     _Definition.of(retained.RequestDecision, "__init__"),
+167 |     _Definition.of(retained.RequestDecision, "__post_init__"),
+    -     *(_Definition.of(device_policy, name) for name in (
+    -         "device_status", "_policy", "_elapsed", "_natural",
+    -     )),
+168 +     *(
+169 +         _Definition.of(device_policy, name)
+170 +         for name in (
+171 +             "device_status",
+172 +             "_policy",
+173 +             "_elapsed",
+174 +             "_natural",
+175 +         )
+176 +     ),
+177 |     _Definition.of(retained, "response_headers"),
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_security.py:519:1
+    |
+518 |
+    -
+519 | def test_actual_revoked_row_active_shadow_is_refused_before_foreign_delegate_and_effect(
+--------------------------------------------------------------------------------
+526 |         with custody._guard():
+    -             stored = next(row for row in custody._load().state.devices
+    -                           if row.record.token_digest == token_digest(token))
+527 +             stored = next(
+528 +                 row
+529 +                 for row in custody._load().state.devices
+530 +                 if row.record.token_digest == token_digest(token)
+531 +             )
+532 |         assert stored.record.revoked
+--------------------------------------------------------------------------------
+539 |         foreign: list[str] = []
+540 +
+541 |         def shadow(_state: object, _digest: str, _now: int) -> object:
+542 |             foreign.append("ORIGINAL_REVOKED_ROW_DELEGATE_DATA")
+543 |             return stored
+544 +
+545 |         namespace = vars(custody)
+--------------------------------------------------------------------------------
+575 |
+    - @pytest.mark.parametrize(("field", "value", "expected"), [
+    -     ("origin", "https://wrong-DATA.invalid", original.RequestRefusal.ORIGIN),
+    -     ("host", "wrong-DATA", original.RequestRefusal.HOST),
+    - ])
+576 + @pytest.mark.parametrize(
+577 +     ("field", "value", "expected"),
+578 +     [
+579 +         ("origin", "https://wrong-DATA.invalid", original.RequestRefusal.ORIGIN),
+580 +         ("host", "wrong-DATA", original.RequestRefusal.HOST),
+581 +     ],
+582 + )
+583 | def test_same_original_first_refusal_code_is_checked_before_foreign_grammar_and_effect(
+    -     tmp_path: Path, field: str, value: str, expected: original.RequestRefusal,
+584 +     tmp_path: Path,
+585 +     field: str,
+586 +     value: str,
+587 +     expected: original.RequestRefusal,
+588 | ) -> None:
+--------------------------------------------------------------------------------
+595 |         original_check_code = original_check.__code__
+596 +
+597 |         def pending(_facts: object, _policy: object, _expected: object) -> RequestRefusal:
+598 |             return RequestRefusal.CSRF_UNPAIRED
+599 +
+600 |         assert pending.__closure__ is None
+601 |         foreign: list[str] = []
+602 +
+603 |         def observe(frame: FrameType, event: str, _argument: object) -> None:
+604 |             if event == "call" and frame.f_code is pending.__code__:
+605 |                 foreign.append("SAME_ORIGINAL_HELPER_FOREIGN_CODE_DATA")
+606 +
+607 |         before = native._dc_files(tmp_path / "native-custody-DATA")
+--------------------------------------------------------------------------------
+640 |
+    - @pytest.mark.parametrize(("presented", "expected"), [
+    -     (None, original.RequestRefusal.CSRF_MISSING),
+    -     ("wrong-old-csrf-DATA", original.RequestRefusal.CSRF_MISMATCH),
+    - ])
+641 + @pytest.mark.parametrize(
+642 +     ("presented", "expected"),
+643 +     [
+644 +         (None, original.RequestRefusal.CSRF_MISSING),
+645 +         ("wrong-old-csrf-DATA", original.RequestRefusal.CSRF_MISMATCH),
+646 +     ],
+647 + )
+648 | def test_rotation_requires_actual_old_csrf_before_entropy_hash_revision_or_private_reply(
+    -     tmp_path: Path, presented: str | None, expected: original.RequestRefusal,
+649 +     tmp_path: Path,
+650 +     presented: str | None,
+651 +     expected: original.RequestRefusal,
+652 | ) -> None:
+653 |     with owners(tmp_path) as (custody, security, _clock, entropy):
+654 |         cookie, csrf, token = paired(custody, security)
+    -         before = native._dc_files(tmp_path / "native-custody-DATA"), custody.revision(), entropy.counter
+655 +         before = (
+656 +             native._dc_files(tmp_path / "native-custody-DATA"),
+657 +             custody.revision(),
+658 +             entropy.counter,
+659 +         )
+660 |         reply = None
+--------------------------------------------------------------------------------
+665 |             refused = error
+    -         after = native._dc_files(tmp_path / "native-custody-DATA"), custody.revision(), entropy.counter
+666 +         after = (
+667 +             native._dc_files(tmp_path / "native-custody-DATA"),
+668 +             custody.revision(),
+669 +             entropy.counter,
+670 +         )
+671 |         old_hash_current = custody.check_csrf(token, csrf)
+--------------------------------------------------------------------------------
+692 |         issued = custody.issue_pairing()
+    -         response = security.initial_pair(facts(), PAIR_PATH, json.dumps({"code": issued.code}).encode())
+693 +         response = security.initial_pair(
+694 +             facts(), PAIR_PATH, json.dumps({"code": issued.code}).encode()
+695 +         )
+696 |         assert response.set_cookie is not None
+--------------------------------------------------------------------------------
+706 |         assert replayed.value.event.code is AdmissionReason.PAIR_REPLAYED
+    -         assert security.revoke_device(facts(csrf=response.csrf), new_cookie, WriteMethod.POST,
+    -                                       token_digest(lost_token))
+707 +         assert security.revoke_device(
+708 +             facts(csrf=response.csrf), new_cookie, WriteMethod.POST, token_digest(lost_token)
+709 +         )
+710 |         assert custody.lookup(lost_token) is None
+    |
+
+2 files would be reformatted, 2 files already formatted

@@ -1,0 +1,120 @@
+{
+  "fragment": "dcf16e75ca5799049b73bf077e0d10ca2cba9accba0411ca07cd02f4eed49e2c",
+  "shadow": "1fdcbad1329c8c1865bbe1f638318bc5e7a040c4ee97dd1f656fd01685b38619",
+  "exit": 1,
+  "ruff": [
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 67,
+        "row": 1561
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "monitor.get_tool(index) for index in range(6)",
+            "end_location": {
+              "column": 67,
+              "row": 1561
+            },
+            "location": {
+              "column": 20,
+              "row": 1561
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 20,
+        "row": 1561
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 1561,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 73,
+        "row": 1579
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "monitor.get_tool(index) for index in range(6)",
+            "end_location": {
+              "column": 73,
+              "row": 1579
+            },
+            "location": {
+              "column": 26,
+              "row": 1579
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 26,
+        "row": 1579
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 1579,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    },
+    {
+      "cell": null,
+      "code": "RUF043",
+      "end_location": {
+        "column": 85,
+        "row": 1620
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+      "fix": null,
+      "location": {
+        "column": 37,
+        "row": 1620
+      },
+      "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw",
+      "name": "pytest-raises-ambiguous-pattern",
+      "noqa_row": 1620,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern"
+    },
+    {
+      "cell": null,
+      "code": "F821",
+      "end_location": {
+        "column": 54,
+        "row": 2460
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+      "fix": null,
+      "location": {
+        "column": 49,
+        "row": 2460
+      },
+      "message": "Undefined name `Donor`",
+      "name": "undefined-name",
+      "noqa_row": 2460,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+    }
+  ],
+  "ast": "PASS",
+  "compile": "PASS",
+  "extracted_callback_bodies_ast_exact": true,
+  "integrated_input": "bb41cf0f77e9a72e162c500b079665eec23fc63f34d8353bb389a92acd8c73f7",
+  "runtime": "UNRUN"
+}

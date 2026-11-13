@@ -1,0 +1,33 @@
+{
+  "source": "dfa3288198fbfa5af57d5073b2556ab6e70ebbd7",
+  "label": "PRE-HTTP-ANYIO-DFA-A",
+  "exit": 1,
+  "actual": "FORMAL_CURRENT9_RED_2151PASS_2FAIL_1AUTHORIZED_ROUTER_ONLY_SKIP",
+  "physical_included_and_metadata_before_after_exact": true,
+  "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "label_query": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=PRE-HTTP-ANYIO-DFA-A",
+    "--format",
+    "{{.ID}}"
+  ],
+  "exact_label_absent": true,
+  "files": {
+    "ACTUAL_receipt.json": {
+      "sha256": "455cc7ac0b3e56b42d7d1c4f1381014cf4ff8ea2e8846b95e50b6c25872d37c7",
+      "bytes": 2276
+    },
+    "ACTUAL_summary.json": {
+      "sha256": "f56c9cf2cd2ad233decffc1b9dfe1ed3b9071333a8c31d6e849cbd7237b5c4b0",
+      "bytes": 2675
+    },
+    "ACTUAL_pytest-A.log": {
+      "sha256": "5d029e69627222fd7485ea8a4a85937b54e347df9f14b1050ee453622d155b7d",
+      "bytes": 9170
+    }
+  },
+  "remaining": "Measured source-input integration failures: x86 resolver target differs from gate BASE_DIGESTS; old2026-10-15 release-policy assertion ignores approved2026-11-12 AnyIO-only update. Preserve failures. No gate pass or runtime cure inferred."
+}

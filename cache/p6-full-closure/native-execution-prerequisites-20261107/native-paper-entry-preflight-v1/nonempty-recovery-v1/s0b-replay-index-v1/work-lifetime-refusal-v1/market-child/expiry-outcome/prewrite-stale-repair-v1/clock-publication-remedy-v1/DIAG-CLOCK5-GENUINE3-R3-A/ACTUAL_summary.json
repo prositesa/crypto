@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-CLOCK5-GENUINE3-R3-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 4",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "collect: tests/unit/service/test_native_paper_primary_effect_receiver.py"
+ ],
+ "started_utc": "2026-11-13T12:11:24.194523+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 195656,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.4,
+   "tail": "{\"files\": 2588, \"directories\": 203, \"skipped\": 1}",
+   "files": 2588,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 4,
+   "seconds": 7.1,
+   "tail": "",
+   "report": {
+    "exit_status": 4,
+    "outcomes": {
+     "collect": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "kind": "collect",
+      "fingerprint": "b75ebe5425aeaa4730d5c5558f6b6473fc3c7f1efed89bc79a8dd8d7258c7461",
+      "lines": [
+       "E   AttributeError: 'builtin_function_or_method' object has no attribute '__code__'. Did you mean: '__call__'?"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

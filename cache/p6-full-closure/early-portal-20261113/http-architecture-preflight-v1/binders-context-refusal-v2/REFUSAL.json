@@ -1,0 +1,20 @@
+{
+  "scope": "HOST_AST_ONLY_BEFORE_STATIC_OR_TESTS",
+  "chunk": "a53b6f",
+  "diagnosis": "653f8b",
+  "cause": "Security module legitimately also imports StrEnum for its own AdmissionReason; the exact defining-import list omitted that original binding.",
+  "source_sha256": "5ec53aa6549a318a124c71f8011419206a26fc4c64dd06e1c69349a74a1a8ef1",
+  "actual_security_imports": [
+    [
+      "enum",
+      "StrEnum",
+      null
+    ],
+    [
+      "trader_domain.portal_http_prelude",
+      "WriteMethod",
+      null
+    ]
+  ],
+  "next": "Pin the actual original two imports, retain exact count/no duplicate foreign alias and all12 source mutants; no product/scanner/authority changes."
+}

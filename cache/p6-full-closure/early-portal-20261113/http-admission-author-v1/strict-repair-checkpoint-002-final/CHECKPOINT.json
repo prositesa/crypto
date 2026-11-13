@@ -1,0 +1,111 @@
+{
+  "status": "STRICT_REPAIR_FROZEN_FOR_ROOT_PRESERVATION_INDEPENDENT_DELTA_AND_ACTUAL_QUALIFICATION",
+  "files": {
+    "src/trader_domain/portal_http_prelude.py": {
+      "sha256": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+      "bytes": 3331,
+      "lines": 99,
+      "compile_AST": "PASS"
+    },
+    "src/trader_dash/security.py": {
+      "sha256": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+      "bytes": 16383,
+      "lines": 456,
+      "compile_AST": "PASS"
+    },
+    "tests/unit/domain/test_portal_http_prelude.py": {
+      "sha256": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+      "bytes": 4874,
+      "lines": 118,
+      "compile_AST": "PASS"
+    },
+    "tests/unit/dash/test_security.py": {
+      "sha256": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+      "bytes": 31318,
+      "lines": 724,
+      "compile_AST": "PASS"
+    }
+  },
+  "source_proof_sha256": "1981a327c9855a4ccd33d41409903d085f852c8b45009f1e0c754e0c696d4a4c",
+  "static_receipt_sha256": "c26b9c7256f0f7bbc98eff4f2bbcde82beb9839aff6066144a0f9a3a6532f7a6",
+  "literal_cases": 76,
+  "cases_by_file": {
+    "tests/unit/domain/test_portal_http_prelude.py": 24,
+    "tests/unit/dash/test_security.py": 52
+  },
+  "source_static": "RUFF_FORMAT_STRICT_MYPY4_PASS_COMPILE_AST_PASS",
+  "original10": "BYTE_EXACT",
+  "prelude_domain_tests": "BYTE_EXACT",
+  "finite_guard_inventory": {
+    "original_custody_definitions": [
+      "lookup",
+      "check_csrf",
+      "pair",
+      "rotate_csrf",
+      "revoke",
+      "_active"
+    ],
+    "retained_request_helper_chain": [
+      "_host_with_port",
+      "_clients",
+      "_value_ok",
+      "_fields_well_formed",
+      "_method_allowed",
+      "_origin_matches",
+      "_media_type",
+      "_csrf_refusal",
+      "_write_refusal",
+      "_first_refusal",
+      "_expected_csrf"
+    ],
+    "retained_request_constructors": [
+      "PortalRequestPolicy.__init__",
+      "PortalRequestPolicy.__post_init__",
+      "RequestFacts.__init__",
+      "RequestFacts.__post_init__",
+      "RequestDecision.__init__",
+      "RequestDecision.__post_init__"
+    ],
+    "actual_status_delegates": [
+      "device_status",
+      "_policy",
+      "_elapsed",
+      "_natural"
+    ],
+    "same_original_instance_shadow_checks": "All six custody definitions inspected statically before foreign attribute invocation; exact original method/code/global namespace/bindings rechecked before/after actual consumption."
+  },
+  "policy_correction": [
+    "Historical cookie-only lostraw csrf_bootstrap source5141/0c8fe and unsafe old test remain HISTORICAL_UNQUALIFIED, all70 runtimeUNRUN. Root withdrew its unsupported exception; no new user decision or approval inferred.",
+    "Old csrf_bootstrap API no longer exists. rotate_csrf at same exact POST route requires original _ordinary current cookie AND old valid hash before any original rotation. Full metadata/closed empty body remain required.",
+    "Successful rotation rechecks metadata and original current cookie/new hash before private no-store reply. Old hash is intentionally replaced, so completion validates the original rotation result rather than re-authorizing the revoked old token.",
+    "Lost raw recovery is actual original one-use operator re-pairing. Only genuine initial code exchange is inherent bootstrap; no READ-for-WRITE/GET/fake expected/paired flag/general exemption."
+  ],
+  "controls_added": [
+    "Real original pair then revoke, retrieve actual stored revoked row under original custody, shadow only actual instance _active using saved raw namespace. Capture foreign/effect/event/files, restore exact key/value identities, then restored revoked and distinct healthy controls before final zero-call/effect/refusal oracle.",
+    "Two malformed Origin/Host cases replace __code__ only on same original _first_refusal with zero-closure pending code; actual current-thread profile records foreign code calls, restored finally alongside original code. Capture state/effects first, then original function/check_request identity and restored malformed+healthy controls.",
+    "Absent/wrong old CSRF capture no private reply, no revision/hash/entropy mutation and original hash still current.",
+    "Genuine original operator one-use re-pair recovers a lost-raw browser without cookie-only rotation; distinct real device, single-use replay refused, old device remains until ordinary new-cookie+new-CSRF protected revoke."
+  ],
+  "intentional_existing_control_delta": {
+    "test_rotation_requires_old_hash_and_keeps_current_browser_token": "test_lost_raw_bootstrap_is_csrf_only_and_old_hash_becomes_invalid",
+    "test_rotation_has_no_general_write_route_or_body_exemption": "test_bootstrap_has_no_general_write_route_or_body_exemption",
+    "test_rotation_and_ordinary_write_reject_actual_inactive_device": "test_bootstrap_and_ordinary_write_reject_actual_inactive_device",
+    "test_actual_revocation_at_private_encoding_refuses_committed_reply_without_replay": "test_actual_revocation_at_private_encoding_refuses_committed_reply_without_replay",
+    "test_instance_operation_shadow_refuses_before_foreign_call_and_restores": "test_instance_operation_shadow_refuses_before_foreign_call_and_restores"
+  },
+  "preserved_evidence": [
+    "Original immutable5141 full4 source and70UNRUN status.",
+    "First coherent strict repair c0d62 before formatting.",
+    "strict-repair-static-001 RED Ruff6/format2 with Mypy4 PASS, exact raw outputs retained.",
+    "strict-repair-static-002 final4 PASS, exact source before/after held."
+  ],
+  "runtime": "ALL76_LITERAL_CASES_UNRUN_BY_AUTHOR_NO_MEASURED_OLD_SOURCE_RED_OR_REPAIR_CURE_CLAIM",
+  "remaining": [
+    "Root immutable source preservation and independent integrated source delta review.",
+    "Root exact necessary architecture policy-data registration, current preflight and genuine healthy-first/affected Linux gates.",
+    "Actual native HTTP unique raw headers/peer producer, route consumption/private reply write, TLS/UID1002/default factory, Core client, event publication and SSE remain UNHOOKED.",
+    "Finite source guards do not claim arbitrary heap/stdlib/transitive source immutability or native admission. Required phase gates/native/release/deployment/verified merges remain open."
+  ],
+  "hold": "All four leased files held pending Root delta; no other source/Git/docs/tests/native/architecture edits by author.",
+  "phase6_closed": false
+}

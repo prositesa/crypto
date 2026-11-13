@@ -1,0 +1,429 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate.py::test_role_boot_id_keeps_ascii_strip_grammar tests/unit/scaffold/test_linux_gate.py::test_role_boot_id_refuses_nonascii_before_strip tests/unit/scaffold/test_linux_si9_root_control.py::test_role_children_keeps_ascii_pid_grammar tests/unit/scaffold/test_linux_si9_root_control.py::test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+....................................FFF..                                [100%]
+=================================== FAILURES ===================================
+_ test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7efd44769010>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7efd3bf516a0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7efd3bf36660>
+metadata_change = 'quality'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """Removing no-effect normalization closes the real owner at first stale root."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                ):
+                    case, original = (active.case, actual.original)
+                    census = await physical_census(case)
+                    with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
+                        )
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual, case, work, metadata_change, monkeypatch
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            _actual_clock_publication_refusals(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2156: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:464: in actual_initial_case
+    assert (await source._bundle.service.calibrate_adapter()).usable_for_signing
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1952: in calibrate
+    await probe_warm(probe)
+src/trader/adapters/binance/adapter.py:271: in warm_up
+    await self._read_time()
+src/trader/admin/ctl/clock_service.py:1102: in read_time
+    payload = await client_get(provider, values[4], session)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider_value = <trader.admin.ctl.clock_service._Provider object at 0x7efd3c21cec0>
+client_value = <trader.adapters.binance.client.ReadClient object at 0x7efd3c21d010>
+via_value = <trader.adapters.base.transport.httpx2_transport._Httpx2Session object at 0x7efd3c181a90>
+
+    async def client_get(provider_value: object, client_value: object, via_value: object) -> object:
+        provider: Any = provider_value
+        client: Any = client_value
+        via: Any = via_value
+        guard()
+        bound(provider)
+        operation = endpoint.name
+        request = read_request(client, operation, endpoint, ())
+        if endpoint.signed:
+            request = read_signed(client, operation, request)
+        budget = raw_get(client, "__dict__")["_budgets"][endpoint.host]
+>       ticket = read_admit(client, operation, budget, endpoint, symbol_given=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ReadClient._admit() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given
+
+src/trader/admin/ctl/clock_service.py:1437: TypeError
+_ test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7efd3dfd9e50>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7efd3dfdbd90>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7efd3bf371c0>
+metadata_change = 'probe'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """Removing no-effect normalization closes the real owner at first stale root."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                ):
+                    case, original = (active.case, actual.original)
+                    census = await physical_census(case)
+                    with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
+                        )
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual, case, work, metadata_change, monkeypatch
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            _actual_clock_publication_refusals(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2156: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:464: in actual_initial_case
+    assert (await source._bundle.service.calibrate_adapter()).usable_for_signing
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1952: in calibrate
+    await probe_warm(probe)
+src/trader/adapters/binance/adapter.py:271: in warm_up
+    await self._read_time()
+src/trader/admin/ctl/clock_service.py:1102: in read_time
+    payload = await client_get(provider, values[4], session)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider_value = <trader.admin.ctl.clock_service._Provider object at 0x7efd3c2574d0>
+client_value = <trader.adapters.binance.client.ReadClient object at 0x7efd3c257610>
+via_value = <trader.adapters.base.transport.httpx2_transport._Httpx2Session object at 0x7efd3d98f890>
+
+    async def client_get(provider_value: object, client_value: object, via_value: object) -> object:
+        provider: Any = provider_value
+        client: Any = client_value
+        via: Any = via_value
+        guard()
+        bound(provider)
+        operation = endpoint.name
+        request = read_request(client, operation, endpoint, ())
+        if endpoint.signed:
+            request = read_signed(client, operation, request)
+        budget = raw_get(client, "__dict__")["_budgets"][endpoint.host]
+>       ticket = read_admit(client, operation, budget, endpoint, symbol_given=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ReadClient._admit() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given
+
+src/trader/admin/ctl/clock_service.py:1437: TypeError
+_ test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7efd3df85cd0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7efd3dfdbed0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7efd3d95c6e0>
+metadata_change = 'invalidate'
+
+    @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+    def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+    ) -> None:
+        """Removing no-effect normalization closes the real owner at first stale root."""
+    
+        async def scenario() -> None:
+            errors: list[BaseException] = []
+            with _preserve_stale_control_error(errors):
+                async with (
+                    read_cases._active_case(initial_inputs, monkeypatch) as active,
+                    system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                ):
+                    case, original = (active.case, actual.original)
+                    census = await physical_census(case)
+                    with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                        (
+                            entered,
+                            start,
+                            stale_returned,
+                            stale,
+                            full_returned,
+                            full,
+                            selected,
+                            returns,
+                        ) = gates
+                        subject = asyncio.create_task(
+                            original.intake.evaluate(
+                                original.intent,
+                                actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                    original.intent
+                                ),
+                            )
+                        )
+                        try:
+                            await read_cases._stage(case, entered, subject)
+                            (work,) = selected
+                            assert case.owner._works[work] is work._capture
+                            assert work._task is subject
+                            assert work._physical_commit is None
+                            await _advance_genuine_stale_metadata(
+                                actual, case, work, metadata_change, monkeypatch
+                            )
+                            _actual_stale_work_refusal_controls(work, monkeypatch)
+                            _actual_clock_publication_refusals(work, monkeypatch)
+                            start.set()
+                            await read_cases._stage(case, stale_returned, subject)
+                            result = _actual_no_effect_stale_return(case, work, returns[0])
+                            assert await physical_census(case) == census
+                            await _restore_invalidated_clock_before_recollection(
+                                case, work, result, metadata_change
+                            )
+                            stale.set()
+                            await read_cases._stage(case, full_returned, subject)
+                            _actual_recollected_full_return(case, work, result, returns[-1])
+                            full.set()
+                            intake = await subject
+                            assert intake.answer is not None
+                            assert intake.answer.approval is not None, intake.answer.verdict
+                            intake.answer.approval.verify()
+                            assert not case.owner._closed
+                            assert case.runtime.repository is case.owner
+                            assert not case.owner._works
+                            assert not case.runtime._job.uncollected
+                            assert await case.paper.owner.run(
+                                lambda writer: not writer.transaction_active
+                            )
+                        except BaseException as error:
+                            errors.append(error)
+                            raise
+                        finally:
+                            start.set()
+                            stale.set()
+                            full.set()
+                            await _join_stale_subject(subject, errors[0] if errors else None)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2156: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:464: in actual_initial_case
+    assert (await source._bundle.service.calibrate_adapter()).usable_for_signing
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/clock_service.py:1952: in calibrate
+    await probe_warm(probe)
+src/trader/adapters/binance/adapter.py:271: in warm_up
+    await self._read_time()
+src/trader/admin/ctl/clock_service.py:1102: in read_time
+    payload = await client_get(provider, values[4], session)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider_value = <trader.admin.ctl.clock_service._Provider object at 0x7efd3d914b90>
+client_value = <trader.adapters.binance.client.ReadClient object at 0x7efd3d914cd0>
+via_value = <trader.adapters.base.transport.httpx2_transport._Httpx2Session object at 0x7efd3d9a0cd0>
+
+    async def client_get(provider_value: object, client_value: object, via_value: object) -> object:
+        provider: Any = provider_value
+        client: Any = client_value
+        via: Any = via_value
+        guard()
+        bound(provider)
+        operation = endpoint.name
+        request = read_request(client, operation, endpoint, ())
+        if endpoint.signed:
+            request = read_signed(client, operation, request)
+        budget = raw_get(client, "__dict__")["_budgets"][endpoint.host]
+>       ticket = read_admit(client, operation, budget, endpoint, symbol_given=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ReadClient._admit() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given
+
+src/trader/admin/ctl/clock_service.py:1437: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]
+3 failed, 38 passed in 27.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T12:29:12.575124+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 274044, "steps": {"snapshot": {"exit": 0, "seconds": 23.4, "tail": "{\"files\": 2588, \"directories\": 203, \"skipped\": 1}", "files": 2588, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 29.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 38}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]", "kind": "failed", "fingerprint": "6e664f6e8b26ab8a22fe5661d0393884cf1f4c1fba8f89ccc717e09a735d3ce6", "lines": ["E       TypeError: ReadClient._admit() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]", "kind": "failed", "fingerprint": "6e664f6e8b26ab8a22fe5661d0393884cf1f4c1fba8f89ccc717e09a735d3ce6", "lines": ["E       TypeError: ReadClient._admit() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given"]}, {"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]", "kind": "failed", "fingerprint": "6e664f6e8b26ab8a22fe5661d0393884cf1f4c1fba8f89ccc717e09a735d3ce6", "lines": ["E       TypeError: ReadClient._admit() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given"]}], "skips": {}, "skip_ids": {}}}}}

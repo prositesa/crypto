@@ -1,0 +1,38 @@
+{
+  "head": "f5d81f24016137adc6ce349e03ec8f09f93d58f9",
+  "tree": "5c2aef8e5d9f2a80433b2dabbd2864d667e976cb",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pair-lifecycle-repair-pg",
+  "label": "PRE-P6-PAIR-A",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "PRE-P6-PAIR-A",
+    "--",
+    "tests/architecture",
+    "tests/hardening",
+    "tests/unit/dash/test_device_sources.py",
+    "tests/unit/dash/test_devices.py",
+    "tests/unit/dash/test_pairing.py",
+    "tests/unit/domain/test_portal_devices.py",
+    "tests/unit/domain/test_portal_pairing_wire.py",
+    "tests/unit/domain/test_portal_security.py"
+  ],
+  "actual_affected_paths": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/unit/dash/test_device_sources.py",
+    "tests/unit/dash/test_devices.py",
+    "tests/unit/dash/test_pairing.py",
+    "tests/unit/domain/test_portal_devices.py",
+    "tests/unit/domain/test_portal_pairing_wire.py",
+    "tests/unit/domain/test_portal_security.py"
+  ],
+  "scope": "CURRENT_FULL_AFFECTED_NO_DIAGNOSTIC_OR_BASE_OVERRIDE",
+  "pregate_result_sha256": "a1718bc6e5a94fce617b5453d27afd7fd0eeebd34769811a69e1ca33054fef64",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "no_reserved_literal_request": true,
+  "protected_physical": null,
+  "repaired3_result_sha256": "b8610e33740b6a6aff9f5e7c6860eb83b7928ff8fae758b65a6a910b4f9ba51e"
+}

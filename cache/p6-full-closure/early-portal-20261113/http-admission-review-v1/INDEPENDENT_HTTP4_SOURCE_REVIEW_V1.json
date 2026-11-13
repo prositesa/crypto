@@ -1,0 +1,426 @@
+{
+  "format": "p6.http4.independent-integrated-source-review.v1",
+  "utc": "2026-11-13T11:53:26.998694+00:00",
+  "reviewer": "/root/canary_context_author; nonauthor of all four HTTP files and their original custody/kernel inputs",
+  "disposition": "OPEN2_SOURCE_ONLY",
+  "source_commit_reported_by_root": "0c8fe2b8d7433f820b4f48f3f1bb004495199514",
+  "source_tree_reported_by_root": "6c972724c7dbb211c3d3cc6ae9267da78e8382f6",
+  "archive_count_reported_by_root": 2503,
+  "checkpoint_sha256": "51415181d0251007e993f86d0628b1ee75702abcfee06c7ac64f964e9825ec37",
+  "source_proof_sha256": "da0d551b22c0a3e1737048ad5915b3260419cc00bb74e287a03f4d0aadc08a69",
+  "preflight_sha256": "8d049444d2966da3d29374925e84ee237bd3cf6d8dfe50dafdb50442c3bf3911",
+  "new_four_held": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "a8318187c1ed4eead4d98f08c4f3f1f3b3ab1ea45bd26bd1b5698f5e0ee83e64"
+  },
+  "original_ten_independently_hash_verified": {
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "tests/unit/domain/test_portal_security.py": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130",
+    "tests/unit/domain/test_portal_devices.py": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "tests/unit/dash/test_device_sources.py": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0"
+  },
+  "plan_inputs": {
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/SECURITY.md": "ac206cc2e0a38d4a10fb77ed6bd167cc3526f45b9a27f460f2f7a091fae0f9ae"
+  },
+  "root_contract_source": "HTTP branch HANDOFF current claim/answer records explicit initialpair and csrf-only lost-raw bootstrap as LOCAL engineering choice. It does not claim the unchanged plaintext kernel accepted them; this review keeps product-policy compatibility distinct from that source choice.",
+  "reviewed_declarations": {
+    "src/trader_domain/portal_http_prelude.py": {
+      "WriteMethod": {
+        "first_line": 17,
+        "last_line": 20
+      },
+      "PreludeStage": {
+        "first_line": 23,
+        "last_line": 25
+      },
+      "WritePrelude": {
+        "first_line": 29,
+        "last_line": 37
+      },
+      "WritePrelude.__post_init__": {
+        "first_line": 33,
+        "last_line": 37
+      },
+      "_native_write_facts": {
+        "first_line": 55,
+        "last_line": 72
+      },
+      "write_prelude": {
+        "first_line": 75,
+        "last_line": 99
+      }
+    },
+    "src/trader_dash/security.py": {
+      "AdmissionReason": {
+        "first_line": 47,
+        "last_line": 55
+      },
+      "_status": {
+        "first_line": 61,
+        "last_line": 68
+      },
+      "SecurityEvent": {
+        "first_line": 72,
+        "last_line": 75
+      },
+      "AdmissionRefusedError": {
+        "first_line": 78,
+        "last_line": 83
+      },
+      "AdmissionRefusedError.__init__": {
+        "first_line": 81,
+        "last_line": 83
+      },
+      "_SourceHeldError": {
+        "first_line": 86,
+        "last_line": 88
+      },
+      "_SourceHeldError.__init__": {
+        "first_line": 87,
+        "last_line": 88
+      },
+      "_BodyRefusedError": {
+        "first_line": 91,
+        "last_line": 92
+      },
+      "PrivateDeviceReply": {
+        "first_line": 96,
+        "last_line": 99
+      },
+      "_Definition": {
+        "first_line": 103,
+        "last_line": 134
+      },
+      "_Definition.of": {
+        "first_line": 112,
+        "last_line": 125
+      },
+      "_Definition.check": {
+        "first_line": 127,
+        "last_line": 134
+      },
+      "_pairs": {
+        "first_line": 158,
+        "last_line": 164
+      },
+      "_constant": {
+        "first_line": 167,
+        "last_line": 168
+      },
+      "_body": {
+        "first_line": 171,
+        "last_line": 179
+      },
+      "PortalSecurity": {
+        "first_line": 182,
+        "last_line": 424
+      },
+      "PortalSecurity.__init__": {
+        "first_line": 185,
+        "last_line": 205
+      },
+      "PortalSecurity._check": {
+        "first_line": 207,
+        "last_line": 225
+      },
+      "PortalSecurity.events": {
+        "first_line": 227,
+        "last_line": 229
+      },
+      "PortalSecurity.drain_events": {
+        "first_line": 231,
+        "last_line": 234
+      },
+      "PortalSecurity.dropped_events": {
+        "first_line": 237,
+        "last_line": 238
+      },
+      "PortalSecurity._refuse": {
+        "first_line": 240,
+        "last_line": 245
+      },
+      "PortalSecurity._metadata": {
+        "first_line": 247,
+        "last_line": 258
+      },
+      "PortalSecurity._call": {
+        "first_line": 260,
+        "last_line": 271
+      },
+      "PortalSecurity._cookie": {
+        "first_line": 273,
+        "last_line": 280
+      },
+      "PortalSecurity._ordinary": {
+        "first_line": 282,
+        "last_line": 295
+      },
+      "PortalSecurity.paired_write": {
+        "first_line": 298,
+        "last_line": 332
+      },
+      "PortalSecurity._initial_metadata": {
+        "first_line": 334,
+        "last_line": 337
+      },
+      "PortalSecurity._read_body": {
+        "first_line": 339,
+        "last_line": 343
+      },
+      "PortalSecurity._private": {
+        "first_line": 345,
+        "last_line": 361
+      },
+      "PortalSecurity.initial_pair": {
+        "first_line": 363,
+        "last_line": 388
+      },
+      "PortalSecurity.csrf_bootstrap": {
+        "first_line": 390,
+        "last_line": 407
+      },
+      "PortalSecurity.revoke_device": {
+        "first_line": 409,
+        "last_line": 424
+      }
+    },
+    "tests/unit/domain/test_portal_http_prelude.py": {
+      "facts": {
+        "first_line": 17,
+        "last_line": 29
+      },
+      "test_original_missing_or_unpaired_is_pending_never_an_accepted_flag": {
+        "first_line": 33,
+        "last_line": 40
+      },
+      "test_original_grammar_and_first_refusal_are_delegated": {
+        "first_line": 56,
+        "last_line": 66
+      },
+      "test_exact_route_method_precedes_origin_after_host_client": {
+        "first_line": 70,
+        "last_line": 84
+      },
+      "test_each_closed_write_method_still_waits_for_actual_csrf": {
+        "first_line": 88,
+        "last_line": 91
+      },
+      "test_no_read_or_health_kind_can_bypass_the_write_only_boundary": {
+        "first_line": 103,
+        "last_line": 108
+      },
+      "test_original_full_plaintext_policy_remains_unchanged_and_refuses_none": {
+        "first_line": 111,
+        "last_line": 118
+      }
+    },
+    "tests/unit/dash/test_security.py": {
+      "owners": {
+        "first_line": 36,
+        "last_line": 45
+      },
+      "paired": {
+        "first_line": 48,
+        "last_line": 58
+      },
+      "test_actual_pair_hash_and_ordinary_write_scope_without_persistent_seen": {
+        "first_line": 61,
+        "last_line": 72
+      },
+      "test_missing_unpaired_and_real_hash_mismatch_preserve_first_refusal": {
+        "first_line": 84,
+        "last_line": 103
+      },
+      "test_metadata_refuses_before_pair_state_or_entropy_changes": {
+        "first_line": 115,
+        "last_line": 131
+      },
+      "test_lost_raw_bootstrap_is_csrf_only_and_old_hash_becomes_invalid": {
+        "first_line": 134,
+        "last_line": 148
+      },
+      "test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write": {
+        "first_line": 151,
+        "last_line": 164
+      },
+      "test_revocation_inside_actual_scope_is_rechecked_before_private_completion": {
+        "first_line": 167,
+        "last_line": 179
+      },
+      "test_source_definition_replacement_is_refused_before_foreign_call": {
+        "first_line": 182,
+        "last_line": 206
+      },
+      "test_malformed_bounded_code_values_reach_original_global_attempt_counter": {
+        "first_line": 210,
+        "last_line": 222
+      },
+      "test_http_failures_keep_original_global_lockout_across_code_reissue": {
+        "first_line": 225,
+        "last_line": 242
+      },
+      "test_pair_expiry_and_replay_remain_original_one_use_policy": {
+        "first_line": 246,
+        "last_line": 263
+      },
+      "test_bootstrap_has_no_general_write_route_or_body_exemption": {
+        "first_line": 279,
+        "last_line": 294
+      },
+      "test_invalid_pair_envelope_never_reaches_original_attempt_state": {
+        "first_line": 309,
+        "last_line": 319
+      },
+      "test_bootstrap_and_ordinary_write_reject_actual_inactive_device": {
+        "first_line": 323,
+        "last_line": 344
+      },
+      "test_revoke_is_protected_and_only_original_target_is_committed": {
+        "first_line": 347,
+        "last_line": 359
+      },
+      "test_self_revoke_commits_and_refuses_stale_completion_without_replay": {
+        "first_line": 362,
+        "last_line": 370
+      },
+      "test_unknown_effect_primary_is_preserved_after_currentness_refusal": {
+        "first_line": 374,
+        "last_line": 410
+      },
+      "test_instance_operation_shadow_refuses_before_foreign_call_and_restores": {
+        "first_line": 413,
+        "last_line": 436
+      },
+      "test_redacted_event_backlog_has_explicit_loss_accounting_and_no_private_payload": {
+        "first_line": 439,
+        "last_line": 456
+      },
+      "test_actual_revocation_at_private_encoding_refuses_committed_reply_without_replay": {
+        "first_line": 460,
+        "last_line": 513
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "HTTP4-01",
+      "severity": "HIGH_WITHIN_EXPLICIT_SOURCE_SUBSTITUTION_CONTRACT",
+      "status": "OPEN_SOURCE_DIAGNOSED_NO_EXECUTED_BASELINE",
+      "title": "Bound top-level operations leave live authority delegates substitutable",
+      "locations": [
+        "src/trader_dash/security.py:_Definition.of/check",
+        "src/trader_dash/security.py:_OPERATIONS/_GRAMMAR/PortalSecurity._check",
+        "src/trader_dash/devices.py:DeviceCustody._active/lookup/check_csrf",
+        "src/trader_domain/portal_security.py:_first_refusal/_write_refusal/check_request"
+      ],
+      "cause": "The captured function/code/global-object checks are one level deep. Class/instance attribute delegates such as self._active are not resolved/pinned: co_names lookup checks module globals, where _active is absent, not DeviceCustody/instance attributes. PortalSecurity._check rejects instance shadows only for lookup/check_csrf/pair/rotate/revoke. For pure function delegates, namespace equality pins the helper function object but never its own __code__/delegate graph unless separately listed in _GRAMMAR.",
+      "concrete_native_custody_path": "Original lookup and check_csrf both dynamically call self._active. With a real original paired device subsequently revoked through custody.revoke, its actual stored _Device and matching csrf_digest remain in original state. An instance _active shadow can return that actual revoked row; original lookup returns a non-None revoked DeviceRecord and original check_csrf performs a true real hash comparison. No pinned top-level method/function/code/global object changes. _cookie checks only non-None, so the claimed actual-current-device contract can be bypassed within the explicitly supported substitution threat model.",
+      "concrete_grammar_path": "Changing only the __code__ of the same retained _first_refusal helper to return RequestRefusal.CSRF_UNPAIRED leaves original check_request/function/code and its _first_refusal global object identity intact. The pending prelude then reaches real cookie/hash checks even for wrong Origin/Host. The local original helper globals already contain RequestRefusal; a zero-closure replacement can exercise this without replacing check_request or supplying a grant DTO.",
+      "scope_limit": "These are source-contract paths, not a measured external HTTP exploit, production UID compromise or runtime acceptance. Existing direct top-level replacement controls do not cover either delegate path; all70 author controls remain UNRUN by reviewer.",
+      "meaningful_controls_before_repair": [
+        "Use genuine DeviceCustody.create_owned and real pair->revoke. Confirm original revoked refusal. Shadow only instance _active with an observed callable returning the actual stored revoked row; retain original lookup/check_csrf. Record foreign helper/effect calls and unchanged persistent state before final refusal/zero-call oracle. Restore source; actual revoked device still refuses while a distinct current healthy device succeeds. No fabricated active flag/record/cookie or kernel peer.",
+        "Use actual current cookie/hash-CSRF and malformed-origin facts. Change only original retained _first_refusal.__code__ with a zero-closure pending-return code object, preserving top-level function/global identity. Expect OWNER_HELD before foreign delegate/effect/private reply, and restore code in finally; unchanged original Origin/Host refusal plus healthy case after restoration. Preserve original metadata/refusal order."
+      ],
+      "bounded_repair_direction": "Within an explicit author delta, bind/revalidate the actual authority-bearing method/delegate definitions and their code/owner/instance shadow state, not just the top-level global references. Include the real metadata grammar helper chain. Preserve original ten source/tests exactly; do not replace current lookup/hash-CSRF with caller flags or change retained policy/guards to pass."
+    },
+    {
+      "id": "HTTP4-02",
+      "severity": "EFFECTIVE_CONTRACT_COMPATIBILITY",
+      "status": "OPEN_NO_HIGHER_PRECEDENCE_LOST_RAW_EXCEPTION_FOUND",
+      "title": "Cookie-only lost-raw CSRF rotation intentionally omits a required synchronizer token",
+      "locations": [
+        "src/trader_dash/security.py:PortalSecurity.csrf_bootstrap/_initial_metadata",
+        "tests/unit/dash/test_security.py:test_lost_raw_bootstrap_is_csrf_only_and_old_hash_becomes_invalid",
+        ".cache/p17-design/PLAN.md:Request integrity lines874-884",
+        "docs/spec/readme-answers.md:1851 retained Host/Origin/CSRF"
+      ],
+      "cause": "csrf_bootstrap calls only the named metadata prelude and current cookie lookup, then rotate_csrf when facts.csrf is None; the author test explicitly supplies that path. The unchanged kernel correctly reports CSRF_MISSING/PENDING, never acceptance. FN2 says X-Trader-CSRF must equal the synchronizer token bound to the device, and the later user decision preserves Host/Origin/CSRF. No inspected amendment names a lost-raw-cookie-only rotation exception. Thus this source implements Root explicit local engineering contract but cannot simultaneously claim full compliance with that unamended broad rule.",
+      "initial_pair_distinction": "L12 separately requires a browser to exchange the actual one-use code for its first cookie. That inherent bootstrap can be scoped to the original operator-issued code; it does not establish a general cookie-only CSRF rotation exception or authorize ordinary writes without CSRF.",
+      "required_disposition": "Root must explicitly reconcile the effective contract before full acceptance/deployment: either bind an applicable higher-precedence narrow exception, or keep rotation under the original current CSRF check and use actual re-pairing when raw is lost. This review issues no new user-permission question and does not silently waive the rule.",
+      "meaningful_controls": [
+        "For the strict existing rule, valid current cookie plus absent CSRF must return exactly CSRF_MISSING with no entropy, revision/hash mutation or raw private reply; wrong CSRF similarly produces mismatch, and correct original CSRF can rotate exactly once.",
+        "A separately accepted exception must stay exactly POST /api/v1/device/csrf, full actual Host/client/Origin/fetch/JSON metadata, actual current cookie, empty body, only one original rotation/private no-store reply; no Core/revoke/general write action, no GET, no expected=presented, no fake READ, and no internal replay on uncertain commit. Existing authored controls describe much of this narrow behavior but do not by themselves supersede the broad product rule."
+      ]
+    }
+  ],
+  "positive_source_dispositions": [
+    "Pure write_prelude delegates actual unchanged check_request(None), explicitly rejects wrong native kinds and preserves metadata first-refusal order. Server-selected exact POST/PUT/DELETE method is inserted after MALFORMED/HOST/CLIENT and before Origin; pending has no accepted/authenticated flag.",
+    "Ordinary paired_write yields None, checks actual cookie lookup and original persisted hash comparison before effect and at completion, and performs no seen/activity write or GET/SSE mutation. Revocation/self-revoke commits are not rolled back or replayed. The finite construction check does not replace future actual HTTP effect/private-encoding consumption guards.",
+    "Pair body is bounded1024 bytes/closed keys/duplicate and invalid constants refused; malformed bounded code VALUES reach original global attempt counter, while invalid envelopes do not mutate state. Original one-use600s/five-failure900s/device-cap logic is delegated to unchanged custody.",
+    "Public repr/refusal/event state holds only fixed codes/status. Raw cookie/CSRF fields are repr-hidden in PrivateDeviceReply; RequestFacts CSRF remains hidden. Cookie parse/body validation failures become fixed redacted refusal. Unknown original effect errors retain identity and fixed postcheck notes.",
+    "Each owned _refuse appends one redacted SECURITY_EVENT; bounded128 backlog explicitly counts dropped events and drain clears pending rows. Event publication is future HTTP ownership, not supplied by returning this tuple.",
+    "Private reply construction checks source and actual current cookie/hash after original headers/serialization inputs, including authored real revocation callback controls. A committed pair or rotation with refused/lost reply remains uncertain and is never automatically retried/rolled back.",
+    "Actual HTTP raw unique headers/native peer, route adapter/private encoding and reply write, TLS, nativeUID1002/Core peer/client/SSE watcher/default factory remain UNHOOKED. These source helpers and ordinary-owned DATA tests cannot establish their acceptance."
+  ],
+  "architecture_inputs_not_a_waiver": {
+    "scope_source": "tests/architecture/rules/scope.py _STREAM_WRITE_VERBS and _stream_findings/_identifiers; portal_http_prelude is pure trader_domain and actual identifiers/literals are visible to the unchanged scanner.",
+    "new_source_actual_write_tokens": [
+      {
+        "path": "src/trader_domain/portal_http_prelude.py",
+        "line": 18,
+        "kind": "identifier",
+        "value": "POST"
+      },
+      {
+        "path": "src/trader_domain/portal_http_prelude.py",
+        "line": 18,
+        "kind": "literal",
+        "value": "POST"
+      },
+      {
+        "path": "src/trader_domain/portal_http_prelude.py",
+        "line": 19,
+        "kind": "identifier",
+        "value": "PUT"
+      },
+      {
+        "path": "src/trader_domain/portal_http_prelude.py",
+        "line": 19,
+        "kind": "literal",
+        "value": "PUT"
+      },
+      {
+        "path": "src/trader_domain/portal_http_prelude.py",
+        "line": 20,
+        "kind": "identifier",
+        "value": "DELETE"
+      },
+      {
+        "path": "src/trader_domain/portal_http_prelude.py",
+        "line": 20,
+        "kind": "literal",
+        "value": "DELETE"
+      },
+      {
+        "path": "src/trader_dash/security.py",
+        "line": 335,
+        "kind": "identifier",
+        "value": "POST"
+      }
+    ],
+    "expected_pure_hits": "POST/PUT/DELETE each appear once as enum identifier and once as its exact string literal in portal_http_prelude (six actual pure-module inputs); security.py additionally consumes WriteMethod.POST at the exact bootstrap route boundary. No scanner was executed by reviewer and no new grant is claimed.",
+    "root_next": "Root owns exact two-file architecture registration/closed AST context checks and package/dependency qualification. Do not suppress the whole SCOPE-STREAM rule, mutate its global method set or classify this enum as an HTTP exchange writer."
+  },
+  "control_audit": {
+    "author_literal_cases": 70,
+    "reviewer_runtime": "UNRUN_NO_PRODUCT_IMPORTS_TESTS_STATIC_OR_NATIVE_ACTIONS",
+    "covered_source_cases": "Direct defining lookup replacement, instance lookup shadow, original metadata refusal, actual pair/hash/restart/expiry/revoke/self-revoke, unknown-effect primary, real private-frame revocation and bounded event loss are meaningfully authored; neither identified delegate path is covered.",
+    "source_proof": "All new4 and original10 SHA256 matched pinned checkpoint and proof before and after review. AST reading only; no gate or whole tree identity claimed from Git.",
+    "historical_results": "Parent native verdict healthy2PASS1a154/remaining37 and Auto/Core/Device passes are separate retained evidence, not HTTP admission or phase acceptance."
+  },
+  "remaining": "Author tests-only causal baseline for HTTP4-01 before bounded guard repair, and Root effective-policy disposition for HTTP4-02; then exact integrated source delta review/current architecture and actual healthy/affected gates. No merge/release/HTTP/TLS/UID/native acceptance implied.",
+  "operations": "Read-only source/plan/preflight/checkpoint/author proof and SHA256/AST inspection; this one ignored review artifact only. No source/Git/docs/import/test/static/native/credential/provider work. A few absent guessed proof/rule paths were corrected to canonical cache and actual scope.py; no evidence inferred from failed lookups.",
+  "phase6_closed": false
+}

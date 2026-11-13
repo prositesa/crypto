@@ -1,0 +1,182 @@
+{
+  "format": "p6.portal-pairing.integrated-nonauthor-repaired-delta-review.v1",
+  "utc": "2026-11-13T11:50:27.628764+00:00",
+  "status": "CLOSED0_SOURCE_ONLY_CURRENT_RUNTIME_RELEASE_AND_PHASE_UNQUALIFIED",
+  "reviewer": "/root/p6_transport_continuation",
+  "author": "/root/p6_acceptance_audit",
+  "independence": "Reviewer authored none of Pair4, Root2 grants/tests or current cleanup delta/control. No source changes or runtime actions by reviewer.",
+  "root_frozen_identity": {
+    "receipt": ".cache\\p6-full-closure\\early-portal-20261113\\pairing-author-v1\\pair01-02-repair-checkpoint-002-final\\ROOT_SOURCE_FREEZE.json",
+    "receipt_pin": {
+      "sha256": "9d6619119dfe3b62341bb5b7b183159d1c460f458980426d57f99466e875c52d",
+      "bytes": 553
+    },
+    "commit": "f5d81f24016137adc6ce349e03ec8f09f93d58f9",
+    "tree": "5c2aef8e5d9f2a80433b2dabbd2864d667e976cb",
+    "tracked_count": 2503,
+    "qualification": "Root-produced Git freeze consumed; all6 actual source hashes independently held. Reviewer performed no Git."
+  },
+  "checkpoint": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\pairing-author-v1\\pair01-02-repair-checkpoint-002-final\\CHECKPOINT.json",
+    "pin": {
+      "sha256": "b48318e7a009b7f41b8039804c7a4a9fbde4ad5d1556423f59b68195dc51cbd6",
+      "bytes": 4119
+    }
+  },
+  "source_proof": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\pairing-author-v1\\pair01-02-repair-checkpoint-002-final\\SOURCE_PROOF.json",
+    "pin": {
+      "sha256": "86358dc6be08a14fc0121d448410a00f7f052b4809c6b64f788d3143268c8de8",
+      "bytes": 9202
+    }
+  },
+  "static_reused_not_rerun": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\pairing-author-v1\\pair01-02-repair-static-004\\RESULT.json",
+    "pin": {
+      "sha256": "ca24351f224586fea2770d3451fcf46e291401f4c70849e4af1f4a709d30aa34",
+      "bytes": 1529
+    },
+    "result": "Ruff/format--check/strictMypy2 return0 with exact ab9/6dab before+after, consumed only; no static rerun."
+  },
+  "current_pair4_plus_root2_sources_before_and_after": {
+    "src/trader_dash/pairing.py": {
+      "sha256": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+      "bytes": 22588
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "sha256": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485",
+      "bytes": 22180
+    },
+    "src/trader_domain/portal_pairing_wire.py": {
+      "sha256": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+      "bytes": 4716
+    },
+    "tests/unit/domain/test_portal_pairing_wire.py": {
+      "sha256": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+      "bytes": 4748
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "sha256": "fe55df2ee8006c1585912675cc7e79c2c0435d6eec5fe88338bc5c4d67358b2b",
+      "bytes": 1711
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "e17626c225f5d5b87f2acb049809affa86201a34dcdc4951af10fe5568b1502e",
+      "bytes": 165581
+    }
+  },
+  "unchanged_original_native_inputs": {
+    "src/trader_dash/devices.py": {
+      "sha256": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "bytes": 13670
+    },
+    "src/trader_dash/_device_files.py": {
+      "sha256": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+      "bytes": 13021
+    },
+    "src/trader_dash/_device_sources.py": {
+      "sha256": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+      "bytes": 7263
+    },
+    "src/trader_domain/portal_devices.py": {
+      "sha256": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+      "bytes": 17262
+    },
+    "src/trader_domain/portal_security.py": {
+      "sha256": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+      "bytes": 16523
+    },
+    "src/trader_dash/_device_state.py": {
+      "sha256": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+      "bytes": 4809
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+      "bytes": 84633
+    }
+  },
+  "previous_integrated_review_retained": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\pairing-review-v1\\INDEPENDENT_SOURCE_REVIEW_V2.json",
+    "pin": {
+      "sha256": "dde7ce718acc7f695073494c1b5d9587be9e6a391d92d022733b2f472ac38425",
+      "bytes": 18680
+    },
+    "historical_status": "OPEN2_SOURCE_ONLY_PAIR4_PLUS_ROOT2_NO_RUNTIME_ACCEPTANCE",
+    "disposition": "V2 immutable remains historical. This integrated delta source-closes its exact2 findings on current frozen bytes, while all runtime/production admission/release debts remain separate."
+  },
+  "actual_old_baseline_retained": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\pairing-author-v1\\pair01-02-baseline-source-v2\\DIAG-P6-PAIR-LIFECYCLE-BASE4-A\\ROOT_ACTUAL_RESULT.json",
+    "pin": {
+      "sha256": "e62b2ebd76bfb800ee713b191da7e797e046a8fe2dbb5d42b369d925192691d0",
+      "bytes": 3583
+    },
+    "source": "f798968b3a4b445c3cd317a5c27546f81cf59826",
+    "outcomes": "TERMINAL2PASS2FAIL/CLEAN diagnostic, not whole acceptance",
+    "PAIR01": "Original actual cancelled-before-entry task left captured (clients,fd)=(1,22) after close; expected(0,-1).",
+    "PAIR02": "Original actual failed worker/listener-close-forward secondary captured (primary observed,stopped,acceptor done,callback errors)=(False,False,False,1), expected(True,True,True,0).",
+    "unreached_oracle": "PAIR02 fixed-note assertion was later and UNREACHED in old RED; no historical pass credit or new isolated before-repair cure measurement is inferred."
+  },
+  "open_source_findings": [],
+  "closed_source_findings": [
+    {
+      "id": "PAIR-01",
+      "status": "CLOSED_SOURCE_ONLY_ACTUAL_REPAIRED_RUN_PENDING",
+      "refs": [
+        "src/trader_dash/pairing.py:537-582",
+        "src/trader_dash/pairing.py:434-448,484-520",
+        "tests/unit/dash/test_pairing.py:317-388"
+      ],
+      "cause_preserved": "The original ownership map exists before the scheduled worker first enters _serve; original cancelled-before-entry finally never runs.",
+      "repair": "After cancellation/gather retires the actual retained acceptor/workers, _finish_close sweeps the same original _clients map through new _retire_clients. Each peer uses unchanged _close_socket plus original dev/inode identity, then explicit closed-fileno check. Actual retired/detached objects are removed; failed retirement of an open original stays in map and error remains latched. Every peer gets an attempt; endpoint cleanup still runs in finally. No new registry/state, auth/peer flag, coroutine-entry or GC reliance.",
+      "control": "Exact old measured causal function is byte/AST held in baseline56c prefix. It creates actual socketpair/original _serve Task, immediately cancels before await/entry, then original close and captures resource/custody/map outcomes before final leak oracle. This is explicitly ordinary-uid resource mechanics DATA, not production1002/1003 admission. Root owns rerun failed1."
+    },
+    {
+      "id": "PAIR-02",
+      "status": "CLOSED_SOURCE_ONLY_ACTUAL_REPAIRED_RUN_PENDING",
+      "refs": [
+        "src/trader_dash/pairing.py:403-423",
+        "src/trader_dash/pairing.py:522-535",
+        "tests/unit/dash/test_pairing.py:391-527"
+      ],
+      "cause_preserved": "Original _done expected-only catch let an unknown listener-cleanup error escape before acceptor cancellation/stopped notification, concealing original worker failure from wait.",
+      "repair": "_done retains original worker error identity as _failure, source-closes admission, catches any secondary listener cleanup solely to add fixed data-free note on original primary, then nested finally guarantees acceptor cancellation attempt and stopped notification. No callback success/refund/alternate original error is manufactured. Existing retained cleanup task/shield close API remains exact.",
+      "control": "Exact old measured causal function/helper remains byte/AST held. Original real _frame code+self profile observer raises retained primary; wrapper forwards real listener close then throws retained secondary only for original listener. It captures bounded wait/current acceptor/callback facts, restores profile/loop handler/helper, invokes original cleanup, confirms custody/resource outcomes before gap/note final oracles. No UID or method/peer authority bypass. Root owns rerun failed1."
+    }
+  ],
+  "adjacent_endpoint_parent_delta": {
+    "qualification": "SOURCE_ONLY_OLD_RUNTIME_UNMEASURED_NEW1_UNRUN",
+    "refs": [
+      "src/trader_dash/pairing.py:108-117,262-296",
+      "tests/unit/dash/test_pairing.py:530-582"
+    ],
+    "old_source_cause": "An unknown original listener-close failure previously exited Endpoint.close finally before parent-FD retirement. This old branch was source-observed only; no new pre-repair RED/cure claim.",
+    "repair": "Endpoint.close captures first actual path failure, always attempts listener cleanup, then nested finally always attempts original parent descriptor retirement. It verifies original dev/inode before os.close; a foreign reused parent is refused/left untouched. New _retain_cleanup preserves first exact error and adds only fixed note for a distinct secondary; all path/listener/parent attempts reach their original identity-safe cleanup and first failure is rethrown. Closed/foreign/listener failures do not become success.",
+    "control": "One appended real ordinary-owned endpoint control forwards original listener native close and raises one retained unknown primary; it captures native-closed listener, original parent fstat/EBADF, endpoint path and custody bytes before restored cleanup/final oracles. No server/admission/current-UID gate is bypassed and no positive1002 claim. Old source gap remains runtime UNMEASURED."
+  },
+  "adjacent_cleanup_and_scope_review": [
+    "Residual peer errors are retained and iteration continues; endpoint cleanup is in outer finally even if the sweep refuses. Foreign reused socket FD is detached/refused by unchanged _close_socket rather than closed as original. Endpoint parent FD uses original identity rather than metadata ownership equality at retirement.",
+    "First worker/peer/path/endpoint failure remains primary; later errors become only fixed cleanup debt notes. No raw peer/path/code/error content logged. _done notification is nested finally; original _close_task stays retained and shielded so caller cancellation cannot discard cleanup, and reawait observes same task/outcome.",
+    "No change to original native process1002/peer1003/frame1024/absolute1s/4clients/serial mutation/source-currentness/issue-revoke/reply/lost-ACK uncertainty business methods. Exact _serve source bytes held. No new default factory/HTTP/SSH/IMAGE/Core/LIVE route.",
+    "Root2 source hashes are exact to already reviewed V2: four exact SCOPE-NET grants and corresponding context-mutant tests remain unchanged, scanner/restricted grants unchanged. New cleanup helpers add no new socket constructor/network IO footprint; current authoritative architecture/gate result is still Root-owned."
+  ],
+  "independent_source_inverse_and_control_proof": {
+    "production": "Independently restored exactly3 old function source segments (_Endpoint.close,_done,_finish_close) and removed exactly2 new declarations (_retain_cleanup,_retire_clients) plus their actual separators; whole-source inverse SHA5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4 equals preserved original. Old30 named functions: only3 changed, other27 AST exact. Whole _serve source exact; no constructor/new state change.",
+    "tests": "Current6dab has whole old TEST_SOURCE.py56c3f248c21174efbbcfa116f1b2dcba33ebdd94613cdd140c1f55416961090a exact byte prefix. All18 old top-level test/helper function ASTs exact; sole appended function endpoint-parent failure control. Original53 cases/payloads/assertions retained; current literal54 =35domain+19mechanics. All literal parameter names checked; reserved request absent.",
+    "sourceproof_only_refusals_preserved": [
+      "First reviewer inverse helper assumed2 blank separator lines for both added declarations and asserted count0 on class method _retire_clients. No source changed. Observed actual global2/class1 separators, then independent exact inverse succeeded. This was a reviewer proof-script assumption, not product RED.",
+      "Reviewer attempted to check author SOURCE_PROOF extra HTTP4_frozen_exact paths in Pair WT; portal_http_prelude.py absent there caused FileNotFoundError. HTTP4 is not this6file review scope and no unchanged/absent-global claim is made for it. Required Pair4, Root2, Device inputs were separately verified successfully.",
+      "First selector parser literal_eval on payload-list CODE Name refused; parser then counted AST List/Tuple elements without evaluating payload expressions, with literal names verified. No product import or collection/test run."
+    ]
+  },
+  "runtime_status": "No current repaired native result or current PG receipt consumed. Author freeze records changed scope UNRUN. Actual old2PASS2FAIL e62 preserved. Source closure is not measured cure/current gate/production or phase acceptance.",
+  "remaining": [
+    "Root finish current exact-source pre-gate/architecture checks and run original failed2 plus new parent1. Reuse unchanged actual healthy2 as appropriate; no routine replay or relabelled old RED.",
+    "Actual full affected gate and real native portal1002/deploy1003 positive admission/4client/serial/lostreply/close-cancellation qualification remain distinct; fixed metadata/normal UID mechanics DATA grants none.",
+    "SSH client, IMAGE/default startup, HTTPS/HTTP/CSRF/SSE/private Core transport, required release/deploy/verified merges/HANDOFF/shared memory/full Phase6 remain incomplete under Root ownership."
+  ],
+  "next": "Root preserve this one integrated delta CLOSED0 source review against f5d81/b483, then consume current PG + failed2/new1 actual results without claiming source-only review cures runtime.",
+  "performed": "Read source/diff/AST/literal hashes and existing receipts only; wrote this immutable ignored cache receipt. No source/tests/docs/Git/static reruns/imports/native/socket/provider/credential action."
+}

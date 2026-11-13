@@ -1,0 +1,48 @@
+{
+  "utc": "2026-11-13T12:40:38.179509+00:00",
+  "status": "FIRST_COHERENT_WIP_COMPILE_AST_ONLY_NOT_STATIC_OR_RUNTIME_ACCEPTANCE",
+  "source": {
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "sha256": "66f23f2559255768135be40bde39c1962b1bdc4ee8f95d129dfef85871ed997c",
+      "bytes": 19977,
+      "compile_AST": "PASS"
+    },
+    "src/trader/agent/brain/budget.py": {
+      "sha256": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+      "bytes": 18132,
+      "compile_AST": "PASS"
+    },
+    "src/trader_domain/brain_canary_schedule.py": {
+      "sha256": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+      "bytes": 1797,
+      "compile_AST": "PASS"
+    },
+    "src/trader/agent/brain/canary_schedule_history.py": {
+      "sha256": "676d838c62373d958dc723363e509752ce7f43cce4531d1792a735977d104a15",
+      "bytes": 10675,
+      "compile_AST": "PASS"
+    },
+    "tests/unit/service/test_brain_canary_backoff.py": {
+      "status": "NOT_YET_AUTHORED"
+    },
+    "tests/unit/brain/test_canary_schedule_history.py": {
+      "status": "NOT_YET_AUTHORED"
+    },
+    "tests/unit/brain/test_canary_budget_availability.py": {
+      "sha256": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+      "bytes": 16059,
+      "compile_AST": "PASS"
+    },
+    "tests/unit/brain/test_canary_schedule_ids.py": {
+      "status": "NOT_YET_AUTHORED"
+    }
+  },
+  "known_next": [
+    "Native schedule prefix joining still needs strict source eligibility refinements and controls; current first coherent history is not acceptance.",
+    "Single original Event/deadline owner and old receipt family rejection are syntactically in place; all static checks not yet run.",
+    "Budget child owns only additive method/new dedicated controls; no tests/imports/native by either author.",
+    "Four new dedicated tests not all authored; existing source/runtime/history-v1/record/factory/old tests held."
+  ],
+  "runtime": "UNRUN",
+  "Root": "Parent owns preservation/HANDOFF/Git/review/gates; exact8 ownership unchanged"
+}

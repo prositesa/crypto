@@ -1869,11 +1869,15 @@ def _check_primary_effect_completion_version(
         )
     if row.kind == PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND:
         return check_primary_effect_completion_v2(
-            row, debt, anchor, payload,
-            queries=queries, protection=None, head_sequence=head_sequence,
+            row,
+            debt,
+            anchor,
+            payload,
+            queries=queries,
+            protection=None,
+            head_sequence=head_sequence,
         )
     raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_KIND_CHANGED")
-
 
 
 type _PrimaryEffectReplayEntry = tuple[
@@ -1892,34 +1896,46 @@ class _PrimaryQueryFullData:
 
 
 def _make_primary_query_completion_access() -> tuple[
-    Callable[[object], None],
-    Callable[["PaperRiskRepository", WriterConnection, object | None], _PrimaryQueryFullData | None],
+    Callable[[], None],
+    Callable[
+        ["PaperRiskRepository", WriterConnection, object | None], _PrimaryQueryFullData | None
+    ],
 ]:
     """One defining Store completion; the retained operation is read-only thereafter."""
     modules, system = sys.modules, sys
     kind_of, fields_of, any_true, paired = type, vars, any, zip
     function_kind, module_kind = FunctionType, ModuleType
     error_kind, data_kind = RepositoryConflictError, _PrimaryQueryFullData
-    binding: list[tuple[Any, ...]] = []
+    binding: tuple[Any, ...] | None = None
 
-    def declare(reader: object) -> None:
+    def declare() -> None:
+        nonlocal binding
         module = modules.get("trader.store.repos.paper")
-        if kind_of(module) is not module_kind or binding or kind_of(reader) is not function_kind:
+        if kind_of(module) is not module_kind or binding:
             raise error_kind("PAPER_PRIMARY_QUERY_DEFINING_COMPLETION_REQUIRED_ONCE")
         scope = fields_of(module)
+        reader = scope.get("_native_query_completion_inputs")
+        if kind_of(reader) is not function_kind:
+            raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
+        checked_reader: Any = reader
         if (
             system.modules is not modules
             or scope.get("_native_query_completion_inputs") is not reader
-            or reader.__globals__ is not scope
-            or reader.__name__ != "_native_query_completion_inputs"
+            or checked_reader.__globals__ is not scope
+            or checked_reader.__name__ != "_native_query_completion_inputs"
             or scope.get("_NATIVE_PAPER_ISSUER") is not None
         ):
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
-        binding.append((
-            module, scope, reader, reader.__code__, reader.__closure__,
-            tuple(cell.cell_contents for cell in reader.__closure__ or ()),
-            reader.__defaults__, reader.__kwdefaults__,
-        ))
+        binding = (
+            module,
+            scope,
+            reader,
+            checked_reader.__code__,
+            checked_reader.__closure__,
+            tuple(cell.cell_contents for cell in checked_reader.__closure__ or ()),
+            checked_reader.__defaults__,
+            checked_reader.__kwdefaults__,
+        )
 
     def full_data(
         self: "PaperRiskRepository", writer: WriterConnection, delivery: object | None = None
@@ -1928,7 +1944,7 @@ def _make_primary_query_completion_access() -> tuple[
             if delivery is None:
                 return None
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
-        module, scope, reader, code, closure, cells, defaults, keywords = binding[0]
+        module, scope, reader, code, closure, cells, defaults, keywords = binding
         if (
             system.modules is not modules
             or modules.get("trader.store.repos.paper") is not module
@@ -1941,7 +1957,10 @@ def _make_primary_query_completion_access() -> tuple[
             or reader.__closure__ is not closure
             or reader.__defaults__ is not defaults
             or reader.__kwdefaults__ is not keywords
-            or any_true(cell.cell_contents is not value for cell, value in paired(closure or (), cells, strict=True))
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(closure or (), cells, strict=True)
+            )
         ):
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
         value = reader(writer, self, delivery)
@@ -1956,7 +1975,6 @@ _DECLARE_NATIVE_PRIMARY_QUERY_COMPLETION, _native_primary_query_full_data = (
     _make_primary_query_completion_access()
 )
 del _make_primary_query_completion_access
-
 
 
 class PaperRiskRepository:
@@ -2265,12 +2283,16 @@ class PaperRiskRepository:
             raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED")
         queries = (
             self._completion_queries(writer, expected.dispatch_key, head)
-            if actual.kind == PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND else ()
+            if actual.kind == PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND
+            else ()
         )
         completed = _check_primary_effect_completion_version(
-            actual, origin, anchor,
+            actual,
+            origin,
+            anchor,
             AuditLog(writer, self.owner.clock).payload(actual.audit_sequence),
-            queries=queries, head_sequence=head.sequence,
+            queries=queries,
+            head_sequence=head.sequence,
         )
         prior = self._effect_index.get(publication_id)
         if expected is None or prior is None or prior[0] != origin.sequence or prior[1] != expected:
@@ -2314,7 +2336,10 @@ class PaperRiskRepository:
         if event.kind == PAPER_RISK_EVENT_KIND:
             entry = self._effect_publication_entry(event)
             query_entry = self._effect_query_entry(event)
-        elif event.kind in {PAPER_PRIMARY_EFFECT_COMPLETION_KIND, PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND}:
+        elif event.kind in {
+            PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+            PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+        }:
             entry = self._effect_completion_entry(writer, event)
         writer.check_read_budget()
         if entry is not None:
@@ -3103,12 +3128,17 @@ class PaperRiskRepository:
                 queries = query_cache[key]
             anchors = writer.query(
                 "SELECT action,book,component,database_name,actor,risk_record_hash "
-                "FROM audit_log WHERE seq=?", (actual.audit_sequence,),
+                "FROM audit_log WHERE seq=?",
+                (actual.audit_sequence,),
             )
             anchor = anchors[0] if len(anchors) == 1 else None
             value = _check_primary_effect_completion_version(
-                actual, debt, anchor, audit.payload(actual.audit_sequence),
-                queries=queries, head_sequence=head.sequence,
+                actual,
+                debt,
+                anchor,
+                audit.payload(actual.audit_sequence),
+                queries=queries,
+                head_sequence=head.sequence,
             )
             if value.publication_id in completed:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED")
@@ -3116,7 +3146,6 @@ class PaperRiskRepository:
             completed[value.publication_id] = actual, value
         writer.check_read_budget()
         return completed
-
 
     def complete_primary_effect_pending(
         self,
@@ -3182,7 +3211,10 @@ class PaperRiskRepository:
             audit.sequence,
         )
 
-    _query_completion_data = _native_primary_query_full_data
+    def _query_completion_data(
+        self, writer: WriterConnection, delivery: object | None = None
+    ) -> _PrimaryQueryFullData | None:
+        return _native_primary_query_full_data(self, writer, delivery)
 
     def _completion_head(
         self, writer: WriterConnection, current: PaperRiskPublication
@@ -3205,7 +3237,9 @@ class PaperRiskRepository:
         if data is None or data.query.dispatch_key != key:
             return queries
         query = data.query
-        if query.event != head or any(item.event.event_id == query.event.event_id for item in queries):
+        if query.event != head or any(
+            item.event.event_id == query.event.event_id for item in queries
+        ):
             raise AuditIntegrityError("PAPER_PRIMARY_QUERY_PENDING_OVERLAY_CHANGED")
         return (*queries, query)
 
@@ -3222,11 +3256,11 @@ class PaperRiskRepository:
         data = self._query_completion_data(writer, delivery)
         if data is None or data.current is not self._publication or not writer.transaction_active:
             raise RepositoryConflictError("PAPER_PRIMARY_QUERY_ORIGINAL_FULL_REQUIRED")
-        query = data.query
-        key = query.dispatch_key
+        query, key = data.query, data.query.dispatch_key
         pending = self.primary_effects_pending(writer, data.current)
         original = tuple(
-            debt for debt in pending
+            debt
+            for debt in pending
             if debt.dispatch_key == key and debt.publication_id != query.event.event_id
         )
         if original != data.planned:
@@ -3250,14 +3284,26 @@ class PaperRiskRepository:
                 if not _is_primary_query(value.plan_origin_json) and all(
                     effect.kind in _RESERVATION_EFFECTS for effect in debt.effects
                 ):
-                    expected = derive_primary_effect_completion(actual.event_id, actual.audit_sequence, value)
-                    kind, action = PAPER_PRIMARY_EFFECT_COMPLETION_KIND, PAPER_PRIMARY_EFFECT_COMPLETION_ACTION
+                    expected = derive_primary_effect_completion(
+                        actual.event_id, actual.audit_sequence, value
+                    )
+                    kind, action = (
+                        PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+                        PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
+                    )
                 else:
                     expected = derive_primary_effect_completion_v2(
-                        actual.event_id, actual.audit_sequence, value,
-                        debt=actual, queries=queries, protection=None,
+                        actual.event_id,
+                        actual.audit_sequence,
+                        value,
+                        debt=actual,
+                        queries=queries,
+                        protection=None,
                     )
-                    kind, action = PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND, PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION
+                    kind, action = (
+                        PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+                        PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION,
+                    )
             except PaperPrimaryEffectRefusedError:
                 # Whole debt remains pending, including every PROTECT_FILL debt.
                 continue
@@ -3266,16 +3312,23 @@ class PaperRiskRepository:
                 raise RepositoryConflictError("PAPER_PRIMARY_QUERY_COMPLETION_DELIVERY_CHANGED")
             payload = loads_strict(expected.to_bytes())
             audit = AuditLog(writer, self.owner.clock).append_pending(action, payload, self.context)
-            row_id = outbox_pending(writer, self.owner.clock, self.context, kind, payload, audit.sequence)
+            row_id = outbox_pending(
+                writer, self.owner.clock, self.context, kind, payload, audit.sequence
+            )
             row = self._event(writer, row_id)
             anchors = writer.query(
                 "SELECT action,book,component,database_name,actor,risk_record_hash "
-                "FROM audit_log WHERE seq=?", (row.audit_sequence,),
+                "FROM audit_log WHERE seq=?",
+                (row.audit_sequence,),
             )
             anchor = anchors[0] if len(anchors) == 1 else None
             checked = _check_primary_effect_completion_version(
-                row, actual, anchor, audit.payload(row.audit_sequence),
-                queries=queries, head_sequence=query.event.sequence,
+                row,
+                actual,
+                anchor,
+                audit.payload(row.audit_sequence),
+                queries=queries,
+                head_sequence=query.event.sequence,
             )
             if checked != expected:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_CHANGED")
@@ -3285,7 +3338,6 @@ class PaperRiskRepository:
         writer.check_read_budget()
         self._query_completion_data(writer, delivery)
         return tuple(written)
-
 
     def system_origin_pending(
         self, writer: WriterConnection, key: DispatchKey, current: PaperRiskPublication

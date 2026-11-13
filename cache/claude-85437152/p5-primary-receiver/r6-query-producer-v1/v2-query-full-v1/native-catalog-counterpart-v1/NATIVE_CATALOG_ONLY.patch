@@ -1,0 +1,34 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -5180,6 +5180,10 @@
+                 "_native_primary_stage_debts",
+                 "_primary_reservation_originals",
+                 "_primary_unknown_reservation",
++                "_publish_native_primary_query",
++                "_complete_primary_effects_with_query",
++                "_native_query_completion_inputs",
++                "_primary_query_completion_originals",
+             }:
+                 if (
+                     type(operation) is not FunctionType
+@@ -5317,6 +5321,9 @@
+         ("_native_primary_query_value", False),
+         ("_native_query_disposition_writer", False),
+         ("_publish_native_primary_query", True),
++        ("_complete_primary_effects_with_query", True),
++        ("_native_query_completion_inputs", False),
++        ("_primary_query_completion_originals", False),
+         ("_primary_read_check", True),
+         ("_read_native_primary_stage", True),
+         ("_native_primary_query_plan", True),
+@@ -5354,6 +5361,10 @@
+             "_native_primary_stage_debts",
+             "_primary_reservation_originals",
+             "_primary_unknown_reservation",
++            "_publish_native_primary_query",
++            "_complete_primary_effects_with_query",
++            "_native_query_completion_inputs",
++            "_primary_query_completion_originals",
+         }:
+             closure = operation.__closure__
+             if closure is None:

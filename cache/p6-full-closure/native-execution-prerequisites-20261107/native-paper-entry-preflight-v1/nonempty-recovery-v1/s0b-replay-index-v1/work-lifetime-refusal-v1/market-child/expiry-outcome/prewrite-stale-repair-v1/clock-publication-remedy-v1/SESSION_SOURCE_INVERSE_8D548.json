@@ -1,0 +1,20 @@
+{
+  "status": "SOURCE_SESSION_RETENTION_AND_GUARDS_PROJECTION_PASS_RUNTIME_UNRUN",
+  "original_sha256": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+  "candidate_sha256": "8d548c9443a40b10fac6f39e455ceba16996f9cea2c048d978ea78c2398b424f",
+  "entire_original_module_projected_inverse_exact": true,
+  "original_send_and_close_algorithm_and_error_identity_projection_exact": true,
+  "actual_changed_original_bodies": [
+    "SessionLoan.send",
+    "SessionLoan.aclose"
+  ],
+  "explicit_delta": "Retain exact preawait original bundle/session/lookup/storage/lock/ContextVar/Task; original body/error and close order retained, raw instance/link+defining guard shape checked before successful postawait getters/write; physical close remains independently callable under withdrawal. Closure guard additionally pins consumed metadata function code. No original-body exact claim for changed two.",
+  "runtime": "UNRUN",
+  "static_receipt": "SESSION_SOURCE_STATIC4.json",
+  "prior_defining_only_reviews": [
+    "SESSION_SOURCE_INVERSE_A188.json",
+    "SESSION_SOURCE_INVERSE_A506.json",
+    "independent-final-r1/SESSION_DEFINING_REVIEW.json"
+  ],
+  "preparation_failure": "First two-body author script refused formatted anchor before any candidate write; corrected unique multiline anchor."
+}

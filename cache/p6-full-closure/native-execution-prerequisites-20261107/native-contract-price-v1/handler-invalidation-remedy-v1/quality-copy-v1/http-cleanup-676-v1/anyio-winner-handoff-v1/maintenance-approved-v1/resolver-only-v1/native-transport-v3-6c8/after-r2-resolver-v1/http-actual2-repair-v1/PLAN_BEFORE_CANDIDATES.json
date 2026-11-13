@@ -1,0 +1,19 @@
+{
+  "status": "ROOT_CLARIFIED_KEEP_ALL_BASE_BYTES_CHANGE_TWO_ASSERTION_FUNCTIONS_ONLY",
+  "at": "2026-11-13T12:14:50.751000+00:00",
+  "cause_proof": "CAUSE_PROVENANCE_BEFORE_EDIT.json",
+  "cause_sha256": "edbc836cb0837dbda9982e6686faf01d7b97f3a4ed5601615f8d77184dab2994",
+  "AMD_FROM": "UNCHANGED cfe registrybase; R3b04 actual derivedrunner imageID is not a qualified replacementFROM",
+  "ARM_FROM": "UNCHANGED legacy7f47 bytes; no ARM imagebuild/run/emulation; native actualtarget f4a9 metadata only",
+  "changed_source_scope": [
+    "tests/unit/scaffold/test_linux_gate.py existing failedtargetassertion",
+    "tests/unit/scaffold/test_lock.py existing failedhistoricalreferenceassertion"
+  ],
+  "preserved": [
+    "scripts/linux_gate.py ENTIREBYTES",
+    "both original failed pytest IDs",
+    "every other original test/function AST",
+    "manifest,locks,policy,ages,allother56 dependency records,runnerDockerfile and execution policy"
+  ],
+  "controls": "Assert exact current2runtime target metadata independently pinned from retained actual reports; BASE_DIGESTS wholeoriginaldict exact. Assert original Oct9 acceptance and Oct15 historical text plus approved ANYIO solepin/cutoff/3day/currentage record. No altered data or weakselfequality."
+}

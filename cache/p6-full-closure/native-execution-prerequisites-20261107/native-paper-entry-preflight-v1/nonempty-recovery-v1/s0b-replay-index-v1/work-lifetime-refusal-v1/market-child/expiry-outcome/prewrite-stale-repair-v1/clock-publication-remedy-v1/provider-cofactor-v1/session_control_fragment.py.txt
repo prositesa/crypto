@@ -1,0 +1,340 @@
+@contextmanager
+def _session_control_monitor(
+    label: str,
+    callbacks: tuple[tuple[int, Any], ...],
+    events: tuple[tuple[Any, int], ...],
+    extra_events: list[tuple[Any, int]] | None = None,
+) -> Iterator[int]:
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next((index for index, value in enumerate(before) if value is None))
+    monitor.use_tool_id(tool, label)
+    try:
+        for event, callback in callbacks:
+            assert monitor.register_callback(tool, event, callback) is None
+        for code, mask in events:
+            assert monitor.get_local_events(tool, code) == 0
+            monitor.set_local_events(tool, code, mask)
+        yield tool
+    finally:
+        subject_error = sys.exception()
+        try:
+            for code, _mask in (*events, *(extra_events or ())):
+                monitor.set_local_events(tool, code, 0)
+            for event, _callback in callbacks:
+                monitor.register_callback(tool, event, None)
+            monitor.free_tool_id(tool)
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+        except Exception:
+            if subject_error is None:
+                raise
+
+
+def _session_loan_constructor_donor(self: Any, bundle: Any, original: Any) -> None:
+    """Compatible DATA mutation; this function never receives original authority."""
+    self._bundle = bundle
+    self._original = original
+    self._closed = False
+
+
+async def _actual_session_constructor_code_refusal(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source: Any = sys.modules["trader.sys.service.paper_clock"]
+    constructor, guard = (source._SessionLoan.__init__, source._require_original_clock_class)
+    saved, donor = (constructor.__code__, _session_loan_constructor_donor.__code__)
+    guard_code, monitor = (guard.__code__, sys.monitoring)
+    before = case.owner._capture_root()
+    calls: list[str] = []
+    refused: list[BaseException] = []
+    with monkeypatch.context() as patch:
+
+        def entered(actual: CodeType, _offset: int) -> None:
+            assert actual is donor
+            calls.append("constructor")
+
+        def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
+            if actual is guard_code and type(failure) is RuntimeError:
+                refused.append(failure)
+                patch.undo()
+
+        with _session_control_monitor(
+            "defining-session-constructor-donor0",
+            ((monitor.events.PY_START, entered), (monitor.events.RAISE, raised)),
+            ((donor, monitor.events.PY_START), (guard_code, monitor.events.RAISE)),
+        ):
+            patch.setattr(constructor, "__code__", donor)
+            with pytest.raises(
+                RuntimeError, match=r"^PAPER_CLOCK_ORIGINAL_SESSION_METHOD_REQUIRED$"
+            ) as captured:
+                await case.clock.service.calibrate_adapter()
+            assert refused == [captured.value]
+    assert calls == []
+    assert constructor.__code__ is saved
+    assert case.owner._capture_root() is before
+
+
+def _session_after_send_returned(values: tuple[Any, ...]) -> Any:
+    (
+        mode,
+        loans,
+        facts,
+        calls,
+        patch,
+        primary,
+        _provider,
+        send_code,
+        close_code,
+        _check_code,
+        _activate_code,
+        donor_type,
+    ) = values
+
+    def returned(actual: CodeType, _offset: int, _value: object) -> None:
+        if actual is send_code and (not facts["sent"]):
+            loan = sys._getframe(1).f_locals["self"]
+            loans.append(loan)
+            own = object.__getattribute__(loan, "__dict__")
+            facts["sent"] = True
+            if mode == "link":
+                patch.setitem(own, "_original", donor_type())
+            else:
+                saved = loan.send
+
+                def donated(*args: Any, **kwargs: Any) -> Any:
+                    calls.append("send")
+                    return saved(*args, **kwargs)
+
+                assert "send" not in own
+                patch.setitem(own, "send", donated)
+            if mode == "read_error":
+                raise primary
+        elif actual is close_code and loans:
+            assert sys._getframe(1).f_locals["self"] is loans[0]
+            assert object.__getattribute__(loans[0], "__dict__")["_closed"] is True
+            facts["closed"] = True
+
+    return returned
+
+
+def _session_after_send_checks(values: tuple[Any, ...]) -> tuple[Any, Any]:
+    (
+        mode,
+        loans,
+        facts,
+        _calls,
+        patch,
+        primary,
+        provider,
+        _send_code,
+        close_code,
+        check_code,
+        activate_code,
+        _donor_type,
+    ) = values
+
+    def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
+        if actual is check_code and facts["sent"] and (type(failure) is InvalidCommit):
+            facts["refused"] = True
+            if mode == "link":
+                patch.undo()
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        frame = sys._getframe(1)
+        if actual is activate_code and facts["sent"] and (mode == "read_error"):
+            origin = object.__getattribute__(provider, "__dict__")["_provider_origin"]
+            carrier_values = origin.__self__
+            assert type(carrier_values) is tuple
+            context, _reading, active, _services = carrier_values
+            row = active[id(context.get())]
+            facts["latched"] = (
+                row["read_failure"] is primary and type(row["refusal"]) is InvalidCommit
+            )
+        elif actual is close_code and loans:
+            assert frame.f_locals["self"] is loans[0]
+            if mode != "link":
+                assert "send" in object.__getattribute__(loans[0], "__dict__")
+            facts["close_entered"] = True
+            patch.undo()
+
+    return (raised, entered)
+
+
+@contextmanager
+def _damage_actual_session_after_send(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> Iterator[dict[str, Any]]:
+    """Mutate after the SAME actual warm-up send; retain the exact physical close."""
+    assert mode in {"send", "link", "read_error"}
+    source: Any = sys.modules["trader.sys.service.paper_clock"]
+    send, close = (source._SessionLoan.send, source._SessionLoan.aclose)
+    provider = case.clock._provider
+    activate = type(provider).activate
+    calibrate = type(case.clock._service._original).calibrate_adapter
+    check = inspect.getclosurevars(calibrate).nonlocals["session_current"]
+    namespace = type(case.clock._raw_client)._send.__globals__
+    primary = namespace["ExchangeReadError"](
+        "server_time",
+        namespace["local_outcome"](
+            namespace["OutcomeClass"].REJECTED, namespace["RULE_REQUEST_REFUSED"]
+        ),
+    )
+    send_code, close_code = (send.__code__, close.__code__)
+    check_code, activate_code, monitor = (check.__code__, activate.__code__, sys.monitoring)
+    calls: list[str] = []
+    loans: list[Any] = []
+    facts: dict[str, Any] = {
+        "sent": False,
+        "refused": False,
+        "close_entered": False,
+        "closed": False,
+        "latched": False,
+        "calls": calls,
+        "primary": primary,
+    }
+
+    class Donor:
+        def __getattribute__(self, name: str) -> object:
+            calls.append(name)
+            raise AssertionError("changed actual session link was consumed")
+
+    with monkeypatch.context() as patch:
+        callback_values = (
+            mode,
+            loans,
+            facts,
+            calls,
+            patch,
+            primary,
+            provider,
+            send_code,
+            close_code,
+            check_code,
+            activate_code,
+            Donor,
+        )
+        returned = _session_after_send_returned(callback_values)
+        raised, entered = _session_after_send_checks(callback_values)
+        with _session_control_monitor(
+            "actual-session-postawait-primary-and-close",
+            (
+                (monitor.events.PY_RETURN, returned),
+                (monitor.events.PY_START, entered),
+                (monitor.events.RAISE, raised),
+            ),
+            (
+                (send_code, monitor.events.PY_RETURN),
+                (close_code, monitor.events.PY_START | monitor.events.PY_RETURN),
+                (activate_code, monitor.events.PY_START),
+                (check_code, monitor.events.RAISE),
+            ),
+        ):
+            yield facts
+    assert source._SessionLoan.send is send
+    assert source._SessionLoan.aclose is close
+    assert type(provider).activate is activate
+
+
+async def _actual_session_postawait_refusals(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = case.owner._capture_root()
+    provider = case.clock._provider
+    origin = object.__getattribute__(provider, "__dict__")["_provider_origin"]
+    carrier_values = origin.__self__
+    assert type(carrier_values) is tuple
+    context, reading, active, _services = carrier_values
+    for mode in ("send", "link", "read_error"):
+        with _damage_actual_session_after_send(case, monkeypatch, mode) as facts:
+            if mode == "read_error":
+                with pytest.raises(type(facts["primary"])) as captured:
+                    await case.clock.service.calibrate_adapter()
+                assert captured.value is facts["primary"]
+            else:
+                with pytest.raises(InvalidCommit):
+                    await case.clock.service.calibrate_adapter()
+        assert facts["sent"]
+        assert facts["refused"]
+        assert facts["close_entered"]
+        assert facts["closed"]
+        assert facts["latched"] is (mode == "read_error")
+        assert facts["calls"] == []
+        assert case.owner._capture_root() is before
+        assert context.get() is None
+        assert reading.get() is False
+        assert not active
+
+
+async def _actual_session_bundle_after_innerawait_refusal(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A bundle-link donor at the actual INNER send return is refused inside Source."""
+    source: Any = sys.modules["trader.sys.service.paper_clock"]
+    send, close = (source._SessionLoan.send, source._SessionLoan.aclose)
+    send_code, close_code, monitor = (send.__code__, close.__code__, sys.monitoring)
+    before = case.owner._capture_root()
+    calls: list[str] = []
+    loans: list[Any] = []
+    inner: list[Any] = []
+    added: list[tuple[Any, int]] = []
+    tool_ref: list[int] = []
+    facts: dict[str, Any] = {"inner_returned": False, "refused": None, "closed": False}
+
+    class Donor:
+        def __getattribute__(self, name: str) -> object:
+            calls.append(name)
+            raise AssertionError("changed actual session bundle getter executed")
+
+    with monkeypatch.context() as patch:
+
+        def entered(actual: CodeType, _offset: int) -> None:
+            assert actual is send_code
+            if loans:
+                return
+            loan = sys._getframe(1).f_locals["self"]
+            own = object.__getattribute__(loan, "__dict__")
+            physical = own["_original"]
+            code = type(physical).send.__code__
+            loans.append(loan)
+            inner.append(physical)
+            added.append((code, monitor.events.PY_RETURN))
+            assert monitor.get_local_events(tool_ref[0], code) == 0
+            monitor.set_local_events(tool_ref[0], code, monitor.events.PY_RETURN)
+
+        def returned(actual: CodeType, _offset: int, _value: object) -> None:
+            if added and actual is added[0][0] and (not facts["inner_returned"]):
+                assert sys._getframe(1).f_locals["self"] is inner[0]
+                facts["inner_returned"] = True
+                patch.setitem(object.__getattribute__(loans[0], "__dict__"), "_bundle", Donor())
+            elif actual is close_code and loans:
+                assert sys._getframe(1).f_locals["self"] is loans[0]
+                assert object.__getattribute__(loans[0], "__dict__")["_closed"] is True
+                facts["closed"] = True
+
+        def unwound(actual: CodeType, _offset: int, failure: BaseException) -> None:
+            assert actual is send_code
+            if facts["inner_returned"] and isinstance(failure, RuntimeError):
+                facts["refused"] = failure
+                patch.undo()
+
+        with _session_control_monitor(
+            "actual-session-innerawait-bundle-donor0",
+            (
+                (monitor.events.PY_START, entered),
+                (monitor.events.PY_RETURN, returned),
+                (monitor.events.PY_UNWIND, unwound),
+            ),
+            (
+                (send_code, monitor.events.PY_START | monitor.events.PY_UNWIND),
+                (close_code, monitor.events.PY_RETURN),
+            ),
+            added,
+        ) as tool:
+            tool_ref.append(tool)
+            with pytest.raises(RuntimeError) as captured:
+                await case.clock.service.calibrate_adapter()
+            assert facts["refused"] is captured.value
+    assert facts["inner_returned"]
+    assert facts["closed"]
+    assert calls == []
+    assert case.owner._capture_root() is before

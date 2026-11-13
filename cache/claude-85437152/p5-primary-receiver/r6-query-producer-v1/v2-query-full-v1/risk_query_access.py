@@ -9,7 +9,7 @@ class _PrimaryQueryFullData:
 
 
 def _make_primary_query_completion_access() -> tuple[
-    Callable[[object], None],
+    Callable[[], None],
     Callable[["PaperRiskRepository", WriterConnection, object | None], _PrimaryQueryFullData | None],
 ]:
     """One defining Store completion; the retained operation is read-only thereafter."""
@@ -17,26 +17,31 @@ def _make_primary_query_completion_access() -> tuple[
     kind_of, fields_of, any_true, paired = type, vars, any, zip
     function_kind, module_kind = FunctionType, ModuleType
     error_kind, data_kind = RepositoryConflictError, _PrimaryQueryFullData
-    binding: list[tuple[Any, ...]] = []
+    binding: tuple[Any, ...] | None = None
 
-    def declare(reader: object) -> None:
+    def declare() -> None:
+        nonlocal binding
         module = modules.get("trader.store.repos.paper")
-        if kind_of(module) is not module_kind or binding or kind_of(reader) is not function_kind:
+        if kind_of(module) is not module_kind or binding:
             raise error_kind("PAPER_PRIMARY_QUERY_DEFINING_COMPLETION_REQUIRED_ONCE")
         scope = fields_of(module)
+        reader = scope.get("_native_query_completion_inputs")
+        if kind_of(reader) is not function_kind:
+            raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
+        checked_reader: Any = reader
         if (
             system.modules is not modules
             or scope.get("_native_query_completion_inputs") is not reader
-            or reader.__globals__ is not scope
-            or reader.__name__ != "_native_query_completion_inputs"
+            or checked_reader.__globals__ is not scope
+            or checked_reader.__name__ != "_native_query_completion_inputs"
             or scope.get("_NATIVE_PAPER_ISSUER") is not None
         ):
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
-        binding.append((
-            module, scope, reader, reader.__code__, reader.__closure__,
-            tuple(cell.cell_contents for cell in reader.__closure__ or ()),
-            reader.__defaults__, reader.__kwdefaults__,
-        ))
+        binding = (
+            module, scope, reader, checked_reader.__code__, checked_reader.__closure__,
+            tuple(cell.cell_contents for cell in checked_reader.__closure__ or ()),
+            checked_reader.__defaults__, checked_reader.__kwdefaults__,
+        )
 
     def full_data(
         self: "PaperRiskRepository", writer: WriterConnection, delivery: object | None = None
@@ -45,7 +50,7 @@ def _make_primary_query_completion_access() -> tuple[
             if delivery is None:
                 return None
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
-        module, scope, reader, code, closure, cells, defaults, keywords = binding[0]
+        module, scope, reader, code, closure, cells, defaults, keywords = binding
         if (
             system.modules is not modules
             or modules.get("trader.store.repos.paper") is not module

@@ -1,0 +1,73 @@
+{
+  "at": "2026-11-13T12:33:58.120740+00:00",
+  "source_before_sha256": "8fcae7c4fd512b8f3a3667b3e4986c17c8397d4f5b7d80cf86e0879c27af26cc",
+  "candidate_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+  "patch_sha256": "b2c946cc698db3a950ca1be4e4513d25014df5de0f72658370ab88509bcf6853",
+  "actual_red_sha256": "e1b705b32a1c128bbfc77e1c080bcf9e99428e4fe42f811c42a25428b87f9363",
+  "original_supplier_sha256": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45",
+  "actual_signature_AST_proof": {
+    "read_request": {
+      "method": "_request",
+      "positional_names": [
+        "self",
+        "operation",
+        "endpoint",
+        "params"
+      ],
+      "passed_positional_count": 4,
+      "declared_decorators": []
+    },
+    "read_signed": {
+      "method": "_signed",
+      "positional_names": [
+        "self",
+        "operation",
+        "request"
+      ],
+      "passed_positional_count": 3,
+      "declared_decorators": []
+    },
+    "read_admit": {
+      "method": "_admit",
+      "positional_names": [
+        "operation",
+        "budget",
+        "endpoint"
+      ],
+      "passed_positional_count": 3,
+      "declared_decorators": [
+        "staticmethod"
+      ]
+    },
+    "read_send": {
+      "method": "_send",
+      "positional_names": [
+        "self",
+        "operation",
+        "budget",
+        "ticket",
+        "request",
+        "via"
+      ],
+      "passed_positional_count": 6,
+      "declared_decorators": []
+    },
+    "read_interpret": {
+      "method": "_interpret",
+      "positional_names": [
+        "self",
+        "operation",
+        "budget",
+        "ticket",
+        "response",
+        "endpoint"
+      ],
+      "passed_positional_count": 6,
+      "declared_decorators": []
+    }
+  },
+  "exact_whole_byte_inverse": true,
+  "only_delta": "Remove extra client argument from retained staticmethod ReadClient._admit. Request/signed/send/interpret original instance dispatch arity all validated from actual supplier AST. Preserve operation/budget/endpoint and symbol_given=False for original empty Time params, no algorithm/math/guard/test change.",
+  "runtime": "UNRUN_AFTER_REPAIR",
+  "review": "NARROW_PENDING"
+}

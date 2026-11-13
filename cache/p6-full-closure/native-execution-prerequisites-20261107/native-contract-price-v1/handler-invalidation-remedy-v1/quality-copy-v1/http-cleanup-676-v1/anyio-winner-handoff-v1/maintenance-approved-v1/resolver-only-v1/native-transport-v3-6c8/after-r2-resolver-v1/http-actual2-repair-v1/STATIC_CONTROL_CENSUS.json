@@ -1,0 +1,157 @@
+{
+  "scope": "STATIC_AST_AND_LITERAL_DATA_CENSUS_ONLY_NOT_PYTEST_OR_RUNTIME",
+  "controls": [
+    {
+      "predicate": "exact_targets",
+      "mutation": "x86_64.image",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "x86_64.python",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "x86_64.pip",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "x86_64.glibc",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "aarch64.image",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "aarch64.python",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "aarch64.pip",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "aarch64.glibc",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "missing x86_64",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "missing aarch64",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "x86_64 legacy FROM substituted for actual runtime",
+      "result": "REFUSED_NOT_FAKE_EQUALITY"
+    },
+    {
+      "predicate": "exact_targets",
+      "mutation": "aarch64 legacy FROM substituted for actual runtime",
+      "result": "REFUSED_NOT_FAKE_EQUALITY"
+    },
+    {
+      "predicate": "exact_pin_change",
+      "mutation": "name",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_pin_change",
+      "mutation": "from",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_pin_change",
+      "mutation": "to",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_pin_change",
+      "mutation": "sha256",
+      "result": "DIFFERENT_LITERAL_DICT_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_AnyIO_age_record",
+      "mutation": "name",
+      "result": "DIFFERENT_LITERAL_LIST_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_AnyIO_age_record",
+      "mutation": "version",
+      "result": "DIFFERENT_LITERAL_LIST_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_AnyIO_age_record",
+      "mutation": "wheel",
+      "result": "DIFFERENT_LITERAL_LIST_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_AnyIO_age_record",
+      "mutation": "sha256",
+      "result": "DIFFERENT_LITERAL_LIST_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_AnyIO_age_record",
+      "mutation": "upload_time",
+      "result": "DIFFERENT_LITERAL_LIST_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_AnyIO_age_record",
+      "mutation": "yanked",
+      "result": "DIFFERENT_LITERAL_LIST_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "exact_AnyIO_age_record",
+      "mutation": "index_sha256_matches_lock",
+      "result": "DIFFERENT_LITERAL_LIST_REFUSED_BY_ASSERTION"
+    },
+    {
+      "predicate": "current_approved_policy_literal",
+      "mutation": "age_reference_date changed to historical/wrong value",
+      "result": "REFUSED_BY_DIRECT_LITERAL_ASSERTION"
+    },
+    {
+      "predicate": "current_approved_policy_literal",
+      "mutation": "uploaded_prior_to changed to historical/wrong value",
+      "result": "REFUSED_BY_DIRECT_LITERAL_ASSERTION"
+    },
+    {
+      "predicate": "current_approved_policy_literal",
+      "mutation": "min_release_age_days changed to historical/wrong value",
+      "result": "REFUSED_BY_DIRECT_LITERAL_ASSERTION"
+    },
+    {
+      "predicate": "current_approved_policy_literal",
+      "mutation": "accepted_by_user changed to historical/wrong value",
+      "result": "REFUSED_BY_DIRECT_LITERAL_ASSERTION"
+    },
+    {
+      "predicate": "current_approved_policy_literal",
+      "mutation": "accepted_on changed to historical/wrong value",
+      "result": "REFUSED_BY_DIRECT_LITERAL_ASSERTION"
+    }
+  ],
+  "count": 28,
+  "unchanged_existing_execution_policy_controls": [
+    "test_the_build_passes_the_pinned_base_and_the_compile_mode",
+    "test_the_arm64_spot_tests_exist",
+    "test_the_arm64_spot_check_needs_a_report_and_refuses_any_skip",
+    "test_the_arm64_command_judges_the_report_of_its_spot_tests",
+    "test_arm64_spot_list_pins_atomic_batch_keys_and_signers"
+  ],
+  "unchanged_full_module_proof": "SOURCE_SCOPE_PROOF.json",
+  "both_failed_pytest_ids_preserved": true,
+  "no_newtest_orhelper_framework": true,
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-13T12:02:32.751530+00:00",
+  "status": "PHYSICAL_FIVE_EXACT_INTEGRATED_SOURCE_REVIEW_CLOSED_RUNTIME_UNRUN",
+  "base_commit": "3da79b1372c6fd0d9419950d1c210ce702041980",
+  "pin_sha256": "028ba59c67d96081ac4aaa59a8c7dbe5a13c625d775c751733fb8a2ed47161ad",
+  "independent_review_sha256": "a79e579f58d77fd38ce11eea2d87e21dc2095220f813a0ddf2d5840c3c42773a",
+  "mypy15_sha256": "764c486afe409e2060f9e3e99f286a637458a3eb2343c2efa2626ee807f1a632",
+  "original_patch_sha256": "a8a29d42e784d0f4b9851cf881c1537f957088cadad9876dde4fa140b962aa43",
+  "LF_patch_sha256": "1c63b932b5c131603cb2418cabbbb95d2e37f243f687c63c337bdd3bd10b6fc5",
+  "exact_files": {
+    "src/trader/risk/memory_store.py": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "src/trader/risk/native_paper.py": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "src/trader/admin/ctl/clock_service.py": "8fcae7c4fd512b8f3a3667b3e4986c17c8397d4f5b7d80cf86e0879c27af26cc",
+    "src/trader/sys/service/paper_clock.py": "732de55882327c60aa9468712277eb0eec4b4e988909c92373d741bca97cbe4e",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "449d47328719c0130181582f7740c85af82e0c4ad878bad9f2dde75f23172910"
+  },
+  "prep_failures": [
+    "ROOT_APPLY_CHECK_PATH_PREPARATION_FAILURE.json",
+    "ROOT_APPLY_STDIN_PREPARATION_FAILURE.json"
+  ],
+  "prep_cause": "Git path form then CRLF diff envelope; same original/candidate source hashes held, LF envelope only. No assertion/gate/source change to pass."
+}

@@ -1,0 +1,1194 @@
+{
+  "format": "p6.http-admission.strict-repair-integrated-six.independent-source-review.v1",
+  "utc": "2026-11-13T12:33:18.131374+00:00",
+  "reviewer": "/root/canary_context_author; NONAUTHOR of all6 changed paths",
+  "disposition": "OPEN1_SOURCE_ONLY",
+  "source_commit_reported_by_root": "a9579ce1a74f6c0e56fef5590100cc47c78be95b",
+  "source_tree_reported_by_root": "914da78667df54e4243116e569cc60ec7986945a",
+  "archive_count_reported_by_root": 2503,
+  "inputs": {
+    "frozen6_sha256": "6365449a2f42637ebec8a3e088153c91c91b3234b12e495e5e1ef186a5826eaa",
+    "source_commit_receipt_sha256": "33980834d5cc2379a94eca36ce43d7bc474c042400ca6ec72999f0261eede60a",
+    "author4_checkpoint_sha256": "9d473d5f8ac5adab4396f7b0cad694fe5b13e0fb12c5c32bf1b0a91f690f3772",
+    "author4_proof_sha256": "1981a327c9855a4ccd33d41409903d085f852c8b45009f1e0c754e0c696d4a4c",
+    "author4_static_reported": "c26b9c7256f0f7bbc98eff4f2bbcde82beb9839aff6066144a0f9a3a6532f7a6",
+    "architecture2_proof_sha256": "cc08399ebef3180f974cc695cc689f68fc467118d9b4eeebb5b1f13ac8e661fb",
+    "architecture2_static_reported": "eb881ecab9b49e0f6e497ba421275eedfac9a55587ab74588e0c6f56a58360f4",
+    "reused_full_original_integrated_review_sha256": "3a2bbfc23260db53dbf46945b345c5ba8a37f8b647b28eaa3dfdba8e41260f55",
+    "effective_plan_inputs_reused": {
+      ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/SECURITY.md": "ac206cc2e0a38d4a10fb77ed6bd167cc3526f45b9a27f460f2f7a091fae0f9ae"
+    },
+    "root_policy_correction": "Root withdrew the unqualified cookie-only lost-raw rotation exception. Original current cookie AND old valid CSRF are required; raw-lost recovery uses genuine one-use re-pair. Only initial one-use capability exchange is inherent L12 bootstrap."
+  },
+  "all_six_independently_hash_verified_before_and_after": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "7775015b6c2da7e13ba88fb2107bd2ebd93609883ad47eb4bfa84eba57f705ad"
+  },
+  "original_ten_independently_hash_verified": {
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "tests/unit/domain/test_portal_security.py": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130",
+    "tests/unit/domain/test_portal_devices.py": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "tests/unit/dash/test_device_sources.py": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0"
+  },
+  "unchanged_scanner_helpers": {
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "reviewed_declarations": {
+    "src/trader_domain/portal_http_prelude.py": [
+      {
+        "name": "WriteMethod",
+        "line": 17,
+        "end_line": 20,
+        "ast_sha256": "5f4e74b206c0babb43ed108b72674d1e53ec68f7ddc0987dbd8088932c188927"
+      },
+      {
+        "name": "PreludeStage",
+        "line": 23,
+        "end_line": 25,
+        "ast_sha256": "a92907b2e4ac16a618698c34859e1733b74bdc5254548cd3c536df25c12d8279"
+      },
+      {
+        "name": "WritePrelude",
+        "line": 29,
+        "end_line": 37,
+        "ast_sha256": "b2bf191961f4bdac2d7563f04e1a66c74bdcc3ace72f6bd30824af7b1856d24e"
+      },
+      {
+        "name": "_native_write_facts",
+        "line": 55,
+        "end_line": 72,
+        "ast_sha256": "d4dc8bd119e2a66723a1e647436a2126df73561b2976225987c600e17a420c6a"
+      },
+      {
+        "name": "write_prelude",
+        "line": 75,
+        "end_line": 99,
+        "ast_sha256": "8add90efface5405ee3aa6a3959f69f1b22ee8815c52587aaf5a534793b05842"
+      }
+    ],
+    "src/trader_dash/security.py": [
+      {
+        "name": "AdmissionReason",
+        "line": 48,
+        "end_line": 56,
+        "ast_sha256": "7e73527d2930b6bc56155532b25e6db1e405e9efdf8256e10afe2210a9bba9e7"
+      },
+      {
+        "name": "_status",
+        "line": 62,
+        "end_line": 69,
+        "ast_sha256": "8b5d7f03b8afcc98f703dadac0cd49720a912f1c8a2625dda43e10a46607d4d2"
+      },
+      {
+        "name": "SecurityEvent",
+        "line": 73,
+        "end_line": 76,
+        "ast_sha256": "a78cefcc9242bb2a135db14943774daebe24b3c008c30bdd3db7e45bfb460d93"
+      },
+      {
+        "name": "AdmissionRefusedError",
+        "line": 79,
+        "end_line": 84,
+        "ast_sha256": "edc970e0d4fe9f346281af66e207eb9c44901e422c092710dec84e4e952c15c3"
+      },
+      {
+        "name": "_SourceHeldError",
+        "line": 87,
+        "end_line": 89,
+        "ast_sha256": "fd8146b4d9bb62574853da7591a2e92452eb5ef213ff57553a1f09966f37f647"
+      },
+      {
+        "name": "_BodyRefusedError",
+        "line": 92,
+        "end_line": 93,
+        "ast_sha256": "591aca6be74dd6ed5ee5dc780c2b3cdb628c957b97b172b182647faa2c62effe"
+      },
+      {
+        "name": "PrivateDeviceReply",
+        "line": 97,
+        "end_line": 100,
+        "ast_sha256": "4daf6f01769a2a4d41a82b5f48ad6e9688e6f8a0a152960b4d0af0e4c43f43e5"
+      },
+      {
+        "name": "_Definition",
+        "line": 104,
+        "end_line": 135,
+        "ast_sha256": "f573314c5beba24060f406d11678e8d9bfa5a111a3c3d19e81898a19dba57ce3"
+      },
+      {
+        "name": "_pairs",
+        "line": 186,
+        "end_line": 192,
+        "ast_sha256": "2379090b6da08c64d87d8481080baac59490b3e9d2b2aed9739e7858853ae298"
+      },
+      {
+        "name": "_constant",
+        "line": 195,
+        "end_line": 196,
+        "ast_sha256": "0d664a2614d0a89e810346f6c7dabba77ef9c72414bdf845257c13108ccc2aa9"
+      },
+      {
+        "name": "_body",
+        "line": 199,
+        "end_line": 207,
+        "ast_sha256": "994886e0764fb5a262ba6ff36a5bf6a44b928cea4563ec7dd6759c6ecea5ab80"
+      },
+      {
+        "name": "PortalSecurity",
+        "line": 210,
+        "end_line": 456,
+        "ast_sha256": "21c2d6a9132ec08d0575fa3dbb9776b35671e84835e818e6c98a2b33a78ada23"
+      }
+    ],
+    "tests/unit/domain/test_portal_http_prelude.py": [
+      {
+        "name": "facts",
+        "line": 17,
+        "end_line": 29,
+        "ast_sha256": "785ef38162e61217111a9a842c47373e63681c0b031abe9ad3f8cf8c04dd500f"
+      },
+      {
+        "name": "test_original_missing_or_unpaired_is_pending_never_an_accepted_flag",
+        "line": 33,
+        "end_line": 40,
+        "ast_sha256": "4e7a42326a8cce6a49c944fb65088f24b4496809fbf5adfbd7af011d53a92760"
+      },
+      {
+        "name": "test_original_grammar_and_first_refusal_are_delegated",
+        "line": 56,
+        "end_line": 66,
+        "ast_sha256": "221f1ad4d8c99ae4c8d66c969f7aec2f55e594a193691edfda0c996becb86c97"
+      },
+      {
+        "name": "test_exact_route_method_precedes_origin_after_host_client",
+        "line": 70,
+        "end_line": 84,
+        "ast_sha256": "cc4da04a1b3c6548dd880364bf35508a40e177d6c0b473981f05c909eab59735"
+      },
+      {
+        "name": "test_each_closed_write_method_still_waits_for_actual_csrf",
+        "line": 88,
+        "end_line": 91,
+        "ast_sha256": "1d0a49d48123d2f1a1ec62d5bc6c0221f47b5c0b22dd77e4891f8a9e6e0f27af"
+      },
+      {
+        "name": "test_no_read_or_health_kind_can_bypass_the_write_only_boundary",
+        "line": 103,
+        "end_line": 108,
+        "ast_sha256": "12f3492cd7c67dd652ef984acdde458a9c7942254d386c16824e7f20c3180a8f"
+      },
+      {
+        "name": "test_original_full_plaintext_policy_remains_unchanged_and_refuses_none",
+        "line": 111,
+        "end_line": 118,
+        "ast_sha256": "c7d2e5822be0ae17c78f6003fa39c958a4c7d8969cdaab43baf88f50b9c6e75a"
+      }
+    ],
+    "tests/unit/dash/test_security.py": [
+      {
+        "name": "owners",
+        "line": 37,
+        "end_line": 46,
+        "ast_sha256": "8664a431ae6f1c88f27635f611d7e275bf0d8f3050fbead307f2d1be5c5156ae"
+      },
+      {
+        "name": "paired",
+        "line": 49,
+        "end_line": 59,
+        "ast_sha256": "50177157478e3a46d2af253e24509f1ef1a0cba35c428bcbf91701ed79306635"
+      },
+      {
+        "name": "test_actual_pair_hash_and_ordinary_write_scope_without_persistent_seen",
+        "line": 62,
+        "end_line": 73,
+        "ast_sha256": "8301f0f461db5913a342bc500ba30d2e94078021848c30be2435b98c70626acd"
+      },
+      {
+        "name": "test_missing_unpaired_and_real_hash_mismatch_preserve_first_refusal",
+        "line": 85,
+        "end_line": 104,
+        "ast_sha256": "61abfbcbe12d30908977aa2f1b7a8e6ca29ddc3fa0ab87fc5726b709f30fbb53"
+      },
+      {
+        "name": "test_metadata_refuses_before_pair_state_or_entropy_changes",
+        "line": 116,
+        "end_line": 132,
+        "ast_sha256": "d7e3cc6c227ffb80367414a432c9e9034a91e2432d24ca51389114b61da43961"
+      },
+      {
+        "name": "test_rotation_requires_old_hash_and_keeps_current_browser_token",
+        "line": 135,
+        "end_line": 155,
+        "ast_sha256": "3fb2d6fcb913486d41d031fa6a5d01a352cde279cf374d00f46d6a45f5e663fa"
+      },
+      {
+        "name": "test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write",
+        "line": 158,
+        "end_line": 171,
+        "ast_sha256": "de87786464e0c65974df5745994d05e9be9f315c6b08b56995b3bbf14816c3c8"
+      },
+      {
+        "name": "test_revocation_inside_actual_scope_is_rechecked_before_private_completion",
+        "line": 174,
+        "end_line": 186,
+        "ast_sha256": "a5e488fd8119562b976f8a7516092505a6a166c01c6657418c68581995c25d0b"
+      },
+      {
+        "name": "test_source_definition_replacement_is_refused_before_foreign_call",
+        "line": 189,
+        "end_line": 213,
+        "ast_sha256": "1cf3a06118ec48c94dc03818d8f2f29c6268c1fa99635a2d9224e627f8d1472f"
+      },
+      {
+        "name": "test_malformed_bounded_code_values_reach_original_global_attempt_counter",
+        "line": 217,
+        "end_line": 229,
+        "ast_sha256": "26b3ca1b98c455c33f81a6f6932d8b1b539c5a9f9acbb89e355affbd9462a024"
+      },
+      {
+        "name": "test_http_failures_keep_original_global_lockout_across_code_reissue",
+        "line": 232,
+        "end_line": 249,
+        "ast_sha256": "c5dfb915920d97d8bc1b0f8ba9665b325758bff92fcc24f7bdc729dccc521c45"
+      },
+      {
+        "name": "test_pair_expiry_and_replay_remain_original_one_use_policy",
+        "line": 253,
+        "end_line": 270,
+        "ast_sha256": "0d1ee4e128b4c13e05014a3cdc09dd669ca7a8948c8416c31b7641e23a05883a"
+      },
+      {
+        "name": "test_rotation_has_no_general_write_route_or_body_exemption",
+        "line": 286,
+        "end_line": 301,
+        "ast_sha256": "3d3e7cb1cbd69ad2f158de074645201ca526bbb5f124c45a18c005d5e07d6a95"
+      },
+      {
+        "name": "test_invalid_pair_envelope_never_reaches_original_attempt_state",
+        "line": 316,
+        "end_line": 326,
+        "ast_sha256": "909f7d831c34707b1cedbb750bd698d2c61478350d2914fcc4fc8024d2bdf15e"
+      },
+      {
+        "name": "test_rotation_and_ordinary_write_reject_actual_inactive_device",
+        "line": 330,
+        "end_line": 351,
+        "ast_sha256": "45f8ae4ef31624e4c98a5ce63e2aeb1c5406034fe825e2406ff498a281034e6c"
+      },
+      {
+        "name": "test_revoke_is_protected_and_only_original_target_is_committed",
+        "line": 354,
+        "end_line": 366,
+        "ast_sha256": "3bc12db35a011feee68526ee4f469da85781c6ec9624a70db43f8549a63e7cb5"
+      },
+      {
+        "name": "test_self_revoke_commits_and_refuses_stale_completion_without_replay",
+        "line": 369,
+        "end_line": 377,
+        "ast_sha256": "99c1bebd1a0b37113c51e89faa56f2e0d39248047562bf77f096ab79758a6cf4"
+      },
+      {
+        "name": "test_unknown_effect_primary_is_preserved_after_currentness_refusal",
+        "line": 381,
+        "end_line": 417,
+        "ast_sha256": "d472dfcecce03d98402dc38063081beafc4c268a3bc94a5bc20d324780e8b73c"
+      },
+      {
+        "name": "test_instance_operation_shadow_refuses_before_foreign_call_and_restores",
+        "line": 420,
+        "end_line": 443,
+        "ast_sha256": "a59e0932a57f80c45804c094db153102460cfca6eca8b3786a1095850db07d89"
+      },
+      {
+        "name": "test_redacted_event_backlog_has_explicit_loss_accounting_and_no_private_payload",
+        "line": 446,
+        "end_line": 463,
+        "ast_sha256": "8f6693a4bb191c5ec53cdb45c8516ec41a5d92477f8e2a33e48c49dca32fa9e6"
+      },
+      {
+        "name": "test_actual_revocation_at_private_encoding_refuses_committed_reply_without_replay",
+        "line": 467,
+        "end_line": 522,
+        "ast_sha256": "fcd8d9be69fe5c61a29a5db759934bebaf7bbf17cdc53b842bd31b2c8770fec2"
+      },
+      {
+        "name": "test_actual_revoked_row_active_shadow_is_refused_before_foreign_delegate_and_effect",
+        "line": 525,
+        "end_line": 583,
+        "ast_sha256": "d4178227669fb6245759b96f76166efa789793ecb4bc19eb788c586a5a81bf50"
+      },
+      {
+        "name": "test_same_original_first_refusal_code_is_checked_before_foreign_grammar_and_effect",
+        "line": 593,
+        "end_line": 650,
+        "ast_sha256": "4824bb4b25e1686a523ef2483c867fbba9358226e6705301e4f28e48a1d5b646"
+      },
+      {
+        "name": "test_rotation_requires_actual_old_csrf_before_entropy_hash_revision_or_private_reply",
+        "line": 660,
+        "end_line": 689,
+        "ast_sha256": "b6203c9f391346192ded91f7a507435833a0a757331e29b4f545ddc53c422e28"
+      },
+      {
+        "name": "test_lost_raw_recovery_requires_genuine_operator_one_use_repair_without_cookie_bypass",
+        "line": 692,
+        "end_line": 724,
+        "ast_sha256": "6a57e1d55fc5ac44dcc3c94750b555b766963f2da30f0b877f4f630774593865"
+      }
+    ],
+    "tests/architecture/rules/scope_portal.py": [
+      {
+        "name": "pinned_portal_http_stream_grants",
+        "line": 41,
+        "end_line": 52,
+        "ast_sha256": "c6710364dccb51ae19f8ebe58586f523e09a58c62a06e49c43e3dd945baab797"
+      }
+    ],
+    "tests/architecture/test_tripwires.py": [
+      {
+        "name": "_render",
+        "line": 281,
+        "end_line": 282,
+        "ast_sha256": "a2630107dc487f1bffc69b7d7270c7b20cbae9ba0406d4f1b932c21098f87cf1"
+      },
+      {
+        "name": "_packages",
+        "line": 285,
+        "end_line": 289,
+        "ast_sha256": "466c09b8bf26ec7b94746e61c4aac397e353fbf6369e9f1ab668153222586fbc"
+      },
+      {
+        "name": "test_the_scans_look_at_real_files",
+        "line": 292,
+        "end_line": 295,
+        "ast_sha256": "74089362e423455c06a9925dfd556ac011a80a3b57b899a03c6b6b35a5d3cc51"
+      },
+      {
+        "name": "test_no_host_clock_read_outside_the_clock_module",
+        "line": 301,
+        "end_line": 311,
+        "ast_sha256": "9b829159d9c6bd57c45ff8ffcb8ecba98ab31135e05d015dab564ab9dfbff284"
+      },
+      {
+        "name": "test_the_clock_module_really_reads_the_host_clock",
+        "line": 314,
+        "end_line": 320,
+        "ast_sha256": "d3ad14ae107f7b7fa8251c0deff756fdc2dd870812857c86ad6f8097bd7e30f6"
+      },
+      {
+        "name": "test_every_text_open_and_decode_names_utf8",
+        "line": 326,
+        "end_line": 327,
+        "ast_sha256": "c96368d0911304e6bc3011559e502415c073c009b23db8867da0828b83977c4e"
+      },
+      {
+        "name": "test_the_encoding_scan_recognises_real_opens",
+        "line": 330,
+        "end_line": 334,
+        "ast_sha256": "69e303bbe6f382ce1c04ce0d9e71891e93857102c03d3bb995354d991cd108c1"
+      },
+      {
+        "name": "test_no_float_in_a_money_field",
+        "line": 340,
+        "end_line": 341,
+        "ast_sha256": "8824b5ab40aab156022c86e858a4c6e84a223b99a2d3a02566bb182b19d291ca"
+      },
+      {
+        "name": "test_step_1b_scope_law_holds_in_src",
+        "line": 347,
+        "end_line": 357,
+        "ast_sha256": "2b2355ec867b90e5a2a8344092c831d34e5ad534c65d1ac7c451d84858bc3364"
+      },
+      {
+        "name": "test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+        "line": 360,
+        "end_line": 367,
+        "ast_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f"
+      },
+      {
+        "name": "test_phase_2_grants_name_a_file_that_exists_and_a_document",
+        "line": 370,
+        "end_line": 374,
+        "ast_sha256": "15107c74ef20aeefa5ae44629424459a458e0cfbda7f1f668af3724daaa8ea34"
+      },
+      {
+        "name": "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+        "line": 377,
+        "end_line": 420,
+        "ast_sha256": "6a263ba8c8dd53cf708804714a3177494b4e9a4737339128e23cb437b63bc229"
+      },
+      {
+        "name": "test_phase_3_grants_name_a_file_that_exists_and_a_document",
+        "line": 423,
+        "end_line": 428,
+        "ast_sha256": "951725e0cb6e41b13faea1c8294057b6a762ebfa9aab58e4b3aa8a340f1d92f5"
+      },
+      {
+        "name": "test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding",
+        "line": 431,
+        "end_line": 433,
+        "ast_sha256": "9a23cf65bfd057c96a634930c8258fec28a39409be31d2e83420a59fb456775d"
+      },
+      {
+        "name": "test_phase_2_grants_hold_no_process_and_no_stream_grant",
+        "line": 436,
+        "end_line": 437,
+        "ast_sha256": "cf223ef20388dd3a124895694d24d33d8dbc34a3de5f06b06b6367fda20c0df5"
+      },
+      {
+        "name": "test_the_phase_2_later_phase_grants_are_the_four_interfaces_it_delivers",
+        "line": 440,
+        "end_line": 456,
+        "ast_sha256": "7b850f5dc10b522147673da13715f95660153c6cf2e29e5da4ba55b35c774e2e"
+      },
+      {
+        "name": "test_nothing_that_trades_is_granted",
+        "line": 459,
+        "end_line": 508,
+        "ast_sha256": "5a6fdd99f33caeeead304345cffa87bdbdbfd0b45bf9942984246ea77f5710a0"
+      },
+      {
+        "name": "_may_hold_code",
+        "line": 511,
+        "end_line": 513,
+        "ast_sha256": "8b71a5dff190ec1eac159e37b6d1c619f8a4b2dd82075ac1f37eb3a20006fd77"
+      },
+      {
+        "name": "test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses",
+        "line": 516,
+        "end_line": 531,
+        "ast_sha256": "ff2e013838ea8611e14943a4fbeea10d19b5be94e293931669c4c22e440416a2"
+      },
+      {
+        "name": "test_phase_2_packages_exist_and_are_not_step_1b_packages",
+        "line": 534,
+        "end_line": 536,
+        "ast_sha256": "907e97aa19875e2ff5c4c3759c1a81225f272ac2290bd5a511d0a8ead21e735c"
+      },
+      {
+        "name": "test_phase_3_packages_are_new_and_the_market_data_package_exists",
+        "line": 539,
+        "end_line": 545,
+        "ast_sha256": "a51153c9313052ddc51806a266959c596071f94936b112658e315bb550da4322"
+      },
+      {
+        "name": "test_phase_4_grants_name_a_file_that_exists_and_a_document",
+        "line": 551,
+        "end_line": 557,
+        "ast_sha256": "4daa78979f5c31f34d6fd804e5ad49aa6cbda1998d0f72a3b8d9c9fb04cce60d"
+      },
+      {
+        "name": "test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+        "line": 560,
+        "end_line": 572,
+        "ast_sha256": "6c8e5892a9ef277529f5dbb862b69fbd72b5e13710201e143b26c00289103982"
+      },
+      {
+        "name": "test_the_phase_4_package_names_phase_4_in_its_docstring",
+        "line": 575,
+        "end_line": 582,
+        "ast_sha256": "48dfc34c2dc243913a71c704c9f269ded7bb435e59fa04a605e1d24a26960817"
+      },
+      {
+        "name": "test_phase_4_packages_are_new_and_the_risk_package_exists",
+        "line": 585,
+        "end_line": 591,
+        "ast_sha256": "d346c2b993189b0dac7abe2ba383c8f5677657a70b079a0d1e9f1df2660da8bd"
+      },
+      {
+        "name": "test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+        "line": 594,
+        "end_line": 613,
+        "ast_sha256": "721ead28a6e7afa97df694172e71ad282bfbd35bdb495822460ce2557a6d603e"
+      },
+      {
+        "name": "test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+        "line": 616,
+        "end_line": 719,
+        "ast_sha256": "0063589959b608624346a5fb4fb9e3197708d261247f43144788a58d3143cb00"
+      },
+      {
+        "name": "test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields",
+        "line": 722,
+        "end_line": 737,
+        "ast_sha256": "3aeb9fa1c9b10e966cfb8d5c3f67f7eb9fe243e33fa5aced1298bc0cb06a3327"
+      },
+      {
+        "name": "_assert_e1_declarative_write_ports",
+        "line": 740,
+        "end_line": 856,
+        "ast_sha256": "123187a9e71a1b441ea3f7fde2c107320800f881fc46f1b1926baa67c55a017c"
+      },
+      {
+        "name": "test_e1_write_name_grants_cover_only_exact_abstract_token_first_ports",
+        "line": 859,
+        "end_line": 861,
+        "ast_sha256": "d9d9c5fd525de2f24fdf330c661778cc87b1feed7b22261f4338341d6de054bc"
+      },
+      {
+        "name": "test_e1_declaration_grants_cannot_hide_implementation_or_type_rebinding",
+        "line": 865,
+        "end_line": 893,
+        "ast_sha256": "1f9e9a9277f4795ef81e2cbda94d82250d7203091f2de9a07e65af74ecd705fb"
+      },
+      {
+        "name": "test_phase_5_later_class_homes_are_closed",
+        "line": 896,
+        "end_line": 909,
+        "ast_sha256": "ad9435488ca7333be338ab2a1dcc27ddfa1428a123d52b65cf119bac7b7fdc1a"
+      },
+      {
+        "name": "test_present_phase_5_packages_name_phase_5_before_holding_code",
+        "line": 912,
+        "end_line": 926,
+        "ast_sha256": "76f0726eed9ba75f38b14dfaa1ef5e1e591b07f966018d279f7d6acbf68e1c85"
+      },
+      {
+        "name": "test_the_multi_venue_grants_name_a_file_that_exists_and_the_plan",
+        "line": 932,
+        "end_line": 937,
+        "ast_sha256": "1a760968efcb908c814c97f030956646b3f39480b6e224d11c1251a8114da1d9"
+      },
+      {
+        "name": "test_the_multi_venue_build_adds_exactly_its_pinned_restricted_grants",
+        "line": 940,
+        "end_line": 945,
+        "ast_sha256": "190534cdd9690d95b6ba0da457741c0ee7f89a9b80f5b89ee67d2ec98388eb5f"
+      },
+      {
+        "name": "test_the_multi_venue_packages_are_new_and_exist",
+        "line": 948,
+        "end_line": 954,
+        "ast_sha256": "2a6f835344b6c7e1af9a5c146b70713c5043345fa11358285c43b934730ec2d2"
+      },
+      {
+        "name": "test_the_multi_venue_package_docstrings_name_the_plan",
+        "line": 957,
+        "end_line": 961,
+        "ast_sha256": "3d01f1afa86865445f01a4b55670f369860a9e00b7185edd965ff3efe141a309"
+      },
+      {
+        "name": "test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+        "line": 967,
+        "end_line": 972,
+        "ast_sha256": "bb92052e472cbd3e0b5c2751deb18c9ffde375aadd4b6673ff2130a9a425800d"
+      },
+      {
+        "name": "test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+        "line": 975,
+        "end_line": 1059,
+        "ast_sha256": "2dbce1de1b41bf6a1a882ddb246c1d5b8e5257e3a27fa5ded3dfc147bd77904e"
+      },
+      {
+        "name": "test_the_safe_box_package_is_new_exists_and_names_the_plan",
+        "line": 1062,
+        "end_line": 1072,
+        "ast_sha256": "21b04eabbd1ac1086c6699bf0450c45cfdaf13c78a35ef116a06e9428194f3bf"
+      },
+      {
+        "name": "test_the_kraken_grants_name_a_file_that_exists_and_the_plan",
+        "line": 1078,
+        "end_line": 1083,
+        "ast_sha256": "9ba1bf4f5cb387b6e0558b28362fbf5bb593470d3d594ef2dbb223d9059c802d"
+      },
+      {
+        "name": "test_the_kraken_build_adds_exactly_its_pinned_restricted_grants",
+        "line": 1086,
+        "end_line": 1093,
+        "ast_sha256": "893ecc3e589dd3386c38dd880d892081ed2e1bd66e9cb11100427f1dc9e57692"
+      },
+      {
+        "name": "test_the_kraken_stream_exceptions_are_exactly_the_pinned_rows_of_the_kraken_table",
+        "line": 1096,
+        "end_line": 1107,
+        "ast_sha256": "1309ad229db9a2165cbcf6290d94e0e674113bfeecd7eb73db7ad513dab384a8"
+      },
+      {
+        "name": "test_each_pinned_kraken_stream_row_hides_exactly_one_finding",
+        "line": 1110,
+        "end_line": 1116,
+        "ast_sha256": "42cf2a38c1cc2f8c38ad9d51758d662bd4321c480eb368049e746378f38d3591"
+      },
+      {
+        "name": "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+        "line": 1119,
+        "end_line": 1204,
+        "ast_sha256": "0880b030519a51be720510720b0945290dfdd68d423e64ab8eeada1b895deccf"
+      },
+      {
+        "name": "test_the_kraken_package_is_new_exists_and_names_the_plan",
+        "line": 1207,
+        "end_line": 1221,
+        "ast_sha256": "9782991b22ab6acec84dba80b1214baa86f190142b63bc76fc6ee513fb6e8114"
+      },
+      {
+        "name": "test_the_early_brain_grants_name_a_file_that_exists_and_the_plan",
+        "line": 1227,
+        "end_line": 1232,
+        "ast_sha256": "d9526b5b7ffbc7df0af3d80ef1876a5d25e8c7e12a877d888efe6e2080d6b9bd"
+      },
+      {
+        "name": "test_the_early_brain_adds_exactly_its_pinned_restricted_grants",
+        "line": 1235,
+        "end_line": 1243,
+        "ast_sha256": "874d86612f8d521073b9e5d1eca062ffe5584af1ec4096f2daf93bc05c2ec43a"
+      },
+      {
+        "name": "test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+        "line": 1246,
+        "end_line": 1258,
+        "ast_sha256": "87b8959924f8e984ac46daf5da95e01d8778edb44e30600d76d6374afced94b2"
+      },
+      {
+        "name": "test_the_early_portal_opens_only_its_own_package_and_names_both_plans",
+        "line": 1261,
+        "end_line": 1268,
+        "ast_sha256": "8fdada53f01b47daa2467ee5d25347a67a861c8d6d04b4ca0f5d3b62fcea3bca"
+      },
+      {
+        "name": "test_phase18_obs_package_exists_and_names_its_plan",
+        "line": 1271,
+        "end_line": 1278,
+        "ast_sha256": "de518109f2e30a23df66f6e496772aadfd4e5fe2786fea5a931c3113cc9d957d"
+      },
+      {
+        "name": "test_packages_that_a_later_phase_owns_are_empty",
+        "line": 1281,
+        "end_line": 1286,
+        "ast_sha256": "b498e1a3951cb683399c5907c36657699503025df04b591715506c330361f5bd"
+      },
+      {
+        "name": "test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "line": 1292,
+        "end_line": 1293,
+        "ast_sha256": "b41c2db525d79b1e61c2095487f906a000f7a85c51febac81777dab6b2b4d62a"
+      },
+      {
+        "name": "test_no_code_rule_is_silenced_with_noqa_in_src",
+        "line": 1296,
+        "end_line": 1300,
+        "ast_sha256": "0ae38571736731c88562fd797a3448e860737a33a2d60b8c2a1220c730d00dff"
+      },
+      {
+        "name": "_e1_expiry_source",
+        "line": 1303,
+        "end_line": 1304,
+        "ast_sha256": "a03b28ea7a739efa747bfcabd5456621a16b1715d44634da47ce1749d95db595"
+      },
+      {
+        "name": "_assert_e1_expiry_classes",
+        "line": 1307,
+        "end_line": 1337,
+        "ast_sha256": "70e866b1498a3de7dcacbbbe094f41ec1a5296a38f5e2a54a94533e3ecc37341"
+      },
+      {
+        "name": "_assert_e1_expiry_inert_annotation",
+        "line": 1340,
+        "end_line": 1346,
+        "ast_sha256": "c91c310e9929a472cf527d86134aed9cdd38375d7d5718e62dcd7cf5099fd417"
+      },
+      {
+        "name": "_assert_e1_expiry_method_frontier",
+        "line": 1349,
+        "end_line": 1374,
+        "ast_sha256": "45bb59389ccabc7512c74e5b467efc8b5c4e2449ee940e09e13099298cb440d1"
+      },
+      {
+        "name": "_assert_e1_expiry_class_frontier",
+        "line": 1377,
+        "end_line": 1409,
+        "ast_sha256": "80f0e48e727b08edb1a284ce1702ba03b44721d7b5c5f29557ec58a3873a6733"
+      },
+      {
+        "name": "_assert_e1_expiry_binding_surface",
+        "line": 1412,
+        "end_line": 1450,
+        "ast_sha256": "2a97bf9efb5cea4f5b138429f8cd7253fd21ead8be3cfb1f8ffd6eacb294aa6e"
+      },
+      {
+        "name": "_assert_e1_expiry_type_bindings",
+        "line": 1453,
+        "end_line": 1536,
+        "ast_sha256": "871c58bfdf5f5d43d7d876b06eef190dfae66b7a9e76237ef00d0ef58d771bd5"
+      },
+      {
+        "name": "_e1_expiry_identifier_nodes",
+        "line": 1539,
+        "end_line": 1550,
+        "ast_sha256": "98181aea5a6cde4bed022096b49a4d7e895b4d547752e8a7eb5b5d1f0cfb4e1e"
+      },
+      {
+        "name": "_assert_e1_expiry_notification_context",
+        "line": 1553,
+        "end_line": 1610,
+        "ast_sha256": "4cdd4483bdf8a1f9cad67cf6426a27f074dd1a53ba212da5c16614222ca3a21f"
+      },
+      {
+        "name": "test_e1_expiry_stream_grants_cover_only_the_actual_frozen_type_context",
+        "line": 1614,
+        "end_line": 1618,
+        "ast_sha256": "4658329d85db9e889f4561386d5b4105e05604450e862a9592c7269730b596fd"
+      },
+      {
+        "name": "_e1_expiry_fault",
+        "line": 1621,
+        "end_line": 1745,
+        "ast_sha256": "bedafc2e39f23a06701c988a007bc142e1937a5288150cb1ace81c7c311afbee"
+      },
+      {
+        "name": "test_e1_expiry_name_grants_cannot_hide_payload_execution_or_type_shadowing",
+        "line": 1791,
+        "end_line": 1796,
+        "ast_sha256": "e0e6d5cff0a9b4866224810f033e5db2a0ac41957abb2d119a1fea90f3d1ecf4"
+      },
+      {
+        "name": "test_e1_expiry_type_rows_never_grant_real_listen_key_reads_writes_or_http",
+        "line": 1808,
+        "end_line": 1815,
+        "ast_sha256": "211dbd5c75ad05efe894c8580f6a6d125aec8de2ae35f574ebaa683372546c37"
+      },
+      {
+        "name": "test_e1_expiry_stream_rows_cannot_be_copied_to_another_file",
+        "line": 1818,
+        "end_line": 1823,
+        "ast_sha256": "77424ad666d0bb5c617ff85949a2a02b3cb5ab51c254097fccd5e0d79af44333"
+      },
+      {
+        "name": "test_linux_port_grants_are_exactly_the_single_literal_file_vault_import",
+        "line": 1826,
+        "end_line": 1842,
+        "ast_sha256": "d48a3054f60fee75ad20013798a028cc81a96fe505b5acdbede35c1cbea5b803"
+      },
+      {
+        "name": "test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables",
+        "line": 1845,
+        "end_line": 1852,
+        "ast_sha256": "3889c0284ac7161f93230ccea3f9c6d75043ca26ae109b49c5afff35ffd30a52"
+      },
+      {
+        "name": "_e2_journal_source",
+        "line": 1855,
+        "end_line": 1856,
+        "ast_sha256": "4f8d0f40ed92b48868c648a0f6ea602dcf0eaf238c997c0da9b6e3f15104bd2c"
+      },
+      {
+        "name": "_e2_named",
+        "line": 1859,
+        "end_line": 1860,
+        "ast_sha256": "a3d048e51fa71aea1146846717800e7a5b1e0daef01c31c487cd1e97ec06a444"
+      },
+      {
+        "name": "_e2_call",
+        "line": 1863,
+        "end_line": 1867,
+        "ast_sha256": "da324a3ccf5321e11e960452c800cb324b0775301dcd2be30788c9b831d2d555"
+      },
+      {
+        "name": "_e2_instance_test",
+        "line": 1870,
+        "end_line": 1874,
+        "ast_sha256": "e239500ca85dd8d4b4b8560b5323038bf254123b76295aa263179f0235a6c6af"
+      },
+      {
+        "name": "_e2_recurse",
+        "line": 1877,
+        "end_line": 1881,
+        "ast_sha256": "d9e785f765604ca2dcf56f0432367dfef16a2be0909093174125cad6fafd3c79"
+      },
+      {
+        "name": "_e2_denylist_binding",
+        "line": 1884,
+        "end_line": 1954,
+        "ast_sha256": "d7ec6081cca105a76504a8c8d2c895a176fee7a76cf7016073bb8d87b7eccfd9"
+      },
+      {
+        "name": "_e2_rejects_sensitive_key",
+        "line": 1957,
+        "end_line": 1993,
+        "ast_sha256": "dcc9786df9da7e8cccd2298078ff14de4f3f719e89351897cba06a0801954c8d"
+      },
+      {
+        "name": "_assert_e2_journal_denylist_context",
+        "line": 1996,
+        "end_line": 2044,
+        "ast_sha256": "d3aec9699d833e599ab8b0b770140183fbd3bb37b500102799776aef63df3fd2"
+      },
+      {
+        "name": "test_e2_journal_stream_name_grant_is_only_an_immutable_refusal",
+        "line": 2047,
+        "end_line": 2054,
+        "ast_sha256": "44bf127c3b531e73ca7ab76973f7043b96c82ca0c9a019e41b71cc0246eb9a26"
+      },
+      {
+        "name": "test_e2_journal_field_name_row_never_grants_credential_use",
+        "line": 2060,
+        "end_line": 2082,
+        "ast_sha256": "7a2f57891587b43045864f330ede230bf9a02c1b2d51fa71eb8b74e7f62a1a1d"
+      },
+      {
+        "name": "test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes",
+        "line": 2085,
+        "end_line": 2106,
+        "ast_sha256": "d01c90ea978b995bbe7cc3f8f5a7468fe95b7741b1b8f6ab4722f67b969b139b"
+      },
+      {
+        "name": "_assert_e3_expiry_consumer_context",
+        "line": 2109,
+        "end_line": 2227,
+        "ast_sha256": "8e81b90bb0ce0c199c2a17964c83cd9c4d216e93043cacc16cc1adc67bfeb4e4"
+      },
+      {
+        "name": "test_e3_expiry_consumer_grant_is_exactly_the_four_native_data_contexts",
+        "line": 2230,
+        "end_line": 2245,
+        "ast_sha256": "f6e51869ff639f04c1e9611dfa18fea62b61f6214c1f44d5975c79c046f892ff"
+      },
+      {
+        "name": "test_e3_expiry_consumer_grant_cannot_hide_execution_or_new_binding",
+        "line": 2265,
+        "end_line": 2299,
+        "ast_sha256": "ac5a196f9e9d4f1b9f632137ad7671375f3065fa262d1e0f5d05e099a8f17dec"
+      },
+      {
+        "name": "_assert_e7_keyless_unix_context",
+        "line": 2303,
+        "end_line": 2450,
+        "ast_sha256": "8b8e143818315adc65b5c3822a2ef3ad2af4405a68b5e9a939395e197fa0f0a5"
+      },
+      {
+        "name": "test_e7_unix_grant_is_exact_live_and_context_bounded",
+        "line": 2453,
+        "end_line": 2473,
+        "ast_sha256": "71a176254661aa4ffd374d6560d3f23382bf380454dd490d161ed7cf5f95b067"
+      },
+      {
+        "name": "test_e7_socket_import_never_grants_other_network_or_authority",
+        "line": 2480,
+        "end_line": 2505,
+        "ast_sha256": "29f9864bd95ae377de12af477f71a396e869942a4c60a3629bb0464923c89f03"
+      },
+      {
+        "name": "test_e7_software_live_lock_construction_is_confined_to_its_factory",
+        "line": 2508,
+        "end_line": 2519,
+        "ast_sha256": "118cb537bd678e7a5dfa1ae93768004a342d0d3d35b4cef71c07c78d68d353f9"
+      },
+      {
+        "name": "_assert_e8_table_context",
+        "line": 2540,
+        "end_line": 2621,
+        "ast_sha256": "6aa4b3594d05a804a43659759b98c2dcb5bbb97a7ad12d100aac21630703e522"
+      },
+      {
+        "name": "_assert_e8_face_context",
+        "line": 2624,
+        "end_line": 2731,
+        "ast_sha256": "b630c32407482fe4e5c15d576e5429d90374afee63a8e6c415d582f004e83c62"
+      },
+      {
+        "name": "_assert_e8_builder_context",
+        "line": 2734,
+        "end_line": 2779,
+        "ast_sha256": "8e861e24927713634dea51909181cb5517f476165cdbcf14d926679af2571654"
+      },
+      {
+        "name": "_assert_shared_face_records",
+        "line": 2792,
+        "end_line": 2845,
+        "ast_sha256": "7ed27fab0db69e301cab81cc86d5fa96ad5d6a04cf52d1a895ed2c7b3ab7b6f0"
+      },
+      {
+        "name": "test_e8_exact_builder_data_and_gate_bridge_contexts",
+        "line": 2848,
+        "end_line": 2862,
+        "ast_sha256": "498e4c211b3006f07e8c9942309de1f1ae4709c99167bf2721f01b02c87c6e7e"
+      },
+      {
+        "name": "test_the_shared_face_records_cannot_grow_io_or_behaviour",
+        "line": 2875,
+        "end_line": 2879,
+        "ast_sha256": "98846f6db1a54a3b7e0dddc7fd4efdf4bb66e24d4024562fc5c53060cd162f37"
+      },
+      {
+        "name": "test_e8_builder_literal_grants_cannot_hide_another_route_or_io",
+        "line": 2883,
+        "end_line": 2905,
+        "ast_sha256": "0bf7d5cd26619c54b134253c64ecfa2e1e28f90e2f90aecde97c986acd603b2e"
+      },
+      {
+        "name": "test_e8_one_builder_keeps_its_exact_response_field_and_no_io",
+        "line": 2909,
+        "end_line": 2927,
+        "ast_sha256": "6dcacb3b59283cf51c316e89ecdca7ce9db5b487091526b568e920805ea777a9"
+      },
+      {
+        "name": "test_e8_named_write_grants_remain_token_first_keyless_bridge_only",
+        "line": 2931,
+        "end_line": 2951,
+        "ast_sha256": "3b50e09111b1d0e911c14ac04610db70ec827bb05917c97506cda2483acbf2c2"
+      },
+      {
+        "name": "_assert_e8_shared_data",
+        "line": 2954,
+        "end_line": 3012,
+        "ast_sha256": "ee21c994e531827a0fa335bc964bd759648075142dc3439beb23332a248a824e"
+      },
+      {
+        "name": "test_e8_shared_binding_types_are_frozen_pure_data_without_defaults",
+        "line": 3015,
+        "end_line": 3017,
+        "ast_sha256": "95fe714c177e48790524c30463060793eea9c06e0bd7140bbb8a89a170848059"
+      },
+      {
+        "name": "test_e8_shared_type_move_cannot_add_runtime_or_authority",
+        "line": 3021,
+        "end_line": 3033,
+        "ast_sha256": "088fc7af658e071a3c049e1f41bca905be5e1300ba668e27fa89a16563c526db"
+      },
+      {
+        "name": "test_linux_runtime_opens_only_the_named_service_package",
+        "line": 3036,
+        "end_line": 3044,
+        "ast_sha256": "649c2677c0b99624c011200d4df4b67950ffb5cae557ed1f8b2add6f796082c7"
+      },
+      {
+        "name": "test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+        "line": 3047,
+        "end_line": 3060,
+        "ast_sha256": "a57edff9f717fdc68985ed70e2d8d097d3b627458b66880aa83dc7373e31ba85"
+      },
+      {
+        "name": "test_relocated_marketcheck_keeps_the_phase_3_capability_boundary",
+        "line": 3063,
+        "end_line": 3072,
+        "ast_sha256": "017b726b20bef0ca6a7992a5c299934f37b84bfdf890e1ac62177f8fb99b04f8"
+      },
+      {
+        "name": "test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none",
+        "line": 3075,
+        "end_line": 3084,
+        "ast_sha256": "ed184a1df60127e04c7312aaf811ac512e638fa0539c40163c96875db8f900b7"
+      },
+      {
+        "name": "test_phase_10_and_11_add_no_restricted_grants",
+        "line": 3087,
+        "end_line": 3089,
+        "ast_sha256": "7498f1543bedab0890e2bcb097eed3bf055a4867bb08e7e0e802c8392e2e588d"
+      },
+      {
+        "name": "test_phase_10_and_11_grants_name_their_existing_file_and_owner",
+        "line": 3092,
+        "end_line": 3104,
+        "ast_sha256": "ca09f105b8ed74d2797798cb34cace96b0e49134d72a5cc46f228e772ba7459d"
+      },
+      {
+        "name": "test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper",
+        "line": 3108,
+        "end_line": 3119,
+        "ast_sha256": "ab0fc32a1873335aa1a3d10fbecad8008bb16bd29caa877547eb502c9e2aa5b0"
+      },
+      {
+        "name": "test_e8_face_cannot_import_the_amend_helpers_itself",
+        "line": 3122,
+        "end_line": 3134,
+        "ast_sha256": "a55e0a3575a20399c43514beb75d9e2de48eebe49ff23889a34ece346dfa1659"
+      },
+      {
+        "name": "_assert_si4_signing_vocabulary_occurrences",
+        "line": 3137,
+        "end_line": 3159,
+        "ast_sha256": "be868a5919b65ced9792da1ca4139ba7302b9868c89bee3a08f9802f8b647598"
+      },
+      {
+        "name": "_assert_si5_gate_stream_occurrences",
+        "line": 3171,
+        "end_line": 3243,
+        "ast_sha256": "12db3b73ee34cc49c31c956de991f6cedd33008912c58ed65c6c2450eb91796f"
+      },
+      {
+        "name": "_assert_si6_guard_stream_occurrences",
+        "line": 3249,
+        "end_line": 3286,
+        "ast_sha256": "0513b57303ff2d63e4e31ae88c91c8cd8848437668fe59b5286b4b3b23f3045a"
+      },
+      {
+        "name": "_assert_si8_page_stream_occurrences",
+        "line": 3289,
+        "end_line": 3302,
+        "ast_sha256": "2109354be72b8d4185f818a5dbedcbc115345b2c1cb41ff6216490c68dd92faa"
+      },
+      {
+        "name": "test_si4_signing_vocabulary_has_exact_identity_and_occurrences",
+        "line": 3305,
+        "end_line": 3323,
+        "ast_sha256": "1245b70e77eb4115c97edf8232166e723bd4f690e9d016041756c13c38696a84"
+      },
+      {
+        "name": "test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion",
+        "line": 3329,
+        "end_line": 3352,
+        "ast_sha256": "c9b780e25d48850b10ca33c1a3759e4991ff49f5bf9a8cc51909fe2ee36526ed"
+      },
+      {
+        "name": "_assert_e10_sim_expiry_data_context",
+        "line": 3356,
+        "end_line": 3438,
+        "ast_sha256": "36aaa6ac80bc7cdf54eaef47bb1c448c48d90352319ab58974d84d1663231887"
+      },
+      {
+        "name": "_assert_e10_sim_expiry_catalog",
+        "line": 3441,
+        "end_line": 3514,
+        "ast_sha256": "2c6fcc8f0d554ef18ba09eff0b27667af63e831ae4cda0fabb8f40493a4da56b"
+      },
+      {
+        "name": "test_e10_sim_expiry_data_context_is_exact",
+        "line": 3517,
+        "end_line": 3521,
+        "ast_sha256": "51c29f3af44c29bada6298bed865ee408902ffabb000cc69f5aa26a9fae8ba65"
+      },
+      {
+        "name": "test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use",
+        "line": 3527,
+        "end_line": 3549,
+        "ast_sha256": "46ae0fb5e540d1576e8a0a0c7eefdc1a44a2658b8ffa459556ebfffc925d321d"
+      },
+      {
+        "name": "_assert_si7_local_sql_context",
+        "line": 3552,
+        "end_line": 3569,
+        "ast_sha256": "875d9436ddc351aa549499bce86f4ee5ebf36b906041fcd068533d2996837840"
+      },
+      {
+        "name": "test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator",
+        "line": 3572,
+        "end_line": 3584,
+        "ast_sha256": "c103aa1fe08dd84f05d226f4a90aa03b4bc9c84673ee6458f8ac70074b3929e7"
+      },
+      {
+        "name": "test_si7_local_sql_row_cannot_hide_another_delete_context",
+        "line": 3588,
+        "end_line": 3604,
+        "ast_sha256": "627df311d556b5c339d9da602c44e56f9e4148fb1c269e2f288c79bdf75a744f"
+      },
+      {
+        "name": "_assert_l12_http_policy_data_context",
+        "line": 3607,
+        "end_line": 3693,
+        "ast_sha256": "59214057afb2ae522b0e2e24b416517d148181fa8435594c609bd2df210e3c5b"
+      },
+      {
+        "name": "test_l12_http_policy_rows_are_owned_data_with_exact_context",
+        "line": 3696,
+        "end_line": 3726,
+        "ast_sha256": "b28a720ac7806862f343e5c9c28d3a8e3db637b987781ec87ee558f804abce88"
+      },
+      {
+        "name": "test_l12_http_policy_rows_reject_context_or_capability_expansion",
+        "line": 3742,
+        "end_line": 3770,
+        "ast_sha256": "c60326bc4c5f02ed1978338b71d10c4c016ef0c15d8085649fb62cd3667ba8a6"
+      }
+    ]
+  },
+  "independent_inverse_proof": {
+    "product": "Independent UTF8 whole-byte inverse replacing only original docstring, _OPERATIONS/_GRAMMAR, repaired rotate_csrf with historical csrf_bootstrap and revoke_device docstring yielded exact historical e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051. All other original method/function behavior source exact.",
+    "test": "Independent UTF8 inverse removed exact four appended tests and additive import, restored precisely five explicitly mapped existing control blocks including decorators; exact historical a8318187c1ed4eead4d98f08c4f3f1f3b3ab1ea45bd26bd1b5698f5e0ee83e64.",
+    "architecture_tripwire": "Independent inverse cut only appended three declarations then removed five exact owned wiring insertions: exact whole original prefix SHA b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14.",
+    "architecture_registry": "Independent inverse removed additive Grant import/appendix: exact old SHA db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4.",
+    "initial_review_helper_failures_preserved": "First inverse helper removed the added import before applying AST line spans, causing its test inverse comparison to refuse. Corrected helper ordering restored exact old bytes; this was reviewer proof tooling only, no source changes or runtime RED. An earlier read of canonical scope_portal.py was absent and refused before dependent reads; the frozen worktree/current receipts were then used. No Git or original test import was used."
+  },
+  "old_findings_disposition": [
+    {
+      "id": "HTTP4-01",
+      "status": "CLOSED0_SOURCE_ONLY_FOR_THIS_BOUNDED_DELTA",
+      "resolution": "Actual _active operation definition now retained with function/code/global identity and original instance-shadow check via inspect.getattr_static before invoking a foreign attribute. Exact retained request helper chain includes _first_refusal plus relevant constructors/code and actual device_status/policy/elapsed/natural helpers. Both prior source paths are rejected by _check before delegation. Existing unknown primary/redacted event policy and original10 stay fixed.",
+      "meaningful_controls": "Real pair->revoke original stored revoked row, observed _active instance shadow, unchanged files and zero foreign/effect calls; source restored in finally, revoked control refuses and distinct healthy device passes. Same original _first_refusal.__code__ substitutions for wrong Origin/Host use actual profile observation and actual cookie/hash, then code restored and original malformed/healthy controls run. All authored controls UNRUN by reviewer; source diagnosis only."
+    },
+    {
+      "id": "HTTP4-02",
+      "status": "CLOSED0_SOURCE_ONLY_UNSUPPORTED_POLICY_WITHDRAWN_AND_SOURCE_CORRECTED",
+      "resolution": "csrf_bootstrap API removed. rotate_csrf calls exact _ordinary(facts,cookie,POST) before original custody rotation, after fixed route/metadata/empty-body checks. Missing oldCSRF/wrong oldCSRF cannot reach entropy/hash/revision/effect; post-effect rechecks metadata and actual current cookie/new hash. This is appropriate because old hash was just revoked by the successful effect. Lost raw uses actual operator-issued one-use re-pair and ordinary new-device CSRF revoke, no cookie-only exemption.",
+      "historical": "Old source5141/0c8fe and unsafe old positive test remain HISTORICAL_UNQUALIFIED, all70 thenUNRUN. No executed old failure/cure claim. Exact positive rotation now supplies genuine old valid token, original counter+1/revision+1/same device, old hash invalid/new hash current."
+    }
+  ],
+  "positive_integrated_dispositions": [
+    "All unchanged original10 byte pins independently held; original policy check_request(None), first-refusal grammar, custody kernel/secret storage and native claims remain fixed. Prelude/domain unchanged full source review reused with exact pins.",
+    "Ordinary write still yields None and rechecks actual current cookie/hash before/after original effect; no grant DTO, cached paired flag, GET/SSE seen write, replay or refund. Private token/CSRF repr remains hidden, no-store header path and actual committed-result currentness checks remain.",
+    "Private completion revocation control uses actual unchanged response_headers return boundary and original custody revoke, not a fabricated readiness flag. Original committed pair/rotation remains committed if reply refuses; no internal replay.",
+    "Bounded body/duplicate/NaN/route-first checks, original one-use/global lockout/cap/expiry custody,128 redacted event backlog/drop accounting and original unknown-error preservation retain prior positive source review. New native HTTP adapter still required to supply actual unique raw headers/peer/route and re-enter guards at real effect/private encoding consumption.",
+    "Architecture registration owns exactly7 source/data grant objects at9 raw occurrences, not9 grants. All raw scanner/restricted-grant helpers byte fixed. Registry extraction requires object identity plus exact path/rule/detail. Copied/foreign rows reject in authored control; it grants no NET/PROC/provider/exchange private capability.",
+    "Mandatory original raw-stream enforcement now checks exact occurrence count then fixed enum body/bases and three exact source call ASTs: _initial_metadata->_metadata, rotate_csrf->_ordinary, rotate_csrf->_metadata. Extra POST consumer or replacement client.request is rejected by this written comparison. Existing literal/count checks and old assertions remain through proven whole-byte inverse.",
+    "Actual architecture positive+8 mutant controls are authorHOST_AST proof only;9 literal pytest cases UNRUN. Earlier historical guard expected7 findings and refused corrected3POST source before tests; that refusal remains retained, never relabelled runtime RED."
+  ],
+  "findings": [
+    {
+      "id": "HTTP6-ARCH-01",
+      "severity": "BOUNDED_ARCHITECTURE_CONTEXT_GUARD_INCOMPLETE",
+      "status": "OPEN_SOURCE_DIAGNOSED_NO_EXECUTED_BASELINE",
+      "title": "Closed enum context guard omits executable class headers and full symbol binding ownership",
+      "locations": [
+        "tests/architecture/test_tripwires.py:_assert_l12_http_policy_data_context3624-3656",
+        "tests/architecture/rules/scope_portal.py:PORTAL_HTTP_GRANTS/pinned_portal_http_stream_grants"
+      ],
+      "cause": "The actual guard checks WriteMethod ClassDef.bases and body, but does not assert empty decorator_list/keywords/type_params. It requires any original StrEnum/WriteMethod ImportFrom yet does not reject an additional binder: ImportFrom aliases are not ast.Name(Store), so the shadow check misses them. Thus exact stream findings/body/bases alone do not prove the promised actual closed enum declaration and defining symbol inputs.",
+      "concrete_source_controls": [
+        "Add a decorator to the existing WriteMethod ClassDef while preserving its exact bases/body/nine findings. The current written assertions never inspect decorator_list; a source-only marker decorator can execute at class construction. Mandatory guard must reject before any mutant product import.",
+        "Add metaclass=CustomEnumType to that same ClassDef; base Name StrEnum and body are unchanged, keywords are never checked. Add a type parameter as the same complete closed-class contract. Dedicated AST-only controls must reject these headers independently.",
+        "Insert `from enum import Enum as StrEnum` immediately before the existing `class WriteMethod(StrEnum):` while preserving the original `from enum import StrEnum`. Required any-import check still succeeds, no ast.Name(Store) is added, exact nine findings/body/base AST remains; actual declaration now resolves Enum. Reject duplicate/foreign/aliased defining binders of StrEnum/WriteMethod, not merely replacement of the original import. A matching appended/preceding WriteMethod import binder in security should also reject under the same declared binding rule."
+      ],
+      "required_bounded_delta": "Root owns exact architecture2 source lease. Assert complete intended class header shape plus unique/actual defining import/binder ownership for StrEnum/WriteMethod in both source modules; add corresponding independent AST mutant controls without changing original8 payloads or four HTTP files. No scanner, global restriction, original grants, native policy or source grant expansion is needed.",
+      "limits": "Current frozen actual WriteMethod is an undecorated closed StrEnum and correct imports; no actual HTTP/private exploit or existing product behavior failure is measured. Finding concerns mandatory future-change guard completeness within the new exact-context grant contract. No arbitrary heap/stdlib immutability is claimed."
+    }
+  ],
+  "literal_control_scope": {
+    "author4_cases": 76,
+    "architecture_cases": 9,
+    "architecture_selectors": [
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_l12_http_policy_rows_are_owned_data_with_exact_context",
+        "literal_cases": 1,
+        "runtime": "UNRUN_BY_REVIEWER"
+      },
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_l12_http_policy_rows_reject_context_or_capability_expansion",
+        "literal_cases": 8,
+        "runtime": "UNRUN_BY_REVIEWER"
+      }
+    ],
+    "architecture_existing_mutants": [
+      "extra-method",
+      "wrong-value",
+      "enum-executable",
+      "method-shadow",
+      "extra-consumer",
+      "foreign-call",
+      "moved-vocabulary",
+      "foreign-import"
+    ],
+    "status": "ALL85_LITERAL_CONTROLS_UNRUN_BY_REVIEWER; parent qualification owns actual runtime. No source/test/guard import or execution by reviewer."
+  },
+  "remaining": [
+    "Resolve HTTP6-ARCH-01 under Root-owned architecture2 delta and request only delta review; reuse all6 positive/inverse/original10 evidence while pins hold.",
+    "Run actual current source pre-gate and meaningful healthy-first/affected Linux controls through Root; source/static/HOST_AST is not actual gate acceptance.",
+    "Actual native HTTP/TLS/unique-header/UID1002/default factory/Core/SSE/event publication/private wire encode-delivery remain UNHOOKED; no deployment/release or fullPhase6 closure from this review."
+  ],
+  "operations": "Read-only frozen6+authority context, prior3a2/checkpoints/proofs/source snapshots, stdlib AST/hash/diff/byte-inverse comparison only. No product/pytest/guard import/execution, static rerun, native/SSH/provider/credential/Git/docs/source edits. Only this one canonical ignored-cache receipt written.",
+  "phase6_closed": false
+}

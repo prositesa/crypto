@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-13T12:09:08.283026+00:00",
+  "source": "dfa3288198fbfa5af57d5073b2556ab6e70ebbd7",
+  "owner": "Root01a1d35d / author maintenance_recovery / win-naji",
+  "measured_red": "PRE-HTTP-ANYIO-DFA-A/ROOT_ACTUAL_RESULT.json 9d93bfc68ba2edb2d8b31a09ea39f756d2e68ce763cc8fef0572fbe4c8d5047d",
+  "files": {
+    "scripts/linux_gate.py": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+    "tests/unit/scaffold/test_linux_gate.py": "f7e72aa846943a593c76bb3c072f27de2ffd66b9a2b45418c8359cf807ad2854",
+    "tests/unit/scaffold/test_lock.py": "8ed0bd2de30fc51fc52f959c6b49c494dc8e31c7294f2524c500127fec0903de"
+  },
+  "scope": "Repair measured target/policy-input integration only. x86 gate BASE_DIGESTS must match actual retained qualified x86 R3 b04 target after checking original provenance; native aarch64 manifest target is actual installed router config f4a9 rather than old emulated Docker arm base. Preserve native-only execution and exact target metadata. Old October15 policy test must assert the approved Nov12 AnyIO-only amendment with exact cutoff/age/acceptance/pinchange while retaining original historical decision/evidence. No change to manifest/resolution/locks/dependencies/other gates to hide RED; no new resolver/native actions. Source guards retain strict negative behavior. Root nonauthor integrated delta review then currentPG/failed2 and required qualification."
+}

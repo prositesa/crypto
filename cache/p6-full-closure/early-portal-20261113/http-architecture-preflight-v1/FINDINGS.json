@@ -1,0 +1,70 @@
+{
+  "status": "HOST_AST_FINDINGS_ONLY_NOT_LINUX_GATE_OR_ACCEPTANCE",
+  "source_commit": "0c8fe2b8d7433f820b4f48f3f1bb004495199514",
+  "source_qualification": "Original HTTP policy source5141 HISTORICAL_UNQUALIFIED; source under repair, frozen blobs used only for narrow architecture planning",
+  "source": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051"
+  },
+  "scanner_helpers": {
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+    "tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "findings": [
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 18,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 18,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'POST'"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 19,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier PUT"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 19,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'PUT'"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 20,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier DELETE"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 20,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'DELETE'"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 335,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    }
+  ],
+  "no_product_or_pytest_imports": true,
+  "no_source_or_scanner_changes": true,
+  "host_metadata_adapter": "Original two conftest path assignments only; actual Linux gates use original full conftest/scanner/source",
+  "read_only_path_refusal": {
+    "chunk": "8ecdc1",
+    "cause": "Wrong rules directory inferred from summary; corrected by actual rg --files cc5455 before any edit",
+    "effect": "NO_SOURCE_CHANGE"
+  },
+  "next": "Qualify corrected frozen HTTP source before exact Root-owned policy-data grant/context controls; unchanged scanner and all restricted grants"
+}

@@ -1,0 +1,62 @@
+{
+  "status": "IMMUTABLE5_STATIC_PASS_REVIEW_MYPY14_PENDING_RUNTIME_UNRUN",
+  "updated_utc": "2026-11-13T11:56:16.813846+00:00",
+  "owner": "maintenance_recovery + postcommit_controls cache-only; Root physical/Git/runtime owner",
+  "claims": [
+    "8c20bc50e",
+    "871552939a2aa03979cf5da3bec4eddc23ee6eae",
+    "0f73989498ab49540616a0f60311c9882e75c363"
+  ],
+  "files": [
+    {
+      "logical": "src/trader/risk/memory_store.py",
+      "candidate": "candidate_memory_store.py",
+      "delivery": "delivery-r2/src/trader/risk/memory_store.py",
+      "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+      "original_sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+      "static_receipt": "STATIC22.json"
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "candidate": "candidate_native_paper.py",
+      "delivery": "delivery-r2/src/trader/risk/native_paper.py",
+      "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+      "original_sha256": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+      "static_receipt": "STATIC22.json"
+    },
+    {
+      "logical": "src/trader/admin/ctl/clock_service.py",
+      "candidate": "candidate_clock_service.py",
+      "delivery": "delivery-r2/src/trader/admin/ctl/clock_service.py",
+      "sha256": "49dee8ab33d30c55baf4f4f5e818b615766f5c32e6a23cd595b49251c67239b3",
+      "original_sha256": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+      "static_receipt": "provider-cofactor-v1/STATIC16.json"
+    },
+    {
+      "logical": "src/trader/sys/service/paper_clock.py",
+      "candidate": "candidate_paper_clock.py",
+      "delivery": "delivery-r2/src/trader/sys/service/paper_clock.py",
+      "sha256": "732de55882327c60aa9468712277eb0eec4b4e988909c92373d741bca97cbe4e",
+      "original_sha256": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+      "static_receipt": "SESSION_FINAL_STATIC1.json"
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "candidate": "candidate_primary_test_session.py",
+      "delivery": "delivery-r2/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "449d47328719c0130181582f7740c85af82e0c4ad878bad9f2dde75f23172910",
+      "original_sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+      "static_receipt": "SESSION_FINAL_STATIC1.json"
+    }
+  ],
+  "patch": "CLOCK_PUBLICATION_FINAL5.patch",
+  "scope": "Authenticated actual same-controller Clock DATA publication; ONLY original DECISION no-effect Stale; strict writes/Task/horizon/financial/postFULL preserved; original Source session construction+postawait/independent close custody; controls runtimeUNRUN",
+  "required_debts": [
+    "Mypy14 terminal exact5/context",
+    "narrow final SESSION independent review disposition",
+    "Root current Linux/native authoritative runtime gates",
+    "original actual collection failure remains unknown pending Root run",
+    "phase5 acceptance OPEN"
+  ],
+  "patch_sha256": "d892e6b06fb748d44ae1d32d5c3f9c3c0ef0eb7dbc92256c2b351b85e5129cc5"
+}

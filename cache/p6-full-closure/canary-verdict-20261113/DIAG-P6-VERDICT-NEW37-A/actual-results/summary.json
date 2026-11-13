@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-VERDICT-NEW37-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T11:50:48.759754+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 133852,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.3,
+   "tail": "{\"files\": 2499, \"directories\": 203, \"skipped\": 0}",
+   "files": 2499,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 13.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 37
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

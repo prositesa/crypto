@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-native-canary-verdict-pg",
+ "label": "PRE-P6-VERDICT-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-VERDICT-A",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-13T12:09:37Z",
+  "head": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+  "tree": "62288a86ddd3c3df93899f7dc68a8129db4e41e2",
+  "status_porcelain": [],
+  "tracked_files": 2498,
+  "tracked_index_sha256": "87aface8655b8390c89014a55dccaa55b4336226e834375caaf407291e3248f8"
+ },
+ "after": {
+  "utc": "2026-11-13T12:28:54Z",
+  "head": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+  "tree": "62288a86ddd3c3df93899f7dc68a8129db4e41e2",
+  "status_porcelain": [],
+  "tracked_files": 2498,
+  "tracked_index_sha256": "87aface8655b8390c89014a55dccaa55b4336226e834375caaf407291e3248f8"
+ },
+ "scope": {
+  "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/integration/brain/test_core_runner_loopback.py",
+   "tests/unit/brain",
+   "tests/unit/service"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-VERDICT-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

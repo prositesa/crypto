@@ -1,0 +1,35 @@
+{
+  "scope": "Frozen product4 + prior typedtest diagnostic; focusedsession controls static repair pending",
+  "files": [
+    {
+      "logical": "src/trader/risk/memory_store.py",
+      "candidate": "candidate_memory_store.py",
+      "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+      "reuse_static": "STATIC22.json"
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "candidate": "candidate_native_paper.py",
+      "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+      "reuse_static": "STATIC22.json"
+    },
+    {
+      "logical": "src/trader/admin/ctl/clock_service.py",
+      "candidate": "candidate_clock_service.py",
+      "sha256": "49dee8ab33d30c55baf4f4f5e818b615766f5c32e6a23cd595b49251c67239b3",
+      "reuse_static": "provider-cofactor-v1/STATIC16.json"
+    },
+    {
+      "logical": "src/trader/sys/service/paper_clock.py",
+      "candidate": "candidate_paper_clock.py",
+      "sha256": "8d548c9443a40b10fac6f39e455ceba16996f9cea2c048d978ea78c2398b424f",
+      "reuse_static": "SESSION_SOURCE_STATIC4.json"
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "candidate": "candidate_primary_test_mypyfix.py",
+      "sha256": "c94eb89b078a239b8aec23fe441df7edcdabbff93eedb344e46bcb6056f332c5",
+      "reuse_static": "STATIC24.json"
+    }
+  ]
+}

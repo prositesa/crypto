@@ -1,0 +1,57 @@
+{
+  "status": "SOURCE_STATIC_READY_FOR_ROOT_NONAUTHOR_REVIEW_AND_RUNTIME",
+  "updated_utc": "2026-11-13T12:19:31.972116+00:00",
+  "claim": "../HTTP_ACTUAL2_REPAIR_CLAIM.json",
+  "claim_sha256": "9b6abce48300443a266386ff05107e3986bf135fcdb22d1505e6f327066edbf9",
+  "actual_original_red": {
+    "file": "../PRE-HTTP-ANYIO-DFA-A/ROOT_ACTUAL_RESULT.json",
+    "sha256": "9d93bfc68ba2edb2d8b31a09ea39f756d2e68ce763cc8fef0572fbe4c8d5047d",
+    "result": "2151PASS2FAIL1AUTHORIZED_ROUTER_ONLY_SKIP/CLEAN",
+    "upgraded": false
+  },
+  "files": [
+    {
+      "logical": "tests/unit/scaffold/test_linux_gate.py",
+      "candidate": "candidate/tests/unit/scaffold/test_linux_gate.py",
+      "delivery": "delivery/tests/unit/scaffold/test_linux_gate.py",
+      "sha256": "b1a6c3263537fdb7209ca1ff1bf12535dfa2924a47c9e5044e1f3dcc53b33492",
+      "original_sha256": "f7e72aa846943a593c76bb3c072f27de2ffd66b9a2b45418c8359cf807ad2854",
+      "only_changed_function": "test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest"
+    },
+    {
+      "logical": "tests/unit/scaffold/test_lock.py",
+      "candidate": "candidate/tests/unit/scaffold/test_lock.py",
+      "delivery": "delivery/tests/unit/scaffold/test_lock.py",
+      "sha256": "66be2db6eaf67f3fb3181e51daeae47c3e7db797f7a2defd2cb44ae4ff7f6b32",
+      "original_sha256": "8ed0bd2de30fc51fc52f959c6b49c494dc8e31c7294f2524c500127fec0903de",
+      "only_changed_function": "test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version"
+    }
+  ],
+  "unchanged_script": {
+    "logical": "scripts/linux_gate.py",
+    "entire_bytes_sha256": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+    "both_BASE_DIGESTS_and_runner_execution_policy": "UNCHANGED"
+  },
+  "patch": {
+    "file": "HTTP_ACTUAL2_ASSERTIONS_ONLY.patch",
+    "sha256": "90aa07bfd190023b6c8840a462f761d1d232765f4e980c84015031170892492a"
+  },
+  "evidence": {
+    "CAUSE_PROVENANCE_BEFORE_EDIT.json": "edbc836cb0837dbda9982e6686faf01d7b97f3a4ed5601615f8d77184dab2994",
+    "PLAN_BEFORE_CANDIDATES.json": "8ab9f986aee955446da5266d6db5f26f12b2a125768a93115b5cb6b735622ed3",
+    "SOURCE_SCOPE_PROOF.json": "908100e35bbae67ce68e318e93773349c0838d4abcc92562896ad093f30bcfad",
+    "STATIC_CONTROL_CENSUS.json": "1e4f2321287b292033f02af4c04d0e343b7811648ef7bf3f040b73010589ce67",
+    "STATIC2.json": "5866a339c647d2e7b7aff335e3726067aebf48eb6afff1dbfbbba571c9851ec3"
+  },
+  "mypy": {
+    "file": "MYPY1_RESULT.json",
+    "sha256": "ac629488ac3a347b10bfc101aa9a2b20bf18a808e55e8d6aee751cfd09abed79",
+    "exit": 0,
+    "identity_qualified": true,
+    "checked_files": 2
+  },
+  "review": "ROOT_NONAUTHOR_PENDING",
+  "runtime": "UNRUN",
+  "phase_acceptance": "OPEN",
+  "remaining": "Root reviews exact test2 delta, integrates preserving branch patches, runs current requiredpre-gate/actualfailed2/affectedqualification. No authority/runtime pass/merge inferred from static."
+}

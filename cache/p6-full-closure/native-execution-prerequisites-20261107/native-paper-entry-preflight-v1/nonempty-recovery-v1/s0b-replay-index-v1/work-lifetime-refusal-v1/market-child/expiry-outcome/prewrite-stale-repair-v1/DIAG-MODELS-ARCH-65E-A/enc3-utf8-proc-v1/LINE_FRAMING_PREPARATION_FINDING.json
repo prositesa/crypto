@@ -1,0 +1,6 @@
+{
+  "cause": "UTF8 str.splitlines before row isascii could remove Unicode line terminator inside Uid and accidentally admit it; Unicode Name separator could invent a Uid control row.",
+  "fix": "Only original ASCII splitlines line boundaries normalized to LF; Unicode separators retained DATA. Whole selected Uid row ASCII check precedes word split. No regex/new PID or UID validity.",
+  "prior_mypy": "MYPY1 PASS4 prior9635 input held, not qualifies new bytes.",
+  "runtime": "UNRUN"
+}

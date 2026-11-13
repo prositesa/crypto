@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "file": "scripts/linux_gate.py",
+      "before": "485646fcb982502086e874f2596266da0a61dbbe5b1820425fd81bfccb12e3c5",
+      "after": "f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee",
+      "bytes": 241913,
+      "exact_byte_inverse": true,
+      "whole_ast_inverse": true
+    },
+    {
+      "file": "scripts/linux_si9_root_control.py",
+      "before": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+      "after": "776e5434f9e6408ad12ec1d83a35297a4693b27ca79c69eedc9af5cd18fe4915",
+      "bytes": 56139,
+      "exact_byte_inverse": true,
+      "whole_ast_inverse": true
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_gate.py",
+      "before": "f7e72aa846943a593c76bb3c072f27de2ffd66b9a2b45418c8359cf807ad2854",
+      "after": "02604d2bb484a6341f186243713d1867d9ab7497010f144c4fc9a983294ad686",
+      "bytes": 62853,
+      "exact_byte_inverse": true,
+      "whole_ast_inverse": true
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "before": "0df3ba1358a4b6f31bec16feb218f25c06021a004ef5d3cb2541d6608ac00f40",
+      "after": "c990e511ce32c7a5667fd81cd9a3a117e470cb5e4c14c0d0f71fb0c9e183d896",
+      "bytes": 28351,
+      "exact_byte_inverse": true,
+      "whole_ast_inverse": true
+    }
+  ],
+  "exact_three_utf8_reads": [
+    {
+      "file": "scripts/linux_gate.py",
+      "old_ascii_read_text": 1,
+      "new_ascii_read_text": 0
+    },
+    {
+      "file": "scripts/linux_si9_root_control.py",
+      "old_ascii_read_text": 2,
+      "new_ascii_read_text": 0
+    }
+  ],
+  "old_tests": "Original full byteprefix and all old AST nodes exact in both modules. Four appended parser tests/36 literal cases, no native ctor/prctl/fork/signal calls.",
+  "grammar": "ASCII boot strip unchanged. Children raw ASCII before original split/decimal/positive/dedup unchanged. UID only original ASCII splitlines boundaries normalize to LF; Unicode line separators remain DATA and cannot create/terminate a Uid control row; whole selected Uid row ASCII before original word/field/ROLE_UID predicates.",
+  "scope_held": "No broad catch/regex/UUID/PID/UID validity addition, runner/snapshot/lock/kill/cleanup/Scope functions unchanged. Main/HTTP188 different native PPID body is outside this patch.",
+  "existing_rule": "AGENTS.md737-740 UTF8 on Windows and798 LF bytes lesson; tests/architecture/rules/encoding.py ENC-3/ALLOWED_ENCODINGS; test_tripwires.py315 exact failed assertion. Rules unmodified.",
+  "runtime": "UNRUN-PENDING-LINUX"
+}

@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/contract/transport/test_lifecycle.py tests/safebox/gate/test_si5c_system.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_root_namespace_view.py
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+.............................................................HTTPX2_CANCEL_HANDOFF_DIAG {"caller_cancelled": true, "caller_done": true, "caller_outcome": "CANCELLED_OBSERVED", "client_rows": [{"is_closing": true, "native_socket_kind": true, "socket_fd": -1, "write_buffer_bytes": 0}], "client_rows_complete": true, "clock_units": "original_SystemClock_monotonic_ns", "connected_count": 1, "grade": "PRE_OWNED_CLEANUP_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE", "loop_closed": false, "peer": {"active_workers": 1, "actual_eof": true, "handler_finished": false, "peer_fd_now": 15, "peer_present": true, "registered_workers": 1, "server_connections": 1, "server_stopping": false, "state": {"closed_ns": null, "entered_ns": 840574155572, "errno": null, "fd_after_close": null, "fd_before_close": 15, "received_bytes": 0, "recv_calls": 1, "terminal": "EOF", "terminal_ns": 840574211997}, "thread_alive": true, "thread_present": true, "thread_registered": true}, "peer_wait_result": true, "times": {"before_owned_cleanup_ns": 840574319735, "begin_ns": 840567389375, "caller_cancel_observed_ns": 840573693200, "cancel_scheduled_ns": 840573370113, "client_aclose_begin_ns": 840573693657, "client_aclose_end_ns": 840573702094, "create_connection_return_ns": 840573369214, "peer_wait_begin_ns": 840573702570, "peer_wait_return_ns": 840574315438}}
+HTTPX2_CANCEL_HANDOFF_CLEANUP {"cleanup_return_ns": 840574501689, "client_rows": [{"is_closing": true, "native_socket_kind": true, "socket_fd": -1, "write_buffer_bytes": 0}], "client_rows_complete": true, "grade": "OWNED_CLEANUP_COMPLETED_NOT_PRE_CLEANUP_EOF_PROOF", "peer": {"active_workers": 1, "actual_eof": true, "handler_finished": false, "peer_fd_now": 15, "peer_present": true, "registered_workers": 1, "server_connections": 1, "server_stopping": false, "state": {"closed_ns": null, "entered_ns": 840574155572, "errno": null, "fd_after_close": null, "fd_before_close": 15, "received_bytes": 0, "recv_calls": 1, "terminal": "EOF", "terminal_ns": 840574211997}, "thread_alive": true, "thread_present": true, "thread_registered": true}}
+........... [ 66%]
+........s...............F............................................... [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+..............................F...................................       [100%]
+=================================== FAILURES ===================================
+______ test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest _______
+
+    def test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest() -> None:
+        manifest = json.loads((PROJECT_ROOT / "deps" / "lock-manifest.json").read_text("utf-8"))
+>       assert manifest["targets"]["x86_64"]["image"] == BASE_DIGESTS["amd64"]
+E       AssertionError: assert 'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba' == 'sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9'
+E         
+E         - sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9
+E         + sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba
+
+tests/unit/scaffold/test_linux_gate.py:261: AssertionError
+_ test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version _
+
+    def test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version() -> None:
+        """Linux port decision D1/D2 (2026-10-15): reference = the index read date, cutoff = that
+        date minus 3 days at 00:00Z, every version held (Option B, the documented re-lock)."""
+        policy = _json(POLICY)
+>       assert policy["age_reference_date"] == "2026-10-15"
+E       AssertionError: assert '2026-11-12' == '2026-10-15'
+E         
+E         - 2026-10-15
+E         ?       ^  ^
+E         + 2026-11-12
+E         ?       ^  ^
+
+tests/unit/scaffold/test_lock.py:1343: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+FAILED tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest
+FAILED tests/unit/scaffold/test_lock.py::test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version
+2 failed, 2151 passed, 1 skipped in 358.40s (0:05:58)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T11:58:37.560899+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 339960, "steps": {"snapshot": {"exit": 0, "seconds": 22.1, "tail": "{\"files\": 2488, \"directories\": 203, \"skipped\": 0}", "files": 2488, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 360.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2151, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest", "kind": "failed", "fingerprint": "077a69a512086c61d45bbe9215198f31b2677fc16ea921de8575ac3e1e3a60fd", "lines": ["E       AssertionError: assert 'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba' == 'sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9'", "E", "E         - sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9", "E         + sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"]}, {"id": "tests/unit/scaffold/test_lock.py::test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version", "kind": "failed", "fingerprint": "d3ccd7a9ea3a9b64bb5ef9ff50e14555f31438888672cdfa10d3a17b012e70af", "lines": ["E       AssertionError: assert '2026-11-12' == '2026-10-15'", "E", "E         - 2026-10-15", "E         ?       ^  ^", "E         + 2026-11-12", "E         ?       ^  ^"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}

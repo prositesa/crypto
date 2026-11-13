@@ -1,0 +1,225 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate.py::test_role_boot_id_keeps_ascii_strip_grammar",
+      "literal_cases": 4,
+      "parameters": [
+        "raw",
+        "expected"
+      ],
+      "data": [
+        {
+          "raw_ascii_display": "''",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'boot-token'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "' \\tboot-token\\r\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "' \\t\\r\\n\\x0b\\x0c'",
+          "nonascii_codepoints": []
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate.py::test_role_boot_id_refuses_nonascii_before_strip",
+      "literal_cases": 3,
+      "parameters": [
+        "raw"
+      ],
+      "data": [
+        {
+          "raw_ascii_display": "'\\xa0boot-token'",
+          "nonascii_codepoints": [
+            "U+00A0"
+          ]
+        },
+        {
+          "raw_ascii_display": "'boot-token\\xa0'",
+          "nonascii_codepoints": [
+            "U+00A0"
+          ]
+        },
+        {
+          "raw_ascii_display": "'boot-\\xe9'",
+          "nonascii_codepoints": [
+            "U+00E9"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_children_keeps_ascii_pid_grammar",
+      "literal_cases": 10,
+      "parameters": [
+        "raw",
+        "expected"
+      ],
+      "data": [
+        {
+          "raw_ascii_display": "''",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'7 19\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'7\\t19 23\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'007 9'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'7 7'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'0'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'7\\xa019'",
+          "nonascii_codepoints": [
+            "U+00A0"
+          ]
+        },
+        {
+          "raw_ascii_display": "'\\u0667 19'",
+          "nonascii_codepoints": [
+            "U+0667"
+          ]
+        },
+        {
+          "raw_ascii_display": "'7\\u200319'",
+          "nonascii_codepoints": [
+            "U+2003"
+          ]
+        },
+        {
+          "raw_ascii_display": "'7 \\uff11\\uff19'",
+          "nonascii_codepoints": [
+            "U+FF11",
+            "U+FF19"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line",
+      "literal_cases": 19,
+      "parameters": [
+        "status",
+        "accepted"
+      ],
+      "data": [
+        {
+          "raw_ascii_display": "'Name:\\tworker\\nUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Name:\\t\\u03bb-worker\\nUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": [
+            "U+03BB"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\nUid:\\t0 0 0 0\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\rUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\x0bUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\x0cUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\x1cUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\x1dUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\x1eUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Uid:\\t1000 1000 1000 1000\\x85'",
+          "nonascii_codepoints": [
+            "U+0085"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Uid:\\t1000 1000 1000 1000\\u2028'",
+          "nonascii_codepoints": [
+            "U+2028"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Uid:\\t1000 1000 1000 1000\\u2029'",
+          "nonascii_codepoints": [
+            "U+2029"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Name:\\t\\u03bb\\u2028Uid:\\t1010 1010 1010 1010\\nUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": [
+            "U+03BB",
+            "U+2028"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Name:\\tworker\\nUid:\\t1000 1010 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Uid:\\t\\u0661\\u0660\\u0660\\u0660 1000 1000 1000\\n'",
+          "nonascii_codepoints": [
+            "U+0661",
+            "U+0660",
+            "U+0660",
+            "U+0660"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Uid:\\xa01000 1000 1000 1000\\n'",
+          "nonascii_codepoints": [
+            "U+00A0"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Uid:\\t1000\\xa01000 1000 1000\\n'",
+          "nonascii_codepoints": [
+            "U+00A0"
+          ]
+        },
+        {
+          "raw_ascii_display": "'Uid:\\t1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        },
+        {
+          "raw_ascii_display": "'Uid:\\t1000 1000 1000 1000\\nUid:\\t1000 1000 1000 1000\\n'",
+          "nonascii_codepoints": []
+        }
+      ]
+    }
+  ],
+  "new_cases": 36,
+  "reserved_request": 0,
+  "runtime": "UNRUN-PENDING-LINUX"
+}

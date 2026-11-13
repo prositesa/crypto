@@ -1,0 +1,70 @@
+{
+  "utc": "2026-11-13T12:15:53.023948+00:00",
+  "owner": "Root Codex01a1d35d-6f16 / win-naji, same HTTP branch goal, author owns other disjoint4",
+  "files": {
+    "tests/architecture/rules/scope_portal.py": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+    "tests/architecture/test_tripwires.py": "b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14"
+  },
+  "effective_owner": "Linux L12 / brain B11 early portal; FN2 Host/Origin/CSRF, current strict original-token repair",
+  "plan_hashes": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c"
+  },
+  "finding_scope": [
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 18,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 18,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'POST'"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 19,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier PUT"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 19,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'PUT'"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 20,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier DELETE"
+    },
+    {
+      "path": "src/trader_domain/portal_http_prelude.py",
+      "line": 20,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'DELETE'"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "line": 335,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    }
+  ],
+  "allowed": [
+    "Only seven exact identity-owned SCOPE-STREAM browser write-method vocabulary rows in the two named HTTP policy source files",
+    "Expose these same rows through exact pinned identity selection; copied/foreign rows remain denied",
+    "Wire exact seven rows into existing grant table and only the two raw stream identity enforcement tests with mandatory exact AST context/occurrence guard",
+    "Append real-source positive and meaningful source/grant mutation controls; retain every old other function/assertion and all original scanner/restricted grant data"
+  ],
+  "prohibited": [
+    "No scanner rule/match semantics, RESTRICTED_GRANT_RULES, legacy grants, general stream/network/HTTP-send grant, ignored finding or gate waiver",
+    "No product edits to the author's four files or old ten; corrected frozen HTTP source must match actual seven findings/context before qualification"
+  ],
+  "next": "Root source delta/inverse/static plus integrated nonauthor review of corrected HTTP4+Root2 before actual original gates",
+  "phase_acceptance": false
+}

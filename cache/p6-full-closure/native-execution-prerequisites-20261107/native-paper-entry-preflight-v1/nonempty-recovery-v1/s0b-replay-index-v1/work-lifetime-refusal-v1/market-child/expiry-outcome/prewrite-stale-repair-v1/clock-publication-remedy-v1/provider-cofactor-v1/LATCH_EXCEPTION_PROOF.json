@@ -1,0 +1,29 @@
+{
+  "before": "49dee8ab33d30c55baf4f4f5e818b615766f5c32e6a23cd595b49251c67239b3",
+  "after": "8fcae7c4fd512b8f3a3667b3e4986c17c8397d4f5b7d80cf86e0879c27af26cc",
+  "read_actual_hierarchy": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+      "sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+      "definition": "class InvalidCommit(RiskStoreError):  # noqa: N818 - adopted repository contract name\n    \"\"\"A proposed memory unit is malformed or inconsistent; nothing is published.\"\"\"",
+      "definition_ast": "4fb39a056e0ef8371b535b22bce4e681bf2239093ffcf80193568658d9d1be29"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader_domain\\risk_ports.py",
+      "sha256": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347",
+      "definition": "class RiskStoreError(Exception):\n    \"\"\"The risk store could not read or write (an unreadable state is an ENGINE_FAULT, plan R8).\n\n    The message is short and carries no record content.\n    \"\"\"",
+      "definition_ast": "8e92f571150a35705a54bb7fbe223fd12d2b8fe49136a12c7bbd9a6dada1603d"
+    }
+  ],
+  "actual_refusal": "_require_owned_clock_callbacks raises InvalidCommit; _provider_session_guard captures original error=InvalidCommit and raises that same class for binding mismatch.",
+  "correction": "Closed alias runtime_error renamed custody_error and bound to original error class. Catch only exact actual custody class and preserve bare raise of actual primary; no broad catch/swallow.",
+  "changed_helpers": [
+    "_provider_make_read",
+    "_provider_build_calibrate",
+    "_complete_clock_provider"
+  ],
+  "whole_module_inverse": "PASS exact AST by alias inverse + restore sole class operand. No other code/body/assertion changes.",
+  "tests": "Existing genuine read_error case asserts exact original primary object identity, latch fields actual classes, no donor callbacks, actual original close, sameRoot and empty ContextVars/active map. No test delta needed.",
+  "physical_cleanup": "All independent retained-close helpers and actual Source code untouched.",
+  "runtime": "UNRUN-PENDING-LINUX"
+}

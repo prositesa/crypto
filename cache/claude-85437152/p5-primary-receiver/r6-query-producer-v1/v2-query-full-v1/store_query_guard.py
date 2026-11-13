@@ -26,6 +26,7 @@ def _make_primary_query_completion_guard() -> Callable[[], None]:
             "EffectKind", "OrderEffect", "OrderRecord", "OrderEvidence", "DispatchKey",
             "DispatchRecord", "OutboxEvent", "PaperRiskEvent", "PaperRiskPublication",
             "TypeAdapter", "BaseModel", "Fraction",
+            "WriterConnection", "WriterThread", "AuditLog", "PaperFinancialCut",
         } and isinstance(value, type)
     )
     adapters = tuple((value, tuple(vars(value).items())) for label, value in bindings

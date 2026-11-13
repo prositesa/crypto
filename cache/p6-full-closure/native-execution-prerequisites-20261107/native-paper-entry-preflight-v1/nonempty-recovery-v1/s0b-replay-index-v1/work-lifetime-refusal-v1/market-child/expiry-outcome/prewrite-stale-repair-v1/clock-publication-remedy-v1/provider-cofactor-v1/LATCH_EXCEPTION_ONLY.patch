@@ -1,0 +1,56 @@
+--- 49dee/src/trader/admin/ctl/clock_service.py
++++ 8fcae/src/trader/admin/ctl/clock_service.py
+@@ -1087,7 +1087,7 @@
+         session_snapshot,
+         session_current,
+         base_exception,
+-        runtime_error,
++        custody_error,
+     ) = values
+ 
+     async def read_time() -> int:
+@@ -1120,7 +1120,7 @@
+         except base_exception as primary:
+             try:
+                 session_current(session_snapshot)
+-            except runtime_error as refusal:
++            except custody_error as refusal:
+                 if row.get("read_failure") is None:
+                     row["read_failure"] = primary
+                 if row.get("refusal") is None:
+@@ -1881,7 +1881,7 @@
+         session_close,
+         current_error,
+         base_exception,
+-        runtime_error,
++        custody_error,
+         reject,
+         begin,
+         activate,
+@@ -1937,7 +1937,7 @@
+                             session_snapshot,
+                             session_current,
+                             base_exception,
+-                            runtime_error,
++                            custody_error,
+                         )
+                     )
+                     probe: _TimeProbe = probe_type(read_time)
+@@ -2084,7 +2084,7 @@
+     session_values = _session_builders[0](
+         (capture_callbacks, require_callbacks, raw_get, raw_type, raw_dict, raw_tuple)
+     )
+-    base_exception, runtime_error = BaseException, RuntimeError
++    base_exception, custody_error = BaseException, error
+     session_current = _session_builders[1]((require_callbacks, error, raw_any))
+     session_close = _session_builders[2]((session_current, error, base_exception))
+     current_error = sys_scope["exception"]
+@@ -2308,7 +2308,7 @@
+             session_close,
+             current_error,
+             base_exception,
+-            runtime_error,
++            custody_error,
+             reject,
+             begin,
+             activate,

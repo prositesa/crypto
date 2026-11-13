@@ -1,0 +1,25 @@
+{
+  "source": "37e0807c8206aa018f36684b3be42aea449d187f",
+  "label": "DIAG-CLOCK5-GENUINE3-R3-A",
+  "outcomes": {
+    "collect": 1
+  },
+  "qualified": "ACTUAL_UNCOLLECTED_SCOPE_RED_NO_RUNTIME_TEST_PASS",
+  "source_and_all_public_metadata_exact": true,
+  "exact_label_absent": true,
+  "files": {
+    "ACTUAL_receipt.json": {
+      "sha256": "94948642552c4e1cefdcd457fa44fd3e9c683e27b59278aba4ec68884d9f8c9b",
+      "bytes": 1434
+    },
+    "ACTUAL_summary.json": {
+      "sha256": "b4a3979bbb7615ef8b33c81870143d54ed900c7f6bbc8c34540fe6f3b7f98823",
+      "bytes": 1318
+    },
+    "ACTUAL_pytest-A.log": {
+      "sha256": "0afe81151272528c96665c5c34d5a62c1a6216e34eb3cf320e743ec0843d0e22",
+      "bytes": 4604
+    }
+  },
+  "cause": "The fixed EOF role list includes original asyncio.current_task, a builtin_function_or_method on the actual CPython3.14.8, and unconditionally dereferences __code__. Existing Python function metadata witnesses cannot apply to a native immutable function object."
+}

@@ -1,0 +1,39 @@
+{
+  "head": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+  "tree": "62288a86ddd3c3df93899f7dc68a8129db4e41e2",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-native-canary-verdict-pg",
+  "label": "PRE-P6-VERDICT-A",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "PRE-P6-VERDICT-A",
+    "--",
+    "tests/architecture",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain",
+    "tests/unit/service"
+  ],
+  "actual_affected_paths": [
+    "tests/architecture",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain",
+    "tests/unit/service"
+  ],
+  "scope": "CURRENT_FULL_AFFECTED_NO_DIAGNOSTIC_OR_BASE_OVERRIDE",
+  "pregate_result_sha256": "2d504236a98b07d608c4b6346d5dbb3286819d0adc0517d994e6c243e598cb7b",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "no_reserved_literal_request": true,
+  "protected_physical": null,
+  "focused_results": [
+    {
+      "label": "DIAG-P6-VERDICT-HEALTHY2-A",
+      "sha256": "1a154bb557b9ab8cd8c5cf5f0719ef30da137db50ff5a5476365a7873d77eee2"
+    },
+    {
+      "label": "DIAG-P6-VERDICT-NEW37-A",
+      "sha256": "44ab5131152291a63e47276d2275997d2e46965ce76ea6e46a47b5e993a5ff6b"
+    }
+  ]
+}

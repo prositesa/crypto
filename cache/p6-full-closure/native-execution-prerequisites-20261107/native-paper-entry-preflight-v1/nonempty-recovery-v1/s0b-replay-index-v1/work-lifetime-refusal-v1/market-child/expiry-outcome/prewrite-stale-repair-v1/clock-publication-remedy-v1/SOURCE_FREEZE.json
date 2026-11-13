@@ -1,55 +1,100 @@
 {
-  "updated_utc": "2026-11-13T11:17:53.199626+00:00",
-  "claim_heads": [
-    "8c20bc50e",
-    "871552939a2aa03979cf5da3bec4eddc23ee6eae"
-  ],
-  "status": "IMMUTABLE4_SOURCE_AND_CONTROL_FROZEN_STATIC22_PASS_MYPY9_PENDING_BATCH_REVIEW_OPEN1_RUNTIME_UNRUN",
+  "status": "SOURCE_PREPARATION_COMPLETE_INTEGRATED_SOURCE_REVIEW_CLOSED_RUNTIME_UNRUN",
+  "updated_utc": "2026-11-13T12:02:23.718389+00:00",
+  "source_pin": "FINAL5_SOURCE_PIN.json",
+  "source_pin_sha256": "028ba59c67d96081ac4aaa59a8c7dbe5a13c625d775c751733fb8a2ed47161ad",
   "files": [
     {
       "logical": "src/trader/risk/memory_store.py",
       "candidate": "candidate_memory_store.py",
-      "delivery_relative": "delivery-r1/src/trader/risk/memory_store.py",
+      "delivery": "delivery-r3/src/trader/risk/memory_store.py",
       "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
-      "original_sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655"
+      "original_sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+      "static_receipt": "STATIC22.json"
     },
     {
       "logical": "src/trader/risk/native_paper.py",
       "candidate": "candidate_native_paper.py",
-      "delivery_relative": "delivery-r1/src/trader/risk/native_paper.py",
+      "delivery": "delivery-r3/src/trader/risk/native_paper.py",
       "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
-      "original_sha256": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153"
+      "original_sha256": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+      "static_receipt": "STATIC22.json"
     },
     {
       "logical": "src/trader/admin/ctl/clock_service.py",
       "candidate": "candidate_clock_service.py",
-      "delivery_relative": "delivery-r1/src/trader/admin/ctl/clock_service.py",
-      "sha256": "8e6b7cf8dd16e061bb07d192c8eda05c020104f935be5721df0effe7c5d5b4d9",
-      "original_sha256": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441"
+      "delivery": "delivery-r3/src/trader/admin/ctl/clock_service.py",
+      "sha256": "8fcae7c4fd512b8f3a3667b3e4986c17c8397d4f5b7d80cf86e0879c27af26cc",
+      "original_sha256": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+      "static_receipt": "provider-cofactor-v1/LATCH_EXCEPTION_STATIC.json"
+    },
+    {
+      "logical": "src/trader/sys/service/paper_clock.py",
+      "candidate": "candidate_paper_clock.py",
+      "delivery": "delivery-r3/src/trader/sys/service/paper_clock.py",
+      "sha256": "732de55882327c60aa9468712277eb0eec4b4e988909c92373d741bca97cbe4e",
+      "original_sha256": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+      "static_receipt": "SESSION_FINAL_STATIC1.json"
     },
     {
       "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
-      "candidate": "candidate_primary_test.py",
-      "delivery_relative": "delivery-r1/tests/unit/service/test_native_paper_primary_effect_receiver.py",
-      "sha256": "74430cb52f23f50c6799e71780ea499cdfd68ff41b9eabd80b1ad4b79d9dade0",
-      "original_sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6"
+      "candidate": "candidate_primary_test_session.py",
+      "delivery": "delivery-r3/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "449d47328719c0130181582f7740c85af82e0c4ad878bad9f2dde75f23172910",
+      "original_sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+      "static_receipt": "SESSION_FINAL_STATIC1.json"
     }
   ],
-  "patch_sha256": "8b4d92202a9b23834c2fb9238a16e70c872d6ba235b771ec20c775bf625179ef",
-  "plan_sha256": "cf323b6d88f88d7e884a6fa349b5fbe776b5ea4761752bcc74bd4fcded4e2e3c",
-  "static22_sha256": "a362ea24dd79693a5ec7c34ec994fbafbb0a9ea81079bc0e727893de31100af9",
-  "common_proof_sha256": "c1b06bb882c64ae5d9ae9516bf70dfb685ef928fc31b2d5adcd6011220ff9d3a",
-  "cofactor_proof_sha256": "76fc21d2938175477cc6fb7fe3be2a4c7c8fc976cd6cb00b9a81699355be6e1c",
-  "prior_review": "INDEPENDENT_BATCH_REVIEW_FIRST_OPEN.json444e... CLK-IR01 source finding grouped supplier custody; downstream/mutex/weakness otherwise closed at original3 inputs",
-  "mypy9": "Actual current4 process12776 running; prior Mypy8 PASS4 d052/06c0/7ba0/f2 historical and preserved",
-  "source_writes_paused": true,
-  "runtime": "UNRUN",
-  "physical_source_Git_router": "UNTOUCHED_BY_AGENT",
-  "limits": [
-    "No write approval for stale Work; only existing actual owned Writer noFULL Stale return/retirement path.",
-    "No new Clock/time source/time budget/Task/source enrollment/recording API or risk-to-admin import.",
-    "Class/callback metadata helpers return DATA only and cannot mint either private origin registry.",
-    "Invalidation remains invalid DATA; fresh recollection follows only actual original calibrate.",
-    "UNKNOWN/READY/protection/V2/FULL/postFULL financial logic unchanged; whole-phase acceptance OPEN."
-  ]
+  "normalized_patch": "CLOCK_PUBLICATION_FINAL5_R3.patch",
+  "normalized_patch_sha256": "a8a29d42e784d0f4b9851cf881c1537f957088cadad9876dde4fa140b962aa43",
+  "source_and_control_proofs": {
+    "SOURCE_PROOF.json": "c1b06bb882c64ae5d9ae9516bf70dfb685ef928fc31b2d5adcd6011220ff9d3a",
+    "TYPING_DELTA_PROOF.json": "bc2a6b76b0ff84b2f106490ae8d323b4832f4f1d7658038ede384d3be16042ba",
+    "SESSION_SOURCE_INVERSE.json": "4d02cadb36eef260f5cbf4a29da24ca5c503d061808be7232c403eef67a2922e",
+    "SESSION_FINAL_INTEGRATION_PROOF.json": "b2a205e617a42f78daac88cd62a22af9bff8ceb1d450fd81da139531d98a8f44",
+    "SESSION_SOURCE_ZERO_GLOBAL.json": "a38a595c669d4d1849979236a9c9fea8ea4811e6d0a8ee43e7bcccdc6ad92fc5",
+    "provider-cofactor-v1/SESSION_SOURCE_PROOF.json": "6f7f6de83ddd602623f60ee7a585ad274cbb78ac1d2787f3b96f801dde97f127",
+    "provider-cofactor-v1/LATCH_EXCEPTION_PROOF.json": "d3168a4d26ea5376656936bec410e58c6cdebb75f89381d71db330a7477cfc23",
+    "provider-cofactor-v1/LATCH_EXCEPTION_STATIC.json": "e8c1232388062671159e62e97ddfb0cb73cf92160a517564e462cc3bfd8a66c3"
+  },
+  "static_receipts": {
+    "unchanged_memory_native": "STATIC22.json",
+    "admin_current": "provider-cofactor-v1/LATCH_EXCEPTION_STATIC.json",
+    "final_Source_and_controls": "SESSION_FINAL_STATIC1.json"
+  },
+  "mypy": {
+    "file": "MYPY15_RESULT.json",
+    "sha256": "764c486afe409e2060f9e3e99f286a637458a3eb2343c2efa2626ee807f1a632",
+    "exit": 0,
+    "identity_qualified": true,
+    "files_checked": 5
+  },
+  "integrated_source_review": {
+    "file": "independent-final-session-delta/INDEPENDENT_FINAL_REVIEW.json",
+    "sha256": "a79e579f58d77fd38ce11eea2d87e21dc2095220f813a0ddf2d5840c3c42773a",
+    "closed": 1,
+    "open": 0,
+    "reuses": "independent-final-r1/INDEPENDENT_FINAL_REVIEW.json and SESSION_DEFINING_REVIEW.json; exact final session delta only"
+  },
+  "literal_selectors": {
+    "file": "CONTROL_SELECTORS.json",
+    "sha256": "d0db5c7bf956db2117395f241aff8cc6bc97c82054f8d7826dbf3bc843c280a1",
+    "AST_validated": true,
+    "no_reserved_request": true
+  },
+  "implementation_scope": "Actual defining original controller ctor/successful probe/invalidate record one weak latest under same existing mutex; prior genuineClock pinned before Work registration; only original DECISION no-effectStale may consume authentic changedClock DATA. Strict work.check/write, financial refs, Task/horizon, actualReturn/currentness/receipt/retirement and postFULL remain original. Exact actual provider/Source session construction, await/error/independentclose custody repaired; no Store/Runtime changes.",
+  "remaining_debt": [
+    "Root integrate exact5 into existing PR181 preserving disjoint author patches",
+    "Root current required Linux/architecture/authoritative/native gates on integrated exactsource",
+    "Actual65e RED2/0PASS/CLEAN preserved; independent original collection-fault cause not claimed cured by source review",
+    "Phase5 full acceptance/merge/deployment/HANDOFF/sync remain Root-owned and OPEN"
+  ],
+  "execution_limits": {
+    "physical_source_edits": "NONE",
+    "Git_HANDOFF_sharedmemory_sync": "ROOT_OWNED",
+    "tests_product_imports_Windows_probes_Docker_SSH_native": "NONE",
+    "source_static": "AST/compile/disassemble/Ruff/format/Mypy ONLY",
+    "runtime": "UNRUN",
+    "phase_acceptance": "OPEN"
+  }
 }

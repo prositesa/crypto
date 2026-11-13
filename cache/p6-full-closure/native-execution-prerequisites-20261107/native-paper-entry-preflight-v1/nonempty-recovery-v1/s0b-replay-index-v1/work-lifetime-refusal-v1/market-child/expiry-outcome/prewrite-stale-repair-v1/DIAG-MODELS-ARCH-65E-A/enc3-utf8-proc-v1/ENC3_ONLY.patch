@@ -1,0 +1,182 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -4884,6 +4884,13 @@
+     return cast("_InstalledRoleControl", module)
+ 
+ 
++def _root_role_boot_id(raw: str) -> str:
++    """Parse native boot DATA with the original ASCII/strip grammar."""
++    if not raw.isascii():
++        raise InfraError("installed-role initial native owner binding refused")
++    return raw.strip()
++
++
+ def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
+     fd = os.open(
+         "bootstrap-owner.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+@@ -4919,7 +4926,9 @@
+         "pgid": os.getpgrp(),
+         "session": os.getsid(0),
+         "start_ticks": process_start(os.getpid()),
+-        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
++        "boot_id": _root_role_boot_id(
++            Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8")
++        ),
+         "namespaces": _root_role_native_namespaces(),
+     }
+     if (
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -604,7 +604,8 @@
+ 
+     def children(self) -> set[int]:
+         require(os.getpid() == self.pid)
+-        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
++        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="utf-8")
++        require(raw.isascii())
+         words = raw.split()
+         require(all(word.isascii() and word.isdecimal() and int(word) > 0 for word in words))
+         require(len(words) == len(set(words)))
+@@ -1029,10 +1030,17 @@
+         if not path.name.isdecimal():
+             continue
+         try:
+-            lines = (path / "status").read_text(encoding="ascii").splitlines()
++            text = (path / "status").read_text(encoding="utf-8")
+         except FileNotFoundError:
+             continue  # A native process exited; no inferred owner or numeric kill.
+-        rows = [line.split()[1:] for line in lines if line.startswith("Uid:")]
++        # Preserve original ASCII splitlines boundaries; Unicode separators
++        # remain process-name DATA or make the whole Uid control row refuse.
++        for separator in ("\r", "\v", "\f", "\x1c", "\x1d", "\x1e"):
++            text = text.replace(separator, "\n")
++        lines = text.split("\n")
++        uid_lines = [line for line in lines if line.startswith("Uid:")]
++        require(all(line.isascii() for line in uid_lines))
++        rows = [line.split()[1:] for line in uid_lines]
+         require(len(rows) == 1 and len(rows[0]) == PROC_UID_FIELDS)
+         require(all(word.isdecimal() for word in rows[0]))
+         require(ROLE_UID not in {int(word) for word in rows[0]})
+--- a/tests/unit/scaffold/test_linux_gate.py
++++ b/tests/unit/scaffold/test_linux_gate.py
+@@ -1404,3 +1404,24 @@
+             stream = archive.extractfile(member)
+             assert stream is not None
+             assert stream.read() == names[name]
++
++
++@pytest.mark.parametrize(
++    ("raw", "expected"),
++    [
++        ("", ""),
++        ("boot-token", "boot-token"),
++        (" \tboot-token\r\n", "boot-token"),
++        (" \t\r\n\v\f", ""),
++    ],
++)
++def test_role_boot_id_keeps_ascii_strip_grammar(raw: str, expected: str) -> None:
++    assert gate._root_role_boot_id(raw) == expected
++
++
++@pytest.mark.parametrize("raw", ["\u00a0boot-token", "boot-token\u00a0", "boot-\u00e9"])
++def test_role_boot_id_refuses_nonascii_before_strip(raw: str) -> None:
++    with pytest.raises(
++        gate.InfraError, match=r"^installed-role initial native owner binding refused$"
++    ):
++        gate._root_role_boot_id(raw)
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -704,3 +704,93 @@
+         reaped = True
+     finally:
+         control._retire((timer,), sandbox, reaped=reaped)
++
++
++@pytest.mark.parametrize(
++    ("raw", "expected"),
++    [
++        ("", set()),
++        ("7 19\n", {7, 19}),
++        ("7\t19 23\n", {7, 19, 23}),
++        ("007 9", {7, 9}),
++        ("7 7", None),
++        ("0", None),
++        ("7\u00a019", None),
++        ("\u0667 19", None),
++        ("7\u200319", None),
++        ("7 \uff11\uff19", None),
++    ],
++)
++def test_role_children_keeps_ascii_pid_grammar(
++    raw: str, expected: set[int] | None, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Exercise only the original parser, never native constructor or process operations."""
++    owner = object.__new__(control._RoleChildren)
++    owner.pid = os.getpid()
++    target = Path(f"/proc/self/task/{owner.pid}/children")
++    reads: list[Path] = []
++
++    def read_proc(path: Path, *, encoding: str) -> str:
++        assert path == target
++        assert encoding == "utf-8"
++        reads.append(path)
++        return raw
++
++    monkeypatch.setattr(Path, "read_text", read_proc)
++    if expected is None:
++        with pytest.raises(control.ControlError):
++            owner.children()
++    else:
++        assert owner.children() == expected
++    assert reads == [target]
++
++
++@pytest.mark.parametrize(
++    ("status", "accepted"),
++    [
++        ("Name:\tworker\nUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\t\u03bb-worker\nUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\tworker\nUid:\t0 0 0 0\n", True),
++        ("Name:\tworker\rUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\tworker\vUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\tworker\fUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\tworker\x1cUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\tworker\x1dUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\tworker\x1eUid:\t1000 1000 1000 1000\n", True),
++        ("Uid:\t1000 1000 1000 1000\u0085", False),
++        ("Uid:\t1000 1000 1000 1000\u2028", False),
++        ("Uid:\t1000 1000 1000 1000\u2029", False),
++        ("Name:\t\u03bb\u2028Uid:\t1010 1010 1010 1010\nUid:\t1000 1000 1000 1000\n", True),
++        ("Name:\tworker\nUid:\t1000 1010 1000 1000\n", False),
++        ("Uid:\t\u0661\u0660\u0660\u0660 1000 1000 1000\n", False),
++        ("Uid:\u00a01000 1000 1000 1000\n", False),
++        ("Uid:\t1000\u00a01000 1000 1000\n", False),
++        ("Uid:\t1000 1000 1000\n", False),
++        ("Uid:\t1000 1000 1000 1000\nUid:\t1000 1000 1000 1000\n", False),
++    ],
++)
++def test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line(
++    status: str, accepted: bool, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """UTF8 process-name DATA never weakens the existing ASCII Uid control row."""
++    process = Path("/proc/4242")
++    reads: list[Path] = []
++
++    def entries(path: Path) -> list[Path]:
++        assert path == Path("/proc")
++        return [process]
++
++    def read_proc(path: Path, *, encoding: str) -> str:
++        assert path == process / "status"
++        assert encoding == "utf-8"
++        reads.append(path)
++        return status
++
++    monkeypatch.setattr(Path, "iterdir", entries)
++    monkeypatch.setattr(Path, "read_text", read_proc)
++    if accepted:
++        control._role_uid_preabsence()
++    else:
++        with pytest.raises(control.ControlError):
++            control._role_uid_preabsence()
++    assert reads == [process / "status"]

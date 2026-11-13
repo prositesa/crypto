@@ -1,0 +1,57 @@
+{
+  "scope": "ONLY authenticated samecontroller Clock publication + DECISION noeffectStale + exact Source session custody; all runtimeUNRUN",
+  "files": [
+    {
+      "logical": "src/trader/risk/memory_store.py",
+      "candidate": "candidate_memory_store.py",
+      "delivery": "delivery-r3/src/trader/risk/memory_store.py",
+      "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+      "original_sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+      "static_receipt": "STATIC22.json"
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "candidate": "candidate_native_paper.py",
+      "delivery": "delivery-r3/src/trader/risk/native_paper.py",
+      "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+      "original_sha256": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+      "static_receipt": "STATIC22.json"
+    },
+    {
+      "logical": "src/trader/admin/ctl/clock_service.py",
+      "candidate": "candidate_clock_service.py",
+      "delivery": "delivery-r3/src/trader/admin/ctl/clock_service.py",
+      "sha256": "8fcae7c4fd512b8f3a3667b3e4986c17c8397d4f5b7d80cf86e0879c27af26cc",
+      "original_sha256": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+      "static_receipt": "provider-cofactor-v1/LATCH_EXCEPTION_STATIC.json"
+    },
+    {
+      "logical": "src/trader/sys/service/paper_clock.py",
+      "candidate": "candidate_paper_clock.py",
+      "delivery": "delivery-r3/src/trader/sys/service/paper_clock.py",
+      "sha256": "732de55882327c60aa9468712277eb0eec4b4e988909c92373d741bca97cbe4e",
+      "original_sha256": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+      "static_receipt": "SESSION_FINAL_STATIC1.json"
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "candidate": "candidate_primary_test_session.py",
+      "delivery": "delivery-r3/tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "449d47328719c0130181582f7740c85af82e0c4ad878bad9f2dde75f23172910",
+      "original_sha256": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6",
+      "static_receipt": "SESSION_FINAL_STATIC1.json"
+    }
+  ],
+  "source_and_control_proofs": {
+    "SOURCE_PROOF.json": "c1b06bb882c64ae5d9ae9516bf70dfb685ef928fc31b2d5adcd6011220ff9d3a",
+    "TYPING_DELTA_PROOF.json": "bc2a6b76b0ff84b2f106490ae8d323b4832f4f1d7658038ede384d3be16042ba",
+    "SESSION_SOURCE_INVERSE.json": "4d02cadb36eef260f5cbf4a29da24ca5c503d061808be7232c403eef67a2922e",
+    "SESSION_FINAL_INTEGRATION_PROOF.json": "b2a205e617a42f78daac88cd62a22af9bff8ceb1d450fd81da139531d98a8f44",
+    "SESSION_SOURCE_ZERO_GLOBAL.json": "a38a595c669d4d1849979236a9c9fea8ea4811e6d0a8ee43e7bcccdc6ad92fc5",
+    "provider-cofactor-v1/SESSION_SOURCE_PROOF.json": "6f7f6de83ddd602623f60ee7a585ad274cbb78ac1d2787f3b96f801dde97f127",
+    "provider-cofactor-v1/LATCH_EXCEPTION_PROOF.json": "d3168a4d26ea5376656936bec410e58c6cdebb75f89381d71db330a7477cfc23",
+    "provider-cofactor-v1/LATCH_EXCEPTION_STATIC.json": "e8c1232388062671159e62e97ddfb0cb73cf92160a517564e462cc3bfd8a66c3"
+  },
+  "patch": "CLOCK_PUBLICATION_FINAL5_R3.patch",
+  "patch_sha256": "a8a29d42e784d0f4b9851cf881c1537f957088cadad9876dde4fa140b962aa43"
+}

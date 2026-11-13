@@ -1,0 +1,32 @@
+complex-structure: `_assert_l12_http_policy_data_context` is too complex (14 > 12)
+    --> tests\architecture\test_tripwires.py:3607:5
+     |
+3607 | def _assert_l12_http_policy_data_context(prelude_source: str, security_source: str) -> None:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3608 |     """The exact browser vocabulary cannot grant another occurrence or HTTP use."""
+3609 |     prelude, security = ast.parse(prelude_source), ast.parse(security_source)
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> tests\architecture\test_tripwires.py:3607:5
+     |
+3607 | def _assert_l12_http_policy_data_context(prelude_source: str, security_source: str) -> None:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3608 |     """The exact browser vocabulary cannot grant another occurrence or HTTP use."""
+3609 |     prelude, security = ast.parse(prelude_source), ast.parse(security_source)
+     |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+    --> tests\architecture\test_tripwires.py:3643:25
+     |
+3641 |                 for alias in node.names:
+3642 |                     if (alias.asname or alias.name) in closed_names:
+3643 |                         import_bindings.append((node.module, alias.name, alias.asname))
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3644 |             elif isinstance(node, ast.Import):
+3645 |                 assert not any(
+     |
+help: Replace for loop with list.extend
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

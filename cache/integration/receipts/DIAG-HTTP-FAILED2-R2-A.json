@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-http-failed2-r2",
+ "label": "DIAG-HTTP-FAILED2-R2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HTTP-FAILED2-R2-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py::test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest",
+  "tests/unit/scaffold/test_lock.py::test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version"
+ ],
+ "before": {
+  "utc": "2026-11-13T12:27:33Z",
+  "head": "a131a786b3aefa4d9bd5419aa5e2c0e2239d311d",
+  "tree": "b62acdc35839f626fa0ded72926708b7d92362c6",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "154e286aadaa5a2e47318c44d2e19472a35274258cccd89fcbaed342b8766881"
+ },
+ "after": {
+  "utc": "2026-11-13T12:28:08Z",
+  "head": "a131a786b3aefa4d9bd5419aa5e2c0e2239d311d",
+  "tree": "b62acdc35839f626fa0ded72926708b7d92362c6",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "154e286aadaa5a2e47318c44d2e19472a35274258cccd89fcbaed342b8766881"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HTTP-FAILED2-R2-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

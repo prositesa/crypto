@@ -1,0 +1,1938 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index e142a82a5..8bcd5e8ff 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -811,6 +811,14 @@ they stay where Claude Code keeps them and on claude.ai.
+ 
+ 2026-11-13 inherited-method donor controls and text writers: To restore an inherited instance method, preserve original own-namespace absence with a mapping patch or exact deletion; getattr returns a bound method and setattr/undo can leave an own shadow even when the original had none. Prove absence before and after, preserve the actual donor/refusal payload and keep the production shadow guard strict. For tracked text, .gitattributes requires LF in both Git and working tree: Windows Path.write_text needs explicit newline handling, or write explicit UTF8 bytes. Preserve the original raw bytes before correcting CRLF and use a fresh compare-before-write on shared HANDOFF; Git normalization alone does not fix physical pinned text or another assistant's marker checks.
+ 
++- A human-approved single dependency bump keeps every other version, wheel hash and closure member fixed. Use the native resolver's explicit single-pin selection and declared wheel hash; do not fabricate an architecture report or revive the withdrawn emulated ARM lock command. Standalone SafeBox lock copies retain their original four pins and bytes unless separately authorized. Schema inspection precedes reading dependency-manifest rows: `locks` values are lists of package rows, not mappings by name.
++
++- Matching provenance from two producers is insufficient: validate its exact schema and bind the declared target/version/hash to actual generated rows before any write, and validate the same binding on later manifest reads. Two identical malformed or false claims must fail closed while legacy manifests with no optional declaration retain their original behavior.
++
++HTTP resource-causality baseline (2026-11-10): unclosed socket/StreamWriter warnings do not establish a transport defect. Trace the locked client/backend ownership handoff and test a genuine local connection with original cancellation/deadline/close first. Snapshot exact owned transport closing and peer EOF BEFORE any test-owned fallback cleanup; preserve that failure even if finally retires its exact handle. Never use GC, warning filters, forged completion or idle counters alone as physical close proof; a library handoff inference is not the historical PAPER failure cause. A winning-backend cancellation regression must observe both exact ClosedResourceError and bounded real peer EOF BEFORE corrective cleanup, even when the first oracle will fail. Keep actual peer TIMEOUT distinct from EOF; after fallback prove only owned socket retirement, and preserve the original assertion if cleanup also fails. Cancellation must occur after the original backend produced its socket but before its internal task-group ownership handoff; do not replace dependency code or infer the historical PAPER cause.
++
++- Every snapshot or generic file-copy loop must apply the shared secret-name refusal to the relative string BEFORE constructing a file Path, stat/lstat, read or hash, including bootstrap.toml. Prune the existing secret-directory names before descent. Git tracking or a passing suite does not qualify privacy exclusion; prove the early boundary with synthetic no-filesystem sentinels and preserve prior unqualified runs.
++
+ ## 5. Before you stop (or when a usage limit is near)
+ 
+ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
+@@ -877,3 +885,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and
+ 
+ 
+ 2026-11-13 native maintenance capture: A capture or after-operation source-pin failure must not mask the original operation outcome or prevent the terminal result record. Preserve the original exception type and report capture/pin failures separately, mark HOLD, and never promote partial native observations into successful deployment. Bind each released orchestration driver to its own final file bytes before and after execution.
++
++Resolver target identity lesson (2026-11-13): a qualified derived container image ID is not its registry FROM digest, and a native router configuration hash is not an emulated Docker base. Read the original invocation and before/after target custody before comparing those fields; never change build pins to satisfy a comparison between different identity domains. Test current approved release-policy amendments while retaining historical decisions, exact single-pin scope and the original cooldown.
+diff --git a/deps/README.md b/deps/README.md
+index c71ddf727..36a5549cb 100644
+--- a/deps/README.md
++++ b/deps/README.md
+@@ -6,13 +6,14 @@ installation are `requirements.lock` and `requirements-dev.lock` at the project
+ section 6); the files below are their per-process subsets and their evidence.
+ 
+ **Linux only since 2026-10-15.** The user dropped Windows entirely (readme-answers "Windows dropped"):
+-the program runs in a linux/arm64 container on his router and the tests run in a linux/amd64 container
+-on the laptop (`scripts/linux_gate.py`). Every lock is a multi-architecture Linux lock: a compiled package
++the program runs in Linux arm64 containers on the router. Development checks run in Linux x86_64
++on the laptop and target-hardware checks run natively in governed trader-test
++(`scripts/linux_gate.py`); Windows is a development/build/test/sync host and browser client. Every lock is a multi-architecture Linux lock: a compiled package
+ lists the hash of its manylinux x86_64 wheel and of its manylinux aarch64 wheel, a pure package the hash of
+ its one wheel; pip's `--require-hashes` accepts any listed hash and keeps only the candidates that match
+ one, so each architecture installs its own wheel. The targets are CPython 3.14.8 with glibc 2.41 (Debian 13)
+-and pip 26.2.1, the pinned `python:3.14-slim-trixie` manifests of both architectures (the `targets` table of
+-`lock-manifest.json`). `pywin32`, `colorama` (pulled in only by a win32 marker of pytest) and the optional
++and pip 26.2.1, the actual qualified native runtime/image identities in the `targets` table of
++`lock-manifest.json`. The original 2026-10-15 re-lock used pinned Docker manifests for both architectures. `pywin32`, `colorama` (pulled in only by a win32 marker of pytest) and the optional
+ `ui-shell` group (the PySide6 family) left the locks in that re-lock; no other version moved.
+ 
+ | Path | What it is |
+@@ -23,18 +24,18 @@ and pip 26.2.1, the pinned `python:3.14-slim-trixie` manifests of both architect
+ | `release-policy.json` | the release-age cooldown: **3 days, adopted by the user on 2026-10-09 (closing answer D2)**, the cutoff handed to pip, and the list of wheels younger than the cooldown (empty): see "Release age" below |
+ | `pyside6-throwaway-result.txt` | history only: the result of installing the former `locks/ui-shell.lock` into a throwaway venv on Windows (Step 1b). The `ui-shell` group and its lock left on 2026-10-15 |
+ 
+-Re-lock and verify. Network use, command by command (PyPI is the only host, and only through pip): `lock`
+-resolves natively in the pinned base image of each architecture (the amd64 one is pulled once, an
+-approved download; the arm64 one is the local base of the router image and runs under emulation) and uses
+-the network; the merge and `verify` are fully offline:
++Re-lock and verify. `scripts/linux_gate.py lock` is withdrawn because its ARM resolution used
++emulation. Resolutions must run on their actual architecture: Linux x86_64 on the development host
++and aarch64 in the governed test container on the router. Both use CPython 3.14 and glibc 2.41.
++The coordinator allocates the native test window and records source and runtime identities.
++`scripts/lock.py resolve` talks to the package index through pip; merge and verify are offline.
+ 
+ ```text
+-C:/Python314/python.exe -I scripts/linux_gate.py lock --uploaded-prior-to 2026-10-12T00:00:00Z
+ C:/Python314/python.exe -I scripts/lock.py verify
+ ```
+ 
+-`lock` runs `scripts/lock.py resolve --arch x86_64|aarch64 --hold-from requirements-dev.lock` in each
+-image: `resolve` refuses to run anywhere but on Linux, on the named machine, with glibc 2.41 (a resolution
++Run `scripts/lock.py resolve --arch x86_64|aarch64 --hold-from requirements-dev.lock` on each
++actual architecture: `resolve` refuses to run anywhere but on Linux, on the named machine, with glibc 2.41 (a resolution
+ on Windows would evaluate the win32 markers), and `--hold-from` turns the versions of that lock into
+ constraints for EVERY resolution, so a re-lock moves no version. The resolved (name, version) sets must
+ equal the current locks minus the names that exist only on Windows, otherwise `resolve` stops and prints
+@@ -42,6 +43,19 @@ the difference (a new Linux-only dependency is a human decision). `merge` then w
+ manifest and fails closed when the two architectures disagree on a set, or when a package has a binary
+ wheel on one architecture and a pure one on the other.
+ 
++For one human-approved existing pure-wheel pin, add `--change-pin NAME==VERSION` and
++`--change-pin-sha256 SHA256` to both native resolutions. Repeated pins, new names, unchanged versions,
++missing hashes and calls without `--hold-from` are refused. The resolver constrains every other
++version, checks the unchanged dependency closure and preserves every other wheel hash. The requested
++version and exact hash must appear wherever the old pin appeared. Both resolution documents must name
++the same change; the merger carries that provenance into the manifest. This mechanism does not grant
++maintenance approval or replace native resolution, release-age checks, review or tests.
++
++`deps/locks/safebox.lock` remains the separately generated SI0 four-pin subset described in its own
++header. It is not a pyproject group. A re-lock prepares the ordinary group outputs separately, then
++re-copies that subset and its manifest row only after verifying the same four runtime pins. An AnyIO
++update must leave this file and its SafeBox manifest inputs byte-identical.
++
+ ## Install the project (the only supported way)
+ 
+ Everything that runs comes from a hash-pinned lock; only the project itself is installed from its
+@@ -72,7 +86,8 @@ protection is this paragraph and the exact pins that `scripts/lock.py verify` en
+ 
+ ## Pins
+ 
+-A dependency is added or bumped only by editing `pyproject.toml` and re-locking; a bump is
++A direct dependency is added or bumped by editing `pyproject.toml` and re-locking. An existing
++transitive pure-wheel pin may use the single-pin maintenance selection above. A bump is
+ human-approved maintenance (SECURITY.md section 11). Every requirement of `pyproject.toml` is an exact
+ `name==version` pin, the `[build-system]` requirement included, and the build backend equals the
+ `setuptools` pin of the `dev` group; `scripts/lock.py verify` (and so `test_lock.py`) fails on a range,
+@@ -137,6 +152,12 @@ decision D1/D2): the reference date moved to the date of the index read, `2026-1
+ younger than 3 days: the youngest, the manylinux x86_64 wheel of hypothesis 6.168.5 (dev), was uploaded
+ 2026-10-05T23:24Z, before the old cutoff as well.
+ 
++**Approved AnyIO maintenance (2026-11-12):** only AnyIO4.15.1->4.16.0 moves in six locks.
++Actual Linux x86_64 and trader-test aarch64 resolutions agree. Retained metadata sets reference
++2026-11-12/cutoff2026-11-09, with the3-day minimum unchanged. The official pure wheel uploaded
++2026-11-01 is old enough; other71 records and56 package versions/hashes are retained.
++Runtime/gate/review/release acceptance remains open.
++
+ `release-policy.json` records the decision (`accepted_by_user` true, `accepted_on`, `min_release_age_days`
+ 3, `uploaded_prior_to`, `age_reference_date`) and is a ratchet: `test_lock.py` fails when a locked wheel file
+ is younger than `min_release_age_days` (counted from `release-ages.json` at 00:00 UTC of
+@@ -150,8 +171,8 @@ section 11).
+ ## Known gaps
+ 
+ * `pip` is not locked (see above); it is the pip of the pinned base images (26.2.1).
+-* The arm64 side is checked under emulation on the laptop (`scripts/linux_gate.py arm64`: the hashed
+-  install of both locks, pip check, the VP-08 import check and a fixed list of tests); the full suite on the
+-  router itself is a later, user-run pre-GO-LIVE check (plan task H3).
++* Target-hardware tests and ARM dependency resolution run natively in trader-test through
++  the governed source/identity/lock workflow. Emulated ARM tests are prohibited.
++  Full runtime/final-train/release qualification remains open.
+ 
+ Full environment facts of Step 1b and the table of the packages installed then: `docs/evidence/step-1b/environment.md`.
+diff --git a/deps/lock-manifest.json b/deps/lock-manifest.json
+index 8edc0687d..397d14c60 100644
+--- a/deps/lock-manifest.json
++++ b/deps/lock-manifest.json
+@@ -3,19 +3,25 @@
+   "installer": "pip",
+   "targets": {
+     "x86_64": {
+-      "image": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
++      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+       "python": "3.14.8",
+       "pip": "26.2.1",
+       "glibc": "2.41"
+     },
+     "aarch64": {
+-      "image": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
++      "image": "routeros-config-sha256:f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47",
+       "python": "3.14.8",
+       "pip": "26.2.1",
+       "glibc": "2.41"
+     }
+   },
+-  "uploaded_prior_to": "2026-10-12T00:00:00Z",
++  "pin_change": {
++    "from": "4.15.1",
++    "name": "anyio",
++    "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
++    "to": "4.16.0"
++  },
++  "uploaded_prior_to": "2026-11-09T00:00:00Z",
+   "locks": {
+     "deps/locks/core.lock": [
+       {
+@@ -42,11 +48,11 @@
+       },
+       {
+         "name": "anyio",
+-        "version": "4.15.1",
++        "version": "4.16.0",
+         "wheels": [
+           {
+-            "wheel": "anyio-4.15.1-py3-none-any.whl",
+-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
++            "wheel": "anyio-4.16.0-py3-none-any.whl",
++            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+             "arch": "any"
+           }
+         ]
+@@ -345,11 +351,11 @@
+       },
+       {
+         "name": "anyio",
+-        "version": "4.15.1",
++        "version": "4.16.0",
+         "wheels": [
+           {
+-            "wheel": "anyio-4.15.1-py3-none-any.whl",
+-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
++            "wheel": "anyio-4.16.0-py3-none-any.whl",
++            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+             "arch": "any"
+           }
+         ]
+@@ -511,11 +517,11 @@
+       },
+       {
+         "name": "anyio",
+-        "version": "4.15.1",
++        "version": "4.16.0",
+         "wheels": [
+           {
+-            "wheel": "anyio-4.15.1-py3-none-any.whl",
+-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
++            "wheel": "anyio-4.16.0-py3-none-any.whl",
++            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+             "arch": "any"
+           }
+         ]
+@@ -703,67 +709,6 @@
+         ]
+       }
+     ],
+-    "deps/locks/safebox.lock": [
+-      {
+-        "name": "cffi",
+-        "version": "2.1.1",
+-        "wheels": [
+-          {
+-            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+-            "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+-            "arch": "x86_64"
+-          },
+-          {
+-            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+-            "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+-            "arch": "aarch64"
+-          }
+-        ]
+-      },
+-      {
+-        "name": "cryptography",
+-        "version": "50.0.2",
+-        "wheels": [
+-          {
+-            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+-            "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+-            "arch": "x86_64"
+-          },
+-          {
+-            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+-            "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+-            "arch": "aarch64"
+-          }
+-        ]
+-      },
+-      {
+-        "name": "pycparser",
+-        "version": "3.0",
+-        "wheels": [
+-          {
+-            "wheel": "pycparser-3.0-py3-none-any.whl",
+-            "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+-            "arch": "any"
+-          }
+-        ]
+-      },
+-      {
+-        "name": "websockets",
+-        "version": "17.2",
+-        "wheels": [
+-          {
+-            "wheel": "websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+-            "sha256": "42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8",
+-            "arch": "x86_64"
+-          },
+-          {
+-            "wheel": "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+-            "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
+-            "arch": "aarch64"
+-          }
+-        ]
+-      }
+-    ],
+     "deps/locks/shim.lock": [
+       {
+         "name": "annotated-types",
+@@ -778,11 +723,11 @@
+       },
+       {
+         "name": "anyio",
+-        "version": "4.15.1",
++        "version": "4.16.0",
+         "wheels": [
+           {
+-            "wheel": "anyio-4.15.1-py3-none-any.whl",
+-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
++            "wheel": "anyio-4.16.0-py3-none-any.whl",
++            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+             "arch": "any"
+           }
+         ]
+@@ -1130,11 +1075,11 @@
+       },
+       {
+         "name": "anyio",
+-        "version": "4.15.1",
++        "version": "4.16.0",
+         "wheels": [
+           {
+-            "wheel": "anyio-4.15.1-py3-none-any.whl",
+-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
++            "wheel": "anyio-4.16.0-py3-none-any.whl",
++            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+             "arch": "any"
+           }
+         ]
+@@ -1834,11 +1779,11 @@
+       },
+       {
+         "name": "anyio",
+-        "version": "4.15.1",
++        "version": "4.16.0",
+         "wheels": [
+           {
+-            "wheel": "anyio-4.15.1-py3-none-any.whl",
+-            "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
++            "wheel": "anyio-4.16.0-py3-none-any.whl",
++            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+             "arch": "any"
+           }
+         ]
+@@ -2235,6 +2180,67 @@
+           }
+         ]
+       }
++    ],
++    "deps/locks/safebox.lock": [
++      {
++        "name": "cffi",
++        "version": "2.1.1",
++        "wheels": [
++          {
++            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
++            "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
++            "arch": "x86_64"
++          },
++          {
++            "wheel": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
++            "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
++            "arch": "aarch64"
++          }
++        ]
++      },
++      {
++        "name": "cryptography",
++        "version": "50.0.2",
++        "wheels": [
++          {
++            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
++            "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
++            "arch": "x86_64"
++          },
++          {
++            "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
++            "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
++            "arch": "aarch64"
++          }
++        ]
++      },
++      {
++        "name": "pycparser",
++        "version": "3.0",
++        "wheels": [
++          {
++            "wheel": "pycparser-3.0-py3-none-any.whl",
++            "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
++            "arch": "any"
++          }
++        ]
++      },
++      {
++        "name": "websockets",
++        "version": "17.2",
++        "wheels": [
++          {
++            "wheel": "websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
++            "sha256": "42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8",
++            "arch": "x86_64"
++          },
++          {
++            "wheel": "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
++            "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
++            "arch": "aarch64"
++          }
++        ]
++      }
+     ]
+   }
+ }
+diff --git a/deps/locks/core.lock b/deps/locks/core.lock
+index 4a405b63b..e7f0fdd84 100644
+--- a/deps/locks/core.lock
++++ b/deps/locks/core.lock
+@@ -14,9 +14,9 @@ alembic==1.20.0 \
+ # annotated_types-0.8.0-py3-none-any.whl  (any; groups: core)
+ annotated-types==0.8.0 \
+     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+-# anyio-4.15.1-py3-none-any.whl  (any; groups: core)
+-anyio==4.15.1 \
+-    --hash=sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101
++# anyio-4.16.0-py3-none-any.whl  (any; groups: core)
++anyio==4.16.0 \
++    --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ # cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl  (x86_64; groups: core)
+ # cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl  (aarch64; groups: core)
+ cffi==2.1.1 \
+diff --git a/deps/locks/dash.lock b/deps/locks/dash.lock
+index 8091f3ab1..6ae31ac35 100644
+--- a/deps/locks/dash.lock
++++ b/deps/locks/dash.lock
+@@ -14,9 +14,9 @@ annotated-doc==0.0.5 \
+ # annotated_types-0.8.0-py3-none-any.whl  (any; groups: dash)
+ annotated-types==0.8.0 \
+     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+-# anyio-4.15.1-py3-none-any.whl  (any; groups: dash)
+-anyio==4.15.1 \
+-    --hash=sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101
++# anyio-4.16.0-py3-none-any.whl  (any; groups: dash)
++anyio==4.16.0 \
++    --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ # click-8.5.0-py3-none-any.whl  (any; groups: dash)
+ click==8.5.0 \
+     --hash=sha256:255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360
+diff --git a/deps/locks/harness.lock b/deps/locks/harness.lock
+index f81630340..bf1ff4fb4 100644
+--- a/deps/locks/harness.lock
++++ b/deps/locks/harness.lock
+@@ -11,9 +11,9 @@
+ # annotated_types-0.8.0-py3-none-any.whl  (any; groups: harness)
+ annotated-types==0.8.0 \
+     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+-# anyio-4.15.1-py3-none-any.whl  (any; groups: harness)
+-anyio==4.15.1 \
+-    --hash=sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101
++# anyio-4.16.0-py3-none-any.whl  (any; groups: harness)
++anyio==4.16.0 \
++    --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ # h11-0.16.0-py3-none-any.whl  (any; groups: harness)
+ h11==0.16.0 \
+     --hash=sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
+diff --git a/deps/locks/shim.lock b/deps/locks/shim.lock
+index d5d217b3f..129dd2308 100644
+--- a/deps/locks/shim.lock
++++ b/deps/locks/shim.lock
+@@ -11,9 +11,9 @@
+ # annotated_types-0.8.0-py3-none-any.whl  (any; groups: shim)
+ annotated-types==0.8.0 \
+     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+-# anyio-4.15.1-py3-none-any.whl  (any; groups: shim)
+-anyio==4.15.1 \
+-    --hash=sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101
++# anyio-4.16.0-py3-none-any.whl  (any; groups: shim)
++anyio==4.16.0 \
++    --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ # attrs-26.1.0-py3-none-any.whl  (any; groups: shim)
+ attrs==26.1.0 \
+     --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
+diff --git a/deps/release-ages.json b/deps/release-ages.json
+index 7a9701e8e..07c6e1ccc 100644
+--- a/deps/release-ages.json
++++ b/deps/release-ages.json
+@@ -1,7 +1,7 @@
+ {
+- "read_on": "2026-10-15",
+- "provenance": "Two reads of the PyPI simple index (PEP 691 JSON, https://pypi.org/simple/<name>/), both on 2026-10-09, both with urllib by throwaway scripts that are not part of the tree. Read 1: 65 requests, one per wheel of the first lock (.cache/lockwork/ages.py; the time of day was not recorded). Read 2: 11 requests, one per wheel that the release-age re-lock (decision D2, cutoff 2026-10-06T00:00:00Z) introduced, between 13:32:38Z and 13:32:45Z (.cache/lockwork/ages_refresh.py); the 13 records of wheels that left the locks were dropped, the other 52 records are those of read 1. 76 index requests in all; no other index metadata was read. Read 3 (2026-10-15, the Linux re-lock of task L1, decision D1/D2 of the Linux port): 15 requests with urllib, one per project with a Linux wheel file that had no record (.cache/linux-l1/ages_linux.py, a throwaway script not part of the tree), for 30 manylinux wheel files (x86_64 and aarch64); the 21 records of the Windows wheels, pywin32, colorama and the PySide6 family were dropped; the records of the pure wheels (the same files on every platform) are those of reads 1 and 2. One record per wheel file.",
+- "scope_status": "RATIFIED 2026-10-09. The Step 1b scope law allows one network use: installing wheels from PyPI. Reading index metadata with urllib is a different use and went beyond it (review findings F9 and SWSC-04, deviation D1). The user ratified it on 2026-10-09 (Step 1b closing answer D1: the one-off read of the PyPI index is RATIFIED and this file is kept). The ratified use is public release metadata (upload time, yanked flag, file hash) of the exact wheels that are locked. Read 2 (11 requests, the same kind of data) was made for the release-age re-lock (closing answer D2) under the close-out task text, which lists reading PyPI index metadata among the allowed network uses; the closing answers do not mention it separately. Whether a reader belongs in scripts/ is not decided; the tree still has none. Read 3 (2026-10-15) was approved by the user in advance: Linux port decision D1/D2 (readme-answers 'Linux port decisions D1-D5'): reading package upload times from the official PyPI JSON index, the cooldown reference moved to the read date, every version held.",
++ "read_on": "2026-11-12",
++ "provenance": "Two reads of the PyPI simple index (PEP 691 JSON, https://pypi.org/simple/<name>/), both on 2026-10-09, both with urllib by throwaway scripts that are not part of the tree. Read 1: 65 requests, one per wheel of the first lock (.cache/lockwork/ages.py; the time of day was not recorded). Read 2: 11 requests, one per wheel that the release-age re-lock (decision D2, cutoff 2026-10-06T00:00:00Z) introduced, between 13:32:38Z and 13:32:45Z (.cache/lockwork/ages_refresh.py); the 13 records of wheels that left the locks were dropped, the other 52 records are those of read 1. 76 index requests in all; no other index metadata was read. Read 3 (2026-10-15, the Linux re-lock of task L1, decision D1/D2 of the Linux port): 15 requests with urllib, one per project with a Linux wheel file that had no record (.cache/linux-l1/ages_linux.py, a throwaway script not part of the tree), for 30 manylinux wheel files (x86_64 and aarch64); the 21 records of the Windows wheels, pywin32, colorama and the PySide6 family were dropped; the records of the pure wheels (the same files on every platform) are those of reads 1 and 2. One record per wheel file. Approved maintenance ANYIO-4.16-20261112: retained official PyPI wheel metadata checked2026-11-12T10:15:21.207829Z, evidence e8231bfa/c66ae634. Only AnyIO4.15.1 is replaced by4.16.0/upload2026-11-01T11:20:05.590351Z; other71 wheel records retain original read provenance. Actual x86 R3 and trader-test aarch64 reports hold every other56 version/wheel hash.",
++ "scope_status": "RATIFIED 2026-10-09. The Step 1b scope law allows one network use: installing wheels from PyPI. Reading index metadata with urllib is a different use and went beyond it (review findings F9 and SWSC-04, deviation D1). The user ratified it on 2026-10-09 (Step 1b closing answer D1: the one-off read of the PyPI index is RATIFIED and this file is kept). The ratified use is public release metadata (upload time, yanked flag, file hash) of the exact wheels that are locked. Read 2 (11 requests, the same kind of data) was made for the release-age re-lock (closing answer D2) under the close-out task text, which lists reading PyPI index metadata among the allowed network uses; the closing answers do not mention it separately. Whether a reader belongs in scripts/ is not decided; the tree still has none. Read 3 (2026-10-15) was approved by the user in advance: Linux port decision D1/D2 (readme-answers 'Linux port decisions D1-D5'): reading package upload times from the official PyPI JSON index, the cooldown reference moved to the read date, every version held. ANYIO-4.16-20261112 approves this sole existing pure-wheel update and its retained public metadata; no broader dependency/network scope.",
+  "wheels": [
+   {
+    "name": "alembic",
+@@ -32,10 +32,10 @@
+   },
+   {
+    "name": "anyio",
+-   "version": "4.15.1",
+-   "wheel": "anyio-4.15.1-py3-none-any.whl",
+-   "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101",
+-   "upload_time": "2026-09-05T10:42:37.923487Z",
++   "version": "4.16.0",
++   "wheel": "anyio-4.16.0-py3-none-any.whl",
++   "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
++   "upload_time": "2026-11-01T11:20:05.590351Z",
+    "yanked": false,
+    "index_sha256_matches_lock": true
+   },
+diff --git a/deps/release-policy.json b/deps/release-policy.json
+index 90877bf6c..552cc5a70 100644
+--- a/deps/release-policy.json
++++ b/deps/release-policy.json
+@@ -1,9 +1,9 @@
+ {
+-  "status": "ADOPTED 2026-10-09 by the user (Step 1b closing answer D2: release-age cooldown of 3 days). Every hash-pinned lock (requirements.lock, requirements-dev.lock, the six process groups and the optional ui-shell group) was regenerated with 'scripts/lock.py generate --uploaded-prior-to 2026-10-06T00:00:00Z'. The pin changes are listed in docs/evidence/step-1b/pin-moves.md. LINUX RE-LOCK 2026-10-15 (task L1 of the Linux port; the user approved decision D1/D2 the same day: upload times read from the official PyPI JSON index, the reference date moved to the read date, every version held): the locks were resolved natively for x86_64 and aarch64 (scripts/lock.py resolve --hold-from requirements-dev.lock --uploaded-prior-to 2026-10-12T00:00:00Z in the pinned python:3.14-slim-trixie images) and merged; no version moved; pywin32, colorama and the ui-shell group (PySide6 family) left the locks; the 3-day minimum is unchanged.",
++  "status": "ADOPTED 2026-10-09 by the user (Step 1b closing answer D2: release-age cooldown of 3 days). Every hash-pinned lock (requirements.lock, requirements-dev.lock, the six process groups and the optional ui-shell group) was regenerated with 'scripts/lock.py generate --uploaded-prior-to 2026-10-06T00:00:00Z'. The pin changes are listed in docs/evidence/step-1b/pin-moves.md. LINUX RE-LOCK 2026-10-15 (task L1 of the Linux port; the user approved decision D1/D2 the same day: upload times read from the official PyPI JSON index, the reference date moved to the read date, every version held): the locks were resolved natively for x86_64 and aarch64 (scripts/lock.py resolve --hold-from requirements-dev.lock --uploaded-prior-to 2026-10-12T00:00:00Z in the pinned python:3.14-slim-trixie images) and merged; no version moved; pywin32, colorama and the ui-shell group (PySide6 family) left the locks; the 3-day minimum is unchanged. APPROVED ANYIO-4.16-20261112: actual native x86_64 R3 and trader-test aarch64 reports merged offline by original lock.py. Only AnyIO4.15.1->4.16.0/c66 changes in six locks; other56 package versions/wheels and SafeBox subset remain exact. Source pins updated; runtime qualification/review/merge/release remain OPEN.",
+   "min_release_age_days": 3,
+-  "uploaded_prior_to": "2026-10-12T00:00:00Z",
+-  "age_reference_date": "2026-10-15",
+-  "age_reference_note": "Ages are computed at 00:00 UTC of this date; uploaded_prior_to is that instant minus min_release_age_days. History: the first reference date was 2026-10-09 (cutoff 2026-10-06T00:00:00Z); the Linux re-lock moved it to the date of its index read, 2026-10-15, with every version held by constraints, so the later cutoff moved no pin. The youngest locked wheel file (hypothesis 6.168.5, manylinux x86_64, uploaded 2026-10-05T23:24:35Z) is older than both cutoffs and was 9.02 days old at the new reference instant.",
++  "uploaded_prior_to": "2026-11-09T00:00:00Z",
++  "age_reference_date": "2026-11-12",
++  "age_reference_note": "Ages use00:00UTC of age_reference_date; cutoff is that instant minus unchanged min_release_age_days=3. Historical references:2026-10-09/cutoff10-06 then Linux2026-10-15/cutoff10-12 with every version held. Approved AnyIO maintenance retains actual2026-11-12 metadata read/reference and2026-11-09 cutoff; only new AnyIO wheel record replaces old, all older records keep original read provenance.",
+   "accepted_by_user": true,
+   "accepted_on": "2026-10-09",
+   "young_pins": []
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index aaa62066f..e52ed7a30 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## ملخص للمستخدم (Arabic summary for the user)
+ 
++- حُصر تعديلHTTP والاعتماد المعتمد في نسخة مراجعة واحدة فوقmain؛ لم تُنقل تغييرات القطارات الأخرى. تحقق ملفات الاعتماد والتنسيق ناجحان، وفحوص التشغيل والقبول باقية.
++
+ - نجح ضابطا سجل نتيجة الفحص الأصلية. أثبت ضابطا الاقتران حالتي إنهاء الموارد المحددتين بعد نجاح المسار السليم؛ أُسند إصلاحهما المحدود إلى صاحبهما مع ثبات الاختبارات. الربط والتأهيل الأصلي والقبول الكامل باقية.
+ 
+ - نجح اختبار الرفض الذي أُصلح وحده علىLinux. صُححت دورة الاستيراد بتغيير نوع ساكن فقط مع ثبات جسم التنفيذ؛ فحص المعمارية باقٍ. حُدثت ملفاتAnyIO المحددة والتحقق الساكن ناجح، والتشغيل لم يُقبل بعد.
+@@ -68,6 +70,8 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## Now (current entries only)
+ 
++ANSWER 2026-11-13T12:30:57.234471+00:00 TO ROOT / CODEX-P6: HTTP PR188 a131 currentcanonicalPG GREEN0/9/all2487physical+metadataexact; actualoriginalfailed2 ONLY TERMINALPASS2/CLEAN (0.26s), Root839e37a62420, exactlabelabsent/rawreceipt/summary/log retained. Originalformal9dfa RED2151PASS2FAIL1authorizedskip9d93 preserved/noGREENreplay/noRedupgrade. Test2remedyb1a6/66be sourceclosed53c9; entireBASEc940+cfe/legacyarm/locks/targetmetadata held. WholeHTTP independentintegratedreview postcommit_controls RUNNING onactual18ownedPRpaths/baseaa4; nativeHTTP/finaltrain/wholegates/verifiedmerge/releaseOPEN. .3maintenanceexclusive/no ordinaryARM/resolve/install.
++
+ ANSWER 2026-11-13T11:29:09.075224+00:00 TO ROOT / CODEX-P5: PR187 actualFIRST4baseline f798 TERMINAL2PASS2FAIL/CLEAN/all2503held, actuale62b2ebd76bfb800ee713b191da7e797e046a8fe2dbb5d42b369d925192691d0. Wirehealthy+ownedendpointhealthyPASS beforecausal2; originalcancel-beforeentry finalcapturedclientmap/fd(1,22) vs(0,-1), originalcallback secondary finalnotification(False,False,False,1) vs(True,True,True,0). OriginalrealFD/Task/endpoint/custody cleanup andprimaryfacts reached beforefinalgap oracles; fixtureclosedownedleakaftercapture soCLEAN, notGCcredit/nativeadmission. LaterfixednoteassertioninsecondcaseUNREACHED untilrepairedrun. Root RELEASES samePairauthor bounded productionpairing.py ONLY cleanup/done/close ownership: retire everyresidual originalacceptedpeer onclose independentof_serve firstentry, preserveoriginalFDidentity/foreignFDs/allothercleanup. Guaranteeacceptorcancellation+_stopped notification whenlistenercleanup raisesunexpectedsecondary; retainexactworkerprimary andfixedsecondarycleanupdebt, no callbackescape/hang orsuccess. No authentication/framing/peer/timeout/mutation/persistence/replay/nativeUID/default change; all53tests56c andwire/domain/base5 BYTEFIXED. Minimalnewstate onlyifneeded/explicitlyproved; no duplicatepolicy/IOgrant. Source/static/inverse/freeze thenintegrateddelta/currentPG andfailed2ONLY; healthy2passed reused, fullaffected8 later. HTTP4final5141/staticb9c6/70UNRUN heldwhileownerfixesmeasuredPairRED. Nativeverdict56f sourceIR8324CLOSED0/currentPGGREEN4/all2498held andfirsthealthy2(actualnewcodec+genuinegen0nativeaccepted/noDECISION) PASS/CLEAN1a154bb557b9ab8cd8c5cf5f0719ef30da137db50ff5a5476365a7873d77eee2. Remainingnew37+affectedcurrentconsumersNEXT, no installedreader/release/nativeacceptance. OriginalAuto7634/Core7699/Device3162componentpasses reused. Startup/current-accountSTATUS proposalbc000495 identifiesactual22pathpairedchain/Rootexecutorunchanged; unimplemented/ownershipcoordinationrequired, no fakeHUMANlogin/cachedstatus. P5 .3maintenance/IMAGE/appsource remainsheld; allPhase6/fulltrain/merge/deployOPEN.
+ 
+ - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-13 11:15 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): lane p7 at 0eb40fd6b: pre-gate GREEN, 3 affected paths; leg A GREEN passed 1521 (PROVEN_CLEAN_AND_UNCHANGED); leg B GREEN passed 1521 (PROVEN_CLEAN_AND_UNCHANGED). Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).
+@@ -110,7 +114,7 @@ ANSWER 2026-11-13T07:39:27.981362+00:00 TO ROOT / CODEX-P5: Root-P6 CLAIMS disti
+ 
+ - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-13 07:00 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): lane p18 at bf9069ae6: pre-gate GREEN, 11 affected paths; leg A GREEN passed 3931 (PROVEN_CLEAN_AND_UNCHANGED); leg B GREEN passed 3931 (PROVEN_CLEAN_AND_UNCHANGED). Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).
+ 
+-ANSWER 2026-11-13T11:13:47.393651+00:00 TO ROOT / CODEX-P6 / CLAUDE: Phase5 remains OPEN on SAME PR181 (Codex01a1d35d/win-naji). Original native resolver exec98129 TERMINAL0: ONE request, result223e84a8, raw3301b7e7, Root verification3f691796. Native trader-test/aarch64/Python3.14.8/glibc2.41; original child bounded/reaped/group-empty/EOF, no files created/removed or installation. Actual native resolution e3efd186 agrees with retained x86 R3 9b44d6fc on all8 closures/package versions and AnyIO4.15.1->4.16.0/c66ae634. All47 source inputs still exact. Offline original816ef merge0 and verify0/8040fada complete; postmerge list-vs-mapping proof error preserved/repaired without merge replay. HTTP SAMEbranch source-adoption claim 5ca2f5002b40d80bdabd4754b4af722d3108fb72 now published before six-lock/manifest/release-age mutation; actual adoption/HTTP qualification NEXT. Exclusive .3 maintenance remains; no normal ARM/role dispatch. C186 stays UNKNOWN and is never replayed. Clock candidate5757/ac95/a79 is CACHE-only: STATIC12 and finalMypy4 PASS3/inverseb450 retained; independent batch444e182e OPEN1 CLK-IR01 (estimator operands and actual Clock/Provider/Rest consumed callback definitions need guards before calls). maintenance_recovery fixes that cause; maintenance_recovery+postcommit_controls now coauthor the bounded clock4; Root owns final independent integrated review. CLAIM bounded additional consumed metadata file src/trader/admin/ctl/clock_service.py (original SHA256 8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441) under existing direct-clock-fence exception: original Provider.bind is sole None->actual owner/Rest transition; preserve its one-time/ContextVar/Task/reentry/DI semantics with closed late-binding identity, no risk-to-admin import/new recording API/allowlist or stack authority. Clock lease now memory_store/native_paper/clock_service/existing primarytest ONLY. recovery_source separately owns V2 Store4 cache implementation under d89/0bd/95e; actual local Q after append, private same-FULL custody, original budget/index/replay/uniqueness and T0/F0, no new frame inspection. Native catalogue/genuine hook remains later; PROTECT unavailable. Actual65e MODEL+QUERY DATA+architecture TERMINAL RED1480PASS8FAIL/CLEAN (4148.2s), Rootactual c34e7052/receipt3c727bb1/summary379a3830/logd443e56d; exactlabel absent. One MODEL failure is TEST expectation only: originalH1/Q/STEP/V2 positive path passed; final V1-on-QUERY negative correctly raises original InvalidCommit(PAPER_PRIMARY_ORIGIN_FIELDS_CHANGED), not expected ValueError/AuditIntegrityError. Cause264cb098. CLAIM recovery_source smallest separate TEST-only correction in existing test_paper_primary_effect_completion_v2.py: exact original InvalidCommit+anchoredcode, preserve allpayloads/positive assertions/math/production. E2WIP76f4 preserved; MODELRED nowboundedrepaired. Cycle annotation-only245c/e8c3/c114 sourceintegrated after Rootwholebyteinverse; originalauth-before-getter body exact, Mypy actualVenueScope compatibility. Actualarchitecture qualificationNEXT; sixothercauses remaintriage, no pass inferred. Root owns7 architecture failures (cold dry-run, exception-control classification, real importcycle, clock/UTF8/import-hygiene and venue branch registrations); actualcauses under triage before any source/rule lease, no gate relaxation. Native resolver223e/Root3f69 remains actualPASS boundedonly. Offline merge0/verify8040 ready; HTTP ff5cbfd19 source pins+manifest/release metadata nowupdated, sourceverify c6fcc224 PASS/all72age/hash/other56held; noinstall/runtimeacceptance. Topology11d3: inherited349-file train, ff5 preserved and boundedreviewcopy required beforeone-goalPR. Canonical sync80969 LOCK_HELD1, no break and completecachemirrorunconfirmed. Pre-gate9256752c GREEN0/207/all2588 remains boundedhistorical. Original runtime RED17d28d88 preserved; genuine no-op/harness passes reused. Component checklist e619/6d2 delivered four reference-only obligations/zero runtime adoption; final consumer/integrated acceptance remains open. Inbox4 fully read1330b8ea: P6 retains Device22PASS e66/formal52260 active, Auto repaired3PASS8de8 plus unmeasured AUTO02, Core/Pairing disjoint claims; Claude P17 A/B4219PASS is measurement only. No overlap or whole phase acceptance. NEXT Root completes offline lock artifact while clock supplier repair and V2 producer implementation continue; then focused actual failed/new controls and required integrated gates/review/verified merges/release. Full5 and6 OPEN. Clock integratedreview0bd4ac13 leaves onlyactual SessionLoan defining/suspension custody. Formal bounded additionalfile CLAIM to postcommit_controls/maintenance Rootowner: src/trader/sys/service/paper_clock.py originalSHAf12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c; existingdirectclockmetadata-fence exception nowactuallyconsumed. Minimum definingEOF original_SessionLoan class/layout+__init__/send/aclose function/code/globals/defaults/closure/cells, existing_require_original_clock_class consumed BEFORE retained_open_session constructor; slotpriming/namespaces/closedoperand enrollment only, no new registry API/admin-to-service import. Clocklease now these5source/controlfiles; common3 frozen, prior444e and43d6/typeRED17 preserved, typedc94/Mypy10PASS4 retained. Root errorcontract: exactactualread/interrupt failure remainsprimary; postawaitcustodyrefusal is retained in ORIGINAL activeoperation privateDATA and must block everylaterpublication/apparentsuccess even if warm_up catches expectedExchangeReadError. UseexistingfatalcustodyRuntimeError category, no new exception/admissionpolicy. Retained originalphysicalclose has independentmetadata custody, notadmission snapshot; unsafechangedclose cannotbe called orpretendclosed, existingSource loan/debt remainsheld. Reviewerrecovery_source reusesfullbatch, reviews ONLY narrowdelta+integration. No runtime/phase acceptance. Root nowCLAIMS bounded reviewcopy of SAMEparallelHTTP/AnyIOtask at codex/p5-http-anyio-review in canonical .claude/worktrees/p5-http-anyio-review; originalff5 branch/source/evidence remains preserved/pushed. Topology11d3 owned676..ff5 delta only: lifecycle, locktool/tests, exactqualifiedsnapshotfunction/testhunks, approveddeps10; currentmain docs unionONLY, no inherited349-file P5/SI9/transport97-line train. No new memory/cache/projectowner, no reset/rebase/force/delete. This makes oneconcretemain PR; copy/sourceidentity/currentPG/actualchecks/review/verifiedmerge remain required beforeacceptance. ExistingAnyIOuserapproval/e3efd+9b44actualnative reports/c6fccmetadata proof reused on qualifiedboundedcomposition, no sourceHTTP/runtime pass transfer.
++ANSWER 2026-11-13T11:13:47.393651+00:00 TO ROOT / CODEX-P6 / CLAUDE: Phase5 remains OPEN on SAME PR181 (Codex01a1d35d/win-naji). Original native resolver exec98129 TERMINAL0: ONE request, result223e84a8, raw3301b7e7, Root verification3f691796. Native trader-test/aarch64/Python3.14.8/glibc2.41; original child bounded/reaped/group-empty/EOF, no files created/removed or installation. Actual native resolution e3efd186 agrees with retained x86 R3 9b44d6fc on all8 closures/package versions and AnyIO4.15.1->4.16.0/c66ae634. All47 source inputs still exact. Offline original816ef merge0 and verify0/8040fada complete; postmerge list-vs-mapping proof error preserved/repaired without merge replay. HTTP SAMEbranch source-adoption claim 5ca2f5002b40d80bdabd4754b4af722d3108fb72 now published before six-lock/manifest/release-age mutation; actual adoption/HTTP qualification NEXT. Exclusive .3 maintenance remains; no normal ARM/role dispatch. C186 stays UNKNOWN and is never replayed. Clock candidate5757/ac95/a79 is CACHE-only: STATIC12 and finalMypy4 PASS3/inverseb450 retained; independent batch444e182e OPEN1 CLK-IR01 (estimator operands and actual Clock/Provider/Rest consumed callback definitions need guards before calls). maintenance_recovery fixes that cause; maintenance_recovery+postcommit_controls now coauthor the bounded clock4; Root owns final independent integrated review. CLAIM bounded additional consumed metadata file src/trader/admin/ctl/clock_service.py (original SHA256 8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441) under existing direct-clock-fence exception: original Provider.bind is sole None->actual owner/Rest transition; preserve its one-time/ContextVar/Task/reentry/DI semantics with closed late-binding identity, no risk-to-admin import/new recording API/allowlist or stack authority. Clock lease now memory_store/native_paper/clock_service/existing primarytest ONLY. recovery_source separately owns V2 Store4 cache implementation under d89/0bd/95e; actual local Q after append, private same-FULL custody, original budget/index/replay/uniqueness and T0/F0, no new frame inspection. Native catalogue/genuine hook remains later; PROTECT unavailable. Actual65e MODEL+QUERY DATA+architecture TERMINAL RED1480PASS8FAIL/CLEAN (4148.2s), Rootactual c34e7052/receipt3c727bb1/summary379a3830/logd443e56d; exactlabel absent. One MODEL failure is TEST expectation only: originalH1/Q/STEP/V2 positive path passed; final V1-on-QUERY negative correctly raises original InvalidCommit(PAPER_PRIMARY_ORIGIN_FIELDS_CHANGED), not expected ValueError/AuditIntegrityError. Cause264cb098. CLAIM recovery_source smallest separate TEST-only correction in existing test_paper_primary_effect_completion_v2.py: exact original InvalidCommit+anchoredcode, preserve allpayloads/positive assertions/math/production. E2WIP76f4 preserved; MODELRED nowboundedrepaired. Cycle annotation-only245c/e8c3/c114 sourceintegrated after Rootwholebyteinverse; originalauth-before-getter body exact, Mypy actualVenueScope compatibility. Actualarchitecture qualificationNEXT; sixothercauses remaintriage, no pass inferred. Root owns7 architecture failures (cold dry-run, exception-control classification, real importcycle, clock/UTF8/import-hygiene and venue branch registrations); actualcauses under triage before any source/rule lease, no gate relaxation. Native resolver223e/Root3f69 remains actualPASS boundedonly. Offline merge0/verify8040 ready; HTTP ff5cbfd19 source pins+manifest/release metadata nowupdated, sourceverify c6fcc224 PASS/all72age/hash/other56held; noinstall/runtimeacceptance. Topology11d3: inherited349-file train, ff5 preserved and boundedreviewcopy required beforeone-goalPR. Canonical sync80969 LOCK_HELD1, no break and completecachemirrorunconfirmed. Pre-gate9256752c GREEN0/207/all2588 remains boundedhistorical. Original runtime RED17d28d88 preserved; genuine no-op/harness passes reused. Component checklist e619/6d2 delivered four reference-only obligations/zero runtime adoption; final consumer/integrated acceptance remains open. Inbox4 fully read1330b8ea: P6 retains Device22PASS e66/formal52260 active, Auto repaired3PASS8de8 plus unmeasured AUTO02, Core/Pairing disjoint claims; Claude P17 A/B4219PASS is measurement only. No overlap or whole phase acceptance. NEXT Root completes offline lock artifact while clock supplier repair and V2 producer implementation continue; then focused actual failed/new controls and required integrated gates/review/verified merges/release. Full5 and6 OPEN. Clock integratedreview0bd4ac13 leaves onlyactual SessionLoan defining/suspension custody. Formal bounded additionalfile CLAIM to postcommit_controls/maintenance Rootowner: src/trader/sys/service/paper_clock.py originalSHAf12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c; existingdirectclockmetadata-fence exception nowactuallyconsumed. Minimum definingEOF original_SessionLoan class/layout+__init__/send/aclose function/code/globals/defaults/closure/cells, existing_require_original_clock_class consumed BEFORE retained_open_session constructor; slotpriming/namespaces/closedoperand enrollment only, no new registry API/admin-to-service import. Clocklease now these5source/controlfiles; common3 frozen, prior444e and43d6/typeRED17 preserved, typedc94/Mypy10PASS4 retained. Root errorcontract: exactactualread/interrupt failure remainsprimary; postawaitcustodyrefusal is retained in ORIGINAL activeoperation privateDATA and must block everylaterpublication/apparentsuccess even if warm_up catches expectedExchangeReadError. UseexistingfatalcustodyRuntimeError category, no new exception/admissionpolicy. Retained originalphysicalclose has independentmetadata custody, notadmission snapshot; unsafechangedclose cannotbe called orpretendclosed, existingSource loan/debt remainsheld. Reviewerrecovery_source reusesfullbatch, reviews ONLY narrowdelta+integration. No runtime/phase acceptance. Root hascreated andcomposed bounded reviewcopy of SAMEparallelHTTP/AnyIOtask at codex/p5-http-anyio-review in canonical .claude/worktrees/p5-http-anyio-review; originalff5 branch/source/evidence remains preserved/pushed. Topology11d3 owned676..ff5 delta only: lifecycle, locktool/tests, exactqualifiedsnapshotfunction/testhunks, approveddeps10; currentmain docs unionONLY, no inherited349-file P5/SI9/transport97-line train. No new memory/cache/projectowner, no reset/rebase/force/delete. ONLY15owned noncoordinationfiles nowapplied:14baseidentical files plus exactqualifiedsnapshotfunction; mainothergate/serialrunnerfunctions rawunchanged. Composition c588f282; offline lockverify0/72wheelmetadata+other56source proof reused, localRuff/check+format5PASS0. Current sourcePG/fullaffected/runtimeHTTP3 and independentbatchreview UNRUN. No inheritedruntimeHTTP/funding/P5/SI9 copied. OneconcreteDRAFTmainPR next; never Ready/automerge beforegates/review. ExistingAnyIOuserapproval/e3efd+9b44actualnative reports/c6fccmetadata proof reused on qualifiedboundedcomposition, no sourceHTTP/runtime pass transfer.
+ 
+ ANSWER 2026-11-13T06:45:00.180460+00:00 TO ROOT / CODEX-P5: P6 CLAIMS disjoint early-portal device-custody prerequisite (preflighta604a888) on codex/p6-portal-device-custody based mainc23b598f074b82ed10e0f1ee10c85febb72193f7. Source lease ONLY new trader_dash/devices.py + truthful trader_dash/__init__.py, exact retained9fbd6d51 portal_devices/portal_security L0 kernels+their existing tests as needed, new tests/unit/dash/test_devices.py. Root alone handles minimal additive EARLY_PORTAL registration/shared architecture pins after source review. No HTTP/UI/brain/app/IMAGE/release/SafeBox edits; cannot borrow SafeBox uid1012/web.sock/__Host-sb_device. Actual Linux portaluid1002/private device+CSRF hashes/Clock/one-use pair/revoke must consume retained kernel; no authenticated=True/peeruid DTO/Ready/secret logging or fabricated default service. This is actual L12/B11/P6 prerequisite, no fullP17 React migration; current Nov12 P8 provider allocation preserved. Pair socket/HTTPS/default factory/Core private account/signin/model read producer remain separate OPEN prerequisites. User documentation preserved by coherent WIP snapshots/ordinary commits before any pause; source/static author only, Root gates/acceptance.
+ 
+@@ -2244,7 +2248,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
+ | P5 actual operating-reader service composition | Root01a187fc source / Recon samebatch review / win-naji | BOUNDED delivery: currentproduct7bb/fixture7f8/HF0d6, PG171GREEN/CLEAN; actual21PASS+prior19 on equal product/oldAST =40distinct, not fresh40. SAME integrated review bcb612b5 CLOSED0_SOURCE_ONLY; oldOPEN1/fixtureRED retained. E11 actualStorehealth source active. Fourhealth/genuineENTRY/default/union/fullgates/merge/deploy/fullphase OPEN. |
+ | P6 current RouteB continuity and U1 | Root01a187fc / win-naji | Original transfer/O0 complete. Current observe6b092fea/CLEAN/source1d proves entire original census and dataID5 held after userreportedservicefault; no supout read. User destination nowEXISTS/type.tar/160.9MiB after copy; exactbytes168741376 MATCH; reviewed create-only import RELEASED/useroutputPENDING, no role start. Actual STOPPED/health/IDs/finalKIT/protectedrolecases/retire/fullphaseOPEN. |
+ | Phase 5 full closure | Codex01a1d35d / win-naji | OPEN. Actual65e MODEL+architecture1480PASS8FAIL/CLEAN c34e; testnegative repair underowner, Root7architecturecauses triage. Clock4 repair active; E2WIPpreserved/paused. Native0/223e andoffline0/8040 completeonly; HTTPsourceclaim5ca adoptionnext/.3exclusive/C186UNKNOWN. Components4reference checklistdelivered; actualFULL/protection/default/recovery/ARM/gates/review/merges/release remain. |
+-| P5 HTTP cleanup676 real cancellation peer | Codex01a1d35d / win-naji; bounded review branch codex/p5-http-anyio-review | CLAIM before reviewcopy creation: preservepushedff5/fulltrain, applyONLYowned676..ff5 tocurrentmain, no inheritedP5/SI9/transport changes. ExactAnyIO6pins+metadata c6fcc proven/no runtimeacceptance. Sourcecomposition/PG/checks/one-goalPR/merge/releaseOPEN; .3held. |
++| P5 HTTP cleanup676 real cancellation peer | Codex01a1d35d / win-naji; PR188 | Currenta131PG GREEN0/9/2487exact; originalfailed2 PASS2/CLEAN/Root839e37a6. Test2source delta53c9 closed; oldformal9RED2151PASS2FAIL9d93 retained, unchangedGREENnotreplayed. FullHTTPreviewpostcommitRUNNING; native/finaltrain/gates/merge/release OPEN. |
+ | P5 E17 Store-backed admin reads | Claude85437152 successor / Root coordination / win-naji | RELEASED TO CLAUDE for actual read-surface findings and current integrated checks. Exact heads, file boundaries and retained evidence are in the canonical PR closure audit. No source/phase acceptance or premature closure. Still OPEN on PR83: effective CORE SIZE split (612-line source test), ARM, final gates, integrated review, PR merge and full E17; retained native Core-peer control 13e49 PASS_ONLY result ada91d38/raw85440697 (one native control, not acceptance). Prior row text: .cache/p6-full-closure/phase56-pr-closure-20261107/LEGACY_CURRENT_ROWS_BEFORE_RELEASE.json. |
+ | Phase 6 full closure (then 7, then 8) | Codex01a1d35d-6f16 successor on existing P6 tasks / win-naji; P5 separate01a1d35d-362d | OPEN. Actual four SI9 containers extracted/stopped, source1d observation68ef41ae held; user log capacity4096 complete. Inherited healthcheck blocks role starts. User router-only decision recorded: Windows/UAC path withdrawn; same PR176 native Python metadata derivative underway, Root governed native transport claimed. No actual new image generated. Root roles, isolation, lifecycle, startup, final gates/review/merges/deploy/acceptance OPEN; later phase source work stays with existing owners. |
+ | P6 R12 protected Core STATUS intent | ROOT01a187fc / win-naji; PR70 DRAFT/sourcee4f7216ea integratedordinarymerge305cf9be0 intoPR48 | BOUNDEDsource/oldEOF qualificationdelivered; actual1678originalPASS+KRfailedONErepairedPASS preserved, combinedRootCLOCK4d068b19withclient86adPASS. ContinuePR48SBox/Runner/factory/currentidentity/portal/Root+ARM+P0/fullgates/review/release/deploy, notmainaccepted orfullphasecomplete. No stalebranchreconcilewaitingclaim. |
+diff --git a/docs/spec/mistakes-ledger.md b/docs/spec/mistakes-ledger.md
+index a9f78877d..452828da0 100644
+--- a/docs/spec/mistakes-ledger.md
++++ b/docs/spec/mistakes-ledger.md
+@@ -10,6 +10,8 @@ Key: L<n> means lesson n in AGENTS.md section 4. Two different lessons are both
+ 
+ | Date | Who | Mistake | Cost | Cause | Prevention now | Source |
+ |---|---|---|---|---|---|---|
++| 2026-11-12 | Codex/Root AnyIO helper; Root review | New maintenance provenance compared two reports for equality, then copied an unvalidated claim into the manifest | Source4ab review OPEN1; no native resolution, lock adoption or runtime test | Equal declarations were mistaken for proof of their actual target/version/hash | Validate exact declaration schema and bind to actual sole pure-wheel rows before writes and again in check_manifest; paired-report and manifest tamper controls | Root integrated review of4ab; maintenance-approved-v1 provenance-repair evidence |
++| 2026-11-12 | Codex/Root AnyIO helper | Maintenance preparation first treated manifest lock rows as a mapping; an inline PowerShell edit also failed quoting, and the first tooling draft exceeded lint shape limits | Read/preparation failures only; no lock adopted, no resolver/test dispatched | Manifest values are lists; shell quoting is not Python quoting; two added resolver parameters exceeded existing limits | Inspect the real schema first, use standalone files/apply_patch, represent one maintenance request explicitly and finish Ruff/Mypy before freeze. Real native resolver output remains mandatory | AnyIO maintenance-approved-v1 preparation record; AGENTS single dependency maintenance rule |
+ | 2026-11-12 | Codex/Root | Two zero-delay waits in a fixed3 new cancellation loop violated existing lesson5 | Coherent PG8ea26ad9 refused before first native5 | Ruff and source review did not cover the separate loop guard | Exact two literals changed to1ms, assertions/product held; original literal guard plus current successor PG, no observed ARM-starvation claim | PR17449adb; test-yield-repair-v1 proofb1363294 |
+ | 2026-11-12 | Codex/Root and native5 preparation | Reused bounded outer inherited unpinned dynamic capture-source load and unbound saved AFTER bytes | Root source review refused before any native5 execution | Existing image-helper pin lesson not applied to inherited orchestration | Dedicated b9adc pins fullf344 before AST/exec and after, binds persisted AFTER to actual PG after_sha256; original05dd/prep17db preserved, shared tools unchanged | coherent-4744-v1/native5-caller-pin-repair-v1/REPAIR_PROOF.json64d28357 |
+ | 2026-11-12 | Codex/Root | New native-image orchestration dynamically extracted the source-capture helper without pinning its loaded bytes or binding expected AFTER bytes to the PG receipt | Independent source review caught it before execution; no image operation or test repeated | Gate pin mistaken for coverage of a separately executed helper | Pin actual loaded capture bytes before AST/exec and after; verify qualified AFTER hash before comparison; original helper retained | actual-build-preparation-v1/ORCHESTRATION_SOURCE_REVIEW.json58fa1484; repaired helperd49c29c5; residual60bc72c5 |
+@@ -381,3 +383,13 @@ Root used the prepared handover header as an executed transfer and wrote estimat
+ 2026-11-13 R6 QUERY source integrated (runtime UNRUN): accepted revision6 Q13/Source-owned one-read PPS RECEIVER/caller horizon, original registered boot, original E2/H1 calculation, actual same-Writer QUERY FULL/STEP and replay index now have a frozen nine-source/three-new-test implementation. Bounded independent review closed IR01-08 source issues (engine boot, exact classification, post-await freshness, T0/F0 trust, truthful physical markers, copied/revoked custody, cold metadata role census and omitted-origin replay). IR09 original UNKNOWN supplier/helper/schema/primitive/leased-callback closure repair was delivered with final disposition pending at integration; subsequent independent exact4053 review2c7d77aa closed9/open0 SOURCE ONLY; earlier failures/refinements and DATA-only impossible UNKNOWN/commit models remain explicit. Manifest4053ccb5/actionledgerb60cce65, exactpatcha356c456; source9/controls3 Ruff-format and Mypy12 PASS on held bytes, Root twelve-file raw union exact and old primary diagnostic/remedy preserved. No new runtime, behavioral cure, V2/E2/protection completion, S9/ACTIVE or phase acceptance follows; actual original fixture RED remains under Root diagnosis. Existing rule88 and defining-dispatch/custody rules cover IR09; QUERY proof-boundary rule records the other defect classes.
+ 
+ 2026-11-13 actual23c diagnostic RED2/PASS1/CLEAN result0e0cfa0c: first-error harness passed and remains reusable. GenuineStale then failed because two instance-method negative donors used monkeypatch.setattr; pytest reads inherited bound methods and undo leaves them as own attributes, so the correct original shadow guard rejected the restored Work. Exact test-only b600hunk uses original ownmapping setitem/undo deletion and checks original absence; classdonor/payload/refusal/call0/healthy assertions and other functions unchanged. Candidate2439 Mypy1/Ruff/formatPASS, independent source4bb9 CLOSED1/OPEN0; current correctedruntime UNRUN, no guard waiver. Original receiver this run failed EARLIER at collection: original PaperFundingUnavailable _forecast530 current-pair conjunction; StaleLINE rowsEMPTY is not evidence against priorWriterRED. Root adds only fixed booleans from immutable locals of original forecast Code traceback, no new Clock/source/cache read or exceptionargs; source advisory8f916 confirms all12 clauses/3s bounds. CurrenttestunionA483 staticPASS; new unionPG then failed2-only next. All old failures preserved. Also corrected Root Windows text writer to explicit UTF8/LF after measuring CRLF in tracked HANDOFF despite gitattributesLF and P6 marker refusal; rawtracked originals saved under tracked-text-lf-repair-v1 before correction, no conversation/credential archival.
++
++### Historical HTTP cleanup676 preparation (retained task evidence)
++
++This is the preserved 2026-11-10 preparation checkpoint; current actual native baseline/resolution/qualification status is in HANDOFF.
++
++### HTTP cleanup676 causal baseline (2026-11-10)
++
++Actual PAPER676 target failed readiness and raised teardown unclosed socket/SelectorTransport warnings (Root result c4feb4d849fd59ed679e320c549c636125ec2fb6ab7e99891163e55c341fffa6). Cause remains UNKNOWN. Source inspection of locked AnyIO4.15.1 connect_tcp identifies a candidate cancellation ownership gap: connected_stream may exist before task-group exit returns, while httpcore2 connection has not installed it; this is not a reproduced defect yet. New existing lifecycle-file regression measures original real-loop socket handoff cancellation, total read deadline and healthy response; pre-cleanup real Transport.is_closing plus peer EOF are oracles. Exact owned fallback cleanup runs only after snapshot, no GC/filter/fake close/product fix. All three new cases UNRUN pending Root baseline. Initial new function exceeded Ruff statement bound; only its newly authored async body was placed in a new test helper, with all old functions held. Ruff/format/Mypy1 GREEN; no author imports/tests/runtime.
++
++Baseline refinement before dispatch: initial draft gave every mode the deadline-subject500ms; corrected to shared FUNCTIONAL_JOURNAL_WAIT_MS for cancellation/healthy. Await actual peer EOF within that same functional wait before recording closing state; response server initiates close, so its peer-EOF is None/NOT_APPLICABLE rather than an invented True. Initial8b draft retained; no runtime check executed.
+diff --git a/requirements-dev.lock b/requirements-dev.lock
+index b9d15d2b3..0e877c6ca 100644
+--- a/requirements-dev.lock
++++ b/requirements-dev.lock
+@@ -17,9 +17,9 @@ annotated-doc==0.0.5 \
+ # annotated_types-0.8.0-py3-none-any.whl  (any; groups: core, ctl, dash, dev, harness, lab, shim)
+ annotated-types==0.8.0 \
+     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+-# anyio-4.15.1-py3-none-any.whl  (any; groups: core, dash, dev, harness, shim)
+-anyio==4.15.1 \
+-    --hash=sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101
++# anyio-4.16.0-py3-none-any.whl  (any; groups: core, dash, dev, harness, shim)
++anyio==4.16.0 \
++    --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ # ast_serialize-0.12.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl  (x86_64; groups: dev)
+ # ast_serialize-0.12.1-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl  (aarch64; groups: dev)
+ ast-serialize==0.12.1 \
+diff --git a/requirements.lock b/requirements.lock
+index 787bb6e9c..432d5f3f5 100644
+--- a/requirements.lock
++++ b/requirements.lock
+@@ -17,9 +17,9 @@ annotated-doc==0.0.5 \
+ # annotated_types-0.8.0-py3-none-any.whl  (any; groups: core, ctl, dash, harness, lab, shim)
+ annotated-types==0.8.0 \
+     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+-# anyio-4.15.1-py3-none-any.whl  (any; groups: core, dash, harness, shim)
+-anyio==4.15.1 \
+-    --hash=sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101
++# anyio-4.16.0-py3-none-any.whl  (any; groups: core, dash, harness, shim)
++anyio==4.16.0 \
++    --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+ # attrs-26.1.0-py3-none-any.whl  (any; groups: shim)
+ attrs==26.1.0 \
+     --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 020da99f8..bf8ee9cea 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -1267,16 +1267,24 @@ class _Stopwatch:
+ 
+ def snapshot(source: Path, target: Path) -> dict[str, int]:
+     """Copy the tree into ``target``: pruned directories left out, files 0644, directories
+-    0755, modification times kept (the mypy cache depends on them). Only regular files are
+-    copied; anything else is counted as skipped."""
++    0755, modification times kept (the mypy cache depends on them). Secret directories are
++    pruned before descent; the shared router name policy runs before file path access.
++    Only regular public files are copied; refused names and nonregular files count as skipped."""
+     files = skipped = 0
+     directories: list[tuple[Path, os.stat_result]] = []
+     for current, subdirectories, names in source.walk(top_down=True):
+-        subdirectories[:] = sorted(set(subdirectories) - PRUNED_DIRECTORIES)
++        subdirectories[:] = sorted(
++            name
++            for name in set(subdirectories) - PRUNED_DIRECTORIES
++            if name.lower() not in SECRET_DIRS
++        )
+         destination = target / current.relative_to(source)
+         destination.mkdir(mode=DIRECTORY_MODE, exist_ok=True)
+         destination.chmod(DIRECTORY_MODE)
+         for name in sorted(names):
++            if snapshot_refusal("/".join((*current.relative_to(source).parts, name))) is not None:
++                skipped += 1
++                continue
+             path = current / name
+             status = path.lstat()
+             if not stat.S_ISREG(status.st_mode):
+diff --git a/scripts/lock.py b/scripts/lock.py
+index b52fb4d21..0205b4da0 100644
+--- a/scripts/lock.py
++++ b/scripts/lock.py
+@@ -45,6 +45,11 @@ has a binary wheel on one architecture and a pure one on the other.
+   (``check_linux_wheels``);
+ * no Windows-only distribution (``WINDOWS_ONLY_NAMES``) appears anywhere.
+ 
++For one human-approved existing pure-wheel bump, ``resolve --hold-from`` accepts one
++``--change-pin NAME==VERSION --change-pin-sha256 SHA256``. Every other version and hash,
++and the complete per-group dependency closure, remain fixed. Native resolution on both
++architectures is still required; no resolution evidence is synthesized by this option.
++
+ ``resolve --uploaded-prior-to <UTC instant>`` hands a release-age cutoff to pip (a wheel uploaded
+ later is not considered) and ``merge`` records it in the manifest. The user adopted a release-age
+ cooldown of 3 days on 2026-10-09 (``deps/release-policy.json``, SWSC-05, closing answer D2). For
+@@ -227,6 +232,24 @@ class LockedPackage:
+     wheels: tuple[Wheel, ...]
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class PinChangeRequest:
++    """Untrusted CLI maintenance selection; validation remains inside the native resolver."""
++
++    pins: Sequence[str]
++    sha256: str | None
++
++
++@dataclass(frozen=True, slots=True)
++class PinChange:
++    """One human-approved existing pin and the exact wheel allowed to replace it."""
++
++    name: str
++    previous: str
++    version: str
++    sha256: str
++
++
+ @dataclass(frozen=True, slots=True)
+ class WheelTags:
+     """The parts of a wheel file name (PEP 427, compressed tag sets split at the dots)."""
+@@ -566,6 +589,63 @@ def expected_set_problems(
+     return problems
+ 
+ 
++def _pin_change(
++    pins: Sequence[str], sha256: str | None, held: Mapping[str, str]
++) -> PinChange | None:
++    if not pins and sha256 is None:
++        return None
++    if len(pins) != 1 or sha256 is None or _SHA256_RE.fullmatch(sha256) is None:
++        raise LockError("maintenance requires exactly one --change-pin and its --change-pin-sha256")
++    match = _EXACT_REQUIREMENT_RE.fullmatch(pins[0])
++    if match is None:
++        raise LockError("--change-pin must be one exact name==version")
++    name, version = canonical(match["name"]), match["version"]
++    if name not in held or name in DROPPED_ON_LINUX:
++        raise LockError("--change-pin must name an existing Linux pin in --hold-from")
++    if held[name] == version:
++        raise LockError("--change-pin must change the existing version")
++    return PinChange(name, held[name], version, sha256)
++
++
++def _maintenance_problems(
++    key: str, pins: Mapping[str, Mapping[str, str]], current: Path, change: PinChange
++) -> list[str]:
++    """Keep the whole closure and every other wheel; permit only the declared pin and hash."""
++    original = parse_lock(current.read_text(encoding="utf-8"))
++    expected = {name: version for name, (version, _) in original.items()}
++    problems: list[str] = []
++    if change.name in expected:
++        if expected[change.name] != change.previous:
++            problems.append(f"{key}: maintenance pin disagrees with --hold-from")
++        expected[change.name] = change.version
++    problems += expected_set_problems(key, {n: p["version"] for n, p in pins.items()}, expected)
++    for name in sorted(set(pins) & set(original)):
++        allowed = (change.sha256,) if name == change.name else original[name][1]
++        if pins[name]["sha256"] not in allowed:
++            problems.append(f"{key}: {name} resolved an unapproved wheel hash")
++        if name == change.name and wheel_arch(pins[name]["wheel"]) != ANY_ARCH:
++            problems.append(f"{key}: single-pin maintenance requires a pure wheel")
++    return problems
++
++
++def _held_constraints(
++    hold_from: Path | None, change_request: PinChangeRequest | None
++) -> tuple[dict[str, str], PinChange | None]:
++    if hold_from is None:
++        if change_request is not None:
++            raise LockError("pin maintenance requires --hold-from")
++        return {}, None
++    held = _versions_of_lock(hold_from)
++    constraints = {name: v for name, v in held.items() if name not in WINDOWS_ONLY_NAMES}
++    if change_request is None:
++        return constraints, None
++    change = _pin_change(change_request.pins, change_request.sha256, held)
++    if change is None:
++        raise LockError("maintenance requires exactly one --change-pin and its --change-pin-sha256")
++    constraints[change.name] = change.version
++    return constraints, change
++
++
+ def _pip_version(python: Path) -> str:
+     done = subprocess.run(
+         [str(python), "-m", "pip", "--version"],
+@@ -621,6 +701,7 @@ def resolve_arch(
+     hold_from: Path | None = None,
+     uploaded_prior_to: str | None = None,
+     image: str = "",
++    change_pin: PinChangeRequest | None = None,
+ ) -> dict[str, Any]:
+     """Resolve every lock of one architecture natively; return the resolution document."""
+     if uploaded_prior_to is not None:
+@@ -630,10 +711,7 @@ def resolve_arch(
+         problems.append(f"resolve needs CPython 3.14, this is {platform.python_version()}")
+     if problems:
+         raise LockError("; ".join(problems))
+-    constraints: dict[str, str] = {}
+-    if hold_from is not None:
+-        held = _versions_of_lock(hold_from)
+-        constraints = {name: v for name, v in held.items() if name not in WINDOWS_ONLY_NAMES}
++    constraints, change = _held_constraints(hold_from, change_pin)
+     resolutions = _resolve_all(python, layout, constraints, uploaded_prior_to)
+     if hold_from is not None:
+         found: list[str] = []
+@@ -643,10 +721,13 @@ def resolve_arch(
+                 found.append(f"{key}: no current lock file to hold against")
+                 continue
+             resolved = {name: row["version"] for name, row in resolution["pins"].items()}
+-            found += expected_set_problems(key, resolved, _versions_of_lock(current))
++            if change is None:
++                found += expected_set_problems(key, resolved, _versions_of_lock(current))
++            else:
++                found += _maintenance_problems(key, resolution["pins"], current, change)
+         if found:
+             raise LockError("STOP, the held resolution differs:\n" + "\n".join(found))
+-    return {
++    document: dict[str, Any] = {
+         "format": RESOLUTION_FORMAT,
+         "arch": arch,
+         "python": platform.python_version(),
+@@ -657,6 +738,14 @@ def resolve_arch(
+         "hold_from": None if hold_from is None else hold_from.name,
+         "locks": resolutions,
+     }
++    if change is not None:
++        document["pin_change"] = {
++            "name": change.name,
++            "from": change.previous,
++            "to": change.version,
++            "sha256": change.sha256,
++        }
++    return document
+ 
+ 
+ def _load_resolution(path: Path, arch: str) -> dict[str, Any]:
+@@ -723,6 +812,11 @@ def merge_resolutions(
+ 
+ 
+ def _targets(documents: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, str]]:
++    changes = [
++        ("pin_change" in document, document.get("pin_change")) for document in documents.values()
++    ]
++    if any(change != changes[0] for change in changes):
++        raise LockError("the architectures disagree on the declared maintenance pin")
+     targets = {arch: {f: str(doc[f]) for f in TARGET_FIELDS} for arch, doc in documents.items()}
+     cutoffs = {doc.get(UPLOADED_PRIOR_TO_KEY) for doc in documents.values()}
+     pythons = {target["python"] for target in targets.values()}
+@@ -732,6 +826,50 @@ def _targets(documents: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str,
+     return targets
+ 
+ 
++def _declared_pin_change(document: object) -> PinChange:
++    if not isinstance(document, dict) or set(document) != {"name", "from", "to", "sha256"}:
++        raise LockError("maintenance declaration needs exactly name, from, to and sha256")
++    if not all(isinstance(value, str) for value in document.values()):
++        raise LockError("maintenance declaration fields must be strings")
++    name, previous, version, digest = (document[k] for k in ("name", "from", "to", "sha256"))
++    if canonical(name) != name or name in DROPPED_ON_LINUX:
++        raise LockError("maintenance declaration needs a canonical Linux name")
++    if any(_EXACT_REQUIREMENT_RE.fullmatch(f"{name}=={v}") is None for v in (previous, version)):
++        raise LockError("maintenance declaration needs exact versions")
++    if previous == version or _SHA256_RE.fullmatch(digest) is None:
++        raise LockError("maintenance declaration needs a changed version and exact sha256")
++    return PinChange(name, previous, version, digest)
++
++
++def _pin_change_binding(document: object, locks: Mapping[str, object]) -> list[str]:
++    """Join maintenance provenance to actual generated/manifest rows, never equality alone."""
++    try:
++        change = _declared_pin_change(document)
++    except LockError as exc:
++        return [str(exc)]
++    matches = [
++        (key, row)
++        for key, rows in locks.items()
++        if isinstance(rows, list)
++        for row in rows
++        if isinstance(row, dict) and row.get("name") == change.name
++    ]
++    if not matches:
++        return ["maintenance declaration target is absent from all locks"]
++    problems: list[str] = []
++    expected = {
++        "wheel": f"{change.name.replace('-', '_')}-{change.version}-py3-none-any.whl",
++        "sha256": change.sha256,
++        "arch": ANY_ARCH,
++    }
++    for key, row in matches:
++        if row.get("version") != change.version or row.get("wheels") != [expected]:
++            problems.append(
++                f"{key}: maintenance declaration differs from the actual pure-wheel pin"
++            )
++    return problems
++
++
+ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
+     """Write the lock files and the manifest from one resolution per architecture.
+ 
+@@ -743,6 +881,11 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
+     documents = {arch: _load_resolution(path, arch) for arch, path in resolution_paths.items()}
+     targets = _targets(documents)
+     merged, groups = merge_resolutions(documents)
++    rows = {key: _manifest_rows(packages) for key, packages in merged.items()}
++    if "pin_change" in documents[ARCHES[0]]:
++        problems = _pin_change_binding(documents[ARCHES[0]]["pin_change"], rows)
++        if problems:
++            raise LockError("; ".join(problems))
+     present = [layout.key_of(path) for path in sorted(layout.group_lock_dir.glob("*.lock"))]
+     stale = [key for key in present if key not in merged]
+     if stale:
+@@ -753,10 +896,12 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
+             render_lock(packages, groups[key]), encoding="utf-8", newline="\n"
+         )
+     manifest: dict[str, Any] = {"tool": "scripts/lock.py", "installer": "pip", "targets": targets}
++    if "pin_change" in documents[ARCHES[0]]:
++        manifest["pin_change"] = documents[ARCHES[0]]["pin_change"]
+     cutoff = documents[ARCHES[0]].get(UPLOADED_PRIOR_TO_KEY)
+     if cutoff is not None:
+         manifest[UPLOADED_PRIOR_TO_KEY] = parse_cutoff(str(cutoff))
+-    manifest["locks"] = {key: _manifest_rows(packages) for key, packages in merged.items()}
++    manifest["locks"] = rows
+     layout.manifest.write_text(
+         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+     )
+@@ -975,6 +1120,8 @@ def check_manifest(manifest_path: Path, lock_files: Mapping[str, Path]) -> list[
+     if not isinstance(locks, dict):
+         return [f"{manifest_path.name}: has no 'locks' table"]
+     problems: list[str] = _target_problems(manifest.get("targets"))
++    if "pin_change" in manifest:
++        problems += _pin_change_binding(manifest["pin_change"], locks)
+     if UPLOADED_PRIOR_TO_KEY in manifest:
+         try:
+             parse_cutoff(str(manifest[UPLOADED_PRIOR_TO_KEY]))
+@@ -1020,6 +1167,11 @@ def verify(layout: Layout = DEFAULT_LAYOUT) -> list[str]:
+ 
+ 
+ def _resolve_main(args: argparse.Namespace, layout: Layout) -> int:
++    change = (
++        PinChangeRequest(tuple(args.change_pin), args.change_pin_sha256)
++        if args.change_pin or args.change_pin_sha256 is not None
++        else None
++    )
+     document = resolve_arch(
+         args.arch,
+         layout=layout,
+@@ -1027,6 +1179,7 @@ def _resolve_main(args: argparse.Namespace, layout: Layout) -> int:
+         hold_from=args.hold_from,
+         uploaded_prior_to=args.uploaded_prior_to,
+         image=args.image,
++        change_pin=change,
+     )
+     text = json.dumps(document, indent=1, sort_keys=True) + "\n"
+     if args.out == "-":
+@@ -1055,6 +1208,15 @@ def main(argv: Sequence[str] | None = None) -> int:
+     resolve_parser.add_argument("--arch", required=True, choices=ARCHES)
+     resolve_parser.add_argument("--python", type=Path, default=Path(sys.executable))
+     resolve_parser.add_argument("--hold-from", type=Path, help="hold the versions of this lock")
++    resolve_parser.add_argument(
++        "--change-pin",
++        action="append",
++        default=[],
++        help="one human-approved existing name==version; requires --hold-from and exact wheel hash",
++    )
++    resolve_parser.add_argument(
++        "--change-pin-sha256", help="sha256 of the only wheel allowed for --change-pin"
++    )
+     resolve_parser.add_argument(
+         "--uploaded-prior-to",
+         metavar="UTC_INSTANT",
+diff --git a/tests/contract/transport/test_lifecycle.py b/tests/contract/transport/test_lifecycle.py
+index a065b061c..18dc55510 100644
+--- a/tests/contract/transport/test_lifecycle.py
++++ b/tests/contract/transport/test_lifecycle.py
+@@ -8,12 +8,20 @@ the seam), and that nothing is ever written after the caller has given up.
+ 
+ import asyncio
+ import http.client
++import json
+ import socket
++import sys
+ import threading
+-from collections.abc import Callable
++from asyncio.trsock import TransportSocket
++from collections.abc import Awaitable, Callable
++from dataclasses import dataclass, field
++from typing import cast
+ 
++import anyio
+ import httpcore2
+ import pytest
++from anyio._core._eventloop import get_async_backend
++from anyio.abc import SocketStream
+ 
+ from tests.contract.transport.conftest import (
+     Harness,
+@@ -31,6 +39,7 @@ from tests.contract.transport.fake_server import (
+     silence,
+     slow_respond,
+ )
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from trader.adapters.base.transport import (
+     FaultClass,
+     FaultPhase,
+@@ -477,3 +486,419 @@ def test_loopback_stop_joins_worker_published_during_acceptor_shutdown(
+         _cleanup_shutdown_race(
+             server, workers, peer, (publish_worker, release_worker), original_join
+         )
++
++
++async def _httpx2_retirement_outcome(
++    httpx2_harness: Harness,
++    monkeypatch: pytest.MonkeyPatch,
++    server: LoopbackServer,
++    peer_eof: threading.Event,
++    termination: str,
++) -> tuple[bool, bool | None, int]:
++    loop = asyncio.get_running_loop()
++    original = cast(
++        "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
++        loop.create_connection,
++    )
++    connected: list[asyncio.Transport] = []
++    caller: asyncio.Task[HttpResponse] | None = None
++
++    async def connect(
++        *args: object, **kwargs: object
++    ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
++        actual = await original(*args, **kwargs)
++        connected.append(actual[0])
++        if termination == "caller_cancel":
++            assert caller is not None
++            loop.call_soon(caller.cancel)
++        return actual
++
++    monkeypatch.setattr(loop, "create_connection", connect)
++    transport = _httpx2(httpx2_harness, server.origin)
++    try:
++        limits = (
++            deadlines(read_ms=9_000, total_ms=500)
++            if termination == "total_deadline"
++            else deadlines(
++                connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++            )
++        )
++        caller = asyncio.create_task(transport.send(get(server.origin), limits))
++        if termination == "caller_cancel":
++            with pytest.raises(asyncio.CancelledError):
++                await caller
++        elif termination == "total_deadline":
++            with pytest.raises(TransportFault) as caught:
++                await caller
++            assert caught.value.phase is FaultPhase.READ
++            assert caught.value.fault_class is FaultClass.TIMEOUT
++        else:
++            response = await caller
++            assert response.status == 200
++            assert response.body == b'{"ok":true}'
++        # Original close must retire the actual client, not just set idle/closed.
++        await transport.aclose()
++        eof = (
++            None
++            if termination == "response"
++            else await asyncio.to_thread(peer_eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
++        )
++        closed = all(item.is_closing() for item in connected)
++        return closed, eof, len(connected)
++    finally:
++        if caller is not None and not caller.done():
++            caller.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await caller
++        await transport.aclose()
++        for item in connected:
++            item.close()
++        # Complete only the exact transports owned by this local regression.
++        await asyncio.sleep(0)
++
++
++@pytest.mark.parametrize("termination", ["caller_cancel", "total_deadline", "response"])
++def test_httpx2_real_connection_is_retired_before_request_completion(
++    httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, termination: str
++) -> None:
++    """Actual socket handoff, body deadline and healthy completion retain no live socket.
++
++    Cancellation is scheduled only after the original loop returns its real transport.
++    It therefore tests the library's connect-task-group handoff, not a fake client close.
++    The recorded pre-cleanup result is the oracle; finally closes only our exact handles
++    on a failing baseline so the regression does not add unrelated teardown warnings.
++    """
++    peer_eof = threading.Event()
++
++    def await_eof(conn: Conn) -> None:
++        try:
++            conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
++            while conn.sock.recv(4096):
++                pass
++            peer_eof.set()
++        except TimeoutError:
++            pass
++        finally:
++            conn.close()
++
++    server = httpx2_harness.server(respond() if termination == "response" else await_eof)
++
++    closed, eof, count = run(
++        _httpx2_retirement_outcome(httpx2_harness, monkeypatch, server, peer_eof, termination)
++    )
++    assert count == 1
++    assert closed, "original request/client close left its real connection open"
++    if termination == "response":
++        assert eof is None  # The healthy server initiates close; no peer-EOF claim.
++    else:
++        assert eof is True, "original request/client close did not deliver EOF to its real peer"
++    assert server.connections == 1
++
++
++@dataclass
++class _Httpx2CancelPeer:
++    """One real accepted peer; only scalar observations leave this owned case."""
++
++    clock: SystemClock
++    eof: threading.Event = field(default_factory=threading.Event)
++    finished: threading.Event = field(default_factory=threading.Event)
++    lock: threading.Lock = field(default_factory=threading.Lock)
++    thread: threading.Thread | None = None
++    sock: socket.socket | None = None
++    state: dict[str, int | str | None] = field(default_factory=dict)
++
++    def __call__(self, conn: Conn) -> None:
++        with self.lock:
++            assert self.sock is None, "unexpected second accepted peer"
++            self.sock = conn.sock
++            self.thread = threading.current_thread()
++            self.state.update(
++                entered_ns=self.clock.monotonic_ns(),
++                terminal_ns=None,
++                closed_ns=None,
++                terminal="READING",
++                recv_calls=0,
++                received_bytes=0,
++                errno=None,
++                fd_before_close=None,
++                fd_after_close=None,
++            )
++        try:
++            conn.sock.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
++            while True:
++                with self.lock:
++                    calls = self.state["recv_calls"]
++                    assert type(calls) is int
++                    self.state["recv_calls"] = calls + 1
++                piece = conn.sock.recv(4096)
++                if not piece:
++                    self._terminal("EOF")
++                    self.eof.set()
++                    break
++                with self.lock:
++                    count = self.state["received_bytes"]
++                    assert type(count) is int
++                    self.state["received_bytes"] = count + len(piece)
++        except TimeoutError:
++            # Same original peer timeout behaviour; record it rather than
++            # silently treating an unobserved EOF as a transport cause.
++            self._terminal("TIMEOUT")
++        except OSError as error:
++            self._terminal("RESET" if isinstance(error, ConnectionResetError) else "OS_ERROR")
++            with self.lock:
++                self.state["errno"] = error.errno
++            raise
++        finally:
++            with self.lock:
++                if self.state["terminal"] == "READING":
++                    self.state["terminal"] = "UNWIND_UNKNOWN"
++                    self.state["terminal_ns"] = self.clock.monotonic_ns()
++                self.state["fd_before_close"] = conn.sock.fileno()
++            conn.close()
++            with self.lock:
++                self.state["closed_ns"] = self.clock.monotonic_ns()
++                self.state["fd_after_close"] = conn.sock.fileno()
++            self.finished.set()
++
++    def _terminal(self, reason: str) -> None:
++        with self.lock:
++            self.state["terminal"] = reason
++            self.state["terminal_ns"] = self.clock.monotonic_ns()
++
++    def snapshot(self, server: LoopbackServer) -> dict[str, object]:
++        with self.lock:
++            state = dict(self.state)
++            peer, thread = self.sock, self.thread
++        with server._lock:
++            registered = any(item is thread for item in server._threads)
++            workers = len(server._threads) - 1
++            active = server._current
++            connections = server.connections
++        return {
++            "state": state,
++            "peer_present": peer is not None,
++            "peer_fd_now": None if peer is None else peer.fileno(),
++            "thread_present": thread is not None,
++            "thread_registered": registered,
++            "thread_alive": None if thread is None else thread.is_alive(),
++            "handler_finished": self.finished.is_set(),
++            "actual_eof": self.eof.is_set(),
++            "registered_workers": workers,
++            "active_workers": active,
++            "server_connections": connections,
++            "server_stopping": server.stopping.is_set(),
++        }
++
++
++def _httpx2_real_transport_snapshot(transport: asyncio.Transport) -> dict[str, object]:
++    original_socket = transport.get_extra_info("socket")
++    native_socket = type(original_socket) in (socket.socket, TransportSocket)
++    return {
++        "is_closing": transport.is_closing(),
++        "write_buffer_bytes": transport.get_write_buffer_size(),
++        "native_socket_kind": native_socket,
++        "socket_fd": (
++            cast("socket.socket | TransportSocket", original_socket).fileno()
++            if native_socket
++            else None
++        ),
++    }
++
++
++async def _httpx2_cancel_handoff_observed(
++    harness: Harness,
++    monkeypatch: pytest.MonkeyPatch,
++    server: LoopbackServer,
++    peer: _Httpx2CancelPeer,
++    capsys: pytest.CaptureFixture[str],
++) -> tuple[bool, bool, int]:
++    loop = asyncio.get_running_loop()
++    original = cast(
++        "Callable[..., Awaitable[tuple[asyncio.Transport, asyncio.BaseProtocol]]]",
++        loop.create_connection,
++    )
++    connected: list[asyncio.Transport] = []
++    caller: asyncio.Task[HttpResponse] | None = None
++    times: dict[str, int] = {"begin_ns": peer.clock.monotonic_ns()}
++    outcome = "NOT_SUBMITTED"
++    eof: bool | None = None
++
++    async def connect(
++        *args: object, **kwargs: object
++    ) -> tuple[asyncio.Transport, asyncio.BaseProtocol]:
++        actual = await original(*args, **kwargs)
++        connected.append(actual[0])
++        times["create_connection_return_ns"] = peer.clock.monotonic_ns()
++        assert caller is not None
++        times["cancel_scheduled_ns"] = peer.clock.monotonic_ns()
++        loop.call_soon(caller.cancel)
++        return actual
++
++    monkeypatch.setattr(loop, "create_connection", connect)
++    transport = _httpx2(harness, server.origin)
++    try:
++        caller = asyncio.create_task(
++            transport.send(
++                get(server.origin),
++                deadlines(
++                    connect_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                    read_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                    total_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                ),
++            )
++        )
++        outcome = "PENDING"
++        with pytest.raises(asyncio.CancelledError):
++            await caller
++        outcome = "CANCELLED_OBSERVED"
++        times["caller_cancel_observed_ns"] = peer.clock.monotonic_ns()
++        times["client_aclose_begin_ns"] = peer.clock.monotonic_ns()
++        await transport.aclose()
++        times["client_aclose_end_ns"] = peer.clock.monotonic_ns()
++        times["peer_wait_begin_ns"] = peer.clock.monotonic_ns()
++        eof = await asyncio.to_thread(peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
++        times["peer_wait_return_ns"] = peer.clock.monotonic_ns()
++        return all(item.is_closing() for item in connected), eof, len(connected)
++    finally:
++        try:
++            # This is emitted before any corrective owned-handle cleanup below.
++            # The observer Clock never enters transport/runtime/deadline inputs.
++            times["before_owned_cleanup_ns"] = peer.clock.monotonic_ns()
++            observed = {
++                "grade": "PRE_OWNED_CLEANUP_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE",
++                "clock_units": "original_SystemClock_monotonic_ns",
++                "caller_outcome": outcome,
++                "caller_done": None if caller is None else caller.done(),
++                "caller_cancelled": None if caller is None else caller.cancelled(),
++                "peer_wait_result": eof,
++                "loop_closed": loop.is_closed(),
++                "connected_count": len(connected),
++                "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
++                "client_rows_complete": len(connected) <= 2,
++                "times": times,
++                "peer": peer.snapshot(server),
++            }
++            with capsys.disabled():
++                sys.stdout.write(
++                    "HTTPX2_CANCEL_HANDOFF_DIAG " + json.dumps(observed, sort_keys=True) + "\n"
++                )
++        finally:
++            if caller is not None and not caller.done():
++                caller.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await caller
++            await transport.aclose()
++            for item in connected:
++                item.close()
++            await asyncio.sleep(0)
++            cleaned = {
++                "grade": "OWNED_CLEANUP_COMPLETED_NOT_PRE_CLEANUP_EOF_PROOF",
++                "cleanup_return_ns": peer.clock.monotonic_ns(),
++                "client_rows": [_httpx2_real_transport_snapshot(item) for item in connected[:2]],
++                "client_rows_complete": len(connected) <= 2,
++                "peer": peer.snapshot(server),
++            }
++            with capsys.disabled():
++                sys.stdout.write(
++                    "HTTPX2_CANCEL_HANDOFF_CLEANUP " + json.dumps(cleaned, sort_keys=True) + "\n"
++                )
++
++
++def test_httpx2_cancel_handoff_records_real_peer_terminal_before_cleanup(
++    httpx2_harness: Harness,
++    monkeypatch: pytest.MonkeyPatch,
++    capsys: pytest.CaptureFixture[str],
++) -> None:
++    """Local closing and actual peer EOF remain separate original observations."""
++    peer = _Httpx2CancelPeer(SystemClock())
++    server = httpx2_harness.server(peer)
++    closed, eof, count = run(
++        _httpx2_cancel_handoff_observed(httpx2_harness, monkeypatch, server, peer, capsys)
++    )
++    assert count == 1
++    assert closed, "original request/client close left its real connection open"
++    assert eof is True, "original request/client close did not deliver EOF to its real peer"
++    assert server.connections == 1
++
++
++async def _anyio_winning_connection_case(
++    harness: Harness, monkeypatch: pytest.MonkeyPatch, *, cancel_after_connect: bool
++) -> None:
++    """Cancel only after the actual original TCP backend produced its winning socket."""
++    peer = _Httpx2CancelPeer(SystemClock())
++    server = harness.server(peer)
++    backend = get_async_backend()
++    original = cast("Callable[..., Awaitable[SocketStream]]", backend.connect_tcp)
++    connected: list[SocketStream] = []
++    scope = anyio.CancelScope()
++    returned: SocketStream | None = None
++    closed_before_cleanup = False
++
++    async def connect(*args: object, **kwargs: object) -> SocketStream:
++        stream = await original(*args, **kwargs)
++        connected.append(stream)
++        if cancel_after_connect:
++            scope.cancel()
++        return stream
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(backend, "connect_tcp", connect)
++            with anyio.fail_after(FUNCTIONAL_JOURNAL_WAIT_MS / 1_000), scope:
++                returned = await anyio.connect_tcp("127.0.0.1", server.port)
++        assert backend.connect_tcp == original
++        assert len(connected) == 1
++        assert scope.cancelled_caught is cancel_after_connect
++        if cancel_after_connect:
++            assert returned is None
++            # A live winner must not escape an outer cancellation before the
++            # internal connection task group has handed ownership to its caller.
++            try:
++                await connected[0].send(b"x")
++            except anyio.ClosedResourceError:
++                closed_before_cleanup = True
++        else:
++            assert returned is connected[0]
++            await returned.send(b"x")
++            await returned.aclose()
++        eof_before_cleanup = await asyncio.to_thread(
++            peer.eof.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
++        )
++        if cancel_after_connect:
++            assert closed_before_cleanup, ("winning stream remained usable", eof_before_cleanup)
++        assert eof_before_cleanup, "winning stream did not deliver peer EOF before owned cleanup"
++        assert server.connections == 1
++    finally:
++        primary = sys.exception()
++        try:
++            # Retire exactly the handles returned by the original backend. This
++            # corrective cleanup never changes the pre-cleanup subject assertion.
++            await asyncio.wait_for(
++                asyncio.gather(*(stream.aclose() for stream in connected)),
++                FUNCTIONAL_JOURNAL_WAIT_MS / 1_000,
++            )
++            assert await asyncio.to_thread(peer.finished.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1_000)
++            # A real peer TIMEOUT is not retroactively an EOF after fallback.
++            # finished is set only after its exact accepted socket was closed.
++            assert peer.sock is not None
++            assert peer.sock.fileno() == -1
++        except BaseException as cleanup:
++            if primary is not None:
++                raise BaseExceptionGroup(
++                    "winning connection assertion and owned cleanup both failed", [primary, cleanup]
++                ) from None
++            raise
++
++
++@pytest.mark.parametrize("cancel_after_connect", [False, True])
++def test_anyio_winning_connection_is_closed_if_outer_scope_cancels_before_handoff(
++    httpx2_harness: Harness, monkeypatch: pytest.MonkeyPatch, cancel_after_connect: bool
++) -> None:
++    """A genuine noncancelled positive and the locked dependency's winner-cancel boundary."""
++    run(
++        _anyio_winning_connection_case(
++            httpx2_harness, monkeypatch, cancel_after_connect=cancel_after_connect
++        )
++    )
+diff --git a/tests/unit/scaffold/test_linux_gate.py b/tests/unit/scaffold/test_linux_gate.py
+index 6a95d563e..306b0d63c 100644
+--- a/tests/unit/scaffold/test_linux_gate.py
++++ b/tests/unit/scaffold/test_linux_gate.py
+@@ -15,8 +15,10 @@ import os
+ import re
+ import subprocess
+ import sys
++import tarfile
+ from collections import Counter
+-from collections.abc import Mapping
++from collections.abc import Iterator, Mapping
++from contextlib import AbstractContextManager
+ from dataclasses import replace
+ from pathlib import Path, PurePosixPath
+ from types import SimpleNamespace
+@@ -255,9 +257,33 @@ def test_the_runner_dockerfile_installs_both_locks_with_hashes_and_checks_them()
+ 
+ 
+ def test_the_pinned_base_digests_are_the_targets_of_the_lock_manifest() -> None:
++    """FROM pins and actual resolver runtime targets have different identities.
++
++    The approved x86 R3 resolved in the derived runner b04; the native report
++    identifies the installed router configuration. Neither is a registry FROM.
++    """
+     manifest = json.loads((PROJECT_ROOT / "deps" / "lock-manifest.json").read_text("utf-8"))
+-    assert manifest["targets"]["x86_64"]["image"] == BASE_DIGESTS["amd64"]
+-    assert manifest["targets"]["aarch64"]["image"] == BASE_DIGESTS["arm64"]
++    assert BASE_DIGESTS == {
++        "amd64": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
++        "arm64": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
++    }
++    assert manifest["targets"] == {
++        "x86_64": {
++            "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
++            "python": "3.14.8",
++            "pip": "26.2.1",
++            "glibc": "2.41",
++        },
++        "aarch64": {
++            "image": (
++                "routeros-config-sha256:"
++                "f4a9c3f03d727dd705729aacfafead02af33b4f8fa852d17be0f933a43974d47"
++            ),
++            "python": "3.14.8",
++            "pip": "26.2.1",
++            "glibc": "2.41",
++        },
++    }
+ 
+ 
+ def test_the_arm64_spot_tests_exist() -> None:
+@@ -1282,3 +1308,123 @@ def test_uid_fixture_leaves_tools_at_original_uid_and_command() -> None:
+     assert spec.command[:4] == ("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner")
+     assert "linux_uid_peer_fixture.py" not in " ".join(spec.command)
+     assert spec.network is False
++
++
++@pytest.mark.parametrize(
++    "relative",
++    ["deploy/router/bootstrap.toml", "deploy/router/BOOTSTRAP.TOML", ".env", "config/local.pem"],
++)
++def test_local_snapshot_refuses_names_before_file_join_stat_or_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str
++) -> None:
++    source, target = tmp_path / "source", tmp_path / "target"
++    source.mkdir()
++    protected = source / relative
++    protected.parent.mkdir(parents=True, exist_ok=True)
++    protected.write_bytes(b"synthetic-name-only fixture\n")
++    (source / "public.txt").write_bytes(b"public\n")
++    protected_parts = protected.parts
++    parent_parts, leaf = protected.parent.parts, protected.name
++    original_join, original_stat = Path.__truediv__, Path.stat
++    original_lstat, original_read = Path.lstat, Path.read_bytes
++
++    def joined(path: Path, name: str | os.PathLike[str]) -> Path:
++        if path.parts == parent_parts and os.fspath(name) == leaf:
++            pytest.fail("refused file name reached Path construction")
++        return original_join(path, name)
++
++    def checked_stat(path: Path, *, follow_symlinks: bool = True) -> os.stat_result:
++        if path.parts == protected_parts:
++            pytest.fail("refused file name reached stat")
++        return original_stat(path, follow_symlinks=follow_symlinks)
++
++    def checked_lstat(path: Path) -> os.stat_result:
++        if path.parts == protected_parts:
++            pytest.fail("refused file name reached lstat")
++        return original_lstat(path)
++
++    def checked_read(path: Path) -> bytes:
++        if path.parts == protected_parts:
++            pytest.fail("refused file name reached read")
++        return original_read(path)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(Path, "__truediv__", joined)
++        patch.setattr(Path, "stat", checked_stat)
++        patch.setattr(Path, "lstat", checked_lstat)
++        patch.setattr(Path, "read_bytes", checked_read)
++        counts = snapshot(source, target)
++    assert counts["files"] == counts["skipped"] == 1
++    assert not (target / relative).exists()
++    assert (target / "public.txt").read_bytes() == b"public\n"
++
++
++@pytest.mark.parametrize("directory", ["secret", "SeCrEtS"])
++def test_local_snapshot_prunes_secret_directories_before_scandir(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, directory: str
++) -> None:
++    source, target = tmp_path / "source", tmp_path / "target"
++    hidden = source / "pkg" / directory
++    (hidden / "nested").mkdir(parents=True)
++    (hidden / "nested" / "ordinary.txt").write_bytes(b"synthetic fixture\n")
++    (source / "pkg" / "public.py").write_bytes(b"PUBLIC = 1\n")
++    hidden_parts = hidden.parts
++    original_scandir = os.scandir
++
++    def scanned(
++        path: str | os.PathLike[str] = ".",
++    ) -> AbstractContextManager[Iterator[os.DirEntry[str]]]:
++        if Path(path).parts[: len(hidden_parts)] == hidden_parts:
++            pytest.fail("secret directory reached scandir before pruning")
++        return original_scandir(path)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "scandir", scanned)
++        counts = snapshot(source, target)
++    assert counts == {"files": 1, "directories": 2, "skipped": 0}
++    assert not (target / "pkg" / directory).exists()
++    assert (target / "pkg" / "public.py").read_bytes() == b"PUBLIC = 1\n"
++
++
++def test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification_times(
++    tmp_path: Path,
++) -> None:
++    source, target = tmp_path / "source", tmp_path / "target"
++    names = {
++        "src/public.py": b"PUBLIC = 1\n",
++        "tests/test_secret.py": b"def test_public(): pass\n",
++        "deploy/router/bootstrap.toml": b"synthetic fixture\n",
++        "config/.env.local": b"synthetic fixture\n",
++        "config/local.pem": b"synthetic fixture\n",
++        "SeCrEtS/ordinary.txt": b"synthetic fixture\n",
++    }
++    mtime = 1_234_567_890_000_000_000
++    for name, data in names.items():
++        path = source / name
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(data)
++        path.chmod(0o777)
++        os.utime(path, ns=(mtime, mtime))
++    counts = snapshot(source, target)
++    pack = tmp_path / "snapshot.tar.gz"
++    packed = gate.write_pack(source, tuple(names), pack, {"schema": gate.ROUTER_JOB_SCHEMA})
++    public = {"src/public.py", "tests/test_secret.py"}
++    assert counts["files"] == packed["files"] == len(public)
++    assert counts["skipped"] == 3  # The secret directory is pruned, never descended into.
++    copied = {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()}
++    assert copied == public
++    with tarfile.open(pack) as archive:
++        regular = {m.name.removeprefix("work/"): m for m in archive if m.isfile()}
++        assert set(regular) == public | {"job.json"}
++        for name in public:
++            copied_file = target / name
++            assert copied_file.read_bytes() == names[name]
++            assert copied_file.stat().st_mode & 0o777 == gate.FILE_MODE
++            assert copied_file.stat().st_mtime_ns == mtime
++            assert copied_file.parent.stat().st_mode & 0o777 == gate.DIRECTORY_MODE
++            member = regular[name]
++            assert member.mode == gate.FILE_MODE
++            assert member.mtime == mtime // gate.NS_PER_S
++            stream = archive.extractfile(member)
++            assert stream is not None
++            assert stream.read() == names[name]
+diff --git a/tests/unit/scaffold/test_lock.py b/tests/unit/scaffold/test_lock.py
+index 12cba925d..9b2995697 100644
+--- a/tests/unit/scaffold/test_lock.py
++++ b/tests/unit/scaffold/test_lock.py
+@@ -27,6 +27,7 @@ from scripts.lock import (
+     LockedPackage,
+     LockError,
+     Pin,
++    PinChangeRequest,
+     Wheel,
+     all_lock_files,
+     canonical,
+@@ -935,6 +936,323 @@ def test_a_held_resolution_must_equal_the_current_lock_minus_the_windows_names()
+     assert missing == ["dev: pytest 9.1.1 is missing from the resolution"]
+ 
+ 
++def _maintenance_fixture(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> tuple[Layout, dict[str, Pin], list[dict[str, str]]]:
++    """Controlled pip boundary; these synthetic reports are unit tests, never native evidence."""
++    layout = _held_layout(tmp_path)
++    _fake_linux(monkeypatch, "2.1")
++    for path in layout.lock_files():
++        path.write_text(
++            path.read_text(encoding="utf-8") + _pin("peer", "1.0", HASH_A) + "\n",
++            encoding="utf-8",
++        )
++    pins = {
++        "purepkg": Pin(
++            "purepkg", "2.1", "purepkg-2.1-py3-none-any.whl", HASH_B, None, py314_classifier=True
++        ),
++        "peer": Pin(
++            "peer", "1.0", "peer-1.0-py3-none-any.whl", HASH_A, None, py314_classifier=True
++        ),
++    }
++    seen: list[dict[str, str]] = []
++
++    def boundary(
++        _python: Path,
++        _requirements: list[str],
++        constraints: dict[str, str] | None = None,
++        _cutoff: str | None = None,
++    ) -> dict[str, Pin]:
++        seen.append(dict(constraints or {}))
++        return dict(pins)
++
++    monkeypatch.setattr(lock_module, "resolve", boundary)
++    return layout, pins, seen
++
++
++def test_single_pin_maintenance_holds_other_versions_hashes_and_records_the_change(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
++    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
++    before = {path: path.read_bytes() for path in layout.lock_files()}
++    document = resolve_arch(
++        "x86_64",
++        layout=layout,
++        hold_from=layout.dev_lock,
++        change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
++    )
++    assert document["pin_change"] == {
++        "name": "purepkg",
++        "from": "2.0",
++        "to": "2.1",
++        "sha256": HASH_B,
++    }
++    assert seen
++    assert all(row == {"purepkg": "2.1", "peer": "1.0"} for row in seen)
++    assert before == {path: path.read_bytes() for path in layout.lock_files()}
++
++
++@pytest.mark.parametrize(
++    ("pins", "digest", "message"),
++    [
++        (("newpkg==2.1",), HASH_B, "existing Linux pin"),
++        (("pywin32==313",), HASH_B, "existing Linux pin"),
++        (("purepkg==2.0",), HASH_B, "change the existing version"),
++        (("purepkg>=2.1",), HASH_B, "exact name==version"),
++        (("purepkg==2.1", "peer==1.1"), HASH_B, "exactly one"),
++        (("purepkg==2.1", "purepkg==2.1"), HASH_B, "exactly one"),
++        (("purepkg==2.1",), None, "exactly one"),
++        (("purepkg==2.1",), "z" * 64, "exactly one"),
++        ((), HASH_B, "exactly one"),
++        ((), None, "exactly one"),
++    ],
++)
++def test_single_pin_maintenance_refuses_invalid_request_before_pip(
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    pins: tuple[str, ...],
++    digest: str | None,
++    message: str,
++) -> None:
++    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
++    with pytest.raises(LockError, match=message):
++        resolve_arch(
++            "x86_64",
++            layout=layout,
++            hold_from=layout.dev_lock,
++            change_pin=PinChangeRequest(pins, digest),
++        )
++    assert seen == []
++
++
++def test_single_pin_maintenance_requires_the_held_lock(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
++    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
++    with pytest.raises(LockError, match="requires --hold-from"):
++        resolve_arch(
++            "x86_64",
++            layout=layout,
++            change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
++        )
++    assert seen == []
++
++
++@pytest.mark.parametrize(
++    "drift",
++    [
++        "target_absent",
++        "target_old",
++        "target_hash",
++        "target_binary",
++        "extra",
++        "peer_version",
++        "peer_hash",
++    ],
++)
++def test_single_pin_maintenance_refuses_closure_version_or_hash_drift(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, drift: str
++) -> None:
++    layout, pins, seen = _maintenance_fixture(monkeypatch, tmp_path)
++    replacement = {
++        "target_old": Pin(
++            "purepkg", "2.0", "purepkg-2.0-py3-none-any.whl", HASH_B, None, py314_classifier=True
++        ),
++        "target_hash": Pin(
++            "purepkg", "2.1", "purepkg-2.1-py3-none-any.whl", HASH_A, None, py314_classifier=True
++        ),
++        "target_binary": Pin(
++            "purepkg",
++            "2.1",
++            "purepkg-2.1-cp314-cp314-manylinux_2_17_x86_64.whl",
++            HASH_B,
++            None,
++            py314_classifier=True,
++        ),
++        "extra": Pin(
++            "extra", "1.0", "extra-1.0-py3-none-any.whl", HASH_A, None, py314_classifier=True
++        ),
++        "peer_version": Pin(
++            "peer", "1.1", "peer-1.1-py3-none-any.whl", HASH_A, None, py314_classifier=True
++        ),
++        "peer_hash": Pin(
++            "peer", "1.0", "peer-1.0-py3-none-any.whl", HASH_B, None, py314_classifier=True
++        ),
++    }
++    if drift == "target_absent":
++        del pins["purepkg"]
++    else:
++        changed = replacement[drift]
++        pins[changed.name] = changed
++    with pytest.raises(LockError, match="STOP, the held resolution differs"):
++        resolve_arch(
++            "x86_64",
++            layout=layout,
++            hold_from=layout.dev_lock,
++            change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
++        )
++    assert seen
++
++
++def test_single_pin_maintenance_keeps_the_real_platform_guard(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
++    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
++    monkeypatch.setattr(platform, "machine", lambda: "aarch64")
++    with pytest.raises(LockError, match="must run on that machine"):
++        resolve_arch(
++            "x86_64",
++            layout=layout,
++            hold_from=layout.dev_lock,
++            change_pin=PinChangeRequest(("purepkg==2.1",), HASH_B),
++        )
++    assert seen == []
++
++
++def test_single_pin_maintenance_cli_cannot_hide_repeated_overrides(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
++) -> None:
++    layout, _, seen = _maintenance_fixture(monkeypatch, tmp_path)
++    code = lock_main(
++        [
++            "--root",
++            str(tmp_path),
++            "resolve",
++            "--arch",
++            "x86_64",
++            "--hold-from",
++            str(layout.dev_lock),
++            "--change-pin",
++            "purepkg==2.1",
++            "--change-pin",
++            "purepkg==2.1",
++            "--change-pin-sha256",
++            HASH_B,
++        ]
++    )
++    assert code == 1
++    assert "exactly one" in capsys.readouterr().err
++    assert seen == []
++
++
++def test_single_pin_maintenance_merge_refuses_conflicting_provenance_before_writes(
++    tmp_path: Path,
++) -> None:
++    x86 = _resolution("x86_64", {"purepkg": PURE_PIN})
++    arm = _resolution("aarch64", {"purepkg": PURE_PIN})
++    x86["pin_change"] = {"name": "purepkg", "from": "1.9", "to": "2.0", "sha256": "c" * 64}
++    layout, paths = _merge_case(tmp_path, x86, arm)
++    before = {p: p.read_bytes() for p in layout.lock_files() if p.exists()}
++    with pytest.raises(LockError, match="disagree on the declared maintenance pin"):
++        merge(layout, paths)
++    assert {p: p.read_bytes() for p in layout.lock_files() if p.exists()} == before
++    assert not layout.manifest.exists()
++
++
++def test_single_pin_maintenance_merge_preserves_the_matching_provenance(tmp_path: Path) -> None:
++    x86 = _resolution("x86_64", {"purepkg": PURE_PIN})
++    arm = _resolution("aarch64", {"purepkg": PURE_PIN})
++    change = {"name": "purepkg", "from": "1.9", "to": "2.0", "sha256": "c" * 64}
++    x86["pin_change"] = change
++    arm["pin_change"] = dict(change)
++    layout, paths = _merge_case(tmp_path, x86, arm)
++    merge(layout, paths)
++    assert json.loads(layout.manifest.read_text(encoding="utf-8"))["pin_change"] == change
++
++
++@pytest.mark.parametrize(
++    "tamper",
++    [
++        "null",
++        "list",
++        "missing",
++        "extra",
++        "name",
++        "canonical",
++        "from",
++        "same",
++        "to",
++        "type",
++        "hash",
++        "hash_shape",
++    ],
++)
++def test_single_pin_paired_resolution_provenance_tamper_fails_before_any_write(
++    tmp_path: Path, tamper: str
++) -> None:
++    x86 = _resolution("x86_64", {"purepkg": PURE_PIN})
++    arm = _resolution("aarch64", {"purepkg": PURE_PIN})
++    declaration = _tampered_maintenance_declaration(
++        {"name": "purepkg", "from": "1.9", "to": PURE_PIN[0], "sha256": PURE_PIN[2]}, tamper
++    )
++    x86["pin_change"] = declaration
++    arm["pin_change"] = declaration
++    layout, paths = _merge_case(tmp_path, x86, arm)
++    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
++    with pytest.raises(LockError, match="maintenance declaration"):
++        merge(layout, paths)
++    assert {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()} == before
++    assert not layout.manifest.exists()
++
++
++def _tampered_maintenance_declaration(original: dict[str, str], tamper: str) -> object:
++    changes: dict[str, object] = {
++        "null": None,
++        "list": list(original.items()),
++        "missing": {k: v for k, v in original.items() if k != "from"},
++        "extra": {**original, "approved": "yes"},
++        "name": {**original, "name": "absent"},
++        "canonical": {**original, "name": original["name"].upper()},
++        "from": {**original, "from": ">=1.9"},
++        "same": {**original, "from": original["to"]},
++        "to": {**original, "to": "9.9"},
++        "type": {**original, "to": True},
++        "hash": {**original, "sha256": HASH_B},
++        "hash_shape": {**original, "sha256": "z" * 64},
++    }
++    return changes[tamper]
++
++
++@pytest.mark.parametrize(
++    "tamper",
++    [
++        "null",
++        "list",
++        "missing",
++        "extra",
++        "name",
++        "canonical",
++        "from",
++        "same",
++        "to",
++        "type",
++        "hash",
++        "hash_shape",
++    ],
++)
++def test_single_pin_manifest_provenance_tamper_is_rejected(tmp_path: Path, tamper: str) -> None:
++    manifest, locks = _manifest_case(tmp_path)
++    data = json.loads(manifest.read_text(encoding="utf-8"))
++    data["pin_change"] = _tampered_maintenance_declaration(
++        {"name": "demo", "from": "0.9", "to": "1.0", "sha256": HASH_A}, tamper
++    )
++    manifest.write_text(json.dumps(data), encoding="utf-8")
++    problems = check_manifest(manifest, locks)
++    assert problems
++    assert all("maintenance declaration" in problem for problem in problems)
++
++
++def test_single_pin_manifest_provenance_matches_the_actual_lock_and_legacy_stays_valid(
++    tmp_path: Path,
++) -> None:
++    manifest, locks = _manifest_case(tmp_path)
++    assert check_manifest(manifest, locks) == []
++    data = json.loads(manifest.read_text(encoding="utf-8"))
++    data["pin_change"] = {"name": "demo", "from": "0.9", "to": "1.0", "sha256": HASH_A}
++    manifest.write_text(json.dumps(data), encoding="utf-8")
++    assert check_manifest(manifest, locks) == []
++
++
+ # --- release age of the locked wheels (review findings SWSC-05 and SWSC-04) -----------------------
+ AGES = PROJECT_ROOT / "deps" / "release-ages.json"
+ POLICY = PROJECT_ROOT / "deps" / "release-policy.json"
+@@ -1019,14 +1337,39 @@ def test_the_release_age_policy_is_the_cooldown_that_the_user_adopted() -> None:
+ 
+ 
+ def test_the_linux_re_lock_moved_the_reference_to_its_index_read_and_held_every_version() -> None:
+-    """Linux port decision D1/D2 (2026-10-15): reference = the index read date, cutoff = that
+-    date minus 3 days at 00:00Z, every version held (Option B, the documented re-lock)."""
++    """Keep the October re-lock history and the approved AnyIO-only amendment.
++
++    ANYIO-4.16-20261112 moves the reference to its retained metadata read date;
++    the original accepted three-day cooldown and every other pin stay unchanged.
++    """
+     policy = _json(POLICY)
+-    assert policy["age_reference_date"] == "2026-10-15"
+-    assert policy["uploaded_prior_to"] == "2026-10-12T00:00:00Z"
++    ages = _json(AGES)
++    assert policy["accepted_by_user"] is True
++    assert policy["accepted_on"] == "2026-10-09"
++    assert policy["min_release_age_days"] == 3
++    assert policy["age_reference_date"] == "2026-11-12"
++    assert policy["uploaded_prior_to"] == "2026-11-09T00:00:00Z"
+     assert "LINUX RE-LOCK 2026-10-15" in policy["status"]
+     assert "no version moved" in policy["status"]
+-    assert _json(AGES)["read_on"] == "2026-10-15"
++    assert "APPROVED ANYIO-4.16-20261112" in policy["status"]
++    assert ages["read_on"] == "2026-11-12"
++    assert _json(MANIFEST)["pin_change"] == {
++        "name": "anyio",
++        "from": "4.15.1",
++        "to": "4.16.0",
++        "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
++    }
++    assert [row for row in ages["wheels"] if canonical(row["name"]) == "anyio"] == [
++        {
++            "name": "anyio",
++            "version": "4.16.0",
++            "wheel": "anyio-4.16.0-py3-none-any.whl",
++            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
++            "upload_time": "2026-11-01T11:20:05.590351Z",
++            "yanked": False,
++            "index_sha256_matches_lock": True,
++        }
++    ]
+ 
+ 
+ def test_the_age_records_say_that_their_origin_is_ratified() -> None:

@@ -185,8 +185,8 @@ from trader_domain.venue_models import VenueOrder, VenueScope
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
+    from typing import Protocol
 
-    from trader.adapters.paper.venue import PaperVenue
     from trader.risk.native_paper import _QueryDisposition
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_protection import NativePaperProtectionCensus
@@ -197,6 +197,11 @@ if TYPE_CHECKING:
         PaperFinancialSource,
     )
     from trader_domain.risk_reservations import ReservationLedger
+
+    class _NativeEconomicVenue(Protocol):
+        @property
+        def scope(self) -> VenueScope: ...
+
 
 _KIND = "PAPER_TRANSITION_V1"
 _BATCH = 256
@@ -4219,7 +4224,7 @@ class PaperRepository:
         return saved, known
 
     async def native_economic_operation(
-        self, venue: PaperVenue, identity: str, operation: object
+        self, venue: _NativeEconomicVenue, identity: str, operation: object
     ) -> PaperSaved | None:
         """Read the original duplicate on this SAME Writer, never on the Core loop."""
         source, methods = _native_economic_source_for(self)

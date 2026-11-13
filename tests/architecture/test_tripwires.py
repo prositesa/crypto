@@ -67,6 +67,9 @@ from tests.architecture.rules.scope_mv import (
 from tests.architecture.rules.scope_portal import (
     EARLY_PORTAL_PACKAGES,
     EARLY_PORTAL_PLANS,
+    PINNED_PORTAL_HTTP_STREAM,
+    PORTAL_HTTP_GRANTS,
+    pinned_portal_http_stream_grants,
 )
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_CONSENT_STREAM,
@@ -149,6 +152,7 @@ ALL_GRANTS += EARLY_BRAIN_GRANTS
 # Phase 6 Linux L12 / brain B11: the early portal package, with no scope grants.
 BEFORE_EARLY_PORTAL_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= EARLY_PORTAL_PACKAGES
+ALL_GRANTS += PORTAL_HTTP_GRANTS
 # L6: one separately pinned Linux file-vault credential import, no generic rule change.
 ALL_GRANTS += LINUX_PORT_GRANTS
 # L8: exact local Unix networking only; no signer, private stream or process grant.
@@ -395,6 +399,10 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     )
     _assert_si6_guard_stream_occurrences(stream)
     _assert_si8_page_stream_occurrences(stream)
+    _assert_l12_http_policy_data_context(
+        (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8"),
+    )
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
@@ -404,6 +412,7 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + pinned_safe_box_guard_stream_grants()
         + pinned_safe_box_page_stream_grants()
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
+        + pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -1186,6 +1195,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     safe_box += pinned_safe_box_guard_stream_grants()
     safe_box += pinned_safe_box_page_stream_grants()
     safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
+    safe_box += pinned_portal_http_stream_grants()  # L12/FN2: exact browser method DATA
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -3592,3 +3602,169 @@ def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> Non
     assert changed != source
     with pytest.raises((AssertionError, StopIteration)):
         _assert_si7_local_sql_context(changed)
+
+
+def _assert_l12_http_policy_data_context(prelude_source: str, security_source: str) -> None:
+    """The exact browser vocabulary cannot grant another occurrence or HTTP use."""
+    prelude, security = ast.parse(prelude_source), ast.parse(security_source)
+    expected = (
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier PUT"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier DELETE"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+    )
+    findings = scan_scope_law(prelude, "src/trader_domain/portal_http_prelude.py")
+    findings += scan_scope_law(security, "src/trader_dash/security.py")
+    assert sorted((row.path, row.rule, row.detail) for row in findings) == sorted(expected)
+    owners = [n for n in prelude.body if isinstance(n, ast.ClassDef) and n.name == "WriteMethod"]
+    assert len(owners) == 1
+    owner = owners[0]
+    assert [ast.dump(base) for base in owner.bases] == [
+        ast.dump(ast.parse("StrEnum", mode="eval").body)
+    ]
+    assert [ast.dump(node) for node in owner.body] == [
+        ast.dump(node) for node in ast.parse('POST = "POST"\nPUT = "PUT"\nDELETE = "DELETE"').body
+    ]
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "enum"
+        and any(alias.name == "StrEnum" and alias.asname is None for alias in node.names)
+        for node in prelude.body
+    )
+    for tree in (prelude, security):
+        assert not any(
+            isinstance(node, ast.Name)
+            and node.id in {"WriteMethod", "StrEnum"}
+            and isinstance(node.ctx, ast.Store)
+            for node in ast.walk(tree)
+        )
+    assert not any(
+        isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == "WriteMethod"
+        for node in ast.walk(security)
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "trader_domain.portal_http_prelude"
+        and any(alias.name == "WriteMethod" and alias.asname is None for alias in node.names)
+        for node in security.body
+    )
+    portal = next(
+        node
+        for node in security.body
+        if isinstance(node, ast.ClassDef) and node.name == "PortalSecurity"
+    )
+    verb_uses = [
+        node
+        for node in ast.walk(security)
+        if isinstance(node, ast.Attribute) and node.attr == "POST"
+    ]
+    assert len(verb_uses) == 3
+    contexts = (
+        ("_initial_metadata", "self._metadata(facts, WriteMethod.POST)"),
+        ("rotate_csrf", "self._ordinary(facts, cookie, WriteMethod.POST)"),
+        ("rotate_csrf", "self._metadata(facts, WriteMethod.POST)"),
+    )
+    owned_uses = []
+    for method_name, expression in contexts:
+        methods = [
+            node
+            for node in portal.body
+            if isinstance(node, ast.FunctionDef) and node.name == method_name
+        ]
+        assert len(methods) == 1
+        method = methods[0]
+        if method_name == "_initial_metadata":
+            assert [arg.arg for arg in method.args.args] == ["self", "facts", "path", "expected"]
+        expected_call = ast.dump(ast.parse(expression, mode="eval").body)
+        calls = [
+            node
+            for node in ast.walk(method)
+            if isinstance(node, ast.Call) and ast.dump(node) == expected_call
+        ]
+        assert len(calls) == 1
+        owned_uses.append(calls[0].args[-1])
+    assert len({id(node) for node in owned_uses}) == 3
+    assert all(any(node is owned for owned in owned_uses) for node in verb_uses)
+
+
+def test_l12_http_policy_rows_are_owned_data_with_exact_context() -> None:
+    assert PINNED_PORTAL_HTTP_STREAM == (
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier POST"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier PUT"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "identifier DELETE"),
+        ("src/trader_domain/portal_http_prelude.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_dash/security.py", "SCOPE-STREAM", "identifier POST"),
+    )
+    owned = pinned_portal_http_stream_grants()
+    assert len(owned) == 7
+    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_PORTAL_HTTP_STREAM
+    assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in owned)
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS + KR_GRANTS
+    assert new_restricted_grants(earlier, PORTAL_HTTP_GRANTS) == list(owned)
+    for row in owned:
+        assert row.document == (
+            ".cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md B11; "
+            ".cache/p17-design/PLAN.md FN2"
+        )
+        copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+        foreign = Grant("src/trader/other.py", row.rule, row.detail, row.document, row.reason)
+        assert copied == row
+        assert copied is not row
+        assert pinned_portal_http_stream_grants((copied, foreign)) == ()
+        assert pinned_portal_http_stream_grants((row,)) == (row,)
+    _assert_l12_http_policy_data_context(
+        (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8"),
+        (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8"),
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "extra-method",
+        "wrong-value",
+        "enum-executable",
+        "method-shadow",
+        "extra-consumer",
+        "foreign-call",
+        "moved-vocabulary",
+        "foreign-import",
+    ],
+)
+def test_l12_http_policy_rows_reject_context_or_capability_expansion(fault: str) -> None:
+    prelude = (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8")
+    security = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    original = prelude, security
+    if fault == "extra-method":
+        prelude = prelude.replace('    POST = "POST"', '    PATCH = "PATCH"\n    POST = "POST"', 1)
+    elif fault == "wrong-value":
+        prelude = prelude.replace('    POST = "POST"', '    POST = "PUT"', 1)
+    elif fault == "enum-executable":
+        prelude = prelude.replace(
+            '    POST = "POST"', '    effect = foreign_call()\n    POST = "POST"', 1
+        )
+    elif fault == "method-shadow":
+        prelude += "\nWriteMethod = dict\n"
+    elif fault == "extra-consumer":
+        security += "\nother = WriteMethod.POST\n"
+    elif fault == "foreign-call":
+        security = security.replace(
+            "self._metadata(facts, WriteMethod.POST)", "client.request(facts, WriteMethod.POST)", 1
+        )
+    elif fault == "moved-vocabulary":
+        prelude = prelude.replace('    POST = "POST"\n', "", 1) + '\nPOST = "POST"\n'
+    else:
+        security = security.replace(
+            "from trader_domain.portal_http_prelude import", "from foreign.policy import", 1
+        )
+    assert (prelude, security) != original
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_l12_http_policy_data_context(prelude, security)

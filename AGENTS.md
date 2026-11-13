@@ -877,3 +877,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 
 
 2026-11-13 native maintenance capture: A capture or after-operation source-pin failure must not mask the original operation outcome or prevent the terminal result record. Preserve the original exception type and report capture/pin failures separately, mark HOLD, and never promote partial native observations into successful deployment. Bind each released orchestration driver to its own final file bytes before and after execution.
+
+- Before granting exact architecture vocabulary, derive occurrence counts and owning AST contexts from the FINAL corrected frozen source. A historical snapshot's count does not qualify added current-policy calls; retain its refusal, exact row identities, scanner semantics and context-expansion controls.

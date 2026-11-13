@@ -2,8 +2,9 @@
 
 Only actual original custody operations establish cookie/hash-CSRF facts. The
 ordinary write scope yields None, never a reusable grant. Initial pair and
-lost-raw CSRF bootstrap are distinct narrow Root engineering contracts; neither
-claims the old plaintext policy accepted a write without CSRF. No seen/GET or
+CSRF rotation are separate routes: rotation requires the current cookie and
+old valid stored-hash CSRF. Lost raw CSRF requires genuine one-use re-pairing.
+Only initial code exchange is bootstrap. No seen/GET or
 background activity mutation exists here. Native HTTP must supply actual peer
 metadata/unique headers and re-enter admission at its real consumption points.
 """
@@ -137,7 +138,7 @@ class _Definition:
 _OPERATIONS: Final = MappingProxyType(
     {
         name: _Definition.of(_CUSTODY, name)
-        for name in ("lookup", "check_csrf", "pair", "rotate_csrf", "revoke")
+        for name in ("lookup", "check_csrf", "pair", "rotate_csrf", "revoke", "_active")
     }
 )
 _GRAMMAR: Final = (
@@ -146,6 +147,33 @@ _GRAMMAR: Final = (
     _Definition.of(_FACTS, "__init__"),
     _Definition.of(_FACTS, "__post_init__"),
     _Definition.of(retained, "check_request"),
+    *(
+        _Definition.of(retained, name)
+        for name in (
+            "_host_with_port",
+            "_clients",
+            "_value_ok",
+            "_fields_well_formed",
+            "_method_allowed",
+            "_origin_matches",
+            "_media_type",
+            "_csrf_refusal",
+            "_write_refusal",
+            "_first_refusal",
+            "_expected_csrf",
+        )
+    ),
+    _Definition.of(retained.RequestDecision, "__init__"),
+    _Definition.of(retained.RequestDecision, "__post_init__"),
+    *(
+        _Definition.of(device_policy, name)
+        for name in (
+            "device_status",
+            "_policy",
+            "_elapsed",
+            "_natural",
+        )
+    ),
     _Definition.of(retained, "response_headers"),
     _Definition.of(prelude, "write_prelude"),
     _Definition.of(prelude, "_native_write_facts"),
@@ -387,7 +415,7 @@ class PortalSecurity:
             self._refuse(AdmissionReason.OWNER_HELD)
         raise AssertionError("unreachable")
 
-    def csrf_bootstrap(
+    def rotate_csrf(
         self,
         facts: retained.RequestFacts,
         path: str,
@@ -397,10 +425,14 @@ class PortalSecurity:
         self._initial_metadata(facts, path, CSRF_PATH)
         self._read_body(body, frozenset())
         try:
+            # The original current cookie AND old hash must admit this write.
+            # Completion checks the newly committed hash, not the replaced one.
+            self._ordinary(facts, cookie, WriteMethod.POST)
             token = self._cookie(cookie)
             csrf = self._call("rotate_csrf", token)
             if type(csrf) is not str:
                 self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
+            self._metadata(facts, WriteMethod.POST)
             return self._private(token, csrf, include_cookie=False)
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
@@ -413,7 +445,7 @@ class PortalSecurity:
         method: WriteMethod,
         digest: str,
     ) -> bool:
-        """Ordinary CSRF-protected effect, never reachable through bootstrap."""
+        """Ordinary CSRF-protected effect, never reachable through initial pair or rotation."""
         with self.paired_write(facts, cookie, method):
             try:
                 changed = self._call("revoke", digest)

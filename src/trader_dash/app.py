@@ -42,7 +42,7 @@ from trader_domain.clock import SystemClock
 from trader_domain.portal_devices import device_cookie_from_header
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Awaitable
+    from collections.abc import AsyncIterator, Awaitable, Sequence
     from re import Pattern
 
     from starlette.types import Message, Receive, Scope, Send
@@ -325,6 +325,35 @@ class _HTTP:
                 self._pair_current(reply.pair)
             self._check()
 
+    def _admit(self, scope: Scope) -> _Input:
+        value = _Input.of(scope)
+        if value.path == PAIR_PATH:
+            _security_operation("_initial_metadata")(
+                self._security, value.facts, value.path, PAIR_PATH
+            )
+        else:
+            with self._security.paired_read(value.facts, value.cookie):
+                pass
+        if self._busy:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        return value
+
+    async def _failed(self, send: Send, primary: BaseException, *, started: bool) -> None:
+        if started:
+            return
+        try:
+            try:
+                self._refuse(AdmissionReason.OWNER_HELD)
+            except AdmissionRefusedError:
+                pass
+            except PortalHTTPHeldError:
+                BaseException.add_note(primary, "PORTAL_SECURITY_EVENT_SOURCE_HELD")
+            await _error(send, 503)
+        except BaseException as secondary:
+            if secondary is not primary:
+                raise primary from secondary
+            raise
+
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             raise PortalHTTPHeldError
@@ -337,9 +366,7 @@ class _HTTP:
 
         try:
             self._check()
-            if self._busy:
-                self._refuse(AdmissionReason.OWNER_HELD)
-            value = _Input.of(scope)
+            value = self._admit(scope)
             self._busy = acquired = True
             reply = await (
                 self._pair(value, receive) if value.path == PAIR_PATH else self._get(value, receive)
@@ -361,6 +388,9 @@ class _HTTP:
                 self._refuse(policy.RequestRefusal.MALFORMED)
             except AdmissionRefusedError as error:
                 await _error(send, error.event.status)
+        except BaseException as primary:
+            await self._failed(send, primary, started=started)
+            raise
         finally:
             if acquired:
                 self._busy = False
@@ -389,6 +419,10 @@ def _retain(primary: BaseException | None, error: BaseException) -> BaseExceptio
         BaseException.add_note(primary, "PORTAL_CLEANUP_SECONDARY:" + type(error).__name__)
         if primary.__cause__ is None:
             primary.__cause__ = error
+        elif primary.__cause__ is not error:
+            primary.__cause__ = BaseExceptionGroup(
+                "PORTAL_CLEANUP_SECONDARIES", (primary.__cause__, error)
+            )
     return primary
 
 
@@ -454,7 +488,7 @@ class _Runtime:
         if self._failure is not None:
             raise self._failure
 
-    def _collect(self, results: list[object], *, own_cancel: bool = False) -> None:
+    def _collect(self, results: Sequence[object], *, own_cancel: bool = False) -> None:
         for result in results:
             if isinstance(result, BaseException) and not (
                 own_cancel and isinstance(result, asyncio.CancelledError)
@@ -581,6 +615,8 @@ _SOURCES: Final = tuple(
                 "_pair",
                 "_pair_current",
                 "_send",
+                "_admit",
+                "_failed",
                 "_refuse",
                 "__call__",
             ),

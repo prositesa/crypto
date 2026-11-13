@@ -406,7 +406,10 @@ class PortalSecurity:
             except AdmissionRefusedError:
                 BaseException.add_note(primary, "PORTAL_READ_POSTCHECK_REFUSED")
             except _EXPECTED_SOURCE:
-                BaseException.add_note(primary, "PORTAL_READ_POSTCHECK_HELD")
+                try:
+                    self._refuse(AdmissionReason.OWNER_HELD)
+                except AdmissionRefusedError:
+                    BaseException.add_note(primary, "PORTAL_READ_POSTCHECK_HELD")
             raise
         try:
             self._read_current(facts, cookie)

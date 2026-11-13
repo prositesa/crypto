@@ -169,6 +169,24 @@ def canary_scope_id_of(admin_record_hash: str) -> str:
     )
 
 
+def signin_canary_scope_id_of(admin_record_hash: str) -> str:
+    """A one-shot after-signin PROBE scope from its verified HUMAN source hash.
+
+    This is distinct from a manual TEST and asserts no market cycle or readiness.
+    The consumer must prove original sign-in lineage; a hash alone is no permit.
+    """
+    trigger = _matching(admin_record_hash, _SHA256, name="admin_record_hash")
+    return content_id(
+        CYCLE_PREFIX,
+        {
+            "v": ID_SCHEME_VERSION,
+            "purpose": "PROBE",
+            "trigger": "AFTER_SIGNIN",
+            "admin_record_hash": trigger,
+        },
+    )
+
+
 def prediction_id_of(
     cycle_id: str, symbol: str, provider: ProviderId, model_id: str, role: Role
 ) -> str:

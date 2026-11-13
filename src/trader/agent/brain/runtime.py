@@ -597,6 +597,7 @@ class BrainRuntime:
         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
         self._signins: dict[str, _SignIn] = {}
         self._wake = asyncio.Event()
+        self._canary_event: asyncio.Event | None = None
         self._task: asyncio.Task[None] | None = None
         self._closed = False
         self._account_operation_retirement: AccountOperationRetirement | None = None
@@ -1647,6 +1648,12 @@ class BrainRuntime:
             raise RuntimeRefusedError("RUNNER_UNAVAILABLE")
         return session
 
+    def bind_canary_event(self, event: asyncio.Event) -> None:
+        """Bind a Core wake only; the consumer must acquire its own native facts."""
+        if type(event) is not asyncio.Event or self._canary_event is not None or self._closed:
+            raise RuntimeRefusedError("CANARY_NOTIFICATION_OWNER_REQUIRED")
+        self._canary_event = event
+
     def wake(self) -> None:
         self._wake.set()
 
@@ -1816,6 +1823,8 @@ class BrainRuntime:
                 {name: getattr(receipt.report, name) for name in ProviderStatusReport.model_fields},
                 strict=True,
             )
+            if self._canary_event is not None:
+                self._canary_event.set()
 
     def signin_event(self, session: Session, event: SignInEvent) -> None:
         """Called only by the native listener for its kernel-checked current runner."""

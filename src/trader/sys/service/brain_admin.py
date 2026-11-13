@@ -16,6 +16,7 @@ brain.cli.activate (B10 release owner) and the B8/B11 read views remain unavaila
 
 from __future__ import annotations
 
+import asyncio
 import fcntl
 import json
 import os
@@ -708,6 +709,7 @@ class BrainAdmin:
         self._account_operations: AccountOperationOwner | None = None
         self._cycle_wake: Callable[[], None] | None = None
         self._canary: HumanCanaryOwner | None = None
+        self._canary_event: asyncio.Event | None = None
         files.validate_base(base)
         files.check()
         runtime.configure(*files.preview(files.values))
@@ -717,6 +719,12 @@ class BrainAdmin:
         if self._cycle_wake is not None or not callable(wake):
             raise SettingsRefusedError
         self._cycle_wake = wake
+
+    def bind_canary_event(self, event: asyncio.Event) -> None:
+        """Settings notification only; it carries no account or launch authority."""
+        if type(event) is not asyncio.Event or self._canary_event is not None:
+            raise SettingsRefusedError
+        self._canary_event = event
 
     def bind_canary(self, owner: HumanCanaryOwner) -> None:
         from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Concrete same-package binding after BrainAdmin/SettingsFile finish importing.
@@ -874,6 +882,8 @@ class BrainAdmin:
         entry = self._runtime.journal.append(record)
         self._files.publish(values, entry.record_hash)
         self._runtime.configure(policy, models)
+        if self._canary_event is not None:
+            self._canary_event.set()
         if self._cycle_wake is not None:
             self._cycle_wake()
         return self._state(native.request_id, version=native.v, applied=True)

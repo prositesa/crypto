@@ -783,6 +783,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Hostile replacement of a heap type __new__ may alter CPython tp_new after its Python namespace is restored. Isolate that control in a bounded fresh interpreter with the unchanged genuine Core/refusal/no-write assertions; qualify a genuine parent constructor afterward. Require child exit, expected output and empty diagnostic stderr rather than accepting a marker while dropping unraisable/thread errors. Never repair test contamination by weakening product allocation or factory guards.
 
+- Revalidate a retained mutation against the current product path after integration: removing an old refusal is not the advertised fault if a later guard or unrelated lookup still fails. Preserve the actual ZERO_CREDIT classification and distinguish the mutant from the final baseline log. Repair only the concrete fault payload or its genuine control, then require the original strict call-phase kill; never relabel or waive the row.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

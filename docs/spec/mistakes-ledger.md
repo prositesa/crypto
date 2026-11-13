@@ -835,3 +835,6 @@ The first actual Mypy21 union of source471 and protection8ba16f with proposed sh
 
 
 2026-11-13 R6 history control statics: Read mutable test state again after an await instead of treating a pre-await narrowed Literal as immutable. Preserve the exact post-operation value assertion (for example str(state) == COMPLETE for a string state); do not suppress unreachable checks or change the expected state. Format changed source before the final static gate.
+
+
+2026-11-13 R6 RAM replay checkpoints: Original Python replay paths that can return or advance entirely in RAM need their own Writer.check_read_budget checkpoint: a bound Risk journal or a later SQL query is not guaranteed. Check before the next event, the latest-Saved shortcut, backward checkpoint search and final-Saved append. Causal tests must remove each checkpoint to expose overrun while retaining actual audited DATA and Writer ownership; constructor/no-budget behavior stays unchanged.

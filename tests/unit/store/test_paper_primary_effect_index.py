@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_primary_effect_receiver as receiver_cases
 from tests.unit.store.test_paper_primary_effect_completion import synthetic_verify_order_discharge
@@ -34,6 +35,8 @@ from trader.store.repos.paper_risk import (
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
+from trader_domain.paper_financial import decode_financial
+from trader_domain.paper_ports import PaperTransition
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
@@ -353,3 +356,126 @@ def test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_th
 ) -> None:
     """Mutants: whole-head replay read, partial row update, cached COMPLETE -> RED."""
     asyncio.run(_actual_prefix_scenario(initial_inputs, monkeypatch))
+
+
+def test_unbound_replay_budget_stops_before_the_next_original_event(
+    tmp_path: Path,
+) -> None:
+    """No bound journal may be assumed for cancellation of original outbox DATA."""
+    owner = WriterThread(
+        paper_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+        SystemClock(),
+    )
+    try:
+        paper = PaperRepository(owner)
+
+        def exercise(writer: WriterConnection) -> None:
+            for _ in range(3):
+                _marker(paper, writer)
+            events = read_events(writer, after=0, limit=MAX_EVENT_BATCH)
+            assert len(events) == 3
+            assert paper._risk is None
+            error = _BudgetCutError("second original event")
+            fired = False
+
+            def budget() -> None:
+                nonlocal fired
+                frame = _frame(PaperRepository._consume.__code__)
+                if frame is not None and frame.f_locals.get("event") == events[1]:
+                    fired = True
+                    raise error
+
+            with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+                paper._sync(writer, ())
+            assert fired
+            assert caught.value is error
+            assert paper._after == events[0].sequence
+            assert paper._trust is None
+            paper._sync(writer, ())
+            assert paper._after == events[-1].sequence
+            assert read_events(writer, after=0, limit=MAX_EVENT_BATCH) == events
+
+        owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    finally:
+        owner.close()
+
+
+@pytest.mark.parametrize("point", ["latest", "search", "terminal"])
+def test_rebuild_budget_covers_original_ram_only_paths(
+    original_paper: PaperRepository, point: str
+) -> None:
+    """Actual audited PUBLIC DATA chain, not a native economic permission/READY proof."""
+    paper = original_paper
+    cut = decode_financial(native_source().cut_json.encode("ascii"))
+    state = cut.states[0]
+    genesis = PaperTransition(
+        format_version=1,
+        scope=state.scope,
+        operation_id="PUBLIC-BUDGET-GENESIS",
+        operation="GENESIS",
+        input_digest="0" * 64,
+        expected_revision=0,
+        utc_ns=cut.inputs.utc_ns,
+        state=state,
+        orders=(),
+        fills=(),
+        events=(),
+        wire_fault="NONE",
+        reply_kind="NONE",
+        reply_json="null",
+    )
+
+    def exercise(writer: WriterConnection) -> None:
+        for revision in range(12):
+            transition = (
+                genesis
+                if revision == 0
+                else PaperTransition.model_validate(
+                    {
+                        **genesis.model_dump(),
+                        "operation": "MARKET",
+                        "operation_id": f"PUBLIC-BUDGET-{revision}",
+                        "expected_revision": revision,
+                        "utc_ns": genesis.utc_ns + revision,
+                    },
+                    strict=True,
+                )
+            )
+            with writer.transaction():
+                paper._commit_pending(writer, transition)
+        paper._sync(writer, (state.scope,))
+        assert len(paper._chains) == 1
+        chain = next(iter(paper._chains.values()))
+        count = len(chain.revisions)
+        assert count == 12
+        start = {"latest": count - 1, "terminal": 0}.get(point)
+        if start is None:
+            start = next(i for i, row in enumerate(chain.revisions[:-1]) if not row.checkpoint)
+        stop = start + 1 if point == "search" else count
+        expected = paper._rebuild(writer, chain, start, stop)
+        error = _BudgetCutError(point)
+        fired = False
+
+        def budget() -> None:
+            nonlocal fired
+            frame = _frame(PaperRepository._rebuild.__code__)
+            if frame is None:
+                return
+            values = frame.f_locals
+            reached = (
+                (point == "latest" and "first" not in values)
+                or (point == "search" and "first" in values and "audit" not in values)
+                or (point == "terminal" and values.get("index") == count - 1)
+            )
+            if reached:
+                fired = True
+                raise error
+
+        with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+            paper._rebuild(writer, chain, start, stop)
+        assert fired
+        assert caught.value is error
+        assert paper._rebuild(writer, chain, start, stop) == expected
+        assert len(chain.revisions) == count
+
+    paper.owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)

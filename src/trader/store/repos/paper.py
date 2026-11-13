@@ -2717,6 +2717,7 @@ class PaperRepository:
         ):
             while events := read_events(writer, after=self._after, limit=_BATCH):
                 for event in events:
+                    writer.check_read_budget()
                     with (
                         nullcontext()
                         if journal is None
@@ -3000,15 +3001,18 @@ class PaperRepository:
         self, writer: WriterConnection, chain: _Chain, start: int, stop: int
     ) -> list[PaperSaved]:
         """Revisions [start, stop) from the nearest checkpoint, each digest re-proven."""
+        writer.check_read_budget()
         if start == len(chain.revisions) - 1:
             return [chain.latest]
         first = start
         while not chain.revisions[first].checkpoint:
+            writer.check_read_budget()
             first -= 1
         audit = AuditLog(writer, self.owner.clock)
         obj: JsonObject | None = None
         result: list[PaperSaved] = []
         for index in range(first, stop):
+            writer.check_read_budget()
             revision = chain.revisions[index]
             if index == len(chain.revisions) - 1 and index >= start:
                 result.append(chain.latest)

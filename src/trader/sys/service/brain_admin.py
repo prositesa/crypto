@@ -694,12 +694,18 @@ class _PortalBinding:
     projection: BrainPortalProjection
     kind: type[BrainPortalProjection]
     sources: tuple[tuple[str, object, FunctionType, CodeType, tuple[tuple[str, object], ...]], ...]
+    fields: tuple[
+        tuple[str, FunctionType, CodeType, dict[str, object], tuple[tuple[str, object], ...]], ...
+    ]
 
     @classmethod
     def of(
         cls, projection: BrainPortalProjection, runtime: BrainRuntime, files: SettingsFile
     ) -> _PortalBinding:
-        from trader.sys.service.brain_portal_view import BrainPortalProjection  # noqa: PLC0415 -- Concrete cyclic owner is imported only after SettingsFile exists.
+        from trader.sys.service.brain_portal_view import (  # noqa: PLC0415 -- Concrete cyclic owner is imported only after SettingsFile exists.
+            _FIELD_SOURCES,
+            BrainPortalProjection,
+        )
 
         if type(projection) is not BrainPortalProjection:
             raise PrivateProjectionRefusedError
@@ -722,7 +728,7 @@ class _PortalBinding:
                 (key, function.__globals__.get(key)) for key in function.__code__.co_names
             )
             sources.append((name, raw, function, function.__code__, bindings))
-        value = cls(projection, BrainPortalProjection, tuple(sources))
+        value = cls(projection, BrainPortalProjection, tuple(sources), _FIELD_SOURCES)
         value.check(runtime, files)
         return value
 
@@ -730,8 +736,18 @@ class _PortalBinding:
         for name, raw, function, code, bindings in self.sources:
             if (
                 getattr_static(self.kind, name, None) is not raw
+                or getattr_static(self.projection, name, None) is not raw
                 or function.__code__ is not code
                 or any(function.__globals__.get(key) is not original for key, original in bindings)
+            ):
+                raise PrivateProjectionRefusedError
+
+        for name, function, code, namespace, bindings in self.fields:
+            if (
+                namespace.get(name) is not function
+                or function.__code__ is not code
+                or function.__globals__ is not namespace
+                or any(namespace.get(key) is not original for key, original in bindings)
             ):
                 raise PrivateProjectionRefusedError
 
@@ -746,15 +762,17 @@ class _PortalBinding:
             or getattr_static(projection, "_clock", None) is not runtime.clock
         ):
             raise PrivateProjectionRefusedError
-        for name, _raw, function, _code, _bindings in self.sources:
-            if name in ("read", "_check"):
-                bound = getattr(projection, name, None)
-                if (
-                    type(bound) is not MethodType
-                    or bound.__self__ is not projection
-                    or bound.__func__ is not function
-                ):
+        for name, raw, function, _code, _bindings in self.sources:
+            bound = getattr(projection, name, None)
+            if type(raw) is staticmethod:
+                if bound is not function:
                     raise PrivateProjectionRefusedError
+            elif (
+                type(bound) is not MethodType
+                or bound.__self__ is not projection
+                or bound.__func__ is not function
+            ):
+                raise PrivateProjectionRefusedError
         self.sources[1][2](projection)
         self._sources_current()
 

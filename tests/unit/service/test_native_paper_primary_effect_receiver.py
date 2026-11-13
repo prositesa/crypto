@@ -41,6 +41,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import sqlite3
+import sys
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -78,6 +79,7 @@ from trader_domain.risk_records import canonical_json
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Literal
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.risk.native_paper import PaperPrimaryEffectDebt
@@ -127,12 +129,65 @@ def _completion_rows(writer: WriterConnection) -> tuple[int, int]:
     return outbox[0][0], audit[0][0]
 
 
+class _EnumeratorBudgetCutError(Exception):
+    """Interrupt only an explicit checkpoint in the original enumerator."""
+
+
+def _assert_enumerator_budget_cut(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    expected: _Debts,
+    phase: Literal["event_rows", "listed", "completed", "remaining", "completion_rows"],
+) -> None:
+    """Cut one original loop, then require the full same result without any writes.
+
+    The event-row call uses genuine debts. The other calls use the existing,
+    explicitly SYNTHETIC completion DATA and do not qualify a discharge rule.
+    Removing the named loop's checkpoint must make its expected cut fail: SQL
+    budget callbacks have a different immediate caller and cannot satisfy it.
+    """
+    journal, publication = _current(paper, writer)
+    assert journal.primary_effects_pending(writer, publication) == expected
+    before = paper._fingerprint(writer)
+    error = _EnumeratorBudgetCutError(phase)
+    fired = False
+
+    def budget() -> None:
+        nonlocal fired
+        frame = sys._getframe(2)
+        local = frame.f_locals
+        hit = False
+        if frame.f_code is type(journal).primary_effects_pending.__code__:
+            if phase == "event_rows":
+                hit = "row" in local and "completed" not in local
+            elif phase == "listed":
+                hit = "listed" in local and "publication_id" not in local
+            elif phase == "completed":
+                hit = "publication_id" in local and "pending" not in local
+            elif phase == "remaining":
+                hit = "pending" in local
+        elif frame.f_code is type(journal)._primary_effect_completions.__code__:
+            hit = phase == "completion_rows" and "row" in local
+        if hit:
+            fired = True
+            raise error
+
+    with pytest.raises(_EnumeratorBudgetCutError) as caught, writer.read_budget(budget):
+        journal.primary_effects_pending(writer, publication)
+    assert fired
+    assert caught.value is error
+    assert journal.primary_effects_pending(writer, publication) == expected
+    assert journal._publication is publication
+    assert paper._fingerprint(writer) == before
+
+
 def _product_refuses_real_debts(
     paper: PaperRepository, writer: WriterConnection, debts: _Debts
 ) -> None:
     """PRODUCT part. Mutant: discharge VERIFY_ORDER in the table -> every assert here RED."""
     journal, publication = _current(paper, writer)
     assert journal.primary_effects_pending(writer, publication) == debts
+    _assert_enumerator_budget_cut(paper, writer, debts, "event_rows")
     before = paper._fingerprint(writer)
     with pytest.raises(RepositoryError, match="PAPER_PRIMARY_EFFECT_COMPLETION_CALLER_FULL"):
         journal.complete_primary_effect_pending(writer, publication, **_identity(debts[0]))
@@ -251,6 +306,10 @@ def _synthetic_rollback_then_completion(
         # No completion order is required: the LAST debt completes while earlier ones stay.
         last = journal.complete_primary_effect_pending(writer, publication, **_identity(debts[-1]))
         assert journal.primary_effects_pending(writer, publication) == debts[:-1]
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "listed")
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completed")
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "remaining")
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completion_rows")
         receipt = complete_primary_effects_pending(journal, writer, publication)
         assert receipt.refusals == ()
         assert tuple(item[0] for item in receipt.completed) == tuple(

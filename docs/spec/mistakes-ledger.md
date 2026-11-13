@@ -853,3 +853,9 @@ The first actual Mypy21 union of source471 and protection8ba16f with proposed sh
 
 
 2026-11-13 branch handoff rows: Inspect the task branch work board independently of canonical main before preparing an edit. A row present on main may be absent on an older task branch. Insert one current row at the measured board anchor when absent; replace exactly one when present. A failed preparation must preserve its immutable files and resume by byte equality, never overwrite or imply a runtime launch.
+
+
+2026-11-13 COMPLETE journal enumeration: Bound the original event/debt/completion loops, including in-memory dictionary and final debt filtering. A causal checkpoint control must select the immediate original caller, so a later SQL callback cannot falsely prove a missing loop checkpoint. Retain complete-row verification, order, current-publication checks and strict original retry equality; existing synthetic completion DATA never becomes real discharge acceptance.
+
+
+2026-11-13 comprehension expansion: A comprehension loop variable has its own scope; an explicit loop variable does not. Use a new name when the surrounding function later assigns an optional lookup to the old name. Keep the original predicates and order and prove the inverse, then type-check before a runtime release. Docker cleanup evidence must derive the label key from the original runner source; an empty query with a guessed key proves nothing.

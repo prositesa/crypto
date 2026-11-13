@@ -2117,7 +2117,7 @@ class PaperRiskRepository:
             graph.commit(prepared, raw)
             self._risk_graph = graph
 
-    def primary_effects_pending(
+    def primary_effects_pending(  # noqa: C901, PLR0912 -- Keep original complete verification and its five bounded loops in the same reader.
         self, writer: WriterConnection, current: PaperRiskPublication
     ) -> tuple[PaperPrimaryEffectDebt, ...]:
         """Verified durable effect DATA without an authenticated, re-verified completion.
@@ -2142,6 +2142,7 @@ class PaperRiskRepository:
         )
         debts = []
         for row in rows:
+            writer.check_read_budget()
             if len(row) != 1 or type(row[0]) is not str:
                 raise AuditIntegrityError("PAPER_PRIMARY_ORIGINAL_EFFECT_EVENT_REQUIRED")
             event = self._event(writer, row[0])
@@ -2169,8 +2170,12 @@ class PaperRiskRepository:
         completed = self._primary_effect_completions(writer, head)
         if not completed:
             return tuple(debts)
-        listed = {debt.publication_id: debt for debt in debts}
+        listed: dict[str, PaperPrimaryEffectDebt] = {}
+        for listed_debt in debts:
+            writer.check_read_budget()
+            listed[listed_debt.publication_id] = listed_debt
         for publication_id, (_row, done) in completed.items():
+            writer.check_read_budget()
             debt = listed.get(publication_id)
             if debt is None or (debt.dispatch_key, debt.saved_sequence, debt.event_ordinal) != (
                 done.key(),
@@ -2178,7 +2183,12 @@ class PaperRiskRepository:
                 done.event_ordinal,
             ):
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED")
-        return tuple(debt for debt in debts if debt.publication_id not in completed)
+        pending: list[PaperPrimaryEffectDebt] = []
+        for pending_debt in debts:
+            writer.check_read_budget()
+            if pending_debt.publication_id not in completed:
+                pending.append(pending_debt)
+        return tuple(pending)
 
     def _primary_effect_completions(
         self, writer: WriterConnection, head: OutboxEvent
@@ -2201,6 +2211,7 @@ class PaperRiskRepository:
         audit = AuditLog(writer, self.owner.clock)
         entries: list[tuple[OutboxEvent, OutboxEvent, object, object]] = []
         for row in rows:
+            writer.check_read_budget()
             if len(row) != 1 or type(row[0]) is not str:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
             actual = self._event(writer, row[0])

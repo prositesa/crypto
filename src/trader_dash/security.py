@@ -534,3 +534,52 @@ _READ_SOURCES: Final = tuple(
     )
     for function in (cast("FunctionType", inspect.getattr_static(owner, name)),)
 )
+
+
+# Finite directly consumed HTTP parser/delegate origins. Old WRITE/bootstrap
+# methods stay byte-exact; the native adapter checks these before consuming them.
+_HTTP_METHOD_SOURCES: Final = tuple(
+    _Definition.of(PortalSecurity, name) for name in ("_check", "_metadata", "_read_body")
+)
+_HTTP_JSON_SOURCES: Final = tuple(
+    (
+        name, function, function.__code__,
+        tuple((key, function.__globals__.get(key, _ABSENT))
+              for key in function.__code__.co_names),
+    )
+    for name, source in (("_body", _body), ("_pairs", _pairs), ("_constant", _constant))
+    for function in (cast("FunctionType", source),)
+)
+_HTTP_JSON_LOADS: Final = _Definition.of(json, "loads")
+_HTTP_HEADERS: Final = _Definition.of(retained, "response_headers")
+
+
+def http_source_declarations() -> None:
+    """Reject changed finite metadata/body sources; this grants no admission."""
+    try:
+        for definition in _HTTP_METHOD_SOURCES:
+            definition.check()
+        for name, function, code, bindings in _HTTP_JSON_SOURCES:
+            if (function.__globals__.get(name, _ABSENT) is not function
+                    or function.__code__ is not code
+                    or any(function.__globals__.get(key, _ABSENT) is not value
+                           for key, value in bindings)):
+                raise _SourceHeldError
+        _HTTP_JSON_LOADS.check()
+        _HTTP_HEADERS.check()
+    except _SourceHeldError:
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from None
+
+
+def http_source_check(security: PortalSecurity) -> None:
+    """Same actual owner/delegates, not a cached paired or metadata verdict."""
+    http_source_declarations()
+    if type(security) is not PortalSecurity or any(
+        inspect.getattr_static(security, definition.name, _ABSENT) is not definition.function
+        for definition in _HTTP_METHOD_SOURCES
+    ):
+        raise CustodyHeldError("PORTAL_HTTP_DELEGATE_HELD")
+    try:
+        _HTTP_METHOD_SOURCES[0].function(security)
+    except _SourceHeldError:
+        raise CustodyHeldError("PORTAL_HTTP_OWNER_HELD") from None

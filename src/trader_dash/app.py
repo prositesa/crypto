@@ -20,6 +20,7 @@ from urllib.parse import parse_qsl
 from fastapi import FastAPI
 
 from trader_dash import devices as device_source
+from trader_dash import security as security_source
 from trader_dash.core import PortalCoreClient, PortalCoreRefusedError
 from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_devices
 from trader_dash.pairing import PortalPairingServer
@@ -31,6 +32,8 @@ from trader_dash.security import (
     PortalSecurity,
     PrivateDeviceReply,
     RefusalCode,
+    http_source_check,
+    http_source_declarations,
 )
 from trader_domain import brain_portal_view as view_source
 from trader_domain import portal_security as policy
@@ -149,6 +152,9 @@ def _sources(*owners: object) -> None:
                     condition=inspect.getattr_static(owner, operation.name, _ABSENT)
                     is operation.raw
                 )
+    for owner in owners:
+        if type(owner) is PortalSecurity:
+            http_source_check(owner)
 
 
 @dataclass(frozen=True)
@@ -412,6 +418,20 @@ async def _error(send: Send, status: int) -> None:
     await send({"type": "http.response.body", "body": body})
 
 
+http_source_declarations()
+_SAFE_BODY: Final = b'{"code":"PORTAL_REQUEST_REFUSED"}'
+_SAFE_HEADERS: Final = tuple(
+    (key.lower().encode("ascii"), value.encode("ascii"))
+    for key, value in policy.response_headers(policy.ResponseKind.API)
+) + ((b"content-type", b"application/json"),
+     (b"content-length", str(len(_SAFE_BODY)).encode("ascii")))
+
+
+async def _safe_error(send: Send, status: int) -> None:
+    await send({"type": "http.response.start", "status": status, "headers": list(_SAFE_HEADERS)})
+    await send({"type": "http.response.body", "body": _SAFE_BODY})
+
+
 def _retain(primary: BaseException | None, error: BaseException) -> BaseException:
     if primary is None:
         return error
@@ -426,6 +446,45 @@ def _retain(primary: BaseException | None, error: BaseException) -> BaseExceptio
     return primary
 
 
+@dataclass(frozen=True)
+class _Owned:
+    path: Path = field(repr=False)
+    custody: DeviceCustody = field(repr=False)
+    security: PortalSecurity = field(repr=False)
+    pair: PortalPairingServer = field(repr=False)
+    client: PortalCoreClient = field(repr=False)
+    http: _HTTP = field(repr=False)
+
+    def check(self, runtime: _Runtime) -> None:
+        _held(condition=all(type(owner) is kind for owner, kind in (
+            (self.custody, DeviceCustody), (self.security, PortalSecurity),
+            (self.pair, PortalPairingServer), (self.client, PortalCoreClient), (self.http, _HTTP)
+        )))
+        fields = (
+            ("_path", self.path), ("_custody", self.custody), ("_pair", self.pair),
+            ("_client", self.client), ("_http", self.http),
+            ("_original_custody", self.custody), ("_original_pair", self.pair),
+            ("_original_client", self.client), ("_original_http", self.http),
+            ("_owned", self), ("_original_owned", self),
+        )
+        _held(condition=all(inspect.getattr_static(runtime, key, _ABSENT) is value
+                            for key, value in fields))
+        joins = (
+            (self.security, "_custody", self.custody),
+            (self.security, "_original_custody", self.custody),
+            (self.pair, "_custody", self.custody),
+            (self.pair, "_original_custody", self.custody),
+            (self.http, "_security", self.security),
+            (self.http, "_original_security", self.security),
+            (self.http, "_client", self.client),
+            (self.http, "_original_client", self.client),
+            (self.client, "_path", self.path),
+        )
+        _held(condition=all(inspect.getattr_static(owner, key, _ABSENT) is value
+                            for owner, key, value in joins))
+        _sources(runtime, self, self.http, self.security, self.pair, self.client)
+
+
 class _Runtime:
     def __init__(self, path: Path) -> None:
         self._path = path
@@ -433,45 +492,143 @@ class _Runtime:
         self._pair: PortalPairingServer | None = None
         self._client: PortalCoreClient | None = None
         self._http: _HTTP | None = None
+        self._original_custody: DeviceCustody | None = None
+        self._original_pair: PortalPairingServer | None = None
+        self._original_client: PortalCoreClient | None = None
+        self._original_http: _HTTP | None = None
+        self._owned: _Owned | None = None
+        self._original_owned: _Owned | None = None
+        self._operation: asyncio.Task[object] | None = None
         self._observer: asyncio.Task[None] | None = None
         self._closing = False
         self._failure: BaseException | None = None
         self._cleanup: asyncio.Task[None] | None = None
 
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if self._closing or self._failure is not None or self._http is None:
-            await _error(send, 503)
-            return
+    def _seal(self, security: PortalSecurity) -> None:
+        _held(condition=self._owned is None and self._original_owned is None)
+        custody, pair, client, http = self._custody, self._pair, self._client, self._http
+        if custody is None or pair is None or client is None or http is None:
+            raise PortalHTTPHeldError
+        value = _Owned(self._path, custody, security, pair, client, http)
+        self._owned = self._original_owned = value
+        value.check(self)
+
+    def _binding(self) -> _Owned:
         _sources(self)
-        await self._http(scope, receive, send)
+        owned = self._original_owned
+        if type(owned) is not _Owned:
+            raise PortalHTTPHeldError
+        owned.check(self)
+        return owned
+
+    def _prepare(self, scope: Scope) -> _Owned:
+        if self._closing or self._failure is not None:
+            raise PortalHTTPHeldError
+        owned = self._binding()
+        _HTTP_ADMIT.original()(owned.http, scope)
+        if self._operation is not None:
+            _SAFE_REFUSAL.original()(owned.security, AdmissionReason.OWNER_HELD)
+            raise PortalHTTPHeldError
+        return owned
+
+    async def _refused(
+        self, send: Send, error: PortalHTTPHeldError | CustodyHeldError | AdmissionRefusedError
+    ) -> None:
+        status = error.event.status if type(error) is AdmissionRefusedError else 503
+        owned = self._original_owned
+        if type(error) is not AdmissionRefusedError and type(owned) is _Owned:
+            try:
+                _SAFE_REFUSAL.original()(owned.security, AdmissionReason.OWNER_HELD)
+            except AdmissionRefusedError:
+                pass
+            except PortalHTTPHeldError as event_error:
+                self._failure = _retain(self._failure, event_error)
+        function, code = _SAFE_RESPONSE
+        if function.__code__ is not code:
+            raise PortalHTTPHeldError
+        await cast("Awaitable[None]", function(send, status))
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        started = False
+        task: asyncio.Task[object] | None = None
+
+        async def actual_send(message: Message) -> None:
+            nonlocal started
+            started = True
+            await send(message)
+
+        try:
+            owned = self._prepare(scope)
+            task = asyncio.current_task()
+            if task is None:
+                raise PortalHTTPHeldError
+            self._operation = task
+            await owned.http(scope, receive, actual_send)
+            self._binding()
+        except (PortalHTTPHeldError, CustodyHeldError, AdmissionRefusedError) as error:
+            if started:
+                raise
+            await cast("Awaitable[None]", _RUNTIME_REFUSED.original()(self, send, error))
+        except BaseException as primary:
+            if not started:
+                try:
+                    await cast("Awaitable[None]", _RUNTIME_REFUSED.original()(
+                        self, send, PortalHTTPHeldError()
+                    ))
+                except BaseException as secondary:
+                    raise primary from secondary
+            raise
+        finally:
+            if task is not None and self._operation is task:
+                self._operation = None
 
     async def _observe(self) -> None:
-        pair = self._pair
-        if pair is None:
-            raise PortalHTTPHeldError
         try:
-            await pair.wait()
+            owned = self._binding()
+            await owned.pair.wait()
+            self._binding()
         except asyncio.CancelledError:
             raise
         except BaseException as error:
             self._failure = _retain(self._failure, error)
-            if self._http is not None:
-                self._http.begin_close()
+            http = self._original_http
+            if http is not None:
+                try:
+                    _HTTP_BEGIN_CLOSE.original()(http)
+                except PortalHTTPHeldError as secondary:
+                    self._failure = _retain(self._failure, secondary)
             raise
         else:
             self._failure = _retain(self._failure, PortalHTTPHeldError())
-        if self._http is not None:
-            self._http.begin_close()
+        _HTTP_BEGIN_CLOSE.original()(owned.http)
+
+    async def _retire_request(self) -> bool:
+        operation = self._operation
+        if operation is None:
+            return True
+        if operation is asyncio.current_task():
+            self._failure = _retain(self._failure, PortalHTTPHeldError())
+            return False
+        operation.cancel()
+        self._collect(await asyncio.gather(operation, return_exceptions=True), own_cancel=True)
+        return operation.done()
 
     async def _finish(self) -> None:
-        if self._http is not None:
-            self._http.begin_close()
-        consumers_retired = True
-        for owner, operation in ((self._client, _CLIENT_CLOSE), (self._pair, _PAIR_CLOSE)):
+        owned = self._original_owned
+        if type(owned) is _Owned:
+            try:
+                owned.check(self)
+            except (PortalHTTPHeldError, CustodyHeldError) as error:
+                self._failure = _retain(self._failure, error)
+        http = self._original_http
+        if http is not None:
+            self._collect(await asyncio.gather(_stop_http(http), return_exceptions=True))
+        consumers_retired = await self._retire_request()
+        for owner, operation in (
+            (self._original_client, _CLIENT_CLOSE), (self._original_pair, _PAIR_CLOSE)
+        ):
             if owner is not None:
-                results = await asyncio.gather(
-                    _close_original(operation, owner), return_exceptions=True
-                )
+                results = await asyncio.gather(_close_original(operation, owner), return_exceptions=True)
                 consumers_retired = consumers_retired and not any(
                     isinstance(result, BaseException) for result in results
                 )
@@ -480,9 +637,10 @@ class _Runtime:
         if observer is not None:
             observer.cancel()
             self._collect(await asyncio.gather(observer, return_exceptions=True), own_cancel=True)
-        if self._custody is not None and consumers_retired:
+        custody = self._original_custody
+        if custody is not None and consumers_retired:
             results = await asyncio.gather(
-                asyncio.to_thread(_CUSTODY_CLOSE.original(), self._custody), return_exceptions=True
+                asyncio.to_thread(_CUSTODY_CLOSE.original(), custody), return_exceptions=True
             )
             self._collect(results)
         if self._failure is not None:
@@ -497,14 +655,14 @@ class _Runtime:
 
     async def close(self) -> None:
         self._closing = True
+        if self._operation is asyncio.current_task():
+            raise PortalHTTPHeldError
         if self._cleanup is None:
             self._cleanup = asyncio.create_task(self._finish())
         primary: BaseException | None = self._failure
         while not self._cleanup.done():
             try:
-                results = await asyncio.gather(
-                    asyncio.shield(self._cleanup), return_exceptions=True
-                )
+                results = await asyncio.gather(asyncio.shield(self._cleanup), return_exceptions=True)
             except asyncio.CancelledError as error:
                 primary = _retain(primary, error)
             else:
@@ -522,12 +680,14 @@ class _Runtime:
     async def lifespan(self, _app: FastAPI) -> AsyncIterator[None]:
         try:
             _sources(self)
-            self._custody = open_portal_devices(SystemClock())
+            self._custody = self._original_custody = open_portal_devices(SystemClock())
             security = PortalSecurity(self._custody)
-            self._pair = PortalPairingServer(self._custody)
-            self._client = PortalCoreClient(self._path)
-            self._http = _HTTP(security, self._client)
+            self._pair = self._original_pair = PortalPairingServer(self._custody)
+            self._client = self._original_client = PortalCoreClient(self._path)
+            self._http = self._original_http = _HTTP(security, self._client)
+            self._seal(security)
             await self._pair.start()
+            self._binding()
             self._observer = asyncio.create_task(self._observe())
             yield
         except BaseException as error:
@@ -577,6 +737,15 @@ async def _close_original(operation: _Operation, owner: object) -> None:
     await cast("Awaitable[None]", operation.original()(owner))
 
 
+async def _stop_http(http: _HTTP) -> None:
+    _HTTP_BEGIN_CLOSE.original()(http)
+
+
+_SAFE_RESPONSE: Final = (cast("FunctionType", _safe_error), _safe_error.__code__)
+_SAFE_REFUSAL: Final = _Operation.of(PortalSecurity, "_refuse")
+_RUNTIME_REFUSED: Final = _Operation.of(_Runtime, "_refused")
+_HTTP_ADMIT: Final = _Operation.of(_HTTP, "_admit")
+_HTTP_BEGIN_CLOSE: Final = _Operation.of(_HTTP, "begin_close")
 _CLIENT_CLOSE: Final = _Operation.of(PortalCoreClient, "close")
 _PAIR_CLOSE: Final = _Operation.of(PortalPairingServer, "close")
 _CUSTODY_CLOSE: Final = _Operation.of(DeviceCustody, "close")
@@ -595,6 +764,8 @@ _SOURCES: Final = tuple(
                 "_call",
                 "initial_pair",
                 "_initial_metadata",
+                "_metadata",
+                "_read_body",
                 "_private",
                 "_refuse",
             ),
@@ -604,6 +775,7 @@ _SOURCES: Final = tuple(
         (PortalPairingServer, ("__init__", "start", "wait", "close")),
         (DeviceCustody, ("close",)),
         (device_source, ("open_portal_devices",)),
+        (security_source, ("http_source_check", "http_source_declarations")),
         (view_source, ("private_view_bytes",)),
         (
             _HTTP,
@@ -621,10 +793,9 @@ _SOURCES: Final = tuple(
                 "__call__",
             ),
         ),
-        (
-            _Runtime,
-            ("__init__", "__call__", "_observe", "_finish", "_collect", "close", "lifespan"),
-        ),
+        (_Owned, ("__init__", "check")),
+        (_Runtime, ("__init__", "_seal", "_binding", "_prepare", "_refused", "__call__",
+                    "_observe", "_retire_request", "_finish", "_collect", "close", "lifespan")),
         (_Runtime.lifespan, ("__wrapped__",)),
         (_Input, ("of",)),
     )
@@ -649,6 +820,8 @@ _FUNCTIONS: Final = tuple(
         _body,
         _query,
         _error,
+        _safe_error,
+        _stop_http,
         _retain,
         _framework,
         _close_original,

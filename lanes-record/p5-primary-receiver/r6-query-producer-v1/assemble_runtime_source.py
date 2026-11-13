@@ -68,10 +68,11 @@ runtime = load(runtime_name)
 runtime = once(runtime, "import asyncio\n", "import asyncio\nimport sys\n")
 runtime = once(runtime, "from trader.sys.service.retained_job import RetainedJob\n", "from trader.sys.power.boot import read_boot_id, valid_boot_id\nfrom trader.sys.service.retained_job import RetainedJob\n")
 runtime = once(runtime, "class NativePaperRuntime:\n", (E / "query_runtime_boot.py.txt").read_text(encoding="utf-8") + "class NativePaperRuntime:\n")
-runtime = once(runtime, "        self._loop = asyncio.get_running_loop()\n", "        _ISSUE_NATIVE_QUERY_BOOT(self)\n        self._loop = asyncio.get_running_loop()\n")
+runtime = once(runtime, "        self._loop = asyncio.get_running_loop()\n", "        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)\n        _ISSUE_NATIVE_QUERY_BOOT(self)\n        self._loop = asyncio.get_running_loop()\n")
 runtime_methods = '''    def native_primary_boot(self) -> str:
-        self.require_current_metadata()
-        return _REQUIRE_NATIVE_QUERY_BOOT(self)
+        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
+        NativePaperRuntime.require_current_metadata(self)
+        return cast("str", _REQUIRE_NATIVE_QUERY_BOOT(self))
 
     async def _retire_primary_failure(self) -> None:
         self._revoke_exposure()
@@ -79,7 +80,7 @@ runtime_methods = '''    def native_primary_boot(self) -> str:
 
     def _primary_physical_reaped(self) -> bool:
         return self._retired and self._job.physical_reaped and not (
-            self.repository is not None and self.repository._works
+            self.repository is not None and self.repository._works  # noqa: SLF001 -- Original Runtime owns physical retirement observation.
         )
 
 '''
@@ -88,11 +89,13 @@ runtime = once(runtime, "    def _retain(self) -> None:\n", runtime_methods + " 
 source_name = "src/trader/sys/service/paper_financial_source.py"
 source = load(source_name)
 source = once(source, "from hashlib import sha256\n", "from hashlib import sha256\nfrom threading import Lock\n")
+source = once(source, "    from collections.abc import ", "    from collections.abc import Awaitable, ")
 source = once(source, "from trader.config.settings import Settings\nfrom trader.execution.dispatch import (\n", "from trader.config.settings import Settings\nfrom trader.execution.tools import query_order as _query_order\nfrom trader.execution.dispatch import (\n")
 source = once(source, "    EvidenceSource,\n", "    EffectKind,\n    EvidenceSource,\n")
 source = once(source, "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n", "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n    primary: _PrimaryLifecycle | None = None\n    s9_started: PaperPrimaryStageTerminal | None = None\n")
 source = once(source, "@dataclass(slots=True)\nclass _OperatingRecoveryPending:", (E / "query_source_types.py.txt").read_text(encoding="utf-8") + "@dataclass(slots=True)\nclass _OperatingRecoveryPending:")
 source = once(source, "_ECONOMIC_HOLDERS = tuple(\n", (E / "query_order_original.py.txt").read_text(encoding="utf-8") + "_ECONOMIC_HOLDERS = tuple(\n")
+source = once(source, '                "_READS_SURFACE",\n', '                "_READS_SURFACE",\n                "_RECEIVER_QUERIES",\n')
 source = once(source, "    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n", (E / "query_source_methods.py.txt").read_text(encoding="utf-8") + "\n    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n")
 source = once(source, "            binding.economic is not None\n            or binding.task is not None\n", "            binding.economic is not None\n            or binding.task is not None\n            or (binding.primary is not None and binding.primary.state in {\"OPENING\", \"OPEN\", \"HELD\", \"FAULTED\"})\n")
 source = once(source, '        ("_RuntimeBinding", _RuntimeBinding),\n', '        ("_RuntimeBinding", _RuntimeBinding),\n        ("_PrimaryReadLoan", _PrimaryReadLoan),\n        ("_PrimaryKey", _PrimaryKey),\n        ("_PrimaryLifecycle", _PrimaryLifecycle),\n        ("PaperPrimaryStageTerminal", PaperPrimaryStageTerminal),\n        ("NativePaperPrimaryReceiver", NativePaperPrimaryReceiver),\n')
@@ -111,3 +114,4 @@ source = once(source, '        binding = origin.bound[0]\n        operating_task
 source = once(source, '        for binding in origin.bound:\n            for operating_pending, _witness in binding.operating_pending.values():\n', '        for binding in origin.bound:\n            life = binding.primary\n            if life is not None:\n                life.revoked = True\n                for key in life.keys.values():\n                    with key.lock:\n                        key.revoked = True\n                retained = retained or bool(life.tasks or life.errors or any(\n                    key.loan is not None or key.capture is not None for key in life.keys.values()\n                ))\n            for operating_pending, _witness in binding.operating_pending.values():\n')
 
 outputs.update({np_name:native,risk_name:risk,store_name:store,runtime_name:runtime,source_name:source})
+exec(compile((E / "assemble_boot_custody.py").read_text(encoding="utf-8"), str(E / "assemble_boot_custody.py"), "exec"))

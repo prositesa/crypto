@@ -190,7 +190,7 @@ store_method = '''    def _primary_query_saved(
             or saved.sequence != origin["served_sequence"]
             or saved.revision != origin["served_revision"]
             or saved.audit_sequence != origin["served_audit_sequence"]
-            or chain.revisions[-1].sha256 != origin["served_transition_sha256"]
+            or sha256(encode_transition(saved.transition)).hexdigest() != origin["served_transition_sha256"]
         ):
             raise AuditIntegrityError("PAPER_PRIMARY_QUERY_CURRENT_SAVED_REQUIRED")
         writer.check_read_budget()

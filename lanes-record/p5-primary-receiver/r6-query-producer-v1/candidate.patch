@@ -391,7 +391,7 @@
      async def commit_system_async(self, system: object) -> bool:
          """Retain the actual no-order SYSTEM FULL through the existing publisher."""
          _journal_repository_definition(self)
-@@ -4634,6 +4973,13 @@
+@@ -4634,6 +4973,14 @@
          ("_native_event_window_originals", False),
          ("_native_event_window_bytes", False),
          ("_native_primary_observed_value", False),
@@ -400,12 +400,13 @@
 +        ("_primary_read_check", True),
 +        ("_read_native_primary_stage", True),
 +        ("_native_primary_query_plan", True),
++        ("_primary_query_source", True),
 +        ("_native_primary_stage_debts", True),
 +        ("_primary_query_saved", True),
          ("_native_primary_effects", True),
          ("_native_system_context", False),
          ("commit", True),
-@@ -5187,6 +5533,69 @@
+@@ -5187,6 +5534,69 @@
      return captured
  
  
@@ -475,7 +476,7 @@
  _JOURNAL_INPUT_CLASS = _NativePaperJournalInput
  _JOURNAL_INPUT_LAYOUT = tuple(vars(_NativePaperJournalInput).items())
  _JOURNAL_INPUT_INIT = _NativePaperJournalInput.__init__
-@@ -5285,7 +5694,9 @@
+@@ -5285,7 +5695,9 @@
  
  def _check_native_paper_journal(
      loan: object, *, caller: bool, current: bool = True
@@ -486,7 +487,7 @@
      if type(loan) is _OBSERVED_INPUT_CLASS:
          return _check_native_paper_observed(loan, caller=caller, current=current)
      loan_type = _journal_loan_type()
-@@ -5340,6 +5751,10 @@
+@@ -5340,6 +5752,10 @@
  
  
  def _finish_native_paper_journal(loan: object) -> None:
@@ -497,7 +498,7 @@
      if type(loan) is _OBSERVED_INPUT_CLASS:
          captured = _check_native_paper_observed(loan, caller=False, current=False)
          del _OBSERVED_INPUTS[captured]
-@@ -5379,6 +5794,7 @@
+@@ -5379,6 +5795,7 @@
          "_restore_operating_async",
          "commit_journal_async",
          "commit_primary_observed_async",
@@ -1005,6 +1006,15 @@
  from trader_domain.paper_config import native_paper_configuration_bytes
  from trader_domain.paper_financial import encode_financial
  from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
+@@ -625,7 +628,7 @@
+                 fn.__defaults__,
+                 fn.__kwdefaults__,
+             )
+-            for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation")
++            for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation", "_primary_query_order")
+             for fn in (cast("FunctionType", namespace[name]),)
+         )
+         _NATIVE_FLAT_PORTS_ISSUED.append(
 @@ -855,6 +858,45 @@
  def _native_primary_observed_value(
      machine: NativePaperMachineSnapshot,
@@ -1068,7 +1078,7 @@
          if type(captured) is _NativePaperObservedInput:
              backend = self._native_backend
              if type(backend) is not NativePaperBackend:
-@@ -1937,6 +1989,206 @@
+@@ -1937,6 +1989,217 @@
                  raise RepositoryConflictError("PAPER_JOURNAL_ORIGINAL_SEND_CONFIGURATION_REQUIRED")
              configured.check_generation(deadline_ns=deadline)
          return result
@@ -1148,7 +1158,7 @@
 +                raise RepositoryConflictError("PAPER_PRIMARY_QUERY_ORIGINAL_SENT_REQUIRED")
 +            record = DispatchRecord.from_body(loads_strict(raw.encode("ascii")))
 +            chain = self._chains.get(_scope(record.scope))
-+            source = journal.capture_source(writer, cut)
++            source = self._primary_query_source(writer, journal, cut)
 +            if (
 +                chain is None or record.key.purpose is not DispatchPurpose.PRIMARY
 +                or current.event_id != machine.publication_id
@@ -1160,6 +1170,17 @@
 +                raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED")
 +            writer.check_read_budget()
 +            return root, machine, record, chain.latest, source
++
++    def _primary_query_source(self, writer: WriterConnection, journal: PaperRiskRepository, cut: PaperFinancialCut) -> NativePaperSourceV2:
++        self._verify_native_owner()
++        backend = self._native_backend
++        if type(backend) is not NativePaperBackend:
++            raise RepositoryError("PAPER_PRIMARY_ORIGINAL_BACKEND_REQUIRED")
++        NativePaperBackend.check_metadata(backend)
++        issuer = backend._issuer
++        issuer.canonical(current=False)
++        capture = next(operation for name, operation, _code, _globals, _bound in issuer.economic if name == "_native_journal_source")
++        return cast("NativePaperSourceV2", capture(self, journal, writer, cut))
 +
 +    def _native_primary_stage_debts(self, writer: WriterConnection, *, deadline_ns: int) -> tuple[PaperPrimaryEffectDebt, ...]:
 +        if writer.transaction_active:
@@ -1202,7 +1223,7 @@
 +                    machine != captured.machine or current.event_id != captured.machine.publication_id
 +                    or captured.repository is not work._owner or captured.root is not work._before
 +                    or served is not captured.served
-+                    or journal.capture_source(writer, cut) != captured.source_before
++                    or self._primary_query_source(writer, journal, cut) != captured.source_before
 +                ):
 +                    raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_CAPTURE_CHANGED")
 +                calculated = prepare_native_paper_query(
@@ -1275,7 +1296,7 @@
  
      def _publish_native_primary_observed(  # noqa: C901, PLR0915 -- Preserve original observed FULL, source capture and failure accounting together.
          self, work: NativePaperWork, captured: _NativePaperObservedInput
-@@ -2805,6 +3057,7 @@
+@@ -2805,6 +3068,7 @@
                                  self._risk_publication,
                                  economic_saved=self._financial_saved,
                                  observed_saved=self._primary_observed_saved(writer, event.payload),
@@ -1283,7 +1304,7 @@
                              )
                          elif event.kind == PAPER_PRIMARY_EFFECT_COMPLETION_KIND:
                              if self._risk is None:
-@@ -2827,6 +3080,33 @@
+@@ -2827,6 +3091,33 @@
                  != sha256(encode_financial(self._financial_cut)).hexdigest()
              ):
                  raise AuditIntegrityError("PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED")
@@ -1335,19 +1356,30 @@
  from trader.sys.service.retained_job import RetainedJob
  from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
  from trader_domain.risk_inputs import NativePaperSourceV2
-@@ -167,6 +169,56 @@
+@@ -167,6 +169,79 @@
  
      value: object = None
      error: BaseException | None = None
 +
 +
-+def _make_native_query_boot() -> tuple[Callable[[NativePaperRuntime], None], Callable[[NativePaperRuntime], str]]:
++def _make_native_query_boot() -> tuple[FunctionType, FunctionType, FunctionType]:
 +    """One constructor-owned kernel observation, never a caller boot argument."""
 +    reader, validator, module = read_boot_id, valid_boot_id, sys.modules[read_boot_id.__module__]
 +    reader_code, reader_scope = reader.__code__, reader.__globals__
 +    validator_code, validator_scope = validator.__code__, validator.__globals__
++    shapes = tuple(
++        (fn, fn.__defaults__, fn.__kwdefaults__, fn.__closure__,
++         tuple(cell.cell_contents for cell in (fn.__closure__ or ())))
++        for fn in (reader, validator)
++    )
++    operands = tuple((name, vars(module)[name]) for name in (
++        "BOOT_ID_PATH", "MAX_BOOT_ID_BYTES", "_BOOT_ID", "Path",
++    ))
++    path = vars(module)["BOOT_ID_PATH"]
++    path_open = type(path).open
++    open_code, open_scope = path_open.__code__, path_open.__globals__
 +    issued: weakref.WeakKeyDictionary[NativePaperRuntime, tuple[object, str]] = weakref.WeakKeyDictionary()
-+    stack = sys._getframe
++    stack = sys._getframe  # noqa: SLF001 -- Exact constructor-frame custody, no caller registration.
 +
 +    def original() -> None:
 +        if (
@@ -1356,8 +1388,19 @@
 +            or vars(module).get("valid_boot_id") is not validator
 +            or reader.__code__ is not reader_code or reader.__globals__ is not reader_scope
 +            or validator.__code__ is not validator_code or validator.__globals__ is not validator_scope
++            or any(vars(module).get(name) is not value for name, value in operands)
++            or str(path) != "/proc/sys/kernel/random/boot_id"
++            or type(path).open is not path_open
++            or path_open.__code__ is not open_code or path_open.__globals__ is not open_scope
 +        ):
 +            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_PRODUCER_REQUIRED")
++        for fn, defaults, keywords, closure, values in shapes:
++            if (
++                fn.__defaults__ is not defaults or fn.__kwdefaults__ is not keywords
++                or fn.__closure__ is not closure
++                or any(cell.cell_contents is not value for cell, value in zip(closure or (), values, strict=True))
++            ):
++                raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_PRODUCER_REQUIRED")
 +
 +    def issue(runtime: NativePaperRuntime) -> None:
 +        original()
@@ -1372,8 +1415,8 @@
 +            or vars(kind).get("__init__") is not constructor
 +        ):
 +            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CONSTRUCTOR_REQUIRED")
-+        boot = validator(reader())
-+        issued[runtime] = (runtime._clock, boot)
++        boot = validator(reader(path))
++        issued[runtime] = (runtime._clock, boot)  # noqa: SLF001 -- Original constructor clock, before Source capture.
 +
 +    def require(runtime: NativePaperRuntime) -> str:
 +        original()
@@ -1381,33 +1424,36 @@
 +        if type(runtime) is not kind or runtime not in issued:
 +            raise RuntimeError("PAPER_PRIMARY_QUERY_UNISSUED_RUNTIME_BOOT")
 +        witness = issued[runtime]
-+        if runtime._clock is not witness[0]:
++        if runtime._clock is not witness[0]:  # noqa: SLF001 -- Same original constructor clock.
 +            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CLOCK_CHANGED")
 +        return validator(witness[1])
 +
-+    return issue, require
++    return cast("FunctionType", issue), cast("FunctionType", require), cast("FunctionType", original)
 +
 +
-+_ISSUE_NATIVE_QUERY_BOOT, _REQUIRE_NATIVE_QUERY_BOOT = _make_native_query_boot()
++_NATIVE_QUERY_BOOT_ROLES = _make_native_query_boot()
++_ISSUE_NATIVE_QUERY_BOOT, _REQUIRE_NATIVE_QUERY_BOOT, _CHECK_NATIVE_QUERY_BOOT = _NATIVE_QUERY_BOOT_ROLES
  
  
  class NativePaperRuntime:
-@@ -234,6 +286,7 @@
+@@ -234,6 +309,8 @@
          self._settings, self._values, self._versions = settings, settings.values, settings.versions
          self._clock_config = clock_config
          self._read_wait, self._report_wait = read_wait, report_wait
++        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
 +        _ISSUE_NATIVE_QUERY_BOOT(self)
          self._loop = asyncio.get_running_loop()
          self._job: RetainedJob[object] = RetainedJob(
              self._clock, wait_ms=max(read_wait, report_wait)
-@@ -248,6 +301,19 @@
+@@ -248,6 +325,20 @@
          self._retirement: asyncio.Task[None] | None = None
          self._failure: BaseException | None = None
          self._timer: asyncio.TimerHandle | None = self._loop.call_later(1.0, self._retain)
 +
 +    def native_primary_boot(self) -> str:
-+        self.require_current_metadata()
-+        return _REQUIRE_NATIVE_QUERY_BOOT(self)
++        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
++        NativePaperRuntime.require_current_metadata(self)
++        return cast("str", _REQUIRE_NATIVE_QUERY_BOOT(self))
 +
 +    async def _retire_primary_failure(self) -> None:
 +        self._revoke_exposure()
@@ -1434,7 +1480,7 @@
      PHASE_5_JOURNAL_KEYS,
  )
  from trader.config.settings import Settings
-+from trader.execution.tools import query_order as _QUERY_ORDER
++from trader.execution.tools import query_order as _query_order
  from trader.execution.dispatch import (
      _DISPATCH_BINDING_CHECK,
      _DISPATCH_BINDING_CHECK_ROLE,
@@ -1583,7 +1629,7 @@
  
  
  @dataclass(slots=True)
-@@ -847,6 +980,386 @@
+@@ -847,6 +980,448 @@
          ):
              raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ACTUAL_STORE_CHANGED")
  
@@ -1660,9 +1706,11 @@
 +            runtime.native_primary_boot(), deadline_ns,
 +        )
 +        binding.primary = life
-+        owned = binding.loop.create_task(self._open_primary_stage_owned(life))
++        ready = asyncio.Event()
++        owned = binding.loop.create_task(self._open_primary_stage_owned(life, ready))
 +        life.tasks.add(owned)
 +        owned.add_done_callback(NativePaperFinancialSource._operating_observed)
++        ready.set()
 +        try:
 +            outcome = await asyncio.shield(owned)
 +        except BaseException:
@@ -1676,7 +1724,8 @@
 +        self._primary_lifecycle(receiver, caller=True)
 +        return tuple(life.keys)
 +
-+    async def _open_primary_stage_owned(self, life: _PrimaryLifecycle) -> _EconomicOutcome:
++    async def _open_primary_stage_owned(self, life: _PrimaryLifecycle, ready: asyncio.Event) -> _EconomicOutcome:
++        await ready.wait()
 +        outcome = _EconomicOutcome()
 +        try:
 +            if self._primary_lifecycle(life.receiver, caller=False) is not life or life.state != "OPENING":
@@ -1719,11 +1768,13 @@
 +        key = life.keys.get(dispatch_key)
 +        if type(key) is not _PrimaryKey or key.state != "NEW" or life.clock.monotonic_ns() >= key.deadline_ns:
 +            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_ONCE_KEY_REQUIRED")
-+        owned = life.loop.create_task(self._verify_primary_key_owned(key))
++        ready = asyncio.Event()
++        owned = life.loop.create_task(self._verify_primary_key_owned(key, ready))
 +        key.task = owned
 +        key.state = "READING"
 +        life.tasks.add(owned)
 +        owned.add_done_callback(NativePaperFinancialSource._operating_observed)
++        ready.set()
 +        try:
 +            outcome = await asyncio.shield(owned)
 +        except BaseException:
@@ -1733,7 +1784,8 @@
 +        if outcome.error is not None:
 +            raise outcome.error
 +
-+    async def _verify_primary_key_owned(self, key: _PrimaryKey) -> _EconomicOutcome:
++    async def _verify_primary_key_owned(self, key: _PrimaryKey, ready: asyncio.Event) -> _EconomicOutcome:
++        await ready.wait()
 +        outcome = _EconomicOutcome()
 +        life = key.lifecycle
 +        try:
@@ -1765,7 +1817,7 @@
 +            key.loan = loan
 +            try:
 +                reads = _protection_operation("receiver_reads")(self, loan)
-+                evidence = await _QUERY_ORDER(reads, record, origin.clock, deadline_ns=key.deadline_ns)
++                evidence = await _primary_query_order()(reads, record, origin.clock, deadline_ns=key.deadline_ns)
 +                self._primary_key_current(key, caller=True)
 +                if not key.result_received:
 +                    raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_QUERY_ACTUAL_RESULT_REQUIRED")
@@ -1843,9 +1895,11 @@
 +        if life is None or task is None:
 +            return None
 +        for key in life.keys.values():
-+            if key.task is task and key.loan is not None and key.loan.venue is venue:
-+                self.primary_read_loan_current(key.loan)
-+                return key.loan
++            if key.task is task and key.loan is not None:
++                loan, _ = self._require_primary_read_loan(key.loan)
++                if loan.venue is venue:
++                    self.primary_read_loan_current(loan)
++                    return loan
 +        return None
 +
 +    def _require_primary_read_loan(self, loan: object) -> tuple[_PrimaryReadLoan, _PrimaryKey]:
@@ -1880,19 +1934,41 @@
 +            or life.repository.machine_snapshot() is not loan.machine_before
 +            or key.served is not loan.served_before
 +            or key.state != "READING"
++            or key.result_received
 +        ):
 +            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_READ_LOAN_CHANGED")
 +
 +    def primary_read_loan_writer_check(self, captured: object, writer: WriterConnection) -> Callable[[], None]:
 +        loan, key = self._require_primary_read_loan(captured)
 +        life = key.lifecycle
-+        with key.lock:
-+            if key.state != "READING" or key.revoked or life.revoked or life.state != "OPEN":
-+                raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_READ_LOAN_CHANGED")
 +        if writer.transaction_active or not life.paper.owner.audit_connection_is_owned(writer):
 +            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_QUERY_ORIGINAL_WRITER_REQUIRED")
 +        method = _economic_store_method(life.paper, "_primary_read_check")
-+        return method(life.paper, writer, loan.deadline_ns)
++        deadline_check = method(life.paper, writer, loan.deadline_ns)
++
++        def check() -> None:
++            # This runs in the original Writer. It must not consult a Task or
++            # event loop, and the single budget checks revocation on every tick.
++            issued, current = self._require_primary_read_loan(loan)
++            with key.lock:
++                if (
++                    issued is not loan or current is not key
++                    or key.lifecycle is not life or life.source() is not self
++                    or life.keys.get(key.key) is not key
++                    or key.state != "READING" or key.revoked or life.revoked
++                    or life.state != "OPEN" or life.errors or key.result_received
++                    or loan.lifecycle() is not life or loan.repository() is not life.repository
++                    or loan.paper() is not life.paper or loan.task() is not key.task
++                    or key.task not in life.tasks or loan.deadline_ns != key.deadline_ns
++                    or life.repository._capture_root() is not loan.root_before
++                    or life.repository.machine_snapshot() is not loan.machine_before
++                    or key.served is not loan.served_before
++                ):
++                    raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_READ_LOAN_CHANGED")
++                deadline_check()
++
++        check()
++        return check
 +
 +    def primary_read_loan_result(self, captured: object, result: object) -> None:
 +        loan, key = self._require_primary_read_loan(captured)
@@ -1966,11 +2042,43 @@
 +            or any(key.loan is not None for key in life.keys.values())
 +        )
 +
++    def _primary_admit_s9(self) -> None:
++        _economic_originals()
++        _origin, binding = _bound(self)
++        life = binding.primary
++        if life is None:
++            return  # Original UNOPENED direct S9 retains every existing guard.
++        if (
++            life.state != "READY" or life.tasks or life.errors or life.revoked
++            or any(key.loan is not None or key.capture is not None for key in life.keys.values())
++        ):
++            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
++        if binding.s9_started is None:
++            terminal = life.terminal
++            if type(terminal) is not PaperPrimaryStageTerminal or terminal.state != "READY" or not terminal.census_fresh or terminal.remaining:
++                raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
++            binding.s9_started = terminal
++            life.terminal = None  # The exact registered one-use witness has moved.
++
++    async def _quiesce_primary_stage(self, binding: _RuntimeBinding) -> None:
++        life = binding.primary
++        if life is None:
++            return
++        life.revoked = True
++        for key in life.keys.values():
++            with key.lock:
++                key.revoked = True
++        if life.tasks:
++            await asyncio.gather(*(asyncio.shield(task) for task in tuple(life.tasks)), return_exceptions=True)
++        if life.tasks or life.errors or any(key.loan is not None or key.capture is not None for key in life.keys.values()):
++            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT")
++
++
 +
      def bind_entry(self, records: object, plans: object, prices: object) -> None:
          """Bind only the completed original PRIMARY actor and its actual plan owners once."""
          _economic_originals()
-@@ -854,6 +1367,7 @@
+@@ -854,6 +1429,7 @@
          if (
              binding.economic is not None
              or binding.task is not None
@@ -1978,7 +2086,95 @@
              or asyncio.get_running_loop() is not binding.loop
          ):
              raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ONCE_ENTRY_BINDING_REQUIRED")
-@@ -5724,6 +6238,11 @@
+@@ -3526,6 +4102,7 @@
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_INITIAL_STATE_ORIGINAL_RUNTIME_REQUIRED"
+             )
++        NativePaperFinancialSource._primary_admit_s9(self)
+         task = asyncio.current_task()
+         if task is None or asyncio.get_running_loop() is not binding.loop:
+             raise NativePaperFinancialUnavailableError("PAPER_INITIAL_STATE_ORIGINAL_TASK_REQUIRED")
+@@ -3910,6 +4487,7 @@
+             )
+         ):
+             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
++        NativePaperFinancialSource._primary_admit_s9(self)
+         repository = runtime.require_started_repository()
+         _kind, capture, _storage, _check = _require_native_paper_system_execution(
+             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+@@ -4077,6 +4655,7 @@
+             )
+         ):
+             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
++        NativePaperFinancialSource._primary_admit_s9(self)
+         repository = runtime.require_started_repository()
+         _kind, capture, _storage, _check = _require_native_paper_system_execution(
+             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
+@@ -4468,6 +5047,7 @@
+             return
+         await _protection_operation("quiesce")(self)
+         binding = origin.bound[0]
++        await NativePaperFinancialSource._quiesce_primary_stage(self, binding)
+         operating_tasks = tuple(binding.operating_pending)
+         if operating_tasks:
+             await asyncio.gather(*(asyncio.shield(task) for task in operating_tasks))
+@@ -4488,6 +5068,15 @@
+         origin.closed[0] = True
+         retained = bool(_protection_operation("close_pending")(self))
+         for binding in origin.bound:
++            life = binding.primary
++            if life is not None:
++                life.revoked = True
++                for key in life.keys.values():
++                    with key.lock:
++                        key.revoked = True
++                retained = retained or bool(life.tasks or life.errors or any(
++                    key.loan is not None or key.capture is not None for key in life.keys.values()
++                ))
+             for operating_pending, _witness in binding.operating_pending.values():
+                 if type(operating_pending) is not _OperatingRecoveryPending:
+                     raise NativePaperFinancialUnavailableError(
+@@ -5715,6 +6304,39 @@
+     return known
+ 
+ 
++def _make_primary_query_order() -> Callable[[], Callable[..., Awaitable[OrderEvidence | None]]]:
++    module = sys.modules["trader.execution.tools"]
++    namespace = vars(module)
++    operation = _query_order
++    role = (
++        operation.__code__, operation.__globals__, operation.__closure__,
++        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
++        operation.__defaults__, operation.__kwdefaults__,
++    )
++    aliases = tuple((name, namespace[name]) for name in (
++        "VenueResult", "VenueOrder", "OrderEvidence", "EvidenceSource", "OutcomeClass", "ToolError",
++    ))
++
++    def require() -> Callable[..., Awaitable[OrderEvidence | None]]:
++        if (
++            sys.modules.get("trader.execution.tools") is not module
++            or namespace.get("query_order") is not operation
++            or _query_order is not operation
++            or operation.__code__ is not role[0] or operation.__globals__ is not role[1]
++            or operation.__closure__ is not role[2]
++            or operation.__defaults__ is not role[4] or operation.__kwdefaults__ is not role[5]
++            or any(cell.cell_contents is not value for cell, value in zip(operation.__closure__ or (), role[3], strict=True))
++            or any(namespace.get(name) is not value for name, value in aliases)
++        ):
++            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_QUERY_ORIGINAL_TOOL_REQUIRED")
++        return operation
++
++    return require
++
++
++_primary_query_order = _make_primary_query_order()
++
++
+ _ECONOMIC_HOLDERS = tuple(
+     (
+         name,
+@@ -5724,6 +6346,11 @@
      for name, kind in (
          ("_SourceOrigin", _SourceOrigin),
          ("_RuntimeBinding", _RuntimeBinding),
@@ -1990,3 +2186,91 @@
          ("_OperatingRecoveryPending", _OperatingRecoveryPending),
          ("_EconomicBinding", _EconomicBinding),
          ("_EconomicOperation", _EconomicOperation),
+@@ -5789,6 +6416,7 @@
+                 "_SURFACES",
+                 "_STAGE_SURFACE",
+                 "_READS_SURFACE",
++                "_RECEIVER_QUERIES",
+                 "source_module",
+                 "records_module",
+                 "_RISK_TOKEN",
+--- a/src/trader/risk/paper_prepared.py
++++ b/src/trader/risk/paper_prepared.py
+@@ -125,6 +125,7 @@
+     store: FunctionType
+     store_origin: FunctionType
+     system_worker: tuple[_Surface, ...] | None = None
++    query_boot: tuple[FunctionType, FunctionType, FunctionType] | None = None
+ 
+     def check(self) -> None:
+         module = _module("trader.sys.service.paper_runtime")
+@@ -203,6 +204,7 @@
+         cast("tuple[_Surface, ...] | None", namespace.get("_SYSTEM_WORKER_SURFACES"))
+         if "_check_system_workers" in vars(cls)
+         else None,
++        cast("tuple[FunctionType, FunctionType, FunctionType]", namespace.get("_NATIVE_QUERY_BOOT_ROLES")),
+     )
+ 
+ 
+@@ -241,7 +243,9 @@
+         _RuntimeMetadata,
+         tuple[tuple[_Surface, ...] | None, tuple[tuple[object, ...], ...]],
+     ] = weakref.WeakKeyDictionary()
++    queries: weakref.WeakKeyDictionary[_RuntimeMetadata, tuple[object, tuple[tuple[object, ...], ...]]] = weakref.WeakKeyDictionary()
+     metadata_kind = _RuntimeMetadata
++    query_slot = cast("MemberDescriptorType", vars(metadata_kind)["query_boot"])
+     system_slot = cast("MemberDescriptorType", vars(metadata_kind)["system_worker"])
+     surface_kind = _Surface
+     surface_slots = tuple(
+@@ -272,14 +276,51 @@
+             ),
+         )
+ 
++    def query_snapshot(value: object) -> tuple[object, tuple[tuple[object, ...], ...]]:
++        if type(value) is not tuple or len(value) != 3 or any(type(fn) is not FunctionType for fn in value):
++            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_ROLES_REQUIRED")
++        return value, tuple(
++            (fn, fn.__code__, fn.__globals__, fn.__defaults__, fn.__kwdefaults__, fn.__closure__,
++             tuple(cell.cell_contents for cell in (fn.__closure__ or ())))
++            for fn in value
++        )
++
++    def query_current(metadata: _RuntimeMetadata) -> bool:
++        expected = queries.get(metadata)
++        if expected is None or vars(metadata_kind).get("query_boot") is not query_slot:
++            return False
++        value = query_slot.__get__(metadata, metadata_kind)
++        module = sys.modules.get("trader.sys.service.paper_runtime")
++        if type(module) is not ModuleType or value is not expected[0]:
++            return False
++        namespace = vars(module)
++        if (
++            namespace.get("_NATIVE_QUERY_BOOT_ROLES") is not value
++            or any(namespace.get(name) is not fn for name, fn in zip(
++                ("_ISSUE_NATIVE_QUERY_BOOT", "_REQUIRE_NATIVE_QUERY_BOOT", "_CHECK_NATIVE_QUERY_BOOT"), value, strict=True
++            ))
++        ):
++            return False
++        actual = query_snapshot(value)
++        return all(
++            all(left is right for left, right in zip(current[:-1], baseline[:-1], strict=True))
++            and all(left is right for left, right in zip(
++                cast("tuple[object, ...]", current[-1]), cast("tuple[object, ...]", baseline[-1]), strict=True
++            ))
++            for current, baseline in zip(actual[1], expected[1], strict=True)
++        )
++
+     def declare() -> _RuntimeMetadata:
+         result = _capture_runtime_declaration()
+         systems[result] = system_snapshot(system_slot.__get__(result, metadata_kind))
++        queries[result] = query_snapshot(query_slot.__get__(result, metadata_kind))
+         issued.add(result)
+         return result
+ 
+     def contains(metadata: _RuntimeMetadata) -> bool:  # noqa: PLR0911 -- Refuse each changed original field before any affected getter/call.
+         if metadata not in issued:
++            return False
++        if not query_current(metadata):
+             return False
+         expected = systems.get(metadata)
+         if (

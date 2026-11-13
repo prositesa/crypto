@@ -1,0 +1,54 @@
+{
+ "label": "PRE-lane-p20-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]"
+ ],
+ "started_utc": "2026-11-13T06:10:02.457608+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 321856,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.7,
+   "tail": "{\"files\": 2502, \"directories\": 203, \"skipped\": 0}",
+   "files": 2502,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 380.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 2370
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]",
+      "kind": "failed",
+      "fingerprint": "096bad06f0349daa3ff0753b78b858d75f05bf9ac4313697f2510fee18f49301",
+      "lines": [
+       "E               AssertionError: ({}, {'selfcheck_passed': False})",
+       "E               assert <ReleaseRefusalCode.DISK_LOW: 'DISK_LOW'> is <ReleaseRefusalCode.SELFCHECK_FAILED: 'SELFCHECK_FAILED'>"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

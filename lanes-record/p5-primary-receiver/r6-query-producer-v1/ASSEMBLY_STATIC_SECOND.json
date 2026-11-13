@@ -1,0 +1,840 @@
+[
+  {
+    "path": "src/trader/risk/native_paper.py",
+    "format_exit": 0,
+    "check_exit": 0,
+    "sha256": "2a64329d7b05a9bdbd9c8bdb793662cda68fdc2332988aaffccdadf0a889e721",
+    "findings": []
+  },
+  {
+    "path": "src/trader/risk/paper_prepared.py",
+    "format_exit": 0,
+    "check_exit": 1,
+    "sha256": "8721d2b77c11c39f6abda6ca283c4f61004b296b5c7cd2114cb014013eb177eb",
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLR2004",
+        "end_location": {
+          "column": 31,
+          "row": 287
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\paper_prepared.py",
+        "fix": null,
+        "location": {
+          "column": 30,
+          "row": 287
+        },
+        "message": "Magic value used in comparison, consider replacing `3` with a constant variable",
+        "name": "magic-value-comparison",
+        "noqa_row": 287,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/store/repos/paper.py",
+    "format_exit": 0,
+    "check_exit": 1,
+    "sha256": "9eb61e541d19a0984a8615dc4b81364bc85030b5228e163575e067e93147a58f",
+    "findings": [
+      {
+        "cell": null,
+        "code": "TC004",
+        "end_location": {
+          "column": 51,
+          "row": 189
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "from trader_domain.exec_ids import DispatchKey\n",
+              "end_location": {
+                "column": 1,
+                "row": 182
+              },
+              "location": {
+                "column": 1,
+                "row": 182
+              }
+            },
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 190
+              },
+              "location": {
+                "column": 1,
+                "row": 189
+              }
+            }
+          ],
+          "message": "Move out of type-checking block"
+        },
+        "location": {
+          "column": 40,
+          "row": 189
+        },
+        "message": "Move import `trader_domain.exec_ids.DispatchKey` out of type-checking block. Import is used for more than type hinting.",
+        "name": "runtime-import-in-type-checking-block",
+        "noqa_row": 189,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/runtime-import-in-type-checking-block"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 76,
+          "row": 1857
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 61,
+          "row": 1857
+        },
+        "message": "Private member accessed: `_issuer`",
+        "name": "private-member-access",
+        "noqa_row": 1857,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 53,
+          "row": 2107
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 29,
+          "row": 2107
+        },
+        "message": "Private member accessed: `_capture_root`",
+        "name": "private-member-access",
+        "noqa_row": 2107,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 48,
+          "row": 2118
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 30,
+          "row": 2118
+        },
+        "message": "Private member accessed: `_source`",
+        "name": "private-member-access",
+        "noqa_row": 2118,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 33,
+          "row": 2135
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 18,
+          "row": 2135
+        },
+        "message": "Private member accessed: `_issuer`",
+        "name": "private-member-access",
+        "noqa_row": 2135,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 38,
+          "row": 2156
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 2156
+        },
+        "message": "Too many statements (68 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 2156,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 27,
+          "row": 2164
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 16,
+          "row": 2164
+        },
+        "message": "Private member accessed: `_owner`",
+        "name": "private-member-access",
+        "noqa_row": 2164,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 29,
+          "row": 2165
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 16,
+          "row": 2165
+        },
+        "message": "Private member accessed: `_backend`",
+        "name": "private-member-access",
+        "noqa_row": 2165,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 26,
+          "row": 2166
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 16,
+          "row": 2166
+        },
+        "message": "Private member accessed: `_kind`",
+        "name": "private-member-access",
+        "noqa_row": 2166,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 50,
+          "row": 2171
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 37,
+          "row": 2171
+        },
+        "message": "Private member accessed: `_capture`",
+        "name": "private-member-access",
+        "noqa_row": 2171,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 20,
+          "row": 2174
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 2174
+        },
+        "message": "Too many statements (57 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 2174,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 39,
+          "row": 2184
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 26,
+          "row": 2184
+        },
+        "message": "Private member accessed: `_capture`",
+        "name": "private-member-access",
+        "noqa_row": 2184,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 62,
+          "row": 2192
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 51,
+          "row": 2192
+        },
+        "message": "Private member accessed: `_owner`",
+        "name": "private-member-access",
+        "noqa_row": 2192,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 57,
+          "row": 2193
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 45,
+          "row": 2193
+        },
+        "message": "Private member accessed: `_before`",
+        "name": "private-member-access",
+        "noqa_row": 2193,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 55,
+          "row": 2223
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 28,
+          "row": 2223
+        },
+        "message": "Private member accessed: `_source`",
+        "name": "private-member-access",
+        "noqa_row": 2223,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 49,
+          "row": 2228
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 21,
+          "row": 2228
+        },
+        "message": "Private member accessed: `_check_primary_query`",
+        "name": "private-member-access",
+        "noqa_row": 2228,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 55,
+          "row": 2261
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 26,
+          "row": 2261
+        },
+        "message": "Private member accessed: `_issuer`",
+        "name": "private-member-access",
+        "noqa_row": 2261,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 39,
+          "row": 2261
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 26,
+          "row": 2261
+        },
+        "message": "Private member accessed: `_capture`",
+        "name": "private-member-access",
+        "noqa_row": 2261,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 91,
+          "row": 2272
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 25,
+          "row": 2272
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 2272,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 33,
+          "row": 2274
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 2274
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 2274,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 35,
+          "row": 2282
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 2282
+        },
+        "message": "Private member accessed: `_machine_snapshot`",
+        "name": "private-member-access",
+        "noqa_row": 2282,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 58,
+          "row": 2282
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 37,
+          "row": 2282
+        },
+        "message": "Private member accessed: `_physical_commit`",
+        "name": "private-member-access",
+        "noqa_row": 2282,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 54,
+          "row": 2283
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 43,
+          "row": 2283
+        },
+        "message": "Private member accessed: `_owner`",
+        "name": "private-member-access",
+        "noqa_row": 2283,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 30,
+          "row": 2286
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 2286
+        },
+        "message": "Private member accessed: `_publication`",
+        "name": "private-member-access",
+        "noqa_row": 2286,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 41,
+          "row": 2286
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 32,
+          "row": 2286
+        },
+        "message": "Private member accessed: `_cut`",
+        "name": "private-member-access",
+        "noqa_row": 2286,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 30,
+          "row": 2291
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 2291
+        },
+        "message": "Private member accessed: `_physical_result`",
+        "name": "private-member-access",
+        "noqa_row": 2291,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/store/repos/paper_risk.py",
+    "format_exit": 0,
+    "check_exit": 0,
+    "sha256": "19e3a65866cf2a5ff91d829acbeed2b9035508432806ebc82acb8a7f21fe6b37",
+    "findings": []
+  },
+  {
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "format_exit": 0,
+    "check_exit": 1,
+    "sha256": "b5e5dc4fbeac688270a21333cac787f37150035e23fbb0ff62bb669715154d5a",
+    "findings": [
+      {
+        "cell": null,
+        "code": "I001",
+        "end_location": {
+          "column": 56,
+          "row": 185
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "from __future__ import annotations\n\nimport asyncio\nimport sys\nimport weakref\nfrom contextlib import AsyncExitStack\nfrom dataclasses import dataclass, field\nfrom decimal import Decimal\nfrom fractions import Fraction\nfrom hashlib import sha256\nfrom threading import Lock\nfrom types import AsyncGeneratorType, FunctionType, MethodType, ModuleType, TracebackType\nfrom typing import TYPE_CHECKING, Any, Literal, cast, overload\n\nfrom pydantic import TypeAdapter\n\nfrom trader.adapters.paper.market import PaperMarket\nfrom trader.adapters.paper.settings import PaperSettings\nfrom trader.adapters.paper.state import PaperOperationClock\nfrom trader.adapters.paper.venue import (\n    _NATIVE_FLAT_VENUE_DECLARATION,\n    _NATIVE_PAPER_ECONOMIC_VENUE_CODES,\n    PaperVenue,\n)\nfrom trader.adapters.paper.wire import HashFaultSource, PaperWire\nfrom trader.admin.ctl.market_real_wiring import AsyncioWaiter\nfrom trader.admin.ctl.market_source import BinanceMarketSource\nfrom trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS\nfrom trader.config.keys import (\n    DATA_MAX_AGE_MARK_MS,\n    DATA_VERIFY_MAX_AGE_S,\n    PAPER_FAULT_RATE,\n    PAPER_IMPACT_COEFFICIENT,\n    PAPER_LATENCY_SOURCE,\n    PAPER_QUEUE_AHEAD_FACTOR,\n    PAPER_SEED,\n    PHASE_5_JOURNAL_KEYS,\n)\nfrom trader.config.settings import Settings\nfrom trader.execution.dispatch import (\n    _DISPATCH_BINDING_CHECK,\n    _DISPATCH_BINDING_CHECK_ROLE,\n    _DISPATCH_BINDING_KIND,\n    _DISPATCH_BINDING_LAYOUT,\n    _DISPATCH_BINDING_ORIGINALS,\n    _DispatchBindingOriginals,\n    send_window,\n)\nfrom trader.execution.dispatch import (\n    _bind as _dispatch_bind,\n)\nfrom trader.execution.dispatch import (\n    _write as _dispatch_write,\n)\nfrom trader.execution.tools import query_order as _query_order\nfrom trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS\nfrom trader.risk.inputs import RepositoryClock\nfrom trader.risk.memory_store import DecisionReceipt, InvalidCommit, PreparedStateEvents\nfrom trader.risk.native_paper import (\n    _JOURNAL_ISSUER_CHECK,\n    _JOURNAL_ISSUER_CLASS,\n    _NATIVE_PAPER_JOURNAL_ORIGINALS,\n    _NATIVE_PAPER_READ_ORIGINALS,\n    _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,\n    _economic_backend_originals,\n    _journal_issuer_definition,\n    _journal_repository_definition,\n    _native_paper_issuer,\n    _OriginCheck,\n    _require_native_paper_system_execution,\n)\nfrom trader.risk.paper_config import _native_configuration_source\nfrom trader.risk.paper_prepared import _entry_plan_metadata, _runtime_capture, _surface\nfrom trader.risk.prepared import _fingerprint\nfrom trader.store.repos.base import RepositoryError\nfrom trader.store.repos.paper import (\n    _DECLARE_NATIVE_FLAT_SOURCE,\n    _NATIVE_FLAT_CHECK_HISTORY,\n    _NATIVE_FLAT_HISTORY,\n    PaperRepository,\n    _NativeEconomicCommit,\n    _NativeFlatHistory,\n    _NativePaperEventWindow,\n)\nfrom trader.store.repos.paper_risk import PaperRiskPublication\nfrom trader.store.runtime import (\n    _NATIVE_FLAT_GENERATION_CURRENT,\n    _PAPER_PROFILE_CONFIGURATION_GENERATION,\n    _PAPER_PROFILE_STARTUP_CALL,\n    ConfigurationGeneration,\n    ExecutionStoreRuntime,\n)\nfrom trader.sys.service import paper_recovery\nfrom trader.sys.service.paper_configuration import (\n    _SETTINGS_VALUE_IDENTITY,\n    NativePaperConfiguration,\n)\nfrom trader.sys.service.paper_funding import (\n    _HUB,\n    _OWNER_METHODS,\n    NativePaperFunding,\n    NativePaperFundingCut,\n)\nfrom trader.sys.service.paper_profiles import (\n    _CHECK as _CHECK_PROFILE,\n)\nfrom trader.sys.service.paper_profiles import (\n    NativePaperProfileInputs,\n    load_native_paper_profile_inputs,\n    native_usdm_paper_profile,\n)\nfrom trader.sys.service.paper_runtime import (\n    _NATIVE_FLAT_RUNTIME_DECLARATION,\n    NativePaperRuntime,\n)\nfrom trader_domain.canonical_json import canonical_bytes, loads_strict\nfrom trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock\nfrom trader_domain.contract_family import ContractFamily, ContractVenue\nfrom trader_domain.exec_ids import DispatchKey, DispatchPurpose\nfrom trader_domain.exec_journal import DispatchRecord, note_payload\nfrom trader_domain.exec_machine import (\n    EffectKind,\n    EvidenceSource,\n    OrderEffect,\n    OrderEvidence,\n    OrderRecord,\n    OrderState,\n    apply_evidence,\n)\nfrom trader_domain.paper_financial import (\n    PaperFinancialInputs,\n    PaperFinancialPolicy,\n    PaperIntentFinancial,\n    PaperPoolGenesis,\n    PaperPoolPrice,\n    copy_financial_inputs,\n    encode_financial,\n    native_paper_projection,\n    policy_hash,\n)\nfrom trader_domain.paper_native_flat import NativeFlatCapital, NativeFlatInstrumentGenesis\nfrom trader_domain.paper_ports import (\n    _NATIVE_PAPER_STATE_CODECS,\n    PaperContractPrint,\n    PaperDelivery,\n    PaperIntentContext,\n    PaperSaved,\n    PaperTransition,\n    encode_transition,\n)\nfrom trader_domain.risk_book import RiskScope, _down\nfrom trader_domain.risk_intent import RiskBook\nfrom trader_domain.risk_records import GENESIS_HASH\nfrom trader_domain.risk_replay import decode_decision_context\nfrom trader_domain.risk_reservations import ReservationLedger\nfrom trader_domain.risk_state import (\n    DAY_NS,\n    RiskState,\n    StateStatus,\n    StateTransition,\n    transition_records,\n)\nfrom trader_domain.user_events import AccountEvent, OrderEvent, UserEvent\nfrom trader_domain.venue_models import (\n    AlgoRequest,\n    CancelRequest,\n    OrderRequest,\n    SettingRequest,\n    VenueConfig,\n    VenueOrder,\n    VenueResult,\n)\nfrom trader_domain.venue_ports import DispatchToken\nfrom trader_domain.venue_write_binding import WriteOperation\nfrom trader_domain.venues import InstrumentKey, VenueId\n\n",
+              "end_location": {
+                "column": 1,
+                "row": 187
+              },
+              "location": {
+                "column": 1,
+                "row": 11
+              }
+            }
+          ],
+          "message": "Organize imports"
+        },
+        "location": {
+          "column": 1,
+          "row": 11
+        },
+        "message": "Import block is un-sorted or un-formatted",
+        "name": "unsorted-imports",
+        "noqa_row": 11,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+      },
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 29,
+          "row": 1149
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 16,
+          "row": 1149
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 1149,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 33,
+          "row": 1156
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 1156
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 1156,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "PLR0912",
+        "end_location": {
+          "column": 40,
+          "row": 1195
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 15,
+          "row": 1195
+        },
+        "message": "Too many branches (13 > 12)",
+        "name": "too-many-branches",
+        "noqa_row": 1195,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 40,
+          "row": 1195
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 15,
+          "row": 1195
+        },
+        "message": "Too many statements (76 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1195,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 29,
+          "row": 1318
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 16,
+          "row": 1318
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 1318,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 33,
+          "row": 1335
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 1335
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 1335,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "C408",
+        "end_location": {
+          "column": 32,
+          "row": 1521
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "(",
+              "end_location": {
+                "column": 31,
+                "row": 1521
+              },
+              "location": {
+                "column": 25,
+                "row": 1521
+              }
+            },
+            {
+              "content": ")",
+              "end_location": {
+                "column": 32,
+                "row": 1521
+              },
+              "location": {
+                "column": 31,
+                "row": 1521
+              }
+            }
+          ],
+          "message": "Rewrite as a literal"
+        },
+        "location": {
+          "column": 25,
+          "row": 1521
+        },
+        "message": "Unnecessary `tuple()` call (rewrite as a literal)",
+        "name": "unnecessary-collection-call",
+        "noqa_row": 1521,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 72,
+          "row": 6492
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 63,
+          "row": 6492
+        },
+        "message": "Undefined name `Awaitable`",
+        "name": "undefined-name",
+        "noqa_row": 6492,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 45,
+          "row": 6516
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+        "fix": null,
+        "location": {
+          "column": 36,
+          "row": 6516
+        },
+        "message": "Undefined name `Awaitable`",
+        "name": "undefined-name",
+        "noqa_row": 6516,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/sys/service/paper_runtime.py",
+    "format_exit": 0,
+    "check_exit": 1,
+    "sha256": "94708cb3cefed4c1cb8b406484a1a8194f2a43206f501a026b41fdba452cbc01",
+    "findings": [
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 76,
+          "row": 370
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_runtime.py",
+        "fix": null,
+        "location": {
+          "column": 54,
+          "row": 370
+        },
+        "message": "Private member accessed: `_works`",
+        "name": "private-member-access",
+        "noqa_row": 370,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      }
+    ]
+  }
+]

@@ -31,5 +31,50 @@
     "findings": []
    }
   }
+ },
+ {
+  "lane": "p20",
+  "head": "805d39abe463f6ace555860a320679efdcddf436",
+  "affected_paths": 9,
+  "pregate": "GREEN",
+  "recorded": "2026-11-13 06:16 UTC",
+  "legs": {
+   "A": {
+    "label": "PRE-lane-p20-A",
+    "verdict": "RED",
+    "outcomes": {
+     "failed": 1,
+     "passed": 2370
+    },
+    "seconds": 380.7,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "failures": [
+     "tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]"
+    ],
+    "findings": [
+     "step pytest-A failed with exit 1",
+     "failed: tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]"
+    ]
+   },
+   "B": {
+    "label": "PRE-lane-p20-B",
+    "verdict": "RED",
+    "outcomes": {
+     "failed": 1,
+     "passed": 2370
+    },
+    "seconds": 382.8,
+    "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 1,
+    "failures": [
+     "tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]"
+    ],
+    "findings": [
+     "step pytest-B failed with exit 1",
+     "failed: tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]"
+    ]
+   }
+  }
  }
 ]

@@ -171,17 +171,37 @@ class _Outcome:
     error: BaseException | None = None
 
 
-def _make_native_query_boot() -> tuple[
-    Callable[[NativePaperRuntime], None], Callable[[NativePaperRuntime], str]
-]:
+def _make_native_query_boot() -> tuple[FunctionType, FunctionType, FunctionType]:
     """One constructor-owned kernel observation, never a caller boot argument."""
     reader, validator, module = read_boot_id, valid_boot_id, sys.modules[read_boot_id.__module__]
     reader_code, reader_scope = reader.__code__, reader.__globals__
     validator_code, validator_scope = validator.__code__, validator.__globals__
+    shapes = tuple(
+        (
+            fn,
+            fn.__defaults__,
+            fn.__kwdefaults__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in (fn.__closure__ or ())),
+        )
+        for fn in (reader, validator)
+    )
+    operands = tuple(
+        (name, vars(module)[name])
+        for name in (
+            "BOOT_ID_PATH",
+            "MAX_BOOT_ID_BYTES",
+            "_BOOT_ID",
+            "Path",
+        )
+    )
+    path = vars(module)["BOOT_ID_PATH"]
+    path_open = type(path).open
+    open_code, open_scope = path_open.__code__, path_open.__globals__
     issued: weakref.WeakKeyDictionary[NativePaperRuntime, tuple[object, str]] = (
         weakref.WeakKeyDictionary()
     )
-    stack = sys._getframe
+    stack = sys._getframe  # noqa: SLF001 -- Exact constructor-frame custody, no caller registration.
 
     def original() -> None:
         if (
@@ -192,8 +212,24 @@ def _make_native_query_boot() -> tuple[
             or reader.__globals__ is not reader_scope
             or validator.__code__ is not validator_code
             or validator.__globals__ is not validator_scope
+            or any(vars(module).get(name) is not value for name, value in operands)
+            or str(path) != "/proc/sys/kernel/random/boot_id"
+            or type(path).open is not path_open
+            or path_open.__code__ is not open_code
+            or path_open.__globals__ is not open_scope
         ):
             raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_PRODUCER_REQUIRED")
+        for fn, defaults, keywords, closure, values in shapes:
+            if (
+                fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or fn.__closure__ is not closure
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), values, strict=True)
+                )
+            ):
+                raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_PRODUCER_REQUIRED")
 
     def issue(runtime: NativePaperRuntime) -> None:
         original()
@@ -210,8 +246,8 @@ def _make_native_query_boot() -> tuple[
             or vars(kind).get("__init__") is not constructor
         ):
             raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CONSTRUCTOR_REQUIRED")
-        boot = validator(reader())
-        issued[runtime] = (runtime._clock, boot)
+        boot = validator(reader(path))
+        issued[runtime] = (runtime._clock, boot)  # noqa: SLF001 -- Original constructor clock, before Source capture.
 
     def require(runtime: NativePaperRuntime) -> str:
         original()
@@ -219,14 +255,21 @@ def _make_native_query_boot() -> tuple[
         if type(runtime) is not kind or runtime not in issued:
             raise RuntimeError("PAPER_PRIMARY_QUERY_UNISSUED_RUNTIME_BOOT")
         witness = issued[runtime]
-        if runtime._clock is not witness[0]:
+        if runtime._clock is not witness[0]:  # noqa: SLF001 -- Same original constructor clock.
             raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CLOCK_CHANGED")
         return validator(witness[1])
 
-    return issue, require
+    return (
+        cast("FunctionType", issue),
+        cast("FunctionType", require),
+        cast("FunctionType", original),
+    )
 
 
-_ISSUE_NATIVE_QUERY_BOOT, _REQUIRE_NATIVE_QUERY_BOOT = _make_native_query_boot()
+_NATIVE_QUERY_BOOT_ROLES = _make_native_query_boot()
+_ISSUE_NATIVE_QUERY_BOOT, _REQUIRE_NATIVE_QUERY_BOOT, _CHECK_NATIVE_QUERY_BOOT = (
+    _NATIVE_QUERY_BOOT_ROLES
+)
 
 
 class NativePaperRuntime:
@@ -294,6 +337,7 @@ class NativePaperRuntime:
         self._settings, self._values, self._versions = settings, settings.values, settings.versions
         self._clock_config = clock_config
         self._read_wait, self._report_wait = read_wait, report_wait
+        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
         _ISSUE_NATIVE_QUERY_BOOT(self)
         self._loop = asyncio.get_running_loop()
         self._job: RetainedJob[object] = RetainedJob(
@@ -311,8 +355,9 @@ class NativePaperRuntime:
         self._timer: asyncio.TimerHandle | None = self._loop.call_later(1.0, self._retain)
 
     def native_primary_boot(self) -> str:
-        self.require_current_metadata()
-        return _REQUIRE_NATIVE_QUERY_BOOT(self)
+        _RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)
+        NativePaperRuntime.require_current_metadata(self)
+        return cast("str", _REQUIRE_NATIVE_QUERY_BOOT(self))
 
     async def _retire_primary_failure(self) -> None:
         self._revoke_exposure()

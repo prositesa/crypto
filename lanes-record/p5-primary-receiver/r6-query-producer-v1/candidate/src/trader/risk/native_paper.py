@@ -5016,6 +5016,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_primary_read_check", True),
         ("_read_native_primary_stage", True),
         ("_native_primary_query_plan", True),
+        ("_primary_query_source", True),
         ("_native_primary_stage_debts", True),
         ("_primary_query_saved", True),
         ("_native_primary_effects", True),

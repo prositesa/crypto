@@ -635,7 +635,11 @@ def _make_native_flat_declaration_factory() -> Callable[[], _NativeFlatSourcePor
                 fn.__defaults__,
                 fn.__kwdefaults__,
             )
-            for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation")
+            for name in (
+                "_DECLARE_PROTECTION_SOURCE",
+                "_protection_operation",
+                "_primary_query_order",
+            )
             for fn in (cast("FunctionType", namespace[name]),)
         )
         _NATIVE_FLAT_PORTS_ISSUED.append(
@@ -2106,7 +2110,7 @@ class PaperRepository:
                 raise RepositoryConflictError("PAPER_PRIMARY_QUERY_ORIGINAL_SENT_REQUIRED")
             record = DispatchRecord.from_body(loads_strict(raw.encode("ascii")))
             chain = self._chains.get(_scope(record.scope))
-            source = journal.capture_source(writer, cut)
+            source = self._primary_query_source(writer, journal, cut)
             if (
                 chain is None
                 or record.key.purpose is not DispatchPurpose.PRIMARY
@@ -2119,6 +2123,23 @@ class PaperRepository:
                 raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED")
             writer.check_read_budget()
             return root, machine, record, chain.latest, source
+
+    def _primary_query_source(
+        self, writer: WriterConnection, journal: PaperRiskRepository, cut: PaperFinancialCut
+    ) -> NativePaperSourceV2:
+        self._verify_native_owner()
+        backend = self._native_backend
+        if type(backend) is not NativePaperBackend:
+            raise RepositoryError("PAPER_PRIMARY_ORIGINAL_BACKEND_REQUIRED")
+        NativePaperBackend.check_metadata(backend)
+        issuer = backend._issuer
+        issuer.canonical(current=False)
+        capture = next(
+            operation
+            for name, operation, _code, _globals, _bound in issuer.economic
+            if name == "_native_journal_source"
+        )
+        return cast("NativePaperSourceV2", capture(self, journal, writer, cut))
 
     def _native_primary_stage_debts(
         self, writer: WriterConnection, *, deadline_ns: int
@@ -2171,7 +2192,7 @@ class PaperRepository:
                     or captured.repository is not work._owner
                     or captured.root is not work._before
                     or served is not captured.served
-                    or journal.capture_source(writer, cut) != captured.source_before
+                    or self._primary_query_source(writer, journal, cut) != captured.source_before
                 ):
                     raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_CAPTURE_CHANGED")
                 calculated = prepare_native_paper_query(

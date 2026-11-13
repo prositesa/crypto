@@ -5,4 +5,11 @@ User request 2026-11-13: run every lane's checks that need no quota and document
 | lane | head | pre-gate | affected | leg A | leg B |
 |---|---|---|---|---|---|
 | p15 | 30fe38481 | GREEN | 7 | GREEN passed 1953 (PROVEN_CLEAN_AND_UNCHANGED) | GREEN passed 1953 (PROVEN_CLEAN_AND_UNCHANGED) |
+| p20 | 805d39abe | GREEN | 9 | RED failed 1, passed 2370 (PROVEN_CLEAN_AND_UNCHANGED) | RED failed 1, passed 2370 (PROVEN_CLEAN_AND_UNCHANGED) |
+
+## p20 leg A failed tests (1 listed, max 60)
+- tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]
+
+## p20 leg B failed tests (1 listed, max 60)
+- tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]
 

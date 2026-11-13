@@ -1,0 +1,37 @@
+......................      [100%]
+=================================== FAILURES ===================================
+__________ test_mutant_turns_its_control_red[exactly 10 GiB refused] ___________
+
+mutant = _Mutant(name='exactly 10 GiB refused', edits=(('if facts.disk_free_gib < DISK_FREE_MIN_GIB:\n', 'if facts.disk_free_gi...'),), control=<function control_precondition_refusals at 0x7d750f239d20>, red=<class 'ValueError'>, match='^DISK_LOW$')
+
+    @pytest.mark.parametrize("mutant", _MUTANTS, ids=[mutant.name for mutant in _MUTANTS])
+    def test_mutant_turns_its_control_red(mutant: _Mutant) -> None:
+        mutant.control(real)
+        module = _mutant(mutant.edits)
+        with pytest.raises(mutant.red, match=mutant.match):
+>           mutant.control(module)
+
+tests/unit/domain/test_release_model_mutants.py:695: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = <module 'release_model_mutant'>
+
+    def control_precondition_refusals(m: Any) -> None:
+        """(d) Each FN31 precondition refuses with its exact code; exactly 10 GiB passes."""
+        for kind in _KINDS:
+            for changes, name in _PRECONDITIONS:
+                code = _refusal(m, m.begin_activation, _facts(m, **kind, **changes))
+>               assert code is m.ReleaseRefusalCode[name], (kind, changes)
+E               AssertionError: ({}, {'selfcheck_passed': False})
+E               assert <ReleaseRefusalCode.DISK_LOW: 'DISK_LOW'> is <ReleaseRefusalCode.SELFCHECK_FAILED: 'SELFCHECK_FAILED'>
+
+tests/unit/domain/test_release_model_mutants.py:261: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]
+1 failed, 2370 passed in 378.64s (0:06:18)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T06:10:02.457608+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 321856, "steps": {"snapshot": {"exit": 0, "seconds": 27.7, "tail": "{\"files\": 2502, \"directories\": 203, \"skipped\": 0}", "files": 2502, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 380.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2370}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]", "kind": "failed", "fingerprint": "096bad06f0349daa3ff0753b78b858d75f05bf9ac4313697f2510fee18f49301", "lines": ["E               AssertionError: ({}, {'selfcheck_passed': False})", "E               assert <ReleaseRefusalCode.DISK_LOW: 'DISK_LOW'> is <ReleaseRefusalCode.SELFCHECK_FAILED: 'SELFCHECK_FAILED'>"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]
+RED PRE-lane-p20-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 805d39abe PRE-lane-p20-A 

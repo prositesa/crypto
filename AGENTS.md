@@ -803,6 +803,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - When adding an awaited shutdown component, keep existing owned-task cancellation, await and cleanup in finally so failure of the new component cannot skip original teardown. Check propagation of the original owner error and retirement of genuine owned tasks; Future completion alone proves no process, slot or debit retirement.
 
+- A new typed audit-record producer updates its exact constructor-site registry in the same source delivery. Bind each added site to its actual closed verb/actor/context; preserve existing sole-writer and activation guards. A legitimate new TEST caller is no permission for account activation, a wildcard site or a weakened source scanner.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

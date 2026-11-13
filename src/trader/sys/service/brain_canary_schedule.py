@@ -175,6 +175,15 @@ class AutomaticCanaryOwner:
 
     def _busy(self, provider: ProviderId) -> bool:
         runtime = self.human.runtime
+        visible = {
+            row[3].job.request.request_id
+            for row in runtime._queue  # noqa: SLF001 -- Observe the actual published native heap, never a second ownership index.
+        }
+        visible.update(runtime._pending)  # noqa: SLF001 -- A send-in-progress row remains visible through its actual pending owner.
+        if not runtime._queued <= visible:  # noqa: SLF001 -- The original sweep may temporarily retain deferred rows outside the heap.
+            # Unknown hidden ownership is busy until the native owner publishes
+            # its final queue and emits the existing notification.
+            return True
         pending = [p for p in runtime._pending.values() if p.debit.provider_id is provider]  # noqa: SLF001 -- Native debt persists even after a Future is done.
         futures = [row.queued.future for row in pending]
         futures.extend(

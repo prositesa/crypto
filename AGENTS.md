@@ -807,6 +807,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Deferred original work observes unfinished original queued Futures and actual original queue or pending-entry retirement. Notify only after original removal and final queue shape; a terminal Future alone retires no native debt. A wake rechecks current facts for an unattempted source and changes no debit, refund, retry, admission or readiness rule.
 
+- During native queue sweeps, never infer idle from the published heap alone. Treat any original queued ID not represented in the actual published heap or pending owner as busy until original publication/retirement; notifications only request fresh checks. Regression controls must interleave genuine other-provider send and original Future wake, then finish original calls/accounting before the idle oracle.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

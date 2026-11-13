@@ -12,6 +12,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Self
 
+from trader_dash._device_sources import _Sources
 from trader_dash._device_state import (
     _STATE_BYTES,
     _decode,
@@ -177,6 +178,7 @@ class _DeviceFiles:
         _require(condition=self._uids == (self._uid,) * 3 and self._gids == (self._gid,) * 3)
         _require(condition=type(policy) is DevicePolicy)
         self._policy = _policy(asdict(policy))
+        self._sources = _Sources.capture(clock, random_bytes)
         self._clock, self._random_bytes = clock, random_bytes
         self._last_ms: int | None = None
         self._mutex = threading.Lock()
@@ -214,6 +216,7 @@ class _DeviceFiles:
     def _current(self) -> None:
         if self._closed or self._failed:
             raise CustodyHeldError("CUSTODY_HELD_OR_CLOSED")
+        self._sources.check(self._clock, self._random_bytes)
         _require(condition=os.getresuid() == self._uids and os.getresgid() == self._gids)
         for anchor in self._anchors:
             _require(

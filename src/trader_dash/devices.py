@@ -22,6 +22,7 @@ from trader_dash._device_files import (
     CustodyHeldError,
     _DeviceFiles,
 )
+from trader_dash._device_sources import _native_sources, _SourceChangedError
 from trader_dash._device_state import (
     _csrf_digest,
     _Device,
@@ -170,7 +171,13 @@ class DeviceCustody(_DeviceFiles):
             return self
 
     def _now(self) -> int:
-        value = self._clock.now_utc_ns()
+        sources = self._sources
+        sources.check(self._clock, self._random_bytes)
+        try:
+            value = sources.read_clock()
+        finally:
+            _require(condition=self._sources is sources)
+            sources.check(self._clock, self._random_bytes)
         _require(condition=type(value) is int and value >= 0)
         now = _integer(value // NS_PER_MS)
         _require(condition=self._last_ms is None or now >= self._last_ms)
@@ -178,7 +185,13 @@ class DeviceCustody(_DeviceFiles):
         return now
 
     def _random(self, count: int) -> bytes:
-        raw = self._random_bytes(count)
+        sources = self._sources
+        sources.check(self._clock, self._random_bytes)
+        try:
+            raw = sources.read_random(count)
+        finally:
+            _require(condition=self._sources is sources)
+            sources.check(self._clock, self._random_bytes)
         _require(condition=type(raw) is bytes and len(raw) == count)
         return raw
 
@@ -332,20 +345,24 @@ class DeviceCustody(_DeviceFiles):
             return self._load().state.revision
 
 
-def _production() -> None:
+def _production(clock: Clock) -> None:
     if (
         sys.platform != "linux"
         or os.getresuid() != (PORTAL_UID,) * 3
         or os.getresgid() != (PORTAL_UID,) * 3
     ):
         raise CustodyHeldError("PORTAL_UID_1002_REQUIRED")
+    try:
+        _native_sources(clock, _NATIVE_RANDOM)
+    except _SourceChangedError:
+        raise CustodyHeldError("PORTAL_NATIVE_SOURCES_REQUIRED") from None
 
 
 def create_portal_devices(
     clock: Clock, policy: DevicePolicy = DEFAULT_DEVICE_POLICY
 ) -> DeviceCustody:
     """Native fixed-path initialization; this method authenticates no deploy operator."""
-    _production()
+    _production(clock)
     return DeviceCustody.create_owned(_PRODUCTION_DIRECTORY, clock, policy)
 
 
@@ -353,5 +370,5 @@ def open_portal_devices(
     clock: Clock, policy: DevicePolicy = DEFAULT_DEVICE_POLICY
 ) -> DeviceCustody:
     """Native fixed-path existing-state open; HTTP/pair-socket composition is absent."""
-    _production()
+    _production(clock)
     return DeviceCustody.open_owned(_PRODUCTION_DIRECTORY, clock, policy)

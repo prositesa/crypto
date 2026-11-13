@@ -803,6 +803,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (89) A truly unchanged expiry is recognized by the SAME original pure transition over the actual owned ledger and corrected time before issuing asynchronous Writer work. It returns no state, receipt, source or grant and retains every counted reservation. Keep the existing changed-transition issuance/FULL/currentness/physical-accounting guards intact; prove no native work, unchanged physical census and continued genuine owner use. A caller no-op flag or unknown outcome never replaces that calculation.
 
+- Retain the original Clock and entropy owners, defining operations, code and source namespace on open; check them before and after each captured consumption. A substituted owner or operation must be refused before its value affects custody. Native factories separately require the original SystemClock and os.urandom; initial test dependency injection remains DATA, never production authority.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

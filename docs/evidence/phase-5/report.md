@@ -49,9 +49,12 @@ capture/selected point; no original call, first deadline or approval oracle chan
 Original one-decide driver and16 negative helpers remain byte-exact. Earlier
 Ruff/type/scope-projection refusals are retained UNQUALIFIED; no runtime occurred
 on those candidates. This is measurement only: no cure or performance claim.
-Current395d default pre-gate passed0/207 with all2589 metadata/2588 publicRAW held.
-FIRST actual HYG11 new3+old8 is RUNNING to qualify the changed declaration before
-ONEcommit/negative timing; no runtime outcome yet. No whole-gate pass.
+Current395082 default pre-gate passed0/207 with all2589 metadata/2588 publicRAW held.
+FIRST actual HYG11 new3+old8 ended11PASS/0other/CLEAN8.5s, Root874d623f888a:
+all2589 metadata/2588 publicRAW, original canonical receipt and producer-defined
+cleanup label held. This qualifies the bounded changed declaration; remaining72
+HYG findings stay open. Actual ONEcommit timing is now RUNNING before negative3.
+No whole-gate, cure or performance pass.
 
 HYG clock declaration bcdad/c270 is also source-integrated, freezec5b4/RootIRa8b9
 CLOSED0/Ruff-Mypy2/full2085 identity PASS. One genuine private issued-port list
@@ -60,7 +63,8 @@ after one initial completion. Existing bodies differ only in registry Name,
 old test bytes and downstream defining Code/cells/namespace capture stay exact.
 The unchanged pure AST rule sees old1/new0 in this module; remaining72 findings
 from the73 baseline remain open. New3 and retained actual clock declaration
-controls are UNRUN until the current composed pre-gate. No whole-HYG pass.
+controls passed in the actual11-case result above after the current composed
+pre-gate. No whole-HYG pass.
 
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.

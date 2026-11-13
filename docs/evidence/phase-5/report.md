@@ -29,10 +29,12 @@ full2090 context identity passed. Dff default pre-gate passed0/207/all2589meta
 +2588publicRAW. Actual ONEcommit R9 ended0PASS1FAIL/CLEAN28.2s, Rootd63bb: every
 fresh/noWork/Writer/census/financial proof passed, but later funding capture still
 refused event4.040s/receipt3.986s>original3s. The fresh fixture is not a cure.
-Claimcc9426fb3e6a leases ONLY lifecycle._genuine_query for one optional
-observe_cost=False keyword; all5 HTTP callbacks/mask retirement, one original
-refresh and every conservation/original oracle remain. Postfresh proof, observer
-and product delay shares are unmeasured. No repeated refresh or limit waiver.
+ONEkeyword d815 is now source-integrated, freezeed82/Root reviewf5649062c2c3
+and Ruff/Mypy1/full2090 identity PASS. Only lifecycle._genuine_query selects optional
+observe_cost=False; all5 HTTP callbacks/mask retirement, one original refresh and
+every conservation/original oracle remain. Current composed pre-gate and ONEcommit
+FIRST are NEXT. Postfresh proof/observer/product delay shares remain unmeasured; no
+repeated refresh or limit waiver.
 
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.
@@ -58,15 +60,17 @@ pass is transferred to R7.
 Original MODEL/QUERY/architecture resultc34e remains RED1480PASS8FAIL/CLEAN. The
 exact error-family negative repair passed1/CLEANc3b; later c56 passed ENC3new36 and
 original import-contract/encoding checks. Clock observer repaira186/c3b6 passed
-its actual CLK tripwire above. Four architecture causes remain: cold dry-run
-mapping, EXC1 cleanup handlers, import hygiene and venue branch registrations.
+its actual CLK tripwire above. Three architecture causes remain after actual EXC qualification: cold dry-run
+mapping, import hygiene and venue branch registrations.
 EXC1 exactsource2+existingtest2 are integrated c1f8/adba/eaa2/f333, freezea652
 and Root integrated reviewf62cd2b4de0c CLOSED0. Ruff/Mypy4 with full2085 input
 identity passed. Three broad handlers now use original-class-set/same-Task/one-END
 context exit and sticky True-only checkpoint finally. Scanner/business paths stay
-fixed. Source851 default pre-gate passed0/207/all2589metadata+2588publicRAW. New34 MODEL
-controls plus affected old scope and actual EXC tripwire are NEXT/UNRUN; this is
-not a native or whole-gate pass.
+fixed. Source851 default pre-gate passed0/207/all2589metadata+2588publicRAW. Actual new34
+MODEL+old38+originalEXCscanner1 all passed:73PASS/CLEAN9.2s, Root9de223c1; every
+source identity and correct producer-defined cleanup label held. This closes only
+the original three handler findings, without a scanner waiver; it is not native
+PAPER or a whole-gate/phase pass.
 
 HTTP/AnyIO uses bounded draft [PR188](https://github.com/prositesa/crypto/pull/188).
 Native resolver223e/raw3301 and x86 R3 9b44 agree on all8 closures/versions; only

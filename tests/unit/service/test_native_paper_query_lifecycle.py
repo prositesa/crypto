@@ -79,7 +79,7 @@ async def _genuine_query(
 ) -> AsyncIterator[_GenuineQuery]:
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
-        system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        system_cases._actual_setting_chain(active, initial_inputs, observe_cost=False) as actual,
     ):
         deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
         report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)

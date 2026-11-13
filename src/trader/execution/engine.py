@@ -846,13 +846,24 @@ class ExecEngine:
             if isinstance(reservation, AsyncSliceAdmission):
                 # The actual owner retains physical cleanup even if observation
                 # is cancelled again. Preserve the original caller exception.
-                try:
+                primary = original
+
+                class _EndObservation:
+                    def __enter__(self) -> None:
+                        return None
+
+                    def __exit__(
+                        self, _kind: object, cleanup: BaseException | None, _traceback: object
+                    ) -> None:
+                        if cleanup is not None:
+                            primary.add_note(
+                                "Native TWAP END observation remains unresolved: "
+                                + type(cleanup).__name__
+                            )
+                            raise primary from cleanup
+
+                with _EndObservation():
                     await reservation.end_async()
-                except BaseException as cleanup:
-                    original.add_note(
-                        "Native TWAP END observation remains unresolved: " + type(cleanup).__name__
-                    )
-                    raise original from cleanup
             else:
                 reservation.end()
             raise

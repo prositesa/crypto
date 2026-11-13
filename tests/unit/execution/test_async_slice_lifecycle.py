@@ -7,7 +7,7 @@ they neither mint native PAPER custody nor qualify a production financial public
 import asyncio
 from dataclasses import replace
 from decimal import Decimal
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 
@@ -23,7 +23,13 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader.execution.engine import ExecEngine
     from trader_domain.exec_ids import DispatchKey
+    from trader_domain.risk_intent import TradeIntent
+    from trader_domain.risk_reservations import ScheduleView
+    from trader_domain.risk_verdict import ApprovedOrderIntent
 
 
 class AsyncLedger(LedgerSlices):
@@ -228,3 +234,255 @@ def test_slice_only_clock_drift_after_publication_never_hands_off_that_slice(
         assert rejected[0].client_id not in sent
 
     asyncio.run(run())
+
+
+class _EndControlCrash(BaseException):
+    """MODEL process interrupt; it is consumed inside the test coroutine."""
+
+
+class _ControlledRunGate(cases.Gate):
+    """Original TWAP recheck reaches this DATA fault only after real slice 0."""
+
+    def __init__(self, failure: BaseException | None) -> None:
+        super().__init__()
+        self.failure = failure
+        self.entered = asyncio.Event()
+        self.allow = asyncio.Event()
+        self.tasks: list[asyncio.Task[object] | None] = []
+        self.cancelled: asyncio.CancelledError | None = None
+
+    async def recheck(self, approved: "ApprovedOrderIntent") -> "ApprovedOrderIntent | RiskCode":
+        answer = await super().recheck(approved)
+        self.tasks.append(asyncio.current_task())
+        if self.failure is not None:
+            raise self.failure
+        self.entered.set()
+        try:
+            await self.allow.wait()
+        except asyncio.CancelledError as error:
+            self.cancelled = error
+            raise
+        return answer
+
+
+class _ObservedEndWait(asyncio.Event):
+    """The ORIGINAL AsyncLedger END awaits this DATA gate on its caller Task."""
+
+    def __init__(
+        self, failure: BaseException | None, capture: "Callable[[], ScheduleView | None]"
+    ) -> None:
+        super().__init__()
+        self.failure = failure
+        self.capture = capture
+        self.tasks: list[asyncio.Task[object] | None] = []
+        self.cancelled: asyncio.CancelledError | None = None
+        self.before: ScheduleView | None = None
+
+    async def wait(self) -> Literal[True]:
+        self.tasks.append(asyncio.current_task())
+        self.before = self.capture()
+        if self.failure is not None:
+            raise self.failure
+        try:
+            return await super().wait()
+        except asyncio.CancelledError as error:
+            self.cancelled = error
+            raise
+
+
+def _model_end_error(kind: str, primary: BaseException) -> BaseException:
+    if kind == "error":
+        return RuntimeError("MODEL_END_FAILURE")
+    if kind == "cancel":
+        return asyncio.CancelledError("MODEL_END_CANCELLATION")
+    if kind == "system_exit":
+        return SystemExit(23)
+    if kind == "keyboard_interrupt":
+        return KeyboardInterrupt("MODEL_END_INTERRUPT")
+    if kind == "custom_crash":
+        return _EndControlCrash("MODEL_END_CRASH")
+    if kind == "same_primary":
+        failure = primary
+    else:
+        assert kind == "group"
+        failure = BaseExceptionGroup(
+            "MODEL_END_GROUP", [RuntimeError("MODEL_CHILD"), _EndControlCrash("MODEL_CRASH_CHILD")]
+        )
+    return failure
+
+
+type _OriginalEndCase = tuple[
+    cases.ToolRig, ExecEngine, AsyncLedger, TradeIntent, _ControlledRunGate, _ObservedEndWait
+]
+
+
+def _original_end_fault_case(
+    primary: BaseException | None, cleanup: BaseException | None
+) -> _OriginalEndCase:
+    current = cases.rig()
+    gate = _ControlledRunGate(primary)
+    twap = AsyncTwap(gate=gate)
+    intent, answer = cases.answered(1741)
+    engine = current.engine(intent, answer, twap=twap)
+    assert isinstance(twap.ledger, AsyncLedger)
+    ledger = twap.ledger
+    ending = _ObservedEndWait(cleanup, lambda: ledger.schedule(intent.book, intent.intent_id))
+    ledger.allow_end = ending
+    ledger.allow_open.set()
+    return current, engine, ledger, intent, gate, ending
+
+
+def _assert_original_fault_hold(
+    current: cases.ToolRig,
+    engine: "ExecEngine",
+    ledger: AsyncLedger,
+    intent: "TradeIntent",
+    ending: _ObservedEndWait,
+    *,
+    ended: bool,
+    end_calls: int,
+) -> None:
+    submitted = current.submits()
+    assert len(submitted) == 1
+    assert type(submitted[0]) is str
+    assert engine._reservations == {}
+    assert sum(row[0] == "open" for row in ledger.calls) == 1
+    assert [row for row in ledger.calls if row[0] == "end"] == [
+        ("end", intent.intent_id, None)
+    ] * end_calls
+    schedule = ledger.schedule(intent.book, intent.intent_id)
+    assert schedule is not None
+    assert schedule.ended is ended
+    if not ended:
+        assert schedule.held > 0
+        if end_calls:
+            assert schedule == ending.before
+
+
+@pytest.mark.parametrize("primary_kind", ["error", "cancel"])
+@pytest.mark.parametrize(
+    "fault_kind",
+    [
+        "error",
+        "cancel",
+        "system_exit",
+        "keyboard_interrupt",
+        "custom_crash",
+        "group",
+        "same_primary",
+    ],
+)
+def test_original_async_end_keeps_exact_primary_and_all_cleanup_causes(
+    primary_kind: str, fault_kind: str
+) -> None:
+    """MODEL faults on genuine SIM delegation, never native PAPER receipt authority."""
+    primary = (
+        RuntimeError("MODEL_RUN_FAILURE")
+        if primary_kind == "error"
+        else asyncio.CancelledError("MODEL_RUN_CANCELLATION")
+    )
+    cleanup = _model_end_error(fault_kind, primary)
+    current, engine, ledger, intent, gate, ending = _original_end_fault_case(primary, cleanup)
+    deadline = current.clock.monotonic_ns() + cases.HANDOFF
+
+    async def run() -> None:
+        own_task = asyncio.current_task()
+        # Catch all fault DATA before a SystemExit/KeyboardInterrupt can reach Task.__step__.
+        with pytest.raises(BaseException, match="MODEL_RUN") as caught:
+            await engine.submit(intent, deadline_ns=deadline)
+        assert caught.value is primary
+        assert caught.value.__cause__ is cleanup
+        assert caught.value.__notes__ == [
+            "Native TWAP END observation remains unresolved: " + type(cleanup).__name__
+        ]
+        assert gate.tasks == [own_task]
+        assert ending.tasks == [own_task]
+        assert own_task is not None
+
+    asyncio.run(run())
+    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=False, end_calls=1)
+
+
+@pytest.mark.parametrize("primary_kind", ["error", "cancel"])
+def test_original_async_end_success_preserves_the_run_failure_without_cleanup_cause(
+    primary_kind: str,
+) -> None:
+    """An actual successful original END releases the unsent MODEL remainder exactly once."""
+    primary = (
+        RuntimeError("MODEL_RUN_FAILURE")
+        if primary_kind == "error"
+        else asyncio.CancelledError("MODEL_RUN_CANCELLATION")
+    )
+    current, engine, ledger, intent, gate, ending = _original_end_fault_case(primary, None)
+    ending.set()
+    deadline = current.clock.monotonic_ns() + cases.HANDOFF
+
+    async def run() -> None:
+        own_task = asyncio.current_task()
+        with pytest.raises(BaseException, match="MODEL_RUN") as caught:
+            await engine.submit(intent, deadline_ns=deadline)
+        assert caught.value is primary
+        assert caught.value.__cause__ is None
+        assert getattr(caught.value, "__notes__", []) == []
+        assert gate.tasks == [own_task]
+        assert ending.tasks == [own_task]
+
+    asyncio.run(run())
+    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=True, end_calls=1)
+
+
+@pytest.mark.parametrize(
+    "fault_kind", ["system_exit", "keyboard_interrupt", "custom_crash", "group"]
+)
+def test_original_run_crash_keeps_restart_debt_without_broadening_end_cleanup(
+    fault_kind: str,
+) -> None:
+    """The existing outer class set excludes process crashes: restart owns their END."""
+    primary = _model_end_error(fault_kind, RuntimeError("UNUSED_MODEL_PRIMARY"))
+    current, engine, ledger, intent, gate, ending = _original_end_fault_case(primary, None)
+    deadline = current.clock.monotonic_ns() + cases.HANDOFF
+
+    async def run() -> None:
+        with pytest.raises(BaseException, match=r"(?:MODEL|^23$)") as caught:
+            await engine.submit(intent, deadline_ns=deadline)
+        assert caught.value is primary
+        assert caught.value.__cause__ is None
+        assert gate.tasks == [asyncio.current_task()]
+        assert ending.tasks == []
+        assert not ledger.ending.is_set()
+
+    asyncio.run(run())
+    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=False, end_calls=0)
+
+
+def test_original_repeated_task_cancellation_keeps_first_and_exact_end_interrupt() -> None:
+    """Both cancellations hit original awaited boundaries; fatal DATA stay inside worker."""
+    current, engine, ledger, intent, gate, ending = _original_end_fault_case(None, None)
+    deadline = current.clock.monotonic_ns() + cases.HANDOFF
+
+    async def subject() -> None:
+        with pytest.raises(BaseException, match="MODEL_FIRST_CANCELLATION") as caught:
+            await engine.submit(intent, deadline_ns=deadline)
+        assert gate.cancelled is not None
+        assert ending.cancelled is not None
+        assert caught.value is gate.cancelled
+        assert caught.value.__cause__ is ending.cancelled
+        assert caught.value is not ending.cancelled
+        assert caught.value.__notes__ == [
+            "Native TWAP END observation remains unresolved: CancelledError"
+        ]
+        assert gate.tasks == [asyncio.current_task()]
+        assert ending.tasks == [asyncio.current_task()]
+
+    async def run() -> None:
+        task = asyncio.create_task(subject())
+        await reached(gate.entered)
+        assert task.cancel("MODEL_FIRST_CANCELLATION")
+        await reached(ledger.ending)
+        assert task.cancel("MODEL_SECOND_CANCELLATION")
+        await task
+        assert task.cancelling() == 2
+        assert not task.cancelled()
+
+    asyncio.run(run())
+    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=False, end_calls=1)

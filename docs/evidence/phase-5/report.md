@@ -52,8 +52,12 @@ exact error-family negative repair passed1/CLEANc3b; later c56 passed ENC3new36 
 original import-contract/encoding checks. Clock observer repaira186/c3b6 passed
 its actual CLK tripwire above. Four architecture causes remain: cold dry-run
 mapping, EXC1 cleanup handlers, import hygiene and venue branch registrations.
-EXC1 exactsource2+existingtest2 cacheclaim064ec is active with no physical change;
-original allclass cleanup/first-error/sticky-debt semantics and scanner stay strict.
+EXC1 exactsource2+existingtest2 are integrated c1f8/adba/eaa2/f333, freezea652
+and Root integrated reviewf62cd2b4de0c CLOSED0. Ruff/Mypy4 with full2085 input
+identity passed. Three broad handlers now use original-class-set/same-Task/one-END
+context exit and sticky True-only checkpoint finally. Scanner/business paths stay
+fixed. New34 MODEL controls plus affected old scope and actual EXC tripwire are
+NEXT/UNRUN; this is not a native or whole-gate pass.
 
 HTTP/AnyIO uses bounded draft [PR188](https://github.com/prositesa/crypto/pull/188).
 Native resolver223e/raw3301 and x86 R3 9b44 agree on all8 closures/versions; only

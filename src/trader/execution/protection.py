@@ -664,13 +664,15 @@ class ProtectionDesk:
             return  # Preserve the original memory/simulation path.
         if self._checkpoint_failed:
             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        completed = False
         try:
             await owner.checkpoint_protection(self, cover.trade.trade_id)
-        except BaseException:
+            completed = True
+        finally:
             # A cancelled/failed observer cannot turn uncertain work into a
             # durable restoration. Keep the debt; never auto-clear or retry it.
-            self._checkpoint_failed = True
-            raise
+            if not completed:
+                self._checkpoint_failed = True
 
     async def _checkpoint_adjustment(
         self,
@@ -685,16 +687,18 @@ class ProtectionDesk:
             return  # Preserve the original memory/simulation path.
         if self._checkpoint_failed:
             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        completed = False
         try:
             if not isinstance(owner, _AdjustmentCheckpointOwner):
-                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")  # noqa: TRY301 -- Retain the same failed native owner debt.
+                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")
             await owner.checkpoint_adjustment(
                 self, before, evidence, moved, deadline_ns=deadline_ns
             )
-        except BaseException:
+            completed = True
+        finally:
             # A persisted preparation is not a placed or verified replacement.
-            self._checkpoint_failed = True
-            raise
+            if not completed:
+                self._checkpoint_failed = True
 
     # --- views -----------------------------------------------------------------------------
     def cover(self, trade_id: str) -> Cover:

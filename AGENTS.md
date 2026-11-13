@@ -803,6 +803,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 (89) A truly unchanged expiry is recognized by the SAME original pure transition over the actual owned ledger and corrected time before issuing asynchronous Writer work. It returns no state, receipt, source or grant and retains every counted reservation. Keep the existing changed-transition issuance/FULL/currentness/physical-accounting guards intact; prove no native work, unchanged physical census and continued genuine owner use. A caller no-op flag or unknown outcome never replaces that calculation.
 
+(90) A strict pre-write Root refusal for an authentic DECISION may produce only the existing typed Stale DATA through the original owned Writer with no transaction/FULL/receipt, after rechecking the same financial/head/Clock identities and original Task/horizon. Authenticate the actual Store return before after-return retirement/recollection; a donated Stale, callback or exception never supplies that authority. Keep strict write guards, unknown/post-FULL failures and original budgets intact, with genuine no-effect/current-recollection and donor0/restoration controls.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

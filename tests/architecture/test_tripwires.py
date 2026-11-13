@@ -4144,7 +4144,11 @@ def _assert_portal_core_roles(tree: ast.Module) -> None:
     assert ast.dump(directory_flags) == ast.dump(flags.body)
     _portal_core_calls(tree, 'struct.Struct("3i")')
     require = _portal_core_function(tree, "_require")
-    _portal_core_statements(require.body, "if not condition:\n    raise PortalCoreRefusedError")
+    expected_require = ast.parse(
+        "def _require(*, condition: bool) -> None:\n"
+        "    if not condition:\n        raise PortalCoreRefusedError\n"
+    ).body[0]
+    assert ast.dump(require) == ast.dump(expected_require)
     identity = _portal_core_function(tree, "_identity")
     _portal_core_statements(
         identity.body, "return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid"
@@ -4236,6 +4240,50 @@ def _assert_portal_core_peer(tree: ast.Module) -> None:
     _portal_core_statements(
         peer.body, "return native, native.fileno(), _identity(info), pid, uid, gid"
     )
+
+
+def _portal_core_single_local_binding(
+    tree: ast.Module, owner: ast.AsyncFunctionDef, name: str, source: str
+) -> None:
+    """Seal the actual consumed local, including all Store/Del binding shapes."""
+    assignment = _portal_core_statements(owner.body, source)[0]
+    assert isinstance(assignment, ast.Assign)
+    assert len(assignment.targets) == 1
+    target = assignment.targets[0]
+    assert isinstance(target, ast.Name)
+    assert target.id == name
+    stores = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name)
+        and node.id == name
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+    ]
+    assert len(stores) == 1
+    assert stores[0] is target
+    assert not any(
+        (isinstance(node, ast.arg) and node.arg == name)
+        or (isinstance(node, (ast.Global, ast.Nonlocal)) and name in node.names)
+        for node in ast.walk(tree)
+    )
+
+
+def _assert_portal_core_frame_provenance(tree: ast.Module, read: ast.AsyncFunctionDef) -> None:
+    _portal_core_single_local_binding(
+        tree,
+        read,
+        "native_query",
+        "native_query = PortalRead.model_validate({name: getattr(query, name) "
+        "for name in PortalRead.model_fields}, strict=True)",
+    )
+    _portal_core_single_local_binding(
+        tree,
+        read,
+        "message",
+        "message = aw.AdminPortalReadV2(v=2, request_id=os.urandom(16).hex(), "
+        'verb="brain.status", projection="private-portal/v1", query=native_query)',
+    )
+    _portal_core_single_local_binding(tree, read, "frame", "frame = aw.encode_request(message)")
 
 
 def _assert_portal_core_request(client: ast.ClassDef) -> ast.AsyncFunctionDef:
@@ -4360,7 +4408,15 @@ def _assert_portal_core_cleanup(
     owned = [node for node in read.body if isinstance(node, ast.Try)]
     assert len(owned) == 1
     assert len(owned[0].handlers) == 1
-    _portal_core_calls(owned[0].handlers[0], "self._finish(writer, endpoint)")
+    expected_failure = ast.parse(
+        "try:\n    pass\n"
+        "except BaseException as primary:\n"
+        "    try:\n        await self._finish(writer, endpoint)\n"
+        "    except BaseException as secondary:\n"
+        "        raise primary from secondary\n    raise\n"
+    ).body[0]
+    assert isinstance(expected_failure, ast.Try)
+    assert ast.dump(owned[0].handlers[0]) == ast.dump(expected_failure.handlers[0])
     _portal_core_statements(owned[0].orelse, "await self._finish(writer, endpoint)")
     _portal_core_statements(owned[0].orelse, "return result")
 
@@ -4374,6 +4430,7 @@ def _assert_portal_core_network_context(source: str) -> None:
     _assert_portal_core_peer(tree)
     client = _portal_core_class(tree, "PortalCoreClient")
     read = _assert_portal_core_request(client)
+    _assert_portal_core_frame_provenance(tree, read)
     _assert_portal_core_exchange(tree, read)
     _assert_portal_core_cleanup(tree, client, read)
 
@@ -4424,6 +4481,9 @@ def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None
         "unsafe_parent_mode",
         "follow_socket",
         "unowned_cleanup",
+        "condition_neutralized",
+        "frame_replaced",
+        "cleanup_unawaited",
     ],
 )
 def test_portal_core_import_grant_cannot_admit_a_changed_native_context(fault: str) -> None:
@@ -4457,6 +4517,21 @@ def test_portal_core_import_grant_cannot_admit_a_changed_native_context(fault: s
         "unowned_cleanup": (
             "asyncio.create_task(_close_exchange(writer, endpoint))",
             "asyncio.create_task(_close_exchange(None, endpoint))",
+        ),
+        "condition_neutralized": (
+            "def _require(*, condition: bool) -> None:\n    if not condition:",
+            (
+                "def _require(*, condition: bool) -> None:\n    condition = True\n    "
+                "if not condition:"
+            ),
+        ),
+        "frame_replaced": (
+            "frame = aw.encode_request(message)",
+            'frame = aw.encode_request(message)\n        frame = b"FOREIGN_FRAME_DATA"',
+        ),
+        "cleanup_unawaited": (
+            "                await self._finish(writer, endpoint)",
+            "                self._finish(writer, endpoint)",
         ),
     }
     if fault in {"inet", "extra_socket"}:

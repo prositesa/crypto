@@ -45,9 +45,11 @@ approval rejected funding ages4.369/4.414/3.128s>3s. Negative3 stopped before co
 quality/invalidate returned unapproved Unit, probe variant was not measured. Empty
 fault rows do not establish its cause. Original3 approval.verify/final-state checks
 and all new negative commit/census/retirement checks remain unexecuted.
-ClaimR8 09e251e4283d disables only optional cost observation on the two
-functional contexts and adds bounded step-kind/reason DATA before existing failed
-assertions. All old oracles stay; no retry, approval or time-limit waiver.
+R8ce466 is now source-integrated, manifestc926/Root reviewa7a8e1fb8aa9
+with Mypy1/full2084 and Ruff PASS. It disables only optional cost observation on
+the two functional contexts and adds bounded step-kind/reason DATA before existing
+failed assertions. All old oracles stay; no retry, approval or time-limit waiver.
+Current pre-gate and changed6 FIRST are NEXT/UNRUN.
 Root dependency proofb38e corrects the earlier hold: R7 owns a pre-decision refresh
 and does not call the E2-specific failing prepare helper. The helper's dependency
 was traced through actual system_journal._actual_setting_chain; no E2 failure or
@@ -62,8 +64,9 @@ EXC1 exactsource2+existingtest2 are integrated c1f8/adba/eaa2/f333, freezea652
 and Root integrated reviewf62cd2b4de0c CLOSED0. Ruff/Mypy4 with full2085 input
 identity passed. Three broad handlers now use original-class-set/same-Task/one-END
 context exit and sticky True-only checkpoint finally. Scanner/business paths stay
-fixed. New34 MODEL controls plus affected old scope and actual EXC tripwire are
-NEXT/UNRUN; this is not a native or whole-gate pass.
+fixed. Source851 default pre-gate passed0/207/all2589metadata+2588publicRAW. New34 MODEL
+controls plus affected old scope and actual EXC tripwire are NEXT/UNRUN; this is
+not a native or whole-gate pass.
 
 HTTP/AnyIO uses bounded draft [PR188](https://github.com/prositesa/crypto/pull/188).
 Native resolver223e/raw3301 and x86 R3 9b44 agree on all8 closures/versions; only

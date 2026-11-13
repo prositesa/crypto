@@ -102,8 +102,10 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json
+from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -115,6 +117,7 @@ if TYPE_CHECKING:
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+    from trader_domain.risk_ports import GateAnswer
 
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -2248,7 +2251,9 @@ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_curr
         with _preserve_stale_control_error(errors):
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
-                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                system_cases._actual_setting_chain(
+                    active, initial_inputs, observe_cost=False
+                ) as actual,
             ):
                 case, original = (active.case, actual.original)
                 census = await physical_census(case)
@@ -2320,6 +2325,48 @@ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_curr
     asyncio.run(scenario())
 
 
+def _observe_original_decision_step(step: object) -> None:
+    """Bounded actual-return DATA only; never a decision, retry or approval producer."""
+    row: dict[str, object] = {"kind": "UNKNOWN", "data_unknown": True}
+    try:
+        answer: GateAnswer | None = None
+        if type(step) is risk_engine._Unit:
+            row = {"kind": "UNIT", "data_unknown": False}
+            answer = step.answer
+        elif type(step) is risk_engine._Plain:
+            row = {"kind": "PLAIN", "data_unknown": False}
+            answer = step.answer
+        elif type(step) is risk_engine._Retry:
+            row = {"kind": "RETRY", "data_unknown": False}
+        if answer is not None:
+            verdict, reasons = answer.verdict, answer.verdict.reason_codes
+            row["approval_present"] = answer.approval is not None
+            row["protection_approval_present"] = answer.protection_approval is not None
+            if (
+                type(verdict.decision) is not VerdictDecision
+                or type(verdict.decision.value) is not str
+                or len(verdict.decision.value) > 64
+                or type(reasons) is not tuple
+                or len(reasons) > 32
+                or any(
+                    type(code) is not RiskCode
+                    or type(code.value) is not str
+                    or len(code.value) > 64
+                    for code in reasons
+                )
+            ):
+                row["data_unknown"] = True
+            else:
+                row["decision"] = verdict.decision.value
+                row["reason_codes"] = tuple(code.value for code in reasons)
+    except Exception:  # noqa: BLE001 -- Diagnostic failure must preserve original behavior.
+        row = {"kind": "UNKNOWN", "data_unknown": True}
+    try:
+        sys.stdout.write("ORIGINAL_DECISION_STEP " + json.dumps(row, sort_keys=True) + "\n")
+    except Exception:  # noqa: BLE001 -- Unavailable output must preserve the original failure.
+        return
+
+
 async def _one_original_decision_commit(
     actual: system_cases._ActualSettingChain, case: InitialCase
 ) -> Stale:
@@ -2328,6 +2375,7 @@ async def _one_original_decision_commit(
     assert original.risk._repository is case.owner
     async with original.risk._repository.admission(original.intent.book):
         step = await original.risk._decide(original.intent)
+        _observe_original_decision_step(step)
         if type(step) is not risk_engine._Unit:
             raise AssertionError("original single decision did not produce a unit")
         if step.answer.approval is None:
@@ -2366,7 +2414,9 @@ def test_genuine_stale_refusal_matrix_retires_without_recollection(
         with _preserve_stale_control_error(errors):
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
-                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+                system_cases._actual_setting_chain(
+                    active, initial_inputs, observe_cost=False
+                ) as actual,
             ):
                 case = active.case
                 census = await physical_census(case)

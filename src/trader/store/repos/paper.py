@@ -4890,27 +4890,31 @@ def _make_native_query_disposition_writer() -> Callable[
     module = sys.modules.get("trader.risk.native_paper")
     if type(module) is not ModuleType or vars(module) is not namespace:
         raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED")
+    repository_kind = namespace["NativePaperRiskRepository"]
     operations = tuple(
         (
+            repository_kind
+            if name in {"commit_primary_query_async", "release_primary_query_disposition"}
+            else None,
             name,
             fn,
-            fn.__code__,
-            fn.__globals__,
-            fn.__closure__,
-            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
-            fn.__defaults__,
-            fn.__kwdefaults__,
+            code,
+            scope,
+            closure,
+            cells,
+            defaults,
+            keywords,
         )
-        for name in ("native_paper_query_disposition_writer", "_query_disposition_cell")
-        for fn in (cast("FunctionType", namespace[name]),)
+        for name, fn, code, scope, closure, cells, defaults, keywords in namespace[
+            "_QUERY_DISPOSITION_FUNCTIONS"
+        ]
     )
     fixed = tuple(
         (name, namespace[name])
         for name in (
-            "_QUERY_DISPOSITIONS",
+            "NativePaperRiskRepository",
             "_QueryDisposition",
             "_QUERY_DISPOSITION_FUNCTIONS",
-            "_QUERY_DISPOSITION_REGISTRY_ORIGINAL",
         )
     )
 
@@ -4922,14 +4926,17 @@ def _make_native_query_disposition_writer() -> Callable[
             or any(namespace.get(name) is not value for name, value in fixed)
         ):
             raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED")
-        for name, fn, code, scope, closure, cells, defaults, keywords in operations:
+        for owner, name, fn, code, scope, closure, cells, defaults, keywords in operations:
+            if type(fn) is not FunctionType:
+                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED")
+            function: FunctionType = fn
             if (
-                namespace.get(name) is not fn
-                or fn.__code__ is not code
-                or fn.__globals__ is not scope
-                or fn.__closure__ is not closure
-                or fn.__defaults__ is not defaults
-                or fn.__kwdefaults__ is not keywords
+                (namespace.get(name) if owner is None else vars(owner).get(name)) is not function
+                or function.__code__ is not code
+                or function.__globals__ is not scope
+                or function.__closure__ is not closure
+                or function.__defaults__ is not defaults
+                or function.__kwdefaults__ is not keywords
                 or any(
                     cell.cell_contents is not value
                     for cell, value in zip(closure or (), cells, strict=True)

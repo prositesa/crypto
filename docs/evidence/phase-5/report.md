@@ -84,11 +84,22 @@ monitoring tool observes exact original decide/commit/capture_root returns with
 actual receiver/repository/canonical-intent/Task association and returned/local
 Root identity flags; no additional Clock or producer read/capture/getter. The
 original tests, runners, first deadline and decision oracles are unchanged.
-Current pre-gate then ONE original commit are NEXT; no first-return/root cause
-or functional cure is claimed. Strong QUERY registry ownership is a separate
-cache-only three-file candidate: fullsource/projection/static and semantic review
-retain evidence, final typing has a preserved redundant-check RED1 awaiting its
-narrow type-guard ordering repair. It is not installed or runtime-qualified.
+Original abcd default pre-gate completed GREEN0/207 with all2589 metadata/2588
+publicRAW held, result4807a4a3. ONE original commit with associated returns is
+terminal0PASS1FAIL/CLEAN27.1s on its own frozen abcd snapshot as
+DIAG-E2-RETURN-ONE-R13-A; returned-data causal interpretation is in progress.
+No functional cure or whole-phase acceptance is claimed.
+
+Strong QUERY registry ownership3 is now source-integrated: Native94e4/Storee580/
+lifecyclea93b, immutable freezeed16/patchbfe3. ONE strong physical-debt dictionary
+is held by THREE distinct original defining cells; complete original method
+bodies, actual class/API, PFS FOURtuple and retirement conditions remain.
+The paired Store fence checks original operations and cell contents before
+delegation. Builders are sealed; no weak GC, raw mutator or Source grant.
+Configured Ruff3 and final Mypy5 PASS3/f532/full2085 physical context held;
+independent integrated source reviewa7ef plus guard delta8ac is CLOSED0.
+Earlier RED5/5/1 typing results remain historical. New1+old4 actual Linux
+controls and composed current pre-gate remain pending; no whole-HYG/phase pass.
 
 Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
 Original native-callable/static-dispatch and no-effect Stale failures are retained.

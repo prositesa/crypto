@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-human-registry-failed1",
+ "label": "DIAG-HUMAN-REGISTRY1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HUMAN-REGISTRY1-A",
+  "--",
+  "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate"
+ ],
+ "before": {
+  "utc": "2026-11-13T08:02:32Z",
+  "head": "abea91399b84e4af61adfb601aaefa10a51ac3ac",
+  "tree": "3ccb98b734b6adbf638da6d930db1c8a1f8bf71d",
+  "status_porcelain": [],
+  "tracked_files": 2492,
+  "tracked_index_sha256": "f8842604167b62450837da00834ac33eddddb9eb09aa3ab08e0cfa45285b1d99"
+ },
+ "after": {
+  "utc": "2026-11-13T08:03:16Z",
+  "head": "abea91399b84e4af61adfb601aaefa10a51ac3ac",
+  "tree": "3ccb98b734b6adbf638da6d930db1c8a1f8bf71d",
+  "status_porcelain": [],
+  "tracked_files": 2492,
+  "tracked_index_sha256": "f8842604167b62450837da00834ac33eddddb9eb09aa3ab08e0cfa45285b1d99"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HUMAN-REGISTRY1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

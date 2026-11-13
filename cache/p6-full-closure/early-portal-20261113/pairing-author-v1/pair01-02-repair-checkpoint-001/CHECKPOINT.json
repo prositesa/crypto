@@ -1,0 +1,18 @@
+{
+  "status": "FIRST_COHERENT_SOURCE_ONLY_REPAIR_WIP",
+  "lease": "3f80fd2b9",
+  "original_source_sha256": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+  "source_sha256": "ace3d224893906285d72141aa265fdc767d7568b953a17b24bd3c0fb72536bb5",
+  "compile_AST": "PASS",
+  "static": "UNRUN",
+  "runtime": "UNRUN",
+  "new_state": "NONE",
+  "unchanged_business": "Native auth/peer, framing/deadline, dispatch/mutation/persistence/reply/retry/default/source gates remain unedited.",
+  "changes": [
+    "Original map residual accepted peers retire after actual Task gather independent of coroutine first entry; original _close_socket identity guard reused, all peers attempted, failed open retirement remains in original map with retained failure.",
+    "Original worker primary retained; listener cleanup secondary fixed note cannot prevent acceptor cancellation or stopped notification.",
+    "Endpoint nested finally continues original parent FD retirement after unexpected listener/path cleanup error and preserves first exact cleanup failure."
+  ],
+  "actual_original_baseline": "e62b2ebd76bfb800ee713b191da7e797e046a8fe2dbb5d42b369d925192691d0",
+  "phase6_closed": false
+}

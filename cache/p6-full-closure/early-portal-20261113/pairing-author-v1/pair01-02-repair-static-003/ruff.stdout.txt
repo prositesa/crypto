@@ -1,0 +1,23 @@
+pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead
+   --> tests\unit\dash\test_pairing.py:564:17
+    |
+562 |                 os.fstat(descriptor)
+563 |             except OSError as error:
+564 |                 assert error.errno == errno.EBADF
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+565 |                 descriptor_closed = True
+566 |             else:
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\dash\test_pairing.py:580:28
+    |
+578 |         assert retired == (-1, None, False)
+579 |         assert endpoint.parent_fd is None
+580 |         with pytest.raises(OSError) as original_closed:
+    |                            ^^^^^^^
+581 |             os.fstat(descriptor)
+582 |         assert original_closed.value.errno == errno.EBADF
+    |
+
+Found 2 errors.

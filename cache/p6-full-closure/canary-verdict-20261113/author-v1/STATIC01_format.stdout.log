@@ -1,0 +1,62 @@
+unformatted: File would be reformatted
+   --> src\trader\agent\brain\canary_history.py:63:22
+    |
+62  |     fields = (
+    -         "request_id", "cycle_id", "episode_id", "symbol", "role", "purpose",
+    -         "round_no", "attempt", "output_schema_id", "pack_sha256", "pack_ref",
+    -         "prompt_sha256", "deadline_utc_ns",
+63  +         "request_id",
+64  +         "cycle_id",
+65  +         "episode_id",
+66  +         "symbol",
+67  +         "role",
+68  +         "purpose",
+69  +         "round_no",
+70  +         "attempt",
+71  +         "output_schema_id",
+72  +         "pack_sha256",
+73  +         "pack_ref",
+74  +         "prompt_sha256",
+75  +         "deadline_utc_ns",
+76  |     )
+--------------------------------------------------------------------------------
+98  |     matches = [
+    -         entry for entry in entries
+99  +         entry
+100 +         for entry in entries
+101 |         if type(entry.record) is AiInvocationRecord
+    -         and (entry.record.request_id == debit.request_id
+    -              or entry.record.context.dispatch_record_hash == dispatch.record_hash)
+102 +         and (
+103 +             entry.record.request_id == debit.request_id
+104 +             or entry.record.context.dispatch_record_hash == dispatch.record_hash
+105 +         )
+106 |     ]
+--------------------------------------------------------------------------------
+195 |                 raise JournalBrokenError
+    -             invocation = _invocation(entries[debit_index+1:call_index], dispatch, call)
+196 +             invocation = _invocation(entries[debit_index + 1 : call_index], dispatch, call)
+197 |             source = _source(entries[:debit_index], debit)
+198 |             if source is not None and (
+    -                 debit.role is not Role.FORECASTER or debit.attempt or debit.round_no
+    -                 or debit.episode_id is not None or debit.symbol is not None
+199 +                 debit.role is not Role.FORECASTER
+200 +                 or debit.attempt
+201 +                 or debit.round_no
+202 +                 or debit.episode_id is not None
+203 +                 or debit.symbol is not None
+204 |             ):
+    |
+
+unformatted: File would be reformatted
+    --> src\trader\agent\brain\runtime.py:2403:32
+     |
+2402 |
+     -     def _record_canary_verdict(
+     -         self, pending: _Pending, call: JournalEntry, accepted: bool
+     -     ) -> None:
+2403 +     def _record_canary_verdict(self, pending: _Pending, call: JournalEntry, accepted: bool) -> None:
+2404 |         """Fsync the actual native branch outcome before downstream completion.
+     |
+
+2 files would be reformatted, 4 files already formatted

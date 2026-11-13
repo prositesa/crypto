@@ -1,0 +1,34 @@
+{
+  "utc": "2026-11-13T11:37:58.996838+00:00",
+  "source_composition_sha256": "c588f282b5d8628791af60f563d3a77336d19242e508fdc039b4ff4e9ff49eed",
+  "status": "SOURCE_SCOPE_COMPLETE_RUNTIME_GATES_AND_INTEGRATED_REVIEW_OPEN",
+  "static_checks": [
+    {
+      "tool_chunk": "bbd472",
+      "command": "canonical .venv Python -I -B -m ruff check changed5Python",
+      "exit": 0
+    },
+    {
+      "tool_chunk": "a25c39",
+      "command": "canonical .venv Python -I -B -m ruff format --check changed5Python",
+      "exit": 0
+    },
+    {
+      "tool_chunk": "15fd69",
+      "command": "original lock.py verify boundedcopy",
+      "exit": 0
+    }
+  ],
+  "preparation_failures": [
+    {
+      "tool_chunks": [
+        "531d1c",
+        "f84baf"
+      ],
+      "cause": "global C:/Python314 interpreter doesnot haveRuff; no mutations. Reused existingcanonical .venv tool andbothpassed, no installation."
+    }
+  ],
+  "source_after_static_raw_exact": true,
+  "taskdocs_union_only": true,
+  "preserved_full_source": "ff5cbfd1943b19e35c923ff16abe930c2192be89"
+}

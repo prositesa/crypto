@@ -1,0 +1,3151 @@
+--- a/src/trader/risk/memory_store.py
++++ b/src/trader/risk/memory_store.py
+@@ -24,18 +24,21 @@
+ It grants no runtime allocation, dispatch or durable restoration authority.
+ """
+ 
++import copyreg
++import sys
+ from _thread import LockType
+ from asyncio import Lock as AdmissionLock
+ from collections import Counter
+-from collections.abc import Callable, Mapping
++from collections.abc import Awaitable, Callable, Mapping
+ from contextlib import AbstractAsyncContextManager
+ from dataclasses import dataclass, fields, is_dataclass, replace
+ from decimal import Decimal
+ from fractions import Fraction
+ from math import gcd
+ from threading import Lock
+-from types import FunctionType, MappingProxyType
+-from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeGuard
++from types import FunctionType, MappingProxyType, MemberDescriptorType, MethodType, ModuleType
++from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, TypeGuard
++from weakref import WeakKeyDictionary, ref
+ 
+ from pydantic import BaseModel, TypeAdapter
+ 
+@@ -2324,3 +2327,851 @@
+     from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 - exact original paper.db owner cycle
+ 
+     return type(value) in (DurableRiskRepository, NativePaperRiskRepository)
++
++
++def _owned_clock_callback_functions(values: tuple[object, ...]) -> tuple[FunctionType, ...]:
++    """Definition metadata DATA only; it never registers a producer or publication."""
++    functions: list[FunctionType] = []
++    for original_value in values:
++        value = original_value
++        if type(value) is MethodType or type(value) is staticmethod or type(value) is classmethod:
++            value = value.__func__
++        if type(value) is FunctionType:
++            functions.append(value)
++        elif type(value) is property:
++            functions.extend(
++                fn for fn in (value.fget, value.fset, value.fdel) if type(fn) is FunctionType
++            )
++        else:
++            for base in type.__getattribute__(type(value), "__mro__"):
++                namespace = type.__getattribute__(base, "__dict__")
++                functions.extend(
++                    fn
++                    for name in ("__call__", "__get__")
++                    if type(fn := namespace.get(name)) is FunctionType
++                )
++    return tuple(functions)
++
++
++def _capture_owned_clock_callbacks(value: object, names: tuple[str, ...]) -> tuple[Any, ...]:
++    """Capture fixed injected callback lookup; ordinary mutable clock DATA stays free.
++
++    This tuple has no issuance authority. Only a real original constructor/bind
++    can retain it inside that producer's private weakly registered origin.
++    """
++    kind = type(value)
++    mro = (
++        type.__getattribute__(kind, "__mro__"),
++        type.__getattribute__(value, "__mro__") if isinstance(value, type) else None,
++    )
++    lookup = (*names, "__getattribute__", "__getattr__", "__dict__")
++    roots = tuple(
++        (base, tuple((name, name in scope, scope.get(name)) for name in lookup))
++        for base in (*mro[0], *(mro[1] or ()))
++        for scope in (type.__getattribute__(base, "__dict__"),)
++    )
++    descriptor = next(
++        (
++            entry
++            for _base, entries in roots
++            for name, present, entry in entries
++            if name == "__dict__" and present
++        ),
++        None,
++    )
++    storage = None if descriptor is None else descriptor.__get__(value, kind)
++    if storage is not None and (
++        type(storage) not in (dict, MappingProxyType)
++        or any(type(key) is not str for key in storage)
++    ):
++        raise InvalidCommit("owned Clock exact supplier storage required")
++    own = tuple(
++        (
++            name,
++            storage is not None and name in storage,
++            None if storage is None else storage.get(name),
++        )
++        for name in names
++    )
++    slots = tuple(
++        (name, entry, entry.__get__(value, kind))
++        for _base, entries in roots
++        for name, present, entry in entries
++        if name in names and present and type(entry) is MemberDescriptorType
++    )
++    callbacks = tuple(original for _name, present, original in own if present) + tuple(
++        original for _name, _slot, original in slots
++    )
++    declarations = tuple(
++        entry for _base, entries in roots for _name, present, entry in entries if present
++    )
++    functions = _owned_clock_callback_functions((*callbacks, *declarations))
++    roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++    operands = tuple(
++        (
++            fn.__globals__,
++            fn.__builtins__,
++            name,
++            name in fn.__globals__,
++            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
++        )
++        for fn in functions
++        for name in fn.__code__.co_names
++    )
++    modules = tuple(
++        (
++            module,
++            type(module),
++            vars(module),
++            tuple(
++                (name, name in vars(module), vars(module).get(name))
++                for name in fn.__code__.co_names
++            ),
++        )
++        for fn in functions
++        for name in fn.__code__.co_names
++        for module in (fn.__globals__.get(name),)
++        if type(module) is ModuleType
++    )
++    return value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules
++
++
++def _require_owned_clock_callbacks(snapshot: tuple[Any, ...]) -> None:
++    """Read callback metadata only; no getter is invoked before its definition fence."""
++    value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
++    if (
++        type(value) is not kind
++        or type.__getattribute__(kind, "__mro__") is not mro[0]
++        or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
++        or any(
++            (name in scope) is not present or scope.get(name) is not original
++            for base, entries in roots
++            for scope in (type.__getattribute__(base, "__dict__"),)
++            for name, present, original in entries
++        )
++        or any(
++            fn.__code__ is not code
++            or fn.__globals__ is not namespace
++            or fn.__closure__ is not closure
++            or fn.__defaults__ is not defaults
++            or fn.__kwdefaults__ is not keywords
++            or any(
++                cell.cell_contents is not original
++                for cell, original in zip(closure or (), cells, strict=True)
++            )
++            for fn, code, namespace, closure, cells, defaults, keywords in roles
++        )
++        or any(
++            (name in namespace) is not present
++            or (
++                namespace.get(name) is not original
++                if present
++                else builtin.get(name) is not original
++            )
++            for namespace, builtin, name, present, original in operands
++        )
++        or any(
++            type(module) is not expected
++            or vars(module) is not namespace
++            or any(
++                (name in namespace) is not present or namespace.get(name) is not original
++                for name, present, original in entries
++            )
++            for module, expected, namespace, entries in modules
++        )
++    ):
++        raise InvalidCommit("owned Clock original supplier callbacks required")
++    current = None if descriptor is None else descriptor.__get__(value, kind)
++    if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
++        raise InvalidCommit("owned Clock original supplier storage changed")
++    storage = current
++    if (
++        (storage is not None and any(type(key) is not str for key in storage))
++        or any(
++            (storage is not None and name in storage) is not present
++            or (storage is not None and storage.get(name) is not original)
++            for name, present, original in own
++        )
++        or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
++    ):
++        raise InvalidCommit("owned Clock original supplier operation shadowed")
++
++
++def _build_owned_clock_issued(values: tuple[Any, ...]) -> Callable[[object], tuple[Any, Any]]:
++    (
++        carrier,
++        error,
++        expected_fields,
++        kind,
++        method_type,
++        raw_any,
++        raw_dict,
++        raw_get,
++        raw_set,
++        raw_str,
++        raw_tuple,
++        raw_type,
++        raw_vars,
++        raw_zip,
++        records,
++        prober_fields,
++        _require_callbacks,
++    ) = values
++
++    def issued(controller: object) -> tuple[Any, Any]:
++        if raw_type(controller) is not kind:
++            raise error("owned Clock exact original controller required")
++        storage = raw_get(controller, "__dict__")
++        if (
++            raw_type(storage) is not raw_dict
++            or raw_any(raw_type(name) is not raw_str for name in storage)
++            or raw_set(storage) != expected_fields
++        ):
++            raise error("owned Clock original controller storage changed")
++        row = records.get(controller)
++        origin = storage.get("_publication_origin")
++        if (
++            row is None
++            or row[0]() is not origin
++            or raw_type(origin) is not method_type
++            or (origin.__func__ is not carrier)
++        ):
++            raise error("owned Clock original controller issuance required")
++        captured = origin.__self__
++        if (
++            raw_type(captured) is not raw_tuple
++            or raw_any(
++                (
++                    storage.get(name) is not value
++                    for name, value in raw_zip(
++                        ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"),
++                        captured[:6],
++                        strict=True,
++                    )
++                )
++            )
++            or raw_type(captured[0]) is not captured[8]
++            or (raw_vars(captured[8]).get("__dict__") is not captured[9])
++            or (captured[9].__get__(captured[0], captured[8]) is not captured[7])
++            or (captured[7].get("_publication") is not captured[6])
++            or (raw_get(captured[5], "__dict__") is not captured[10])
++            or raw_any(raw_type(name) is not raw_str for name in captured[10])
++            or (raw_set(captured[10]) != prober_fields)
++            or (captured[10].get("_clock") is not captured[2])
++            or (captured[10].get("_policy") is not captured[11])
++        ):
++            raise error("owned Clock original producer collaborators changed")
++        _require_callbacks(captured[12])
++        _require_callbacks(captured[13])
++        return (captured, row)
++
++    return issued
++
++
++def _build_owned_clock_capture(values: tuple[Any, ...]) -> Callable[[object], _Root]:
++    error, issued, raw_get, raw_type, records, root_type = values
++
++    def capture(controller: object) -> _Root:
++        captured, _row = issued(controller)
++        with captured[6]:
++            base: _Root = captured[7]["_root"]
++            row = records.get(controller)
++            if (
++                raw_type(base) is not root_type
++                or row is None
++                or row[0]() is not raw_get(controller, "_publication_origin")
++                or (row[1] is not base.clock)
++            ):
++                raise error("owned Clock genuine current producer publication required")
++            return base
++
++    return capture
++
++
++def _build_owned_clock_require(values: tuple[Any, ...]) -> Callable[[object, object, object], bool]:
++    error, issued, originals, originals_code, owned_type, raw_type, records, root_type, scope = (
++        values
++    )
++
++    def require(controller: object, repository: object, owned: object) -> bool:
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        captured, _row = issued(controller)
++        if captured[0] is not repository or raw_type(owned) is not owned_type:
++            raise error("owned Clock exact original publication required")
++        with captured[6]:
++            current = captured[7]["_root"]
++            row = records.get(controller)
++            if raw_type(current) is not root_type or row is None:
++                raise error("owned Clock exact original root required")
++            return row[1] is owned and current.clock is owned
++
++    return require
++
++
++def _build_owned_clock_constructor(
++    values: tuple[Any, ...],
++) -> Callable[[OwnedClockController, NativeRiskRepository, OwnedClockConfig], None]:
++    (
++        _copy_config,
++        _copy_policy,
++        _estimator,
++        _native,
++        carrier,
++        error,
++        kind,
++        method_type,
++        originals,
++        originals_code,
++        owned_type,
++        raw_hasattr,
++        raw_type,
++        raw_vars,
++        records,
++        root_type,
++        scope,
++        raw_setattr,
++        type_error,
++        weak_ref,
++        raw_get,
++        _capture_callbacks,
++    ) = values
++
++    def construct(
++        self: OwnedClockController, repository: NativeRiskRepository, config: OwnedClockConfig
++    ) -> None:
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        if raw_type(self) is not kind or self in records:
++            raise type_error("the repository constructs its one fixed clock controller")
++        if not _native(repository) or raw_hasattr(repository, "_clock_controller"):
++            raise type_error("the repository constructs its one fixed clock controller")
++        configured = _copy_config(config)
++        self._repository = repository
++        self._source = configured.source
++        self._clock = configured.clock
++        self._time_source = configured.time_source
++        self._policy = _copy_policy(configured.policy)
++        self._prober = _estimator(self._clock, _copy_policy(self._policy))
++        repository_type = raw_type(repository)
++        descriptor = raw_vars(repository_type)["__dict__"]
++        repository_storage = descriptor.__get__(repository, repository_type)
++        prober_storage = raw_get(self._prober, "__dict__")
++        origin = method_type(
++            carrier,
++            (
++                repository,
++                self._source,
++                self._clock,
++                self._time_source,
++                self._policy,
++                self._prober,
++                repository_storage["_publication"],
++                repository_storage,
++                repository_type,
++                descriptor,
++                prober_storage,
++                prober_storage["_policy"],
++                _capture_callbacks(self._clock, ("monotonic_ns", "now_utc_ns", "now_utc")),
++                _capture_callbacks(self._time_source, ("server_time_ms",)),
++            ),
++        )
++        raw_setattr(self, "_publication_origin", origin)
++        with repository_storage["_publication"]:
++            initial = repository_storage["_root"]
++            if raw_type(initial) is not root_type or raw_type(initial.clock) is not owned_type:
++                raise error("owned Clock exact original initial root required")
++            records[self] = (weak_ref(origin), initial.clock)
++
++    return construct
++
++
++def _build_owned_clock_probe_once(
++    values: tuple[Any, ...],
++) -> Callable[[OwnedClockController], Awaitable[ClockProbeInstalled | ClockInstallStale]]:
++    _installed: type[ClockProbeInstalled]
++    _stale: type[ClockInstallStale]
++    (
++        _copy_sample,
++        _installed,
++        _owned,
++        _root,
++        _snapshot,
++        _stale,
++        _view,
++        capture,
++        error,
++        issued,
++        originals,
++        originals_code,
++        records,
++        scope,
++        _probe_start,
++        _probe_finish,
++    ) = values
++
++    async def probe_once(self: OwnedClockController) -> ClockProbeInstalled | ClockInstallStale:
++        """Measure off-lock and install only against the actual whole predecessor."""
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        captured, _row = issued(self)
++        base = capture(self)
++        probe_start = _probe_start(captured[5])
++        server_time_ms = await captured[3].server_time_ms()
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        issued(self)
++        measured = _probe_finish(captured[5], probe_start, server_time_ms)
++        sample = _copy_sample(measured)
++        retained = (*base.clock.snapshot.samples, sample)[-captured[4].sample_count :]
++        owned = _owned(
++            captured[1], _snapshot(policy=captured[4], samples=retained, invalidated=False)
++        )
++        candidate = _root(
++            base.head, base.books, base.receipts, base.contexts, base.records, owned, base.market
++        )
++        installed = _installed(sample, _view(owned.source, owned.snapshot))
++        stale = _stale(sample)
++        with captured[6]:
++            if captured[7]["_root"] is base:
++                issued(self)
++                captured[7]["_root"] = candidate
++                records[self] = (_row[0], owned)
++                published = True
++            else:
++                published = False
++        return installed if published else stale
++
++    return probe_once
++
++
++def _build_owned_clock_invalidate(
++    values: tuple[Any, ...],
++) -> Callable[[OwnedClockController], ClockSourceView]:
++    _view: type[ClockSourceView]
++    (
++        _owned,
++        _root,
++        _snapshot,
++        _view,
++        error,
++        issued,
++        originals,
++        originals_code,
++        raw_type,
++        records,
++        root_type,
++        scope,
++    ) = values
++
++    def invalidate(self: OwnedClockController) -> ClockSourceView:
++        """Publish invalidation over latest financial references; never drop control."""
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        captured, _row = issued(self)
++        owned = _owned(captured[1], _snapshot(policy=captured[4], samples=(), invalidated=True))
++        returned = _view(owned.source, owned.snapshot)
++        with captured[6]:
++            latest = captured[7]["_root"]
++            row = records.get(self)
++            if raw_type(latest) is not root_type or row is None or row[1] is not latest.clock:
++                raise error("owned Clock genuine current producer publication required")
++            captured[7]["_root"] = _root(
++                latest.head,
++                latest.books,
++                latest.receipts,
++                latest.contexts,
++                latest.records,
++                owned,
++                latest.market,
++            )
++            records[self] = (_row[0], owned)
++        return returned
++
++    return invalidate
++
++
++def _build_owned_clock_controller_check(
++    values: tuple[Any, ...],
++) -> Callable[[object, object], None]:
++    error, issued, originals, originals_code, scope = values
++
++    def require_controller(controller: object, repository: object) -> None:
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error("owned Clock original provenance checker changed")
++        originals()
++        captured, _row = issued(controller)
++        if captured[0] is not repository:
++            raise error("owned Clock original controller owner required")
++
++    return require_controller
++
++
++def _complete_owned_clock_publications(
++    _builders: tuple[Callable[[tuple[Any, ...]], Any], ...] = (
++        _build_owned_clock_issued,
++        _build_owned_clock_capture,
++        _build_owned_clock_require,
++        _build_owned_clock_constructor,
++        _build_owned_clock_probe_once,
++        _build_owned_clock_invalidate,
++        _build_owned_clock_controller_check,
++    ),
++) -> tuple[Callable[[object, object, object], bool], Callable[[object, object], None]]:
++    require_controller: Callable[[object, object], None]
++    require: Callable[[object, object, object], bool]
++    raw_setattr = setattr
++    "Close the original producers over private weak publication provenance."
++    scope = globals()
++    modules, sys_scope = (sys.modules, vars(sys))
++    module, module_type = (modules[__name__], type(sys))
++    clock_module, clock_scope = (
++        modules["trader_domain.clock"],
++        ClockOffsetEstimator.__init__.__globals__,
++    )
++    kind, raw_type, raw_vars, raw_get = (OwnedClockController, type, vars, object.__getattribute__)
++    policy_base, policy_validate, policy_dump, policy_fields, policy_fget, policy_field_type = (
++        clock_scope["ClockOffsetPolicy"].__mro__[1],
++        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_validate"],
++        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_dump"],
++        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_fields"],
++        raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_fields"].fget,
++        raw_type(raw_vars(clock_scope["ClockOffsetPolicy"].__mro__[1])["model_fields"]),
++    )
++    (
++        (raw_any, raw_dict, raw_tuple, raw_zip),
++        (raw_len, raw_hasattr, type_error),
++        (raw_set, raw_str, function_type),
++        (method_type, weak_ref),
++        error,
++    ) = (
++        (any, dict, tuple, zip),
++        (len, hasattr, TypeError),
++        (frozenset, str, FunctionType),
++        (MethodType, ref),
++        InvalidCommit,
++    )
++    root_type, owned_type = (_Root, _OwnedClock)
++    _owned, _root = (_OwnedClock, _Root)
++    _capture_callbacks, _require_callbacks = (
++        _capture_owned_clock_callbacks,
++        _require_owned_clock_callbacks,
++    )
++    _copy_config, _copy_policy = (_copy_clock_config, _copy_clock_policy)
++    _copy_sample, _snapshot = (_copy_clock_sample, _new_clock_snapshot)
++    _estimator, _view, _probe_start, _probe_finish = (
++        ClockOffsetEstimator,
++        ClockSourceView,
++        vars(ClockOffsetEstimator)["_probe_start"],
++        vars(ClockOffsetEstimator)["_probe_finish"],
++    )
++    _installed, _stale, _native = (ClockProbeInstalled, ClockInstallStale, is_native_repository)
++    records: WeakKeyDictionary[Any, tuple[ref[MethodType], _OwnedClock]] = WeakKeyDictionary()
++    prober_fields, expected_fields = (
++        raw_set(("_clock", "_policy", "_samples", "_invalidated")),
++        raw_set(
++            (
++                "_repository",
++                "_source",
++                "_clock",
++                "_time_source",
++                "_policy",
++                "_prober",
++                "_publication_origin",
++            )
++        ),
++    )
++
++    def carrier(_originals: object) -> None:
++        raise error("owned Clock publication origin is not a callable operation")
++
++    def originals() -> None:
++        if (
++            raw_vars(policy_base).get("model_dump") is not policy_dump
++            or raw_vars(policy_base).get("model_fields") is not policy_fields
++            or raw_type(policy_fields) is not policy_field_type
++            or (raw_vars(policy_base).get("model_validate") is not policy_validate)
++            or (scope.get("_require_owned_clock_controller") is not require_controller)
++            or (modules.get("trader_domain.clock") is not clock_module)
++            or (raw_type(clock_module) is not module_type)
++            or (raw_vars(clock_module) is not clock_scope)
++            or (raw_type(module) is not module_type)
++            or (sys_scope.get("modules") is not modules)
++            or (modules.get("trader.risk.memory_store") is not module)
++            or (raw_vars(module) is not scope)
++            or (scope.get("OwnedClockController") is not kind)
++            or (scope.get("_require_owned_clock_publication") is not require)
++            or raw_any((scope.get(name) is not value for name, value in aliases))
++            or raw_any(
++                (
++                    raw_len(raw_vars(owner)) != raw_len(layout)
++                    or raw_any((raw_vars(owner).get(name) is not value for name, value in layout))
++                    or owner.__mro__ is not mro
++                    for owner, layout, mro in classes
++                )
++            )
++            or raw_any(
++                (
++                    fn.__code__ is not code
++                    or fn.__globals__ is not namespace
++                    or fn.__closure__ is not closure
++                    or (fn.__defaults__ is not defaults)
++                    or (fn.__kwdefaults__ is not keywords)
++                    or raw_any(
++                        (
++                            cell.cell_contents is not value
++                            for cell, value in raw_zip(closure or (), cells, strict=True)
++                        )
++                    )
++                    for fn, code, namespace, closure, cells, defaults, keywords in functions
++                )
++            )
++            or raw_any(
++                (
++                    (name in namespace) is not present
++                    or (
++                        namespace.get(name) is not value
++                        if present
++                        else builtin.get(name) is not value
++                    )
++                    for namespace, builtin, name, present, value in operands
++                )
++            )
++            or (raw_get(policy_fields, "fget") is not policy_fget)
++        ):
++            raise error("owned Clock original publication definitions required")
++
++    originals_code = originals.__code__
++    issued = _builders[0](
++        (
++            carrier,
++            error,
++            expected_fields,
++            kind,
++            method_type,
++            raw_any,
++            raw_dict,
++            raw_get,
++            raw_set,
++            raw_str,
++            raw_tuple,
++            raw_type,
++            raw_vars,
++            raw_zip,
++            records,
++            prober_fields,
++            _require_callbacks,
++        )
++    )
++    capture = _builders[1]((error, issued, raw_get, raw_type, records, root_type))
++    require = _builders[2](
++        (error, issued, originals, originals_code, owned_type, raw_type, records, root_type, scope)
++    )
++    require_controller = _builders[6]((error, issued, originals, originals_code, scope))
++    construct = _builders[3](
++        (
++            _copy_config,
++            _copy_policy,
++            _estimator,
++            _native,
++            carrier,
++            error,
++            kind,
++            method_type,
++            originals,
++            originals_code,
++            owned_type,
++            raw_hasattr,
++            raw_type,
++            raw_vars,
++            records,
++            root_type,
++            scope,
++            raw_setattr,
++            type_error,
++            weak_ref,
++            raw_get,
++            _capture_callbacks,
++        )
++    )
++    probe_once = _builders[4](
++        (
++            _copy_sample,
++            _installed,
++            _owned,
++            _root,
++            _snapshot,
++            _stale,
++            _view,
++            capture,
++            error,
++            issued,
++            originals,
++            originals_code,
++            records,
++            scope,
++            _probe_start,
++            _probe_finish,
++        )
++    )
++    invalidate = _builders[5](
++        (
++            _owned,
++            _root,
++            _snapshot,
++            _view,
++            error,
++            issued,
++            originals,
++            originals_code,
++            raw_type,
++            records,
++            root_type,
++            scope,
++        )
++    )
++    for name, fn in (
++        ("__init__", construct),
++        ("probe_once", probe_once),
++        ("invalidate", invalidate),
++    ):
++        fn.__name__, fn.__qualname__ = (name, "OwnedClockController." + name)
++        setattr(kind, name, fn)
++    dependencies = (
++        _copy_config,
++        _copy_policy,
++        _copy_sample,
++        _snapshot,
++        _native,
++        clock_scope["_offset_allowance_ns"],
++        _capture_owned_clock_callbacks,
++        _require_owned_clock_callbacks,
++        _owned_clock_callback_functions,
++        ClockSourceView.__post_init__.__globals__["_copy_clock_snapshot"],
++        ClockSourceView.__post_init__.__globals__["_copy_clock_view"],
++        policy_validate.__func__,
++        policy_dump,
++        policy_fget.__func__,
++    )
++    inspected = (
++        kind,
++        root_type,
++        owned_type,
++        OwnedClockConfig,
++        ClockOffsetSnapshot,
++        ClockSourceView,
++        ClockProbeInstalled,
++        ClockInstallStale,
++        ClockOffsetEstimator,
++        clock_scope["_ProbeStart"],
++        clock_scope["OffsetSample"],
++        clock_scope["ClockOffsetPolicy"],
++        clock_scope["SampleRejectedError"],
++        clock_scope["OffsetReason"],
++        policy_field_type,
++    )
++    for owner in inspected:
++        vars(copyreg)["_slotnames"](owner)
++    classes = raw_tuple(
++        (owner, raw_tuple(raw_vars(owner).items()), owner.__mro__) for owner in inspected
++    )
++    functions: list[Any] = []
++    operations: list[Any] = [
++        require_controller,
++        carrier,
++        construct,
++        probe_once,
++        invalidate,
++        issued,
++        capture,
++        require,
++        originals,
++        *dependencies,
++    ]
++    for owner in inspected:
++        for value in raw_vars(owner).values():
++            if raw_type(value) is function_type:
++                operations.append(value)
++            elif raw_type(value) in (staticmethod, classmethod):
++                operations.append(value.__func__)
++            elif raw_type(value) is property:
++                operations.extend(
++                    fn for fn in (value.fget, value.fset, value.fdel) if fn is not None
++                )
++    operands = raw_tuple(
++        (
++            fn.__globals__,
++            fn.__builtins__,
++            name,
++            name in fn.__globals__,
++            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
++        )
++        for fn in operations
++        for name in fn.__code__.co_names
++    )
++    aliases = raw_tuple(
++        (name, scope[name])
++        for name in (
++            "_Root",
++            "_OwnedClock",
++            "OwnedClockConfig",
++            "ClockOffsetSnapshot",
++            "ClockSourceView",
++            "ClockProbeInstalled",
++            "ClockInstallStale",
++            "ClockOffsetEstimator",
++            "_copy_clock_config",
++            "_copy_clock_policy",
++            "_copy_clock_sample",
++            "_new_clock_snapshot",
++            "is_native_repository",
++            "InvalidCommit",
++            "_capture_owned_clock_callbacks",
++            "_require_owned_clock_callbacks",
++            "_owned_clock_callback_functions",
++        )
++    )
++    functions.extend(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            raw_tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in operations
++    )
++    return (require, require_controller)
++
++
++_require_owned_clock_publication, _require_owned_clock_controller = (
++    _complete_owned_clock_publications()
++)
++del _complete_owned_clock_publications
++del (
++    _build_owned_clock_issued,
++    _build_owned_clock_capture,
++    _build_owned_clock_require,
++    _build_owned_clock_constructor,
++    _build_owned_clock_probe_once,
++    _build_owned_clock_invalidate,
++    _build_owned_clock_controller_check,
++)
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -87,6 +87,8 @@
+     _receipt,
+     _replayed_context,
+     _request,
++    _require_owned_clock_controller,
++    _require_owned_clock_publication,
+     _Root,
+     _stamp,
+     _state_audit,
+@@ -2774,6 +2776,8 @@
+         (name, operation, operation.__code__, operation.__globals__)
+         for name in (
+             "_system_execution_current",
++            "_require_owned_clock_controller",
++            "_require_owned_clock_publication",
+             "_protection_risk_operation",
+             "_native_paper_economic_access",
+             "_bind_system_execution",
+@@ -2806,6 +2810,8 @@
+             "_operating_runtime_operations",
+             "_operating_preparation_current",
+             "_protection_risk_operation",
++            "_require_owned_clock_controller",
++            "_require_owned_clock_publication",
+         }
+     )
+     for kind in (
+@@ -3329,6 +3335,7 @@
+         operating_state: object | None = None,
+         operating_deadline_ns: int | None = None,
+     ) -> None:
++        _system_execution_originals()
+         task = asyncio.current_task()
+         if (
+             seal is not _NATIVE_PAPER_WORK_SEAL
+@@ -3341,7 +3348,11 @@
+         _stamp(expected)  # Original strict coordinates; retain original capture identity below.
+         before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
+         if (
+-            (unit is None and expected != owner._current(before, RiskBook.PAPER))  # noqa: SLF001 -- Original current-stamp condition, preserved for every original work kind.
++            not (
++                unit is None
++                or _require_owned_clock_publication(owner._clock_controller, owner, before.clock)  # noqa: SLF001 -- Original same-owner Clock provenance.
++            )
++            or (unit is None and expected != owner._current(before, RiskBook.PAPER))  # noqa: SLF001 -- Original current-stamp condition, preserved for every original work kind.
+             or (
+                 (operating_state is not None or operating_deadline_ns is not None)
+                 and not _require_native_paper_system_execution(
+@@ -3788,6 +3799,7 @@
+     def _check_lifetime(self, *, caller: bool) -> _Root:
+         _system_execution_originals()
+         NativePaperWork._issued(self)
++        _require_owned_clock_controller(self._controller, self._owner)
+         if self._kind is NativePaperWorkKind.ENTRY:
+             self.entry(caller=caller)
+         if self._kind is NativePaperWorkKind.JOURNAL:
+@@ -3854,7 +3866,7 @@
+             and current.receipts is before.receipts
+             and current.contexts is before.contexts
+             and current.records is before.records
+-            and current.clock is before.clock
++            and _require_owned_clock_publication(self._controller, self._owner, current.clock)
+         )
+ 
+     def check(self, *, caller: bool) -> None:
+--- a/src/trader/admin/ctl/clock_service.py
++++ b/src/trader/admin/ctl/clock_service.py
+@@ -6,11 +6,15 @@
+ Supplied transport/clock/budgets are borrowed; only probe sessions are owned.
+ """
+ 
++import copyreg
++import sys
+ from asyncio import Lock, current_task
+-from collections.abc import Callable, Mapping
++from collections.abc import Awaitable, Callable, Mapping
+ from contextvars import ContextVar, Token
+ from dataclasses import dataclass
+-from typing import Protocol
++from types import FunctionType, MethodType
++from typing import Any, Protocol
++from weakref import WeakKeyDictionary, ref
+ 
+ from trader.adapters.base.transport import (
+     HttpSession,
+@@ -42,7 +46,15 @@
+     _copy_clock_policy,
+ )
+ from trader.risk.durable_repository import DurableRiskRepository
+-from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
++from trader.risk.memory_store import (
++    InvalidCommit,
++    MemoryRiskRepository,
++    OwnedClockController,
++    _capture_owned_clock_callbacks,
++    _owned_clock_callback_functions,
++    _require_owned_clock_callbacks,
++    _require_owned_clock_controller,
++)
+ from trader.store.repos.risk_publication import RiskPublicationRepository
+ from trader_domain.clock import (
+     MAX_CONSECUTIVE_FAILURES,
+@@ -781,3 +793,1519 @@
+ 
+ 
+ _PAPER_SERVICE_PARTS_ORIGINALS = _complete_paper_service_parts()
++
++
++def _provider_base_values() -> tuple[Any, ...]:
++    """Complete fixed provider construction and its actual active calibration family."""
++    scope = globals()
++    raw_type, raw_get, raw_vars = (type, object.__getattribute__, vars)
++    raw_any, raw_tuple, raw_id, raw_zip = (any, tuple, id, zip)
++    raw_len, raw_dict, raw_set, raw_str = (len, dict, frozenset, str)
++    method_type, function_type, weak_ref = (MethodType, FunctionType, ref)
++    error = InvalidCommit
++    provider_type, operation_type, service_type = (_Provider, _Operation, _BinanceClockService)
++    rest_type, metered_type, market_type, client_type = (
++        RestTimeSource,
++        MeteredRest,
++        BinanceMarketClient,
++        ReadClient,
++    )
++    (probe_type,) = (_TimeProbe,)
++    clock_owner_type = OwnedClockController
++    task_now = current_task
++    capture_callbacks, require_callbacks = (
++        _capture_owned_clock_callbacks,
++        _require_owned_clock_callbacks,
++    )
++    helper_functions = (_owned_clock_callback_functions, capture_callbacks, require_callbacks)
++    require_controller = _require_owned_clock_controller
++    provider_init, provider_bind = (provider_type.__init__, provider_type.bind)
++    provider_reject, provider_begin = (provider_type.reject_reentry, provider_type.begin)
++    provider_activate, provider_pause, provider_end = (
++        provider_type.activate,
++        provider_type.pause,
++        provider_type.end,
++    )
++    service_init = service_type.__init__
++    original_read_time = raw_vars(service_type)["_read_time"]
++    parse_failure = ParseFailure
++    exchange_error, classified, outcome_class = (ExchangeReadError, ClassifiedOutcome, OutcomeClass)
++    probe_init = probe_type.__init__
++    probe_server = probe_type.server_time_ms
++    probe_warm = probe_type.warm_up
++    read_send = raw_vars(client_type)["_send"]
++    read_request, read_signed, read_admit, read_interpret = (
++        raw_vars(client_type)["_request"],
++        raw_vars(client_type)["_signed"],
++        raw_vars(client_type)["_admit"],
++        raw_vars(client_type)["_interpret"],
++    )
++    market_translate, market_fail, market_whole = (
++        raw_vars(market_type)["_translate"],
++        raw_vars(market_type)["_fail"],
++        raw_vars(market_type)["_whole"],
++    )
++    meter_note = raw_vars(metered_type)["_note"]
++    rest_scope, market_scope = (
++        rest_type.server_time_ms.__globals__,
++        raw_vars(market_type)["_get"].__globals__,
++    )
++    market_error, time_error, aborting_faults = (
++        rest_scope["MarketRestError"],
++        rest_scope["TimeSourceError"],
++        rest_scope["_ABORTING_FAULTS"],
++    )
++    read_error, transport_closed = (
++        market_scope["ExchangeReadError"],
++        market_scope["TransportClosedError"],
++    )
++    market_fault, no_endpoint, transport_rule = (
++        market_scope["MarketRestFault"],
++        market_scope["RULE_NOT_IN_TABLE"],
++        market_scope["RULE_TRANSPORT_CLOSED"],
++    )
++    market_endpoints = market_scope["MARKET_ENDPOINTS"]
++    endpoint, parse_time, host_fapi = (
++        SERVER_TIME,
++        parse_server_time,
++        MeteredRest.fetch_server_time.__globals__["HOST_FAPI"],
++    )
++    modules, sys_scope, module_type = (sys.modules, vars(sys), type(sys))
++    module = modules[__name__]
++    records: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
++    required_fields = raw_set(
++        ("_owner", "_sync", "_operation", "_reading", "_provider_origin", "_provider_binding")
++    )
++    classes: list[Any] = []
++    roles: list[Any] = []
++    operands: list[Any] = []
++    aliases = (
++        ("_Provider", _Provider),
++        ("_Operation", _Operation),
++        ("_BinanceClockService", _BinanceClockService),
++        ("RestTimeSource", RestTimeSource),
++        ("MeteredRest", MeteredRest),
++        ("BinanceMarketClient", BinanceMarketClient),
++        ("ReadClient", ReadClient),
++        ("_TimeProbe", _TimeProbe),
++        ("_capture_owned_clock_callbacks", _capture_owned_clock_callbacks),
++        ("_require_owned_clock_callbacks", _require_owned_clock_callbacks),
++        ("_owned_clock_callback_functions", _owned_clock_callback_functions),
++        ("_require_owned_clock_controller", _require_owned_clock_controller),
++    )
++    return (
++        scope,
++        raw_type,
++        raw_get,
++        raw_vars,
++        raw_any,
++        raw_tuple,
++        raw_id,
++        raw_zip,
++        raw_len,
++        raw_dict,
++        raw_set,
++        raw_str,
++        method_type,
++        function_type,
++        weak_ref,
++        error,
++        provider_type,
++        operation_type,
++        service_type,
++        rest_type,
++        metered_type,
++        market_type,
++        client_type,
++        probe_type,
++        clock_owner_type,
++        task_now,
++        capture_callbacks,
++        require_callbacks,
++        helper_functions,
++        require_controller,
++        provider_init,
++        provider_bind,
++        provider_reject,
++        provider_begin,
++        provider_activate,
++        provider_pause,
++        provider_end,
++        service_init,
++        original_read_time,
++        parse_failure,
++        exchange_error,
++        classified,
++        outcome_class,
++        probe_init,
++        probe_server,
++        probe_warm,
++        read_send,
++        read_request,
++        read_signed,
++        read_admit,
++        read_interpret,
++        market_translate,
++        market_fail,
++        market_whole,
++        meter_note,
++        rest_scope,
++        market_scope,
++        market_error,
++        time_error,
++        aborting_faults,
++        read_error,
++        transport_closed,
++        market_fault,
++        no_endpoint,
++        transport_rule,
++        market_endpoints,
++        endpoint,
++        parse_time,
++        host_fapi,
++        modules,
++        sys_scope,
++        module_type,
++        module,
++        records,
++        required_fields,
++        classes,
++        roles,
++        operands,
++        aliases,
++    )
++
++
++def _provider_make_read(values: tuple[Any, ...]) -> Callable[[], Awaitable[int]]:
++    (
++        guard,
++        bound,
++        provider,
++        operation_row,
++        operation,
++        service_origin,
++        self,
++        raw_type,
++        method_type,
++        callback,
++        original_read_time,
++        client_get,
++        session,
++        parse_time,
++        parse_failure,
++        exchange_error,
++        endpoint,
++        classified,
++        outcome_class,
++        session_snapshot,
++        require_callbacks,
++    ) = values
++
++    async def read_time() -> int:
++        guard()
++        bound(provider)
++        operation_row(provider, operation)
++        service_origin(self, provider)
++        if session_snapshot is not None:
++            require_callbacks(session_snapshot)
++        if raw_type(callback) is method_type and callback.__func__ is original_read_time:
++            values = bound(provider)
++            payload = await client_get(provider, values[4], session)
++            guard()
++            bound(provider)
++            try:
++                value: int = parse_time(payload)
++            except parse_failure as failure:
++                raise exchange_error(
++                    endpoint.name, classified(outcome_class.INDETERMINATE, f"parse:{failure}", 200)
++                ) from None
++        else:
++            value = await callback(session)
++        guard()
++        bound(provider)
++        operation_row(provider, operation)
++        service_origin(self, provider)
++        return value
++
++    return read_time
++
++
++def _provider_build_carrier(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (error,) = values
++
++    def carrier(_value: object) -> None:
++        raise error("clock provider origin is not a callable operation")
++
++    return carrier
++
++
++def _provider_build_originals(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        raw_any,
++        aliases,
++        error,
++        raw_type,
++        module,
++        module_type,
++        sys_scope,
++        modules,
++        raw_vars,
++        scope,
++        classes,
++        raw_len,
++        roles,
++        raw_zip,
++        operands,
++    ) = values
++
++    def originals() -> None:
++        if raw_any((scope.get(name) is not value for name, value in aliases)):
++            raise error("clock provider original aliases required")
++        if (
++            raw_type(module) is not module_type
++            or sys_scope.get("modules") is not modules
++            or modules.get("trader.admin.ctl.clock_service") is not module
++            or (raw_vars(module) is not scope)
++        ):
++            raise error("clock provider original module required")
++        for owner, layout, mro in classes:
++            now = raw_vars(owner)
++            if (
++                raw_len(now) != raw_len(layout)
++                or owner.__mro__ is not mro
++                or raw_any((now.get(name) is not value for name, value in layout))
++            ):
++                raise error("clock provider original class required")
++        for fn, code, namespace, closure, cells, defaults, keywords in roles:
++            if (
++                fn.__code__ is not code
++                or fn.__globals__ is not namespace
++                or fn.__closure__ is not closure
++                or (fn.__defaults__ is not defaults)
++                or (fn.__kwdefaults__ is not keywords)
++                or raw_any(
++                    (
++                        cell.cell_contents is not value
++                        for cell, value in raw_zip(closure or (), cells, strict=True)
++                    )
++                )
++            ):
++                raise error("clock provider original defining operation required")
++        for namespace, builtin, name, present, value in operands:
++            if (name in namespace) is not present or (
++                namespace.get(name) is not value if present else builtin.get(name) is not value
++            ):
++                raise error("clock provider original consumed operand required")
++
++    return originals
++
++
++def _provider_build_guard(values: tuple[Any, ...]) -> Callable[..., Any]:
++    originals, original_code, scope, error = values
++
++    def guard() -> None:
++        if originals.__code__ is not original_code or originals.__globals__ is not scope:
++            raise error("clock provider original definition checker required")
++        originals()
++
++    return guard
++
++
++def _provider_build_issued(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        raw_type,
++        provider_type,
++        error,
++        raw_get,
++        raw_dict,
++        raw_any,
++        raw_set,
++        required_fields,
++        records,
++        method_type,
++        carrier,
++        raw_str,
++    ) = values
++
++    def issued(provider_value: object) -> tuple[Any, Any, Any, Any]:
++        provider: Any = provider_value
++        if raw_type(provider) is not provider_type:
++            raise error("clock provider original instance required")
++        own = raw_get(provider, "__dict__")
++        if (
++            raw_type(own) is not raw_dict
++            or raw_any(raw_type(name) is not raw_str for name in own)
++            or raw_set(own) != required_fields
++        ):
++            raise error("clock provider original storage required")
++        row = records.get(provider)
++        origin = own["_provider_origin"]
++        if (
++            row is None
++            or row[0]() is not origin
++            or raw_type(origin) is not method_type
++            or (origin.__func__ is not carrier)
++        ):
++            raise error("clock provider original construction required")
++        operation, reading, active, services = origin.__self__
++        if own["_operation"] is not operation or own["_reading"] is not reading:
++            raise error("clock provider original ContextVars required")
++        return (operation, reading, active, services)
++
++    return issued
++
++
++def _provider_build_checked_callbacks(values: tuple[Any, ...]) -> Callable[..., Any]:
++    raw_type, error, raw_get, raw_tuple, raw_vars, raw_any, capture_callbacks, function_type = (
++        values
++    )
++
++    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
++        value: Any = value_value
++        kind: Any = kind_value
++        if raw_type(value) is not kind:
++            raise error("clock provider original delegated owner required")
++        own = raw_get(value, "__dict__")
++        names = raw_tuple(
++            (name for name, fn in raw_vars(kind).items() if raw_type(fn) is function_type)
++        )
++        if raw_any(name in own for name in names):
++            raise error("clock provider delegated operation shadowed")
++        snapshot: tuple[Any, ...] = capture_callbacks(value, names)
++        return snapshot
++
++    return checked_callbacks
++
++
++def _provider_build_bound(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        issued,
++        raw_get,
++        records,
++        raw_type,
++        method_type,
++        carrier,
++        error,
++        require_callbacks,
++        require_controller,
++    ) = values
++
++    def bound(provider_value: object) -> tuple[Any, ...]:
++        provider: Any = provider_value
++        issued(provider)
++        own = raw_get(provider, "__dict__")
++        row = records.get(provider)
++        origin = own["_provider_binding"]
++        if (
++            row is None
++            or row[1] is None
++            or row[1]() is not origin
++            or (raw_type(origin) is not method_type)
++            or (origin.__func__ is not carrier)
++        ):
++            raise error("clock provider original binding required")
++        values: tuple[Any, ...] = origin.__self__
++        (
++            owner,
++            sync,
++            metered,
++            market,
++            client,
++            clock,
++            window,
++            transport,
++            settings,
++            callbacks,
++            repository,
++        ) = values
++        for snapshot in callbacks:
++            require_callbacks(snapshot)
++        if (
++            own["_owner"] is not owner
++            or own["_sync"] is not sync
++            or raw_get(sync, "__dict__").get("_rest") is not metered
++            or (raw_get(metered, "__dict__").get("_inner") is not market)
++            or (raw_get(metered, "__dict__").get("_clock") is not clock)
++            or (raw_get(metered, "__dict__").get("_window") is not window)
++            or (raw_get(market, "__dict__").get("_client") is not client)
++            or (raw_get(client, "__dict__").get("_transport") is not transport)
++            or (raw_get(client, "__dict__").get("_settings") is not settings)
++        ):
++            raise error("clock provider original delegated graph required")
++        require_controller(owner, repository)
++        return values
++
++    return bound
++
++
++def _provider_build_operation_row(values: tuple[Any, ...]) -> Callable[..., Any]:
++    issued, raw_id, raw_type, operation_type, task_now, error = values
++
++    def operation_row(provider_value: object, operation_value: object) -> dict[str, Any]:
++        provider: Any = provider_value
++        operation: Any = operation_value
++        context, _reading, active, _services = issued(provider)
++        row = active.get(raw_id(operation))
++        if (
++            raw_type(operation) is not operation_type
++            or row is None
++            or row["operation"] is not operation
++            or (context.get() is not operation)
++            or (operation.task is not row["task"])
++            or (operation.task is not task_now())
++        ):
++            raise error("clock provider original active operation required")
++        checked: dict[str, Any] = row
++        return checked
++
++    return operation_row
++
++
++def _provider_build_service_origin(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        issued,
++        raw_id,
++        raw_get,
++        raw_type,
++        method_type,
++        carrier,
++        error,
++        raw_any,
++        require_callbacks,
++        service_index,
++    ) = values
++
++    def service_origin(
++        service_value: object, provider_value: object = None
++    ) -> tuple[object, Callable[[HttpSession | None], Awaitable[int]]]:
++        service: Any = service_value
++        weak = service_index.get(raw_id(service))
++        if weak is None:
++            raise error("clock provider original service construction required")
++        origin = weak()
++        if raw_type(origin) is not method_type or origin.__func__ is not carrier:
++            raise error("clock provider original service construction required")
++        original_provider, original_fields, read_callback, callback_snapshots = origin.__self__
++        for callback_snapshot in callback_snapshots:
++            require_callbacks(callback_snapshot)
++        _context, _reading, _active, services = issued(original_provider)
++        if services.get(raw_id(service)) is not weak:
++            raise error("clock provider original service membership required")
++        own = raw_get(service, "__dict__")
++        if own.get("_provider_service_origin") is not origin:
++            raise error("clock provider original service storage required")
++        if (provider_value is not None and original_provider is not provider_value) or raw_any(
++            (own.get(name) is not value for name, value in original_fields)
++        ):
++            raise error("clock provider original service binding required")
++        callback: Callable[[HttpSession | None], Awaitable[int]] = read_callback
++        return original_provider, callback
++
++    return service_origin
++
++
++def _provider_build_client_get(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        guard,
++        bound,
++        endpoint,
++        read_request,
++        read_signed,
++        raw_get,
++        read_admit,
++        read_send,
++        read_interpret,
++    ) = values
++
++    async def client_get(provider_value: object, client_value: object, via_value: object) -> object:
++        provider: Any = provider_value
++        client: Any = client_value
++        via: Any = via_value
++        guard()
++        bound(provider)
++        operation = endpoint.name
++        request = read_request(client, operation, endpoint, ())
++        if endpoint.signed:
++            request = read_signed(client, operation, request)
++        budget = raw_get(client, "__dict__")["_budgets"][endpoint.host]
++        ticket = read_admit(client, operation, budget, endpoint, symbol_given=False)
++        response = await read_send(client, operation, budget, ticket, request, via)
++        guard()
++        bound(provider)
++        interpreted: object = read_interpret(client, operation, budget, ticket, response, endpoint)
++        return interpreted
++
++    return client_get
++
++
++def _provider_build_sync_read(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        raw_any,
++        market_endpoints,
++        market_fail,
++        market_fault,
++        no_endpoint,
++        client_get,
++        read_error,
++        guard,
++        bound,
++        market_translate,
++        endpoint,
++        transport_closed,
++        transport_rule,
++        market_whole,
++        meter_note,
++        host_fapi,
++        market_error,
++        time_error,
++        aborting_faults,
++        parse_time,
++    ) = values
++
++    async def sync_read(provider_value: object, values_value: object) -> int:
++        provider: Any = provider_value
++        values: Any = values_value
++        (
++            _owner,
++            _sync,
++            metered,
++            market,
++            client,
++            clock,
++            _window,
++            _transport,
++            _settings,
++            _callbacks,
++            _repository,
++        ) = values
++        try:
++            began = clock.monotonic_ns()
++            if not raw_any(endpoint is row for row in market_endpoints.values()):
++                raise market_fail(
++                    market, market_fault.REJECTED, "unlisted_endpoint", no_endpoint
++                ) from None
++            try:
++                payload = await client_get(provider, client, None)
++            except read_error as failure:
++                guard()
++                bound(provider)
++                raise market_translate(market, endpoint, failure, symbol_given=False) from None
++            except transport_closed:
++                guard()
++                bound(provider)
++                raise market_fail(
++                    market, market_fault.UNREACHABLE, endpoint.name, transport_rule
++                ) from None
++            guard()
++            bound(provider)
++            moment: int = market_whole(market, endpoint, lambda: parse_time(payload))
++            guard()
++            bound(provider)
++            meter_note(metered, host_fapi, began)
++        except market_error as failure:
++            raise time_error(
++                f"the exchange time could not be read: {failure.fault.value}",
++                abort_round=failure.fault in aborting_faults,
++            ) from failure
++        else:
++            return moment
++
++    return sync_read
++
++
++def _provider_build_construct(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        guard,
++        raw_type,
++        provider_type,
++        records,
++        error,
++        provider_init,
++        method_type,
++        carrier,
++        weak_ref,
++        raw_get,
++    ) = values
++
++    class _Constructor:
++        def __init__(self: object) -> None:
++            actual: Any = self
++            guard()
++            if raw_type(actual) is not provider_type or actual in records:
++                raise error("clock provider original constructor required")
++            provider_init(actual)
++            active: dict[int, Any] = {}
++            services: dict[int, Any] = {}
++            own = raw_get(actual, "__dict__")
++            origin = method_type(carrier, (own["_operation"], own["_reading"], active, services))
++            own["_provider_origin"], own["_provider_binding"] = (origin, None)
++            records[actual] = (weak_ref(origin), None)
++
++    return _Constructor.__init__
++
++
++def _provider_build_bind(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        guard,
++        issued,
++        provider_bind,
++        raw_type,
++        clock_owner_type,
++        error,
++        raw_get,
++        require_controller,
++        checked_callbacks,
++        metered_type,
++        market_type,
++        client_type,
++        capture_callbacks,
++        rest_type,
++        method_type,
++        carrier,
++        records,
++        weak_ref,
++    ) = values
++
++    def bind(self_value: object, owner: OwnedClockController, metered: MeteredRest) -> None:
++        self: Any = self_value
++        guard()
++        issued(self)
++        if self._owner is not None or self._sync is not None:
++            provider_bind(self, owner, metered)
++            return
++        if raw_type(owner) is not clock_owner_type:
++            raise error("clock provider exact original controller required")
++        owner_raw = raw_get(owner, "__dict__")
++        require_controller(owner, owner_raw["_repository"])
++        metered_snapshot = checked_callbacks(metered, metered_type)
++        meter_raw = raw_get(metered, "__dict__")
++        market, clock, window = (meter_raw["_inner"], meter_raw["_clock"], meter_raw["_window"])
++        market_snapshot = checked_callbacks(market, market_type)
++        client = raw_get(market, "__dict__")["_client"]
++        client_snapshot = checked_callbacks(client, client_type)
++        client_raw = raw_get(client, "__dict__")
++        transport, settings = (client_raw["_transport"], client_raw["_settings"])
++        callbacks = (
++            metered_snapshot,
++            market_snapshot,
++            client_snapshot,
++            capture_callbacks(clock, ("monotonic_ns", "now_utc_ns", "now_utc")),
++            capture_callbacks(window, ("add",)),
++            capture_callbacks(transport, ("send",)),
++        )
++        provider_bind(self, owner, metered)
++        sync = self._sync
++        sync_snapshot = checked_callbacks(sync, rest_type)
++        origin = method_type(
++            carrier,
++            (
++                owner,
++                sync,
++                metered,
++                market,
++                client,
++                clock,
++                window,
++                transport,
++                settings,
++                (*callbacks, sync_snapshot),
++                owner_raw["_repository"],
++            ),
++        )
++        self._provider_binding = origin
++        records[self] = (records[self][0], weak_ref(origin))
++
++    return bind
++
++
++def _provider_build_reject(values: tuple[Any, ...]) -> Callable[..., Any]:
++    guard, issued, provider_reject = values
++
++    def reject(self_value: object) -> None:
++        self: Any = self_value
++        guard()
++        issued(self)
++        provider_reject(self)
++
++    return reject
++
++
++def _provider_build_begin(values: tuple[Any, ...]) -> Callable[..., Any]:
++    guard, issued, provider_begin, raw_type, operation_type, task_now, error, raw_id = values
++
++    def begin(self_value: object) -> Token[_Operation | None]:
++        self: Any = self_value
++        guard()
++        context, _reading, active, _services = issued(self)
++        token: Token[_Operation | None] = provider_begin(self)
++        operation = context.get()
++        if raw_type(operation) is not operation_type or operation.task is not task_now():
++            raise error("clock provider original begin result required")
++        active[raw_id(operation)] = {"operation": operation, "task": operation.task, "probe": None}
++        return token
++
++    return begin
++
++
++def _provider_build_activate(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        guard,
++        issued,
++        task_now,
++        provider_activate,
++        operation_row,
++        error,
++        require_callbacks,
++        service_origin,
++    ) = values
++
++    def activate(self_value: object, probe: _TimeProbe | None = None) -> None:
++        self: Any = self_value
++        guard()
++        context, _reading, _active, _services = issued(self)
++        operation = context.get()
++        if operation is None or operation.task is not task_now():
++            provider_activate(self, probe)
++            return
++        row = operation_row(self, operation)
++        if probe is not None and row.get("probe") is not probe:
++            raise error("clock provider original locally constructed probe required")
++        if probe is not None:
++            require_callbacks(row["probe_callbacks"])
++            service_origin(row["service"], self)
++        provider_activate(self, probe)
++
++    return activate
++
++
++def _provider_build_pause(values: tuple[Any, ...]) -> Callable[..., Any]:
++    guard, issued, provider_pause = values
++
++    def pause(self_value: object) -> None:
++        self: Any = self_value
++        guard()
++        issued(self)
++        provider_pause(self)
++
++    return pause
++
++
++def _provider_build_end(values: tuple[Any, ...]) -> Callable[..., Any]:
++    guard, issued, provider_end, raw_id = values
++
++    def end(self_value: object, token: Token[_Operation | None]) -> None:
++        self: Any = self_value
++        guard()
++        context, _reading, active, _services = issued(self)
++        operation = context.get()
++        provider_end(self, token)
++        if operation is not None:
++            row = active.get(raw_id(operation))
++            if row is not None and row["operation"] is operation:
++                active.pop(raw_id(operation))
++
++    return end
++
++
++def _provider_build_server(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        guard,
++        issued,
++        bound,
++        task_now,
++        operation_row,
++        error,
++        require_callbacks,
++        service_origin,
++        probe_server,
++        sync_read,
++    ) = values
++
++    async def server(self_value: object) -> int:
++        self: Any = self_value
++        guard()
++        context, reading, _active, _services = issued(self)
++        sync = self._sync
++        if sync is None:
++            raise RuntimeError("clock provider bootstrap is incomplete")
++        values = bound(self)
++        operation = context.get()
++        if operation is not None and (operation.task is not task_now() or not operation.complete):
++            raise RuntimeError("incomplete or inherited clock context is refused")
++        if reading.get():
++            raise RuntimeError("reentrant clock source read is refused")
++        row = None if operation is None else operation_row(self, operation)
++        token = reading.set(True)
++        try:
++            if operation is not None and operation.probe is not None:
++                if row is None or row.get("probe") is not operation.probe:
++                    raise error("clock provider original active probe required")
++                require_callbacks(row["probe_callbacks"])
++                service_origin(row["service"], self)
++                result: int = await probe_server(operation.probe)
++            else:
++                result = await sync_read(self, values)
++            guard()
++            bound(self)
++            return result
++        finally:
++            reading.reset(token)
++
++    return server
++
++
++def _provider_build_construct_service(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        guard,
++        issued,
++        bound,
++        error,
++        service_init,
++        raw_get,
++        capture_callbacks,
++        require_callbacks,
++        raw_tuple,
++        method_type,
++        carrier,
++        raw_id,
++        weak_ref,
++        service_index,
++    ) = values
++
++    class _Constructor:
++        def __init__(
++            self: object,
++            *,
++            owner: OwnedClockController,
++            provider: _Provider,
++            reader: _OwnedExchangeTime,
++            settings: BinanceReadSettings,
++            transport: HttpTransport,
++            client: ReadClient,
++            clock_refused: Callable[[], None],
++        ) -> None:
++            actual: Any = self
++            guard()
++            _context, _reading, _active, services = issued(provider)
++            values = bound(provider)
++            if owner is not values[0] or client is not values[4] or transport is not values[7]:
++                raise error("clock provider original service inputs required")
++            service_init(
++                actual,
++                owner=owner,
++                provider=provider,
++                reader=reader,
++                settings=settings,
++                transport=transport,
++                client=client,
++                clock_refused=clock_refused,
++            )
++            own = raw_get(actual, "__dict__")
++            if any(
++                name in own
++                for name in (
++                    "_read_time",
++                    "_open_session",
++                    "_round",
++                    "estimate",
++                    "_provider_service_origin",
++                )
++            ):
++                raise error("clock provider original service callback storage required")
++            snapshots = (
++                capture_callbacks(actual, ("_read_time", "_open_session", "_round", "estimate")),
++                capture_callbacks(own["_measurement"], ("__aenter__", "__aexit__")),
++            )
++            for snapshot in snapshots:
++                require_callbacks(snapshot)
++            callback = raw_get(actual, "_read_time")
++            fields = raw_tuple(
++                (name, own[name])
++                for name in (
++                    "_owner",
++                    "_provider",
++                    "_reader",
++                    "_settings",
++                    "_transport",
++                    "_client",
++                    "_clock_refused",
++                    "_measurement",
++                )
++            )
++            origin = method_type(carrier, (provider, fields, callback, snapshots))
++            own["_provider_service_origin"] = origin
++            key = raw_id(actual)
++
++            def retired(weak_value: object) -> None:
++                weak: Any = weak_value
++                if services.get(key) is weak:
++                    services.pop(key)
++                if service_index.get(key) is weak:
++                    service_index.pop(key)
++
++            services[key] = service_index[key] = weak_ref(origin, retired)
++
++    return _Constructor.__init__
++
++
++def _provider_build_calibrate(values: tuple[Any, ...]) -> Callable[..., Any]:
++    (
++        guard,
++        issued,
++        service_origin,
++        probe_warm,
++        parse_failure,
++        capture_callbacks,
++        bound,
++        exchange_error,
++        endpoint,
++        outcome_class,
++        raw_type,
++        method_type,
++        operation_row,
++        classified,
++        make_read,
++        probe_type,
++        error,
++        client_get,
++        parse_time,
++        original_read_time,
++        require_callbacks,
++        reject,
++        begin,
++        activate,
++        pause,
++        end,
++    ) = values
++
++    async def calibrate(self_value: object) -> OffsetEstimate:
++        self: Any = self_value
++        guard()
++        provider, callback = service_origin(self)
++        reject(provider)
++        async with self._measurement:
++            token = begin(provider)
++            session = None
++            try:
++                service_origin(self, provider)
++                session = self._open_session()
++                session_snapshot = (
++                    None if session is None else capture_callbacks(session, ("send",))
++                )
++
++                def make_probe() -> _TimeProbe:
++                    guard()
++                    bound(provider)
++                    operation = issued(provider)[0].get()
++                    row = operation_row(provider, operation)
++                    service_origin(self, provider)
++                    if row.get("probe") is not None:
++                        raise error("clock provider original calibration probe already constructed")
++                    read_time = make_read(
++                        (
++                            guard,
++                            bound,
++                            provider,
++                            operation_row,
++                            operation,
++                            service_origin,
++                            self,
++                            raw_type,
++                            method_type,
++                            callback,
++                            original_read_time,
++                            client_get,
++                            session,
++                            parse_time,
++                            parse_failure,
++                            exchange_error,
++                            endpoint,
++                            classified,
++                            outcome_class,
++                            session_snapshot,
++                            require_callbacks,
++                        )
++                    )
++                    probe: _TimeProbe = probe_type(read_time)
++                    row["probe"], row["service"] = (probe, self)
++                    row["probe_callbacks"] = capture_callbacks(
++                        probe, ("server_time_ms", "warm_up", "_read_time")
++                    )
++                    return probe
++
++                probe = make_probe()
++                if session is not None:
++                    await probe_warm(probe)
++                activate(provider, probe)
++                report = await self._round()
++            finally:
++                pause(provider)
++                try:
++                    if session is not None:
++                        await session.aclose()
++                finally:
++                    end(provider, token)
++            if report.installed + report.stale_candidates == 0 and probe.last_error is not None:
++                raise probe.last_error
++            estimate: OffsetEstimate = report.estimate
++            return estimate
++
++    return calibrate
++
++
++def _complete_clock_provider(
++    _base: Callable[[], tuple[Any, ...]] = _provider_base_values,
++    _read_builder: Callable[[tuple[Any, ...]], Callable[[], Awaitable[int]]] = _provider_make_read,
++    _builders: tuple[Callable[[tuple[Any, ...]], Callable[..., Any]], ...] = (
++        _provider_build_carrier,
++        _provider_build_originals,
++        _provider_build_guard,
++        _provider_build_issued,
++        _provider_build_checked_callbacks,
++        _provider_build_bound,
++        _provider_build_operation_row,
++        _provider_build_service_origin,
++        _provider_build_client_get,
++        _provider_build_sync_read,
++        _provider_build_construct,
++        _provider_build_bind,
++        _provider_build_reject,
++        _provider_build_begin,
++        _provider_build_activate,
++        _provider_build_pause,
++        _provider_build_end,
++        _provider_build_server,
++        _provider_build_construct_service,
++        _provider_build_calibrate,
++    ),
++) -> None:
++    (
++        scope,
++        raw_type,
++        raw_get,
++        raw_vars,
++        raw_any,
++        raw_tuple,
++        raw_id,
++        raw_zip,
++        raw_len,
++        raw_dict,
++        raw_set,
++        raw_str,
++        method_type,
++        function_type,
++        weak_ref,
++        error,
++        provider_type,
++        operation_type,
++        service_type,
++        rest_type,
++        metered_type,
++        market_type,
++        client_type,
++        probe_type,
++        clock_owner_type,
++        task_now,
++        capture_callbacks,
++        require_callbacks,
++        helper_functions,
++        require_controller,
++        provider_init,
++        provider_bind,
++        provider_reject,
++        provider_begin,
++        provider_activate,
++        provider_pause,
++        provider_end,
++        service_init,
++        original_read_time,
++        parse_failure,
++        exchange_error,
++        classified,
++        outcome_class,
++        probe_init,
++        probe_server,
++        probe_warm,
++        read_send,
++        read_request,
++        read_signed,
++        read_admit,
++        read_interpret,
++        market_translate,
++        market_fail,
++        market_whole,
++        meter_note,
++        _rest_scope,
++        _market_scope,
++        market_error,
++        time_error,
++        aborting_faults,
++        read_error,
++        transport_closed,
++        market_fault,
++        no_endpoint,
++        transport_rule,
++        market_endpoints,
++        endpoint,
++        parse_time,
++        host_fapi,
++        modules,
++        sys_scope,
++        module_type,
++        module,
++        records,
++        required_fields,
++        classes,
++        roles,
++        operands,
++        aliases,
++    ) = _base()
++    service_index: dict[int, Any] = {}
++    make_read = _read_builder
++    carrier = _builders[0]((error,))
++    originals = _builders[1](
++        (
++            raw_any,
++            aliases,
++            error,
++            raw_type,
++            module,
++            module_type,
++            sys_scope,
++            modules,
++            raw_vars,
++            scope,
++            classes,
++            raw_len,
++            roles,
++            raw_zip,
++            operands,
++        )
++    )
++    original_code: Any = originals.__code__
++    guard = _builders[2]((originals, original_code, scope, error))
++    issued = _builders[3](
++        (
++            raw_type,
++            provider_type,
++            error,
++            raw_get,
++            raw_dict,
++            raw_any,
++            raw_set,
++            required_fields,
++            records,
++            method_type,
++            carrier,
++            raw_str,
++        )
++    )
++    checked_callbacks = _builders[4](
++        (raw_type, error, raw_get, raw_tuple, raw_vars, raw_any, capture_callbacks, function_type)
++    )
++    bound = _builders[5](
++        (
++            issued,
++            raw_get,
++            records,
++            raw_type,
++            method_type,
++            carrier,
++            error,
++            require_callbacks,
++            require_controller,
++        )
++    )
++    operation_row = _builders[6]((issued, raw_id, raw_type, operation_type, task_now, error))
++    service_origin = _builders[7](
++        (
++            issued,
++            raw_id,
++            raw_get,
++            raw_type,
++            method_type,
++            carrier,
++            error,
++            raw_any,
++            require_callbacks,
++            service_index,
++        )
++    )
++    client_get = _builders[8](
++        (
++            guard,
++            bound,
++            endpoint,
++            read_request,
++            read_signed,
++            raw_get,
++            read_admit,
++            read_send,
++            read_interpret,
++        )
++    )
++    sync_read = _builders[9](
++        (
++            raw_any,
++            market_endpoints,
++            market_fail,
++            market_fault,
++            no_endpoint,
++            client_get,
++            read_error,
++            guard,
++            bound,
++            market_translate,
++            endpoint,
++            transport_closed,
++            transport_rule,
++            market_whole,
++            meter_note,
++            host_fapi,
++            market_error,
++            time_error,
++            aborting_faults,
++            parse_time,
++        )
++    )
++    construct = _builders[10](
++        (
++            guard,
++            raw_type,
++            provider_type,
++            records,
++            error,
++            provider_init,
++            method_type,
++            carrier,
++            weak_ref,
++            raw_get,
++        )
++    )
++    bind = _builders[11](
++        (
++            guard,
++            issued,
++            provider_bind,
++            raw_type,
++            clock_owner_type,
++            error,
++            raw_get,
++            require_controller,
++            checked_callbacks,
++            metered_type,
++            market_type,
++            client_type,
++            capture_callbacks,
++            rest_type,
++            method_type,
++            carrier,
++            records,
++            weak_ref,
++        )
++    )
++    reject = _builders[12]((guard, issued, provider_reject))
++    begin = _builders[13](
++        (guard, issued, provider_begin, raw_type, operation_type, task_now, error, raw_id)
++    )
++    activate = _builders[14](
++        (
++            guard,
++            issued,
++            task_now,
++            provider_activate,
++            operation_row,
++            error,
++            require_callbacks,
++            service_origin,
++        )
++    )
++    pause = _builders[15]((guard, issued, provider_pause))
++    end = _builders[16]((guard, issued, provider_end, raw_id))
++    server = _builders[17](
++        (
++            guard,
++            issued,
++            bound,
++            task_now,
++            operation_row,
++            error,
++            require_callbacks,
++            service_origin,
++            probe_server,
++            sync_read,
++        )
++    )
++    construct_service = _builders[18](
++        (
++            guard,
++            issued,
++            bound,
++            error,
++            service_init,
++            raw_get,
++            capture_callbacks,
++            require_callbacks,
++            raw_tuple,
++            method_type,
++            carrier,
++            raw_id,
++            weak_ref,
++            service_index,
++        )
++    )
++    calibrate = _builders[19](
++        (
++            guard,
++            issued,
++            service_origin,
++            probe_warm,
++            parse_failure,
++            capture_callbacks,
++            bound,
++            exchange_error,
++            endpoint,
++            outcome_class,
++            raw_type,
++            method_type,
++            operation_row,
++            classified,
++            make_read,
++            probe_type,
++            error,
++            client_get,
++            parse_time,
++            original_read_time,
++            require_callbacks,
++            reject,
++            begin,
++            activate,
++            pause,
++            end,
++        )
++    )
++    for name, fn in (
++        ("__init__", construct),
++        ("bind", bind),
++        ("reject_reentry", reject),
++        ("begin", begin),
++        ("activate", activate),
++        ("pause", pause),
++        ("end", end),
++        ("server_time_ms", server),
++    ):
++        fn.__name__, fn.__qualname__ = (name, "_Provider." + name)
++        setattr(provider_type, name, fn)
++    for name, fn in (("__init__", construct_service), ("calibrate_adapter", calibrate)):
++        fn.__name__, fn.__qualname__ = (name, "_BinanceClockService." + name)
++        setattr(service_type, name, fn)
++    inspected = (
++        provider_type,
++        operation_type,
++        service_type,
++        rest_type,
++        metered_type,
++        market_type,
++        client_type,
++        probe_type,
++        clock_owner_type,
++    )
++    for kind in inspected:
++        vars(copyreg)["_slotnames"](kind)
++    classes.extend((kind, raw_tuple(raw_vars(kind).items()), kind.__mro__) for kind in inspected)
++    functions: list[Any] = [
++        make_read,
++        carrier,
++        originals,
++        guard,
++        issued,
++        checked_callbacks,
++        bound,
++        operation_row,
++        service_origin,
++        client_get,
++        sync_read,
++        construct,
++        bind,
++        reject,
++        begin,
++        activate,
++        pause,
++        end,
++        server,
++        construct_service,
++        calibrate,
++        provider_init,
++        provider_bind,
++        provider_reject,
++        provider_begin,
++        provider_activate,
++        provider_pause,
++        provider_end,
++        service_init,
++        probe_init,
++        *helper_functions,
++        require_controller,
++        parse_time,
++    ]
++    for kind in inspected:
++        for fn in raw_vars(kind).values():
++            if raw_type(fn) is function_type:
++                functions.append(fn)
++            elif raw_type(fn) in (staticmethod, classmethod):
++                functions.append(fn.__func__)
++            elif raw_type(fn) is property:
++                functions.extend(fn for fn in (fn.fget, fn.fset, fn.fdel) if fn is not None)
++    original_code = originals.__code__
++    roles.extend(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            raw_tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++    operands.extend(
++        (
++            fn.__globals__,
++            fn.__builtins__,
++            name,
++            name in fn.__globals__,
++            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
++        )
++        for fn in functions
++        for name in fn.__code__.co_names
++    )
++    original_code = originals.__code__
++
++
++_complete_clock_provider()
++del _complete_clock_provider
++del (
++    _provider_base_values,
++    _provider_make_read,
++    _provider_build_carrier,
++    _provider_build_originals,
++    _provider_build_guard,
++    _provider_build_issued,
++    _provider_build_checked_callbacks,
++    _provider_build_bound,
++    _provider_build_operation_row,
++    _provider_build_service_origin,
++    _provider_build_client_get,
++    _provider_build_sync_read,
++    _provider_build_construct,
++    _provider_build_bind,
++    _provider_build_reject,
++    _provider_build_begin,
++    _provider_build_activate,
++    _provider_build_pause,
++    _provider_build_end,
++    _provider_build_server,
++    _provider_build_construct_service,
++    _provider_build_calibrate,
++)
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -46,9 +46,11 @@
+ import sys
+ import threading
+ from contextlib import contextmanager
++from copy import copy
+ from dataclasses import replace
+-from types import MappingProxyType
++from types import MappingProxyType, MethodType, ModuleType
+ from typing import TYPE_CHECKING, Any
++from weakref import ReferenceType
+ 
+ import pytest
+ 
+@@ -62,6 +64,7 @@
+     synthetic_verify_order_discharge,
+ )
+ from trader.execution.engine import ExecStatus
++from trader.risk import memory_store as clock_owner
+ from trader.risk import native_paper as native_work
+ from trader.risk.engine import RiskEngine
+ from trader.risk.memory_store import InvalidCommit, Stale, _Root
+@@ -89,7 +92,9 @@
+     PaperPrimaryEffectReceipt,
+     complete_primary_effects_pending,
+ )
++from trader_domain import clock as domain_clock
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock_service import ClockRefreshResult
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import EffectKind, OrderState
+ from trader_domain.risk_intent import RiskBook
+@@ -1062,6 +1067,545 @@
+         assert work.check_prewrite() is True
+ 
+ 
++def _actual_clock_publication_data_refusals(work: NativePaperWork) -> None:
++    controller, owner = (work._controller, work._owner)
++    current = owner._capture_root()
++    require = clock_owner._require_owned_clock_publication
++    own = object.__getattribute__(controller, "__dict__")
++    origin = own["_publication_origin"]
++    copied = MethodType(origin.__func__, origin.__self__)
++    assert require(controller, owner, current.clock) is True
++    assert require(controller, owner, replace(current.clock)) is False
++    assert (
++        require(controller, owner, replace(current.clock, snapshot=replace(current.clock.snapshot)))
++        is False
++    )
++    with pytest.raises(InvalidCommit):
++        require(controller, object(), current.clock)
++    assert type(origin) is MethodType
++    with pytest.raises(InvalidCommit, match="not a callable operation"):
++        origin()
++    assert copied is not origin
++    with pytest.raises(InvalidCommit):
++        require(copy(controller), owner, current.clock)
++    if current.clock is not work._before.clock:
++        assert require(controller, owner, work._before.clock) is False
++    registry = inspect.getclosurevars(require).nonlocals["records"]
++    row = registry[controller]
++    assert len(row) == 2
++    assert type(row[0]) is ReferenceType
++    assert row[0]() is origin
++    assert row[1] is current.clock
++
++
++async def _advance_genuine_stale_metadata(
++    actual: system_cases._ActualSettingChain,
++    case: InitialCase,
++    work: NativePaperWork,
++    metadata_change: str,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    if metadata_change == "quality":
++        _advance_original_decision_quality(actual, work)
++    else:
++        await _advance_original_decision_clock(case, metadata_change, monkeypatch, work)
++    current, before = (case.owner._capture_root(), work._before)
++    assert current is not before
++    assert current.head == before.head
++    assert (current.clock is before.clock) is (metadata_change == "quality")
++    assert all(
++        getattr(current, name) is getattr(before, name)
++        for name in ("books", "receipts", "contexts", "records")
++    )
++
++
++async def _restore_invalidated_clock_before_recollection(
++    case: InitialCase, work: NativePaperWork, result: PaperDecisionCalculation, metadata_change: str
++) -> None:
++    if metadata_change == "invalidate":
++        calibrated = await case.clock.service.calibrate_adapter()
++        assert calibrated.usable_for_signing
++        assert work.check_returned(result, caller=False) is True
++
++
++def _actual_clock_prober_refusals(work: NativePaperWork, monkeypatch: pytest.MonkeyPatch) -> None:
++    prober = object.__getattribute__(work._controller, "__dict__")["_prober"]
++    own = object.__getattribute__(prober, "__dict__")
++    calls: list[str] = []
++
++    class Donor:
++        def __getattribute__(self, name: str) -> object:
++            calls.append(name)
++            raise AssertionError("donated prober Clock/getter executed")
++
++    for name in ("_clock", "_policy", "probe_once_async", "_probe_start"):
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, Donor())
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert work.check_prewrite() is True
++    with monkeypatch.context() as patch:
++        patch.setitem(sys.modules, clock_owner.__name__, ModuleType(clock_owner.__name__))
++        with pytest.raises(InvalidCommit):
++            work.check_prewrite()
++    assert work.check_prewrite() is True
++    assert calls == []
++
++
++def _actual_clock_publication_refusals(
++    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """An actual original Work rejects copied/foreign/donated provenance before getters."""
++    _actual_clock_publication_data_refusals(work)
++    _actual_clock_prober_refusals(work, monkeypatch)
++    controller, owner = (work._controller, work._owner)
++    current = owner._capture_root()
++    require = clock_owner._require_owned_clock_publication
++    own = object.__getattribute__(controller, "__dict__")
++    origin = own["_publication_origin"]
++    copied = MethodType(origin.__func__, origin.__self__)
++    calls: list[str] = []
++
++    class Donor:
++        def __getattribute__(self, name: str) -> object:
++            calls.append(name)
++            raise AssertionError("donated Clock provenance getter executed")
++
++    def donated(*_args: object, **_kwargs: object) -> bool:
++        calls.append("call")
++        raise AssertionError("donated Clock provenance operation executed")
++
++    for value in (copied, Donor()):
++        with monkeypatch.context() as patch:
++            patch.setitem(own, "_publication_origin", value)
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++            with pytest.raises(InvalidCommit):
++                require(controller, owner, current.clock)
++        assert own["_publication_origin"] is origin
++        assert work.check_prewrite() is True
++    for name in ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"):
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, Donor())
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert work.check_prewrite() is True
++    for name in ("probe_once", "invalidate", "capture"):
++        assert name not in own
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, donated)
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert name not in own
++        assert work.check_prewrite() is True
++    targets = (
++        (clock_owner, "_require_owned_clock_publication"),
++        (native_work, "_require_owned_clock_publication"),
++        (type(controller), "probe_once"),
++        (clock_owner, "_new_clock_snapshot"),
++    )
++    for target, name in targets:
++        with monkeypatch.context() as patch:
++            patch.setattr(target, name, donated)
++            with pytest.raises(InvalidCommit):
++                work.check_prewrite()
++        assert work.check_prewrite() is True
++    with monkeypatch.context() as patch:
++        patch.setattr(type(current.clock), "snapshot", property(lambda _value: donated()))
++        with pytest.raises(InvalidCommit):
++            work.check_prewrite()
++    assert work.check_prewrite() is True
++    assert calls == []
++
++
++async def _actual_original_supplier_callback_controls(
++    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Compatible Clock/provider own-method donors cannot bypass direct controller probing."""
++    controller = case.owner.clock_source()
++    before = case.owner._capture_root()
++    calls: list[str] = []
++    targets = (
++        (controller._clock, ("monotonic_ns", "now_utc_ns", "now_utc")),
++        (controller._time_source, ("server_time_ms",)),
++    )
++    for supplier, names in targets:
++        own = object.__getattribute__(supplier, "__dict__")
++        for name in names:
++            original = getattr(supplier, name)
++
++            def donated(
++                *args: Any, _name: str = name, _original: Any = original, **kwargs: Any
++            ) -> Any:
++                calls.append(_name)
++                return _original(*args, **kwargs)
++
++            with monkeypatch.context() as patch:
++                patch.setitem(own, name, donated)
++                with pytest.raises(InvalidCommit):
++                    work.check_prewrite()
++                with pytest.raises(InvalidCommit):
++                    await controller.probe_once()
++            assert calls == []
++            assert case.owner._capture_root() is before
++            assert name not in own
++    assert work._physical_commit is None
++
++
++@contextmanager
++def _damage_clock_after_actual_source_await(
++    controller: clock_owner.OwnedClockController, monkeypatch: pytest.MonkeyPatch
++) -> Iterator[dict[str, Any]]:
++    """Hostile test mutation at the actual source return, retired after the actual refusal."""
++    callback = controller._time_source.server_time_ms
++    assert type(callback) is MethodType
++    original = callback.__func__
++    checker = clock_owner._require_owned_clock_callbacks
++    code, check_code, monitor = original.__code__, checker.__code__, sys.monitoring
++    before = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, value in enumerate(before) if value is None)
++    own = object.__getattribute__(controller._clock, "__dict__")
++    saved = controller._clock.now_utc_ns
++    calls: list[str] = []
++    facts: dict[str, Any] = {"returned": False, "refused": False, "calls": calls}
++
++    def donated() -> int:
++        calls.append("clock")
++        return saved()
++
++    with monkeypatch.context() as patch:
++
++        def returned(actual: CodeType, _offset: int, _value: object) -> None:
++            if actual is code and not facts["returned"]:
++                facts["returned"] = True
++                patch.setitem(own, "now_utc_ns", donated)
++
++        def raised(actual: CodeType, _offset: int, error: BaseException) -> None:
++            if actual is check_code and facts["returned"] and type(error) is InvalidCommit:
++                facts["refused"] = True
++                # The real original guard has already refused. Restore before
++                # original physical cleanup, keeping that exact error intact.
++                patch.undo()
++
++        monitor.use_tool_id(tool, "clock-source-after-await-donor0")
++        try:
++            assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++            assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
++            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++            monitor.set_local_events(tool, check_code, monitor.events.RAISE)
++            yield facts
++        finally:
++            monitor.set_local_events(tool, code, 0)
++            monitor.set_local_events(tool, check_code, 0)
++            monitor.register_callback(tool, monitor.events.PY_RETURN, None)
++            monitor.register_callback(tool, monitor.events.RAISE, None)
++            monitor.free_tool_id(tool)
++            patch.undo()
++            assert type(controller._time_source).server_time_ms is original
++            assert clock_owner._require_owned_clock_callbacks is checker
++            assert tuple(monitor.get_tool(index) for index in range(6)) == before
++
++
++async def _actual_after_await_clock_callback_refusal(
++    case: InitialCase, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    before = case.owner._capture_root()
++    with (
++        _damage_clock_after_actual_source_await(case.owner.clock_source(), monkeypatch) as facts,
++        pytest.raises(InvalidCommit),
++    ):
++        await case.clock.service.refresh_once()
++    assert facts == {"returned": True, "refused": True, "calls": []}
++    assert case.owner._capture_root() is before
++
++
++async def _actual_provider_sync_cofactor_refusals(
++    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Same genuine provider rejects nested callback and copied-origin donors before use."""
++    controller = case.owner.clock_source()
++    provider = controller._time_source
++    own = object.__getattribute__(provider, "__dict__")
++    binding = own["_provider_binding"]
++    assert type(binding) is MethodType
++    _owner, sync, metered, market, client, _clock, _window, transport, *_remaining = (
++        binding.__self__
++    )
++    before = case.owner._capture_root()
++    original_server = type(provider).server_time_ms
++    calls: list[str] = []
++    targets = (
++        (provider, ("server_time_ms", "begin", "activate", "end")),
++        (sync, ("server_time_ms",)),
++        (metered, ("fetch_server_time", "_note")),
++        (market, ("fetch_server_time", "_get", "_whole")),
++        (client, ("get", "_send", "_interpret")),
++        (transport, ("send",)),
++    )
++    for target, names in targets:
++        target_own = object.__getattribute__(target, "__dict__")
++        for name in names:
++            assert name not in target_own
++            original = getattr(target, name)
++
++            def donated(
++                *args: Any, _name: str = name, _original: Any = original, **kwargs: Any
++            ) -> Any:
++                calls.append(_name)
++                return _original(*args, **kwargs)
++
++            with monkeypatch.context() as patch:
++                patch.setitem(target_own, name, donated)
++                with pytest.raises(InvalidCommit):
++                    await original_server(provider)
++            assert name not in target_own
++            assert calls == []
++            assert case.owner._capture_root() is before
++    for name in ("_provider_origin", "_provider_binding"):
++        origin = own[name]
++        assert type(origin) is MethodType
++        copied = MethodType(origin.__func__, origin.__self__)
++        assert copied is not origin
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, copied)
++            with pytest.raises(InvalidCommit):
++                await original_server(provider)
++        assert own[name] is origin
++        assert case.owner._capture_root() is before
++    with pytest.raises(InvalidCommit):
++        await original_server(copy(provider))
++    assert case.owner._capture_root() is before
++    assert calls == []
++    assert work._physical_commit is None
++
++
++def _retire_actual_calibration_monitor(tool: int, code: CodeType, check_code: CodeType) -> None:
++    monitor = sys.monitoring
++    monitor.set_local_events(tool, code, 0)
++    monitor.set_local_events(tool, check_code, 0)
++    monitor.register_callback(tool, monitor.events.PY_START, None)
++    monitor.register_callback(tool, monitor.events.RAISE, None)
++    monitor.free_tool_id(tool)
++
++
++@contextmanager
++def _damage_original_calibration_probe(
++    case: InitialCase, monkeypatch: pytest.MonkeyPatch
++) -> Iterator[dict[str, Any]]:
++    """A real original local factory produces the probe; hostile controls never nominate one."""
++    provider = case.owner.clock_source()._time_source
++    original = type(provider).activate
++    checker = clock_owner._require_owned_clock_callbacks
++    code, check_code, monitor = (original.__code__, checker.__code__, sys.monitoring)
++    before = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next((index for index, value in enumerate(before) if value is None))
++    calls: list[str] = []
++    facts: dict[str, Any] = {"entered": False, "refused": False, "foreign": 0, "calls": calls}
++    with monkeypatch.context() as patch:
++
++        def entered(actual: CodeType, _offset: int) -> None:
++            assert actual is code
++            frame = sys._getframe(1)
++            if facts["entered"] or frame.f_locals["self_value"] is not provider:
++                return
++            probe = frame.f_locals["probe"]
++            assert probe is not None
++            facts["entered"] = True
++            for foreign in (copy(probe), object()):
++                with pytest.raises(InvalidCommit):
++                    original(provider, foreign)
++                facts["foreign"] += 1
++            own = object.__getattribute__(probe, "__dict__")
++            saved = own["_read_time"]
++
++            def donated() -> Any:
++                calls.append("read_time")
++                return saved()
++
++            patch.setitem(own, "_read_time", donated)
++
++        def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
++            if actual is check_code and facts["entered"] and (type(failure) is InvalidCommit):
++                facts["refused"] = True
++                patch.undo()
++
++        monitor.use_tool_id(tool, "actual-calibration-probe-origin-donor0")
++        try:
++            assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
++            assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
++            monitor.set_local_events(tool, code, monitor.events.PY_START)
++            monitor.set_local_events(tool, check_code, monitor.events.RAISE)
++            yield facts
++        finally:
++            subject_error = sys.exception()
++            try:
++                _retire_actual_calibration_monitor(tool, code, check_code)
++                patch.undo()
++                assert type(provider).activate is original
++                assert clock_owner._require_owned_clock_callbacks is checker
++                assert tuple(monitor.get_tool(index) for index in range(6)) == before
++            except Exception:
++                if subject_error is None:
++                    raise
++
++
++async def _actual_provider_probe_cofactor_refusal(
++    case: InitialCase, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    before = case.owner._capture_root()
++    provider = case.owner.clock_source()._time_source
++    own = object.__getattribute__(provider, "__dict__")
++    origin = own["_provider_origin"]
++    assert type(origin) is MethodType
++    context, reading, active, _services = origin.__self__
++    assert context.get() is None
++    assert reading.get() is False
++    assert not active
++    with (
++        _damage_original_calibration_probe(case, monkeypatch) as facts,
++        pytest.raises(InvalidCommit),
++    ):
++        await case.clock.service.calibrate_adapter()
++    assert facts == {"entered": True, "refused": True, "foreign": 2, "calls": []}
++    assert case.owner._capture_root() is before
++    assert context.get() is None
++    assert reading.get() is False
++    assert not active
++
++
++async def _actual_provider_service_cofactor_refusals(
++    case: InitialCase, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Only the constructor's actual service and dispatch can reach its local probe factory."""
++    service = case.clock._service._original
++    original = type(service).calibrate_adapter
++    own = object.__getattribute__(service, "__dict__")
++    before = case.owner._capture_root()
++    calls: list[str] = []
++    for name in ("_read_time", "_open_session", "_round", "estimate"):
++        assert name not in own
++        saved = getattr(service, name)
++
++        def donated(*args: Any, _name: str = name, _saved: Any = saved, **kwargs: Any) -> Any:
++            calls.append(_name)
++            return _saved(*args, **kwargs)
++
++        with monkeypatch.context() as patch:
++            patch.setitem(own, name, donated)
++            with pytest.raises(InvalidCommit):
++                await original(service)
++        assert name not in own
++        assert calls == []
++        assert case.owner._capture_root() is before
++    origin = own["_provider_service_origin"]
++    assert type(origin) is MethodType
++    copied = MethodType(origin.__func__, origin.__self__)
++    with monkeypatch.context() as patch:
++        patch.setitem(own, "_provider_service_origin", copied)
++        with pytest.raises(InvalidCommit):
++            await original(service)
++    assert own["_provider_service_origin"] is origin
++    with pytest.raises(InvalidCommit):
++        await original(copy(service))
++    assert calls == []
++    assert case.owner._capture_root() is before
++
++
++async def _actual_clock_copy_policy_operand_refusals(
++    case: InitialCase, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Actual copied views and policy operations cannot donate a valid-looking result."""
++    controller = case.owner.clock_source()
++    before = case.owner._capture_root()
++    source_module = sys.modules[clock_owner.ClockSourceView.__post_init__.__module__]
++    domain = clock_owner.ClockOffsetEstimator.__init__.__globals__
++    policy_base = domain["ClockOffsetPolicy"].__mro__[1]
++    descriptor = vars(policy_base)["model_fields"]
++    fields = descriptor.fget
++    calls: list[str] = []
++    targets = (
++        (
++            source_module,
++            "_copy_clock_snapshot",
++            vars(source_module)["_copy_clock_snapshot"],
++            False,
++        ),
++        (source_module, "_copy_clock_view", vars(source_module)["_copy_clock_view"], False),
++        (policy_base, "model_dump", vars(policy_base)["model_dump"], False),
++        (policy_base, "model_validate", vars(policy_base)["model_validate"].__func__, True),
++        (descriptor, "fget", fields.__func__, True),
++    )
++    for target, name, original, as_classmethod in targets:
++
++        def donated(*args: Any, _name: str = name, _original: Any = original, **kwargs: Any) -> Any:
++            calls.append(_name)
++            return _original(*args, **kwargs)
++
++        replacement = classmethod(donated) if as_classmethod else donated
++        with monkeypatch.context() as patch:
++            patch.setattr(target, name, replacement)
++            with pytest.raises(InvalidCommit):
++                await controller.probe_once()
++        assert calls == []
++        assert case.owner._capture_root() is before
++
++
++async def _actual_original_probe_operand_controls(
++    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Compatible supplier donors must be refused before the real original probe calls them."""
++    await _actual_original_supplier_callback_controls(case, work, monkeypatch)
++    await _actual_after_await_clock_callback_refusal(case, monkeypatch)
++    await _actual_provider_sync_cofactor_refusals(case, work, monkeypatch)
++    await _actual_provider_service_cofactor_refusals(case, monkeypatch)
++    await _actual_provider_probe_cofactor_refusal(case, monkeypatch)
++    await _actual_clock_copy_policy_operand_refusals(case, monkeypatch)
++    before = case.owner._capture_root()
++    calls: list[str] = []
++    for name in ("_ProbeStart", "OffsetSample", "_offset_allowance_ns"):
++        original = getattr(domain_clock, name)
++
++        def donated(*args: Any, _name: str = name, _original: Any = original, **kwargs: Any) -> Any:
++            calls.append(_name)
++            return _original(*args, **kwargs)
++
++        with monkeypatch.context() as patch:
++            patch.setattr(domain_clock, name, donated)
++            with pytest.raises(InvalidCommit):
++                await case.clock.service.refresh_once()
++        assert calls == []
++        assert case.owner._capture_root() is before
++    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
++    assert case.owner._capture_root().clock is not before.clock
++
++
++async def _advance_original_decision_clock(
++    case: InitialCase, mode: str, monkeypatch: pytest.MonkeyPatch, work: NativePaperWork
++) -> None:
++    """Only the actual bound Clock service may produce a successor observation."""
++    before = case.owner._capture_root()
++    if mode == "probe":
++        await _actual_original_probe_operand_controls(case, work, monkeypatch)
++    else:
++        assert mode == "invalidate"
++        case.clock.service.invalidate()
++    current = case.owner._capture_root()
++    assert current.clock is not before.clock
++    assert current.clock.source is before.clock.source
++    assert current.clock.snapshot.invalidated is (mode == "invalidate")
++    assert current.head == before.head
++    assert all(
++        getattr(current, name) is getattr(before, name)
++        for name in ("books", "receipts", "contexts", "records", "market")
++    )
++    assert (
++        clock_owner._require_owned_clock_publication(
++            case.owner.clock_source(), case.owner, current.clock
++        )
++        is True
++    )
++
++
+ def _actual_stale_signal_donor_controls(
+     work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+@@ -1195,6 +1739,11 @@
+     assert work not in case.owner._works
+     assert work not in paper._native_returns
+     assert work not in paper._native_commits
++    # A valid current Clock publication cannot revive the retired Work.
++    with pytest.raises(InvalidCommit):
++        work.check_prewrite()
++    with pytest.raises(InvalidCommit):
++        work.stale_decision()
+ 
+ 
+ def _advance_original_decision_quality(
+@@ -1249,8 +1798,9 @@
+             original.add_note("STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:" + type(cleanup).__name__)
+ 
+ 
++@pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+ ) -> None:
+     """Removing no-effect normalization closes the real owner at first stale root."""
+ 
+@@ -1261,9 +1811,9 @@
+                 read_cases._active_case(initial_inputs, monkeypatch) as active,
+                 system_cases._actual_setting_chain(active, initial_inputs) as actual,
+             ):
+-                case, original = active.case, actual.original
++                case, original = (active.case, actual.original)
+                 census = await physical_census(case)
+-                with _genuine_decision_stale_gates() as gates:
++                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                     (
+                         entered,
+                         start,
+@@ -1288,27 +1838,18 @@
+                         assert case.owner._works[work] is work._capture
+                         assert work._task is subject
+                         assert work._physical_commit is None
+-                        # The original bound producer moves metadata.
+-                        # Financial and Clock identities are asserted below.
+-                        _advance_original_decision_quality(actual, work)
+-                        current, before = case.owner._capture_root(), work._before
+-                        assert current is not before
+-                        assert current.head == before.head
+-                        assert current.clock is before.clock
+-                        assert all(
+-                            getattr(current, name) is getattr(before, name)
+-                            for name in (
+-                                "books",
+-                                "receipts",
+-                                "contexts",
+-                                "records",
+-                            )
++                        await _advance_genuine_stale_metadata(
++                            actual, case, work, metadata_change, monkeypatch
+                         )
+                         _actual_stale_work_refusal_controls(work, monkeypatch)
++                        _actual_clock_publication_refusals(work, monkeypatch)
+                         start.set()
+                         await read_cases._stage(case, stale_returned, subject)
+                         result = _actual_no_effect_stale_return(case, work, returns[0])
+                         assert await physical_census(case) == census
++                        await _restore_invalidated_clock_before_recollection(
++                            case, work, result, metadata_change
++                        )
+                         stale.set()
+                         await read_cases._stage(case, full_returned, subject)
+                         _actual_recollected_full_return(case, work, result, returns[-1])

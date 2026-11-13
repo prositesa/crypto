@@ -1,0 +1,196 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader/agent/brain/availability.py b/src/trader/agent/brain/availability.py
+index 6c20d1e9a..0cf0d6378 100644
+--- a/src/trader/agent/brain/availability.py
++++ b/src/trader/agent/brain/availability.py
+@@ -69,20 +69,27 @@ field. The reader is expected to:
+ 3. keep the returned view as the ``previous`` of its next call (one reader, calls in order) and
+    call again often enough that ``as_of_utc_ns`` stays within ``operating_max_age_ns``;
+ 4. pass ``routable``, REQUIRED (no default; None is ``AAL_ROUTABLE_REFUSED``): the providers the
+-   runtime could route a call to now. The journal alone over-states: a closed or broken runtime
+-   routes nothing, and after a restart the book still says OK while the runtime holds no canary
+-   yet. ``routable`` must never depend on cadence or budget pacing. A provider is in it exactly
+-   when it is enabled, its runner has a live session, its status exchange completed with
+-   ``installed``, ``version_ok`` and ``signed_in`` for the account in effect, its configured model
+-   is accepted (``model_accepted``), the runtime holds a canary of it in the current activation's
+-   context, and installation does not hold it. ``BrainRuntime.forecast_routes`` is NOT that set:
++   runtime could route a call to now, which is ``BrainRuntime.routable()``. The journal alone
++   over-states: a closed or broken runtime routes nothing, and after a restart the book still says
++   OK while the runtime holds no canary yet. ``routable`` must never depend on cadence or budget
++   pacing. ``BrainRuntime.routable()`` is the set of providers that
++   ``BrainRuntime.decision_routes(role)``, the per-provider DECISION admission predicate, seats
++   for at least one of the FORECASTER, BULL, BEAR, RISK and FINAL roles. A provider has a route
++   for a role exactly when the runtime is available (not closed or broken), a charter owner is
++   present, it is enabled, installation does not hold it, its runner has a live session, its
++   status exchange completed with ``installed``, ``version_ok`` and ``signed_in`` for the account
++   in effect, the configured model of the role's group (forecaster, advisor or final) is accepted
++   (``model_accepted``), the local model only in a LOCAL_ROLES role, the runtime holds a canary of
++   that account and model in the current activation's context, no account operation is in
++   progress for it (``check_account_operation_idle``), its book state is not DISABLED,
++   UNAVAILABLE or NOT_INSTALLED and no ERROR cooldown is in force (``_eligible_state``), and that
++   account's activation is the one in effect. ``BrainRuntime.forecast_routes`` is NOT that set:
+    it also drops every provider whose forecast cadence has not elapsed since its last DECISION
+-   dispatch, so right after each cycle it is empty, the view is AI_NONE and every AI entry is
++   dispatch, so right after each cycle it is empty, the view would be AI_NONE and every AI entry
+    refused (``RiskCode.AI_UNAVAILABLE`` in risk_evaluate ``system``, ``no_brain`` in settlement).
+-   OPEN DEPENDENCY: the per-provider ``BrainRuntime`` predicate that gives this set does not exist
+-   yet; it belongs in runtime.py, outside the frozen ``CoreInvocationProducer``, and is not
+-   written here. The user's DISABLE needs no ``routable``: the owner reads it from the journal
+-   itself (above);
++   No route is an admission receipt: submit and the budget recheck every fact before the durable
++   debit. The user's DISABLE needs no ``routable``: the owner reads it from the journal itself
++   (above);
+ 5. expect a drop after every settings write: any BrainAdmin settings write calls
+    ``BrainRuntime.configure``, which clears every canary, and each new canary journals CHECKING
+    first. That ends the READY run and restarts the span, so the AAL can drop, even to AI_NONE,
+@@ -257,6 +264,10 @@ class _Reading:
+         canary = self._canary(position, provider, account)
+         # The canary of this span (the module docstring): the READY run began after every event
+         # that opens the span, and the canary was dispatched in the activation in effect.
++        # The switched and generation clauses are defence in depth, implied by the context
++        # check (up to a 59-character record-hash prefix collision): a dispatch whose context
++        # names this activation's record hash was made after that record, so after its switch,
++        # and a generation-0 canary carries its brain.account.add hash instead.
+         if canary is None or (
+             position < max(wide_position, enable_position)
+             or position < self._switched(activation)
+diff --git a/src/trader/agent/brain/routing.py b/src/trader/agent/brain/routing.py
+index c6e4dff7f..0e35b8436 100644
+--- a/src/trader/agent/brain/routing.py
++++ b/src/trader/agent/brain/routing.py
+@@ -61,3 +61,32 @@ class ForecastPreparer(Protocol):
+         attempt: int,
+         repair_message: str | None,
+     ) -> PreparedGroundedContext: ...
++
++
++@dataclass(frozen=True, slots=True)
++class DecisionRoute:
++    """One provider ``BrainRuntime.decision_routes`` could seat in a DECISION role now.
++
++    It carries the account in effect, the configured model of the role's group and the
++    activation (record hash, generation 1 or more) a canary of that model passed in. It is
++    not an admission receipt and not READY: submit/_prepare and the budget recheck every
++    fact before the durable debit. No cadence, budget, prompt, pack or scope fact is in it.
++    """
++
++    provider_id: ProviderId
++    account_id: str
++    model_id: str
++    activation_sha256: str
++    context_generation: int
++
++    def __post_init__(self) -> None:
++        if type(self.provider_id) is not ProviderId:
++            raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")
++        _ACCOUNT.validate_python(self.account_id, strict=True)
++        _MODEL.validate_python(self.model_id, strict=True)
++        _SHA.validate_python(self.activation_sha256, strict=True)
++        if (
++            type(self.context_generation) is not int
++            or not 1 <= self.context_generation <= MAX_INT64
++        ):
++            raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")
+diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
+index 2b2566ca9..c2e1ea082 100644
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -27,7 +27,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+ from trader.agent.brain.check import OutputCheck
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.providers_state import ProviderBook
+-from trader.agent.brain.routing import ForecastRoute
++from trader.agent.brain.routing import DecisionRoute, ForecastRoute
+ from trader.agent.brain.settings import BrainSettings
+ from trader_domain.brain_canary import canary_schema_bytes
+ from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
+@@ -1361,6 +1361,89 @@ class BrainRuntime:
+         order = RoleRouting().chain(Role.FORECASTER, states)
+         return tuple(routes[provider] for provider in order)
+ 
++    def decision_routes(self, role: Role) -> tuple[DecisionRoute, ...]:
++        """The providers this owner could seat in ``role`` for a DECISION call now.
++
++        The per-provider DECISION admission predicate of the AAL hand-over (availability.py,
++        item 4) and of the discussion seats. A provider has a route exactly when every
++        condition of _prepare/_one that does not belong to one call holds now: the runtime
++        is available; a charter owner is present; installation does not hold it; its runner
++        session is live; the AccountBook has an account in effect whose STATUS exchange
++        completed with installed, version_ok and signed_in; the model of the role's group
++        (forecaster for FORECASTER and SCREENER, final for FINAL, advisor otherwise) is
++        configured and accepted by its spec; the local model only in LOCAL_ROLES; the
++        runtime holds a canary of that account and model (only a canary in an activation's
++        context, generation 1 or more, is held); _eligible_state passes (no account
++        operation in progress, no DISABLED/UNAVAILABLE/NOT_INSTALLED book state, no ERROR
++        cooldown); and the activation of that account is the one in effect.
++
++        Left out on purpose: the forecast cadence, the budget ledger (budget.view and
++        reserve), the prompt guard, the pack and the invocation scope. One route per enabled
++        provider, sorted by value; ordering by chain is RoleRouting's job. A route is not an
++        admission receipt: submit, _prepare and the budget recheck every fact before the
++        durable debit.
++        """
++        if type(role) is not Role:
++            raise RuntimeRefusedError("NATIVE_ROLE_REQUIRED")
++        if not self.available or self._charter is None:
++            return ()
++        # The group mapping of _prepare, by role instead of by request.
++        group = (
++            "forecaster"
++            if role in {Role.FORECASTER, Role.SCREENER}
++            else "final"
++            if role is Role.FINAL
++            else "advisor"
++        )
++        self.book.rebuild()
++        routes: list[DecisionRoute] = []
++        for provider in sorted(self.settings.enabled, key=lambda p: p.value):
++            if provider is ProviderId.OLLAMA and role not in LOCAL_ROLES:
++                continue
++            try:
++                self._installation_check(provider)
++            except InstallationHeldError:
++                continue
++            session = self._sessions.get(provider)
++            current = AccountBook.of(self.journal).current(provider, self.clock.now_utc_ns())
++            model, spec = self._models.get((provider, group)), self._specs.get(provider)
++            if session is None or current is None or model is None or spec is None:
++                continue
++            try:
++                native = self._completed_status(session, current.account_id)
++            except (RuntimeRefusedError, ValueError):
++                continue
++            if (
++                not native.installed
++                or not native.version_ok
++                or not native.signed_in
++                or not model_accepted(spec, model)
++                or (provider, native.account_id, model) not in self._canaries
++            ):
++                continue
++            try:
++                self._eligible_state(provider, native.account_id)
++                activation, generation = self._activation(provider, native.account_id)
++                routes.append(
++                    DecisionRoute(provider, native.account_id, model, activation, generation)
++                )
++            except (RuntimeRefusedError, BudgetRefusedError, ValueError):
++                continue
++        return tuple(routes)
++
++    def routable(self) -> frozenset[ProviderId]:
++        """The providers this runtime could route a DECISION call to now (AAL hand-over item 4).
++
++        A provider is in it when ``decision_routes`` seats it for at least one of the
++        FORECASTER, BULL, BEAR, RISK and FINAL roles. It never depends on cadence or budget
++        pacing, and it is not an admission receipt.
++        """
++        return frozenset(
++            route.provider_id
++            for role in (Role.FORECASTER, Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
++            for route in self.decision_routes(role)
++        )
++
+     def check_configuration(
+         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]
+     ) -> None:

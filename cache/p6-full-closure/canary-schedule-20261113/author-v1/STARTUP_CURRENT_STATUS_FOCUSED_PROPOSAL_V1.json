@@ -1,0 +1,376 @@
+{
+  "format": "p6.current-account-startup-status.focused-source-proposal.v1",
+  "utc": "2026-11-13T11:10:57.470799+00:00",
+  "state": "READ_ONLY_PROPOSAL_NO_SOURCE_LEASE_IMPLEMENTATION_OR_NATIVE_ACCEPTANCE",
+  "reused_inputs": {
+    "echo_status_proposal_sha256": "7d5169b927dcfb2cb17bac0099248631699a039f0c1667620b9a1e7a78a3e2fe",
+    "durable_verdict_addendum_sha256": "d87b181c562272248b8603815816b6d7e52d1f35fdce8667ee7200e2b3a0a4c2",
+    "verdict_frozen_checkpoint_sha256": "735e89982477b2f983d1e4b28ba0bdfeb94cfaa7dab6ff3d84d85759338c9b15",
+    "canonical_handoff_sha256": "cc563092390a63724f950cb86b9e682f0ad53e0961cffc0fd9c0186f7df21690",
+    "effective_plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "precedence_sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "answers_sha256": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    "p78_design_sha256": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    "si_plan_sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-canary-verdict",
+    "source_pins": {
+      "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+      "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+      "src/trader/sys/service/brain_status_rpc.py": "30785842d24e29c46fe1b33434e82ef9801cc1f8bb42cb0b67a9d0c391e42f13",
+      "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+      "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+      "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "src/trader/sys/service/server.py": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+      "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "src/trader_harness/supervisor/account_control.py": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+      "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+      "src/trader_harness/supervisor/startup.py": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+      "src/trader_harness/supervisor/invocation.py": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
+      "src/trader_harness/supervisor/attest_result.py": "8f99e734e9f7655801d23100f47232f584dfe4cc4babf5f0568dc0c3f878bcd4",
+      "src/trader_safebox/attestd/status_protocol.py": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+      "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+      "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+      "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+      "src/trader_safebox/attestd/helper_client.py": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+      "src/trader_safebox/attestd/status_execution.py": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+      "src/trader_safebox/attestd/status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+      "src/trader_safebox/attestd/status_core_rpc.py": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+      "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+      "src/trader_safebox/attestd/status_identity_match.py": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+      "src/trader_safebox/attestd/status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+      "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+      "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "deploy/router/brain_root_policy.py": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "held_verdict_eight": {
+      "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "src/trader/agent/brain/canary_history.py": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+      "tests/unit/brain/test_canary_verdict_runtime.py": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+      "tests/unit/brain/test_canary_verdict_journal.py": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "tests/unit/brain/record_builders.py": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+      "tests/unit/brain/test_records.py": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+      "tests/unit/brain/test_record_v2.py": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa"
+    }
+  },
+  "actual_definitions": {
+    "src/trader/agent/brain/runtime.py": {
+      "BrainRuntime._begin_status": {
+        "first_line": 1152,
+        "last_line": 1221,
+        "ast_sha256": "61a74277acf06ff3066077979e8af3c5d98e6e0f972e16a3698a58331413dbfe"
+      },
+      "BrainRuntime._status_current": {
+        "first_line": 1142,
+        "last_line": 1150,
+        "ast_sha256": "bf9c2f9a4e9a4ba884a5aecc7b20c8f2783d6e2c9dc970bc0f643855295d973a"
+      },
+      "BrainRuntime.pending_status": {
+        "first_line": 1223,
+        "last_line": 1249,
+        "ast_sha256": "a139b8fc87df64093712917d5528b3b92b5404aa3a1ef3a5afc0a97bc1f72b10"
+      },
+      "BrainRuntime._status_completion": {
+        "first_line": 1042,
+        "last_line": 1055,
+        "ast_sha256": "18392e886f9f69d4d3361233d67e53ae82d415ec76bfdae933abe021821ae212"
+      },
+      "BrainRuntime._completed_status": {
+        "first_line": 859,
+        "last_line": 897,
+        "ast_sha256": "cadde30ffeb92ba51d9ecd57ebef9175ccb7564d145e0bb7c6c1a9ced55ad7b5"
+      },
+      "BrainRuntime._probe_current": {
+        "first_line": 2315,
+        "last_line": 2375,
+        "ast_sha256": "c8da98c7b7fe6b7b1c0a7fdd2a3e49b5161a507381d9fe7b0d1d797f1c162174"
+      },
+      "BrainRuntime._installation_stage": {
+        "first_line": 661,
+        "last_line": 689,
+        "ast_sha256": "2bda094005ade75facaaeb2be78410ef7f648a44650476338fcff88143c4fa28"
+      },
+      "BrainRuntime._installation_resume": {
+        "first_line": 691,
+        "last_line": 707,
+        "ast_sha256": "4d98c14a447785c3281830f069f1c34b1e398841886ad844c9af199973b8ff7b"
+      },
+      "BrainRuntime._installation_commit": {
+        "first_line": 754,
+        "last_line": 770,
+        "ast_sha256": "731bda1c1678506e222a99c0ceabe2f6337a48602b383e54825331b67d217e07"
+      }
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "AccountContextPublisher.publish_post_signin_status": {
+        "first_line": 580,
+        "last_line": 643,
+        "ast_sha256": "afddbd8dbfaab65e7eea7af2a79bc4e74eb0a923b0141ac5972fc46773557773"
+      },
+      "AccountContextPublisher.check_status": {
+        "first_line": 645,
+        "last_line": 691,
+        "ast_sha256": "12a656442220168b2fe054e91565a44e80ed6ec6a25c60a4dcbe9f146f9aa994"
+      },
+      "AccountContextPublisher.recover_logins": {
+        "first_line": 507,
+        "last_line": 552,
+        "ast_sha256": "bcdbbbc89b12cea597bfb4c0ea2ffa04ec760e788f80f2f82cc6b50a969ed8e4"
+      },
+      "_status_document": {
+        "first_line": 424,
+        "last_line": 440,
+        "ast_sha256": "4bff0801fd14c487b4e6b5463173015c7989b29e42bfb7b714628c6c0c78a0a0"
+      },
+      "_status_provenance": {
+        "first_line": 443,
+        "last_line": 471,
+        "ast_sha256": "187ba63ec541ace70a2ba4b6e79523d679252ad297f22cdba94aa3888ba5e4d4"
+      }
+    },
+    "src/trader_harness/supervisor/control_worker.py": {
+      "ControlWorker._account_control": {
+        "first_line": 911,
+        "last_line": 944,
+        "ast_sha256": "95d9c67ce823aa52ab4f939bc0f4bc1803ed1376381f5dde03e8bcb3e4495340"
+      }
+    },
+    "src/trader_safebox/attestd/accounts.py": {
+      "_decode_status": {
+        "first_line": 221,
+        "last_line": 303,
+        "ast_sha256": "cde4ccb22bf8d288edf3a54f7a312b6603ebdcdbc1853ce6e0831f8a097ff22b"
+      },
+      "AccountBindings._load_status": {
+        "first_line": 652,
+        "last_line": 684,
+        "ast_sha256": "9b35f125a87f9ea3cc1b3c2ac74c14aa9182f70c3be658bea4b7bc1e0912832e"
+      }
+    },
+    "deploy/router/brain_account_homes.py": {
+      "_operation_reference": {
+        "first_line": 286,
+        "last_line": 328,
+        "ast_sha256": "4fda967365f7ba07377dffdc64d7b3678338057f9c943ccb548aee6237322a29"
+      },
+      "decode_context": {
+        "first_line": 331,
+        "last_line": 385,
+        "ast_sha256": "9fc5f51950aed299f07e3e8886d209c7a5160a73dd4be81f86e019e3e0518f28"
+      },
+      "AccountHomes.status_remaining_ms": {
+        "first_line": 979,
+        "last_line": 1006,
+        "ast_sha256": "13bdb6164396acb1ad295c725ffcc27a83a61300a7303d768657461e7e9b8d13"
+      },
+      "AccountHomes.check_status": {
+        "first_line": 1008,
+        "last_line": 1012,
+        "ast_sha256": "7cababd7e8c7fa5f0109bac479a72e84c0e5a0636965b1cc57247fe5b0c4cc4c"
+      }
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "CoreStatusCurrentProducer._fence": {
+        "first_line": 75,
+        "last_line": 90,
+        "ast_sha256": "75b61eb91a47046fe96e7b961ef91fed244f7c394a0500a510ed3617f17a1bb0"
+      }
+    },
+    "src/trader/sys/service/server.py": {
+      "BrainServer._serve": {
+        "first_line": 926,
+        "last_line": 971,
+        "ast_sha256": "4a7cfc2f3a449edf2ffaa84fa768cf90e1b0aed45864ba0f35217c22e3c19943"
+      }
+    }
+  },
+  "conclusion": {
+    "present": "The real native model-free STATUS executor, shared slots, authenticated transports, actual existing-HOME custody, one-shot Root claim, bounded deadline and post-run fence already exist. They are not the missing capability.",
+    "missing": "The only production STATUS permit/consumer family is POST_SIGNIN_STATUS/v1 rooted in an actual still-current VERIFYING sign-in and LOGIN file. Startup/new installed runner has neither; replay/recovery intentionally restores no such authority. A fresh current-account STATUS family must be explicitly paired end to end. One new Core event or permitting low-level RunKind.STATUS would not supply it.",
+    "smallest_reviewable_goal": "One explicit read-only current-HUMAN-account STATUS scope (STARTUP or VERIFIED_VERSION), no sign-in emulation. A codec-only first claim is smaller source work but remains non-executable and cannot qualify startup/current receipt/canary readiness."
+  },
+  "actual_producer_consumer_gaps": [
+    {
+      "boundary": "Core native prerequisites",
+      "ref": "runtime._begin_status/_status_current/pending_status/_status_completion",
+      "actual": "All require the exact live _SignIn in VERIFYING. Completed receipt stores the exact returned StatusIntent/report only through original DONE_OK. Attach/HELLO and a generic positive ProviderStatusReport cannot mint this object.",
+      "needed": "A separate actual current-account intent/exchange lifecycle, with its own explicit typed scope; never insert a fake _SignIn/VERIFYING/DONE_OK or alter existing HUMAN sign-in semantics."
+    },
+    {
+      "boundary": "Core protected publication",
+      "ref": "brain_account_context.publish_post_signin_status/check_status",
+      "actual": "Both reopen actual protected STATUS and matching LOGIN bytes, same boot/time namespace/start_nonce/original HUMAN SIGNIN_START lineage. recover_logins revokes proven old permits and does not restore sign-in or launch.",
+      "needed": "New protected current-account context derived from fresh AccountBook.current + added/activation records and actual installed/current-runner observations; no LOGIN dependency or credential content reads. Keep old file grammar and publisher functions intact."
+    },
+    {
+      "boundary": "Core code identity RPC",
+      "ref": "CoreStatusCurrentProducer._fence; StatusCurrentQuery.query",
+      "actual": "Even actual installation/Root identity transport queries require runtime.pending_status for the original sign-in scope. Installed snapshot and HELLO are independently bound only after that genuine intent exists.",
+      "needed": "Explicit typed current-status pending lookup and v2 query/reply branch over the SAME actual Runtime/publisher/Clock/native installed reader. Do not weaken the old sign-in _fence."
+    },
+    {
+      "boundary": "Runner control lifecycle",
+      "ref": "ControlWorker._account_control/_advance_status",
+      "actual": "AccountStatusCheckV1 is accepted only against an exact current _Pair whose last real event is VERIFYING and whose status_used is false. Completion sends STATUS_REPORT then original SIGNIN_EVENT.",
+      "needed": "A distinct owned current-account STATUS request/task/report with no _Pair/no SIGNIN_EVENT. Share original actual transport/slot/debt/stop/control-inbox fences; Future completion never proves physical cleanup."
+    },
+    {
+      "boundary": "Runner/native metadata ABI",
+      "ref": "AccountStatusClient; attestd.status_protocol/accounts/status_identity_rpc",
+      "actual": "Every request/binding and protected codec closes over AccountStatusRequestV1.session_id grammar sgn_, POST_SIGNIN_STATUS and original sign-in hash. Decode alone is DATA; only actual peer/EOF/sealed-output/native code/context checks can report.",
+      "needed": "Explicit new v2 request/report/binding/identity matching branch. Neither an arbitrary sgn_ nor recycled actual old login session is a startup scope."
+    },
+    {
+      "boundary": "IMAGE Root context",
+      "ref": "brain_account_homes.decode_context/_operation_reference",
+      "actual": "STATUS only accepts brain.account-status-context.v1/POST_SIGNIN_STATUS and its operation hash from original sign-in fields. Actual Root leases existing registered HOME only; status claim is durable/one-shot. root_policy/spawn_helper already enforce frozen model-free argv, deadline narrowing, current context/tree/HOME/claim and post-run cleanup fence.",
+      "needed": "A separately closed current-account context grammar accepted only for the existing CALL/STATUS executor. This is an exact future IMAGE account-context parser lease, not a general RootPolicy or spawner permission expansion. Keep RootPolicy/spawn kernel unchanged unless its owner later proves a necessary delta."
+    },
+    {
+      "boundary": "Ordinary call route",
+      "ref": "CoreInvocationProducer._intent; InvocationSession._work; HelperClient._request",
+      "actual": "Core STATUS/VERSION budgeted call intents are refused STARTUP_PROBE_OWNER_REQUIRED, runner rejects that work route, and raw uncorrelated STATUS helper calls stay held.",
+      "needed": "Keep these refusals. Use the separate native account-control STATUS exchange; no AiDispatch/paid prompt/model or CALL_INVOKE masquerade as a local status command."
+    }
+  ],
+  "recommended_closed_abi_engineering_candidate": {
+    "state": "PROPOSED_EXPLICIT_VERSIONED_DATA_NOT_AUTHORITY; Root must select/claim before source",
+    "core_runner": "Add AccountStatusCheckV2/AccountStatusReportV2 under existing account.check/status.report with exact operation_version2. Check body: operation_version/account_id/operation_id/context_sha256. No sign-in session field. Reply adds only the existing native provider/install/version/auth/reason/observed-time result fields, correlated by that operation and context; old version1 remains byte/semantics fixed.",
+    "runner_attestd": "Add exact account.status/version\"2\" request/output/refusal variants, with no session_id. Mirror independent codecs in runner and attestd; reject old/mixed/unknown fields. Retain actual uid1120-before-write, EOF/SCM_RIGHTS/sealed output and Clock deadline ownership.",
+    "protected_context": {
+      "format": "brain.account-current-status-context.v1 (new purpose family; not relabelled old v1)",
+      "fields": [
+        "format",
+        "purpose: STARTUP|VERIFIED_VERSION",
+        "provider_id",
+        "runner_uid",
+        "account_id",
+        "account_add_record_hash",
+        "activation_record_hash",
+        "context_generation>=1",
+        "start_nonce",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "stable_installation_sha256",
+        "observed_installation_sha256",
+        "operation_id"
+      ],
+      "reference": "Reuse fixed status/<provider>.json only under shared one-status-per-provider ownership; never replace an outstanding old v1 permit or unconfirmed native debt. Existing NOREPLACE/held-inode/currentness/retirement rules apply.",
+      "id": "operation_id = canonical SHA256 of a new tagged identity containing purpose, original HUMAN account-add and effective activation hashes/generation, provider/account, real current HELLO start_nonce, actual kernel boot/time domain and stable verified installation identity. No synthetic HUMAN TEST/SIGNIN_START, host-time/counter cycle, caller-selected account or guessed nonce.",
+      "window": "Actual same-owner Clock bracket, at most existing300000ms staging ceiling and bounded by actual operation/transport lifetime. Retain exact issued intent/window; never remint/renew the same scope after unknown delivery or an expired one-shot Root claim.",
+      "selection": "Fresh AccountBook.of(actualJournal).current(provider,actualClock), exact effective HUMAN activation record/generation>0 and nonremoved account-add row. A pending activation is not current; an unactivated spare generation0 uses the unchanged genuine sign-in path, never this startup scope.",
+      "code_proof": "Use actual installed_snapshot retained protected bytes and native boot/time measurements; revalidate against the actual same Runner Session/HELLO, installed approved release/profile and stable identity at publication, before send, native pre-spawn/post-run, and Core receipt consumption. Metadata/HELLO/desirepin is not approval.",
+      "content": "No model, prompt, output schema, account HOME path or credential bytes in this scope. Core/runner/attestd add no credential-content reader; only the existing Root-owned frozen official STATUS command runs under its original verified account HOME/CLI uid."
+    },
+    "new_current_receipt": "Only actual correlated terminal+EOF+pipe cleanup, sealed output/hash and official parser-positive report, current native installation/session/active-account/context, then exact Core owner retirement may construct a new original completed-status row. Codex must still report chatgpt. Negative/unknown/cancel/expired/foreign results never create it. No receipt/Ready restoration on journal or context replay.",
+    "canary_fence": "The new receipt must integrate as an explicitly typed member of the same native completed-row ownership, so pending probes capture its exact object and _probe_current identity/currentness semantics stay intact. Current-status completion is only the prerequisite; it is never ProviderState.OK/DECISION permission or an accepted canary verdict.",
+    "journal_scope": "The HUMAN account selection is already durable in its original account-add/effective activation entries; no fake admin/cycle record is needed to run this read-only STATUS. If later scheduling requires durable operational trigger evidence, claim a real separately versioned status/trigger record and reader compatibility at that time; do not smuggle it into BRAIN_ADMIN or infer it from cached STATUS.",
+    "automatic_consumer_gap": "Current AutomaticCanaryOwner._consider explicitly requires signin_view/DONE_OK and original HUMAN SIGNIN_START. It cannot consume a new current-status row. A later exact startup/version canary source branch + pure scope ID + accepted-verdict/history lineage qualification is required; do not fake a sign-in to satisfy it. It remains original counted submit/PROBE with actual configured HUMAN model and original debt/budget guards."
+  },
+  "genuine_trigger_hooks": {
+    "startup": "Actual BrainServer._serve after successful native _admit_hello and await channel.write(originalHELLO), then one concrete current-status owner notification keyed to that exact live session and verified install/selection. This must not queue before the original echo or treat raw HELLO as installed authority.",
+    "verified_version": "Only an actual approved installed identity change that the real _InstallationOwner has staged, quiesced, detached/retired and committed, followed by the actual new accepted runner/HELLO. Existing install.event/cli activation stays HELD until its real release owner exists; this producer does not implement activation.",
+    "stable_comparison": "Compare protected approved release tuple(sv,seq,bundle/table/receipt) plus provider actual cli_version/tree pin, not snapshot published/measured timestamps or raw byte refresh alone. Current _installation_stage allows only compiled ProviderSpec tree changes; a new compiled version requires its genuine release/catalog path.",
+    "same_pin_restore": "_installation_resume explicitly clears admission hold for unchanged specs. It is not a version event, new status grant or permission to reset canary backoff. Recheck any still-unattempted original scope only under its original lifetime/debt rules.",
+    "policy": "No enable/model defaults, activation/account rotation, paid call or quota/backoff exception. Missing provider/frozen STATUS command/official parser/current active HUMAN account/approved install/native Root proof remains held; no automatic status retry/poll loop or fake result. Providers with no frozen STATUS argv/StatusParser.NONE need their own effective canary-only contract, not fabricated signed_in=True."
+  },
+  "proposed_source_leases_not_yet_released": {
+    "smallest_first_codec_only_slice": [
+      "src/trader_domain/brain_wire.py: additive exact operation2 check/report frame dispatch only",
+      "src/trader_domain/brain_ids.py: pure new current-status identity helper only",
+      "src/trader_safebox/attestd/status_protocol.py: independently closed operation2 metadata codecs only",
+      "NEW tests/unit/brain/test_current_account_status_wire.py",
+      "NEW tests/unit/brain/test_current_status_ids.py",
+      "NEW tests/safebox/attestd/test_current_account_status_protocol.py"
+    ],
+    "first_slice_limit": "Pure paired DATA/codecs/ID validation only. No real STATUS producer, protected publication, peer/kernel/CLI or readiness acceptance follows; old consumers must continue refusing operation2 until their exact paired owners are released.",
+    "full_vertical_goal_required_production_paths": [
+      "src/trader_domain/brain_wire.py",
+      "src/trader_domain/brain_ids.py",
+      "NEW src/trader/sys/service/brain_current_status.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_status_query.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader_harness/supervisor/account_control.py",
+      "src/trader_harness/supervisor/control_worker.py",
+      "src/trader_safebox/attestd/status_protocol.py",
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "src/trader_safebox/attestd/accounts.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/status_execution.py",
+      "src/trader_safebox/attestd/status_current_wire.py",
+      "src/trader_safebox/attestd/status_core_rpc.py",
+      "src/trader_safebox/attestd/status_identity_rpc.py",
+      "src/trader_safebox/attestd/status_identity_match.py",
+      "deploy/router/brain_account_homes.py"
+    ],
+    "why_not_smaller_executable_claim": "The exact current v1 request/session/purpose type is enforced at all these existing closed producer/consumer boundaries. Dropping only one check or reusing a fake sign-in label would fabricate authority. Some transport/lifecycle files need only explicit additive type/routing branches, but they still require actual ownership/compatibility review.",
+    "expected_tests_for_vertical_goal": [
+      "NEW tests/unit/service/test_brain_current_status.py",
+      "NEW tests/unit/brain/test_current_status_control_worker.py",
+      "NEW tests/safebox/attestd/test_current_status_context.py",
+      "NEW tests/safebox/attestd/test_current_status_native_execution.py",
+      "NEW tests/unit/deploy/test_brain_current_status_root.py",
+      "Existing old HUMAN status/control/cancel/identity/install cases preserved and qualified only when affected; no fixture/default mutation."
+    ],
+    "kept_fixed_native_executor": "deploy/router/brain_root_policy.py and brain_spawn_helper.py; existing Root CALL/STATUS command/custody/timeout/post-run kernel and shared slot semantics stay fixed. No new RunKind or raw call.run STATUS success route.",
+    "later_canary_goal_only": "brain_canary_schedule.py + pure current-status canary scope/history source joins, under an explicit later lease; this proposal does not extend its current source lease."
+  },
+  "ownership_dependencies_precise": [
+    {
+      "owner": "Other Root/P5 session01a1d35d-362d, PR181/app-PRIMARY/nativeHTTP and actual .3 maintenance",
+      "paths": "src/trader/sys/service/app.py and its existing bootstrap/PRIMARY/nativeHTTP integration are READONLY; no app/bootstrap change is proposed. Any affected Core server integration must be coordinated by Root, not borrowed from this preflight."
+    },
+    {
+      "owner": "Current Root P6 verdict/Auto/Core/portal preserved branches",
+      "paths": "All eight verdict source files HOLD735e, especially runtime.py/brain_records.py; Auto brain.py/brain_admin.py/brain_canary_schedule.py and shared server.py/Core status RPC owners need explicit ordinary dependency integration and nonoverlapping follow-on claim. Pure domain brain_wire/brain_ids remain RootB6/B7 prerequisite exception; no P9 takeover is inferred."
+    },
+    {
+      "owner": "Root/IMAGE/release coordination (E11/native role/bootstrap historical claims retained)",
+      "paths": "deploy/router/brain_account_homes.py is a proposed future exact parser lease only; brain_root_policy.py, brain_spawn_helper.py, supervisor_image.py and installation/release/activation machinery remain READONLY until Root explicitly coordinates. No IMAGE/native .3 role/ID/RouterOS/source adoption is authorized by this proposal."
+    },
+    {
+      "owner": "Existing SafeBox attestd/native STATUS owner",
+      "paths": "All listed attestd operation2 codecs/context/identity/helper/execution branches require explicit paired owner release and exact installed release compatibility. No shared SafeBox/IMAGE source permission follows from B6 read-only inspection."
+    }
+  ],
+  "meaningful_controls_before_acceptance": [
+    "Real held BrainJournal with original durable effective HUMAN activation/account-add, fresh actual native installed snapshot/boot/domain, new real session/HELLO; no _SignIn or login file. Publication creates only exact new bounded current-status permit; missing current account/install/Root/frozen command stays refused with no model/default/account effect.",
+    "Actual UID1001 Core, brn UID1131/1133, attestd1120, Root0 peer/namespace/path custody and EOF/descriptor/sealed-output chain; explicit fixture output is DATA, not a real subscription authentication claim. Actual official nonpaid STATUS/native provider qualification remains Root-governed; no paid canary or credential-content access is inferred.",
+    "Wrong/stale/foreign boot/time domain, old start nonce/session/activation/generation/account-add, removed/signout/switch after publication or before report, changed installed version/tree/approval, unknown v2 fields/versions/mixed old schema fail closed. No old cached LOGIN/STATUS or raw HELLO can produce the new receipt.",
+    "Retain all original post-sign-in status/session/HUMAN paths and wire goldens; no fake SIGNIN_START, VERIFYING, DONE_OK, BRAIN_ADMIN(TEST) or market cycle. Downlevel consumers refuse v2 until actual paired capability is installed; no decoder flag becomes release/rollback approval.",
+    "One provider/status scope/Root one-shot claim; original v1 status/account-operation/PROBE debt and host<=3/shared account slot block correctly. Capture actual original queue/pending/physical retirement, never Future.done/cancel as no-debt. No retry/poll/refund/replay of uncertain original operation.",
+    "Real partial send, early/late revoke, cancellation, timeout, terminal EOF and output pipe closure retain native debt until actual owner bookkeeping/Root cleanup; negative/late result can retire original debt only and never restore receipt/readiness. Unknown cleanup stays held and shutdown always retires all owned tasks/descriptors.",
+    "Successful current-status receipt is exact native object only; original pending PROBE token identity fence still rejects delayed results when that receipt is revoked/replaced. It creates no canary tuple/OK/DECISION by itself. Fresh restart reopens historical data with no restored live receipt.",
+    "Verified changed approved release/tree + committed original installation retirement + genuine new runner triggers once. Same-pin hold restoration, refreshed observation timestamp/raw bytes, desired candidate pin or HELLO alone does not count as a new version or reset backoff.",
+    "After any separately released automatic-canary consumer, only actual configured HUMAN model/original counted PROBE/CoreInvocationPublisher and accepted native CANARY_VERDICT may reset backoff. New startup/version source lineage must be explicit and cannot masquerade as SIGNIN_START; full scheduler/HB4/mutations/gates remain separate.",
+    "Required current-source static/architecture/closed-ABI/actual x86+native ARM integrated scope, independent review, verified dependency merges and release/rollback/IMAGE deployment are Root-owned. Existing UNKNOWN native C186 is not replayed; R2 ten-input handback stays complete; no new .3 action belongs to this preflight."
+  ],
+  "operations": {
+    "performed": "Targeted read-only existing source/plan/ownership checks, source SHA256 and selected AST declaration locations only. No application imports, tests, static reruns, native/SSH/CLI/provider/paid/credential/RouterOS actions, source/Git/docs edits.",
+    "read_only_lookup_failures": "A few initially guessed legacy link/native/image/test paths did not exist and literal Windows rg wildcards were refused. Resolved actual counterparts from existing imports/filenames (server.py, deploy/router/brain_account_homes/root_policy/spawn_helper and status protocol owners); no evidence/coverage inferred from failed lookups.",
+    "delegation": "All four team slots actually running; no child spawned.",
+    "held_eight_after": {
+      "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "src/trader/agent/brain/canary_history.py": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+      "tests/unit/brain/test_canary_verdict_runtime.py": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+      "tests/unit/brain/test_canary_verdict_journal.py": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "tests/unit/brain/record_builders.py": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+      "tests/unit/brain/test_records.py": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+      "tests/unit/brain/test_record_v2.py": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa"
+    },
+    "next": "Root chooses exact additive operation2 ABI/first claim and coordinates Core/SafeBox/IMAGE owners before source. Current verdict eight remain frozen; this single focused artifact supplies proposal/source pins only."
+  }
+}

@@ -1,0 +1,151 @@
+line-too-long: Line too long (108 > 100)
+   --> src\trader\agent\brain\canary_history.py:189:101
+    |
+187 |                 raise JournalBrokenError
+188 |             invocation = _invocation(entries, dispatch, call)
+189 |             if invocation is not None and not debit_index < by_hash[invocation.record_hash][0] < call_index:
+    |                                                                                                     ^^^^^^^^
+190 |                 raise JournalBrokenError
+191 |             source = _source(entries[:debit_index], debit)
+    |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\brain\test_canary_verdict_journal.py:55:101
+   |
+55 | def _verdict(dispatch: JournalEntry, call: JournalEntry, **changes: object) -> CanaryVerdictRecordV1:
+   |                                                                                                     ^
+56 |     assert type(dispatch.record) is AiDispatchRecord
+57 |     return CanaryVerdictRecordV1.model_validate({
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:126:101
+    |
+126 | def test_actual_new_kind_checkpoint_day_roll_reopen_keeps_original_projections(tmp_path: Path) -> None:
+    |                                                                                                     ^^^
+127 |     clock = ManualClock(old.AT_NS)
+128 |     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as journal:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:148:101
+    |
+146 |         assert type(checkpoint.record) is CheckpointRecordV2
+147 |         assert checkpoint.record.records == len(prefix)
+148 |         assert {row.kind:row.count for row in checkpoint.record.kind_counts}[codec.RecordKind.CANARY_VERDICT] == 1
+    |                                                                                                     ^^^^^^^^^^^^^^
+149 |         clock.advance_ns(86400*NS_PER_S)
+150 |         later = journal.append(budget_data.debit(clock,1))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:183:101
+    |
+181 |             value = _call(debit,clock,abstain=attack == "accepted_abstain")
+182 |             if attack == "prompt":
+183 |                 value = AiCallRecord.model_validate({**value.body(),"prompt_sha256":"f"*64},strict=True)
+    |                                                                                                     ^^^^
+184 |             call = journal.append(value)
+185 |         changes: dict[str, object] = {}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:186:40
+    |
+184 |             call = journal.append(value)
+185 |         changes: dict[str, object] = {}
+186 |         if attack == "missing_dispatch": changes["dispatch_record_hash"] = "f"*64
+    |                                        ^
+187 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+188 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:187:36
+    |
+185 |         changes: dict[str, object] = {}
+186 |         if attack == "missing_dispatch": changes["dispatch_record_hash"] = "f"*64
+187 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+    |                                    ^
+188 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+189 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:188:31
+    |
+186 |         if attack == "missing_dispatch": changes["dispatch_record_hash"] = "f"*64
+187 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+188 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+    |                               ^
+189 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+190 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:189:33
+    |
+187 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+188 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+189 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+    |                                 ^
+190 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+191 |         verdict = _verdict(dispatch,call,**changes)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:190:58
+    |
+188 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+189 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+190 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+    |                                                          ^
+191 |         verdict = _verdict(dispatch,call,**changes)
+192 |         journal.append(verdict)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:190:101
+    |
+188 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+189 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+190 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+    |                                                                                                     ^^^^^^^^^^
+191 |         verdict = _verdict(dispatch,call,**changes)
+192 |         journal.append(verdict)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:193:33
+    |
+191 |         verdict = _verdict(dispatch,call,**changes)
+192 |         journal.append(verdict)
+193 |         if attack == "duplicate": journal.append(verdict)
+    |                                 ^
+194 |         before = tuple(entry.line() for entry in journal.replay())
+195 |         with pytest.raises(JournalBrokenError):
+    |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\brain\test_canary_verdict_runtime.py:68:101
+   |
+66 |             if case == "malformed":
+67 |                 text = '{"ok":true,"echo":'
+68 |                 fields.update(output_json=text, output_sha256=hashlib.sha256(text.encode()).hexdigest())
+   |                                                                                                     ^^^^
+69 |             if case == "abstain":
+70 |                 fields.update(outcome=CallOutcome.ABSTAIN, reason=BrainReason.CLI_ERROR,
+   |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\brain\test_canary_verdict_runtime.py:133:101
+    |
+131 |             clock = rig.clock
+132 |             guard = rig.runtime._prompt_guard
+133 |         with BrainJournal.open(tmp_path/"journal", clock, state_digest=provider_state_digest) as journal:
+    |                                                                                                     ^^^^^
+134 |             assert CanaryHistory(journal).snapshot() == before
+135 |             fresh = BrainRuntime(journal, clock, policy, specs, models,
+    |
+
+Found 19 errors (5 fixed, 14 remaining).

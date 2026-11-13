@@ -1,0 +1,106 @@
+{
+  "head": "f798968b3a4b445c3cd317a5c27546f81cf59826",
+  "tree": "eee064ed32bc90f34f8753b220bf4487ff4faa79",
+  "label": "DIAG-P6-PAIR-LIFECYCLE-BASE4-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 2
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+      "kind": "failed",
+      "fingerprint": "86727ca269e67a24579166845c5bc9734e4311a3f133ec821a7eb863d77a36bf",
+      "lines": [
+        "E           assert (1, 22) == (0, -1)",
+        "E",
+        "E             At index 0 diff: 1 != 0",
+        "E",
+        "E             Full diff:",
+        "E               (",
+        "E             -     0,",
+        "E             -     -1,",
+        "E             ?     -",
+        "E             +     1,",
+        "E             +     22,",
+        "E               )"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+      "kind": "failed",
+      "fingerprint": "2cdf7d3d8ec9b97a42abec68e682d66b3198def128c03669fb6d81e132617e7a",
+      "lines": [
+        "E           assert (False, False, False, 1) == (True, True, True, 0)",
+        "E",
+        "E             At index 0 diff: False != True",
+        "E",
+        "E             Full diff:",
+        "E               (",
+        "E             -     True,",
+        "E             -     True,",
+        "E             -     True,",
+        "E             +     False,",
+        "E             +     False,",
+        "E             +     False,",
+        "E             -     0,",
+        "E             ?     ^",
+        "E             +     1,",
+        "E             ?     ^",
+        "E               )"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 2.1,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 14163,
+      "sha256": "870da3efc39a4c1a62363da161ea6556933b9370610deb2b7bed18d61834a11f"
+    },
+    "summary.json": {
+      "bytes": 2640,
+      "sha256": "e95a395ac01d399dfbd75fe13be7aa2704abbeeaf6b2e727243018e45a84d053"
+    },
+    "receipt.json": {
+      "bytes": 1850,
+      "sha256": "8f3bd3fd080630ad31a83eb37abf1a147f6ebd64b1056ffb7b8faeaf9e97e008"
+    },
+    "ROOT_START.json": {
+      "bytes": 1264,
+      "sha256": "0514119667c8dc2c8b3804bc0ee2851d5575021d12ba6ad3054a2634ed327854"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 759178,
+      "sha256": "16163c285309d712dcfc1b6bee44262b5ec49b091a30b62b7548de104bceabe6"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 759178,
+      "sha256": "16163c285309d712dcfc1b6bee44262b5ec49b091a30b62b7548de104bceabe6"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 462,
+      "sha256": "7c5c6e3d71b6e15fd67f97344f494cb77ced550dfbc11bc90072eb1960f67cbb"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3136,
+      "sha256": "df5cd1edf1ee8a6a330aab6fa53c0cd70bec563ecf5d0b835c3a6107fa87587c"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

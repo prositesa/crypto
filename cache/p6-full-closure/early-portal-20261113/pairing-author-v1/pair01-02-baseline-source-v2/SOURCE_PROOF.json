@@ -1,0 +1,121 @@
+{
+  "status": "TESTS_ONLY_SOURCE_PROOF_PASS_RUNTIME_UNRUN",
+  "lease": "b32785888d7dd5da506fef9b5e6d8824e166bccd",
+  "original_product_source_head_reported": "55596c6d63f497acac0e83afba924d6f8bd43c4e",
+  "test_sha256": "56c3f248c21174efbbcfa116f1b2dcba33ebdd94613cdd140c1f55416961090a",
+  "old_test_sha256": "5f42b76e7e5b605c2af1086a5a3cbb4f48f54920f4005f83393c1ae2a02e4964",
+  "whole_oldtest_inverse_exact": true,
+  "inverse_operations": "Remove appended _resource_only_worker-and-following block, new struct import and TYPE_CHECKING FrameType import; recover original whole test bytes exact.",
+  "all_original_named_function_AST_exact": true,
+  "old_named_function_count": 12,
+  "new_named_functions": [
+    "_notification_snapshot",
+    "_original_failed_worker_window",
+    "_resource_only_endpoint",
+    "_resource_only_worker",
+    "test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+    "test_original_worker_cancelled_before_entry_retires_owned_peer_during_close"
+  ],
+  "other3_source_byte_exact": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898"
+  },
+  "original_device5_byte_exact": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+  },
+  "old51_cases_fixed_new2_only": true,
+  "all_current_pair_cases": 53,
+  "dash18_inventory": [
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_owned_endpoint_tracks_distinct_kernel_and_path_identities_and_retires",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_existing_endpoint_is_never_adopted_or_unlinked",
+      "literal_cases": 3,
+      "parameters": [
+        "kind"
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_real_non_deploy_kernel_peer_is_refused",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_one_original_frame_requires_eof_with_bounded_socket_io",
+      "literal_cases": 4,
+      "parameters": [
+        "ending"
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_production_start_rejects_actual_wrong_identity_before_endpoint_effect",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_actual_failed_worker_is_retained_and_rethrown_at_owned_shutdown",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_replaced_endpoint_refuses_and_foreign_path_survives_close",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_reused_listener_descriptor_is_never_closed_as_owned",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_unknown_endpoint_cleanup_failure_preserves_the_actual_original_primary",
+      "literal_cases": 2,
+      "parameters": [
+        "worker_first"
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_changed_parent_metadata_holds_but_retires_the_original_directory_fd",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+      "literal_cases": 1,
+      "parameters": []
+    }
+  ],
+  "no_reserved_request": true,
+  "compile_AST": true,
+  "controls": {
+    "PAIR-01": "Actual ordinary-UID Socketpair/native credentials and original _serve Task retained in same actual resource maps. Cancel immediately before any await/firststep. Original close and real endpoint/parent/listener/Task/file accounting captured before final leaked-client-map/FD oracle. Fixture explicitly closes leaked FD after capture so failed baseline can be CLEAN; no GC credit.",
+    "PAIR-02": "Actual ordinary-owned listener/original acceptor plus actual original _serve Task. Exact original _frame code+peer current-thread profiler raises retained primary before any native admission success. Fault wrapper forwards actual _close_socket native listenerclose then raises retained unknownsecondary for listeneronly. Nativecallback exceptionhandler andbounded wait observed, helper/profile/handler restored before originalclose. Originalprimary/peerFD/listenerFD/parent/path/custody/Task cleanup facts precede final capturednotification oracle; final fixed-note assertion may be UNREACHED inoriginalRED.",
+    "native_limit": "No production start/admit/binding passed,no fakeUID/getter/peer/auth flag or response. Endpoint seeding is explicit resource-only fixture DATA,not operator qualification. Actual1002/1003nativepositive remainsOPEN."
+  },
+  "retained_preparation_failures": [
+    {
+      "path": "pair01-02-baseline-static-001/RESULT.json",
+      "sha256": "65a8e7693a6b8dd69d21cf6ee10a9002db053937aa4239bc99e8b8c17288a75e",
+      "fact": "One line length+format only,strictMypy PASS; no runtime."
+    }
+  ],
+  "static_path": ".cache\\p6-full-closure\\early-portal-20261113\\pairing-author-v1\\pair01-02-baseline-static-003\\RESULT.json",
+  "static_sha256": "c288dc4c61287facc3479409689cc3ba6db973e123290ca786fe10fea5f66a7d",
+  "all_static_returncodes_zero": true,
+  "runtime": "UNRUN_BY_AUTHOR",
+  "http_wip_held": "c205eee91204fca199161e796a65ada08d8e712ec61e73e6e764229409ae8f6d",
+  "next": "HOLD test exact for Root preserve/freeze/pre-gate and exactly new2 original baseline. Do not repair product until Root actual result releases source. No actualfailure/cure/nativeacceptance claimed."
+}

@@ -1,0 +1,61 @@
+{
+  "status": "FROZEN_SOURCE_STATIC_FOR_ROOT_REVIEW_CURRENT_PG_AND_FAILED2_PLUS_NEW1",
+  "lease": "3f80fd2b9",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-pairing",
+  "files": {
+    "src/trader_dash/pairing.py": {
+      "sha256": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+      "bytes": 22588,
+      "lines": 582
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "sha256": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485",
+      "bytes": 22180,
+      "lines": 582
+    }
+  },
+  "source_proof_sha256": "86358dc6be08a14fc0121d448410a00f7f052b4809c6b64f788d3143268c8de8",
+  "static_receipt_sha256": "ca24351f224586fea2770d3451fcf46e291401f4c70849e4af1f4a709d30aa34",
+  "static": "RUFF_FORMAT_STRICT_MYPY_2_PASS_SOURCE_HELD",
+  "compile_AST": "PASS",
+  "no_new_state": true,
+  "original53_test_bytes_AST": "EXACT_PREFIX",
+  "new_total_cases": 54,
+  "measured_original_failures": {
+    "receipt": "../pair01-02-baseline-source-v2/DIAG-P6-PAIR-LIFECYCLE-BASE4-A/ROOT_ACTUAL_RESULT.json",
+    "sha256": "e62b2ebd76bfb800ee713b191da7e797e046a8fe2dbb5d42b369d925192691d0",
+    "original_outcomes": "2PASS_2FAIL_CLEAN",
+    "PAIR01": "Actual cancelled-before-first-step Task left map/fd(1,22) after original close. Residual original map now swept only after actual tasks retire.",
+    "PAIR02": "Actual original worker primary + listener-close-forward secondary left notification(False,False,False,1). Primary retained and fixed secondary note cannot skip cancel/notify.",
+    "PAIR02_later_note_oracle": "Original fixed-note assertion UNREACHED; no historical pass credit."
+  },
+  "adjacent_endpoint_parent_branch": {
+    "qualification": "SOURCE_ONLY_OLD_RUNTIME_UNMEASURED",
+    "old_source": "Original listener-close unknown error could skip parent FD retirement. Original5df full snapshot preserved.",
+    "new_control": "tests/unit/dash/test_pairing.py::test_endpoint_listener_unknown_failure_preserves_primary_and_retires_original_parent",
+    "mechanics": "Actual ordinary-owned endpoint, original close-forward then retained unknown exception; capture actual parentFD EBADF/path/listener/native-close/primary/custody bytes before restored cleanup and final parent oracle. No server/admission gate or UID spoof.",
+    "runtime": "UNRUN_NEW_CONTROL_NO_OLD_RED_OR_CURE_CLAIM"
+  },
+  "repair_contract": [
+    "No new ownership registry/state; existing original accepted socket+identity map is the source for residual close.",
+    "Unchanged _close_socket guards exact original dev/inode and detaches foreign reused FD; failed open original retirement stays in map with retained failure, every remaining peer and endpoint cleanup still attempted.",
+    "_done preserves actual worker error identity, records fixed listener-cleanup note for any secondary, guarantees acceptor cancellation and stopped event in nested finally.",
+    "Endpoint close now always reaches original parent identity check/close after path/listener failures and rethrows the first exact failure with fixed secondary debt.",
+    "All original auth/process/peer/currentness/framing/deadline/mutation/persistence/reply/retry/default methods byte/AST unchanged; _serve whole method exact."
+  ],
+  "retained_static_history": {
+    "static001": "Ruff5_expected_rethrow_handler_comments_missing_and_format1_RED_retained_MypyPASS",
+    "static002": "Production1_PASS_before_append_one_control",
+    "static003": "New_control_style2_RED_retained_Mypy2PASS_format2PASS",
+    "static004": "Final2PASS"
+  },
+  "remaining": [
+    "Independent integrated delta source review and Root current PG.",
+    "Root actual original failed2 plus new1 only; healthy original2 reuse unchanged source inputs.",
+    "Required full affected gate/native UID1002+1003/default/SSH/IMAGE/HTTP/TLS composition, merge/deploy and full Phase6 remain open."
+  ],
+  "all_runtime_by_author": "UNRUN",
+  "Git_docs_native_architecture_shared_sources": "UNTOUCHED_BY_AUTHOR",
+  "HTTP4": "FINAL51415181_B9C63_STATIC_HELD_70_UNRUN",
+  "phase6_closed": false
+}

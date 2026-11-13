@@ -1,0 +1,56 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:270:16
+    |
+268 |                 )
+269 |                 self.path.unlink()
+270 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+271 |             failure = error
+272 |         finally:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:279:28
+    |
+277 |                     try:
+278 |                         _close_socket(listener, self.listener_identity)
+279 |                     except BaseException as error:
+    |                            ^^^^^^^^^^^^^
+280 |                         failure = _retain_cleanup(failure, error, "PAIRING_ENDPOINT_CLEANUP_HELD")
+281 |             finally:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:291:28
+    |
+289 |                         )
+290 |                         os.close(descriptor)
+291 |                     except BaseException as error:
+    |                            ^^^^^^^^^^^^^
+292 |                         failure = _retain_cleanup(failure, error, "PAIRING_ENDPOINT_CLEANUP_HELD")
+293 |         if failure is not None:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:542:20
+    |
+540 |                 _close_socket(peer, identity)
+541 |                 _require(condition=peer.fileno() < 0)
+542 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+543 |                 self._failure = _retain_cleanup(self._failure, error, "PAIRING_PEER_CLEANUP_HELD")
+544 |             finally:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\pairing.py:572:24
+    |
+570 |                 try:
+571 |                     self._original_endpoint.close()
+572 |                 except BaseException as error:
+    |                        ^^^^^^^^^^^^^
+573 |                     self._failure = _retain_cleanup(
+574 |                         self._failure, error, "PAIRING_ENDPOINT_CLEANUP_HELD"
+    |
+
+Found 5 errors.

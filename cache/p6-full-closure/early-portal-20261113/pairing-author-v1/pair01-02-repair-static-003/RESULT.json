@@ -1,0 +1,49 @@
+{
+  "status": "STATIC_RED_RETAINED",
+  "source_before": {
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "tests/unit/dash/test_pairing.py": "3f84a17a0c7a2af48c5b228180080732939b1e103f7af1e399f496fb9769647b"
+  },
+  "source_after": {
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "tests/unit/dash/test_pairing.py": "3f84a17a0c7a2af48c5b228180080732939b1e103f7af1e399f496fb9769647b"
+  },
+  "source_held": true,
+  "results": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_dash/pairing.py",
+        "tests/unit/dash/test_pairing.py"
+      ],
+      "returncode": 1,
+      "stdout": "pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead\n   --> tests\\unit\\dash\\test_pairing.py:564:17\n    |\n562 |                 os.fstat(descriptor)\n563 |             except OSError as error:\n564 |                 assert error.errno == errno.EBADF\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n565 |                 descriptor_closed = True\n566 |             else:\n    |\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\dash\\test_pairing.py:580:28\n    |\n578 |         assert retired == (-1, None, False)\n579 |         assert endpoint.parent_fd is None\n580 |         with pytest.raises(OSError) as original_closed:\n    |                            ^^^^^^^\n581 |             os.fstat(descriptor)\n582 |         assert original_closed.value.errno == errno.EBADF\n    |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/pairing.py",
+        "tests/unit/dash/test_pairing.py"
+      ],
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader_dash/pairing.py",
+        "tests/unit/dash/test_pairing.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN"
+}

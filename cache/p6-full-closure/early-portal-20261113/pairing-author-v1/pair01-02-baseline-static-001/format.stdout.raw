@@ -1,0 +1,110 @@
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_pairing.py:318:41
+    |
+317 | def _resource_only_worker(
+    -     server: pairing.PortalPairingServer, peer: socket.socket,
+318 +     server: pairing.PortalPairingServer,
+319 +     peer: socket.socket,
+320 | ) -> asyncio.Task[None]:
+--------------------------------------------------------------------------------
+338 | def _resource_only_endpoint(
+    -     server: pairing.PortalPairingServer, endpoint: pairing._Endpoint,
+339 +     server: pairing.PortalPairingServer,
+340 +     endpoint: pairing._Endpoint,
+341 | ) -> socket.socket:
+--------------------------------------------------------------------------------
+350 | def test_original_worker_cancelled_before_entry_retires_owned_peer_during_close(
+    -     tmp_path: Path, endpoint: pairing._Endpoint,
+351 +     tmp_path: Path,
+352 +     endpoint: pairing._Endpoint,
+353 | ) -> None:
+--------------------------------------------------------------------------------
+369 |                 retired = (
+    -                     task.cancelled(), not server._tasks, listener.fileno(),
+    -                     endpoint.parent_fd, endpoint.path.exists(), server._closed,
+370 +                     task.cancelled(),
+371 +                     not server._tasks,
+372 +                     listener.fileno(),
+373 +                     endpoint.parent_fd,
+374 +                     endpoint.path.exists(),
+375 +                     server._closed,
+376 |                 )
+--------------------------------------------------------------------------------
+386 |             assert observed == (0, -1)
+387 +
+388 |     asyncio.run(run())
+389 |
+390 |
+391 | async def _notification_snapshot(
+    -     server: pairing.PortalPairingServer, primary: RuntimeError, callback_errors: list[object],
+392 +     server: pairing.PortalPairingServer,
+393 +     primary: RuntimeError,
+394 +     callback_errors: list[object],
+395 | ) -> tuple[bool, bool, bool, int]:
+--------------------------------------------------------------------------------
+406 |     return (
+    -         observed is primary, server._stopped.is_set(),
+    -         acceptor is not None and acceptor.done(), len(callback_errors),
+407 +         observed is primary,
+408 +         server._stopped.is_set(),
+409 +         acceptor is not None and acceptor.done(),
+410 +         len(callback_errors),
+411 |     )
+412 |
+413 |
+414 | async def _original_failed_worker_window(
+    -     server: pairing.PortalPairingServer, first: socket.socket, listener: socket.socket,
+    -     primary: RuntimeError, secondary: RuntimeError, monkeypatch: pytest.MonkeyPatch,
+415 +     server: pairing.PortalPairingServer,
+416 +     first: socket.socket,
+417 +     listener: socket.socket,
+418 +     primary: RuntimeError,
+419 +     secondary: RuntimeError,
+420 +     monkeypatch: pytest.MonkeyPatch,
+421 | ) -> tuple[tuple[bool, bool, bool, int], tuple[int, ...], tuple[str, ...]]:
+--------------------------------------------------------------------------------
+440 |     def observe(frame: FrameType, event: str, _argument: object) -> None:
+    -         if event == "call" and frame.f_code is original_code and frame.f_locals.get("peer") is first:
+441 +         if (
+442 +             event == "call"
+443 +             and frame.f_code is original_code
+444 +             and frame.f_locals.get("peer") is first
+445 +         ):
+446 |             original_calls.append("ORIGINAL_FRAME_DATA")
+--------------------------------------------------------------------------------
+472 | def test_done_listener_secondary_failure_notifies_original_primary_before_cleanup(
+    -     tmp_path: Path, endpoint: pairing._Endpoint, monkeypatch: pytest.MonkeyPatch,
+473 +     tmp_path: Path,
+474 +     endpoint: pairing._Endpoint,
+475 +     monkeypatch: pytest.MonkeyPatch,
+476 | ) -> None:
+--------------------------------------------------------------------------------
+490 |                 snapshot, native_closed, original_calls = await _original_failed_worker_window(
+    -                     server, first, listener, primary, secondary, monkeypatch,
+491 +                     server,
+492 +                     first,
+493 +                     listener,
+494 +                     primary,
+495 +                     secondary,
+496 +                     monkeypatch,
+497 |                 )
+--------------------------------------------------------------------------------
+501 |                     await server.close()
+    -                 retired = (listener.fileno(), first.fileno(), endpoint.parent_fd,
+    -                            endpoint.path.exists(), len(server._clients), bool(server._tasks))
+502 +                 retired = (
+503 +                     listener.fileno(),
+504 +                     first.fileno(),
+505 +                     endpoint.parent_fd,
+506 +                     endpoint.path.exists(),
+507 +                     len(server._clients),
+508 +                     bool(server._tasks),
+509 +                 )
+510 |                 after = original._dc_files(tmp_path / "custody-DATA")
+--------------------------------------------------------------------------------
+524 |             assert snapshot == (True, True, True, 0)
+525 +
+526 |     asyncio.run(run())
+    |
+
+1 file would be reformatted

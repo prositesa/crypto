@@ -1,0 +1,251 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_dash\security.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / from __future__ import annotations
+12 | |
+13 | | import inspect
+14 | | import json
+15 | | from collections import deque
+16 | | from contextlib import contextmanager
+17 | | from dataclasses import dataclass, field
+18 | | from enum import StrEnum
+19 | | from types import CodeType, FunctionType, MappingProxyType
+20 | | from typing import TYPE_CHECKING, Final, Literal, NoReturn, cast
+21 | |
+22 | | from trader_dash.devices import (
+23 | |     CustodyHeldError, DeviceCredentials, DeviceCustody, DeviceLimitRefusedError, PairingRefusedError,
+24 | | )
+25 | | from trader_domain import portal_devices as device_policy
+26 | | from trader_domain import portal_http_prelude as prelude
+27 | | from trader_domain import portal_security as retained
+28 | | from trader_domain.portal_http_prelude import PreludeStage, WriteMethod
+   | |_______________________________________________________________________^
+29 |
+30 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+22 | from trader_dash.devices import (
+   -     CustodyHeldError, DeviceCredentials, DeviceCustody, DeviceLimitRefusedError, PairingRefusedError,
+23 +     CustodyHeldError,
+24 +     DeviceCredentials,
+25 +     DeviceCustody,
+26 +     DeviceLimitRefusedError,
+27 +     PairingRefusedError,
+28 | )
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> src\trader_dash\security.py:23:101
+   |
+22 | from trader_dash.devices import (
+23 |     CustodyHeldError, DeviceCredentials, DeviceCustody, DeviceLimitRefusedError, PairingRefusedError,
+   |                                                                                                     ^
+24 | )
+25 | from trader_domain import portal_devices as device_policy
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_dash\security.py:158:101
+    |
+156 |     if type(raw) is not bytes or not 0 < len(raw) <= MAX_BODY_BYTES:
+157 |         raise _BodyRefusedError
+158 |     value: object = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
+    |                                                                                                     ^^^
+159 |     if type(value) is not dict or value.keys() != keys:
+160 |         raise _BodyRefusedError
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_dash\security.py:190:101
+    |
+188 |     def _check(self) -> None:
+189 |         if (type(self) is not PortalSecurity or DeviceCustody is not _CUSTODY
+190 |                 or retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS
+    |                                                                                                     ^
+191 |                 or self._custody is not self._original_custody or type(self._custody) is not _CUSTODY
+192 |                 or self._policy is not self._original_policy
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_dash\security.py:191:101
+    |
+189 |         if (type(self) is not PortalSecurity or DeviceCustody is not _CUSTODY
+190 |                 or retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS
+191 |                 or self._custody is not self._original_custody or type(self._custody) is not _CUSTODY
+    |                                                                                                     ^
+192 |                 or self._policy is not self._original_policy
+193 |                 or (self._policy.host, self._policy.allowed_clients) != self._policy_values):
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+  --> src\trader_domain\portal_http_prelude.py:49:5
+   |
+49 | def write_prelude(
+   |     ^^^^^^^^^^^^^
+50 |     facts: retained.RequestFacts, policy: retained.PortalRequestPolicy, method: WriteMethod,
+51 | ) -> WritePrelude:
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\dash\test_security.py:3:1
+   |
+ 1 |   """Actual owned Linux hash-CSRF mechanics DATA; no native HTTP/UID1002 acceptance."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import json
+ 6 | | import sys
+ 7 | | from contextlib import contextmanager
+ 8 | | from dataclasses import replace
+ 9 | | from typing import TYPE_CHECKING
+10 | |
+11 | | import pytest
+12 | |
+13 | | from tests.unit.dash import test_devices as native
+14 | | from tests.unit.domain.test_portal_http_prelude import facts
+15 | | from trader_dash.devices import DeviceCustody
+16 | | from trader_dash.security import (
+17 | |     CSRF_PATH, PAIR_PATH, AdmissionReason, AdmissionRefusedError, PortalSecurity,
+18 | | )
+19 | | from trader_domain import portal_security as original
+20 | | from trader_domain.clock import NS_PER_MS, ManualClock
+21 | | from trader_domain.portal_devices import token_digest
+22 | | from trader_domain.portal_http_prelude import WriteMethod
+   | |_________________________________________________________^
+23 |
+24 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+16 | from trader_dash.security import (
+   -     CSRF_PATH, PAIR_PATH, AdmissionReason, AdmissionRefusedError, PortalSecurity,
+17 +     CSRF_PATH,
+18 +     PAIR_PATH,
+19 +     AdmissionReason,
+20 +     AdmissionRefusedError,
+21 +     PortalSecurity,
+22 | )
+   |
+
+unused-import: [*] `dataclasses.replace` imported but unused
+ --> tests\unit\dash\test_security.py:8:25
+  |
+6 | import sys
+7 | from contextlib import contextmanager
+8 | from dataclasses import replace
+  |                         ^^^^^^^
+9 | from typing import TYPE_CHECKING
+  |
+help: Remove unused import: `dataclasses.replace`
+  |
+7 | from contextlib import contextmanager
+  - from dataclasses import replace
+8 | from typing import TYPE_CHECKING
+  |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\dash\test_security.py:32:101
+   |
+31 | @contextmanager
+32 | def owners(tmp_path: Path) -> Iterator[tuple[DeviceCustody, PortalSecurity, ManualClock, native.RandomData]]:
+   |                                                                                                     ^^^^^^^^^
+33 |     root = tmp_path / "native-custody-DATA"
+34 |     root.mkdir(mode=native.PRIVATE_DIRECTORY)
+   |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\unit\dash\test_security.py:82:9
+   |
+80 |           before = native._dc_files(tmp_path / "native-custody-DATA")
+81 |           selected = real_cookie if cookie == "REAL" else cookie
+82 | /         with pytest.raises(AdmissionRefusedError) as refused:
+83 | |             with security.paired_write(facts(csrf=csrf), selected, WriteMethod.POST):
+   | |_____________________________________________________________________________________^
+84 |                   pytest.fail("rejected write body ran")
+85 |           assert refused.value.event.code is code
+   |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:120:9
+    |
+118 |           assert response.csrf != old_csrf
+119 |           assert dict(response.headers)["Cache-Control"] == "no-store"
+120 | /         with pytest.raises(AdmissionRefusedError) as refused:
+121 | |             with security.paired_write(facts(csrf=old_csrf), cookie, WriteMethod.POST):
+    | |_______________________________________________________________________________________^
+122 |                   pytest.fail("old raw hash was admitted")
+123 |           assert refused.value.event.code is original.RequestRefusal.CSRF_MISMATCH
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\dash\test_security.py:128:101
+    |
+128 | def test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^
+129 |     with owners(tmp_path) as (custody, security, clock, entropy):
+130 |         cookie, csrf, _token = paired(custody, security)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\dash\test_security.py:142:101
+    |
+142 | def test_revocation_inside_actual_scope_is_rechecked_before_private_completion(tmp_path: Path) -> None:
+    |                                                                                                     ^^^
+143 |     with owners(tmp_path) as (custody, security, _clock, _entropy):
+144 |         cookie, csrf, token = paired(custody, security)
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:145:9
+    |
+143 |       with owners(tmp_path) as (custody, security, _clock, _entropy):
+144 |           cookie, csrf, token = paired(custody, security)
+145 | /         with pytest.raises(AdmissionRefusedError) as refused:
+146 | |             with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |___________________________________________________________________________________^
+147 |                   assert custody.revoke(token_digest(token))
+148 |           assert custody.lookup(token) is None
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\dash\test_security.py:154:101
+    |
+153 | def test_source_definition_replacement_is_refused_before_foreign_call(tmp_path: Path,
+154 |                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^
+155 |     with owners(tmp_path) as (custody, security, _clock, _entropy):
+156 |         cookie, csrf, _token = paired(custody, security)
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:165:13
+    |
+163 |           with monkeypatch.context() as changed:
+164 |               changed.setattr(DeviceCustody, "lookup", substituted)
+165 | /             with pytest.raises(AdmissionRefusedError) as refused:
+166 | |                 with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |_______________________________________________________________________________________^
+167 |                       pytest.fail("source-changed scope ran")
+168 |           with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\domain\test_portal_http_prelude.py:79:101
+   |
+77 | @pytest.mark.parametrize("kind", [original.RequestKind.READ, original.RequestKind.HEALTHZ,
+78 |                                   original.RequestKind.STREAM, original.RequestKind.STATIC])
+79 | def test_no_read_or_health_kind_can_bypass_the_write_only_boundary(kind: original.RequestKind) -> None:
+   |                                                                                                     ^^^
+80 |     partial = write_prelude(facts(kind=kind), original.DEFAULT_REQUEST_POLICY, WriteMethod.POST)
+81 |     assert partial.stage is PreludeStage.REJECT
+   |
+
+Found 17 errors.
+[*] 3 fixable with the `--fix` option.

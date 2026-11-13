@@ -1,0 +1,269 @@
+line-too-long: Line too long (103 > 100)
+   --> src\trader_dash\security.py:162:101
+    |
+160 |     if type(raw) is not bytes or not 0 < len(raw) <= MAX_BODY_BYTES:
+161 |         raise _BodyRefusedError
+162 |     value: object = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
+    |                                                                                                     ^^^
+163 |     if type(value) is not dict or value.keys() != keys:
+164 |         raise _BodyRefusedError
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_dash\security.py:194:101
+    |
+192 |     def _check(self) -> None:
+193 |         if (type(self) is not PortalSecurity or DeviceCustody is not _CUSTODY
+194 |                 or retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS
+    |                                                                                                     ^
+195 |                 or self._custody is not self._original_custody or type(self._custody) is not _CUSTODY
+196 |                 or self._policy is not self._original_policy
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_dash\security.py:195:101
+    |
+193 |         if (type(self) is not PortalSecurity or DeviceCustody is not _CUSTODY
+194 |                 or retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS
+195 |                 or self._custody is not self._original_custody or type(self._custody) is not _CUSTODY
+    |                                                                                                     ^
+196 |                 or self._policy is not self._original_policy
+197 |                 or (self._policy.host, self._policy.allowed_clients) != self._policy_values):
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader_domain\portal_http_prelude.py:63:13
+   |
+61 |     try:
+62 |         if facts.kind is not retained.RequestKind.WRITE:
+63 |             raise ValueError("PORTAL_PRELUDE_KIND_REFUSED")
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+64 |         native = retained.RequestFacts(**{item.name: getattr(facts, item.name)
+65 |                                          for item in fields(retained.RequestFacts)})
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\dash\test_security.py:35:101
+   |
+34 | @contextmanager
+35 | def owners(tmp_path: Path) -> Iterator[tuple[DeviceCustody, PortalSecurity, ManualClock, native.RandomData]]:
+   |                                                                                                     ^^^^^^^^^
+36 |     root = tmp_path / "native-custody-DATA"
+37 |     root.mkdir(mode=native.PRIVATE_DIRECTORY)
+   |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\unit\dash\test_security.py:85:9
+   |
+83 |           before = native._dc_files(tmp_path / "native-custody-DATA")
+84 |           selected = real_cookie if cookie == "REAL" else cookie
+85 | /         with pytest.raises(AdmissionRefusedError) as refused:
+86 | |             with security.paired_write(facts(csrf=csrf), selected, WriteMethod.POST):
+   | |_____________________________________________________________________________________^
+87 |                   pytest.fail("rejected write body ran")
+88 |           assert refused.value.event.code is code
+   |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:123:9
+    |
+121 |           assert response.csrf != old_csrf
+122 |           assert dict(response.headers)["Cache-Control"] == "no-store"
+123 | /         with pytest.raises(AdmissionRefusedError) as refused:
+124 | |             with security.paired_write(facts(csrf=old_csrf), cookie, WriteMethod.POST):
+    | |_______________________________________________________________________________________^
+125 |                   pytest.fail("old raw hash was admitted")
+126 |           assert refused.value.event.code is original.RequestRefusal.CSRF_MISMATCH
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\dash\test_security.py:131:101
+    |
+131 | def test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^
+132 |     with owners(tmp_path) as (custody, security, clock, entropy):
+133 |         cookie, csrf, _token = paired(custody, security)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\dash\test_security.py:145:101
+    |
+145 | def test_revocation_inside_actual_scope_is_rechecked_before_private_completion(tmp_path: Path) -> None:
+    |                                                                                                     ^^^
+146 |     with owners(tmp_path) as (custody, security, _clock, _entropy):
+147 |         cookie, csrf, token = paired(custody, security)
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:148:9
+    |
+146 |       with owners(tmp_path) as (custody, security, _clock, _entropy):
+147 |           cookie, csrf, token = paired(custody, security)
+148 | /         with pytest.raises(AdmissionRefusedError) as refused:
+149 | |             with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |___________________________________________________________________________________^
+150 |                   assert custody.revoke(token_digest(token))
+151 |           assert custody.lookup(token) is None
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\dash\test_security.py:157:101
+    |
+156 | def test_source_definition_replacement_is_refused_before_foreign_call(tmp_path: Path,
+157 |                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^
+158 |     with owners(tmp_path) as (custody, security, _clock, _entropy):
+159 |         cookie, csrf, _token = paired(custody, security)
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:168:13
+    |
+166 |           with monkeypatch.context() as changed:
+167 |               changed.setattr(DeviceCustody, "lookup", substituted)
+168 | /             with pytest.raises(AdmissionRefusedError) as refused:
+169 | |                 with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |_______________________________________________________________________________________^
+170 |                       pytest.fail("source-changed scope ran")
+171 |           with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\dash\test_security.py:214:101
+    |
+213 | @pytest.mark.parametrize("consumed", [False, True])
+214 | def test_pair_expiry_and_replay_remain_original_one_use_policy(tmp_path: Path, consumed: bool) -> None:
+    |                                                                                                     ^^^
+215 |     with owners(tmp_path) as (custody, security, clock, _entropy):
+216 |         issued = custody.issue_pairing()
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\dash\test_security.py:261:101
+    |
+259 |     b'{"code":NaN}', b"[]", b"\xff", b" " * 1025,
+260 | ])
+261 | def test_invalid_pair_envelope_never_reaches_original_attempt_state(tmp_path: Path, body: bytes) -> None:
+    |                                                                                                     ^^^^^
+262 |     with owners(tmp_path) as (custody, security, _clock, entropy):
+263 |         custody.issue_pairing()
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:285:9
+    |
+283 |           with pytest.raises(AdmissionRefusedError) as bootstrap:
+284 |               security.csrf_bootstrap(facts(), CSRF_PATH, cookie, b"{}")
+285 | /         with pytest.raises(AdmissionRefusedError) as ordinary:
+286 | |             with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |___________________________________________________________________________________^
+287 |                   pytest.fail("inactive device effect ran")
+288 |           assert bootstrap.value.event.code is original.RequestRefusal.CSRF_UNPAIRED
+    |
+help: Combine `with` statements
+
+unused-function-argument: Unused function argument: `owner`
+   --> tests\unit\dash\test_security.py:328:25
+    |
+326 |         primary = RuntimeError("ORIGINAL_EFFECT_DATA")
+327 |         calls: list[str] = []
+328 |         def substituted(owner: DeviceCustody, supplied: str) -> object:
+    |                         ^^^^^
+329 |             calls.append(supplied)
+330 |             return None
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\dash\test_security.py:331:9
+    |
+329 |               calls.append(supplied)
+330 |               return None
+331 | /         with monkeypatch.context() as changed, pytest.raises(RuntimeError) as captured:
+332 | |             with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+333 | |                 if source_changed:
+334 | |                     changed.setattr(DeviceCustody, "lookup", substituted)
+335 | |                 else:
+336 | |                     assert custody.revoke(token_digest(token))
+337 | |                 raise primary
+    | |_____________________________^
+338 |           assert captured.value is primary
+339 |           assert calls == []
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:331:9
+    |
+329 |               calls.append(supplied)
+330 |               return None
+331 | /         with monkeypatch.context() as changed, pytest.raises(RuntimeError) as captured:
+332 | |             with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |___________________________________________________________________________________^
+333 |                   if source_changed:
+334 |                       changed.setattr(DeviceCustody, "lookup", substituted)
+    |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:362:13
+    |
+360 |           with monkeypatch.context() as changed:
+361 |               changed.setattr(custody, "lookup", substituted)
+362 | /             with pytest.raises(AdmissionRefusedError) as refused:
+363 | |                 with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    | |_______________________________________________________________________________________^
+364 |                       pytest.fail("shadowed operation admitted")
+365 |           with security.paired_write(facts(csrf=csrf), cookie, WriteMethod.POST):
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\dash\test_security.py:372:101
+    |
+372 | def test_redacted_event_backlog_has_explicit_loss_accounting_and_no_private_payload(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^^^^
+373 |     with owners(tmp_path) as (_custody, security, _clock, _entropy):
+374 |         for _ in range(129):
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_security.py:375:13
+    |
+373 |       with owners(tmp_path) as (_custody, security, _clock, _entropy):
+374 |           for _ in range(129):
+375 | /             with pytest.raises(AdmissionRefusedError) as refused:
+376 | |                 with security.paired_write(facts(), "private-cookie-DATA", WriteMethod.POST):
+    | |_____________________________________________________________________________________________^
+377 |                       pytest.fail("missing CSRF admitted")
+378 |               assert refused.value.event.code is original.RequestRefusal.CSRF_MISSING
+    |
+help: Combine `with` statements
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+ --> tests\unit\domain\test_portal_http_prelude.py:5:29
+  |
+3 | from __future__ import annotations
+4 |
+5 | from collections.abc import Callable
+  |                             ^^^^^^^^
+6 | from dataclasses import replace
+7 | from typing import cast
+  |
+help: Move into type-checking block
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\domain\test_portal_http_prelude.py:81:101
+   |
+79 | @pytest.mark.parametrize("kind", [original.RequestKind.READ, original.RequestKind.HEALTHZ,
+80 |                                   original.RequestKind.STREAM, original.RequestKind.STATIC])
+81 | def test_no_read_or_health_kind_can_bypass_the_write_only_boundary(kind: original.RequestKind) -> None:
+   |                                                                                                     ^^^
+82 |     partial = write_prelude(facts(kind=kind), original.DEFAULT_REQUEST_POLICY, WriteMethod.POST)
+83 |     assert partial.stage is PreludeStage.REJECT
+   |
+
+Found 29 errors (6 fixed, 23 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

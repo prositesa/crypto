@@ -1,0 +1,178 @@
+async def _actual_provider_sync_cofactor_refusals(
+    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Same genuine provider rejects nested callback and copied-origin donors before use."""
+    controller = case.owner.clock_source()
+    provider = controller._time_source
+    own = object.__getattribute__(provider, "__dict__")
+    binding = own["_provider_binding"]
+    assert type(binding) is MethodType
+    _owner, sync, metered, market, client, *_remaining = binding.__self__
+    before = case.owner._capture_root()
+    original_server = type(provider).server_time_ms
+    calls: list[str] = []
+    targets = (
+        (provider, ("server_time_ms", "begin", "activate", "end")),
+        (sync, ("server_time_ms",)),
+        (metered, ("fetch_server_time", "_note")),
+        (market, ("fetch_server_time", "_get", "_whole")),
+        (client, ("get", "_send", "_interpret")),
+    )
+    for target, names in targets:
+        target_own = object.__getattribute__(target, "__dict__")
+        for name in names:
+            assert name not in target_own
+            original = getattr(target, name)
+
+            def donated(
+                *args: Any, _name: str = name, _original: Any = original, **kwargs: Any
+            ) -> Any:
+                calls.append(_name)
+                return _original(*args, **kwargs)
+
+            with monkeypatch.context() as patch:
+                patch.setitem(target_own, name, donated)
+                with pytest.raises(InvalidCommit):
+                    await original_server(provider)
+            assert name not in target_own
+            assert calls == []
+            assert case.owner._capture_root() is before
+    for name in ("_provider_origin", "_provider_binding"):
+        origin = own[name]
+        assert type(origin) is MethodType
+        copied = MethodType(origin.__func__, origin.__self__)
+        assert copied is not origin
+        with monkeypatch.context() as patch:
+            patch.setitem(own, name, copied)
+            with pytest.raises(InvalidCommit):
+                await original_server(provider)
+        assert own[name] is origin
+        assert case.owner._capture_root() is before
+    with pytest.raises(InvalidCommit):
+        await original_server(copy(provider))
+    assert case.owner._capture_root() is before
+    assert calls == []
+    assert work._physical_commit is None
+
+
+@contextmanager
+def _damage_original_calibration_probe(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[dict[str, Any]]:
+    """A real original local factory produces the probe; hostile controls never nominate one."""
+    provider = case.owner.clock_source()._time_source
+    original = type(provider).activate
+    checker = clock_owner._require_owned_clock_callbacks
+    code, check_code, monitor = original.__code__, checker.__code__, sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(before) if value is None)
+    calls: list[str] = []
+    facts: dict[str, Any] = {"entered": False, "refused": False, "foreign": 0, "calls": calls}
+    with monkeypatch.context() as patch:
+
+        def entered(actual: CodeType, _offset: int) -> None:
+            assert actual is code
+            frame = sys._getframe(1)
+            if facts["entered"] or frame.f_locals["self_value"] is not provider:
+                return
+            probe = frame.f_locals["probe"]
+            assert probe is not None
+            facts["entered"] = True
+            for foreign in (copy(probe), object()):
+                with pytest.raises(InvalidCommit):
+                    original(provider, foreign)
+                facts["foreign"] += 1
+            own = object.__getattribute__(probe, "__dict__")
+            saved = own["_read_time"]
+
+            def donated() -> Any:
+                calls.append("read_time")
+                return saved()
+
+            patch.setitem(own, "_read_time", donated)
+
+        def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
+            if actual is check_code and facts["entered"] and type(failure) is InvalidCommit:
+                facts["refused"] = True
+                patch.undo()
+
+        monitor.use_tool_id(tool, "actual-calibration-probe-origin-donor0")
+        try:
+            assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+            assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+            monitor.set_local_events(tool, check_code, monitor.events.RAISE)
+            yield facts
+        finally:
+            subject_error = sys.exception()
+            try:
+                monitor.set_local_events(tool, code, 0)
+                monitor.set_local_events(tool, check_code, 0)
+                monitor.register_callback(tool, monitor.events.PY_START, None)
+                monitor.register_callback(tool, monitor.events.RAISE, None)
+                monitor.free_tool_id(tool)
+                patch.undo()
+                assert type(provider).activate is original
+                assert clock_owner._require_owned_clock_callbacks is checker
+                assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            except Exception:
+                if subject_error is None:
+                    raise
+
+
+async def _actual_provider_probe_cofactor_refusal(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = case.owner._capture_root()
+    provider = case.owner.clock_source()._time_source
+    own = object.__getattribute__(provider, "__dict__")
+    origin = own["_provider_origin"]
+    assert type(origin) is MethodType
+    context, reading, active, _services = origin.__self__
+    assert context.get() is None and reading.get() is False and not active
+    with (
+        _damage_original_calibration_probe(case, monkeypatch) as facts,
+        pytest.raises(InvalidCommit),
+    ):
+        await case.clock.service.calibrate_adapter()
+    assert facts == {"entered": True, "refused": True, "foreign": 2, "calls": []}
+    assert case.owner._capture_root() is before
+    assert context.get() is None and reading.get() is False and not active
+
+
+async def _actual_provider_service_cofactor_refusals(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only the constructor's actual service and dispatch can reach its local probe factory."""
+    service = case.clock._service._original
+    original = type(service).calibrate_adapter
+    own = object.__getattribute__(service, "__dict__")
+    before = case.owner._capture_root()
+    calls: list[str] = []
+    for name in ("_read_time", "_open_session", "_round", "estimate"):
+        assert name not in own
+        saved = getattr(service, name)
+
+        def donated(*args: Any, _name: str = name, _saved: Any = saved, **kwargs: Any) -> Any:
+            calls.append(_name)
+            return _saved(*args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setitem(own, name, donated)
+            with pytest.raises(InvalidCommit):
+                await original(service)
+        assert name not in own
+        assert calls == []
+        assert case.owner._capture_root() is before
+    origin = own["_provider_service_origin"]
+    assert type(origin) is MethodType
+    copied = MethodType(origin.__func__, origin.__self__)
+    with monkeypatch.context() as patch:
+        patch.setitem(own, "_provider_service_origin", copied)
+        with pytest.raises(InvalidCommit):
+            await original(service)
+    assert own["_provider_service_origin"] is origin
+    with pytest.raises(InvalidCommit):
+        await original(copy(service))
+    assert calls == []
+    assert case.owner._capture_root() is before

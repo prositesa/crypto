@@ -1,0 +1,8 @@
+{
+  "historical_files_unchanged": [
+    "REFACTOR_FIRST_FAILURE.json",
+    "REFACTOR_FIRST_FAILURE_INITIAL_HYPOTHESIS.json"
+  ],
+  "actual_cause": "Python3.14 symtable includes a module __annotate__ child before the named completion function. Selecting root.get_children()[0] selected that annotation table, so carrier freevars were absent. Selecting child by name _complete_clock_provider fixed the refactor preparation. The first get_type enum hypothesis was incomplete; no runtime/product execution occurred.",
+  "static9": "Metadata expansion attempted to locate nested session assignment directly in calibrate.fn.body; ValueError occurred before candidate write. STATIC9_RAW retains exact550 bytes. Corrected AST/text edit in STATIC10 now completes the intended scoped expansion."
+}

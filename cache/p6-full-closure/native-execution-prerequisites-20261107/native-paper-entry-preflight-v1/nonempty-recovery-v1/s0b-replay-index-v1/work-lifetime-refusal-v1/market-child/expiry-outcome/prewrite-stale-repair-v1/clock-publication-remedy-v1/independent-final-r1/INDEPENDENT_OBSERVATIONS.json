@@ -1,0 +1,53 @@
+{
+  "reviewer": "/root/recovery_source independent from all4 author",
+  "mode": "READONLY_SOURCE_BATCH; cache evidence only; no runtime imports/tests/Git/source mutations",
+  "freeze_sha256": "43d6eada3e87f82ff5e13c8ef5d8b85f1299df01c8b5fa3f646908359feff21b",
+  "patch_sha256": "8b4d92202a9b23834c2fb9238a16e70c872d6ba235b771ec20c775bf625179ef",
+  "source_before_and_after": {
+    "src/trader/risk/memory_store.py": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "src/trader/risk/native_paper.py": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "src/trader/admin/ctl/clock_service.py": "8e6b7cf8dd16e061bb07d192c8eda05c020104f935be5721df0effe7c5d5b4d9",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "74430cb52f23f50c6799e71780ea499cdfd68ff41b9eabd80b1ad4b79d9dade0"
+  },
+  "dependency_pins": {
+    "src/trader/sys/service/paper_clock.py": "f12b4d1e26e035bd532d7833f0128570fc81cb3c1c1e3c6ff030e4137bafe23c",
+    "src/trader/admin/ctl/paper_clock_binding.py": "07244f8a59275446d195187bda680e61961781ff2192016c707db84a6dde0cdb",
+    "src/trader/adapters/binance/client.py": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45"
+  },
+  "reused": {
+    "original_inputs": "255048e773cadf6f6d04cf70c50a42d5ec0ad3f2480a03745ec29b3f58e605b3",
+    "original_supplier_review": "444e182e7c7b45b26c51a9007843347ac89b206e096900e4d1dfd438ec79519b",
+    "original_inverse_and_zero_global": "c1b06bb882c64ae5d9ae9516bf70dfb685ef928fc31b2d5adcd6011220ff9d3a",
+    "provider_cofactor_inverse": "76fc21d2938175477cc6fb7fe3be2a4c7c8fc976cd6cb00b9a81699355be6e1c",
+    "static22": "a362ea24dd79693a5ec7c34ec994fbafbb0a9ea81079bc0e727893de31100af9"
+  },
+  "closed_source_observations": [
+    "Original constructor/controller probe/invalidate are retained via defining completions; constructor checks originals before any consumed source/config collaborator and before registry insertion.",
+    "Original publication mutex owns initial record and latest per-controller publication. Successful same-whole-predecessor probe CAS updates latest only, losing probe does not. Invalidate preserves latest finance while replacing only original owned Clock.",
+    "Global weak controller records contain weak origin plus latest immutable owned Clock only. Provider records and service-index values are weak carrier refs; active operation row is removed only after successful original ContextVar.reset. No growing publication history or caller enrollment.",
+    "Native Work captures genuine before Clock at original issuance before registration. Lifetime/controller/original clock checks precede actual horizon reads; financial head/reference, kind, no physical FULL, fixed deadline, retirement and strict postFULL conditions remain original.",
+    "Original fixed estimator helper/class/constructor, copied view/policy methods and actual configured Clock/time-source callback lookup/operand metadata now checked before probe dispatch and after source await.",
+    "Provider original constructor+single bind validates actual owner/controller and metered->market->ReadClient graph; original registered service and original begin issue the one local no-argument TimeProbe factory. Foreign/copied probe or service cannot nominate a supplier.",
+    "Provider guard and defining roles capture their original primitives before runtime lookup. Actual client_get preserves original request/signed/admit/_send/interpret steps, with supplier guard after await before parsing/meter publication.",
+    "Original supported service callback DI is captured at actual service construction; metadata snapshots are DATA and alone cannot register controller/provider/service/Work.",
+    "Actual same-fixture controls preserve old assertions and add original quality/probe/invalidate noFULL Stale modes, copied/foreign/own-method/operand donors0, actual after-await donor guard, retirement and original current re-collection FULL. Runtime remains UNRUN."
+  ],
+  "session_leaf_under_author_disposition": {
+    "actual_path": "candidate_clock_service calibrate1791 -> actual RetainedClockService._open_session paper_clock150 -> original _SessionLoan constructor158 -> returned send snapshot1793 -> ReadClient._send -> actual source response -> owned controller publication",
+    "constructor_gap": "_SessionLoan class/ctor metadata absent from current _CLOCK_NAMESPACES and candidate producer census; global class identity alone is retained by _open_session callback snapshot. Donation to same original __init__.__code__ can execute before first-seen returned-session snapshot and substitute _original sender.",
+    "after_await_gap": "read_time checks session snapshot only1009 before await; after client_get/callback await it checks guard/bound/service but not original session_snapshot before returning candidate timestamp.",
+    "already_closed": "_BASE_OPEN_SESSION equals enrolled original _BinanceClockService._open_session; no extra finding for it.",
+    "boundary": "Concrete actual Source/session producer consumed by NEW calibration authority, not arbitrary third-party internals. Existing native HTTP/Source lifetime remains required and is not an implicit exact constructor provenance proof.",
+    "status": "PENDING_AUTHOR_EXACT_EXISTING_FENCE_DISPOSITION; no reviewer runtime executed"
+  },
+  "static": {
+    "Ruff22": "PASS4 exact hashes reused",
+    "Mypy9": "RED17_TEST_ONLY_IDENTITY_QUALIFIED; product3 typeclean; no PASS inferred",
+    "Mypy9_receipt_sha256": "8d0c364b473f396346bc710246dab48a8bab5b8303d6e93b0b39bd237aa1b9cd",
+    "Mypy9_stdout_sha256": "6a4f82ab06c01690e9798d690cca51e438ba9c4075a9c65a8d93a441e6bac9d4"
+  },
+  "preparation_failures": [
+    "Source inventory lookup included nonexistent src/trader/sys/service/native_paper.py; rg exited1 and named exact absent path. Corrected to actual paper_clock binding source. No empty inventory or product absence inferred."
+  ],
+  "status": "SOURCE_REVIEW_FINISHED_EXCEPT_CONCRETE_SESSION_DISPOSITION; STATIC_TEST_DEBT_OPEN; RUNTIME_UNRUN"
+}

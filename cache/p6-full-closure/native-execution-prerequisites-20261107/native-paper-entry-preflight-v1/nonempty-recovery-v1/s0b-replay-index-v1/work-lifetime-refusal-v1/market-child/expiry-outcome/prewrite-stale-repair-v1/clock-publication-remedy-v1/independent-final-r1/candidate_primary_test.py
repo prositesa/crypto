@@ -1,0 +1,2177 @@
+"""Native PAPER PRIMARY effect receiver on the REAL Store, Writer and original producers.
+
+The history is the real one of ``test_native_paper_primary_observed``: an actual MANUAL
+PRIMARY, sent and ACKED through the original Source, Engine, records and paper.db Writer,
+whose NEW receptions leave VERIFY_ORDER debts. The receiver is exercised only at the store
+boundary it is released for: a caller-held Writer FULL on the same paper.db owner. No
+startup wiring, Source method or recovery step is touched or claimed here.
+
+Two parts, kept apart on purpose:
+
+* PRODUCT: the real debts are VERIFY_ORDER; every one is refused, nothing is written, and
+  every debt stays, inside the FULL, after it, and for the original records/Source reader.
+* SYNTHETIC (``synthetic_verify_order_discharge``, a test-only stand-in that is never a
+  product capability): because no real debt can complete, the durable row, idempotence,
+  rollback, conflict and the enumerator are exercised with the stand-in; restoring the
+  product table then proves a row that does not re-verify RAISES and is never skipped.
+* HOSTILE ROWS (``_hostile_rows``): one fact at a time is forged or mutated from a valid
+  stand-in completion inside an aborted FULL, and each raises the FIRST refusal the real
+  producers reach, from the enumerator and from the write (named separately where the two
+  paths differ, read from the source order); the debt tuple never shortens.
+
+NOT POSITIVE ACCEPTANCE (review round 1, finding 7): every real-Writer completion here is
+made under the synthetic stand-in, which replaces the discharge subject itself. No product
+reservation discharge rule runs on the real Writer, because the original STREAM producer
+emits no reservation-only debt at this base (measured in the store test). A no-patch
+real-Writer positive, with its rollback and idempotence oracles, is an OPEN requirement:
+it needs Root's VERIFY_ORDER decision or a released producer path that yields a fully
+dischargeable debt. Until then this piece is HOLD on that missing positive, and every
+stand-in row here stays UNQUALIFIED synthetic evidence.
+
+Not producible on this rig (measured, ``_actual_primary_scenario``): the original history
+reaches ACKED with ``fills == ()`` and ``cumulative_quantity == 0``, so no real PROTECT_FILL
+or terminal (RELEASE_UNFILLED) reception exists here; those rules are covered on the
+original E2/H1 calculation in ``tests/unit/store/test_paper_primary_effect_completion.py``.
+
+Each control names the mutant of its subject that turns it RED (lesson 81).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import inspect
+import json
+import sqlite3
+import sys
+import threading
+from contextlib import contextmanager
+from copy import copy
+from dataclasses import replace
+from types import MappingProxyType, MethodType, ModuleType
+from typing import TYPE_CHECKING, Any
+from weakref import ReferenceType
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_primary_observed as primary_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.test_native_paper_initial_state import physical_census
+from tests.unit.store.test_paper_primary_effect_completion import (
+    synthetic_verify_order_discharge,
+)
+from trader.execution.engine import ExecStatus
+from trader.risk import memory_store as clock_owner
+from trader.risk import native_paper as native_work
+from trader.risk.engine import RiskEngine
+from trader.risk.memory_store import InvalidCommit, Stale, _Root
+from trader.risk.native_paper import (
+    NativePaperWork,
+    NativePaperWorkKind,
+    PaperDecisionCalculation,
+    PaperExpiryCalculation,
+    encode_paper_root,
+)
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.repos import risk as risk_repo
+from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
+from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper_risk import (
+    PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
+    PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+    PAPER_RISK_EVENT_KIND,
+    PaperPrimaryEffectRefusedError,
+    PaperRiskEvent,
+    derive_primary_effect_completion,
+)
+from trader.sys.service import paper_funding as funding_source
+from trader.sys.service.paper_primary_effects import (
+    PaperPrimaryEffectReceipt,
+    complete_primary_effects_pending,
+)
+from trader_domain import clock as domain_clock
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock_service import ClockRefreshResult
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import canonical_json
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator, Mapping
+    from types import CodeType
+    from typing import Literal
+
+    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.risk.native_paper import PaperPrimaryEffectDebt
+    from trader.store.connection import WriterConnection
+    from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+
+initial_inputs = system_cases.initial_inputs
+__all__ = ["initial_inputs"]
+
+_Debts = tuple["PaperPrimaryEffectDebt", ...]
+
+
+class _AbortFullError(Exception):
+    """Test-only: abort the caller's FULL after the pending completion rows."""
+
+
+def _current(
+    paper: PaperRepository, writer: WriterConnection
+) -> tuple[PaperRiskRepository, PaperRiskPublication]:
+    """The journal and its replay-verified head, exactly as ``_native_primary_effects``."""
+    paper._sync(writer, paper._financial_scopes)
+    journal, publication = paper._risk, paper._risk_publication
+    assert journal is not None
+    assert publication is not None
+    return journal, publication
+
+
+def _identity(debt: PaperPrimaryEffectDebt) -> dict[str, Any]:
+    return {
+        "publication_id": debt.publication_id,
+        "dispatch_key": debt.dispatch_key,
+        "saved_sequence": debt.saved_sequence,
+        "event_ordinal": debt.event_ordinal,
+    }
+
+
+def _completion_rows(writer: WriterConnection) -> tuple[int, int]:
+    outbox = writer.query(
+        "SELECT COUNT(*) FROM event_outbox WHERE kind=?", (PAPER_PRIMARY_EFFECT_COMPLETION_KIND,)
+    )
+    audit = writer.query(
+        "SELECT COUNT(*) FROM audit_log WHERE action=?", (PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,)
+    )
+    assert type(outbox[0][0]) is int
+    assert type(audit[0][0]) is int
+    return outbox[0][0], audit[0][0]
+
+
+class _EnumeratorBudgetCutError(Exception):
+    """Interrupt only an explicit checkpoint in the original enumerator."""
+
+
+def _assert_enumerator_budget_cut(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    expected: _Debts,
+    phase: Literal["event_rows", "listed", "completed", "remaining", "completion_rows"],
+) -> None:
+    """Cut one original loop, then require the full same result without any writes.
+
+    The event-row call uses genuine debts. The other calls use the existing,
+    explicitly SYNTHETIC completion DATA and do not qualify a discharge rule.
+    Removing the named loop's checkpoint must make its expected cut fail: SQL
+    budget callbacks have a different immediate caller and cannot satisfy it.
+    """
+    journal, publication = _current(paper, writer)
+    assert journal.primary_effects_pending(writer, publication) == expected
+    before = paper._fingerprint(writer)
+    error = _EnumeratorBudgetCutError(phase)
+    fired = False
+
+    def budget() -> None:
+        nonlocal fired
+        frame = sys._getframe(2)
+        local = frame.f_locals
+        hit = False
+        if frame.f_code is type(journal).primary_effects_pending.__code__:
+            if phase == "event_rows":
+                hit = "row" in local and "completed" not in local
+            elif phase == "listed":
+                hit = "listed" in local and "publication_id" not in local
+            elif phase == "completed":
+                hit = "publication_id" in local and "pending" not in local
+            elif phase == "remaining":
+                hit = "pending" in local
+        elif frame.f_code is type(journal)._primary_effect_completions.__code__:
+            hit = phase == "completion_rows" and "row" in local
+        if hit:
+            fired = True
+            raise error
+
+    with pytest.raises(_EnumeratorBudgetCutError) as caught, writer.read_budget(budget):
+        journal.primary_effects_pending(writer, publication)
+    assert fired
+    assert caught.value is error
+    assert journal.primary_effects_pending(writer, publication) == expected
+    assert journal._publication is publication
+    assert paper._fingerprint(writer) == before
+
+
+def _product_refuses_real_debts(
+    paper: PaperRepository, writer: WriterConnection, debts: _Debts
+) -> None:
+    """PRODUCT part. Mutant: discharge VERIFY_ORDER in the table -> every assert here RED."""
+    journal, publication = _current(paper, writer)
+    assert journal.primary_effects_pending(writer, publication) == debts
+    _assert_enumerator_budget_cut(paper, writer, debts, "event_rows")
+    before = paper._fingerprint(writer)
+    with pytest.raises(RepositoryError, match="PAPER_PRIMARY_EFFECT_COMPLETION_CALLER_FULL"):
+        journal.complete_primary_effect_pending(writer, publication, **_identity(debts[0]))
+    with pytest.raises(RepositoryError, match="PAPER_PRIMARY_EFFECT_COMPLETION_CALLER_FULL"):
+        complete_primary_effects_pending(journal, writer, publication)
+    with writer.transaction():
+        with pytest.raises(PaperPrimaryEffectRefusedError) as caught:
+            journal.complete_primary_effect_pending(writer, publication, **_identity(debts[0]))
+        refusal = caught.value
+        assert (refusal.code, refusal.publication_id, refusal.effect_index, refusal.kind) == (
+            "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE",
+            debts[0].publication_id,
+            0,
+            EffectKind.VERIFY_ORDER,
+        )
+        receipt = complete_primary_effects_pending(journal, writer, publication)
+        assert receipt.completed == ()
+        assert tuple(
+            (item.publication_id, item.dispatch_key, item.saved_sequence, item.event_ordinal)
+            for item in receipt.refusals
+        ) == tuple(
+            (debt.publication_id, debt.dispatch_key, debt.saved_sequence, debt.event_ordinal)
+            for debt in debts
+        )
+        assert {(item.kind, item.code) for item in receipt.refusals} == {
+            (EffectKind.VERIFY_ORDER, "PAPER_PRIMARY_EFFECT_EXECUTOR_UNAVAILABLE")
+        }
+        # The enumerator is query-only and legal inside the FULL; the debts are all there.
+        assert journal.primary_effects_pending(writer, publication) == debts
+    assert _completion_rows(writer) == (0, 0)
+    assert paper._fingerprint(writer) == before
+    assert journal.primary_effects_pending(writer, publication) == debts
+
+
+def _identity_refusals(
+    journal: PaperRiskRepository,
+    writer: WriterConnection,
+    publication: PaperRiskPublication,
+    debt: PaperPrimaryEffectDebt,
+) -> None:
+    """One identity field changed at a time from the complete valid request.
+
+    Mutant: delete one comparison of the re-derived identity -> its case goes RED.
+    """
+    other = DispatchKey(debt.dispatch_key.intent_id, DispatchPurpose.PRIMARY, 1, 0)
+    assert other != debt.dispatch_key
+    for field, wrong in (
+        ("dispatch_key", other),
+        ("saved_sequence", debt.saved_sequence + 1),
+        ("event_ordinal", debt.event_ordinal + 1),
+    ):
+        with pytest.raises(RepositoryConflictError, match="EFFECT_DEBT_IDENTITY_CHANGED"):
+            journal.complete_primary_effect_pending(
+                writer, publication, **(_identity(debt) | {field: wrong})
+            )
+    for field, malformed in (
+        ("publication_id", "not-a-digest"),
+        ("saved_sequence", True),
+        ("event_ordinal", "0"),
+        ("dispatch_key", (debt.dispatch_key.intent_id, "PRIMARY", 0, 0)),
+    ):
+        with pytest.raises(RepositoryError, match="PAPER_PRIMARY_EFFECT_DEBT_IDENTITY_REQUIRED"):
+            journal.complete_primary_effect_pending(
+                writer, publication, **(_identity(debt) | {field: malformed})
+            )
+    with pytest.raises(AuditIntegrityError, match="PAPER_RISK_REFERENCED_EVENT_MISSING"):
+        journal.complete_primary_effect_pending(
+            writer, publication, **(_identity(debt) | {"publication_id": "0" * 64})
+        )
+    # A real publication that owes nothing (the verified head's own parent chain start).
+    genesis = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2' "
+        "ORDER BY seq LIMIT 1"
+    )[0][0]
+    with pytest.raises(RepositoryConflictError, match="EFFECT_DEBT_IDENTITY_CHANGED"):
+        journal.complete_primary_effect_pending(
+            writer, publication, **(_identity(debt) | {"publication_id": genesis})
+        )
+
+
+def _aborted_full(
+    journal: PaperRiskRepository,
+    writer: WriterConnection,
+    publication: PaperRiskPublication,
+    debts: _Debts,
+) -> None:
+    with writer.transaction():
+        aborted = complete_primary_effects_pending(journal, writer, publication)
+        assert tuple(item[0] for item in aborted.completed) == tuple(
+            debt.publication_id for debt in debts
+        )
+        assert aborted.refusals == ()
+        assert journal.primary_effects_pending(writer, publication) == ()
+        raise _AbortFullError
+
+
+def _synthetic_rollback_then_completion(
+    paper: PaperRepository, writer: WriterConnection, debts: _Debts
+) -> PaperPrimaryEffectReceipt:
+    """SYNTHETIC part (stand-in active in the caller).
+
+    Mutants: write the row outside the caller's FULL -> the rollback asserts go RED; drop
+    the existing-row lookup -> the idempotence row counts go RED; let the enumerator ignore
+    completions -> the empty-tuple asserts go RED; let it drop every debt -> the
+    last-debt-first asserts go RED.
+    """
+    journal, publication = _current(paper, writer)
+    with pytest.raises(_AbortFullError):
+        _aborted_full(journal, writer, publication, debts)
+    # ROLLBACK: no row survives and every debt is owed again.
+    assert _completion_rows(writer) == (0, 0)
+    assert journal.primary_effects_pending(writer, publication) == debts
+
+    with writer.transaction():
+        _identity_refusals(journal, writer, publication, debts[-1])
+        # No completion order is required: the LAST debt completes while earlier ones stay.
+        last = journal.complete_primary_effect_pending(writer, publication, **_identity(debts[-1]))
+        assert journal.primary_effects_pending(writer, publication) == debts[:-1]
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "listed")
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completed")
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "remaining")
+        _assert_enumerator_budget_cut(paper, writer, debts[:-1], "completion_rows")
+        receipt = complete_primary_effects_pending(journal, writer, publication)
+        assert receipt.refusals == ()
+        assert tuple(item[0] for item in receipt.completed) == tuple(
+            debt.publication_id for debt in debts[:-1]
+        )
+        assert journal.primary_effects_pending(writer, publication) == ()
+    assert _completion_rows(writer) == (len(debts), len(debts))
+    assert journal.primary_effects_pending(writer, publication) == ()
+
+    # Idempotent retry by exact debt identity: the same row ids, no new outbox/audit row.
+    with writer.transaction():
+        again = tuple(
+            journal.complete_primary_effect_pending(writer, publication, **_identity(debt))
+            for debt in debts
+        )
+        assert again == (*(item[1] for item in receipt.completed), last)
+        # A request that conflicts with the completed debt's identity is refused.
+        with pytest.raises(RepositoryConflictError, match="EFFECT_DEBT_IDENTITY_CHANGED"):
+            journal.complete_primary_effect_pending(
+                writer,
+                publication,
+                **(_identity(debts[0]) | {"event_ordinal": debts[0].event_ordinal + 1}),
+            )
+        assert complete_primary_effects_pending(journal, writer, publication) == (
+            PaperPrimaryEffectReceipt((), ())
+        )
+    assert _completion_rows(writer) == (len(debts), len(debts))
+    return PaperPrimaryEffectReceipt((*receipt.completed, (debts[-1].publication_id, last)), ())
+
+
+def _synthetic_survives_full_replay(
+    paper: PaperRepository, writer: WriterConnection, debts: _Debts
+) -> None:
+    """A full replay (the fingerprint changed) re-verifies every row and stays idempotent."""
+    journal, publication = _current(paper, writer)
+    assert journal.primary_effects_pending(writer, publication) == ()
+    with writer.transaction():
+        assert complete_primary_effects_pending(journal, writer, publication) == (
+            PaperPrimaryEffectReceipt((), ())
+        )
+    assert _completion_rows(writer) == (len(debts), len(debts))
+
+
+_PAPER = RiskBook.PAPER
+_SYSTEM = AuditContext("SYSTEM", "paper.risk", _PAPER)
+
+
+def _forge(  # noqa: PLR0913 - one explicit hostile fact per keyword
+    journal: PaperRiskRepository,
+    writer: WriterConnection,
+    debt: PaperPrimaryEffectDebt,
+    *,
+    action: str = PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
+    context: AuditContext = _SYSTEM,
+    risk_record_hash: str | None = None,
+    payload_change: dict[str, object] | None = None,
+    audit_change: dict[str, object] | None = None,
+) -> str:
+    """Append ONE completion row through the original audit/outbox helpers.
+
+    The payload is the stand-in derivation of ``debt``'s own publication, changed only by
+    the named hostile fact. Test-only; the product write is never bypassed elsewhere.
+    """
+    origin = journal._event(writer, debt.publication_id)
+    value = PaperRiskEvent.from_bytes(canonical_bytes(origin.payload))
+    derived = derive_primary_effect_completion(origin.event_id, origin.audit_sequence, value)
+    payload = loads_strict(derived.to_bytes())
+    assert isinstance(payload, dict)
+    payload |= payload_change or {}
+    audit = AuditLog(writer, journal.owner.clock).append_pending(
+        action, payload | (audit_change or {}), context, risk_record_hash=risk_record_hash
+    )
+    return outbox_pending(
+        writer,
+        journal.owner.clock,
+        context,
+        PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+        payload,
+        audit.sequence,
+    )
+
+
+def _event_of_other_kind(writer: WriterConnection) -> str:
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind NOT IN (?,?) ORDER BY seq LIMIT 1",
+        (PAPER_RISK_EVENT_KIND, PAPER_PRIMARY_EFFECT_COMPLETION_KIND),
+    )
+    assert len(rows) == 1
+    assert type(rows[0][0]) is str
+    return rows[0][0]
+
+
+def _first_publication_without_debt(writer: WriterConnection, debts: _Debts) -> str:
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq", (PAPER_RISK_EVENT_KIND,)
+    )
+    owed = {debt.publication_id for debt in debts}
+    found = [row[0] for row in rows if type(row[0]) is str and row[0] not in owed]
+    assert found
+    return found[0]
+
+
+def _mutate_in_place(
+    journal: PaperRiskRepository, writer: WriterConnection, debt: PaperPrimaryEffectDebt
+) -> None:
+    """Lesson 62: prove the append-only trigger refuses, then the E4 media-fault pattern.
+
+    The outbox row's payload, hash and id are changed coherently (so the original outbox
+    reader accepts the row) while its audit row keeps the original payload; the exact
+    captured trigger definition is restored inside the same FULL.
+    """
+    event_id = _forge(journal, writer, debt)
+    schema = writer.query(
+        "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
+    )
+    assert len(schema) == 1
+    definition = schema[0][0]
+    assert type(definition) is str
+    row = journal._event(writer, event_id)
+    rows = loads_strict(str(row.payload["discharges_json"]).encode("ascii"))
+    assert isinstance(rows, list)
+    first = rows[0]
+    assert isinstance(first, dict)
+    changed = canonical_bytes([first | {"units": "1/1"}, *rows[1:]]).decode("ascii")
+    forged = row.payload | {"discharges_json": changed}
+    body = canonical_json(forged)
+    digest = hashlib.sha256(body.encode("ascii")).hexdigest()
+    new_id = hashlib.sha256(
+        canonical_json(
+            {"kind": row.kind, "audit_seq": row.audit_sequence, "payload_hash": digest}
+        ).encode("ascii")
+    ).hexdigest()
+    statement = "UPDATE event_outbox SET payload_json=?, payload_hash=?, event_id=? WHERE seq=?"
+    with pytest.raises(sqlite3.IntegrityError, match="append-only row"):
+        writer.execute(statement, (body, digest, new_id, row.sequence))
+    # WriterAuthorizer (src/trader/store/authorizer.py) denies only audit_log UPDATE/DELETE,
+    # DETACH, foreign ATTACH, forbidden functions and guarded PRAGMAs: trigger DDL is allowed,
+    # as in the same pattern on the paper Writer in tests/unit/paper/test_financial_restart.py.
+    writer.execute("DROP TRIGGER event_outbox_no_update")
+    try:
+        writer.execute(statement, (body, digest, new_id, row.sequence))
+    finally:
+        writer.execute(definition)
+    restored = writer.query(
+        "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
+    )
+    assert restored == [(definition,)]
+    # The audit row keeps the original payload, so the ORIGINAL outbox reader refuses the
+    # coherently changed row first (events.py read_events), before any completion check.
+    assert writer.query("SELECT payload_json FROM event_outbox WHERE seq=?", (row.sequence,)) == [
+        (body,)
+    ]
+    assert forged != row.payload
+    with pytest.raises(AuditIntegrityError, match=r"^OUTBOX_AUDIT_BINDING_CHANGED$"):
+        journal._event(writer, new_id)
+
+
+def _forge_risk_record(
+    journal: PaperRiskRepository, writer: WriterConnection, debt: PaperPrimaryEffectDebt
+) -> None:
+    """A completion audit row that names a risk record hash: ONE owner column changed.
+
+    ``audit_log.risk_record_hash`` is UNIQUE (0002_paper.sql), so the value is fresh and
+    asserted absent; ``risk._head`` then returns it, which the write path's earlier
+    ``check_complete`` refuses (``_head`` reads the latest non-null hash, risk.py).
+    """
+    forged = hashlib.sha256(b"test-only forged completion risk record").hexdigest()
+    assert writer.query("SELECT COUNT(*) FROM audit_log WHERE risk_record_hash=?", (forged,)) == [
+        (0,)
+    ]
+    assert risk_repo._head(writer) != forged
+    _forge(journal, writer, debt, risk_record_hash=forged)
+    assert risk_repo._head(writer) == forged
+
+
+_HostileCase = tuple[str, "Callable[[PaperRiskRepository, WriterConnection], None]", str, str]
+
+
+def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
+    """(name, forge, enumerator code, write code). Each forge changes ONE fact.
+
+    The codes are the FIRST refusal each real path reaches, read from the producers'
+    order (golden rule 5): the enumerator reads every completion row through the original
+    outbox reader (``read_events``) and then the shared pure check; the write runs
+    ``check_complete`` before it reads any completion row.
+
+    Mutants, each turning its case RED (the forged row would verify, so the enumerator
+    returns a shortened tuple and the write returns instead of raising):
+    owner/action|actor|component|book -> drop the exact audit owner tuple check in
+    ``check_primary_effect_completion`` (both paths RED);
+    owner/risk-record -> the same mutant turns the ENUMERATOR RED; on the write path that
+    owner column is masked by the earlier ``check_complete``
+    (PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY), an equivalent mutant there (lesson 46), so the
+    write asserts that actual first refusal;
+    audit-payload, in-place -> NOT the ``audit_payload != row.payload`` join: on the DB path
+    the original reader refuses first with OUTBOX_AUDIT_BINDING_CHANGED, so that join is an
+    equivalent guard here and its live control is the pure DATA replay test in
+    tests/unit/store/test_paper_primary_effect_completion.py; the mutant that turns these
+    two cases RED is dropping the audit binding in ``read_events`` (outside this piece);
+    duplicate -> drop the DUPLICATED check in ``check_primary_effect_completions``;
+    non-debt -> catch and skip an unverified row instead of raising;
+    other-kind -> drop the ``debt.kind`` check (the row then raises UNVERIFIED instead).
+    """
+    debt = debts[-1]
+    owner = "PAPER_PRIMARY_EFFECT_COMPLETION_AUDIT_OWNER_CHANGED"
+    binding = r"^OUTBOX_AUDIT_BINDING_CHANGED$"
+
+    def forged(**change: Any) -> Callable[[PaperRiskRepository, WriterConnection], None]:
+        def forge(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+            _forge(journal, writer, debt, **change)
+
+        return forge
+
+    def in_place(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        _mutate_in_place(journal, writer, debt)
+
+    def risk_record(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        _forge_risk_record(journal, writer, debt)
+
+    def twice(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        _forge(journal, writer, debt)
+        _forge(journal, writer, debt)
+
+    def non_debt(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        change: dict[str, object] = {
+            "publication_id": _first_publication_without_debt(writer, debts)
+        }
+        _forge(journal, writer, debt, payload_change=change)
+
+    def other_kind(journal: PaperRiskRepository, writer: WriterConnection) -> None:
+        change: dict[str, object] = {"publication_id": _event_of_other_kind(writer)}
+        _forge(journal, writer, debt, payload_change=change)
+
+    duplicated = "PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED"
+    unverified = "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"
+    outbox = "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"
+    return (
+        ("owner/action", forged(action="PAPER_PRIMARY_EFFECT_COMPLETION_FORGED"), owner, owner),
+        (
+            "owner/actor",
+            forged(context=AuditContext("HUMAN", "paper.risk", _PAPER)),
+            owner,
+            owner,
+        ),
+        (
+            "owner/component",
+            forged(context=AuditContext("SYSTEM", "paper.x", _PAPER)),
+            owner,
+            owner,
+        ),
+        ("owner/book", forged(context=AuditContext("SYSTEM", "paper.risk")), owner, owner),
+        ("owner/risk-record", risk_record, owner, "PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY"),
+        (
+            "audit-payload",
+            forged(audit_change={"saved_sequence": debt.saved_sequence + 1}),
+            binding,
+            binding,
+        ),
+        ("in-place", in_place, binding, binding),
+        ("duplicate", twice, duplicated, duplicated),
+        ("non-debt", non_debt, unverified, unverified),
+        ("other-kind", other_kind, outbox, outbox),
+    )
+
+
+def _hostile_full(
+    journal: PaperRiskRepository,
+    writer: WriterConnection,
+    publication: PaperRiskPublication,
+    other: PaperPrimaryEffectDebt,
+    case: _HostileCase,
+) -> None:
+    """ONE hostile fact inside one FULL that is always aborted (rolled back)."""
+    name, forge, enumerator_code, write_code = case
+    with writer.transaction():
+        forge(journal, writer)
+        with pytest.raises(AuditIntegrityError, match=enumerator_code):
+            journal.primary_effects_pending(writer, publication)
+        with pytest.raises(AuditIntegrityError, match=write_code):
+            journal.complete_primary_effect_pending(writer, publication, **_identity(other))
+        raise _AbortFullError(name)
+
+
+def _hostile_rows(paper: PaperRepository, writer: WriterConnection, debts: _Debts) -> None:
+    """SYNTHETIC rows (stand-in active), each case in its own aborted FULL.
+
+    Every case raises its first real refusal from ``primary_effects_pending`` and from
+    ``complete_primary_effect_pending`` (for another debt identity); after the abort no row
+    survives, the trigger definition is the captured one and every debt is still owed.
+    """
+    journal, publication = _current(paper, writer)
+    trigger = writer.query(
+        "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='event_outbox_no_update'"
+    )
+    assert len(trigger) == 1
+    for case in _hostile_cases(debts):
+        name = case[0]
+        with pytest.raises(_AbortFullError, match=name):
+            _hostile_full(journal, writer, publication, debts[0], case)
+        assert _completion_rows(writer) == (0, 0), name
+        assert journal.primary_effects_pending(writer, publication) == debts, name
+        assert (
+            writer.query(
+                "SELECT sql FROM sqlite_master WHERE type='trigger' "
+                "AND name='event_outbox_no_update'"
+            )
+            == trigger
+        ), name
+
+
+def _product_refuses_unverifiable_rows(
+    paper: PaperRepository, writer: WriterConnection, debts: _Debts
+) -> None:
+    """PRODUCT table restored: the committed synthetic rows no longer re-verify.
+
+    They RAISE in the enumerator and refuse a further write; they never shorten or empty
+    the tuple. Mutant: skip a row that fails verification -> both raises go RED.
+    """
+    journal, publication = _current(paper, writer)
+    with pytest.raises(AuditIntegrityError, match="PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"):
+        journal.primary_effects_pending(writer, publication)
+    with (
+        writer.transaction(),
+        pytest.raises(AuditIntegrityError, match="PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"),
+    ):
+        journal.complete_primary_effect_pending(writer, publication, **_identity(debts[0]))
+    assert _completion_rows(writer) == (len(debts), len(debts))
+
+
+async def _receiver_scenario(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with (
+        read_cases._active_case(initial_inputs, monkeypatch) as active,
+        system_cases._actual_setting_chain(active, initial_inputs) as actual,
+    ):
+        original, case = actual.original, active.case
+        paper = case.paper
+
+        def deadline() -> int:
+            return paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+
+        # The original producers, in the order of ``_actual_primary_scenario``.
+        intake = await original.intake.evaluate(
+            original.intent,
+            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+        )
+        assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
+        approval = intake.answer.approval
+        assert approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
+        approval.verify()
+        await primary_cases._complete_original_setting_with_identity_oracles(actual, deadline())
+        report = await actual.engine.submit(original.intent, deadline_ns=deadline())
+        assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+        assert report.order_state is OrderState.ACKED
+        debts = await actual.records.pending_primary_effects(deadline_ns=deadline())
+        assert debts, "the real NEW receptions must leave VERIFY_ORDER debts"
+        assert all(debt.effects for debt in debts)
+        assert {effect.kind for debt in debts for effect in debt.effects} == {
+            EffectKind.VERIFY_ORDER
+        }
+        machine = case.owner.machine_snapshot()
+        root = encode_paper_root(case.owner._capture_root())
+
+        await paper.owner.run(lambda writer: _product_refuses_real_debts(paper, writer, debts))
+        assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == debts
+        assert case.owner.machine_snapshot() is machine
+
+        with synthetic_verify_order_discharge(monkeypatch):
+            await paper.owner.run(lambda writer: _hostile_rows(paper, writer, debts))
+            assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == debts
+            receipt = await paper.owner.run(
+                lambda writer: _synthetic_rollback_then_completion(paper, writer, debts)
+            )
+            assert {item[0] for item in receipt.completed} == {
+                debt.publication_id for debt in debts
+            }
+            await paper.owner.run(
+                lambda writer: _synthetic_survives_full_replay(paper, writer, debts)
+            )
+            # The ORIGINAL committed reader (records -> Source -> _native_primary_effects)
+            # sees the same answer with no edit of its own: nothing is owed.
+            assert await actual.records.pending_primary_effects(deadline_ns=deadline()) == ()
+            # A completion is DATA about a debt: no machine, publication or risk root moved.
+            assert case.owner.machine_snapshot() is machine
+            assert encode_paper_root(case.owner._capture_root()) == root
+
+        await paper.owner.run(
+            lambda writer: _product_refuses_unverifiable_rows(paper, writer, debts)
+        )
+        assert case.owner.machine_snapshot() is machine
+        assert encode_paper_root(case.owner._capture_root()) == root
+
+
+def test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with (
+        _observe_original_lifetime_refusal(),
+        _observe_original_evaluate_fault(),
+        _observe_original_stale_refusal(),
+    ):
+        asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
+
+
+@contextmanager
+def _observe_original_lifetime_refusal() -> Iterator[None]:
+    """Finite DATA at the original failing branch; no changed guard, task or root.
+
+    LINE is local to the one original check code. Only the exact refusal line
+    reads ephemeral locals, retaining booleans and fixed labels, never frames.
+    This is failure diagnosis, not performance or acceptance evidence.
+    """
+    original = NativePaperWork.check
+    code = original.__code__
+    source, first = inspect.getsourcelines(original)
+    matches = [
+        first + index
+        for index, line in enumerate(source)
+        if 'raise InvalidCommit("native PAPER operation lifetime/root/task changed")' in line
+    ]
+    assert len(matches) == 1
+    target_line = matches[0]
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    rows: list[dict[str, object]] = []
+    observation_failed = False
+    overflow = False
+
+    def observed(actual: CodeType, line: int) -> None:
+        nonlocal observation_failed, overflow
+        if actual is not code or line != target_line:
+            return
+        if len(rows) >= 8:
+            overflow = True
+            return
+        try:
+            local = sys._getframe(1).f_locals
+            work, owner = local["self"], local["self"]._owner
+            accounted = work._accounted_root
+            expected = work._before if accounted is None else accounted
+            current = local.get("current")
+            result = (
+                parent.f_locals.get("result")
+                if (parent := sys._getframe(1).f_back) is not None
+                else None
+            )
+            kind = next(
+                label
+                for value, label in (
+                    (NativePaperWorkKind.READ, "READ"),
+                    (NativePaperWorkKind.DECISION, "DECISION"),
+                    (NativePaperWorkKind.EXPIRY, "EXPIRY"),
+                    (NativePaperWorkKind.STATE, "STATE"),
+                    (NativePaperWorkKind.ENTRY, "ENTRY"),
+                    (NativePaperWorkKind.JOURNAL, "JOURNAL"),
+                    (NativePaperWorkKind.SYSTEM, "SYSTEM"),
+                )
+                if work._kind is value
+            )
+            rows.append(
+                {
+                    "kind": kind,
+                    "exact_work": type(work) is NativePaperWork,
+                    "consumed": work._consumed is True,
+                    "owner_closed": owner._closed is True,
+                    "same_backend": owner._store is work._backend,
+                    "same_configuration": owner._configuration is work._config,
+                    "same_clock": owner._store._clock is work._clock,
+                    "same_controller": owner._clock_controller is work._controller,
+                    "same_controller_clock": work._controller._clock is work._clock,
+                    "accounted": accounted is not None,
+                    "physical_commit_present": work._physical_commit is not None,
+                    "caller_result_is_expiry": type(result) is PaperExpiryCalculation,
+                    "caller_expiry_has_no_successor": result.after is None
+                    if type(result) is PaperExpiryCalculation
+                    else None,
+                    "caller_expiry_has_no_step": result.step is None
+                    if type(result) is PaperExpiryCalculation
+                    else None,
+                    "caller": local["caller"],
+                    "same_task": asyncio.current_task() is work._task if local["caller"] else None,
+                    "current_was_read": "current" in local,
+                    "same_root": current is expected,
+                    "same_head": current.head == expected.head if current is not None else None,
+                    "same_root_fields": {
+                        name: getattr(current, name) is getattr(expected, name)
+                        for name in ("books", "receipts", "contexts", "records", "clock", "market")
+                    }
+                    if current is not None
+                    else None,
+                    "same_market_fields": {
+                        name: getattr(current.market, name) is getattr(expected.market, name)
+                        for name in ("governing", "observations", "fences", "native_quality")
+                    }
+                    if current is not None
+                    and current.market is not None
+                    and expected.market is not None
+                    else None,
+                    "same_market_observation_fields": {
+                        name: getattr(current.market.observations, name)
+                        is getattr(expected.market.observations, name)
+                        for name in (
+                            "source",
+                            "quality_policy",
+                            "book_policy",
+                            "listings",
+                            "schedule",
+                            "instruments",
+                            "connections",
+                            "books",
+                            "series",
+                            "watched",
+                            "quality",
+                            "legacy_verdicts",
+                            "legacy_global",
+                            "last_invalidation",
+                            "store_epoch",
+                            "series_source",
+                            "risk_listings",
+                        )
+                    }
+                    if current is not None
+                    and current.market is not None
+                    and expected.market is not None
+                    else None,
+                }
+            )
+        except Exception:  # noqa: BLE001 -- Observation must not replace the original rejection.
+            observation_failed = True
+
+    monitor.use_tool_id(tool, "original-paper-lifetime-refusal")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.get_local_events(tool, code) == 0
+        assert monitor.register_callback(tool, monitor.events.LINE, observed) is None
+        monitor.set_local_events(tool, code, monitor.events.LINE)
+        yield
+    finally:
+        subject_error = sys.exception()
+        try:
+            monitor.set_local_events(tool, code, 0)
+            monitor.register_callback(tool, monitor.events.LINE, None)
+            assert monitor.get_events(tool) == 0
+            assert monitor.get_local_events(tool, code) == 0
+            monitor.free_tool_id(tool)
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            sys.stdout.write(
+                "ORIGINAL_WORK_LIFETIME "
+                + json.dumps(
+                    {
+                        "rows": rows,
+                        "observation_failed": observation_failed,
+                        "overflow": overflow,
+                        "retired": True,
+                        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE",
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        except Exception:  # Preserve the exact scenario failure on output/retirement failure.
+            if subject_error is None:
+                raise
+
+
+def test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Removing the original-math preflight makes the actual issue count nonzero."""
+
+    async def scenario() -> None:
+        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+            case = active.case
+            snapshot = case.owner.read(RiskBook.PAPER)
+            assert snapshot is not None
+            assert not snapshot.ledger.items
+            census = await physical_census(case)
+            digest = case.owner._digest
+            original = NativePaperWork.__init__
+            code = original.__code__
+            monitor = sys.monitoring
+            tools = tuple(monitor.get_tool(index) for index in range(6))
+            tool = next(index for index, name in enumerate(tools) if name is None)
+            calls = 0
+
+            def entered(actual: CodeType, _offset: int) -> None:
+                nonlocal calls
+                assert actual is code
+                calls += 1
+
+            monitor.use_tool_id(tool, "genuine-noop-expiry-native-work")
+            try:
+                assert monitor.get_events(tool) == 0
+                assert monitor.get_local_events(tool, code) == 0
+                assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+                monitor.set_local_events(tool, code, monitor.events.PY_START)
+                assert await case.owner.expire_due_async(RiskBook.PAPER) is None
+            finally:
+                monitor.set_local_events(tool, code, 0)
+                monitor.register_callback(tool, monitor.events.PY_START, None)
+                monitor.free_tool_id(tool)
+                assert NativePaperWork.__init__ is original
+                assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+            assert calls == 0
+            assert not case.owner._closed
+            assert not case.owner._works
+            assert not case.owner._expiry_cuts
+            current = case.owner.read(RiskBook.PAPER)
+            assert current is not None
+            assert current.stamp == snapshot.stamp
+            assert current.ledger == snapshot.ledger
+            assert case.owner._digest == digest
+            source = await case.owner.capture_source_async(current.stamp)
+            assert source.reservation_ledger == snapshot.ledger
+            assert await physical_census(case) == census
+
+    asyncio.run(scenario())
+
+
+def _retire_stale_monitor(
+    tool: int, code: CodeType, before: tuple[str | None, ...], original: Callable[..., object]
+) -> None:
+    monitor = sys.monitoring
+    monitor.set_local_events(tool, code, 0)
+    monitor.register_callback(tool, monitor.events.PY_START, None)
+    monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+    monitor.free_tool_id(tool)
+    assert PaperRepository._publish_native_decision is original
+    assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+@contextmanager
+def _genuine_decision_stale_gates() -> Iterator[
+    tuple[
+        asyncio.Event,
+        threading.Event,
+        asyncio.Event,
+        threading.Event,
+        asyncio.Event,
+        threading.Event,
+        list[NativePaperWork],
+        list[tuple[NativePaperWork, object]],
+    ]
+]:
+    """Observe original first DECISION entry, its no-FULL return, then original FULL."""
+    original = PaperRepository._publish_native_decision
+    code, monitor = original.__code__, sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    loop = asyncio.get_running_loop()
+    entered, stale_returned, full_returned = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    start, stale, full = threading.Event(), threading.Event(), threading.Event()
+    selected: list[NativePaperWork] = []
+    returns: list[tuple[NativePaperWork, object]] = []
+
+    def started(actual: CodeType, _offset: int) -> None:
+        assert actual is code
+        work = sys._getframe(1).f_locals["work"]
+        if (
+            type(work) is NativePaperWork
+            and work._kind is NativePaperWorkKind.DECISION
+            and not selected
+        ):
+            selected.append(work)
+            loop.call_soon_threadsafe(entered.set)
+            assert start.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
+                "bounded original entry gate expired"
+            )
+
+    def returned(actual: CodeType, _offset: int, value: object) -> None:
+        assert actual is code
+        work = sys._getframe(1).f_locals["work"]
+        if type(work) is not NativePaperWork or work._kind is not NativePaperWorkKind.DECISION:
+            return
+        assert len(returns) < 8, "bounded original decision return census exceeded"
+        returns.append((work, value))
+        if selected and work is selected[0]:
+            loop.call_soon_threadsafe(stale_returned.set)
+            assert stale.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
+                "bounded original Stale gate expired"
+            )
+        elif (
+            type(value) is PaperDecisionCalculation
+            and value.after is not None
+            and not full.is_set()
+        ):
+            loop.call_soon_threadsafe(full_returned.set)
+            assert full.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
+                "bounded original FULL gate expired"
+            )
+
+    monitor.use_tool_id(tool, "genuine-prewrite-stale-and-current-full")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.get_local_events(tool, code) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, started) is None
+        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
+        yield entered, start, stale_returned, stale, full_returned, full, selected, returns
+    finally:
+        subject_error = sys.exception()
+        start.set()
+        stale.set()
+        full.set()
+        try:
+            _retire_stale_monitor(tool, code, before, original)
+        except Exception:
+            if subject_error is None:
+                raise
+
+
+def _actual_stale_financial_refusals(
+    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner, current = work._owner, work._owner._capture_root()
+    changes = (
+        replace(current, head="f" * 64 if current.head != "f" * 64 else "e" * 64),
+        replace(current, books=MappingProxyType(dict(current.books))),
+        replace(current, receipts=MappingProxyType(dict(current.receipts))),
+        replace(current, contexts=MappingProxyType(dict(current.contexts))),
+        replace(current, records=(*current.records, b"unissued-record")),
+        replace(current, clock=replace(current.clock)),
+    )
+    for changed in changes:
+        with monkeypatch.context() as patch:
+            patch.setattr(owner, "_root", changed)
+            with pytest.raises(InvalidCommit) as rejected:
+                work.check_prewrite()
+            assert type(rejected.value) is InvalidCommit
+        assert work.check_prewrite() is True
+
+
+def _actual_clock_publication_data_refusals(work: NativePaperWork) -> None:
+    controller, owner = (work._controller, work._owner)
+    current = owner._capture_root()
+    require = clock_owner._require_owned_clock_publication
+    own = object.__getattribute__(controller, "__dict__")
+    origin = own["_publication_origin"]
+    copied = MethodType(origin.__func__, origin.__self__)
+    assert require(controller, owner, current.clock) is True
+    assert require(controller, owner, replace(current.clock)) is False
+    assert (
+        require(controller, owner, replace(current.clock, snapshot=replace(current.clock.snapshot)))
+        is False
+    )
+    with pytest.raises(InvalidCommit):
+        require(controller, object(), current.clock)
+    assert type(origin) is MethodType
+    with pytest.raises(InvalidCommit, match="not a callable operation"):
+        origin()
+    assert copied is not origin
+    with pytest.raises(InvalidCommit):
+        require(copy(controller), owner, current.clock)
+    if current.clock is not work._before.clock:
+        assert require(controller, owner, work._before.clock) is False
+    registry = inspect.getclosurevars(require).nonlocals["records"]
+    row = registry[controller]
+    assert len(row) == 2
+    assert type(row[0]) is ReferenceType
+    assert row[0]() is origin
+    assert row[1] is current.clock
+
+
+async def _advance_genuine_stale_metadata(
+    actual: system_cases._ActualSettingChain,
+    case: InitialCase,
+    work: NativePaperWork,
+    metadata_change: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if metadata_change == "quality":
+        _advance_original_decision_quality(actual, work)
+    else:
+        await _advance_original_decision_clock(case, metadata_change, monkeypatch, work)
+    current, before = (case.owner._capture_root(), work._before)
+    assert current is not before
+    assert current.head == before.head
+    assert (current.clock is before.clock) is (metadata_change == "quality")
+    assert all(
+        getattr(current, name) is getattr(before, name)
+        for name in ("books", "receipts", "contexts", "records")
+    )
+
+
+async def _restore_invalidated_clock_before_recollection(
+    case: InitialCase, work: NativePaperWork, result: PaperDecisionCalculation, metadata_change: str
+) -> None:
+    if metadata_change == "invalidate":
+        calibrated = await case.clock.service.calibrate_adapter()
+        assert calibrated.usable_for_signing
+        assert work.check_returned(result, caller=False) is True
+
+
+def _actual_clock_prober_refusals(work: NativePaperWork, monkeypatch: pytest.MonkeyPatch) -> None:
+    prober = object.__getattribute__(work._controller, "__dict__")["_prober"]
+    own = object.__getattribute__(prober, "__dict__")
+    calls: list[str] = []
+
+    class Donor:
+        def __getattribute__(self, name: str) -> object:
+            calls.append(name)
+            raise AssertionError("donated prober Clock/getter executed")
+
+    for name in ("_clock", "_policy", "probe_once_async", "_probe_start"):
+        with monkeypatch.context() as patch:
+            patch.setitem(own, name, Donor())
+            with pytest.raises(InvalidCommit):
+                work.check_prewrite()
+        assert work.check_prewrite() is True
+    with monkeypatch.context() as patch:
+        patch.setitem(sys.modules, clock_owner.__name__, ModuleType(clock_owner.__name__))
+        with pytest.raises(InvalidCommit):
+            work.check_prewrite()
+    assert work.check_prewrite() is True
+    assert calls == []
+
+
+def _actual_clock_publication_refusals(
+    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An actual original Work rejects copied/foreign/donated provenance before getters."""
+    _actual_clock_publication_data_refusals(work)
+    _actual_clock_prober_refusals(work, monkeypatch)
+    controller, owner = (work._controller, work._owner)
+    current = owner._capture_root()
+    require = clock_owner._require_owned_clock_publication
+    own = object.__getattribute__(controller, "__dict__")
+    origin = own["_publication_origin"]
+    copied = MethodType(origin.__func__, origin.__self__)
+    calls: list[str] = []
+
+    class Donor:
+        def __getattribute__(self, name: str) -> object:
+            calls.append(name)
+            raise AssertionError("donated Clock provenance getter executed")
+
+    def donated(*_args: object, **_kwargs: object) -> bool:
+        calls.append("call")
+        raise AssertionError("donated Clock provenance operation executed")
+
+    for value in (copied, Donor()):
+        with monkeypatch.context() as patch:
+            patch.setitem(own, "_publication_origin", value)
+            with pytest.raises(InvalidCommit):
+                work.check_prewrite()
+            with pytest.raises(InvalidCommit):
+                require(controller, owner, current.clock)
+        assert own["_publication_origin"] is origin
+        assert work.check_prewrite() is True
+    for name in ("_repository", "_source", "_clock", "_time_source", "_policy", "_prober"):
+        with monkeypatch.context() as patch:
+            patch.setitem(own, name, Donor())
+            with pytest.raises(InvalidCommit):
+                work.check_prewrite()
+        assert work.check_prewrite() is True
+    for name in ("probe_once", "invalidate", "capture"):
+        assert name not in own
+        with monkeypatch.context() as patch:
+            patch.setitem(own, name, donated)
+            with pytest.raises(InvalidCommit):
+                work.check_prewrite()
+        assert name not in own
+        assert work.check_prewrite() is True
+    targets = (
+        (clock_owner, "_require_owned_clock_publication"),
+        (native_work, "_require_owned_clock_publication"),
+        (type(controller), "probe_once"),
+        (clock_owner, "_new_clock_snapshot"),
+    )
+    for target, name in targets:
+        with monkeypatch.context() as patch:
+            patch.setattr(target, name, donated)
+            with pytest.raises(InvalidCommit):
+                work.check_prewrite()
+        assert work.check_prewrite() is True
+    with monkeypatch.context() as patch:
+        patch.setattr(type(current.clock), "snapshot", property(lambda _value: donated()))
+        with pytest.raises(InvalidCommit):
+            work.check_prewrite()
+    assert work.check_prewrite() is True
+    assert calls == []
+
+
+async def _actual_original_supplier_callback_controls(
+    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Compatible Clock/provider own-method donors cannot bypass direct controller probing."""
+    controller = case.owner.clock_source()
+    before = case.owner._capture_root()
+    calls: list[str] = []
+    targets = (
+        (controller._clock, ("monotonic_ns", "now_utc_ns", "now_utc")),
+        (controller._time_source, ("server_time_ms",)),
+    )
+    for supplier, names in targets:
+        own = object.__getattribute__(supplier, "__dict__")
+        for name in names:
+            original = getattr(supplier, name)
+
+            def donated(
+                *args: Any, _name: str = name, _original: Any = original, **kwargs: Any
+            ) -> Any:
+                calls.append(_name)
+                return _original(*args, **kwargs)
+
+            with monkeypatch.context() as patch:
+                patch.setitem(own, name, donated)
+                with pytest.raises(InvalidCommit):
+                    work.check_prewrite()
+                with pytest.raises(InvalidCommit):
+                    await controller.probe_once()
+            assert calls == []
+            assert case.owner._capture_root() is before
+            assert name not in own
+    assert work._physical_commit is None
+
+
+@contextmanager
+def _damage_clock_after_actual_source_await(
+    controller: clock_owner.OwnedClockController, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[dict[str, Any]]:
+    """Hostile test mutation at the actual source return, retired after the actual refusal."""
+    callback = controller._time_source.server_time_ms
+    assert type(callback) is MethodType
+    original = callback.__func__
+    checker = clock_owner._require_owned_clock_callbacks
+    code, check_code, monitor = original.__code__, checker.__code__, sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(before) if value is None)
+    own = object.__getattribute__(controller._clock, "__dict__")
+    saved = controller._clock.now_utc_ns
+    calls: list[str] = []
+    facts: dict[str, Any] = {"returned": False, "refused": False, "calls": calls}
+
+    def donated() -> int:
+        calls.append("clock")
+        return saved()
+
+    with monkeypatch.context() as patch:
+
+        def returned(actual: CodeType, _offset: int, _value: object) -> None:
+            if actual is code and not facts["returned"]:
+                facts["returned"] = True
+                patch.setitem(own, "now_utc_ns", donated)
+
+        def raised(actual: CodeType, _offset: int, error: BaseException) -> None:
+            if actual is check_code and facts["returned"] and type(error) is InvalidCommit:
+                facts["refused"] = True
+                # The real original guard has already refused. Restore before
+                # original physical cleanup, keeping that exact error intact.
+                patch.undo()
+
+        monitor.use_tool_id(tool, "clock-source-after-await-donor0")
+        try:
+            assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+            assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
+            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+            monitor.set_local_events(tool, check_code, monitor.events.RAISE)
+            yield facts
+        finally:
+            monitor.set_local_events(tool, code, 0)
+            monitor.set_local_events(tool, check_code, 0)
+            monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+            monitor.register_callback(tool, monitor.events.RAISE, None)
+            monitor.free_tool_id(tool)
+            patch.undo()
+            assert type(controller._time_source).server_time_ms is original
+            assert clock_owner._require_owned_clock_callbacks is checker
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+async def _actual_after_await_clock_callback_refusal(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = case.owner._capture_root()
+    with (
+        _damage_clock_after_actual_source_await(case.owner.clock_source(), monkeypatch) as facts,
+        pytest.raises(InvalidCommit),
+    ):
+        await case.clock.service.refresh_once()
+    assert facts == {"returned": True, "refused": True, "calls": []}
+    assert case.owner._capture_root() is before
+
+
+async def _actual_provider_sync_cofactor_refusals(
+    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Same genuine provider rejects nested callback and copied-origin donors before use."""
+    controller = case.owner.clock_source()
+    provider = controller._time_source
+    own = object.__getattribute__(provider, "__dict__")
+    binding = own["_provider_binding"]
+    assert type(binding) is MethodType
+    _owner, sync, metered, market, client, _clock, _window, transport, *_remaining = (
+        binding.__self__
+    )
+    before = case.owner._capture_root()
+    original_server = type(provider).server_time_ms
+    calls: list[str] = []
+    targets = (
+        (provider, ("server_time_ms", "begin", "activate", "end")),
+        (sync, ("server_time_ms",)),
+        (metered, ("fetch_server_time", "_note")),
+        (market, ("fetch_server_time", "_get", "_whole")),
+        (client, ("get", "_send", "_interpret")),
+        (transport, ("send",)),
+    )
+    for target, names in targets:
+        target_own = object.__getattribute__(target, "__dict__")
+        for name in names:
+            assert name not in target_own
+            original = getattr(target, name)
+
+            def donated(
+                *args: Any, _name: str = name, _original: Any = original, **kwargs: Any
+            ) -> Any:
+                calls.append(_name)
+                return _original(*args, **kwargs)
+
+            with monkeypatch.context() as patch:
+                patch.setitem(target_own, name, donated)
+                with pytest.raises(InvalidCommit):
+                    await original_server(provider)
+            assert name not in target_own
+            assert calls == []
+            assert case.owner._capture_root() is before
+    for name in ("_provider_origin", "_provider_binding"):
+        origin = own[name]
+        assert type(origin) is MethodType
+        copied = MethodType(origin.__func__, origin.__self__)
+        assert copied is not origin
+        with monkeypatch.context() as patch:
+            patch.setitem(own, name, copied)
+            with pytest.raises(InvalidCommit):
+                await original_server(provider)
+        assert own[name] is origin
+        assert case.owner._capture_root() is before
+    with pytest.raises(InvalidCommit):
+        await original_server(copy(provider))
+    assert case.owner._capture_root() is before
+    assert calls == []
+    assert work._physical_commit is None
+
+
+def _retire_actual_calibration_monitor(tool: int, code: CodeType, check_code: CodeType) -> None:
+    monitor = sys.monitoring
+    monitor.set_local_events(tool, code, 0)
+    monitor.set_local_events(tool, check_code, 0)
+    monitor.register_callback(tool, monitor.events.PY_START, None)
+    monitor.register_callback(tool, monitor.events.RAISE, None)
+    monitor.free_tool_id(tool)
+
+
+@contextmanager
+def _damage_original_calibration_probe(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[dict[str, Any]]:
+    """A real original local factory produces the probe; hostile controls never nominate one."""
+    provider = case.owner.clock_source()._time_source
+    original = type(provider).activate
+    checker = clock_owner._require_owned_clock_callbacks
+    code, check_code, monitor = (original.__code__, checker.__code__, sys.monitoring)
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next((index for index, value in enumerate(before) if value is None))
+    calls: list[str] = []
+    facts: dict[str, Any] = {"entered": False, "refused": False, "foreign": 0, "calls": calls}
+    with monkeypatch.context() as patch:
+
+        def entered(actual: CodeType, _offset: int) -> None:
+            assert actual is code
+            frame = sys._getframe(1)
+            if facts["entered"] or frame.f_locals["self_value"] is not provider:
+                return
+            probe = frame.f_locals["probe"]
+            assert probe is not None
+            facts["entered"] = True
+            for foreign in (copy(probe), object()):
+                with pytest.raises(InvalidCommit):
+                    original(provider, foreign)
+                facts["foreign"] += 1
+            own = object.__getattribute__(probe, "__dict__")
+            saved = own["_read_time"]
+
+            def donated() -> Any:
+                calls.append("read_time")
+                return saved()
+
+            patch.setitem(own, "_read_time", donated)
+
+        def raised(actual: CodeType, _offset: int, failure: BaseException) -> None:
+            if actual is check_code and facts["entered"] and (type(failure) is InvalidCommit):
+                facts["refused"] = True
+                patch.undo()
+
+        monitor.use_tool_id(tool, "actual-calibration-probe-origin-donor0")
+        try:
+            assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+            assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+            monitor.set_local_events(tool, check_code, monitor.events.RAISE)
+            yield facts
+        finally:
+            subject_error = sys.exception()
+            try:
+                _retire_actual_calibration_monitor(tool, code, check_code)
+                patch.undo()
+                assert type(provider).activate is original
+                assert clock_owner._require_owned_clock_callbacks is checker
+                assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            except Exception:
+                if subject_error is None:
+                    raise
+
+
+async def _actual_provider_probe_cofactor_refusal(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = case.owner._capture_root()
+    provider = case.owner.clock_source()._time_source
+    own = object.__getattribute__(provider, "__dict__")
+    origin = own["_provider_origin"]
+    assert type(origin) is MethodType
+    context, reading, active, _services = origin.__self__
+    assert context.get() is None
+    assert reading.get() is False
+    assert not active
+    with (
+        _damage_original_calibration_probe(case, monkeypatch) as facts,
+        pytest.raises(InvalidCommit),
+    ):
+        await case.clock.service.calibrate_adapter()
+    assert facts == {"entered": True, "refused": True, "foreign": 2, "calls": []}
+    assert case.owner._capture_root() is before
+    assert context.get() is None
+    assert reading.get() is False
+    assert not active
+
+
+async def _actual_provider_service_cofactor_refusals(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only the constructor's actual service and dispatch can reach its local probe factory."""
+    service = case.clock._service._original
+    original = type(service).calibrate_adapter
+    own = object.__getattribute__(service, "__dict__")
+    before = case.owner._capture_root()
+    calls: list[str] = []
+    for name in ("_read_time", "_open_session", "_round", "estimate"):
+        assert name not in own
+        saved = getattr(service, name)
+
+        def donated(*args: Any, _name: str = name, _saved: Any = saved, **kwargs: Any) -> Any:
+            calls.append(_name)
+            return _saved(*args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setitem(own, name, donated)
+            with pytest.raises(InvalidCommit):
+                await original(service)
+        assert name not in own
+        assert calls == []
+        assert case.owner._capture_root() is before
+    origin = own["_provider_service_origin"]
+    assert type(origin) is MethodType
+    copied = MethodType(origin.__func__, origin.__self__)
+    with monkeypatch.context() as patch:
+        patch.setitem(own, "_provider_service_origin", copied)
+        with pytest.raises(InvalidCommit):
+            await original(service)
+    assert own["_provider_service_origin"] is origin
+    with pytest.raises(InvalidCommit):
+        await original(copy(service))
+    assert calls == []
+    assert case.owner._capture_root() is before
+
+
+async def _actual_clock_copy_policy_operand_refusals(
+    case: InitialCase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual copied views and policy operations cannot donate a valid-looking result."""
+    controller = case.owner.clock_source()
+    before = case.owner._capture_root()
+    source_module = sys.modules[clock_owner.ClockSourceView.__post_init__.__module__]
+    domain = clock_owner.ClockOffsetEstimator.__init__.__globals__
+    policy_base = domain["ClockOffsetPolicy"].__mro__[1]
+    descriptor = vars(policy_base)["model_fields"]
+    fields = descriptor.fget
+    calls: list[str] = []
+    targets = (
+        (
+            source_module,
+            "_copy_clock_snapshot",
+            vars(source_module)["_copy_clock_snapshot"],
+            False,
+        ),
+        (source_module, "_copy_clock_view", vars(source_module)["_copy_clock_view"], False),
+        (policy_base, "model_dump", vars(policy_base)["model_dump"], False),
+        (policy_base, "model_validate", vars(policy_base)["model_validate"].__func__, True),
+        (descriptor, "fget", fields.__func__, True),
+    )
+    for target, name, original, as_classmethod in targets:
+
+        def donated(*args: Any, _name: str = name, _original: Any = original, **kwargs: Any) -> Any:
+            calls.append(_name)
+            return _original(*args, **kwargs)
+
+        replacement = classmethod(donated) if as_classmethod else donated
+        with monkeypatch.context() as patch:
+            patch.setattr(target, name, replacement)
+            with pytest.raises(InvalidCommit):
+                await controller.probe_once()
+        assert calls == []
+        assert case.owner._capture_root() is before
+
+
+async def _actual_original_probe_operand_controls(
+    case: InitialCase, work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Compatible supplier donors must be refused before the real original probe calls them."""
+    await _actual_original_supplier_callback_controls(case, work, monkeypatch)
+    await _actual_after_await_clock_callback_refusal(case, monkeypatch)
+    await _actual_provider_sync_cofactor_refusals(case, work, monkeypatch)
+    await _actual_provider_service_cofactor_refusals(case, monkeypatch)
+    await _actual_provider_probe_cofactor_refusal(case, monkeypatch)
+    await _actual_clock_copy_policy_operand_refusals(case, monkeypatch)
+    before = case.owner._capture_root()
+    calls: list[str] = []
+    for name in ("_ProbeStart", "OffsetSample", "_offset_allowance_ns"):
+        original = getattr(domain_clock, name)
+
+        def donated(*args: Any, _name: str = name, _original: Any = original, **kwargs: Any) -> Any:
+            calls.append(_name)
+            return _original(*args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(domain_clock, name, donated)
+            with pytest.raises(InvalidCommit):
+                await case.clock.service.refresh_once()
+        assert calls == []
+        assert case.owner._capture_root() is before
+    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+    assert case.owner._capture_root().clock is not before.clock
+
+
+async def _advance_original_decision_clock(
+    case: InitialCase, mode: str, monkeypatch: pytest.MonkeyPatch, work: NativePaperWork
+) -> None:
+    """Only the actual bound Clock service may produce a successor observation."""
+    before = case.owner._capture_root()
+    if mode == "probe":
+        await _actual_original_probe_operand_controls(case, work, monkeypatch)
+    else:
+        assert mode == "invalidate"
+        case.clock.service.invalidate()
+    current = case.owner._capture_root()
+    assert current.clock is not before.clock
+    assert current.clock.source is before.clock.source
+    assert current.clock.snapshot.invalidated is (mode == "invalidate")
+    assert current.head == before.head
+    assert all(
+        getattr(current, name) is getattr(before, name)
+        for name in ("books", "receipts", "contexts", "records", "market")
+    )
+    assert (
+        clock_owner._require_owned_clock_publication(
+            case.owner.clock_source(), case.owner, current.clock
+        )
+        is True
+    )
+
+
+def _actual_stale_signal_donor_controls(
+    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    current = work._owner._capture_root()
+    calls: list[str] = []
+    own = object.__getattribute__(work, "__dict__")
+    assert "check" not in own
+    assert "_check_lifetime" not in own
+
+    def donated_check(_work: NativePaperWork, *, caller: bool) -> None:
+        calls.append("caller" if caller else "worker")
+        raise native_work._NativePaperMetadataStale(_work, current)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(NativePaperWork, "check", donated_check)
+        with pytest.raises(InvalidCommit, match="ORIGINAL_EXECUTION_OPERATIONS_REQUIRED"):
+            work.check_prewrite()
+    assert calls == []
+    with monkeypatch.context() as patch:
+        patch.setitem(own, "check", donated_check)
+        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+            native_work.NativePaperWork.check_prewrite(work)
+    assert calls == []
+    assert "check" not in own
+    with monkeypatch.context() as patch:
+        patch.setitem(own, "_check_lifetime", donated_check)
+        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+            NativePaperWork.check(work, caller=False)
+        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
+            NativePaperWork.stale_decision(work)
+    assert calls == []
+    assert "check" not in own
+    assert "_check_lifetime" not in own
+    assert work.check_prewrite() is True
+
+
+def _actual_stale_work_refusal_controls(
+    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Transient DATA donors on the SAME issued work; no seeded return/receipt registry."""
+    owner, before = work._owner, work._before
+    current = owner._capture_root()
+    assert current is not before
+    with pytest.raises(InvalidCommit) as original:
+        work.check(caller=False)
+    assert type(original.value) is native_work._NativePaperMetadataStale
+    assert original.value.work is work
+    assert original.value.capture is work._capture
+    assert work.check_prewrite() is True
+    _actual_stale_signal_donor_controls(work, monkeypatch)
+    with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
+        work.check(caller=True)
+    fake = PaperDecisionCalculation(
+        before, None, Stale(owner._current(current, RiskBook.PAPER)), None
+    )
+    # Merely constructing the exact signal and Stale DATA grants no completed return.
+    donated = native_work._NativePaperMetadataStale(work, current)
+    assert donated is not original.value
+    with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
+        work.check_returned(fake, caller=False)
+    with monkeypatch.context() as patch:
+        patch.setattr(work, "_physical_result", fake)
+        with pytest.raises(InvalidCommit):
+            work.check(caller=False)
+        with pytest.raises(InvalidCommit, match="original pre-write metadata refusal required"):
+            work.check_prewrite()
+        with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
+            work.check_returned(fake, caller=False)
+    _actual_stale_financial_refusals(work, monkeypatch)
+    with monkeypatch.context() as patch:
+        patch.setattr(owner, "_closed", True)
+        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
+            work.check_prewrite()
+    with monkeypatch.context() as patch:
+        patch.setattr(work, "_accounted_root", before)
+        with pytest.raises(InvalidCommit) as rejected:
+            work.check_prewrite()
+        assert type(rejected.value) is InvalidCommit
+    assert work._physical_result is None
+    assert work._physical_commit is None
+    assert work._accounted_root is None
+    assert work.check_prewrite() is True
+
+
+def _actual_no_effect_stale_return(
+    case: InitialCase, work: NativePaperWork, pair: tuple[NativePaperWork, object]
+) -> PaperDecisionCalculation:
+    paper, before = case.paper, work._before
+    returned_work, result = pair
+    assert returned_work is work
+    assert type(result) is PaperDecisionCalculation
+    assert type(result.result) is Stale
+    assert result.before is before
+    assert result.after is None
+    assert result.step is None
+    assert work._physical_result is result
+    assert paper._native_returns.get(work) is result
+    assert work._physical_commit is None
+    assert work._accounted_root is None
+    assert work not in paper._native_commits
+    # Even an authentic no-effect return does NOT authorize the old write guard.
+    with pytest.raises(InvalidCommit) as refused:
+        work.check(caller=False)
+    assert type(refused.value) is native_work._NativePaperMetadataStale
+    assert work.check_returned(result, caller=False) is True
+    assert not case.owner._closed
+    return result
+
+
+def _actual_recollected_full_return(
+    case: InitialCase,
+    work: NativePaperWork,
+    prior: PaperDecisionCalculation,
+    pair: tuple[NativePaperWork, object],
+) -> None:
+    paper = case.paper
+    current_work, current_result = pair
+    assert current_work is not work
+    assert type(current_result) is PaperDecisionCalculation
+    assert current_result.after is not None
+    assert current_result.step is not None
+    receipt = current_work._physical_commit
+    assert type(receipt) is native_work.NativePaperPhysicalCommit
+    assert receipt.calculation is current_result
+    assert current_work._accounted_root is not None
+    current_work._backend.verify_physical(current_work, receipt)
+    fake = PaperDecisionCalculation(current_work._before, None, prior.result, None)
+    with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
+        current_work.check_returned(fake, caller=False)
+    assert work._consumed
+    assert work not in case.owner._works
+    assert work not in paper._native_returns
+    assert work not in paper._native_commits
+    # A valid current Clock publication cannot revive the retired Work.
+    with pytest.raises(InvalidCommit):
+        work.check_prewrite()
+    with pytest.raises(InvalidCommit):
+        work.stale_decision()
+
+
+def _advance_original_decision_quality(
+    actual: system_cases._ActualSettingChain, work: NativePaperWork
+) -> None:
+    """Run the same legacy quality producer already owned by this manual chain."""
+    source = actual.original.plans._owned().market
+    hub = source._hub_required()
+    before = work._before
+    assert before.market is not None
+    controller = work._owner.market_source()
+    assert source._controller is controller
+    assert controller._owner is source
+    assert before.market.observations.source is before.clock.source
+    assert hub._store._source_operations._sink is source
+    publisher = hub._publisher
+    passes = publisher.passes
+    result = publisher.run_pass()
+    assert publisher.passes == passes + 1
+    assert result.as_of_mono_ns > 0
+    current = work._owner._capture_root()
+    assert current.market is not None
+    assert controller._owner is source
+    assert current.market.observations.source is before.market.observations.source
+    assert current.market.observations.quality is not before.market.observations.quality
+    assert current.market.native_quality is before.market.native_quality
+
+
+@contextmanager
+def _preserve_stale_control_error(errors: list[BaseException]) -> Iterator[None]:
+    """Keep the subject's exact error even when original fixture retirement also fails."""
+    try:
+        yield
+    except BaseException as cleanup:
+        if errors and cleanup is not errors[0]:
+            original = errors[0]
+            original.add_note("STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:" + type(cleanup).__name__)
+            raise original from cleanup
+        raise
+
+
+async def _join_stale_subject(
+    subject: asyncio.Task[object], original: BaseException | None
+) -> None:
+    """Join the real subject after all three gates release; never replace its caller error."""
+    try:
+        await subject
+    except BaseException as cleanup:
+        if original is None:
+            raise
+        if cleanup is not original:
+            original.add_note("STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:" + type(cleanup).__name__)
+
+
+@pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+) -> None:
+    """Removing no-effect normalization closes the real owner at first stale root."""
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        with _preserve_stale_control_error(errors):
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                case, original = (active.case, actual.original)
+                census = await physical_census(case)
+                with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                    (
+                        entered,
+                        start,
+                        stale_returned,
+                        stale,
+                        full_returned,
+                        full,
+                        selected,
+                        returns,
+                    ) = gates
+                    subject = asyncio.create_task(
+                        original.intake.evaluate(
+                            original.intent,
+                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                original.intent
+                            ),
+                        )
+                    )
+                    try:
+                        await read_cases._stage(case, entered, subject)
+                        (work,) = selected
+                        assert case.owner._works[work] is work._capture
+                        assert work._task is subject
+                        assert work._physical_commit is None
+                        await _advance_genuine_stale_metadata(
+                            actual, case, work, metadata_change, monkeypatch
+                        )
+                        _actual_stale_work_refusal_controls(work, monkeypatch)
+                        _actual_clock_publication_refusals(work, monkeypatch)
+                        start.set()
+                        await read_cases._stage(case, stale_returned, subject)
+                        result = _actual_no_effect_stale_return(case, work, returns[0])
+                        assert await physical_census(case) == census
+                        await _restore_invalidated_clock_before_recollection(
+                            case, work, result, metadata_change
+                        )
+                        stale.set()
+                        await read_cases._stage(case, full_returned, subject)
+                        _actual_recollected_full_return(case, work, result, returns[-1])
+                        full.set()
+                        intake = await subject
+                        assert intake.answer is not None
+                        assert intake.answer.approval is not None, intake.answer.verdict
+                        intake.answer.approval.verify()
+                        assert not case.owner._closed
+                        assert case.runtime.repository is case.owner
+                        assert not case.owner._works
+                        assert not case.runtime._job.uncollected
+                        assert await case.paper.owner.run(
+                            lambda writer: not writer.transaction_active
+                        )
+                    except BaseException as error:
+                        errors.append(error)
+                        raise
+                    finally:
+                        start.set()
+                        stale.set()
+                        full.set()
+                        await _join_stale_subject(subject, errors[0] if errors else None)
+
+    asyncio.run(scenario())
+
+
+def test_stale_control_preserves_original_error_through_subject_and_fixture_cleanup() -> None:
+    """Harness-only error DATA: a cleanup failure cannot make the first exception disappear."""
+    first = RuntimeError("original stale-control failure")
+    subject_error = RuntimeError("subject cleanup failure")
+    fixture_error = RuntimeError("fixture cleanup failure")
+
+    async def cleanup_subject() -> None:
+        raise subject_error
+
+    async def original_failure() -> None:
+        raise first
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        subject = asyncio.create_task(cleanup_subject())
+
+        async def exercise() -> None:
+            with _preserve_stale_control_error(errors):
+                try:
+                    try:
+                        await original_failure()
+                    except BaseException as error:
+                        errors.append(error)
+                        raise
+                    finally:
+                        await _join_stale_subject(subject, errors[0])
+                finally:
+                    raise fixture_error
+
+        with pytest.raises(RuntimeError) as caught:
+            await exercise()
+        assert caught.value is first
+        assert caught.value.__cause__ is fixture_error
+        assert subject.done()
+        assert not subject.cancelled()
+        assert subject.exception() is subject_error
+        assert first.__notes__ == [
+            "STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:RuntimeError",
+            "STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError",
+        ]
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _observe_original_evaluate_fault() -> Iterator[None]:
+    """Bounded exception type/code DATA at the actual fail-closed risk boundary."""
+    original = RiskEngine._evaluate_fault
+    code, monitor = original.__code__, sys.monitoring
+    forecast = funding_source._forecast
+    funding_code = forecast.__code__
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    rows: list[dict[str, object]] = []
+    observation_failed = False
+    overflow = False
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        nonlocal observation_failed, overflow
+        if actual is not code:
+            return
+        if len(rows) >= 8:
+            overflow = True
+            return
+        try:
+            error = sys.exception()
+            trace = None if error is None else error.__traceback__
+            frames: list[tuple[str, str, int]] = []
+            funding_pair: dict[str, object] | None = None
+            while trace is not None and len(frames) < 16:
+                frame_code = trace.tb_frame.f_code
+                if frame_code is funding_code:
+                    funding_pair = _original_funding_pair_facts(trace.tb_frame.f_locals)
+                frames.append((frame_code.co_filename, frame_code.co_name, trace.tb_lineno))
+                trace = trace.tb_next
+            rows.append(
+                {
+                    "stage": sys._getframe(1).f_locals["stage"],
+                    "exception_type": None
+                    if error is None
+                    else (type(error).__module__, type(error).__qualname__),
+                    "trace_code_lines": frames,
+                    "trace_overflow": trace is not None,
+                    "funding_pair_predicates": funding_pair,
+                }
+            )
+        except Exception:  # noqa: BLE001 -- Diagnostic must preserve the original refusal.
+            observation_failed = True
+
+    monitor.use_tool_id(tool, "original-paper-evaluate-fault")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.get_local_events(tool, code) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield
+    finally:
+        subject_error = sys.exception()
+        try:
+            monitor.set_local_events(tool, code, 0)
+            monitor.register_callback(tool, monitor.events.PY_START, None)
+            monitor.free_tool_id(tool)
+            assert RiskEngine._evaluate_fault is original
+            assert funding_source._forecast is forecast
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            sys.stdout.write(
+                "ORIGINAL_EVALUATE_FAULT "
+                + json.dumps(
+                    {
+                        "rows": rows,
+                        "observation_failed": observation_failed,
+                        "overflow": overflow,
+                        "retired": True,
+                        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE",
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        except Exception:  # Preserve the exact original scenario failure.
+            if subject_error is None:
+                raise
+
+
+def _original_writer_body(code: CodeType) -> CodeType:
+    writers = [
+        value
+        for value in code.co_consts
+        if isinstance(value, type(code)) and value.co_name == "publish"
+    ]
+    assert len(writers) == 1
+    return writers[0]
+
+
+@contextmanager
+def _observe_original_stale_refusal() -> Iterator[None]:
+    """Freeze only clause booleans at the actual original no-effect guard raise."""
+    original = NativePaperWork.stale_decision
+    code, monitor = original.__code__, sys.monitoring
+    store_publisher = PaperRepository._publish_native_decision
+    writer_code = _original_writer_body(store_publisher.__code__)
+    source, first = inspect.getsourcelines(original)
+    lines = [
+        first + index
+        for index, line in enumerate(source)
+        if 'raise InvalidCommit("native PAPER unchanged pre-write metadata refusal required")'
+        in line
+    ]
+    assert len(lines) == 1
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    rows: list[dict[str, object]] = []
+    observation_failed = overflow = False
+
+    def reached(actual: CodeType, line: int) -> None:
+        nonlocal observation_failed, overflow
+        if actual is not code or line != lines[0]:
+            return
+        if len(rows) >= 8:
+            overflow = True
+            return
+        try:
+            local = sys._getframe(1).f_locals
+            work, current = local["self"], local["current"]
+            parent = sys._getframe(1).f_back
+            parent_original = parent is not None and parent.f_code is writer_code
+            outer = (
+                parent.f_locals.get("prewrite_stale")
+                if parent is not None and parent.f_code is writer_code
+                else None
+            )
+            parent_work = (
+                parent.f_locals.get("work")
+                if parent is not None and parent.f_code is writer_code
+                else None
+            )
+            captured = work._capture
+            prior = captured.before
+            rows.append(
+                {
+                    "exact_work": type(work) is NativePaperWork,
+                    "outer_prewrite_stale": outer if type(outer) is bool else None,
+                    "parent_is_original_writer_publish": parent_original,
+                    "parent_work_is_same": parent_work is work,
+                    "exact_current_root": type(current) is _Root,
+                    "exact_prior_root": type(prior) is _Root,
+                    "current_head_exact_str": type(current.head) is str
+                    if type(current) is _Root
+                    else None,
+                    "prior_head_exact_str": type(prior.head) is str
+                    if type(prior) is _Root
+                    else None,
+                    "decision": captured.kind is NativePaperWorkKind.DECISION,
+                    "has_deadline": captured.deadline_ns is not None,
+                    "has_accounted_root": work._accounted_root is not None,
+                    "has_physical_commit": work._physical_commit is not None,
+                    "has_physical_result": work._physical_result is not None,
+                    "has_publication": work._publication is not None,
+                    "has_cut": work._cut is not None,
+                    "consumed": work._consumed,
+                    "owner_closed": work._owner._closed,
+                    "same_root": current is prior,
+                    "same_root_type": type(current) is type(prior),
+                    "same_head": current.head == prior.head
+                    if type(current) is _Root
+                    and type(prior) is _Root
+                    and type(current.head) is str
+                    and type(prior.head) is str
+                    else None,
+                    "same_root_fields": {
+                        name: getattr(current, name) is getattr(prior, name)
+                        for name in ("books", "receipts", "contexts", "records", "clock", "market")
+                    }
+                    if type(current) is _Root and type(prior) is _Root
+                    else None,
+                }
+            )
+        except Exception:  # noqa: BLE001 -- Preserve the original actual guard exception.
+            observation_failed = True
+
+    monitor.use_tool_id(tool, "original-paper-stale-refusal")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.get_local_events(tool, code) == 0
+        assert monitor.register_callback(tool, monitor.events.LINE, reached) is None
+        monitor.set_local_events(tool, code, monitor.events.LINE)
+        yield
+    finally:
+        subject_error = sys.exception()
+        try:
+            monitor.set_local_events(tool, code, 0)
+            monitor.register_callback(tool, monitor.events.LINE, None)
+            monitor.free_tool_id(tool)
+            assert NativePaperWork.stale_decision is original
+            assert PaperRepository._publish_native_decision is store_publisher
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            sys.stdout.write(
+                "ORIGINAL_STALE_REFUSAL "
+                + json.dumps(
+                    {
+                        "rows": rows,
+                        "observation_failed": observation_failed,
+                        "overflow": overflow,
+                        "retired": True,
+                        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE",
+                    },
+                    sort_keys=True,
+                )
+                + "\n"
+            )
+        except Exception:  # Preserve the exact original scenario failure.
+            if subject_error is None:
+                raise
+
+
+def _original_funding_pair_facts(local: Mapping[str, Any]) -> dict[str, object]:
+    """Predicates from immutable locals of the original failed forecast, no fresh read."""
+    if not all(
+        name in local
+        for name in (
+            "rows",
+            "mark",
+            "point",
+            "history",
+            "observation",
+            "key",
+            "max_age_ns",
+            "received",
+        )
+    ):
+        return {"original_pair_locals_complete": False}
+    rows, mark, point = local["rows"], local["mark"], local["point"]
+    history, observation = local["history"], local["observation"]
+    key, age, received = local["key"], local["max_age_ns"], local["received"]
+    return {
+        "original_pair_locals_complete": True,
+        "two_rows": len(rows) == 2,
+        "history_ordered": rows[0].funding_time_ms < rows[1].funding_time_ms
+        if len(rows) == 2
+        else None,
+        "regular_rates_only": all(row.rate_type in (None, "Regular") for row in rows),
+        "next_funding_matches": history.next_funding_ms == mark.next_funding_ms,
+        "funding_interval_matches": mark.next_funding_ms - rows[1].funding_time_ms
+        == rows[1].funding_time_ms - rows[0].funding_time_ms
+        if len(rows) == 2
+        else None,
+        "event_in_current_interval": rows[1].funding_time_ms <= mark.event_ms < mark.next_funding_ms
+        if len(rows) == 2
+        else None,
+        "settlement_after_original_point": mark.next_funding_ms * 1_000_000 > point.utc_ns,
+        "original_receipt_age_in_limit": 0 <= point.mono_ns - received <= age,
+        "original_event_age_in_limit": 0 <= point.utc_ns - mark.event_ms * 1_000_000 <= age,
+        "original_body_page_point_order": observation.body_available_mono_ns
+        <= observation.page_accepted_mono_ns
+        <= point.mono_ns,
+        "request_symbol_matches": observation.page.request.symbol == key.symbol,
+        "request_venue_matches": observation.page.request.venue is key.segment,
+    }

@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "source_before": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "a8318187c1ed4eead4d98f08c4f3f1f3b3ab1ea45bd26bd1b5698f5e0ee83e64"
+  },
+  "source_after": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "a8318187c1ed4eead4d98f08c4f3f1f3b3ab1ea45bd26bd1b5698f5e0ee83e64"
+  },
+  "source_held": true,
+  "results": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_domain/portal_http_prelude.py",
+        "src/trader_dash/security.py",
+        "tests/unit/domain/test_portal_http_prelude.py",
+        "tests/unit/dash/test_security.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/portal_http_prelude.py",
+        "src/trader_dash/security.py",
+        "tests/unit/domain/test_portal_http_prelude.py",
+        "tests/unit/dash/test_security.py"
+      ],
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader_domain/portal_http_prelude.py",
+        "src/trader_dash/security.py",
+        "tests/unit/domain/test_portal_http_prelude.py",
+        "tests/unit/dash/test_security.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN"
+}

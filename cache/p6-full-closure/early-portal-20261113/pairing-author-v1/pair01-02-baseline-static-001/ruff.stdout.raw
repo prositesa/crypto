@@ -1,0 +1,11 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\dash\test_pairing.py:425:101
+    |
+424 |     def observe(frame: FrameType, event: str, _argument: object) -> None:
+425 |         if event == "call" and frame.f_code is original_code and frame.f_locals.get("peer") is first:
+    |                                                                                                     ^
+426 |             original_calls.append("ORIGINAL_FRAME_DATA")
+427 |             raise primary
+    |
+
+Found 1 error.

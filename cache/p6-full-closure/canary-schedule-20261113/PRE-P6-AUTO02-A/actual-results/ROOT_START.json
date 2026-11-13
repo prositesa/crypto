@@ -1,0 +1,30 @@
+{
+  "head": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+  "tree": "71533974501857f4f70ec7e470b641d2d705f62b",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto02-repair-pg",
+  "label": "PRE-P6-AUTO02-A",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "PRE-P6-AUTO02-A",
+    "--",
+    "tests/architecture",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain",
+    "tests/unit/service"
+  ],
+  "actual_affected_paths": [
+    "tests/architecture",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain",
+    "tests/unit/service"
+  ],
+  "scope": "CURRENT_FULL_AFFECTED_NO_DIAGNOSTIC_OR_BASE_OVERRIDE",
+  "pregate_result_sha256": "d8a1a136c60fb20afb076d7a72954e678f52e006879ef5a5599ba00506959a54",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "no_reserved_literal_request": true,
+  "protected_physical": null,
+  "repaired1_result_sha256": "56178ec580300c44c541c2c31627f1023221af64ffc73b0ed504c34dd1275aee"
+}

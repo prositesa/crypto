@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-auto02-repair-pg",
+ "label": "PRE-P6-AUTO02-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-AUTO02-A",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-13T10:23:48Z",
+  "head": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+  "tree": "71533974501857f4f70ec7e470b641d2d705f62b",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "42b5bf47f0e5cf8321a08cba6902adcd7595854b27e9353776ceff65e6ac3c7e"
+ },
+ "after": {
+  "utc": "2026-11-13T10:45:07Z",
+  "head": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+  "tree": "71533974501857f4f70ec7e470b641d2d705f62b",
+  "status_porcelain": [],
+  "tracked_files": 2495,
+  "tracked_index_sha256": "42b5bf47f0e5cf8321a08cba6902adcd7595854b27e9353776ceff65e6ac3c7e"
+ },
+ "scope": {
+  "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/integration/brain/test_core_runner_loopback.py",
+   "tests/unit/brain",
+   "tests/unit/service"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-AUTO02-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

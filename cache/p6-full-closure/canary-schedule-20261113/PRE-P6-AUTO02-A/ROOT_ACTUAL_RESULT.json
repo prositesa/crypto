@@ -1,0 +1,70 @@
+{
+  "head": "2dd641ae70db1cfbbe35b550e4505c8612bfaca5",
+  "tree": "71533974501857f4f70ec7e470b641d2d705f62b",
+  "label": "PRE-P6-AUTO02-A",
+  "scope": {
+    "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/integration/brain/test_core_runner_loopback.py",
+      "tests/unit/brain",
+      "tests/unit/service"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "verdict": "GREEN",
+  "outcomes": {
+    "passed": 7634
+  },
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "seconds": 1244.9,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 17805,
+      "sha256": "084baa8db494feee581e0e10525eb0a2e2e7f5189b4398383390832fb7ad63ad"
+    },
+    "summary.json": {
+      "bytes": 749,
+      "sha256": "8eb6f602260cd9a63db83a4eed5210a64a572469d6ae1ee4c800ab347317082c"
+    },
+    "receipt.json": {
+      "bytes": 1361,
+      "sha256": "3b5ace408506d4ce84a6581ccb4e82d12c799b905deec51eed47ad41dbfacb39"
+    },
+    "ROOT_START.json": {
+      "bytes": 1079,
+      "sha256": "725101f761d03b8f472141891099851c0c35b2ab7c3615afb778892ef91d86b9"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 756870,
+      "sha256": "aa4d1bf6ba11c2d8e7e44675ec5b40d175d7cf7ddc20db42d5595141e72d59b8"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 756870,
+      "sha256": "aa4d1bf6ba11c2d8e7e44675ec5b40d175d7cf7ddc20db42d5595141e72d59b8"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 410,
+      "sha256": "062638b396663975c70a3880835202ac85e10460b755d87c0a8f05f25af23fc1"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3081,
+      "sha256": "f0397532bbf671e72090f5b6ad69a7d503e51b1d2005cd6d41f8425aec8e86a7"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

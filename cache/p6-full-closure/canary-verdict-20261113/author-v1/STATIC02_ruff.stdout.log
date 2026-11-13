@@ -1,0 +1,467 @@
+line-too-long: Line too long (108 > 100)
+   --> src\trader\agent\brain\canary_history.py:186:101
+    |
+184 |                 raise JournalBrokenError
+185 |             invocation = _invocation(entries, dispatch, call)
+186 |             if invocation is not None and not debit_index < by_hash[invocation.record_hash][0] < call_index:
+    |                                                                                                     ^^^^^^^^
+187 |                 raise JournalBrokenError
+188 |             source = _source(entries[:debit_index], debit)
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\agent\brain\runtime.py:12:1
+   |
+10 |   """
+11 |
+12 | / from __future__ import annotations
+13 | |
+14 | | import asyncio
+15 | | import heapq
+16 | | import re
+17 | | from collections import deque
+18 | | from contextlib import suppress
+19 | | from dataclasses import dataclass, replace
+20 | | from enum import StrEnum
+21 | | from types import MappingProxyType
+22 | | from typing import TYPE_CHECKING, Final, Protocol, cast
+23 | | from urllib.parse import urlsplit
+24 | |
+25 | | from trader.agent.brain.accounts import AccountBook
+26 | | from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+27 | | from trader.agent.brain.check import OutputCheck
+28 | | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+29 | | from trader.agent.brain.providers_state import ProviderBook
+30 | | from trader.agent.brain.routing import ForecastRoute
+31 | | from trader.agent.brain.settings import BrainSettings
+32 | | from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+33 | | from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
+34 | | from trader_domain.brain_ensemble import RoleRouting, SeatState
+35 | | from trader_domain.brain_invocation import (
+36 | |     INVOCATION_ROLES,
+37 | |     INVOCATION_SCHEMAS,
+38 | |     PROBE_INVOCATION_KINDS,
+39 | |     InvocationIntent,
+40 | |     InvocationKind,
+41 | |     invocation_id_of,
+42 | | )
+43 | | from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
+44 | | from trader_domain.brain_records import (
+45 | |     AiCallRecord,
+46 | |     AiDispatchRecord,
+47 | |     AiInvocationRecord,
+48 | |     CandidateRecord,
+49 | |     CanaryVerdict,
+50 | |     CanaryVerdictRecordV1,
+51 | |     CheckStatus,
+52 | |     CycleAbortedRecord,
+53 | |     CycleFinishedRecord,
+54 | |     CycleStartedRecord,
+55 | |     CycleStartedRecordV2,
+56 | |     DecisionRecord,
+57 | |     DisabledReason,
+58 | |     GateVerdict,
+59 | |     JournalEntry,
+60 | |     ProviderBookState,
+61 | |     ProviderStateRecord,
+62 | |     SecurityEventKind,
+63 | |     SecurityEventRecord,
+64 | |     read_entry,
+65 | | )
+66 | | from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
+67 | | from trader_domain.brain_wire import (
+68 | |     SIGNIN_FINAL_STATES,
+69 | |     AccountOperationLookupControlV1,
+70 | |     AccountOperationLookupReportV1,
+71 | |     AccountOperationReportV1,
+72 | |     AccountStatusCheckV1,
+73 | |     AccountStatusReportV1,
+74 | |     BrainCallRequest,
+75 | |     BrainCallResult,
+76 | |     BrainInvocationV1,
+77 | |     BrainReason,
+78 | |     CallCancel,
+79 | |     CallOutcome,
+80 | |     CallPurpose,
+81 | |     InvocationMetadataV1,
+82 | |     LinkFrame,
+83 | |     LinkVerb,
+84 | |     ProviderStatusReport,
+85 | |     RunnerHello,
+86 | |     SignInCancel,
+87 | |     SignInCode,
+88 | |     SignInEvent,
+89 | |     SignInStart,
+90 | |     SignInState,
+91 | |     SignOut,
+92 | |     StateEffect,
+93 | |     request_sha256,
+94 | | )
+95 | | from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
+96 | | from trader_domain.canonical_json import canonical_sha256, loads_strict
+97 | | from trader_domain.clock import NS_PER_S, Clock
+   | |_______________________________________________^
+98 |
+99 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+47 |     AiInvocationRecord,
+   -     CandidateRecord,
+48 |     CanaryVerdict,
+49 |     CanaryVerdictRecordV1,
+50 +     CandidateRecord,
+51 |     CheckStatus,
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\record_builders.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import hashlib
+ 9 | | import json
+10 | | from decimal import Decimal
+11 | | from typing import Final
+12 | |
+13 | | from tests.unit.brain.discussion_builders import (
+14 | |     CLIM,
+15 | |     NO_COUNTERS,
+16 | |     PACK,
+17 | |     PACK_REF,
+18 | |     SUBJECT,
+19 | |     SYMBOL,
+20 | |     W_CLIM,
+21 | |     P,
+22 | |     calibration,
+23 | |     forecast,
+24 | |     forecast_model,
+25 | |     full_quorum,
+26 | |     probs,
+27 | |     score_snapshot,
+28 | |     weights,
+29 | | )
+30 | | from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_answer
+31 | | from trader_domain.brain_catalog import Role, TermsStatus
+32 | | from trader_domain.brain_ensemble import PoolResult, candidate_gate, discussion_outcome, pool
+33 | | from trader_domain.brain_ids import request_id_of
+34 | | from trader_domain.brain_invocation import InvocationKind, invocation_id_of
+35 | | from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
+36 | | from trader_domain.brain_records import (
+37 | |     AbortReason,
+38 | |     AccountOperationRecordV1,
+39 | |     AdminVerb,
+40 | |     AiCallRecord,
+41 | |     AiDispatchRecord,
+42 | |     AiInvocationRecord,
+43 | |     BrainAdminRecord,
+44 | |     CalibrationSnapshotRecord,
+45 | |     CandidateRecord,
+46 | |     CanaryVerdict,
+47 | |     CanaryVerdictRecordV1,
+48 | |     CheckpointRecord,
+49 | |     CheckStatus,
+50 | |     CycleAbortedRecord,
+51 | |     CycleFinishedRecord,
+52 | |     CycleFinishState,
+53 | |     CycleSkippedRecord,
+54 | |     CycleStartedRecord,
+55 | |     DayAnchorRecord,
+56 | |     DecisionRecord,
+57 | |     ForecastCall,
+58 | |     JournalRecord,
+59 | |     KindCount,
+60 | |     OutcomeLabelRecord,
+61 | |     PoolRecord,
+62 | |     PredictionRecord,
+63 | |     ProviderBookState,
+64 | |     ProviderStateRecord,
+65 | |     RecordKind,
+66 | |     ScoreRecord,
+67 | |     SecurityEventKind,
+68 | |     SecurityEventRecord,
+69 | |     WeightSnapshotRecord,
+70 | | )
+71 | | from trader_domain.brain_targets import DirectionLabel, LabelStatus
+72 | | from trader_domain.brain_wire import (
+73 | |     BrainCallResult,
+74 | |     CallOutcome,
+75 | |     CallPurpose,
+76 | |     CallUsage,
+77 | |     InvocationMetadataV1,
+78 | | )
+79 | | from trader_domain.market_quality import VerdictStatus
+   | |______________________________________________________^
+80 |
+81 |   AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
+   |
+help: Organize imports
+   |
+44 |     CalibrationSnapshotRecord,
+   -     CandidateRecord,
+45 |     CanaryVerdict,
+46 |     CanaryVerdictRecordV1,
+47 +     CandidateRecord,
+48 |     CheckpointRecord,
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_canary_verdict_journal.py:3:1
+   |
+ 1 |   """Closed new record and real journal replay; constructed history rows are DATA only."""
+ 2 |
+ 3 | / from enum import StrEnum
+ 4 | | from pathlib import Path
+ 5 | |
+ 6 | | import pytest
+ 7 | | from pydantic import ValidationError
+ 8 | |
+ 9 | | from tests.unit.brain import record_builders as old
+10 | | from tests.unit.brain import test_budget as budget_data
+11 | | from trader.agent.brain.accounts import AccountBook
+12 | | from trader.agent.brain.budget import CallBudget
+13 | | from trader.agent.brain.canary_history import CanaryHistory
+14 | | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+15 | | from trader.agent.brain.providers_state import ProviderBook, provider_state_digest
+16 | | from trader_domain import brain_records as codec
+17 | | from trader_domain.brain_catalog import ProviderId
+18 | | from trader_domain.brain_canary import canary_schema_bytes
+19 | | from trader_domain.brain_invocation import InvocationKind, invocation_id_of
+20 | | from trader_domain.brain_records import (
+21 | |     GENESIS_HASH, AiCallRecord, AiDispatchRecord, AiInvocationRecord, CanaryVerdict, CanaryVerdictRecordV1,
+22 | |     ChainError, ChainFault, CheckpointRecordV2, CheckStatus, JournalEntry, read_entry,
+23 | | )
+24 | | from trader_domain.brain_wire import BrainReason, CallOutcome, InvocationMetadataV1
+25 | | from trader_domain.canonical_json import canonical_sha256, loads_strict
+26 | | from trader_domain.clock import NS_PER_S, ManualClock
+   | |_____________________________________________________^
+help: Organize imports
+   |
+16 | from trader_domain import brain_records as codec
+17 + from trader_domain.brain_canary import canary_schema_bytes
+18 | from trader_domain.brain_catalog import ProviderId
+   - from trader_domain.brain_canary import canary_schema_bytes
+19 | from trader_domain.brain_invocation import InvocationKind, invocation_id_of
+20 | from trader_domain.brain_records import (
+   -     GENESIS_HASH, AiCallRecord, AiDispatchRecord, AiInvocationRecord, CanaryVerdict, CanaryVerdictRecordV1,
+   -     ChainError, ChainFault, CheckpointRecordV2, CheckStatus, JournalEntry, read_entry,
+21 +     GENESIS_HASH,
+22 +     AiCallRecord,
+23 +     AiDispatchRecord,
+24 +     AiInvocationRecord,
+25 +     CanaryVerdict,
+26 +     CanaryVerdictRecordV1,
+27 +     ChainError,
+28 +     ChainFault,
+29 +     CheckpointRecordV2,
+30 +     CheckStatus,
+31 +     JournalEntry,
+32 +     read_entry,
+33 | )
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\brain\test_canary_verdict_journal.py:21:101
+   |
+19 | from trader_domain.brain_invocation import InvocationKind, invocation_id_of
+20 | from trader_domain.brain_records import (
+21 |     GENESIS_HASH, AiCallRecord, AiDispatchRecord, AiInvocationRecord, CanaryVerdict, CanaryVerdictRecordV1,
+   |                                                                                                     ^^^^^^^
+22 |     ChainError, ChainFault, CheckpointRecordV2, CheckStatus, JournalEntry, read_entry,
+23 | )
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\brain\test_canary_verdict_journal.py:45:101
+   |
+45 | def _verdict(dispatch: JournalEntry, call: JournalEntry, **changes: object) -> CanaryVerdictRecordV1:
+   |                                                                                                     ^
+46 |     assert type(dispatch.record) is AiDispatchRecord
+47 |     return CanaryVerdictRecordV1.model_validate({
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:98:101
+    |
+ 98 | def test_actual_new_kind_checkpoint_day_roll_reopen_keeps_original_projections(tmp_path: Path) -> None:
+    |                                                                                                     ^^^
+ 99 |     clock = ManualClock(old.AT_NS)
+100 |     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as journal:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:120:101
+    |
+118 |         assert type(checkpoint.record) is CheckpointRecordV2
+119 |         assert checkpoint.record.records == len(prefix)
+120 |         assert {row.kind:row.count for row in checkpoint.record.kind_counts}[codec.RecordKind.CANARY_VERDICT] == 1
+    |                                                                                                     ^^^^^^^^^^^^^^
+121 |         clock.advance_ns(86400*NS_PER_S)
+122 |         later = journal.append(budget_data.debit(clock,1))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:155:101
+    |
+153 |             value = _call(debit,clock,abstain=attack == "accepted_abstain")
+154 |             if attack == "prompt":
+155 |                 value = AiCallRecord.model_validate({**value.body(),"prompt_sha256":"f"*64},strict=True)
+    |                                                                                                     ^^^^
+156 |             call = journal.append(value)
+157 |         changes: dict[str, object] = {}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:158:40
+    |
+156 |             call = journal.append(value)
+157 |         changes: dict[str, object] = {}
+158 |         if attack == "missing_dispatch": changes["dispatch_record_hash"] = "f"*64
+    |                                        ^
+159 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+160 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:159:36
+    |
+157 |         changes: dict[str, object] = {}
+158 |         if attack == "missing_dispatch": changes["dispatch_record_hash"] = "f"*64
+159 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+    |                                    ^
+160 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+161 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:160:31
+    |
+158 |         if attack == "missing_dispatch": changes["dispatch_record_hash"] = "f"*64
+159 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+160 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+    |                               ^
+161 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+162 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:161:33
+    |
+159 |         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+160 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+161 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+    |                                 ^
+162 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+163 |         verdict = _verdict(dispatch,call,**changes)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:162:58
+    |
+160 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+161 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+162 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+    |                                                          ^
+163 |         verdict = _verdict(dispatch,call,**changes)
+164 |         journal.append(verdict)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\brain\test_canary_verdict_journal.py:162:101
+    |
+160 |         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+161 |         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+162 |         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+    |                                                                                                     ^^^^^^^^^^
+163 |         verdict = _verdict(dispatch,call,**changes)
+164 |         journal.append(verdict)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\brain\test_canary_verdict_journal.py:165:33
+    |
+163 |         verdict = _verdict(dispatch,call,**changes)
+164 |         journal.append(verdict)
+165 |         if attack == "duplicate": journal.append(verdict)
+    |                                 ^
+166 |         before = tuple(entry.line() for entry in journal.replay())
+167 |         with pytest.raises(JournalBrokenError):
+    |
+
+unused-import: [*] `tests.unit.brain.record_builders` imported but unused
+  --> tests\unit\brain\test_canary_verdict_runtime.py:9:49
+   |
+ 7 | import pytest
+ 8 |
+ 9 | from tests.unit.brain import record_builders as old
+   |                                                 ^^^
+10 | from tests.unit.service import canary_status_fixture as data
+11 | from tests.unit.service import test_brain_canary_schedule as automatic
+   |
+help: Remove unused import: `tests.unit.brain.record_builders`
+  |
+8 |
+  - from tests.unit.brain import record_builders as old
+9 | from tests.unit.service import canary_status_fixture as data
+  |
+
+unused-import: [*] `trader_domain.clock.ManualClock` imported but unused
+  --> tests\unit\brain\test_canary_verdict_runtime.py:41:33
+   |
+39 |     ProviderStatusReport,
+40 | )
+41 | from trader_domain.clock import ManualClock
+   |                                 ^^^^^^^^^^^
+help: Remove unused import: `trader_domain.clock.ManualClock`
+   |
+40 | )
+   - from trader_domain.clock import ManualClock
+41 |
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\brain\test_canary_verdict_runtime.py:70:101
+   |
+68 |             if case == "malformed":
+69 |                 text = '{"ok":true,"echo":'
+70 |                 fields.update(output_json=text, output_sha256=hashlib.sha256(text.encode()).hexdigest())
+   |                                                                                                     ^^^^
+71 |             if case == "abstain":
+72 |                 fields.update(outcome=CallOutcome.ABSTAIN, reason=BrainReason.CLI_ERROR,
+   |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\brain\test_canary_verdict_runtime.py:135:101
+    |
+133 |             clock = rig.clock
+134 |             guard = rig.runtime._prompt_guard
+135 |         with BrainJournal.open(tmp_path/"journal", clock, state_digest=provider_state_digest) as journal:
+    |                                                                                                     ^^^^^
+136 |             assert CanaryHistory(journal).snapshot() == before
+137 |             fresh = BrainRuntime(journal, clock, policy, specs, models,
+    |
+
+unused-function-argument: Unused function argument: `args`
+   --> tests\unit\brain\test_canary_verdict_runtime.py:159:29
+    |
+157 |             def fail_clock() -> int:
+158 |                 raise primary
+159 |             def fail_model(*args: object, **kwargs: object) -> CanaryVerdictRecordV1:
+    |                             ^^^^
+160 |                 raise primary
+161 |             with monkeypatch.context() as patch:
+    |
+
+unused-function-argument: Unused function argument: `kwargs`
+   --> tests\unit\brain\test_canary_verdict_runtime.py:159:45
+    |
+157 |             def fail_clock() -> int:
+158 |                 raise primary
+159 |             def fail_model(*args: object, **kwargs: object) -> CanaryVerdictRecordV1:
+    |                                             ^^^^^^
+160 |                 raise primary
+161 |             with monkeypatch.context() as patch:
+    |
+
+Found 22 errors.
+[*] 5 fixable with the `--fix` option.

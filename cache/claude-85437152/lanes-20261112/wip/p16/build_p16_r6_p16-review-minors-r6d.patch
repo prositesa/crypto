@@ -1,0 +1,531 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/promo_alloc.py b/src/trader_domain/promo_alloc.py
+index d739a2593..23ead5395 100644
+--- a/src/trader_domain/promo_alloc.py
++++ b/src/trader_domain/promo_alloc.py
+@@ -228,8 +228,8 @@ class ShareView:
+     applies, so every evaluation inside the loss event is HOLD with ``loss_event_inactive``
+     FAILED, as LR-47 reads it. A ``before`` built under the raised policy while the raise waits
+     is a caller error that ``share_in_force`` cannot detect (``applied`` is at most the c of such
+-    a ``before``): c stays clamped either way and only the row differs (PASSED, the move then
+-    being no raise).
++    a ``before``): only the hold differs (held False, verdict None, row PASSED: the move is then
++    no raise).
+     """
+ 
+     policy: AllocPolicy
+@@ -386,9 +386,9 @@ def share_in_force(
+     evaluation inside the loss event is HOLD with ``loss_event_inactive`` FAILED, as LR-47 reads
+     it, and the new c applies at the first evaluation after the release. A ``before`` built under
+     the raised policy while the raise waits is a caller error this function cannot detect
+-    (``applied`` is at most the c of such a ``before``): c stays clamped either way and only the
+-    row differs (PASSED, the move then being no raise). ``applied`` is the c in force before this
+-    evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
++    (``applied`` is at most the c of such a ``before``): only the hold differs (held False,
++    verdict None, row PASSED: the move is then no raise). ``applied`` is the c in force before
++    this evaluation as the caller persisted it, never recomputed from ``before``. The row is FAILED
+     only when the move is held. Template 1.00 / 1.00 / 0.5 with a daily latch: the Champion at
+     FULL_LIVE in handover (c 0.5) demoted to CONTROLLED_LIVE (cap 1.00) is at CONTROLLED_LIVE at
+     once with c 0.5, and every later evaluation inside the same event keeps c 0.5 because the
+diff --git a/src/trader_domain/promo_criteria.py b/src/trader_domain/promo_criteria.py
+index 255db1a14..57ffa1d59 100644
+--- a/src/trader_domain/promo_criteria.py
++++ b/src/trader_domain/promo_criteria.py
+@@ -37,9 +37,10 @@ numbers are ``Decimal``.
+   ``alpha = 1 - promo.ci_level``) are computed when the policy is read, so a value the exact
+   context cannot hold is refused the same way, naming its key, before dwell and grading. The
+   dwell and the cooldown in nanoseconds and ``promo.persistence_windows`` are bounded by the
+-  int64 time domain, ``2**63 - 1`` (the analogy is ``market_models.MAX_INT64``; not imported),
+-  with exact ``Decimal`` comparisons made before ``int()``: a value beyond it is refused the
+-  same way, naming its key, and is never expanded into an unbounded integer.
++  int64 domain, ``2**63 - 1``, of the nanosecond times and of the window count (the analogy is
++  ``market_models.MAX_INT64``; not imported), with exact ``Decimal`` comparisons made before
++  ``int()``: a value beyond it is refused the same way, naming its key, and is never expanded
++  into an unbounded integer.
+ * Domains. COUNT is an integral value of at least 0, NONNEGATIVE a value of at least 0,
+   FRACTION a value in [0, 1] and ANY any finite value. FRACTION holds a probability or a share:
+   ``baseline_p`` (the p-value of the random-entry permutation test, LR 6.2, plan 5.9),
+diff --git a/tests/unit/promo/test_promo_alloc.py b/tests/unit/promo/test_promo_alloc.py
+index 0bb30c74e..9aad99ac0 100644
+--- a/tests/unit/promo/test_promo_alloc.py
++++ b/tests/unit/promo/test_promo_alloc.py
+@@ -14,6 +14,11 @@ TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share b
+ boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
+ imports and names, and one guard control per mutant that runs the real kernel and turns RED on a
+ source mutant (lesson 81).
++
++Tests added or changed in round r5b are UNRUN-PENDING-LINUX: no test runs on the Windows host
++(``test_a_held_raise_with_the_old_policy_in_before_is_hold_at_every_evaluation_of_the_event``,
++its guard control ``M11-larger-c-not-a-raise`` and the docstring of
++``test_an_installed_raise_waits_for_the_release``).
+ """
+ 
+ import ast
+diff --git a/tests/unit/promo/test_promo_keys.py b/tests/unit/promo/test_promo_keys.py
+index 37e7bec4a..e5487f1fb 100644
+--- a/tests/unit/promo/test_promo_keys.py
++++ b/tests/unit/promo/test_promo_keys.py
+@@ -1,16 +1,24 @@
+-"""The closed ``promo.*`` key table of the five P16 lane kernels (learning plan LE13; LR-T05).
++"""The closed ``promo.*`` key table of the six P16 lane modules (learning plan LE13; LR-T05).
+ 
+ The lane kernels are ``promo_gate`` (LE13a, the verdict), ``promo_criteria`` (LE13e, the gate
+ criteria and persistence), ``promo_alloc`` (LE13g, the allocation share), ``promo_pin`` (the LR-32
+-register and the LR-44 demotion pin) and ``promo_stage`` (the ladder). ``promo_stage`` reads no
+-``promo.*`` key: its policy values are plain parameters. The keys the lane consumes are
+-``promo_gate.POLICY_KEYS``, ``required_keys(g)`` for every ``Gate``,
+-``promo_alloc.ALLOC_POLICY_KEYS`` and the keys ``promo_pin`` reads itself: ``promo.eval_interval_s``
+-in ``counts_toward_persistence`` and, in the horizon of ``demotion_pin``, the cooldown and the dwell
+-of every stage that has a dwell row. Each set is measured from the real module when a test runs.
++register and the LR-44 demotion pin) and ``promo_stage`` (the ladder); the sixth module is their L0
++composition ``promo_desk`` (the PromotionDesk, slice r5d). ``promo_stage`` reads no ``promo.*``
++key: its policy values are plain parameters. The keys the lane consumes are
++``promo_gate.POLICY_KEYS``, ``required_keys(g)`` for every ``Gate`` and
++``promo_alloc.ALLOC_POLICY_KEYS``, each read from the real module when a test runs; the keys
++``promo_pin`` reads itself, ``promo.eval_interval_s`` in ``counts_toward_persistence`` and, in the
++horizon of ``demotion_pin``, the cooldown and the dwell of every stage that has a dwell row: this
++set is derived from ``promo_pin`` constants (``EVAL_INTERVAL_KEY``, ``COOLDOWN_KEY``,
++``DWELL_KEY_PREFIX``, ``STAGES``) with ``demotion_pin``'s REGISTER-membership rule (a dwell is read
++only when the register has its row) and confirmed by the boundary probes, which run both readers
++on every key of it; and the keys ``promo_desk`` reads itself, measured by running its two readers
++on a policy mapping that logs each lookup: ``promo.eval_interval_s`` in ``_eval_interval`` and the
++floor keys ``promo.gate.<gate>.<floor>`` that ``_floor_applied`` builds for each covered gate.
++``promo_desk`` reads every other key through the five kernels and adds no key to their union.
+ 
+ * Every consumed key has its LR-32 register row (LR-T05: "every key of 8.3 and 8.5 has a row").
+-  The register rows no lane kernel reads are exactly ``NOT_CONSUMED_YET``, transcribed here from
++  The register rows no lane module reads are exactly ``NOT_CONSUMED_YET``, transcribed here from
+   ``docs/LEARNING_RESEARCH.md`` 8.5: the trigger thresholds and windows, every
+   ``promo.demote.<trigger>.action``, ``promo.demote.open_positions_policy``,
+   ``promo.demote.flatten_after_s`` and ``promo.retire.*``. Each row names its future consumer:
+@@ -43,7 +51,8 @@ of every stage that has a dwell row. Each set is measured from the real module w
+   (``test_promo_alloc.test_the_template_builds_with_its_values``).
+ * Value domain (r4c MINOR 2 of review p16 r4, criteria-alloc-r4c). For every consumed key, each
+   boundary value its reader accepts is accepted by ``promo_pin`` (``direction(key, v, v)`` is
+-  NEUTRAL) and is exactly of the Python type of its ``VALUE_KINDS`` kind. The boundaries are read
++  NEUTRAL) and its key has a ``VALUE_KINDS`` kind, whose exact Python type ``promo_pin._typed``
++  enforces inside ``direction``. The boundaries are read
+   from each reader's own code: ``_gate_policy`` and ``_int64`` of ``promo_criteria`` (COUNT 0,
+   FRACTION 0 and 1, ``promo.persistence_windows`` 1 to ``2**63 - 1``, the dwell and the cooldown 0
+   to ``9223372036`` s), ``PromoPolicy`` of ``promo_gate`` (``promo.tail_q`` and ``promo.ci_level``
+@@ -59,26 +68,36 @@ of every stage that has a dwell row. Each set is measured from the real module w
+   ``SYS.POLICY_INCOMPLETE`` naming the key: nothing is promoted (fail closed).
+ 
+ Every control runs its subject on concrete inputs and its docstring names a mutant that turns it
+-RED; the two monkeypatch controls show theirs on the real modules (lesson 81). Every test here is
++RED; the monkeypatch controls show theirs on the real modules (lesson 81). Every test here is
+ UNRUN-PENDING-LINUX: no test runs on the Windows host (lesson 82).
+ """
+ 
+ import re
+-from collections.abc import Callable, Mapping
++import sys
++from collections.abc import Callable, Iterator, Mapping
+ from dataclasses import dataclass
+ from decimal import Decimal
+ from enum import StrEnum
+-from types import MappingProxyType
++from pathlib import Path
++from types import MappingProxyType, ModuleType, SimpleNamespace
+ from typing import Final, cast
+ 
+ import pytest
+ 
+-from trader_domain import promo_alloc, promo_criteria, promo_gate, promo_pin, promo_stage
++from trader_domain import (
++    promo_alloc,
++    promo_criteria,
++    promo_desk,
++    promo_gate,
++    promo_pin,
++    promo_stage,
++)
+ from trader_domain.promo_alloc import alloc_policy_from_values
+ from trader_domain.promo_criteria import (
+     TEMPLATE_LR83,
+     TEMPLATE_PLAN59,
+     Gate,
++    GateCriterion,
+     GateEvidence,
+     GateTiming,
+     evaluate_gate,
+@@ -128,6 +147,9 @@ GATES: Final = (
+     "controlled_live_to_full_live",
+ )
+ """The gates of LR 8.3 in rung order."""
++FLOOR_ITEMS: Final = ("min_trades", "min_days", "min_distinct_regimes")
++"""The sample-size items of LR 8.3 that 8.2 grades at the larger of the policy value and
++``inv.evidence.min_n_floor`` (the floors)."""
+ 
+ PROMO_DEMOTE: Final = "promo_demote"
+ CORE_DESK: Final = "core desk"
+@@ -157,9 +179,9 @@ NOT_CONSUMED_YET: Final[Mapping[str, str]] = {
+     "promo.retire.max_demotions": PROMO_DEMOTE,
+     "promo.retire.window_days": PROMO_DEMOTE,
+ }
+-"""The register rows no lane kernel reads yet, each with its future consumer (module docstring)."""
++"""The register rows no lane module reads yet, each with its future consumer (module docstring)."""
+ 
+-# --- the keys each lane kernel consumes, measured from the real modules at call time -----------
++# --- the keys each lane module consumes, measured from the real modules at call time -----------
+ 
+ 
+ def _gate_consumed() -> frozenset[str]:
+@@ -176,7 +198,10 @@ def _alloc_consumed() -> frozenset[str]:
+ 
+ def _pin_consumed() -> frozenset[str]:
+     """``counts_toward_persistence`` reads the evaluation interval; ``demotion_pin`` reads the
+-    cooldown and ``promo.min_dwell_s.<stage entered>`` when the register has that dwell row."""
++    cooldown and ``promo.min_dwell_s.<stage entered>`` when the register has that dwell row.
++    Derived from the ``promo_pin`` constants with that REGISTER-membership rule, which
++    ``test_the_pin_reader_table_goes_red_when_the_register_gains_an_observe_dwell_row`` measures
++    on ``demotion_pin``; the boundary probes run both readers on every key of the set."""
+     dwell = (f"{promo_pin.DWELL_KEY_PREFIX}{stage}" for stage in promo_pin.STAGES)
+     return frozenset(
+         {
+@@ -187,17 +212,83 @@ def _pin_consumed() -> frozenset[str]:
+     )
+ 
+ 
+-def _lane_consumed() -> frozenset[str]:
++class _ReadLog(Mapping[str, PolicyValue]):
++    """A policy mapping holding ``values`` that logs every key looked up in it, in order."""
++
++    def __init__(self, values: Mapping[str, PolicyValue]) -> None:
++        self._values = dict(values)
++        self.read: list[str] = []
++
++    def __getitem__(self, key: str) -> PolicyValue:
++        self.read.append(key)
++        return self._values[key]
++
++    def __iter__(self) -> Iterator[str]:
++        return iter(self._values)
++
++    def __len__(self) -> int:
++        return len(self._values)
++
++
++def _desk_evaluation(
++    gate: Gate, values: Mapping[str, PolicyValue], floor: int = 0
++) -> promo_desk._Evaluation:
++    """A stand-in for ``promo_desk._Evaluation`` with exactly the three attributes
++    ``_floor_applied`` reads (``request.gate``, ``request.min_n_floor``, ``effective.values``);
++    any other attribute read raises ``AttributeError``."""
++    stub = SimpleNamespace(
++        request=SimpleNamespace(gate=gate, min_n_floor=floor),
++        effective=SimpleNamespace(values=values),
++    )
++    return cast("promo_desk._Evaluation", stub)
++
++
++def _desk_interval_reads() -> frozenset[str]:
++    """The keys ``promo_desk._eval_interval`` looks up in an empty policy, which it refuses with
++    ``SYS.POLICY_INCOMPLETE`` naming the key it looked up (R2 of ``promo_desk``)."""
++    log = _ReadLog({})
++    with pytest.raises(PromoGateError) as refused:
++        promo_desk._eval_interval(log)
++    assert refused.value.code is GateRefusal.POLICY_INCOMPLETE
++    assert [refused.value.key] == log.read
++    return frozenset(log.read)
++
++
++def _desk_floor_reads(gate: Gate) -> frozenset[str]:
++    """The keys ``promo_desk._floor_applied`` looks up for ``gate``, over every ``GateCriterion``
++    (it returns at once, reading nothing, for a criterion that is not a floor)."""
++    read: set[str] = set()
++    for criterion in GateCriterion:
++        log = _ReadLog({})
++        promo_desk._floor_applied(_desk_evaluation(gate, log), criterion)
++        read.update(log.read)
++    return frozenset(read)
++
++
++def _desk_consumed() -> frozenset[str]:
++    """The keys ``promo_desk`` reads itself, measured on its two readers at call time; every other
++    key it reads, it reads through the five kernels."""
++    floors = (key for gate in promo_desk.COVERED_GATES for key in _desk_floor_reads(gate))
++    return _desk_interval_reads() | frozenset(floors)
++
++
++def _kernel_consumed() -> frozenset[str]:
++    """The union of the five kernels' consumed keys."""
+     return _gate_consumed() | _criteria_consumed() | _alloc_consumed() | _pin_consumed()
+ 
+ 
++def _lane_consumed() -> frozenset[str]:
++    """The six modules' consumed keys: the five kernels and ``promo_desk``."""
++    return _kernel_consumed() | _desk_consumed()
++
++
+ def _unregistered() -> set[str]:
+     """The consumed keys without a register row (LR-T05 wants none)."""
+     return set(_lane_consumed() - set(promo_pin.REGISTER))
+ 
+ 
+ def _remainder() -> set[str]:
+-    """The register rows that no lane kernel consumes."""
++    """The register rows that no lane module consumes."""
+     return set(promo_pin.REGISTER) - _lane_consumed()
+ 
+ 
+@@ -205,24 +296,36 @@ def _remainder() -> set[str]:
+ 
+ 
+ def test_every_key_the_lane_consumes_has_its_register_row() -> None:
+-    """LR-T05 across the five kernels: the union of the consumed keys lies inside ``REGISTER``,
+-    and the lane reads at least the gate, criteria, allocation and pin keys. Mutants: a kernel
+-    reading a key spelt differently from the register (``promo_alloc`` reading
++    """LR-T05 across the six modules: the union of the consumed keys lies inside ``REGISTER``,
++    and the lane reads at least the gate, criteria, allocation, pin and desk keys. Mutants: a
++    kernel reading a key spelt differently from the register (``promo_alloc`` reading
+     ``promo.handover.champion_fraction``, shown RED on the real module by
+-    ``test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key``); a register row dropped
++    ``test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key``; ``promo_desk``
++    misspelling its own reads, shown RED by
++    ``test_the_desk_control_goes_red_when_promo_desk_misspells_a_key``); a register row dropped
+     (``promo.handover.champion_share`` removed from ``_build_register``)."""
+     assert _unregistered() == set()
+-    for consumed in (_gate_consumed(), _criteria_consumed(), _alloc_consumed(), _pin_consumed()):
++    consumed_sets = (
++        _gate_consumed(),
++        _criteria_consumed(),
++        _alloc_consumed(),
++        _pin_consumed(),
++        _desk_consumed(),
++    )
++    for consumed in consumed_sets:
+         assert consumed, consumed
+         assert consumed <= set(REGISTER)
+ 
+ 
+ def test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys() -> None:
+     """The register minus the consumed keys equals the independent 8.5 transcription, and no key
+-    is both consumed and pending. Measured by reading the five modules on the lane head 26a9a42b5:
+-    85 register rows, 65 consumed, 20 left, all of 8.5. Mutants: ``required_keys`` without the
+-    cooldown (the remainder gains ``promo.cooldown_s.after_demotion``); a register row nobody
+-    reads (the remainder gains it); a demotion key read early by a lane kernel (the remainder
++    is both consumed and pending. Measured by reading the five kernels on the lane head 26a9a42b5:
++    85 register rows, 65 consumed, 20 left, all of 8.5; ``promo_desk`` adds no key
++    (``test_promo_desk_reads_only_keys_the_kernels_consume``). Mutants: ``required_keys`` without
++    ``promo.persistence_windows`` (no other lane module reads it, so the remainder gains it, while
++    the LR-T05 control above stays GREEN), shown RED on the real module by
++    ``test_the_remainder_control_goes_red_when_promo_criteria_drops_a_key``; a register row nobody
++    reads (the remainder gains it); a demotion key read early by a lane module (the remainder
+     loses it and this table must move with it)."""
+     assert _remainder() == set(NOT_CONSUMED_YET)
+     assert _lane_consumed().isdisjoint(NOT_CONSUMED_YET)
+@@ -248,6 +351,99 @@ def test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key(
+     assert _remainder() - set(NOT_CONSUMED_YET) == {CHAMPION_SHARE}
+ 
+ 
++def test_the_remainder_control_goes_red_when_promo_criteria_drops_a_key(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The remainder control above on the real modules (r5c MINOR): unchanged it holds; with
++    ``promo_criteria.required_keys`` no longer listing ``promo.persistence_windows``, which every
++    gate lists and no other lane module reads, the key falls into the remainder while no consumed
++    key lacks its row (the LR-T05 control stays GREEN under this mutant)."""
++    assert _remainder() == set(NOT_CONSUMED_YET)
++    original = promo_criteria.required_keys
++    assert all(PERSISTENCE in original(gate) for gate in Gate)
++    assert PERSISTENCE not in _gate_consumed() | _alloc_consumed() | _pin_consumed()
++    assert PERSISTENCE not in _desk_consumed()
++
++    def without_persistence(gate: Gate) -> tuple[str, ...]:
++        return tuple(key for key in original(gate) if key != PERSISTENCE)
++
++    monkeypatch.setattr(promo_criteria, "required_keys", without_persistence)
++    assert _unregistered() == set()
++    assert _remainder() - set(NOT_CONSUMED_YET) == {PERSISTENCE}
++
++
++DESK_MODULE: Final = Path(promo_desk.__file__)
++DESK_FLOOR_KEY: Final = 'key = f"promo.gate.{request.gate.value}.{criterion.value}"'
++"""The one line of ``promo_desk._floor_applied`` that spells a floor key."""
++DESK_FLOOR_KEY_MISSPELT: Final = 'key = f"promo.gates.{request.gate.value}.{criterion.value}"'
++
++
++def test_promo_desk_reads_only_keys_the_kernels_consume() -> None:
++    """The sixth module (round-5 integrate): ``promo_desk``'s own reads, measured on the real
++    module. ``_eval_interval`` looks up ``promo.eval_interval_s``, the key ``promo_pin`` reads
++    for ``counts_toward_persistence``, returns its value and refuses a policy without it.
++    ``_floor_applied`` looks up, for each covered gate, exactly the three floor keys
++    ``promo.gate.<gate>.<floor>``: the spellings ``promo_criteria.required_keys`` consumes for
++    that gate, and the value it reads there decides ``floor_applied`` (a policy value below the
++    floor gives True, one at the floor False). Every key lies inside ``REGISTER`` and the desk
++    adds none to the five kernels' union. Mutants: ``promo_desk``'s ``EVAL_INTERVAL_KEY`` spelt
++    ``promo.eval_interval``; ``_floor_applied`` building ``promo.gates.<gate>.<floor>``; each
++    shown RED on the real module by the next test."""
++    assert _desk_interval_reads() == {promo_pin.EVAL_INTERVAL_KEY} == {EVAL_INTERVAL}
++    assert promo_desk._eval_interval({EVAL_INTERVAL: Decimal(60)}) == Decimal(60)
++    assert promo_desk.COVERED_GATES
++    for gate in promo_desk.COVERED_GATES:
++        floors = _desk_floor_reads(gate)
++        spelt = {f"promo.gate.{gate.value}.{item}" for item in FLOOR_ITEMS}
++        consumed = promo_criteria.required_keys(gate)
++        criteria = {key for key in consumed if key.rsplit(".", 1)[1] in FLOOR_ITEMS}
++        assert floors == criteria == spelt, gate
++        for key in floors:
++            criterion = GateCriterion(key.rsplit(".", 1)[1])
++            below = _desk_evaluation(gate, {key: ZERO}, floor=1)
++            at_floor = _desk_evaluation(gate, {key: ONE}, floor=1)
++            assert promo_desk._floor_applied(below, criterion) is True, key
++            assert promo_desk._floor_applied(at_floor, criterion) is False, key
++    assert _desk_consumed() <= set(REGISTER)
++    assert _desk_consumed() <= _kernel_consumed()
++    assert _lane_consumed() == _kernel_consumed()
++
++
++@pytest.mark.parametrize("site", ["eval_interval", "floor_key"])
++def test_the_desk_control_goes_red_when_promo_desk_misspells_a_key(
++    site: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """The desk control above on the real module. Unchanged, the desk's reads lie inside the
++    register and the kernels' union. Misspelt through ``monkeypatch``: ``promo_desk``'s
++    ``EVAL_INTERVAL_KEY`` spelt ``promo.eval_interval`` (``_eval_interval`` reads that module name
++    at call time), or ``promo_desk._floor_applied`` replaced by the same function compiled from
++    the module source with its one key line building ``promo.gates.<gate>.<floor>``. The misspelt
++    keys have no register row and no kernel consumes them."""
++    assert _desk_consumed() <= set(REGISTER)
++    assert _desk_consumed() <= _kernel_consumed()
++    if site == "eval_interval":
++        misspelt = {"promo.eval_interval"}
++        monkeypatch.setattr(promo_desk, "EVAL_INTERVAL_KEY", "promo.eval_interval")
++    else:
++        source = DESK_MODULE.read_text(encoding="utf-8")
++        assert source.count(DESK_FLOOR_KEY) == 1
++        name = "promo_desk_floor_key_mutant"
++        mutant = ModuleType(name)
++        mutant.__file__ = str(DESK_MODULE)
++        monkeypatch.setitem(sys.modules, name, mutant)
++        mutated = source.replace(DESK_FLOOR_KEY, DESK_FLOOR_KEY_MISSPELT)
++        exec(compile(mutated, str(DESK_MODULE), "exec"), mutant.__dict__)  # noqa: S102
++        monkeypatch.setattr(promo_desk, "_floor_applied", mutant._floor_applied)
++        misspelt = {
++            f"promo.gates.{gate.value}.{item}"
++            for gate in promo_desk.COVERED_GATES
++            for item in FLOOR_ITEMS
++        }
++    assert _desk_consumed() - set(REGISTER) == misspelt
++    assert _desk_consumed() - _kernel_consumed() == misspelt
++    assert _unregistered() == misspelt
++
++
+ # --- cross-module spellings ---------------------------------------------------------------------
+ 
+ 
+@@ -600,8 +796,14 @@ def _accepted_pairs() -> list[tuple[str, PolicyValue]]:
+ 
+ def _superset_violations() -> set[tuple[str, str]]:
+     """The accepted boundary values the pin refuses, classes other than NEUTRAL against
+-    themselves, or holds as another exact type than its kind. ``VALUE_KINDS`` is read from the
+-    module at call time, as ``promo_pin._checked`` reads it (``kind = VALUE_KINDS.get(key)``)."""
++    themselves, or holds for a key without a ``VALUE_KINDS`` kind. ``VALUE_KINDS`` is read from
++    the module at call time, as ``promo_pin._checked`` reads it (``kind = VALUE_KINDS.get(key)``).
++    No exact-type clause: ``direction`` runs each value through ``promo_pin._checked`` into
++    ``_typed``, which refuses any exact type other than its kind's (``KIND_TYPES``) with a
++    ``TypeError``, caught below; ``NOT_REQUIRED``, the one value ``_checked`` passes untyped, is
++    no boundary value (asserted by
++    ``test_the_pin_accepts_every_boundary_value_a_lane_reader_accepts_with_its_exact_type``).
++    Such a clause could not fail on its own (review of r5c)."""
+     found: set[tuple[str, str]] = set()
+     kinds = promo_pin.VALUE_KINDS
+     for key, value in _accepted_pairs():
+@@ -610,22 +812,46 @@ def _superset_violations() -> set[tuple[str, str]]:
+         except (TypeError, ValueError):
+             found.add((key, repr(value)))
+             continue
+-        kind = kinds.get(key)
+-        if verdict is not Direction.NEUTRAL or kind is None or type(value) is not KIND_TYPES[kind]:
++        if verdict is not Direction.NEUTRAL or kinds.get(key) is None:
+             found.add((key, repr(value)))
+     return found
+ 
+ 
+ def test_each_reader_table_covers_exactly_the_keys_its_kernel_consumes() -> None:
+     """The domain tables, transcribed from the readers' code, name exactly the keys each kernel
+-    consumes, and together the whole consumed union. Mutants: a gate item added to
+-    ``promo_criteria._GATE_SPECS`` (its keys are missing here); ``promo_alloc`` reading a third
+-    cap; ``demotion_pin`` reading the dwell of OBSERVE."""
++    consumes, and together the whole consumed union (``promo_desk`` adds no key). Mutants: a gate
++    item added to ``promo_criteria._GATE_SPECS`` (its keys are missing here); ``promo_alloc``
++    reading a third cap; a ``promo.min_dwell_s.OBSERVE`` register row added (``demotion_pin``
++    then reads that dwell and the pin's set gains a key ``PIN_DOMAINS`` lacks), shown RED on the
++    real module by the next test."""
+     for reader in READERS:
+         assert set(reader.domains) == reader.consumed(), reader.name
+     assert {key for key, _ in _accepted_pairs()} == _lane_consumed()
+ 
+ 
++def test_the_pin_reader_table_goes_red_when_the_register_gains_an_observe_dwell_row(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """The control above on the real ``promo_pin`` (r5c MINOR). Unchanged: the register has no
++    OBSERVE dwell row, ``demotion_pin`` into OBSERVE reads no dwell (a policy without one is
++    accepted) and the pin's set equals ``PIN_DOMAINS``. With a ``promo.min_dwell_s.OBSERVE`` row
++    added to ``REGISTER`` (the PAPER dwell's row) through ``monkeypatch``, ``demotion_pin`` into
++    OBSERVE reads that dwell (the same policy is refused naming it), which measures the
++    REGISTER-membership rule ``_pin_consumed`` copies, and the pin's set gains the key."""
++    observe = f"{DWELL_PREFIX}OBSERVE"
++    assert observe not in promo_pin.REGISTER
++    assert observe not in TEMPLATE_LR83
++    assert set(PIN_DOMAINS) == _pin_consumed()
++    demotion_pin("P1", TEMPLATE_LR83, 0, "OBSERVE")
++    row = promo_pin.REGISTER[f"{DWELL_PREFIX}PAPER"]
++    monkeypatch.setattr(
++        promo_pin, "REGISTER", MappingProxyType({**promo_pin.REGISTER, observe: row})
++    )
++    with pytest.raises(ValueError, match=re.escape(observe)):
++        demotion_pin("P1", TEMPLATE_LR83, 0, "OBSERVE")
++    assert _pin_consumed() - set(PIN_DOMAINS) == {observe}
++
++
+ @pytest.mark.parametrize("reader", READERS, ids=[reader.name for reader in READERS])
+ def test_each_reader_accepts_its_boundary_values_and_refuses_just_outside(reader: Reader) -> None:
+     """Every boundary row runs the real reader: the accepted values are read, each value just
+@@ -649,9 +875,11 @@ def test_the_pin_accepts_every_boundary_value_a_lane_reader_accepts_with_its_exa
+     value a reader accepts (``promo.ci_level`` and ``promo.tail_q`` just inside (0, 1), FRACTION 0
+     and 1, a count 0, persistence ``2**63 - 1``, the dwell cap ``9223372036`` s, cap fraction 1,
+     the challenger count ``int`` 1, the approval tap ``True`` and ``False``, the member text) is
+-    NEUTRAL against itself in ``direction`` without a refusal, and its exact type is the type of
+-    its ``VALUE_KINDS`` kind. Mutant: one ``VALUE_KINDS`` entry narrowed, shown RED on the real
+-    module by the next test."""
++    NEUTRAL against itself in ``direction`` without a refusal and its key has a ``VALUE_KINDS``
++    kind. ``direction`` holds it to that kind's exact type through ``promo_pin._typed``; none is
++    ``NOT_REQUIRED``, the one value ``promo_pin._checked`` passes untyped (first assertion). Mutant:
++    one ``VALUE_KINDS`` entry narrowed, shown RED on the real module by the next test."""
++    assert not any(type(value) is str and value == WAIVER for _, value in _accepted_pairs())
+     assert _superset_violations() == set()
+ 
+ 
+diff --git a/tests/unit/promo/test_promo_pin.py b/tests/unit/promo/test_promo_pin.py
+index db66d3376..9240a5ab1 100644
+--- a/tests/unit/promo/test_promo_pin.py
++++ b/tests/unit/promo/test_promo_pin.py
+@@ -11,8 +11,8 @@ Two readings of this module are not in the LR-32 table and wait for an owner dec
+ module docstring): the ``noworse_metrics`` members cannot be waived (M§37), and the approval tap
+ ``promo.require_user_approval`` has an ORDERED row with ON as the tightest member.
+ 
+-Tests added or changed in rounds r3a, r4a and r5b are UNRUN-PENDING-LINUX: no test runs on the
+-Windows host.
++Tests added or changed in rounds r3a, r4a, r5b and r6d are UNRUN-PENDING-LINUX: no test runs on
++the Windows host.
+ """
+ 
+ import sys
+@@ -1214,9 +1214,11 @@ def test_a_waiver_refusal_counts_only_for_the_key_it_names() -> None:
+     the test, where the helper of 23cd45a75 (any ``WaiverRefusedError`` counted) classed the
+     waivable key as refused. Mutants: the ``pytest.fail`` guard removed (the helper then
+     silently returns ``named == key``, False for the foreign key, so the
+-    ``pytest.raises(pytest.fail.Exception)`` expectation below turns RED); the helper of
+-    23cd45a75 put back (any ``WaiverRefusedError`` returns True without ``pytest.fail``: the same
+-    expectation turns RED)."""
++    ``pytest.raises(pytest.fail.Exception)`` expectation below turns RED); the logic of the
++    23cd45a75 helper (any ``WaiverRefusedError`` counted as True) adapted to the ``base``
++    parameter (it returns True for the foreign refusal without ``pytest.fail``: the same
++    expectation turns RED). The verbatim 23cd45a75 helper takes ``(gate, key)`` only, so the
++    three-argument call below would raise ``TypeError`` instead: that is not the mutant named."""
+     gate = Gate.PAPER_TO_SHADOW
+     protected = "promo.gate.paper_to_shadow.min_trades"
+     probed = "promo.gate.paper_to_shadow.max_drawdown_fraction"

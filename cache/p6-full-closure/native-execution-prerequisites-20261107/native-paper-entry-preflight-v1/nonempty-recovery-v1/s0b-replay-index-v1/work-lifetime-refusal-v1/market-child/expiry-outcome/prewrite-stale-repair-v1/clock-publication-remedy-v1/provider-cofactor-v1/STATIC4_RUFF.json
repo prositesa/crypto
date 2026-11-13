@@ -1,0 +1,119 @@
+{
+  "bytes": 74855,
+  "exit": 1,
+  "findings": [
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 61,
+        "row": 1408
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 44,
+        "row": 1408
+      },
+      "message": "Private member accessed: `_operation`",
+      "name": "private-member-access",
+      "noqa_row": 1408,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 78,
+        "row": 1408
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 63,
+        "row": 1408
+      },
+      "message": "Private member accessed: `_reading`",
+      "name": "private-member-access",
+      "noqa_row": 1408,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 36,
+        "row": 1409
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 13,
+        "row": 1409
+      },
+      "message": "Private member accessed: `_provider_origin`",
+      "name": "private-member-access",
+      "noqa_row": 1409,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 62,
+        "row": 1409
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 38,
+        "row": 1409
+      },
+      "message": "Private member accessed: `_provider_binding`",
+      "name": "private-member-access",
+      "noqa_row": 1409,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "UP034",
+      "end_location": {
+        "column": 18,
+        "row": 1687
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "\n                    (name, own[name])\n                    for name in (\n                        \"_owner\",\n                        \"_provider\",\n                        \"_reader\",\n                        \"_settings\",\n                        \"_transport\",\n                        \"_client\",\n                        \"_clock_refused\",\n                        \"_measurement\",\n                    )\n                ",
+            "end_location": {
+              "column": 18,
+              "row": 1687
+            },
+            "location": {
+              "column": 17,
+              "row": 1675
+            }
+          }
+        ],
+        "message": "Remove extraneous parentheses"
+      },
+      "location": {
+        "column": 17,
+        "row": 1675
+      },
+      "message": "Avoid extraneous parentheses",
+      "name": "extraneous-parentheses",
+      "noqa_row": 1675,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+    }
+  ],
+  "sha256": "8c9419c75f2437ca9ef0774dd1ee7c4116b17e85f7dac1a8ec9c4f4b7beac5f7",
+  "stderr": ""
+}

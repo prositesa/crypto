@@ -1,0 +1,73 @@
+{
+  "status": "HOST_STATIC_AST_FINDINGS_ONLY_NOT_LINUX_GATE_OR_ACCEPTANCE",
+  "source": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+    "tests/unit/dash/test_pairing.py": "5f42b76e7e5b605c2af1086a5a3cbb4f48f54920f4005f83393c1ae2a02e4964"
+  },
+  "scanner_helpers": {
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+    "tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "findings": [
+    {
+      "path": "src/trader_dash/pairing.py",
+      "line": 14,
+      "rule": "SCOPE-NET",
+      "detail": "imports socket"
+    },
+    {
+      "path": "src/trader_dash/pairing.py",
+      "line": 301,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_recv"
+    },
+    {
+      "path": "src/trader_dash/pairing.py",
+      "line": 312,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_recv"
+    },
+    {
+      "path": "src/trader_dash/pairing.py",
+      "line": 415,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_accept"
+    },
+    {
+      "path": "src/trader_dash/pairing.py",
+      "line": 490,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_sendall"
+    }
+  ],
+  "no_product_or_pytest_imports": true,
+  "no_source_or_scanner_changes": true,
+  "host_metadata_adapter": {
+    "qualification": "NOT A GATE; original two conftest path assignments supply only actual PROJECT_ROOT, no pytest fixture import or product execution",
+    "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "path_assignment_AST": [
+      "Assign(targets=[Name(id='TESTS_ROOT', ctx=Store())], value=Attribute(value=Call(func=Attribute(value=Call(func=Name(id='Path', ctx=Load()), args=[Name(id='__file__', ctx=Load())]), attr='resolve', ctx=Load())), attr='parent', ctx=Load()))",
+      "Assign(targets=[Name(id='PROJECT_ROOT', ctx=Store())], value=Attribute(value=Name(id='TESTS_ROOT', ctx=Load()), attr='parent', ctx=Load()))"
+    ],
+    "required_later_gate": "Actual Linux tests use the real unmodified conftest, scanner and source"
+  },
+  "lookup_failures": [
+    {
+      "chunk": "d388cb",
+      "cause": "Guessed scope_net.py and literal test_* argument absent/invalid",
+      "effect": "READ_ONLY_NO_SOURCE_CHANGE"
+    },
+    {
+      "chunk": "b9668a",
+      "cause": "Unneeded guessed scan.py path absent",
+      "effect": "READ_ONLY_NO_SOURCE_CHANGE"
+    }
+  ],
+  "next": "Root adds only actual owned L12 individual finding grants and bounded invariant controls; unchanged scanner/restricted grants; required Linux gates remain."
+}

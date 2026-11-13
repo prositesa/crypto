@@ -1,0 +1,82 @@
+{
+  "bytes": 75288,
+  "exit": 1,
+  "findings": [
+    {
+      "cell": null,
+      "code": "F821",
+      "end_location": {
+        "column": 44,
+        "row": 1269
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 27,
+        "row": 1269
+      },
+      "message": "Undefined name `callback_snapshot`",
+      "name": "undefined-name",
+      "noqa_row": 1269,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+    },
+    {
+      "cell": null,
+      "code": "F821",
+      "end_location": {
+        "column": 61,
+        "row": 1271
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 55,
+        "row": 1271
+      },
+      "message": "Undefined name `origin`",
+      "name": "undefined-name",
+      "noqa_row": 1271,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+    },
+    {
+      "cell": null,
+      "code": "RUF059",
+      "end_location": {
+        "column": 77,
+        "row": 1279
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": {
+        "applicability": "unsafe",
+        "edits": [
+          {
+            "content": "_callback_snapshot",
+            "end_location": {
+              "column": 77,
+              "row": 1279
+            },
+            "location": {
+              "column": 60,
+              "row": 1279
+            }
+          }
+        ],
+        "message": "Prefix it with an underscore or any other dummy variable pattern"
+      },
+      "location": {
+        "column": 60,
+        "row": 1279
+      },
+      "message": "Unpacked variable `callback_snapshot` is never used",
+      "name": "unused-unpacked-variable",
+      "noqa_row": 1279,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+    }
+  ],
+  "sha256": "293a72aa81fdd82369026b7b895a7e86fcd6470b7750e31e3bf15e1f34a01202",
+  "source_delta": "Metadata callback fences precede registered delegated/service storage getters; retained original owner repository inside original bind carrier. No new API or runtime.",
+  "stderr": ""
+}

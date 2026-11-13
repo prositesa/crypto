@@ -53,7 +53,17 @@ def inverted(role):
         if isinstance(fn.body[0],ast.Expr) and isinstance(fn.body[0].value,ast.Constant):kept.append(fn.body[0])
         kept.extend(ast.parse("repository = self._repository").body)
         if role=="probe_once":
-            measured=next(n.value for n in fn.body if lhs(n)=="measured")
+            start=next(n for n in fn.body if lhs(n)=="probe_start")
+            awaited=next(n for n in fn.body if lhs(n)=="server_time_ms")
+            finish=next(n for n in fn.body if lhs(n)=="measured")
+            assert ast.unparse(start.value)=="_probe_start(captured[5])"
+            assert ast.unparse(awaited.value)=="await captured[3].server_time_ms()"
+            assert ast.unparse(finish.value)=="_probe_finish(captured[5], probe_start, server_time_ms)"
+            assert fn.body.index(start)<fn.body.index(awaited)<fn.body.index(finish)
+            between=fn.body[fn.body.index(awaited)+1:fn.body.index(finish)]
+            assert any(isinstance(n,ast.Expr) and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=="originals" for n in between)
+            assert any(isinstance(n,ast.Expr) and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=="issued" for n in between)
+            measured=ast.parse("await self._prober.probe_once_async(self._time_source)",mode="eval").body
             for n in fn.body:
                 name=lhs(n)
                 if name in ("base","sample","retained","owned","candidate","installed","stale"):
@@ -86,7 +96,7 @@ for role in ("constructor","probe_once","invalidate"):
 # Native source inverse removes ONLY the original provenance check and fixed role enrolment.
 a,b=tree("native_paper",True),tree("native_paper")
 for n in b.body:
-    if isinstance(n,ast.ImportFrom) and n.module=="trader.risk.memory_store":n.names=[x for x in n.names if x.name!="_require_owned_clock_publication"]
+    if isinstance(n,ast.ImportFrom) and n.module=="trader.risk.memory_store":n.names=[x for x in n.names if x.name not in {"_require_owned_clock_publication", "_require_owned_clock_controller"}]
 ctor=method(b,"NativePaperWork","__init__")
 assert ast.unparse(ctor.body[0])=="_system_execution_originals()"
 ctor.body.pop(0)
@@ -99,7 +109,9 @@ meta.body[1].value.values[-1]=ast.parse("current.clock is before.clock",mode="ev
 f=named(b,"_make_system_execution_originals")
 for n in ast.walk(f):
     if isinstance(n,(ast.Tuple,ast.Set)):
-        n.elts=[x for x in n.elts if not(isinstance(x,ast.Constant) and x.value=="_require_owned_clock_publication")]
+        n.elts=[x for x in n.elts if not(isinstance(x,ast.Constant) and x.value in {"_require_owned_clock_publication", "_require_owned_clock_controller"})]
+lifetime=method(b,"NativePaperWork","_check_lifetime")
+lifetime.body=[n for n in lifetime.body if not(isinstance(n,ast.Expr) and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Name) and n.value.func.id=="_require_owned_clock_controller")]
 assert_same(a,b,"native_entire_module_inverse")
 
 # Original controls outside the two expressly extended bodies remain exact AST.
@@ -137,7 +149,7 @@ source=(E/"candidate_memory_store.py").read_text(encoding="utf-8")
 module=compile(source,"CLOCK_PROVENANCE_STATIC_ONLY","exec")
 code_rows=[]
 def inspect_code(code,track=False):
-    active=track or code.co_name in {"construct","probe_once","invalidate","issued","capture","require","originals","carrier"}
+    active=track or code.co_name in {"construct","probe_once","invalidate","issued","capture","require","originals","carrier","require_controller"}
     if active and code.co_name!="__annotate__":
         bad=[x.opname+":"+str(x.argval) for x in dis.get_instructions(code) if x.opname in {"LOAD_GLOBAL","LOAD_NAME"}]
         code_rows.append({"name":code.co_qualname,"globals":bad})

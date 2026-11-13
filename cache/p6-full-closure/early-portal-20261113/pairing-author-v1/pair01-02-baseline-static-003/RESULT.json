@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_STATIC_PASS_RUNTIME_UNRUN",
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_before": "56c3f248c21174efbbcfa116f1b2dcba33ebdd94613cdd140c1f55416961090a",
+  "source_after": "56c3f248c21174efbbcfa116f1b2dcba33ebdd94613cdd140c1f55416961090a",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,41 @@
+{
+  "state": "SOURCE_STATIC_PASS_NOT_RUNTIME",
+  "sources_after_static04": {
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+    "src/trader/agent/brain/canary_history.py": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+    "tests/unit/brain/test_canary_verdict_runtime.py": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+    "tests/unit/brain/test_canary_verdict_journal.py": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+    "tests/unit/brain/record_builders.py": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+    "tests/unit/brain/test_records.py": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+    "tests/unit/brain/test_record_v2.py": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa"
+  },
+  "checks": [
+    {
+      "check": "format",
+      "exit_code": 0,
+      "stdout": "1 file reformatted, 7 files left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "check": "ruff",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "check": "mypy",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 8 source files\n",
+      "stderr": ""
+    }
+  ],
+  "format_check_exit_code": 0,
+  "format_check_stdout_sha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985",
+  "initial_failures_preserved": [
+    "STATIC01_DIAGNOSTICS.json",
+    "STATIC02_DIAGNOSTICS.json",
+    "STYLE03_ruff_fix.stdout.log"
+  ],
+  "no_product_imports": true
+}

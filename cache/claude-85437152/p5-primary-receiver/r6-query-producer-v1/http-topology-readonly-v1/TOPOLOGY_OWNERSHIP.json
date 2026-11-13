@@ -1,0 +1,748 @@
+{
+  "owner": "/root/recovery_source",
+  "scope": "SHORT_READONLY_GIT_TOPOLOGY_OWNERSHIP; no source/check/runtime qualification",
+  "main_pin": "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+  "http_pin": "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+  "owned_boundary": "67681bb8380c209ffbd70c0179a0f241ab149d23",
+  "merge_bases": [
+    "3283c60561edc092c552e0882e00fbf5f9a6cbc0",
+    "0957a7ae5d71803b80798ad12d191be2e4527437",
+    "8bc0a96ed397ee34605542d6b701c1c892122429"
+  ],
+  "divergent_commits": {
+    "main_only": 1075,
+    "http_only": 888
+  },
+  "direct_diff_paths": 349,
+  "ambiguous_three_dot_paths": 556,
+  "head_tracked_paths": 2564,
+  "owned_commits": [
+    "d81c31695665a39dddc87e9a30a28c4a3d7dd624\t67681bb8380c209ffbd70c0179a0f241ab149d23\tClaim HTTP cleanup676 causal regression before source changes",
+    "8b013cc74832137aa0ef6aa4307f33a2ae804341\td81c31695665a39dddc87e9a30a28c4a3d7dd624\tFreeze real HTTP connection cancellation and deadline baseline",
+    "d10b8e7d8e875a4595f99452d46fbf20db7c4c5a\t8b013cc74832137aa0ef6aa4307f33a2ae804341\tKeep HTTP baseline functional waits and EOF observations explicit",
+    "b3920747956d43cf50f95a85a05a55c02c0b0135\td10b8e7d8e875a4595f99452d46fbf20db7c4c5a\tClaim HTTP caller cancellation peer terminal diagnostic",
+    "1da2f0f73b8049d90664081e0c9d2e3d2bee1af1\tb3920747956d43cf50f95a85a05a55c02c0b0135\ttest(transport): observe real cancellation peer before owned cleanup",
+    "c4603ed35745d91ce6e0518071108dc5cbd63fe0\t1da2f0f73b8049d90664081e0c9d2e3d2bee1af1\tdocs: claim physical connection ownership cancellation regression",
+    "c984bda71c911b8900b20e0a6cd6d907b251b168\tc4603ed35745d91ce6e0518071108dc5cbd63fe0\tdocs: preserve Root AnyIO winner WIP and claim UID continuation",
+    "e872efb497431c7f4799a969863b6d7f1c9c26ec\tc984bda71c911b8900b20e0a6cd6d907b251b168\ttest: reproduce original AnyIO winning socket cancellation handoff",
+    "ce06bd9cc5a5f5de69c7a95f90bd749a93a014fc\te872efb497431c7f4799a969863b6d7f1c9c26ec\tdocs: claim approved AnyIO maintenance on existing HTTP branch",
+    "91c6d7031e20a4d00362e15efee68935f3c6fe37\tce06bd9cc5a5f5de69c7a95f90bd749a93a014fc\tdocs: claim strict single-pin native lock maintenance extension",
+    "4ab273cd44cfffad6c07b449b8f8159555cca666\t91c6d7031e20a4d00362e15efee68935f3c6fe37\tfeat: constrain approved dependency maintenance to one native resolved pin",
+    "850f60210f974b5eecf291decd8116e9484582c1\t4ab273cd44cfffad6c07b449b8f8159555cca666\tfix: bind maintenance provenance to actual lock rows before writes",
+    "63f025fa75baa8a9f106adc6677ce700eefa991f\t850f60210f974b5eecf291decd8116e9484582c1\tdocs: claim qualified snapshot filter integration for AnyIO maintenance",
+    "4e84e1947d9e6424f7ff23cc60557fcaa73c85c5\t63f025fa75baa8a9f106adc6677ce700eefa991f\tFilter local gate snapshot names before file access",
+    "5ca2f5002b40d80bdabd4754b4af722d3108fb72\t4e84e1947d9e6424f7ff23cc60557fcaa73c85c5\tClaim approved AnyIO adoption on existing HTTP maintenance branch",
+    "ff5cbfd1943b19e35c923ff16abe930c2192be89\t5ca2f5002b40d80bdabd4754b4af722d3108fb72\tPin approved AnyIO release from actual dual-architecture resolutions"
+  ],
+  "owned_paths": {
+    "AGENTS.md": {
+      "head_blob": "aa6e614a5304132767f34090cf4701407894e21b",
+      "inherited_main_to_boundary_numstat": "688\t67\tAGENTS.md"
+    },
+    "deps/README.md": {
+      "head_blob": "36a5549cb4f4168d9db0786d30a9da236773f9e2",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "deps/lock-manifest.json": {
+      "head_blob": "397d14c60dfa207ac25dc50f0b548a0ddb6efac7",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "deps/locks/core.lock": {
+      "head_blob": "e7f0fdd848a4b5dc1bd72ee795a5da304baa7a27",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "deps/locks/dash.lock": {
+      "head_blob": "6ae31ac35b848d8d61417cfc3308068a5b465f54",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "deps/locks/harness.lock": {
+      "head_blob": "bf1ff4fb410bdbebcd592f640020098ce22ee21a",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "deps/locks/shim.lock": {
+      "head_blob": "129dd2308d2b19c03847c6f78b2cb0fd3595d7a1",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "deps/release-ages.json": {
+      "head_blob": "07c6e1ccc73b972b0f1cc4450c64eb948357aadb",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "deps/release-policy.json": {
+      "head_blob": "552cc5a70aedbed016a34c1fe2cf2993335af9fa",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "docs/HANDOFF.md": {
+      "head_blob": "091d0a7dde2cc8381e5b3adbbaf2dc9e83f782c6",
+      "inherited_main_to_boundary_numstat": "85\t836\tdocs/HANDOFF.md"
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "head_blob": "358e25e8f455b361a35dcddd8446bbae40334aab",
+      "inherited_main_to_boundary_numstat": "303\t58\tdocs/spec/mistakes-ledger.md"
+    },
+    "docs/spec/readme-answers.md": {
+      "head_blob": "326d97c491979350bc021e1ca37873d1b0a9b0a4",
+      "inherited_main_to_boundary_numstat": "1\t86\tdocs/spec/readme-answers.md"
+    },
+    "requirements-dev.lock": {
+      "head_blob": "0e877c6cad91d6a8543f366216632a7e29faf4d9",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "requirements.lock": {
+      "head_blob": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "scripts/linux_gate.py": {
+      "head_blob": "534733402ddc29acef2c2d1d1eec0829f40489e3",
+      "inherited_main_to_boundary_numstat": "29\t153\tscripts/linux_gate.py"
+    },
+    "scripts/lock.py": {
+      "head_blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "tests/contract/transport/test_lifecycle.py": {
+      "head_blob": "18dc555102bcaa04719fa01bcaac36d65bcfcd44",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "head_blob": "b56a98be063092d70aee11b043f75f394dac865a",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    },
+    "tests/unit/scaffold/test_lock.py": {
+      "head_blob": "d6fbee69b727f4e4399e09e011f8910d1f39f2da",
+      "inherited_main_to_boundary_numstat": "IDENTICAL"
+    }
+  },
+  "owned_path_count": 19,
+  "http_transport_source": {
+    "changed_in_own_range": false,
+    "latest_inherited_commits": [
+      "5567bb1274cf55ed434bd1b06a8a67f0718917ea\tKeep PAPER funding transport provenance inside its defining boundary",
+      "273a420a9cd798df60cdcd9d523bd6e359e9f011\tWIP: retain owned funding source, actual clock cut and lifetime custody",
+      "9115f5052b7eb2e2e92ac734791934b1d320d35d\tPreserve funding observation facts and claim narrow import policy repair"
+    ],
+    "disposition": "Inherited funding provenance, not HTTP cleanup676/approved AnyIO own delta; exclude from bounded PR unless separately accepted prerequisite"
+  },
+  "gate_snapshot_original_AST_same_main_vs_boundary": true,
+  "recommendation": "Keep already pushed full HTTP branch as preserved recovery source; Root may claim ONE bounded review copy based on pinned current main and integrate only boundary676..head own hunks. Lifecycle/lock/dependency10 payload files are main-identical at boundary. Apply only original snapshot function hunk/new tests/imports to current main gate files, preserving main serial runner and other inherited changes. Union only task docs/AGENTS claims into current docs. Do not merge all inherited P5/SI9 train into HTTP PR, wholesale-replace linux_gate or force-push/reset the retained branch.",
+  "ordinary_main_merge": "Can make one ancestry base after normal conflict resolution but cannot remove existing unmerged inherited P5/SI9 content; it does not make current HTTP branch a bounded source PR.",
+  "acceptance": "No new tests or broad checks; current AnyIO wheel/metadata evidence reuse must be qualified by Root on exact bounded final composition; original HTTP failures and branch retained.",
+  "protected_bootstrap": "No bytes read: metadata names only in Git name-only inventory",
+  "preparation_failures": [
+    "A prior git-show docs pipe to rg -m14 returned exit1 when rg closed early. No repository mutation; topology commands and current evidence source independently succeed.",
+    "A prior diagnostic matched a very long LinterRun repr; output truncated. No product/Git mutation or acceptance consequence."
+  ],
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--all",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89"
+      ],
+      "exit": 0,
+      "stdout_sha256": "d641acc9e93713bae3aea1a1c38ff7dbee0d625cf2969c82270ebe961c24a2a8",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "rev-list",
+        "--left-right",
+        "--count",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8...ff5cbfd1943b19e35c923ff16abe930c2192be89"
+      ],
+      "exit": 0,
+      "stdout_sha256": "4d0c368beeec820a9214f97022da5b095cdb11d0720687cce82a390c54694c45",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--name-only",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89"
+      ],
+      "exit": 0,
+      "stdout_sha256": "56171f9029c960cd4aeb575f7a4c7d249024531c07f119e0c681db51145ac421",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "log",
+        "--reverse",
+        "--format=%H%x09%P%x09%s",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23..ff5cbfd1943b19e35c923ff16abe930c2192be89"
+      ],
+      "exit": 0,
+      "stdout_sha256": "4eacafbe93d31a7ceb47148b0121e63eec783302501f88c212525a544d4037cc",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--name-only",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89"
+      ],
+      "exit": 0,
+      "stdout_sha256": "1ec5ffd84578173d1a1589db50e4bb7e9982a94be047e3f0240c4eeeaa1d4192",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--name-only",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8...ff5cbfd1943b19e35c923ff16abe930c2192be89"
+      ],
+      "exit": 0,
+      "stdout_sha256": "76e658286055d69d01985572e2fe8ddcb1e1e38471fff8888268f85e64119c2e",
+      "stderr": "warning: 1fcee1d928c1ac692082269c755084b80ec0e6b8...ff5cbfd1943b19e35c923ff16abe930c2192be89: multiple merge bases, using 3283c60561edc092c552e0882e00fbf5f9a6cbc0\n"
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "-r",
+        "--name-only",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89"
+      ],
+      "exit": 0,
+      "stdout_sha256": "31eea8ce3ec29e16278ed0264ddd886a297848c3deea7031d1e57352259d143d",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "AGENTS.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8ed20b1cdce813bb49c458ec019465b74234237958ca74f2c3a199c412dfe221",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "AGENTS.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "2c37934fd10fcd00847ab54347452e4c83df015b067a75fc3b20ad1d38db200e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/README.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "27026e776d559a469789b7c972ace2e6737322b8de3ed491b53305fa9fd94f16",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/README.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/lock-manifest.json"
+      ],
+      "exit": 0,
+      "stdout_sha256": "11bc7990e966d185382eaaec875bb5b161338b747a06945a0f11fa9576674d2e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/lock-manifest.json"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/locks/core.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3ce270c6f77ffc1ed75ada91084ec4b078bc6d0e2c2628ba45a57bb10c8c2341",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/locks/core.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/locks/dash.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "321f1c091d54ba15dcb1690760cfb5efb59532e5d12919248eea2ee0565d17b0",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/locks/dash.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/locks/harness.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "353f05397354c49549e0a34542a25b64309727eb4e2c0479fcc7728a16a7160e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/locks/harness.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/locks/shim.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "9618776ce6bba6e711d695e19d35b8855ebf5a532701ccc7f105c8d4a7836db8",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/locks/shim.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/release-ages.json"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0a3af2f19a0d26c87539821c0d6bef945a61d9eb38b76fdff3929c0d944553be",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/release-ages.json"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "deps/release-policy.json"
+      ],
+      "exit": 0,
+      "stdout_sha256": "03ddf7b64790d5bf8d9f9bcb8cb6005ed9b67d4502aa7378b45f3f01ba584eff",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "deps/release-policy.json"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "docs/HANDOFF.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "112aa9d457b5afc6b0407757d5be87539ae03966ce550360f89853eec1e82d76",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "docs/HANDOFF.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "6bf952390fdca415307b3181d7089fabf5e1f3d9e5ee0eecdac332b442d749c0",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "7f0d09126ff417036efae32b55ff5878f8bad55e38069468fb10018ca4dac81f",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "26e7d5c7a26cb8204482400f3d4353198d998d031b6d9e8f76b5c964ee731888",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "docs/spec/readme-answers.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "01219c105d389d7f849149edc771ccda3bb892cd83a4e55567535818fbb14bd2",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "docs/spec/readme-answers.md"
+      ],
+      "exit": 0,
+      "stdout_sha256": "370a47eb2df3c107265e85156b6baa098204d6b808cbd82b70ee833acf6f16cd",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "requirements-dev.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "f3f8ba6aeef220d2780e848b6a46097bdb488061faa2cc28a135c89e53b8b51b",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "requirements-dev.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "requirements.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "a5e9ecfca3642e88a663d1f65206933de00ae323b3ff49cdb37051d0cd3454db",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "requirements.lock"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "bc7ab56498e88f4a3a5a42d052aef139faaf0097d26453a10a3d032d71dee5da",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "d88cfb7d0052ec851ea9592c6479a99bc37b0ff480a1ffc3b56607ade8c17c98",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "scripts/lock.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0027d8a40fd1b33ed2162e99c4e6cd179232b15a12fccd23d58d834cb299d328",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "scripts/lock.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "tests/contract/transport/test_lifecycle.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "38c1f104dd46d292fc3d97fa667ab05343993d6982c91c8c65c1b8ac8b7ac3ba",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "tests/contract/transport/test_lifecycle.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "tests/unit/scaffold/test_linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "2b88fed683ce466581c7ea0aff709a3d7682ede287033c7b09fe2c2fe7e4932e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "tests/unit/scaffold/test_linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-tree",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "tests/unit/scaffold/test_lock.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "708098f5c24741180e5139ce198baddc403de75e7e5d87b2ca4abc42011c488e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--numstat",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23",
+        "--",
+        "tests/unit/scaffold/test_lock.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "show",
+        "1fcee1d928c1ac692082269c755084b80ec0e6b8:scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "show",
+        "67681bb8380c209ffbd70c0179a0f241ab149d23:scripts/linux_gate.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "log",
+        "-n",
+        "3",
+        "--format=%H%x09%s",
+        "ff5cbfd1943b19e35c923ff16abe930c2192be89",
+        "--",
+        "src/trader/adapters/base/transport/httpx2_transport.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "73f9706a982fa8be48fb10602cdc07a1c3c4c0c57f83e3d726f02ce288587d74",
+      "stderr": ""
+    }
+  ]
+}

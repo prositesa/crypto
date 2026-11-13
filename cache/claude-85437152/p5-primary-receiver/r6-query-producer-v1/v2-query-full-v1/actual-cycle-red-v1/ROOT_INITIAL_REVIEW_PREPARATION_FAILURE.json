@@ -1,0 +1,7 @@
+{
+  "tool_chunk": "ddae0e",
+  "failure_type": "AssertionError",
+  "stage": "Root duplicate byte-inverse preparation",
+  "cause": "Inverse removal retained one extra blank separator before _KIND; source/candidate unchanged, no physical writes, archive c3bcbf10 already complete.",
+  "correction": "Include original leading blank in exact protocol-block removal; no source/test/semantic change."
+}

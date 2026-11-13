@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "source_before": {
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "tests/unit/dash/test_pairing.py": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485"
+  },
+  "source_after": {
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "tests/unit/dash/test_pairing.py": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485"
+  },
+  "source_held": true,
+  "results": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_dash/pairing.py",
+        "tests/unit/dash/test_pairing.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/pairing.py",
+        "tests/unit/dash/test_pairing.py"
+      ],
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader_dash/pairing.py",
+        "tests/unit/dash/test_pairing.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN"
+}

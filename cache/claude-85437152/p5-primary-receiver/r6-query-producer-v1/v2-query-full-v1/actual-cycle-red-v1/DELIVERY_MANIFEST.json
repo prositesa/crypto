@@ -1,0 +1,36 @@
+{
+  "status": "CACHE_ONLY_STATIC_QUALIFIED_ACTUAL_ARCHITECTURE_UNRUN",
+  "owner": "/root/recovery_source",
+  "old": {
+    "src/trader/store/repos/paper.py": "f8ef49fc1425a061750d0dcbf32a3f8cf5ec25115c5f02040ad8ee45a2be5965"
+  },
+  "delivery": {
+    "src/trader/store/repos/paper.py": "245c7f794ade7379125ba419288191044f9a2dfc3b554ed9b3c285cbecc70aed"
+  },
+  "evidence": {
+    "CLAIM.json": "44853cb3cefa350ab62a53418f33791fd90646a2b633cb17f246d6938c696503",
+    "CAUSE.json": "87599c8d8bc8020097b3b00de4948379a409860bd37abb66ad8c36438898cff1",
+    "ACTUAL_IMPORT_CYCLE_EXCERPT.txt": "7783bd4e6de2d4b3f6226a83b19986690731a2ac440110828e92d9e93ad4876e",
+    "CYCLE_STATIC1.json": "08ab33d5bc75cff5fd910ced55964d4effdbbc070584db5da92bdc00a608d573",
+    "CYCLE_STATIC1_FAILURE.json": "5080c9d4027a523bc280dbbdfc33912c50edae51cff714b4620e08c2044f44b2",
+    "CYCLE_DELIVERY_PREPARATION_FAILURE1.json": "9db43ba17ad2693e7f481372262c2a412a99707be44bd501a73b4607fc8490dd",
+    "CYCLE_STATIC2.json": "43a6293ed2af2cdbc85334917fd377e96ce5c14280b43414673d3d533a13f35e",
+    "CYCLE_MYPY1_START.json": "e2039702e4f5a9918d87d690f2bfa37df52fe5ccd279128b824a5c1e27dd6090",
+    "CYCLE_MYPY1_RESULT.json": "b5466e6462aa2e44db842d5808c6899560c14bcda5e9a1d6e7dff10fd104cc7d",
+    "CYCLE_MYPY1.stdout.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "CYCLE_MYPY1.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "CYCLE_MYPY2_START.json": "f4020def6dc77ee86c9d302f68f821dc5acf3cbe93005ee46e9dcb6343c755e9",
+    "CYCLE_MYPY2_RESULT.json": "3240c38e4e7cba4b75bfa9ef658a667e86cab07cea30de3c8a273e77ac20aa55",
+    "CYCLE_MYPY2.stdout.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "CYCLE_MYPY2.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "static_cycle.py": "6d8cc151448bf605cffa95b37f6f5c6a072b6e7e48ff40a12a6291717073572f",
+    "mypy_cycle.py": "0b56906bf65d0be72ef9a12788a5f57ac0679e0ed19913ad9b598b089f40e212",
+    "type_compatibility.py": "ab23fda30452bea59a8cf04ba7f5178ffaaa74415e3371960bcf5327d9869e03",
+    "freeze_delivery.py": "3bcedd1031aa97eb26bccfaf6264540781933bac9299fbcdc1b8dbbc0c6024be",
+    "TYPE_ONLY_CYCLE.patch": "e8c38567e7f21747d4d32bc69e1f8c6cc0ea8f089613178002e12dd70390c871",
+    "ACTION_LEDGER.json": "269fa32bca70c72ca569d21f4998e89bfdff5a0d4f5ae0381c5abebdb49330df"
+  },
+  "physical_source_unchanged": true,
+  "integration": "Apply only TYPE_ONLY_CYCLE.patch against exact physical f8ef; no E2 WIP or other file replacement",
+  "runtime": "Root must qualify actual affected architecture; no phase/gate completion claim"
+}

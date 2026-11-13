@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-v2-negative-b94-a",
+ "label": "DIAG-V2-NEGATIVE-B94-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-V2-NEGATIVE-B94-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_completion_v2.py::test_original_query_terminal_h1_uses_v2_and_original_own_step"
+ ],
+ "before": {
+  "utc": "2026-11-13T10:59:58Z",
+  "head": "b94c879ffc08b77cc035818869703c6538fd9850",
+  "tree": "637c48ac3d286f0b699a38f79ee409a3dfa0a12e",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "c22b7df54d7ac891e858663c984128061bf18cff420bc20cf80fdd894d056c98"
+ },
+ "after": {
+  "utc": "2026-11-13T11:02:02Z",
+  "head": "b94c879ffc08b77cc035818869703c6538fd9850",
+  "tree": "637c48ac3d286f0b699a38f79ee409a3dfa0a12e",
+  "status_porcelain": [],
+  "tracked_files": 2588,
+  "tracked_index_sha256": "c22b7df54d7ac891e858663c984128061bf18cff420bc20cf80fdd894d056c98"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-V2-NEGATIVE-B94-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

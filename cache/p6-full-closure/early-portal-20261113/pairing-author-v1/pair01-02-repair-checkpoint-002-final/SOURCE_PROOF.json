@@ -1,0 +1,233 @@
+{
+  "status": "SOURCE_ONLY_BOUNDED_REPAIR_PLUS_ONE_ADDITIVE_CONTROL",
+  "lease": "3f80fd2b9_plus_Root_append1_refinement",
+  "source": {
+    "src/trader_dash/pairing.py": {
+      "sha256": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+      "bytes": 22588,
+      "lines": 582
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "sha256": "6dab8c2f3f3c5f1863fc27b2278a5400a19fdc87792255884f39180c17e04485",
+      "bytes": 22180,
+      "lines": 582
+    }
+  },
+  "old_source_sha256": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+  "changed_old_functions": [
+    "PortalPairingServer._done",
+    "PortalPairingServer._finish_close",
+    "_Endpoint.close"
+  ],
+  "new_declarations_no_new_state": [
+    "PortalPairingServer._retire_clients",
+    "_retain_cleanup"
+  ],
+  "all_other_old_named_function_AST": "EXACT",
+  "whole_byte_inverse": {
+    "status": "PASS",
+    "restoration": "Restore only exact3 old function segments; subtract only two added declarations+their additive separator.",
+    "restored_sha256": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+    "old_source_snapshot": "../pair01-02-repair-checkpoint-001/ORIGINAL_pairing.py"
+  },
+  "test_inverse": {
+    "status": "PASS",
+    "whole_old56c_byte_prefix": true,
+    "old53_bodies_AST_payload_assertions": "EXACT",
+    "original_test_sha256": "56c3f248c21174efbbcfa116f1b2dcba33ebdd94613cdd140c1f55416961090a",
+    "additions": "Exactly one test appended; no new imports or old-source edits."
+  },
+  "fixed_inputs_byte_exact": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898"
+  },
+  "HTTP4_frozen_exact": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "a8318187c1ed4eead4d98f08c4f3f1f3b3ab1ea45bd26bd1b5698f5e0ee83e64"
+  },
+  "compile_AST": "PASS",
+  "literal_cases": {
+    "tests/unit/domain/test_portal_pairing_wire.py": {
+      "literal_case_total": 35,
+      "selectors": [
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_pair_request_and_private_reply_are_exact_canonical_roundtrips",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 36
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_exact_digest_revocation_reports_only_original_change",
+          "literal_cases": 2,
+          "parameter_names": [
+            [
+              "changed"
+            ]
+          ],
+          "line": 47
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals",
+          "literal_cases": 12,
+          "parameter_names": [
+            [
+              "fields"
+            ]
+          ],
+          "line": 71
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_noncanonical_duplicate_or_invalid_json_is_refused",
+          "literal_cases": 7,
+          "parameter_names": [
+            [
+              "body"
+            ]
+          ],
+          "line": 90
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_exact_length_and_cap_are_required",
+          "literal_cases": 6,
+          "parameter_names": [
+            [
+              "frame"
+            ]
+          ],
+          "line": 106
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_multiple_frames_and_cross_direction_verbs_are_refused",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 111
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_bypass_constructed_reply_is_revalidated_before_private_serialization",
+          "literal_cases": 5,
+          "parameter_names": [
+            [
+              "field",
+              "value"
+            ]
+          ],
+          "line": 132
+        },
+        {
+          "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_encoder_rejects_wrong_model_type_and_header_boundary_is_exact",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 152
+        }
+      ]
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "literal_case_total": 19,
+      "selectors": [
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_owned_endpoint_tracks_distinct_kernel_and_path_identities_and_retires",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 46
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_existing_endpoint_is_never_adopted_or_unlinked",
+          "literal_cases": 3,
+          "parameter_names": [
+            [
+              "kind"
+            ]
+          ],
+          "line": 63
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_real_non_deploy_kernel_peer_is_refused",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 91
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_one_original_frame_requires_eof_with_bounded_socket_io",
+          "literal_cases": 4,
+          "parameter_names": [
+            [
+              "ending"
+            ]
+          ],
+          "line": 105
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_production_start_rejects_actual_wrong_identity_before_endpoint_effect",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 141
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_actual_failed_worker_is_retained_and_rethrown_at_owned_shutdown",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 163
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_replaced_endpoint_refuses_and_foreign_path_survives_close",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 189
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_reused_listener_descriptor_is_never_closed_as_owned",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 216
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_unknown_endpoint_cleanup_failure_preserves_the_actual_original_primary",
+          "literal_cases": 2,
+          "parameter_names": [
+            [
+              "worker_first"
+            ]
+          ],
+          "line": 243
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_changed_parent_metadata_holds_but_retires_the_original_directory_fd",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 281
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 350
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 472
+        },
+        {
+          "selector": "tests/unit/dash/test_pairing.py::test_endpoint_listener_unknown_failure_preserves_primary_and_retires_original_parent",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "line": 530
+        }
+      ]
+    }
+  },
+  "literal_case_total": 54,
+  "reserved_request_parameter": "ABSENT",
+  "static_receipt_sha256": "ca24351f224586fea2770d3451fcf46e291401f4c70849e4af1f4a709d30aa34",
+  "source_identity_limit": "Author records full source files and input hashes only; Root owns immutable Git/tree/metadata freeze and current authoritative qualification. No mutable HEAD proof inferred.",
+  "runtime": "UNRUN_BY_AUTHOR",
+  "phase6_closed": false
+}

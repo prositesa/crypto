@@ -1,0 +1,330 @@
+{
+  "status": "SOURCE_ONLY_PASS_NO_RUNTIME_ACCEPTANCE",
+  "lease": "8013d1a79",
+  "predecessor_checkpoint_sha256": "c205eee91204fca199161e796a65ada08d8e712ec61e73e6e764229409ae8f6d",
+  "owned_files": {
+    "src/trader_domain/portal_http_prelude.py": {
+      "sha256": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+      "bytes": 3331,
+      "compile_AST": "PASS"
+    },
+    "src/trader_dash/security.py": {
+      "sha256": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051",
+      "bytes": 15318,
+      "compile_AST": "PASS"
+    },
+    "tests/unit/domain/test_portal_http_prelude.py": {
+      "sha256": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+      "bytes": 4874,
+      "compile_AST": "PASS"
+    },
+    "tests/unit/dash/test_security.py": {
+      "sha256": "a8318187c1ed4eead4d98f08c4f3f1f3b3ab1ea45bd26bd1b5698f5e0ee83e64",
+      "bytes": 22153,
+      "compile_AST": "PASS"
+    }
+  },
+  "original10_byte_exact": {
+    "src/trader_domain/portal_security.py": {
+      "sha256": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "src/trader_domain/portal_devices.py": {
+      "sha256": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "src/trader_dash/devices.py": {
+      "sha256": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "src/trader_dash/_device_sources.py": {
+      "sha256": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "src/trader_dash/_device_files.py": {
+      "sha256": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "src/trader_dash/_device_state.py": {
+      "sha256": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "tests/unit/domain/test_portal_security.py": {
+      "sha256": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "tests/unit/domain/test_portal_devices.py": {
+      "sha256": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "tests/unit/dash/test_devices.py": {
+      "sha256": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+      "matches_c205_and_Devicecc5": "PASS"
+    },
+    "tests/unit/dash/test_device_sources.py": {
+      "sha256": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0",
+      "matches_c205_and_Devicecc5": "PASS"
+    }
+  },
+  "literal_selectors": {
+    "tests/unit/domain/test_portal_http_prelude.py": [
+      {
+        "selector": "tests/unit/domain/test_portal_http_prelude.py::test_original_missing_or_unpaired_is_pending_never_an_accepted_flag",
+        "cases": 2,
+        "parametrize_names": [
+          [
+            "csrf"
+          ]
+        ],
+        "line": 33,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/domain/test_portal_http_prelude.py::test_original_grammar_and_first_refusal_are_delegated",
+        "cases": 8,
+        "parametrize_names": [
+          [
+            "field",
+            "value",
+            "reason"
+          ]
+        ],
+        "line": 56,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/domain/test_portal_http_prelude.py::test_exact_route_method_precedes_origin_after_host_client",
+        "cases": 6,
+        "parametrize_names": [
+          [
+            "actual"
+          ]
+        ],
+        "line": 70,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/domain/test_portal_http_prelude.py::test_each_closed_write_method_still_waits_for_actual_csrf",
+        "cases": 3,
+        "parametrize_names": [
+          [
+            "method"
+          ]
+        ],
+        "line": 88,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/domain/test_portal_http_prelude.py::test_no_read_or_health_kind_can_bypass_the_write_only_boundary",
+        "cases": 4,
+        "parametrize_names": [
+          [
+            "kind"
+          ]
+        ],
+        "line": 103,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/domain/test_portal_http_prelude.py::test_original_full_plaintext_policy_remains_unchanged_and_refuses_none",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 111,
+        "runtime": "UNRUN"
+      }
+    ],
+    "tests/unit/dash/test_security.py": [
+      {
+        "selector": "tests/unit/dash/test_security.py::test_actual_pair_hash_and_ordinary_write_scope_without_persistent_seen",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 61,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_missing_unpaired_and_real_hash_mismatch_preserve_first_refusal",
+        "cases": 4,
+        "parametrize_names": [
+          [
+            "csrf",
+            "cookie",
+            "code"
+          ]
+        ],
+        "line": 84,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_metadata_refuses_before_pair_state_or_entropy_changes",
+        "cases": 4,
+        "parametrize_names": [
+          [
+            "field",
+            "value",
+            "code"
+          ]
+        ],
+        "line": 115,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_lost_raw_bootstrap_is_csrf_only_and_old_hash_becomes_invalid",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 134,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 151,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_revocation_inside_actual_scope_is_rechecked_before_private_completion",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 167,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_source_definition_replacement_is_refused_before_foreign_call",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 182,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_malformed_bounded_code_values_reach_original_global_attempt_counter",
+        "cases": 5,
+        "parametrize_names": [
+          [
+            "presented"
+          ]
+        ],
+        "line": 210,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_http_failures_keep_original_global_lockout_across_code_reissue",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 225,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_pair_expiry_and_replay_remain_original_one_use_policy",
+        "cases": 2,
+        "parametrize_names": [
+          [
+            "consumed"
+          ]
+        ],
+        "line": 246,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_bootstrap_has_no_general_write_route_or_body_exemption",
+        "cases": 8,
+        "parametrize_names": [
+          [
+            "route",
+            "method",
+            "body",
+            "expected"
+          ]
+        ],
+        "line": 279,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_invalid_pair_envelope_never_reaches_original_attempt_state",
+        "cases": 7,
+        "parametrize_names": [
+          [
+            "body"
+          ]
+        ],
+        "line": 309,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_bootstrap_and_ordinary_write_reject_actual_inactive_device",
+        "cases": 2,
+        "parametrize_names": [
+          [
+            "inactive"
+          ]
+        ],
+        "line": 323,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_revoke_is_protected_and_only_original_target_is_committed",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 347,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_self_revoke_commits_and_refuses_stale_completion_without_replay",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 362,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_unknown_effect_primary_is_preserved_after_currentness_refusal",
+        "cases": 2,
+        "parametrize_names": [
+          [
+            "source_changed"
+          ]
+        ],
+        "line": 374,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_instance_operation_shadow_refuses_before_foreign_call_and_restores",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 413,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_redacted_event_backlog_has_explicit_loss_accounting_and_no_private_payload",
+        "cases": 1,
+        "parametrize_names": [],
+        "line": 439,
+        "runtime": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/dash/test_security.py::test_actual_revocation_at_private_encoding_refuses_committed_reply_without_replay",
+        "cases": 2,
+        "parametrize_names": [
+          [
+            "bootstrap"
+          ]
+        ],
+        "line": 460,
+        "runtime": "UNRUN"
+      }
+    ]
+  },
+  "literal_case_total": 70,
+  "reserved_request_parameter": "ABSENT",
+  "compile_AST": "PASS",
+  "static_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\early-portal-20261113\\http-admission-author-v1\\static-004\\RESULT.json",
+    "sha256": "b9c63f76a61c53878c237c88ec3cd7748e2e89b1f1a2823b7173bd93abd3fefd",
+    "ruff": "PASS",
+    "format": "PASS",
+    "mypy_strict": "PASS",
+    "source_held": true
+  },
+  "source_scope": "Only the four leased NEW files were written by this author. All original10 retained inputs remain byteexact. No whole mutable HEAD/Git tree identity or architecture gate claim is made without Root source freeze.",
+  "runtime": "UNRUN",
+  "source_independent_integrated_review": "PENDING_ROOT",
+  "phase6_closed": false
+}

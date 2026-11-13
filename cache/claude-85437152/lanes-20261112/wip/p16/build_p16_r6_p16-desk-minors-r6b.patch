@@ -1,0 +1,867 @@
+# ---- uncommitted tracked changes (git diff HEAD) ----
+diff --git a/src/trader_domain/promo_desk.py b/src/trader_domain/promo_desk.py
+index c20110dc4..c4a1e197c 100644
+--- a/src/trader_domain/promo_desk.py
++++ b/src/trader_domain/promo_desk.py
+@@ -40,7 +40,9 @@ The steps, in the order of the LEARNING_RESEARCH 8.2 flowchart:
+    persistence gives HOLD ``PERSISTENCE_PENDING``.
+ 7. Loss hold (LR-47). ``share_in_force(before, after, ...)`` must hold the move exactly when the
+    verdict says ``LOSS_EVENT_ACTIVE`` (else ``INPUT``). A held move is HOLD
+-   ``LOSS_EVENT_ACTIVE``: stage, count and c kept.
++   ``LOSS_EVENT_ACTIVE``: stage, count and c kept. This agreement check runs only for a verdict
++   that reached the move: a REJECT, a failed criterion or a pending persistence was decided in
++   step 6 and compares no move, even inside a loss event (R6, R13).
+ 8. Move. Only a kernel PROMOTE or AWAIT_APPROVAL is moved; any other verdict here is refused
+    ``INPUT`` naming ``verdict`` (R13). ``upward_move(stage, target, move_facts)``; any refusal
+    gives HOLD ``MOVE_REFUSED`` listing them, count kept.
+@@ -61,10 +63,17 @@ Readings, for the integrated review:
+   ``PromoGateError`` ``SYS.POLICY_INCOMPLETE`` naming the key, the code every lane kernel uses for
+   a policy gap. Without that read ``promo_pin.counts_toward_persistence`` would get ``None`` and
+   raise its untyped ``ValueError`` (measured in the tests through a source mutant).
+-* R3 The e-value check of step 4 runs on every ``paper_to_shadow`` evaluation, the DWELL_NOT_MET
+-  one included: an inconsistent request is refused, never held. A version absent from
+-  ``e_values`` is a mismatch. The comparison is numeric ``Decimal`` equality (``25`` equals
+-  ``25.0``): both kernels grade the number, never its spelling.
++* R3 The e-values are checked when the request is built (``INPUT`` naming ``e_values``), before
++  step 4 compares anything: every key is a non-empty ``str``, every value an exact finite
++  ``Decimal`` that is not negative (e-BH's own domain), and on a covered gate ``version_id`` is
++  one of the keys. The check is the request's, so it holds on every evaluation of both covered
++  gates, the DWELL_NOT_MET one included, which never reaches the verdict kernel: an inconsistent
++  request is refused, never held. The e-value check of step 4 then runs on every
++  ``paper_to_shadow`` evaluation, DWELL_NOT_MET included. Its own membership test is reached
++  only when the request's is gone, so the tests measure each single mutant and the combined one
++  (lesson 46). The comparison is numeric ``Decimal`` equality (``Decimal("25")`` equals
++  ``Decimal("25.0")``): both kernels grade the number, never its spelling; a ``float`` never
++  reaches it.
+ * R4 Time bridge. ``GateTiming`` holds the last demotion ``d`` in nanoseconds, an
+   ``EvidenceRow`` its recording time ``r`` in milliseconds, and ``promo_gate`` admits a row iff
+   ``r > last_demotion_ms``. The desk passes ``q = floor(d / 10**6)``, by integer floor division of
+@@ -81,20 +90,31 @@ Readings, for the integrated review:
+   persistence count of the other criteria is not reset"), and ``alloc_policy_in_force`` is
+   ``before.policy``: after a held raise the version keeps the allocation policy in force before
+   it, so the caller passes it back as ``previous_alloc_policy`` (the reading of slice r5b in
+-  ``promo_alloc``). Without a hold it is ``after.policy``.
++  ``promo_alloc``). Without a hold it is ``after.policy``. The agreement check of step 7 runs
++  only for a verdict that reached the move. A loss event with a failed criterion is the step 6
++  HOLD ``CRITERIA_FAILED`` with count 0: the verdict kernel's code is ``CRITERIA_FAILED`` (it
++  grades the criteria before the loss event) while its ``loss_event_inactive`` row is FAILED
++  (the move would raise c), the version stays at its stage and no move is compared, so the
++  request is held, never refused.
+ * R7 The LR 8.5 verdict set is PROMOTE, HOLD, REJECT and DEMOTE, so ``promo_gate``'s
+   AWAIT_APPROVAL becomes HOLD with the reason ``APPROVAL_PENDING`` until ``user_approved``.
+   DEMOTE is in ``DeskVerdict`` for the record's domain; this promotion side never returns it.
+ * R8 ``floor_applied`` of a row is true when ``inv.evidence.min_n_floor`` raised that row's bound
+   above the policy value (a sample-size row whose floor is larger than the effective policy
+-  value); a policy value at or above the floor leaves it false.
++  value); a policy value at or above the floor leaves it false, a floor equal to it included.
+ * R9 Rows are in the order evidence, absolute, vs-champion, ``loss_event_inactive``. A
+   DWELL_NOT_MET record has no rows (nothing is graded); a REJECT record has the evidence and the
+   absolute rows. ``required`` is false only for a waived (``NOT_REQUIRED``) absolute row; a
+-  NOT_APPLIED veto row without a champion is still required.
+-* R10 ``counted`` is the step 2 decision (an ``EVAL_INTERVAL`` evaluation at least one interval
+-  after the previous counted one). ``persistence_count`` is the count after this evaluation; on
+-  PROMOTE it is the count that passed the gate, and the core starts the next gate at 0.
++  NOT_APPLIED veto row without a champion is still required. Without a champion (LR-24) the
++  five veto rows and ``paired_primary`` are NOT_APPLIED, the version is promoted on the absolute
++  gates and e-BH, and an e-BH failure still holds it.
++* R10 ``counted`` is the step 2 spacing decision: an ``EVAL_INTERVAL`` evaluation at least one
++  interval after the previous counted one. It says that this evaluation could add a count, not
++  that one was added: a DWELL_NOT_MET record (nothing graded, count kept) and a CRITERIA_FAILED
++  record (count reset to 0) carry ``counted`` true as well. The core therefore advances
++  ``previous_counted_ns`` only when ``persistence_count`` increased. ``persistence_count`` is the
++  count after this evaluation; on PROMOTE it is the count that passed the gate, and the core
++  starts the next gate at 0. The fields of ``PromotionRecord`` are fixed: slice r6c imports it.
+ * R11 ``stage_after`` is the stage of the placement that ``share_in_force`` keeps: the target
+   only on PROMOTE.
+ * R12 No stage skip (INV-13, LR-26). The desk refuses a stage that is not the gate's held stage
+@@ -107,16 +127,29 @@ Readings, for the integrated review:
+   ``promo_gate`` adds later holds the version too, and the move of steps 8 and 9 is made only on
+   a kernel PROMOTE or AWAIT_APPROVAL; any other verdict there is refused ``INPUT`` (field
+   ``verdict``). The two refusals overlap: the second is reached only when the first is gone, so
+-  the tests measure each single mutant and the combined one (lesson 46). The record's row groups
+-  partition ``promo_gate.Criterion``: the vs-champion group is every criterion that is neither an
+-  evidence row nor ``loss_event_inactive``, so no row the kernel graded is dropped from the
+-  record, and the tests pin each group to its reviewed members.
++  the tests measure each single mutant and the combined one (lesson 46). The agreement check of
++  step 7 is reached only by a verdict that passed both: the decision of step 6 runs first, so a
++  loss event never turns a failed criterion into an ``INPUT`` refusal (R6). The record's row
++  groups partition ``promo_gate.Criterion``: the vs-champion group is every criterion that is
++  neither an evidence row nor ``loss_event_inactive``, so no row the kernel graded is dropped
++  from the record, and the tests pin each group to its reviewed members.
++* R14 Timing against the pins (LR-44). A pin is the record of one demotion, so the last demotion
++  of ``timing`` is at or after the demotion of every pin. Pins given without a
++  ``last_demotion_ns``, or a pin demoted after it, are refused when the request is built
++  (``INPUT`` naming ``timing``): the cooldown and the post-demotion evidence rule (R4) would
++  otherwise be graded against a demotion older than a pin that governs the values.
++* R15 Open questions, for the integrated review. (a) The desk's reasons other than
++  ``PROMO.DWELL_NOT_MET`` have no ``PROMO.*`` code yet; the codes are requested through their
++  owner document (``docs/GLOSSARY.md``), and the desk keeps its present spellings until the
++  owner registers them. (b) ``user_approved`` is a bare flag here: binding the approval tap to
++  the ``(version_id, gate, evidence_snapshot_id)`` it approved, so that a tap given for one
++  evaluation cannot approve another, is the core's task, not this composition's.
+ 
+ Owner documents: the learning plan ``.cache/learning-design/PLAN.md`` 5.9 and task LE13;
+     ``docs/LEARNING_RESEARCH.md`` 8.2 (flowchart, LR-25, LR-26), 8.3 (LR-47), 8.5
+     (``PromotionRecord``, LR-44), the LR-32 count rule, LR-T01 and LR-T04; ``docs/GLOSSARY.md``
+     (``PROMO.DWELL_NOT_MET``, the ``evs_`` id).
+-Filled in: Phase 16 (LE13, slice r5d, 2026-11-13).
++Filled in: Phase 16 (LE13, slices r5d and r6b, 2026-11-13).
+ """
+ 
+ import re
+@@ -196,8 +229,9 @@ ACTOR_SYSTEM: Final = "SYSTEM"
+ """The actor of every promotion record (LR 8.5: "actor SYSTEM")."""
+ 
+ _NS_PER_MS: Final = 1_000_000
+-_SNAPSHOT_ID: Final = re.compile(r"evs_[0-9A-HJKMNP-TV-Z]{26}")
+-"""``EvidenceSnapshot`` id: ``evs_`` and 26 Crockford base32 characters (GLOSSARY, ULID)."""
++_SNAPSHOT_ID: Final = re.compile(r"evs_[0-7][0-9A-HJKMNP-TV-Z]{25}")
++"""``EvidenceSnapshot`` id: ``evs_`` and 26 Crockford base32 characters (GLOSSARY, ULID). A ULID
++is 128 bits in 26 * 5 = 130, so its first character carries 3 bits and is ``0`` to ``7``."""
+ 
+ _COVERED: Final = MappingProxyType(
+     {
+@@ -297,6 +331,31 @@ def _is_optional_int(value: object) -> bool:
+     return value is None or type(value) is int
+ 
+ 
++def _is_e_value(value: object) -> bool:
++    """An e-value: an exact finite ``Decimal`` that is not negative (e-BH's own domain)."""
++    return type(value) is Decimal and value.is_finite() and value >= 0
++
++
++def _e_values_ok(e_values: Mapping[str, Decimal], version: object, gate: object) -> bool:
++    """R3: every key a non-empty ``str`` and every value an e-value, and on a covered gate the
++    version itself among the keys. Checked before step 4 compares anything."""
++    for key, value in e_values.items():
++        if not (_is_text(key) and _is_e_value(value)):
++            return False
++    covered = type(gate) is Gate and gate in _COVERED
++    return not covered or (_is_text(version) and version in e_values)
++
++
++def _timing_after_pins(timing: object, pins: object) -> bool:
++    """R14: the last demotion of ``timing`` is at or after the demotion of every pin. A field of
++    another type is refused on its own row, which comes first."""
++    if type(timing) is not GateTiming or type(pins) is not tuple:
++        return True
++    pinned = tuple(pin.demoted_at_ns for pin in pins if type(pin) is DemotionPin)
++    last = timing.last_demotion_ns
++    return not pinned or (last is not None and max(pinned) <= last)
++
++
+ @dataclass(frozen=True, slots=True)
+ class PromotionRequest:
+     """Everything one promotion evaluation of one version reads.
+@@ -306,7 +365,9 @@ class PromotionRequest:
+     evaluation and ``applied_share`` the c then in force, as the core persisted them from the
+     previous record. Both mappings are copied once at construction into read-only mappings, so a
+     later change to the caller's mapping cannot change the evaluation. Each field is checked for
+-    its exact type (``INPUT`` naming the field); the kernels check the domains.
++    its exact type (``INPUT`` naming the field); the kernels check the domains, except the
++    e-values (R3) and the timing against the pins (R14), which are checked here, so that a
++    DWELL_NOT_MET evaluation, which reaches no verdict kernel, refuses them too.
+     """
+ 
+     version_id: str
+@@ -361,6 +422,7 @@ class PromotionRequest:
+             ("gate", type(self.gate) is Gate),
+             ("stage", type(self.stage) is Stage),
+             ("timing", type(self.timing) is GateTiming),
++            ("timing", _timing_after_pins(self.timing, self.pins)),
+             ("min_n_floor", type(self.min_n_floor) is int),
+             ("persistence_count", type(self.persistence_count) is int),
+             ("previous_counted_ns", _is_optional_int(self.previous_counted_ns)),
+@@ -368,6 +430,7 @@ class PromotionRequest:
+             ("challenger", type(self.challenger) is NicheMetrics),
+             ("champion", self.champion is None or type(self.champion) is NicheMetrics),
+             ("paired_lcb", self.paired_lcb is None or type(self.paired_lcb) is Decimal),
++            ("e_values", _e_values_ok(self.e_values, self.version_id, self.gate)),
+             (
+                 "evidence_rows",
+                 type(self.evidence_rows) is tuple
+@@ -400,7 +463,13 @@ class DeskRow:
+ @dataclass(frozen=True, slots=True)
+ class PromotionRecord:
+     """The record of one promotion evaluation (LR 8.5 ``PromotionRecord`` without the ``prm_`` id
+-    and the audit seq, which the core adds)."""
++    and the audit seq, which the core adds).
++
++    ``counted`` is the step 2 spacing decision (R10): this evaluation could add a count. It is
++    true on a DWELL_NOT_MET or CRITERIA_FAILED record too, where no count was added, so the core
++    advances ``previous_counted_ns`` only when ``persistence_count`` increased. The fields are
++    fixed: slice r6c imports this record.
++    """
+ 
+     version_id: str
+     from_stage: Stage
+diff --git a/tests/unit/promo/test_promo_desk.py b/tests/unit/promo/test_promo_desk.py
+index 6edb1677b..3becc6eef 100644
+--- a/tests/unit/promo/test_promo_desk.py
++++ b/tests/unit/promo/test_promo_desk.py
+@@ -15,6 +15,14 @@ at the first evaluation after release), the millisecond time bridge at its bound
+ persistence count rule and the e-value consistency check, the request refusals and a static scan
+ of the module's imports and names.
+ 
++Slice r6b (the round-5 review MINORs) adds: the e-value map checked when the request is built on a
++DWELL evaluation of each covered gate (R3, the overlap with step 4 measured per lesson 46), the
++timing against the pins (R14), the version without a champion (R9, LR-24), the floor equal to its
++policy value (R8), ``counted`` as the spacing decision (R10) with the public contract slice r6c
++imports pinned, a loss event with a failed criterion held on the criterion (step 7, R6, R13) and
++the first ULID character of the snapshot id; each new guard and reading has its named source
++mutant.
++
+ Every test here is UNRUN-PENDING-LINUX: no test runs on the Windows host (AGENTS lesson 82).
+ """
+ 
+@@ -553,6 +561,25 @@ def test_a_request_field_of_another_type_is_refused_naming_it(field: str, value:
+     assert _refusal(error) == ("INPUT", field)
+ 
+ 
++SNAPSHOT_TAIL: Final = SNAPSHOT[5:]
++"""The 25 ULID characters of SNAPSHOT after its first one."""
++
++
++@pytest.mark.parametrize("first", ["8", "Z"])
++def test_a_snapshot_id_whose_first_ulid_character_is_above_7_is_refused(first: str) -> None:
++    """A ULID is 128 bits in 26 base32 characters, so its first one carries 3 bits (0 to 7).
++    Controls: 0 and 7 are accepted. Mutant ``snapshot_first_char_open`` is measured below."""
++    accepted = [f"evs_{character}{SNAPSHOT_TAIL}" for character in "07"]
++    refused = {**PAPER_FIELDS, "evidence_snapshot_id": f"evs_{first}{SNAPSHOT_TAIL}"}
++    records = [evaluate_promotion(_request(evidence_snapshot_id=sid)) for sid in accepted]
++
++    assert accepted[0] == SNAPSHOT
++    assert [record.evidence_snapshot_id for record in records] == accepted
++    with pytest.raises(DeskError) as error:
++        PromotionRequest(**refused)
++    assert _refusal(error) == ("INPUT", "evidence_snapshot_id")
++
++
+ def test_only_a_request_is_evaluated() -> None:
+     not_a_request: Any = dict(PAPER_FIELDS)
+ 
+@@ -654,6 +681,35 @@ def test_a_live_move_without_the_go_live_facts_is_held_with_every_refusal_listed
+     assert authorized.move_refusals == (MoveRefusal.GO_LIVE_NOT_APPROVED,)
+ 
+ 
++VS_CHAMPION_ROWS: Final = PAPER_ROWS[11:17]
++"""The five veto rows and paired_primary: NOT_APPLIED in a niche without a champion."""
++
++
++def test_without_a_champion_the_version_is_promoted_on_the_absolute_gates() -> None:
++    """R9, LR-24: with no champion the veto and paired rows are NOT_APPLIED yet required, the
++    version is promoted on the absolute gates and e-BH, and an e-BH failure still holds it.
++    Mutants ``not_applied_unrequired`` and LM24 are measured below."""
++    promoted = evaluate_promotion(_request(champion=None))
++    held = evaluate_promotion(_shadow(champion=None, **E_BH_ONLY))
++
++    assert (promoted.verdict, promoted.reason) == (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++    assert (promoted.stage_after, promoted.persistence_count) == (Stage.SHADOW, 3)
++    assert _names(promoted) == PAPER_ROWS
++    assert [
++        (row.outcome, row.required, row.floor_applied, row.bound)
++        for row in promoted.rows
++        if row.name in VS_CHAMPION_ROWS
++    ] == [(RowOutcome.NOT_APPLIED, True, False, None)] * len(VS_CHAMPION_ROWS)
++    assert {row.outcome for row in promoted.rows if row.name not in VS_CHAMPION_ROWS} == {
++        RowOutcome.PASSED
++    }
++    assert _row(promoted, "paired_primary").observed == PAPER_FIELDS["paired_lcb"]
++    assert (held.verdict, held.reason) == (DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED)
++    assert _failed(held) == ("e_bh_selected",)
++    assert (held.persistence_count, held.stage_after) == (0, Stage.SHADOW)
++    assert {_row(held, name).outcome for name in VS_CHAMPION_ROWS} == {RowOutcome.NOT_APPLIED}
++
++
+ # --- persistence (LR 8.2, LR-32 count rule) -----------------------------------------------------
+ 
+ 
+@@ -711,6 +767,128 @@ def test_an_interval_evaluation_closer_than_the_interval_adds_no_count() -> None
+     assert (spaced.persistence_count, spaced.counted) == (2, True)
+ 
+ 
++COUNTED_CASES: Final[tuple[Mapping[str, Any], ...]] = (
++    {"timing": GateTiming(now_ns=NOW_NS, stage_entered_ns=NOW_NS)},
++    {"challenger": _metrics(drawdown=D("0.35"))},
++    {},
++)
++"""A DWELL_NOT_MET, a CRITERIA_FAILED and a PROMOTE evaluation, each spaced (EVAL_INTERVAL with
++no previous counted evaluation)."""
++
++
++def test_counted_is_the_spacing_decision_not_a_count_added() -> None:
++    """R10: ``counted`` is true on the DWELL_NOT_MET record (count kept at 2) and on the
++    CRITERIA_FAILED record (count reset to 0) as on the PROMOTE one (count 3); the core
++    advances previous_counted_ns only where the count increased. Mutant
++    ``counted_as_count_increase`` is measured below."""
++    before = PAPER_FIELDS["persistence_count"]
++
++    dwell, failed, promoted = (evaluate_promotion(_request(**case)) for case in COUNTED_CASES)
++
++    assert before == 2
++    assert (dwell.reason, dwell.counted, dwell.persistence_count) == (
++        DeskReason.DWELL_NOT_MET,
++        True,
++        2,
++    )
++    assert (failed.reason, failed.counted, failed.persistence_count) == (
++        DeskReason.CRITERIA_FAILED,
++        True,
++        0,
++    )
++    assert (promoted.reason, promoted.counted, promoted.persistence_count) == (
++        DeskReason.CRITERIA_PASSED,
++        True,
++        3,
++    )
++    increased = [record.persistence_count > before for record in (dwell, failed, promoted)]
++    assert increased == [False, False, True]
++
++
++PUBLIC_NAMES: Final = frozenset(
++    {
++        "ACTOR_SYSTEM",
++        "COVERED_GATES",
++        "DeskError",
++        "DeskReason",
++        "DeskRefusal",
++        "DeskRow",
++        "DeskVerdict",
++        "EvaluationTrigger",
++        "PromotionRecord",
++        "PromotionRequest",
++        "evaluate_promotion",
++    }
++)
++RECORD_FIELDS: Final = (
++    "version_id",
++    "from_stage",
++    "requested_stage",
++    "stage_after",
++    "trigger",
++    "policy_ref",
++    "pins_used",
++    "overridden_keys",
++    "evidence_snapshot_id",
++    "rows",
++    "waivers",
++    "verdict",
++    "reason",
++    "move_refusals",
++    "persistence_count",
++    "counted",
++    "sub_state",
++    "actor",
++    "allocation_applied",
++    "unclamped_share",
++    "clamped",
++    "alloc_policy_in_force",
++)
++"""The LR 8.5 record fields in their order (slice r6c imports the record)."""
++
++
++def test_the_public_contract_slice_r6c_imports_is_unchanged() -> None:
++    """The names of ``__all__``, the record and row fields, the enum members and the error
++    slots, spelled independently: a rename or a removal turns this RED for review."""
++    assert len(promo_desk.__all__) == len(PUBLIC_NAMES)
++    assert set(promo_desk.__all__) == PUBLIC_NAMES
++    assert tuple(field.name for field in fields(PromotionRecord)) == RECORD_FIELDS
++    assert tuple(field.name for field in fields(DeskRow)) == (
++        "name",
++        "required",
++        "floor_applied",
++        "observed",
++        "bound",
++        "outcome",
++    )
++    assert [member.value for member in DeskVerdict] == ["PROMOTE", "HOLD", "REJECT", "DEMOTE"]
++    assert [member.value for member in DeskRefusal] == [
++        "GATE_NOT_COVERED",
++        "STAGE_MISMATCH",
++        "E_VALUE_MISMATCH",
++        "INPUT",
++    ]
++    assert [member.value for member in EvaluationTrigger] == [
++        "EVAL_INTERVAL",
++        "TRADE_COMPLETED",
++        "STRATEGY_EVALUATION",
++    ]
++    assert [member.value for member in DeskReason] == [
++        "CRITERIA_PASSED",
++        "USER_APPROVED",
++        "PROMO.DWELL_NOT_MET",
++        "CRITERIA_FAILED",
++        "PERSISTENCE_PENDING",
++        "LOSS_EVENT_ACTIVE",
++        "MOVE_REFUSED",
++        "APPROVAL_PENDING",
++        "EVIDENCE_EMPTY",
++        "EVIDENCE_INADMISSIBLE",
++        "EVIDENCE_PRE_DEMOTION",
++    ]
++    assert DeskError.__slots__ == ("code", "field")
++
++
+ # --- the e-value consistency check (step 4, R3) -------------------------------------------------
+ 
+ 
+@@ -718,13 +896,15 @@ def test_an_interval_evaluation_closer_than_the_interval_adds_no_count() -> None
+     ("e_values", "stage_entered_ns"),
+     [
+         ({ME: D(24)}, 0),
+-        ({"ver_b": D(25)}, 0),
+         ({ME: D(24)}, NOW_NS),
++        ({ME: D(24), "ver_b": D(25)}, NOW_NS),
+     ],
+ )
+ def test_a_paper_e_value_that_is_not_the_version_s_e_bh_value_is_refused(
+     e_values: Mapping[str, Decimal], stage_entered_ns: int
+ ) -> None:
++    """A version absent from the map is refused earlier, when the request is built (R3; the
++    tests of the e-value map below)."""
+     request = _request(
+         e_values=e_values, timing=GateTiming(now_ns=NOW_NS, stage_entered_ns=stage_entered_ns)
+     )
+@@ -744,6 +924,44 @@ def test_the_e_value_check_compares_numbers_and_only_on_the_gate_that_grades_it(
+     assert shadow.verdict is DeskVerdict.PROMOTE
+ 
+ 
++DWELL_TIMING: Final = GateTiming(now_ns=NOW_NS, stage_entered_ns=NOW_NS)
++"""Dwell not met at both covered gates: the evaluation reaches no verdict kernel."""
++GATE_BASES: Final = (
++    pytest.param(PAPER_FIELDS, id="paper_to_shadow"),
++    pytest.param(SHADOW_FIELDS, id="shadow_to_controlled_live"),
++)
++BAD_E_VALUES: Final = (
++    pytest.param({ME: D("sNaN")}, id="snan"),
++    pytest.param({ME: 25.0}, id="float"),
++    pytest.param({ME: D(-1)}, id="negative"),
++    pytest.param({ME: D(25), "": D(1)}, id="empty_key"),
++    pytest.param({ME: D(25), 7: D(1)}, id="int_key"),
++    pytest.param({"ver_b": D(25)}, id="missing_version"),
++)
++VALID_E_VALUES: Final[Mapping[str, Decimal]] = {ME: D(25), "ver_b": D(0)}
++"""The version's own e-value and another version's at the lower bound 0 of the domain."""
++
++
++@pytest.mark.parametrize("e_values", BAD_E_VALUES)
++@pytest.mark.parametrize("base", GATE_BASES)
++def test_an_invalid_e_value_map_is_refused_on_a_dwell_evaluation_of_each_gate(
++    base: Mapping[str, Any], e_values: Mapping[object, object]
++) -> None:
++    """R3: every key a non-empty str, every value an exact finite Decimal that is not negative,
++    the version among the keys; checked when the request is built, so the DWELL_NOT_MET
++    evaluation, which reaches no verdict kernel, refuses it too. Control: the same DWELL request
++    with a valid map is held DWELL_NOT_MET."""
++    valid = PromotionRequest(**{**base, "timing": DWELL_TIMING, "e_values": VALID_E_VALUES})
++    refused: dict[str, Any] = {**base, "timing": DWELL_TIMING, "e_values": e_values}
++    record = evaluate_promotion(valid)
++    assert (record.verdict, record.reason) == (DeskVerdict.HOLD, DeskReason.DWELL_NOT_MET)
++
++    with pytest.raises(DeskError) as error:
++        PromotionRequest(**refused)
++
++    assert _refusal(error) == ("INPUT", "e_values")
++
++
+ # --- LR-T01 at L0: the demotion pin (LR-44) -----------------------------------------------------
+ 
+ T_DEMOTE_NS: Final = 5_000_000 * NS
+@@ -810,21 +1028,30 @@ def _pin_p1() -> DemotionPin:
+     return demotion_pin("pol_p1", P1, T_DEMOTE_NS, "PAPER")
+ 
+ 
+-def _lr_t01(now_ns: int, **changed: Any) -> PromotionRequest:
+-    fields_t01: dict[str, Any] = {
++def _t01_timing(now_ns: int, last_demotion_ns: int | None = T_DEMOTE_NS) -> GateTiming:
++    return GateTiming(
++        now_ns=now_ns, stage_entered_ns=T_DEMOTE_NS, last_demotion_ns=last_demotion_ns
++    )
++
++
++def _lr_t01_fields(now_ns: int) -> dict[str, Any]:
++    """The LR-T01 request fields of version V, demoted under P1 and evaluated under P2."""
++    return {
++        **PAPER_FIELDS,
+         "policy_ref": "pol_p2",
+         "current_values": P2,
+         "pins": (_pin_p1(),),
+-        "timing": GateTiming(
+-            now_ns=now_ns, stage_entered_ns=T_DEMOTE_NS, last_demotion_ns=T_DEMOTE_NS
+-        ),
++        "timing": _t01_timing(now_ns),
+         "persistence_count": 0,
+         "gate_evidence": LR_T01_SNAPSHOT,
+         "e_values": {ME: D(15)},
+         "evidence_rows": (EvidenceRow(T_DEMOTE_MS + 1), EvidenceRow(T_DEMOTE_MS + 2)),
+         "previous_alloc_policy": alloc_policy_from_values(P1),
+     }
+-    return _request(**{**fields_t01, **changed})
++
++
++def _lr_t01(now_ns: int, **changed: Any) -> PromotionRequest:
++    return PromotionRequest(**{**_lr_t01_fields(now_ns), **changed})
+ 
+ 
+ def test_lr_t01_the_pin_holds_v_and_the_snapshot_passes_p2_after_the_horizon() -> None:
+@@ -908,6 +1135,48 @@ def test_lr_t01_replay_of_the_same_request_reproduces_every_record() -> None:
+         assert evaluate_promotion(_lr_t01(now_ns)) == evaluate_promotion(_lr_t01(now_ns))
+ 
+ 
++def test_a_floor_equal_to_the_policy_value_is_not_applied() -> None:
++    """R8 at its boundary: P2 sets min_trades to 40, so a min_n_floor of 40 bounds the row at 40
++    with floor_applied false, while it raises min_days (7) and min_distinct_regimes (1).
++    Mutant ``floor_at_equality`` (``>`` made ``>=``) is measured below."""
++    assert P2["promo.gate.paper_to_shadow.min_trades"] == D(40)
++
++    record = evaluate_promotion(_lr_t01(HORIZON_NS + NS, min_n_floor=40))
++
++    trades = _row(record, "min_trades")
++    assert (trades.bound, trades.outcome, trades.floor_applied) == (
++        D(40),
++        RowOutcome.PASSED,
++        False,
++    )
++    assert _row(record, "min_days").floor_applied is True
++    assert _row(record, "min_distinct_regimes").floor_applied is True
++
++
++# --- the timing against the pins (R14) ----------------------------------------------------------
++
++
++def test_pins_need_a_last_demotion_at_or_after_the_demotion_of_each_pin() -> None:
++    """R14: a pin records one demotion, so pins without a last demotion, or a pin demoted after
++    it, are refused INPUT naming ``timing``. Controls: the last demotion equal to the pin's (the
++    LR-T01 request) and after it are graded, and no pin needs no last demotion."""
++    now_ns = HORIZON_NS + NS
++    assert _pin_p1().demoted_at_ns == T_DEMOTE_NS
++    no_demotion = {**_lr_t01_fields(now_ns), "timing": _t01_timing(now_ns, None)}
++    before_the_pin = {**_lr_t01_fields(now_ns), "timing": _t01_timing(now_ns, T_DEMOTE_NS - 1)}
++
++    equal = evaluate_promotion(_lr_t01(now_ns))
++    later = evaluate_promotion(_lr_t01(now_ns, timing=_t01_timing(now_ns, T_DEMOTE_NS + 1)))
++    unpinned = evaluate_promotion(_lr_t01(now_ns, pins=(), timing=_t01_timing(now_ns, None)))
++
++    for record in (equal, later, unpinned):
++        assert (record.verdict, record.reason) == (DeskVerdict.PROMOTE, DeskReason.CRITERIA_PASSED)
++    for refused in (no_demotion, before_the_pin):
++        with pytest.raises(DeskError) as error:
++            PromotionRequest(**refused)
++        assert _refusal(error) == ("INPUT", "timing")
++
++
+ # --- LR-T04 at L0: the loss-event hold (LR-47) --------------------------------------------------
+ 
+ RAISED_CAP: Final[Mapping[str, PolicyValue]] = _with(
+@@ -980,6 +1249,27 @@ def test_persistence_is_decided_before_the_loss_hold() -> None:
+     assert _row(record, "loss_event_inactive").outcome is RowOutcome.FAILED
+ 
+ 
++LOSS_AND_FAILED: Final[Mapping[str, Any]] = {
++    "loss_flags": _event("daily_latch"),
++    "challenger": _metrics(drawdown=D("0.35")),
++}
++"""A raise inside a loss event whose challenger also fails drawdown_noworse."""
++
++
++def test_a_loss_event_with_a_failed_criterion_is_held_on_the_criterion_never_refused() -> None:
++    """Step 7, R6, R13: the verdict kernel's code is CRITERIA_FAILED (criteria before the loss
++    event) while its loss_event_inactive row is FAILED; step 6 decides HOLD CRITERIA_FAILED with
++    count 0 and the agreement check of step 7, which only a verdict reaching the move meets, is
++    not run. Mutant ``held_check_hoisted`` is measured below."""
++    record = evaluate_promotion(_lr_t04(**LOSS_AND_FAILED))
++
++    assert (record.verdict, record.reason) == (DeskVerdict.HOLD, DeskReason.CRITERIA_FAILED)
++    assert (record.persistence_count, record.stage_after) == (0, Stage.SHADOW)
++    assert _failed(record) == ("drawdown_noworse", "loss_event_inactive")
++    assert Fraction(record.allocation_applied) == 1
++    assert (record.clamped, record.move_refusals, record.sub_state) == (False, (), None)
++
++
+ # --- the time bridge (R4) -----------------------------------------------------------------------
+ 
+ Q_MS: Final = 7_000_000
+@@ -1033,6 +1323,29 @@ MOVE_GUARD_DROPPED: Final = (
+ )
+ """Step 8 no longer refuses a kernel verdict that is neither PROMOTE nor AWAIT_APPROVAL."""
+ REJECT_BRANCH_DROPPED: Final = ("if verdict.verdict is Verdict.REJECT:", "if False:")
++E_VALUE_CALL_REMOVED: Final = ("    _check_e_value(request)\n", "")
++"""Step 4 removed: no e-value of the request is compared with the graded one."""
++E_VALUES_VERSION_UNCHECKED: Final = (
++    "return not covered or (_is_text(version) and version in e_values)",
++    "return True",
++)
++"""The request's membership check removed: a covered gate's version may be absent (R3)."""
++HELD_CHECK_IN_MOVE: Final = (
++    "if share.held is not (verdict.code is VerdictCode.LOSS_EVENT_ACTIVE):",
++    "if False:",
++)
++HELD_CHECK_BEFORE_DECIDE: Final = (
++    "    decision = _decide(evaluation, graded, verdict)\n",
++    (
++        "    hoisted = share_in_force(\n"
++        "        before, after, applied=request.applied_share, flags=request.loss_flags\n"
++        "    )\n"
++        "    if hoisted.held is not (verdict.code is VerdictCode.LOSS_EVENT_ACTIVE):\n"
++        '        _refuse(DeskRefusal.INPUT, "loss_flags")\n'
++        "    decision = _decide(evaluation, graded, verdict)\n"
++    ),
++)
++"""The agreement check of step 7 run before step 6 decides, for every verdict."""
+ MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
+     "lm24_vs_champion_dropped": (DECISION_HOLD_DROPPED, MOVE_GUARD_DROPPED),
+     "lm24_decision_only": (DECISION_HOLD_DROPPED,),
+@@ -1067,13 +1380,45 @@ MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
+             "",
+         ),
+     ),
+-    "e_value_check_removed": (("    _check_e_value(request)\n", ""),),
++    "e_value_check_removed": (E_VALUE_CALL_REMOVED,),
+     "stage_check_removed": (
+         (
+             '    if stage is not move[0]:\n        _refuse(DeskRefusal.STAGE_MISMATCH, "stage")\n',
+             "",
+         ),
+     ),
++    "e_values_entries_unchecked": (
++        ("if not (_is_text(key) and _is_e_value(value)):", "if False:"),
++    ),
++    "e_values_version_unchecked": (E_VALUES_VERSION_UNCHECKED,),
++    "e_values_version_and_e_value_check_removed": (
++        E_VALUES_VERSION_UNCHECKED,
++        E_VALUE_CALL_REMOVED,
++    ),
++    "e_value_sign_strict": (
++        ("value.is_finite() and value >= 0", "value.is_finite() and value > 0"),
++    ),
++    "timing_pins_unchecked": (
++        ("return not pinned or (last is not None and max(pinned) <= last)", "return True"),
++    ),
++    "pin_boundary_strict": (("max(pinned) <= last", "max(pinned) < last"),),
++    "snapshot_first_char_open": (("[0-7][0-9A-HJKMNP-TV-Z]{25}", "[0-9A-HJKMNP-TV-Z]{26}"),),
++    "floor_at_equality": (
++        ("Decimal(request.min_n_floor) > value", "Decimal(request.min_n_floor) >= value"),
++    ),
++    "counted_as_count_increase": (
++        (
++            "counted=evaluation.counted,",
++            "counted=evaluation.counted and decision.count > request.persistence_count,",
++        ),
++    ),
++    "not_applied_unrequired": (
++        (
++            "        required=True,\n",
++            "        required=row.outcome is not RowOutcome.NOT_APPLIED,\n",
++        ),
++    ),
++    "held_check_hoisted": (HELD_CHECK_IN_MOVE, HELD_CHECK_BEFORE_DECIDE),
+ }
+ """Each mutant: its exact source replacements. Every snippet occurs once in the module."""
+ 
+@@ -1453,6 +1798,206 @@ def test_the_stage_check_removed_leaves_only_the_ladder_s_refusal(
+     assert skipped.move_refusals == (MoveRefusal.STAGE_SKIP,)
+ 
+ 
++# --- executed source mutants of slice r6b -------------------------------------------------------
++
++
++def _built_refused(
++    module: types.ModuleType, base: Mapping[str, Any], **changed: Any
++) -> tuple[str, str]:
++    """The code and field of ``module``'s own DeskError when its request is built."""
++    kwargs = {**base, **changed}
++    kwargs["trigger"] = module.EvaluationTrigger(kwargs["trigger"].value)
++    request_class = module.PromotionRequest
++    with pytest.raises(module.DeskError) as error:
++        request_class(**kwargs)
++    return error.value.code.value, error.value.field
++
++
++DWELL: Final = ("HOLD", "PROMO.DWELL_NOT_MET")
++ENTRY_BREACHES: Final[tuple[Mapping[object, object], ...]] = (
++    {ME: D("sNaN")},
++    {ME: 25.0},
++    {ME: D(-1)},
++    {ME: D(25), "": D(1)},
++    {ME: D(25), 7: D(1)},
++)
++"""The e-value maps with an entry outside the domain; each holds the version's own key."""
++
++
++def test_the_e_value_entries_unchecked_hold_an_invalid_map_on_a_dwell_evaluation(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R3, measured: without the request's entry check a DWELL evaluation of
++    shadow_to_controlled_live, which compares no e-value, holds every map of ENTRY_BREACHES, and
++    at paper_to_shadow a float equal to the graded e-value passes step 4. On a dwell-met
++    evaluation the verdict kernel's own e-BH check refuses the negative value (NEGATIVE_E): that
++    overlap is why the DWELL evaluation is the measured one (lesson 46). The boundary: an e-value
++    of 0 is in the domain, and mutant ``e_value_sign_strict`` refuses the valid control."""
++    original = _original(monkeypatch)
++    mutant = _mutant("e_values_entries_unchecked", monkeypatch)
++    strict = _mutant("e_value_sign_strict", monkeypatch)
++    negative = _request_in(mutant, SHADOW_FIELDS, e_values={ME: D(-1)})
++
++    for e_values in ENTRY_BREACHES:
++        changed = {"timing": DWELL_TIMING, "e_values": e_values}
++        assert _built_refused(original, SHADOW_FIELDS, **changed) == ("INPUT", "e_values")
++        assert _outcome(mutant, SHADOW_FIELDS, **changed) == DWELL
++    assert _outcome(mutant, PAPER_FIELDS, timing=DWELL_TIMING, e_values={ME: 25.0}) == DWELL
++    with pytest.raises(PromoGateError) as error:
++        mutant.evaluate_promotion(negative)
++    assert error.value.code is GateRefusal.NEGATIVE_E
++    for base in (PAPER_FIELDS, SHADOW_FIELDS):
++        valid = {"timing": DWELL_TIMING, "e_values": VALID_E_VALUES}
++        assert _outcome(original, base, **valid) == DWELL
++        assert _built_refused(strict, base, **valid) == ("INPUT", "e_values")
++
++
++def test_the_version_check_and_the_e_value_check_overlap_on_a_missing_version(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R3, lesson 46: at paper_to_shadow a missing version is refused by the request's
++    membership check (INPUT e_values) and by step 4's own (E_VALUE_MISMATCH), so each single
++    mutant and the combined one are measured. The request's check removed leaves step 4's
++    mismatch at paper_to_shadow and holds the shadow_to_controlled_live version on DWELL; step 4
++    removed alone leaves the request's refusal; both removed hold the paper version as well. On
++    a dwell-met evaluation the verdict kernel's own case check refuses (INPUT)."""
++    missing = {"timing": DWELL_TIMING, "e_values": {"ver_b": D(25)}}
++    original = _original(monkeypatch)
++    version_only = _mutant("e_values_version_unchecked", monkeypatch)
++    step_4_only = _mutant("e_value_check_removed", monkeypatch)
++    both = _mutant("e_values_version_and_e_value_check_removed", monkeypatch)
++    dwell_met = _request_in(version_only, SHADOW_FIELDS, e_values={"ver_b": D(25)})
++
++    for base in (PAPER_FIELDS, SHADOW_FIELDS):
++        assert _built_refused(original, base, **missing) == ("INPUT", "e_values")
++        assert _built_refused(step_4_only, base, **missing) == ("INPUT", "e_values")
++    assert _refused(version_only, PAPER_FIELDS, **missing) == (
++        "E_VALUE_MISMATCH",
++        "gate_evidence.e_value",
++    )
++    assert _outcome(version_only, SHADOW_FIELDS, **missing) == DWELL
++    assert _outcome(both, PAPER_FIELDS, **missing) == DWELL
++    with pytest.raises(PromoGateError) as error:
++        version_only.evaluate_promotion(dwell_met)
++    assert (error.value.code, error.value.key) == (GateRefusal.INPUT, None)
++
++
++def test_the_timing_check_removed_grades_pins_against_an_older_or_missing_demotion(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R14, measured: without the check, pins with no last demotion, or a pin demoted after the
++    last demotion, are graded and promoted. Mutant ``pin_boundary_strict`` refuses the healthy
++    LR-T01 request, whose last demotion equals the pin's."""
++    now_ns = HORIZON_NS + NS
++    base = _lr_t01_fields(now_ns)
++    original = _original(monkeypatch)
++    unchecked = _mutant("timing_pins_unchecked", monkeypatch)
++    strict = _mutant("pin_boundary_strict", monkeypatch)
++    promoted = ("PROMOTE", "CRITERIA_PASSED")
++
++    for last_demotion_ns in (None, T_DEMOTE_NS - 1):
++        timing = _t01_timing(now_ns, last_demotion_ns)
++        assert _built_refused(original, base, timing=timing) == ("INPUT", "timing")
++        assert _outcome(unchecked, base, timing=timing) == promoted
++    assert _outcome(original, base) == promoted
++    assert _built_refused(strict, base) == ("INPUT", "timing")
++
++
++def test_the_snapshot_id_with_an_open_first_character_accepts_8_and_z(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = _original(monkeypatch)
++    mutant = _mutant("snapshot_first_char_open", monkeypatch)
++
++    for first in "8Z":
++        snapshot = f"evs_{first}{SNAPSHOT_TAIL}"
++        changed = {"evidence_snapshot_id": snapshot}
++        assert _built_refused(original, PAPER_FIELDS, **changed) == (
++            "INPUT",
++            "evidence_snapshot_id",
++        )
++        assert _request_in(mutant, PAPER_FIELDS, **changed).evidence_snapshot_id == snapshot
++
++
++def test_a_floor_at_equality_marks_a_floor_that_raised_nothing(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R8: with ``>`` made ``>=`` the min_trades row of the floor-40 request under P2 is marked
++    floored although the floor equals the policy value."""
++    base = _lr_t01_fields(HORIZON_NS + NS)
++    original = _original(monkeypatch)
++    mutant = _mutant("floor_at_equality", monkeypatch)
++
++    kept = original.evaluate_promotion(_request_in(original, base, min_n_floor=40))
++    marked = mutant.evaluate_promotion(_request_in(mutant, base, min_n_floor=40))
++
++    assert _row(kept, "min_trades").floor_applied is False
++    assert _row(marked, "min_trades").floor_applied is True
++    assert _row(kept, "min_trades").bound == _row(marked, "min_trades").bound == D(40)
++
++
++def test_counted_as_a_count_increase_is_red_on_the_dwell_and_failed_records(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R10: ``counted`` read as "a count was added" turns false on the DWELL_NOT_MET and the
++    CRITERIA_FAILED record; the PROMOTE record is the same either way."""
++    original = _original(monkeypatch)
++    mutant = _mutant("counted_as_count_increase", monkeypatch)
++
++    def counted(module: types.ModuleType) -> list[bool]:
++        return [
++            module.evaluate_promotion(_request_in(module, PAPER_FIELDS, **case)).counted
++            for case in COUNTED_CASES
++        ]
++
++    assert counted(original) == [True, True, True]
++    assert counted(mutant) == [False, False, True]
++
++
++def test_a_not_applied_row_recorded_as_not_required_is_red(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """R9: without a champion the veto and paired rows stay required; LM24 at full strength
++    promotes the e-BH failure of a niche without a champion too."""
++    original = _original(monkeypatch)
++    unrequired = _mutant("not_applied_unrequired", monkeypatch)
++    dropped = _mutant("lm24_vs_champion_dropped", monkeypatch)
++
++    def required(module: types.ModuleType) -> set[bool]:
++        record = module.evaluate_promotion(_request_in(module, PAPER_FIELDS, champion=None))
++        return {row.required for row in record.rows if row.name in VS_CHAMPION_ROWS}
++
++    assert required(original) == {True}
++    assert required(unrequired) == {False}
++    assert _outcome(original, SHADOW_FIELDS, champion=None, **E_BH_ONLY) == (
++        "HOLD",
++        "CRITERIA_FAILED",
++    )
++    assert _outcome(dropped, SHADOW_FIELDS, champion=None, **E_BH_ONLY) == (
++        "PROMOTE",
++        "CRITERIA_PASSED",
++    )
++
++
++def test_the_held_check_hoisted_before_the_decision_refuses_a_held_failure(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Step 7, R6, R13: run before step 6 decides, the agreement check compares the allocation
++    kernel's hold (the raise is held) with a CRITERIA_FAILED verdict and refuses INPUT naming
++    ``loss_flags`` where the desk holds on the criterion. Where the verdict reaches the move the
++    mutant agrees with the desk."""
++    base = {**SHADOW_FIELDS, "current_values": RAISED_CAP}
++    original = _original(monkeypatch)
++    mutant = _mutant("held_check_hoisted", monkeypatch)
++    event = {"loss_flags": _event("daily_latch")}
++
++    assert _outcome(original, base, **LOSS_AND_FAILED) == ("HOLD", "CRITERIA_FAILED")
++    assert _refused(mutant, base, **LOSS_AND_FAILED) == ("INPUT", "loss_flags")
++    for module in (original, mutant):
++        assert _outcome(module, base) == ("PROMOTE", "CRITERIA_PASSED")
++        assert _outcome(module, base, **event) == ("HOLD", "LOSS_EVENT_ACTIVE")
++
++
+ # --- static: a pure L0 composition of the five lane kernels -------------------------------------
+ 
+ ALLOWED_IMPORTS: Final = frozenset(

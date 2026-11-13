@@ -1,0 +1,59 @@
+{
+  "status": "STATIC_RED_RETAINED",
+  "source_before": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051",
+    "tests/unit/domain/test_portal_http_prelude.py": "2e0fbe1e4f129097f94309400b9f38a753d54578e661e3b196d6a2cccba07c1a",
+    "tests/unit/dash/test_security.py": "16cf56178102ed621a76c789dbfb948314da91f3939b33afa682a946be2993ba"
+  },
+  "source_after": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "e9e613ece16aa5fee613ae6acbd78c1cd50066a5e4a44b3f70f74773a9200051",
+    "tests/unit/domain/test_portal_http_prelude.py": "2e0fbe1e4f129097f94309400b9f38a753d54578e661e3b196d6a2cccba07c1a",
+    "tests/unit/dash/test_security.py": "16cf56178102ed621a76c789dbfb948314da91f3939b33afa682a946be2993ba"
+  },
+  "source_held": true,
+  "results": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_domain/portal_http_prelude.py",
+        "src/trader_dash/security.py",
+        "tests/unit/domain/test_portal_http_prelude.py",
+        "tests/unit/dash/test_security.py"
+      ],
+      "returncode": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\domain\\test_portal_http_prelude.py:3:1\n   |\n 1 |   \"\"\"Differential metadata progress only, never a complete authenticated result.\"\"\"\n 2 |\n 3 | / from __future__ import annotations\n 4 | |\n 5 | | from dataclasses import replace\n 6 | | from typing import TYPE_CHECKING, cast\n 7 | |\n 8 | | import pytest\n 9 | |\n10 | | from trader_domain import portal_security as original\n11 | | from trader_domain.portal_http_prelude import PreludeStage, WriteMethod, write_prelude\n   | |______________________________________________________________________________________^\nhelp: Organize imports\n   |\n12 |\n   -\n13 | if TYPE_CHECKING:\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/portal_http_prelude.py",
+        "src/trader_dash/security.py",
+        "tests/unit/domain/test_portal_http_prelude.py",
+        "tests/unit/dash/test_security.py"
+      ],
+      "returncode": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader_domain/portal_http_prelude.py",
+        "src/trader_dash/security.py",
+        "tests/unit/domain/test_portal_http_prelude.py",
+        "tests/unit/dash/test_security.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN"
+}

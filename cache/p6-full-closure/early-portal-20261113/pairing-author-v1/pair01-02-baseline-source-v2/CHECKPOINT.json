@@ -1,0 +1,28 @@
+{
+  "status": "FROZEN_TESTS_ONLY_NEW2_ORIGINAL_PRODUCT_FIXED_STATIC_PASS_RUNTIME_UNRUN",
+  "test_source_sha256": "56c3f248c21174efbbcfa116f1b2dcba33ebdd94613cdd140c1f55416961090a",
+  "proof_sha256": "50fe82b7d9d0e7efdb308a4aa756951a7d4d57e72bccebaa94efa432f1648e77",
+  "static_sha256": "c288dc4c61287facc3479409689cc3ba6db973e123290ca786fe10fea5f66a7d",
+  "new2_selectors": [
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+      "literal_cases": 1,
+      "parameters": []
+    }
+  ],
+  "other3_fixed": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898"
+  },
+  "base5_fixed": true,
+  "old51_AST_and_payload_assertions_exact": true,
+  "all_current53_cases": true,
+  "runtime": "UNRUN",
+  "phase6_closed": false
+}

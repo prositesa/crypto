@@ -1,0 +1,40 @@
+{
+ "label": "PRE-lane-p7-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T11:09:26.695260+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 308768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.8,
+   "tail": "{\"files\": 2507, \"directories\": 204, \"skipped\": 0}",
+   "files": 2507,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 345.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1521
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,545 @@
+unformatted: File would be reformatted
+   --> src\trader\agent\brain\canary_history.py:65:22
+    |
+64  |     fields = (
+    -         "request_id", "cycle_id", "episode_id", "symbol", "role", "purpose",
+    -         "round_no", "attempt", "output_schema_id", "pack_sha256", "pack_ref",
+    -         "prompt_sha256", "deadline_utc_ns",
+65  +         "request_id",
+66  +         "cycle_id",
+67  +         "episode_id",
+68  +         "symbol",
+69  +         "role",
+70  +         "purpose",
+71  +         "round_no",
+72  +         "attempt",
+73  +         "output_schema_id",
+74  +         "pack_sha256",
+75  +         "pack_ref",
+76  +         "prompt_sha256",
+77  +         "deadline_utc_ns",
+78  |     )
+--------------------------------------------------------------------------------
+100 |     matches = [
+    -         entry for entry in entries
+101 +         entry
+102 +         for entry in entries
+103 |         if type(entry.record) is AiInvocationRecord
+    -         and (entry.record.request_id == debit.request_id
+    -              or entry.record.context.dispatch_record_hash == dispatch.record_hash)
+104 +         and (
+105 +             entry.record.request_id == debit.request_id
+106 +             or entry.record.context.dispatch_record_hash == dispatch.record_hash
+107 +         )
+108 |     ]
+--------------------------------------------------------------------------------
+198 |             invocation = _invocation(entries, dispatch, call)
+    -             if invocation is not None and not debit_index < by_hash[invocation.record_hash][0] < call_index:
+199 +             if (
+200 +                 invocation is not None
+201 +                 and not debit_index < by_hash[invocation.record_hash][0] < call_index
+202 +             ):
+203 |                 raise JournalBrokenError
+204 |             source = _source(entries[:debit_index], debit)
+205 |             if source is not None and (
+    -                 debit.role is not Role.FORECASTER or debit.attempt or debit.round_no
+    -                 or debit.episode_id is not None or debit.symbol is not None
+206 +                 debit.role is not Role.FORECASTER
+207 +                 or debit.attempt
+208 +                 or debit.round_no
+209 +                 or debit.episode_id is not None
+210 +                 or debit.symbol is not None
+211 |             ):
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_canary_verdict_journal.py:21:18
+    |
+20  | from trader_domain.brain_records import (
+    -     GENESIS_HASH, AiCallRecord, AiDispatchRecord, AiInvocationRecord, CanaryVerdict, CanaryVerdictRecordV1,
+    -     ChainError, ChainFault, CheckpointRecordV2, CheckStatus, JournalEntry, read_entry,
+21  +     GENESIS_HASH,
+22  +     AiCallRecord,
+23  +     AiDispatchRecord,
+24  +     AiInvocationRecord,
+25  +     CanaryVerdict,
+26  +     CanaryVerdictRecordV1,
+27  +     ChainError,
+28  +     ChainFault,
+29  +     CheckpointRecordV2,
+30  +     CheckStatus,
+31  +     JournalEntry,
+32  +     read_entry,
+33  | )
+--------------------------------------------------------------------------------
+40  |     result = old.call_result(
+    -         request_id=debit.request_id, provider_id=debit.provider_id, account_id=debit.account_id,
+    -         model=debit.model_id, model_reported=debit.model_id,
+    -         started_utc_ns=clock.now_utc_ns(), received_utc_ns=clock.now_utc_ns(),
+    -         **({"outcome":CallOutcome.ABSTAIN, "reason":BrainReason.CLI_ERROR,
+    -             "output_json":None, "output_sha256":None} if abstain else {}),
+41  +         request_id=debit.request_id,
+42  +         provider_id=debit.provider_id,
+43  +         account_id=debit.account_id,
+44  +         model=debit.model_id,
+45  +         model_reported=debit.model_id,
+46  +         started_utc_ns=clock.now_utc_ns(),
+47  +         received_utc_ns=clock.now_utc_ns(),
+48  +         **(
+49  +             {
+50  +                 "outcome": CallOutcome.ABSTAIN,
+51  +                 "reason": BrainReason.CLI_ERROR,
+52  +                 "output_json": None,
+53  +                 "output_sha256": None,
+54  +             }
+55  +             if abstain
+56  +             else {}
+57  +         ),
+58  +     )
+59  +     fields = {
+60  +         name: getattr(debit, name)
+61  +         for name in (
+62  +             "request_id",
+63  +             "cycle_id",
+64  +             "episode_id",
+65  +             "symbol",
+66  +             "role",
+67  +             "purpose",
+68  +             "round_no",
+69  +             "attempt",
+70  +             "output_schema_id",
+71  +             "pack_sha256",
+72  +             "pack_ref",
+73  +             "prompt_sha256",
+74  +             "deadline_utc_ns",
+75  +         )
+76  +     }
+77  +     return AiCallRecord.model_validate(
+78  +         {
+79  +             **fields,
+80  +             "at_utc_ns": clock.now_utc_ns(),
+81  +             "result": result,
+82  +             "check": CheckStatus.NOT_CHECKED,
+83  +             "check_reason": None,
+84  +             "check_message": None,
+85  +         },
+86  +         strict=True,
+87  |     )
+    -     fields = {name:getattr(debit,name) for name in (
+    -         "request_id","cycle_id","episode_id","symbol","role","purpose","round_no",
+    -         "attempt","output_schema_id","pack_sha256","pack_ref","prompt_sha256","deadline_utc_ns",
+    -     )}
+    -     return AiCallRecord.model_validate({**fields,"at_utc_ns":clock.now_utc_ns(),
+    -         "result":result,"check":CheckStatus.NOT_CHECKED,"check_reason":None,"check_message":None},strict=True)
+88  |
+89  |
+    - def _verdict(dispatch: JournalEntry, call: JournalEntry, **changes: object) -> CanaryVerdictRecordV1:
+90  + def _verdict(
+91  +     dispatch: JournalEntry, call: JournalEntry, **changes: object
+92  + ) -> CanaryVerdictRecordV1:
+93  |     assert type(dispatch.record) is AiDispatchRecord
+    -     return CanaryVerdictRecordV1.model_validate({
+    -         "at_utc_ns":call.record.at_utc_ns,"request_id":dispatch.record.request_id,
+    -         "dispatch_record_hash":dispatch.record_hash,"call_record_hash":call.record_hash,
+    -         "verdict":CanaryVerdict.REJECTED,**changes,
+    -     },strict=True)
+94  +     return CanaryVerdictRecordV1.model_validate(
+95  +         {
+96  +             "at_utc_ns": call.record.at_utc_ns,
+97  +             "request_id": dispatch.record.request_id,
+98  +             "dispatch_record_hash": dispatch.record_hash,
+99  +             "call_record_hash": call.record_hash,
+100 +             "verdict": CanaryVerdict.REJECTED,
+101 +             **changes,
+102 +         },
+103 +         strict=True,
+104 +     )
+105 |
+106 |
+107 | def test_new_canary_kind_has_independent_literal_golden_and_exact_native_version() -> None:
+    -     record = CanaryVerdictRecordV1(at_utc_ns=100, request_id="req_"+"0"*26,
+    -         dispatch_record_hash="a"*64, call_record_hash="b"*64, verdict=CanaryVerdict.REJECTED)
+108 +     record = CanaryVerdictRecordV1(
+109 +         at_utc_ns=100,
+110 +         request_id="req_" + "0" * 26,
+111 +         dispatch_record_hash="a" * 64,
+112 +         call_record_hash="b" * 64,
+113 +         verdict=CanaryVerdict.REJECTED,
+114 +     )
+115 |     entry = JournalEntry.seal(GENESIS_HASH, record)
+116 |     assert entry.record_hash == "7b40d90b01a9c05be5c182c1a381968c8f875bc8920d87f0d629235d4868b8ff"
+117 |     assert read_entry(entry.line()) == entry
+    -     assert codec.RECORD_PAIRS[codec.RecordKind.CANARY_VERDICT,1] is CanaryVerdictRecordV1
+118 +     assert codec.RECORD_PAIRS[codec.RecordKind.CANARY_VERDICT, 1] is CanaryVerdictRecordV1
+119 |     assert codec.RECORD_READER_REVISION == 7
+120 |     assert len(codec.RECORD_PAIRS) == 25
+121 |
+122 |
+    - @pytest.mark.parametrize("changes", [
+    -     {"v":True},{"v":"1"},{"v":2},{"verdict":"OK"},{"verdict":True},
+    -     {"at_utc_ns":True},{"at_utc_ns":1.0},{"unknown":None},{"call_record_hash":"x"},
+    - ])
+123 + @pytest.mark.parametrize(
+124 +     "changes",
+125 +     [
+126 +         {"v": True},
+127 +         {"v": "1"},
+128 +         {"v": 2},
+129 +         {"verdict": "OK"},
+130 +         {"verdict": True},
+131 +         {"at_utc_ns": True},
+132 +         {"at_utc_ns": 1.0},
+133 +         {"unknown": None},
+134 +         {"call_record_hash": "x"},
+135 +     ],
+136 + )
+137 | def test_canary_verdict_refuses_coercion_and_unknown_fields(changes: dict[str, object]) -> None:
+    -     fields = {"at_utc_ns":100,"request_id":"req_"+"0"*26,
+    -               "dispatch_record_hash":"a"*64,"call_record_hash":"b"*64,
+    -               "verdict":CanaryVerdict.REJECTED,**changes}
+138 +     fields = {
+139 +         "at_utc_ns": 100,
+140 +         "request_id": "req_" + "0" * 26,
+141 +         "dispatch_record_hash": "a" * 64,
+142 +         "call_record_hash": "b" * 64,
+143 +         "verdict": CanaryVerdict.REJECTED,
+144 +         **changes,
+145 +     }
+146 |     with pytest.raises(ValidationError):
+    -         CanaryVerdictRecordV1.model_validate(fields,strict=True)
+147 +         CanaryVerdictRecordV1.model_validate(fields, strict=True)
+148 |
+--------------------------------------------------------------------------------
+154 |     # not a release/rollback decision or a claim about a deployed physical reader.
+    -     names = ("CYCLE_STARTED","CYCLE_SKIPPED","CYCLE_ABORTED","AI_CALL","POOL","CANDIDATE",
+    -         "DECISION","PREDICTION","OUTCOME_LABEL","SCORE","WEIGHT_SNAPSHOT",
+    -         "CALIBRATION_SNAPSHOT","PROVIDER_STATE","BRAIN_ADMIN","SECURITY_EVENT","DAY_ANCHOR",
+    -         "CHECKPOINT","AI_DISPATCH","CYCLE_FINISHED","AI_INVOCATION","ACCOUNT_OPERATION")
+    -     old_kinds = StrEnum("RevisionSixKindData",{name:name for name in names})
+    -     record = CanaryVerdictRecordV1(at_utc_ns=100,request_id="req_"+"0"*26,
+    -         dispatch_record_hash="a"*64,call_record_hash="b"*64,verdict=CanaryVerdict.REJECTED)
+    -     line = JournalEntry.seal(GENESIS_HASH,record).line()
+155 +     names = (
+156 +         "CYCLE_STARTED",
+157 +         "CYCLE_SKIPPED",
+158 +         "CYCLE_ABORTED",
+159 +         "AI_CALL",
+160 +         "POOL",
+161 +         "CANDIDATE",
+162 +         "DECISION",
+163 +         "PREDICTION",
+164 +         "OUTCOME_LABEL",
+165 +         "SCORE",
+166 +         "WEIGHT_SNAPSHOT",
+167 +         "CALIBRATION_SNAPSHOT",
+168 +         "PROVIDER_STATE",
+169 +         "BRAIN_ADMIN",
+170 +         "SECURITY_EVENT",
+171 +         "DAY_ANCHOR",
+172 +         "CHECKPOINT",
+173 +         "AI_DISPATCH",
+174 +         "CYCLE_FINISHED",
+175 +         "AI_INVOCATION",
+176 +         "ACCOUNT_OPERATION",
+177 +     )
+178 +     old_kinds = StrEnum("RevisionSixKindData", {name: name for name in names})
+179 +     record = CanaryVerdictRecordV1(
+180 +         at_utc_ns=100,
+181 +         request_id="req_" + "0" * 26,
+182 +         dispatch_record_hash="a" * 64,
+183 +         call_record_hash="b" * 64,
+184 +         verdict=CanaryVerdict.REJECTED,
+185 +     )
+186 +     line = JournalEntry.seal(GENESIS_HASH, record).line()
+187 |     with monkeypatch.context() as patch:
+    -         patch.setattr(codec,"RecordKind",old_kinds)
+188 +         patch.setattr(codec, "RecordKind", old_kinds)
+189 |         with pytest.raises(ChainError) as refused:
+--------------------------------------------------------------------------------
+194 |
+    - def test_actual_new_kind_checkpoint_day_roll_reopen_keeps_original_projections(tmp_path: Path) -> None:
+195 + def test_actual_new_kind_checkpoint_day_roll_reopen_keeps_original_projections(
+196 +     tmp_path: Path,
+197 + ) -> None:
+198 |     clock = ManualClock(old.AT_NS)
+    -     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as journal:
+199 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+200 |         dispatch = journal.append(budget_data.debit(clock))
+201 |         assert type(dispatch.record) is AiDispatchRecord
+    -         call = journal.append(_call(dispatch.record,clock))
+202 +         call = journal.append(_call(dispatch.record, clock))
+203 |         before = provider_state_digest(journal.replay())
+    -         journal.append(_verdict(dispatch,call))
+204 +         journal.append(_verdict(dispatch, call))
+205 |         facts = CanaryHistory(journal).snapshot()
+--------------------------------------------------------------------------------
+211 |         assert provider_state_digest(journal.replay()) == before
+    -         budget = CallBudget(journal,clock,budget_data.policy())
+212 +         budget = CallBudget(journal, clock, budget_data.policy())
+213 |         assert budget.view(budget_data.P).hour == 1
+--------------------------------------------------------------------------------
+218 |         assert checkpoint.record.records == len(prefix)
+    -         assert {row.kind:row.count for row in checkpoint.record.kind_counts}[codec.RecordKind.CANARY_VERDICT] == 1
+    -         clock.advance_ns(86400*NS_PER_S)
+    -         later = journal.append(budget_data.debit(clock,1))
+219 +         assert {row.kind: row.count for row in checkpoint.record.kind_counts}[
+220 +             codec.RecordKind.CANARY_VERDICT
+221 +         ] == 1
+222 +         clock.advance_ns(86400 * NS_PER_S)
+223 +         later = journal.append(budget_data.debit(clock, 1))
+224 |         assert type(later.record) is AiDispatchRecord
+    -         completed = journal.append(_call(later.record,clock))
+    -         journal.append(_verdict(later,completed))
+225 +         completed = journal.append(_call(later.record, clock))
+226 +         journal.append(_verdict(later, completed))
+227 |         assert len(CanaryHistory(journal).snapshot()) == 2
+--------------------------------------------------------------------------------
+231 |         lines = tuple(entry.line() for entry in journal.replay())
+    -     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as reopened:
+232 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as reopened:
+233 |         assert tuple(entry.line() for entry in reopened.replay()) == lines
+--------------------------------------------------------------------------------
+237 |
+    -
+    - @pytest.mark.parametrize("attack", ["missing_dispatch","missing_call","request","timestamp",
+    -     "prompt","duplicate","reversed","accepted_abstain","late_accepted"])
+238 + @pytest.mark.parametrize(
+239 +     "attack",
+240 +     [
+241 +         "missing_dispatch",
+242 +         "missing_call",
+243 +         "request",
+244 +         "timestamp",
+245 +         "prompt",
+246 +         "duplicate",
+247 +         "reversed",
+248 +         "accepted_abstain",
+249 +         "late_accepted",
+250 +     ],
+251 + )
+252 | def test_hash_valid_but_inconsistent_verdict_history_refuses_without_repair(
+    -     tmp_path: Path, attack: str,
+253 +     tmp_path: Path,
+254 +     attack: str,
+255 | ) -> None:
+256 |     clock = ManualClock(old.AT_NS)
+    -     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as journal:
+257 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+258 |         debit = budget_data.debit(clock)
+259 |         if attack == "reversed":
+    -             call = journal.append(_call(debit,clock))
+260 +             call = journal.append(_call(debit, clock))
+261 |             dispatch = journal.append(debit)
+262 |         else:
+263 |             dispatch = journal.append(debit)
+264 |             if attack == "late_accepted":
+    -                 clock.advance_ns(debit.deadline_utc_ns-clock.now_utc_ns()+1)
+    -             value = _call(debit,clock,abstain=attack == "accepted_abstain")
+265 +                 clock.advance_ns(debit.deadline_utc_ns - clock.now_utc_ns() + 1)
+266 +             value = _call(debit, clock, abstain=attack == "accepted_abstain")
+267 |             if attack == "prompt":
+    -                 value = AiCallRecord.model_validate({**value.body(),"prompt_sha256":"f"*64},strict=True)
+268 +                 value = AiCallRecord.model_validate(
+269 +                     {**value.body(), "prompt_sha256": "f" * 64}, strict=True
+270 +                 )
+271 |             call = journal.append(value)
+272 |         changes: dict[str, object] = {}
+    -         if attack == "missing_dispatch": changes["dispatch_record_hash"] = "f"*64
+    -         if attack == "missing_call": changes["call_record_hash"] = "e"*64
+    -         if attack == "request": changes["request_id"] = budget_data.debit(clock,1).request_id
+    -         if attack == "timestamp": changes["at_utc_ns"] = clock.now_utc_ns()-1
+    -         if attack in {"accepted_abstain","late_accepted"}: changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+    -         verdict = _verdict(dispatch,call,**changes)
+273 +         if attack == "missing_dispatch":
+274 +             changes["dispatch_record_hash"] = "f" * 64
+275 +         if attack == "missing_call":
+276 +             changes["call_record_hash"] = "e" * 64
+277 +         if attack == "request":
+278 +             changes["request_id"] = budget_data.debit(clock, 1).request_id
+279 +         if attack == "timestamp":
+280 +             changes["at_utc_ns"] = clock.now_utc_ns() - 1
+281 +         if attack in {"accepted_abstain", "late_accepted"}:
+282 +             changes["verdict"] = CanaryVerdict.ACCEPTED_CURRENT
+283 +         verdict = _verdict(dispatch, call, **changes)
+284 |         journal.append(verdict)
+    -         if attack == "duplicate": journal.append(verdict)
+285 +         if attack == "duplicate":
+286 +             journal.append(verdict)
+287 |         before = tuple(entry.line() for entry in journal.replay())
+--------------------------------------------------------------------------------
+294 |     clock = ManualClock(old.AT_NS)
+    -     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as journal:
+295 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+296 |         dispatch = journal.append(budget_data.debit(clock))
+297 |         assert type(dispatch.record) is AiDispatchRecord
+    -         journal.append(_call(dispatch.record,clock))
+298 +         journal.append(_call(dispatch.record, clock))
+299 |         before = journal.tip
+300 |         assert CanaryHistory(journal).snapshot() == ()
+301 |         assert journal.tip == before
+    -     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as journal:
+302 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+303 |         assert CanaryHistory(journal).snapshot() == ()
+--------------------------------------------------------------------------------
+307 | def test_actual_journal_invocation_join_requires_original_unique_ordered_probe(
+    -     tmp_path: Path, attack: str,
+308 +     tmp_path: Path,
+309 +     attack: str,
+310 | ) -> None:
+311 |     clock = ManualClock(old.AT_NS)
+    -     with BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest) as journal:
+312 +     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+313 |         dispatch = journal.append(budget_data.debit(clock))
+314 |         assert type(dispatch.record) is AiDispatchRecord
+315 |         provider = ProviderId.CODEX_CLI if attack == "wrong_provider" else budget_data.P
+316 |         context = InvocationMetadataV1(
+    -             v=1,provider_id=provider,runner_uid=1133 if attack == "wrong_provider" else 1131,
+    -             start_nonce="0"*32,call_id=invocation_id_of(dispatch.record_hash,"a"*64,InvocationKind.PROBE),
+    -             episode_id=None,kind=InvocationKind.PROBE,probe_only=True,request_sha256="a"*64,
+    -             dispatch_record_hash=dispatch.record_hash,scope_record_hash=None,
+    -             issued_utc_ns=clock.now_utc_ns(),deadline_utc_ns=dispatch.record.deadline_utc_ns,
+317 +             v=1,
+318 +             provider_id=provider,
+319 +             runner_uid=1133 if attack == "wrong_provider" else 1131,
+320 +             start_nonce="0" * 32,
+321 +             call_id=invocation_id_of(dispatch.record_hash, "a" * 64, InvocationKind.PROBE),
+322 +             episode_id=None,
+323 +             kind=InvocationKind.PROBE,
+324 +             probe_only=True,
+325 +             request_sha256="a" * 64,
+326 +             dispatch_record_hash=dispatch.record_hash,
+327 +             scope_record_hash=None,
+328 +             issued_utc_ns=clock.now_utc_ns(),
+329 +             deadline_utc_ns=dispatch.record.deadline_utc_ns,
+330 |             output_schema_id=dispatch.record.output_schema_id,
+331 |             schema_sha256=canonical_sha256(loads_strict(canary_schema_bytes())),
+332 |         )
+    -         invocation = AiInvocationRecord(at_utc_ns=clock.now_utc_ns(),
+    -             request_id=dispatch.record.request_id,context=context)
+333 +         invocation = AiInvocationRecord(
+334 +             at_utc_ns=clock.now_utc_ns(), request_id=dispatch.record.request_id, context=context
+335 +         )
+336 |         if attack == "after_call":
+    -             call = journal.append(_call(dispatch.record,clock))
+337 +             call = journal.append(_call(dispatch.record, clock))
+338 |             journal.append(invocation)
+--------------------------------------------------------------------------------
+342 |                 journal.append(invocation)
+    -             call = journal.append(_call(dispatch.record,clock))
+    -         journal.append(_verdict(dispatch,call))
+343 +             call = journal.append(_call(dispatch.record, clock))
+344 +         journal.append(_verdict(dispatch, call))
+345 |         before = tuple(entry.line() for entry in journal.replay())
+--------------------------------------------------------------------------------
+352 |     clock = ManualClock(old.AT_NS)
+    -     journal = BrainJournal.open(tmp_path,clock,state_digest=provider_state_digest)
+353 +     journal = BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest)
+354 |     history = CanaryHistory(journal)
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_canary_verdict_runtime.py:70:31
+    |
+69  |                 text = '{"ok":true,"echo":'
+    -                 fields.update(output_json=text, output_sha256=hashlib.sha256(text.encode()).hexdigest())
+70  +                 fields.update(
+71  +                     output_json=text, output_sha256=hashlib.sha256(text.encode()).hexdigest()
+72  +                 )
+73  |             if case == "abstain":
+    -                 fields.update(outcome=CallOutcome.ABSTAIN, reason=BrainReason.CLI_ERROR,
+    -                               output_json=None, output_sha256=None)
+74  +                 fields.update(
+75  +                     outcome=CallOutcome.ABSTAIN,
+76  +                     reason=BrainReason.CLI_ERROR,
+77  +                     output_json=None,
+78  +                     output_sha256=None,
+79  +                 )
+80  |             result = type(result).model_validate(fields, strict=True)
+81  |             if case == "revoked":
+    -                 rig.runtime.status(rig.session, ProviderStatusReport(
+    -                     provider_id=data.P, account_id=rig.account, installed=True,
+    -                     cli_version=rig.session.hello.cli_version,
+    -                     tree_sha256=rig.session.hello.tree_sha256, version_ok=True,
+    -                     signed_in=False, auth_method=None, reason=BrainReason.NOT_SIGNED_IN,
+    -                     observed_utc_ns=rig.clock.now_utc_ns(),
+    -                 ))
+82  +                 rig.runtime.status(
+83  +                     rig.session,
+84  +                     ProviderStatusReport(
+85  +                         provider_id=data.P,
+86  +                         account_id=rig.account,
+87  +                         installed=True,
+88  +                         cli_version=rig.session.hello.cli_version,
+89  +                         tree_sha256=rig.session.hello.tree_sha256,
+90  +                         version_ok=True,
+91  +                         signed_in=False,
+92  +                         auth_method=None,
+93  +                         reason=BrainReason.NOT_SIGNED_IN,
+94  +                         observed_utc_ns=rig.clock.now_utc_ns(),
+95  +                     ),
+96  +                 )
+97  |             if case == "late":
+    -                 rig.clock.advance_ns(issued.job.request.deadline_utc_ns-rig.clock.now_utc_ns()+1)
+98  +                 rig.clock.advance_ns(
+99  +                     issued.job.request.deadline_utc_ns - rig.clock.now_utc_ns() + 1
+100 +                 )
+101 |             receipt = rig.runtime.receive(rig.session, result)
+--------------------------------------------------------------------------------
+135 |             assert ((data.P, rig.account, data.MODEL) in rig.runtime._canaries) == (case == "good")
+136 +
+137 |     asyncio.run(run())
+--------------------------------------------------------------------------------
+151 |             guard = rig.runtime._prompt_guard
+    -         with BrainJournal.open(tmp_path/"journal", clock, state_digest=provider_state_digest) as journal:
+152 +         with BrainJournal.open(
+153 +             tmp_path / "journal", clock, state_digest=provider_state_digest
+154 +         ) as journal:
+155 |             assert CanaryHistory(journal).snapshot() == before
+    -             fresh = BrainRuntime(journal, clock, policy, specs, models,
+    -                                  prompt_guard=guard, charter_hash=None)
+156 +             fresh = BrainRuntime(
+157 +                 journal, clock, policy, specs, models, prompt_guard=guard, charter_hash=None
+158 +             )
+159 |             assert not fresh._canaries
+160 |             assert not fresh._status_completed
+161 |             assert not fresh._sessions
+162 |             await fresh.close()
+163 +
+164 |     asyncio.run(run())
+--------------------------------------------------------------------------------
+177 |             original_write = journal_module._write
+178 +
+179 |             def fail_clock() -> int:
+180 |                 raise primary
+181 +
+182 |             def fail_model(*args: object, **kwargs: object) -> CanaryVerdictRecordV1:
+183 |                 raise primary
+184 +
+185 |             with monkeypatch.context() as patch:
+186 +
+187 |                 def write(fd: int, body: bytes) -> int:
+--------------------------------------------------------------------------------
+193 |                     return count
+194 +
+195 |                 patch.setattr(journal_module, "_write", write)
+--------------------------------------------------------------------------------
+206 |             assert issued.job.request.request_id in rig.runtime._pending
+    -             path = next((tmp_path/"journal").glob("brain-*.jsonl"))
+207 +             path = next((tmp_path / "journal").glob("brain-*.jsonl"))
+208 |             prefix = verify_chain(path.read_bytes().splitlines())
+--------------------------------------------------------------------------------
+213 |             assert rig.channel.sent.empty()
+214 +
+215 |     asyncio.run(run())
+--------------------------------------------------------------------------------
+234 |                 assert not rig.runtime._pending
+    -                 fact, = CanaryHistory(rig.journal).snapshot()
+235 +                 (fact,) = CanaryHistory(rig.journal).snapshot()
+236 |                 assert type(fact.dispatch.record) is AiDispatchRecord
+--------------------------------------------------------------------------------
+245 |                 assert active.account_id == rig.account
+246 +
+247 |     asyncio.run(run())
+    |
+
+3 files would be reformatted, 5 files already formatted

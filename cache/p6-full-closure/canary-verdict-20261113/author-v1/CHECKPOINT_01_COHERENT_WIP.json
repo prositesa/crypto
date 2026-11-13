@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-13T10:38:56.236620+00:00",
+  "state": "FIRST_COHERENT_SOURCE_COMPILE_ONLY_STATIC_AND_TESTS_UNRUN",
+  "sources": {
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/agent/brain/runtime.py": "d31436ef2dbdaa9d3c82f655b3ff88ee238310217e3b41688b8a89c6c8d07fa2",
+    "src/trader/agent/brain/canary_history.py": "8c7721d031ff0811669be3942c27669030aa570c09a7fbf3106dd31150f2fde5",
+    "tests/unit/brain/record_builders.py": "fcd2a3d950d66f1adb7a549861cc4f3a17e4e9a1cac49d778a1620f7427432f6",
+    "tests/unit/brain/test_records.py": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+    "tests/unit/brain/test_record_v2.py": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa"
+  },
+  "missing_new_tests": [
+    "tests/unit/brain/test_canary_verdict_runtime.py",
+    "tests/unit/brain/test_canary_verdict_journal.py"
+  ],
+  "engineering_refinement": "Root selects original actual AiCall.at_utc_ns completion observation; no new Clock read is introduced after the original acceptance fence/branch. New post-branch reference/model/append exceptions latch runtime._broken and bare re-raise original primary.",
+  "remaining": "Author dedicated causal/compatibility controls; refine strict history joins; Ruff/format/strictMypy and exact old-source inverses; integrated review/runtime/deploy remain open.",
+  "lease": "72f104365 EXACT8; all other paths unchanged",
+  "operations": "UTF8 AST/compile and source snapshots only; no product imports/tests/native/Git/docs."
+}

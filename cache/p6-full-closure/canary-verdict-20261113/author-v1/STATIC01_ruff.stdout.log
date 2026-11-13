@@ -1,0 +1,220 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\agent\brain\runtime.py:12:1
+   |
+10 |   """
+11 |
+12 | / from __future__ import annotations
+13 | |
+14 | | import asyncio
+15 | | import heapq
+16 | | import re
+17 | | from collections import deque
+18 | | from contextlib import suppress
+19 | | from dataclasses import dataclass, replace
+20 | | from enum import StrEnum
+21 | | from types import MappingProxyType
+22 | | from typing import TYPE_CHECKING, Final, Protocol, cast
+23 | | from urllib.parse import urlsplit
+24 | |
+25 | | from trader.agent.brain.accounts import AccountBook
+26 | | from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+27 | | from trader.agent.brain.check import OutputCheck
+28 | | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+29 | | from trader.agent.brain.providers_state import ProviderBook
+30 | | from trader.agent.brain.routing import ForecastRoute
+31 | | from trader.agent.brain.settings import BrainSettings
+32 | | from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+33 | | from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
+34 | | from trader_domain.brain_ensemble import RoleRouting, SeatState
+35 | | from trader_domain.brain_invocation import (
+36 | |     INVOCATION_ROLES,
+37 | |     INVOCATION_SCHEMAS,
+38 | |     PROBE_INVOCATION_KINDS,
+39 | |     InvocationIntent,
+40 | |     InvocationKind,
+41 | |     invocation_id_of,
+42 | | )
+43 | | from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
+44 | | from trader_domain.brain_records import (
+45 | |     AiCallRecord,
+46 | |     AiDispatchRecord,
+47 | |     AiInvocationRecord,
+48 | |     CandidateRecord,
+49 | |     CanaryVerdict,
+50 | |     CanaryVerdictRecordV1,
+51 | |     CheckStatus,
+52 | |     CycleAbortedRecord,
+53 | |     CycleFinishedRecord,
+54 | |     CycleStartedRecord,
+55 | |     CycleStartedRecordV2,
+56 | |     DecisionRecord,
+57 | |     DisabledReason,
+58 | |     GateVerdict,
+59 | |     JournalEntry,
+60 | |     ProviderBookState,
+61 | |     ProviderStateRecord,
+62 | |     SecurityEventKind,
+63 | |     SecurityEventRecord,
+64 | |     read_entry,
+65 | | )
+66 | | from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
+67 | | from trader_domain.brain_wire import (
+68 | |     SIGNIN_FINAL_STATES,
+69 | |     AccountOperationLookupControlV1,
+70 | |     AccountOperationLookupReportV1,
+71 | |     AccountOperationReportV1,
+72 | |     AccountStatusCheckV1,
+73 | |     AccountStatusReportV1,
+74 | |     BrainCallRequest,
+75 | |     BrainCallResult,
+76 | |     BrainInvocationV1,
+77 | |     BrainReason,
+78 | |     CallCancel,
+79 | |     CallOutcome,
+80 | |     CallPurpose,
+81 | |     InvocationMetadataV1,
+82 | |     LinkFrame,
+83 | |     LinkVerb,
+84 | |     ProviderStatusReport,
+85 | |     RunnerHello,
+86 | |     SignInCancel,
+87 | |     SignInCode,
+88 | |     SignInEvent,
+89 | |     SignInStart,
+90 | |     SignInState,
+91 | |     SignOut,
+92 | |     StateEffect,
+93 | |     request_sha256,
+94 | | )
+95 | | from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
+96 | | from trader_domain.canonical_json import canonical_sha256, loads_strict
+97 | | from trader_domain.clock import NS_PER_S, Clock
+   | |_______________________________________________^
+98 |
+99 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+47 |     AiInvocationRecord,
+   -     CandidateRecord,
+48 |     CanaryVerdict,
+49 |     CanaryVerdictRecordV1,
+50 +     CandidateRecord,
+51 |     CheckStatus,
+   |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+    --> src\trader\agent\brain\runtime.py:2404:54
+     |
+2403 |     def _record_canary_verdict(
+2404 |         self, pending: _Pending, call: JournalEntry, accepted: bool
+     |                                                      ^^^^^^^^
+2405 |     ) -> None:
+2406 |         """Fsync the actual native branch outcome before downstream completion.
+     |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\agent\brain\runtime.py:2431:17
+     |
+2429 |                 )
+2430 |             ):
+2431 |                 raise JournalBrokenError
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+2432 |             self.journal.append(
+2433 |                 CanaryVerdictRecordV1(
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\record_builders.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import hashlib
+ 9 | | import json
+10 | | from decimal import Decimal
+11 | | from typing import Final
+12 | |
+13 | | from tests.unit.brain.discussion_builders import (
+14 | |     CLIM,
+15 | |     NO_COUNTERS,
+16 | |     PACK,
+17 | |     PACK_REF,
+18 | |     SUBJECT,
+19 | |     SYMBOL,
+20 | |     W_CLIM,
+21 | |     P,
+22 | |     calibration,
+23 | |     forecast,
+24 | |     forecast_model,
+25 | |     full_quorum,
+26 | |     probs,
+27 | |     score_snapshot,
+28 | |     weights,
+29 | | )
+30 | | from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_answer
+31 | | from trader_domain.brain_catalog import Role, TermsStatus
+32 | | from trader_domain.brain_ensemble import PoolResult, candidate_gate, discussion_outcome, pool
+33 | | from trader_domain.brain_ids import request_id_of
+34 | | from trader_domain.brain_invocation import InvocationKind, invocation_id_of
+35 | | from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
+36 | | from trader_domain.brain_records import (
+37 | |     AbortReason,
+38 | |     AccountOperationRecordV1,
+39 | |     AdminVerb,
+40 | |     AiCallRecord,
+41 | |     AiDispatchRecord,
+42 | |     AiInvocationRecord,
+43 | |     BrainAdminRecord,
+44 | |     CalibrationSnapshotRecord,
+45 | |     CandidateRecord,
+46 | |     CanaryVerdict,
+47 | |     CanaryVerdictRecordV1,
+48 | |     CheckpointRecord,
+49 | |     CheckStatus,
+50 | |     CycleAbortedRecord,
+51 | |     CycleFinishedRecord,
+52 | |     CycleFinishState,
+53 | |     CycleSkippedRecord,
+54 | |     CycleStartedRecord,
+55 | |     DayAnchorRecord,
+56 | |     DecisionRecord,
+57 | |     ForecastCall,
+58 | |     JournalRecord,
+59 | |     KindCount,
+60 | |     OutcomeLabelRecord,
+61 | |     PoolRecord,
+62 | |     PredictionRecord,
+63 | |     ProviderBookState,
+64 | |     ProviderStateRecord,
+65 | |     RecordKind,
+66 | |     ScoreRecord,
+67 | |     SecurityEventKind,
+68 | |     SecurityEventRecord,
+69 | |     WeightSnapshotRecord,
+70 | | )
+71 | | from trader_domain.brain_targets import DirectionLabel, LabelStatus
+72 | | from trader_domain.brain_wire import (
+73 | |     BrainCallResult,
+74 | |     CallOutcome,
+75 | |     CallPurpose,
+76 | |     CallUsage,
+77 | |     InvocationMetadataV1,
+78 | | )
+79 | | from trader_domain.market_quality import VerdictStatus
+   | |______________________________________________________^
+80 |
+81 |   AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
+   |
+help: Organize imports
+   |
+44 |     CalibrationSnapshotRecord,
+   -     CandidateRecord,
+45 |     CanaryVerdict,
+46 |     CanaryVerdictRecordV1,
+47 +     CandidateRecord,
+48 |     CheckpointRecord,
+   |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

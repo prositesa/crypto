@@ -1,0 +1,85 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -64,6 +64,7 @@
+     synthetic_verify_order_discharge,
+ )
+ from trader.execution.engine import ExecStatus
++from trader.risk import clock_source as clock_input_source
+ from trader.risk import memory_store as clock_owner
+ from trader.risk import native_paper as native_work
+ from trader.risk.engine import RiskEngine
+@@ -1324,13 +1325,14 @@
+ ) -> None:
+     """Same genuine provider rejects nested callback and copied-origin donors before use."""
+     controller = case.owner.clock_source()
+-    provider = controller._time_source
++    provider = case.clock._provider
++    assert provider is controller._time_source
+     own = object.__getattribute__(provider, "__dict__")
+     binding = own["_provider_binding"]
+     assert type(binding) is MethodType
+-    _owner, sync, metered, market, client, _clock, _window, transport, *_remaining = (
+-        binding.__self__
+-    )
++    carrier_values = binding.__self__
++    assert type(carrier_values) is tuple
++    _owner, sync, metered, market, client, _clock, _window, transport, *_remaining = carrier_values
+     before = case.owner._capture_root()
+     original_server = type(provider).server_time_ms
+     calls: list[str] = []
+@@ -1393,7 +1395,7 @@
+     case: InitialCase, monkeypatch: pytest.MonkeyPatch
+ ) -> Iterator[dict[str, Any]]:
+     """A real original local factory produces the probe; hostile controls never nominate one."""
+-    provider = case.owner.clock_source()._time_source
++    provider = case.clock._provider
+     original = type(provider).activate
+     checker = clock_owner._require_owned_clock_callbacks
+     code, check_code, monitor = (original.__code__, checker.__code__, sys.monitoring)
+@@ -1411,6 +1413,7 @@
+             probe = frame.f_locals["probe"]
+             assert probe is not None
+             facts["entered"] = True
++            foreign: Any
+             for foreign in (copy(probe), object()):
+                 with pytest.raises(InvalidCommit):
+                     original(provider, foreign)
+@@ -1453,11 +1456,13 @@
+     case: InitialCase, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     before = case.owner._capture_root()
+-    provider = case.owner.clock_source()._time_source
++    provider = case.clock._provider
+     own = object.__getattribute__(provider, "__dict__")
+     origin = own["_provider_origin"]
+     assert type(origin) is MethodType
+-    context, reading, active, _services = origin.__self__
++    carrier_values = origin.__self__
++    assert type(carrier_values) is tuple
++    context, reading, active, _services = carrier_values
+     assert context.get() is None
+     assert reading.get() is False
+     assert not active
+@@ -1517,19 +1522,14 @@
+     """Actual copied views and policy operations cannot donate a valid-looking result."""
+     controller = case.owner.clock_source()
+     before = case.owner._capture_root()
+-    source_module = sys.modules[clock_owner.ClockSourceView.__post_init__.__module__]
+-    domain = clock_owner.ClockOffsetEstimator.__init__.__globals__
++    source_module = clock_input_source
++    domain = vars(domain_clock)
+     policy_base = domain["ClockOffsetPolicy"].__mro__[1]
+     descriptor = vars(policy_base)["model_fields"]
+     fields = descriptor.fget
+     calls: list[str] = []
+     targets = (
+-        (
+-            source_module,
+-            "_copy_clock_snapshot",
+-            vars(source_module)["_copy_clock_snapshot"],
+-            False,
+-        ),
++        (source_module, "_copy_clock_snapshot", vars(source_module)["_copy_clock_snapshot"], False),
+         (source_module, "_copy_clock_view", vars(source_module)["_copy_clock_view"], False),
+         (policy_base, "model_dump", vars(policy_base)["model_dump"], False),
+         (policy_base, "model_validate", vars(policy_base)["model_validate"].__func__, True),

@@ -1,0 +1,299 @@
+{
+  "format": "p6.native-canary-verdict.integrated-independent-source-review.v1",
+  "utc": "2026-11-13T11:14:15.141436+00:00",
+  "status": "CLOSED0_SOURCE_ONLY_NO_RUNTIME_RELEASE_OR_PHASE_ACCEPTANCE",
+  "reviewer": "/root/p6_transport_continuation",
+  "author": "/root/canary_context_author",
+  "independence": "Reviewer authored none of the frozen eight files; narrow codec/legacy source subreview by existing completed child private_view_fixture_audit, now returned. One integrated batch, no source changes.",
+  "root_reported_git_identity": {
+    "commit": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+    "tree": "62288a86ddd3c3df93899f7dc68a8129db4e41e2",
+    "tracked_count": 2498,
+    "claim_main": "1fcee1d92",
+    "git_operations_by_reviewer": false,
+    "qualification": "Git metadata supplied by Root; all8 actual file hashes independently verified before/after review."
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-canary-verdict",
+  "checkpoint": {
+    "path": ".cache\\p6-full-closure\\canary-verdict-20261113\\author-v1\\CHECKPOINT_02_FINAL_FROZEN.json",
+    "pin": {
+      "sha256": "735e89982477b2f983d1e4b28ba0bdfeb94cfaa7dab6ff3d84d85759338c9b15",
+      "bytes": 2862
+    }
+  },
+  "proposal": {
+    "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\author-v1\\DURABLE_CANARY_VERDICT_FOCUSED_ADDENDUM_V1.json",
+    "pin": {
+      "sha256": "d87b181c562272248b8603815816b6d7e52d1f35fdce8667ee7200e2b3a0a4c2",
+      "bytes": 26095
+    }
+  },
+  "sources_before_and_after": {
+    "src/trader_domain/brain_records.py": {
+      "sha256": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "bytes": 69745
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "bytes": 109480
+    },
+    "src/trader/agent/brain/canary_history.py": {
+      "sha256": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+      "bytes": 9032
+    },
+    "tests/unit/brain/test_canary_verdict_runtime.py": {
+      "sha256": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+      "bytes": 14096
+    },
+    "tests/unit/brain/test_canary_verdict_journal.py": {
+      "sha256": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "bytes": 13901
+    },
+    "tests/unit/brain/record_builders.py": {
+      "sha256": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+      "bytes": 12203
+    },
+    "tests/unit/brain/test_records.py": {
+      "sha256": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+      "bytes": 22482
+    },
+    "tests/unit/brain/test_record_v2.py": {
+      "sha256": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa",
+      "bytes": 9681
+    }
+  },
+  "unchanged_proposal_source_inputs": {
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "bytes": 62228
+    },
+    "src/trader_domain/brain_canary.py": {
+      "sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+      "bytes": 4916
+    },
+    "src/trader_domain/brain_invocation.py": {
+      "sha256": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+      "bytes": 3914
+    },
+    "src/trader/agent/brain/journal.py": {
+      "sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "bytes": 16557
+    },
+    "src/trader/agent/brain/budget.py": {
+      "sha256": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "bytes": 16653
+    },
+    "src/trader/agent/brain/providers_state.py": {
+      "sha256": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+      "bytes": 6335
+    },
+    "src/trader/agent/brain/accounts.py": {
+      "sha256": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+      "bytes": 22938
+    },
+    "src/trader/agent/brain/cycle.py": {
+      "sha256": "0510dd0f306b3f3ff2dc500a330f9a7d1a29e6f094bb78c89736cbed0ee5c1a0",
+      "bytes": 34132
+    },
+    "src/trader/agent/brain/pool.py": {
+      "sha256": "15299da00efa77d36176aa8ba5badc8c46cbdc687f695a0c850122a12dbfaace",
+      "bytes": 18842
+    },
+    "src/trader/sys/service/brain.py": {
+      "sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "bytes": 26282
+    },
+    "src/trader/sys/service/brain_canary.py": {
+      "sha256": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+      "bytes": 15351
+    },
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "sha256": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "bytes": 14476
+    },
+    "tests/unit/brain/test_journal.py": {
+      "sha256": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e",
+      "bytes": 30176
+    },
+    "tests/unit/brain/test_canary_context_current.py": {
+      "sha256": "a67f3207b8133becfd5beede7cb1a8e7645004c455f9ee676b4f158a128bacf5",
+      "bytes": 12833
+    }
+  },
+  "additional_actual_fixture_and_consumer_inputs": {
+    "tests/unit/service/canary_status_fixture.py": {
+      "sha256": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+      "bytes": 10759
+    },
+    "tests/unit/service/brain_status_fixture.py": {
+      "sha256": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+      "bytes": 12793
+    },
+    "tests/unit/service/test_brain_canary_schedule.py": {
+      "sha256": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+      "bytes": 46976
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "bytes": 61862
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "bytes": 53799
+    },
+    "src/trader/config/brain_keys.py": {
+      "sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2",
+      "bytes": 6447
+    },
+    "src/trader/agent/brain/settings.py": {
+      "sha256": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+      "bytes": 3680
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+      "bytes": 6399
+    },
+    "pyproject.toml": {
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "bytes": 41197
+    }
+  },
+  "effective_plan_and_amendment_inputs": {
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "bytes": 190158
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+      "bytes": 334297
+    },
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": {
+      "sha256": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "bytes": 80909
+    }
+  },
+  "author_evidence_consumed_not_rerun": {
+    "SOURCE_INVERSE01.json": {
+      "sha256": "3d1e0286991031c1e7b02cc90b272d6f650c49e1d2060d1a0984965110353b5b",
+      "bytes": 2055
+    },
+    "FINAL_SOURCE_GUARD_PROOF.json": {
+      "sha256": "d6f143ef6a052af701b7b5b73f3b5fe65e4a95c39efd9a7d14d63dfa90194607",
+      "bytes": 2252
+    },
+    "FINAL_STATIC_RECEIPT.json": {
+      "sha256": "3840f6fea1296f371a160c54e7bac7e1b1205d44885fe2183c4ed79057f1fd2d",
+      "bytes": 1711
+    },
+    "NEW_LITERAL_SELECTORS.json": {
+      "sha256": "b40584fa966af0e2ee344106e856f91ab8963fe32c162d315015a72a4e9cdcbf",
+      "bytes": 3356
+    }
+  },
+  "findings": [],
+  "source_dispositions": [
+    {
+      "scope": "Closed kind/model/codec/old corpus",
+      "refs": [
+        "src/trader_domain/brain_records.py:207-231,758-784,1443-1462,1611-1669,1738-1808",
+        "tests/unit/brain/record_builders.py:193-372",
+        "tests/unit/brain/test_records.py:499-516",
+        "tests/unit/brain/test_record_v2.py:61-120"
+      ],
+      "result": "No concrete source blocker found. Original21 enum prefix is unchanged; CANARY_VERDICT is appended22nd, new independent JournalRecord/version1 exact closed two-verdict enum and strict fields. Native-v1 validator refuses bool/string/float version. Reader7 has25 exact pairs (22 defaults plus3 existing v2). Original LegacyRecordKind18, old native record classes/codecs and17-record golden corpus remain unchanged; expected enumeration pins append only. Independently recomputed new literal golden7b40d90b01a9c05be5c182c1a381968c8f875bc8920d87f0d629235d4868b8ff using stdlib canonical JSON; no product import."
+    },
+    {
+      "scope": "Original native receive/effect ordering and durable producer",
+      "refs": [
+        "src/trader/agent/brain/runtime.py:2226-2313,2315-2443"
+      ],
+      "result": "No concrete source blocker found. Original authenticated session/result correlation and AiCall append stay first. Original _probe is called once. It returns True only after the unchanged strict echo/deadline/currentness acceptance branch and original transition complete; original generation>0 guard remains around DECISION canary membership. Only actual PROBE plus brain.canary.v1 writes a verdict. Writer resolves unique exact original debit, original immediately returned AiCall entry, request identity and duplicate-verdict absence from the same native journal; references those two original record hashes. Verdict timestamp reuses original AiCall.at_utc_ns; there is no added direct Clock read or predicate re-evaluation between original fence/effects. Downstream _state/pending retirement/notification/Future and CallReceipt.journal_hash still name original AiCall flow."
+    },
+    {
+      "scope": "Post-branch failure and crash semantics",
+      "refs": [
+        "src/trader/agent/brain/runtime.py:2403-2443",
+        "src/trader/agent/brain/runtime.py:1301-1307",
+        "src/trader/agent/brain/journal.py:169-218,244-257,409-427",
+        "tests/unit/brain/test_canary_verdict_runtime.py:166-214"
+      ],
+      "result": "All newly added replay/reference/model/append work is inside one BaseException latch setting runtime._broken followed by bare original raise; no broad exception normalization, refund, fabricated REJECTED or alternate receipt is added. Original BrainJournal normalizes its own uncertain writes and latches broken. Runtime availability also refuses runtime/journal broken. Accepted branch may already have left original RAM/ProviderState.OK when verdict fails: original debit/AiCall remain, future/pending downstream completion is not fabricated, and recovered missing verdict stays UNKNOWN. New controls directly inject model/Clock/write failures after genuine acceptance and retain primary identity where the original append does not intentionally normalize I/O; their execution is not claimed."
+    },
+    {
+      "scope": "Historical native two-hash/call/invocation/HUMAN source joins",
+      "refs": [
+        "src/trader/agent/brain/canary_history.py:33-246",
+        "src/trader/agent/brain/runtime.py:458-558",
+        "src/trader_domain/brain_records.py:597-752,1340-1368",
+        "src/trader_domain/brain_wire.py:457-500,625-680"
+      ],
+      "result": "No concrete source blocker found. Actual exact held BrainJournal only, original class replay then native class/kind/version revalidation plus full canonical hash-chain verify. Ordered unique dispatch/call/verdict per request, exact earlier two hashes/request/timestamp, all listed debit/call request facts and result provider/account/model/schema/NOT_CHECKED/times are correlated. ACCEPTED_CURRENT additionally requires original OK and receipt/observation within deadline; existing native result codec already requires nonempty answer and matching SHA. History attests original native writer disposition and does not reconstruct old current STATUS/nonce admission. Optional invocation must be unique by request or dispatch hash, original PROBE/probe-only/no decision scope, schema/provider/deadline/current native metadata constraints and actual strict ordering. Source joins unique earlier actual BrainAdminRecord/HUMAN TEST with unchanged digest or SIGNIN_START using the existing deterministic scope IDs and provider/account, with role/round/attempt/episode/symbol restrictions. Missing invocation or recognized source stays explicitly unqualified legacy DATA; missing verdict yields no accepted fact. No producer or readiness API is exposed."
+    },
+    {
+      "scope": "Snapshots/rebuild and no readiness restoration",
+      "refs": [
+        "src/trader/agent/brain/canary_history.py:221-246",
+        "src/trader/agent/brain/providers_state.py:101-159",
+        "tests/unit/brain/test_canary_verdict_runtime.py:139-163,217-246",
+        "tests/unit/brain/test_canary_verdict_journal.py:292-302,350-359"
+      ],
+      "result": "History follows the existing explicit-rebuild historical projection pattern. rebuild atomically publishes a verified full prefix and latches known inconsistent source. snapshot returns last completed rebuild after checking owner health; it is not a live-refreshed admission API. A future current scheduler consumer must take a fresh rebuild/new history and process ordered facts, and cannot reuse an old snapshot as fresh readiness. Source has no Runtime/STATUS/current-canary restoration, activation or switch operation. New controls cover reopen into a genuinely new Runtime with empty live session/status/canary sets and original generation0 acceptance without DECISION membership."
+    },
+    {
+      "scope": "Checkpoint/day roll/affected consumers",
+      "refs": [
+        "src/trader/agent/brain/journal.py:111-128,265-339,341-392",
+        "src/trader/agent/brain/providers_state.py:37-86",
+        "src/trader/agent/brain/budget.py:66-101,300-338",
+        "src/trader/agent/brain/accounts.py:411-483",
+        "src/trader/agent/brain/cycle.py:183-184",
+        "src/trader/agent/brain/pool.py:483-493",
+        "tests/unit/brain/test_canary_verdict_journal.py:194-234"
+      ],
+      "result": "Existing unchanged generic nonlegacy-kind detection routes new version1 kind to modern CHECKPOINT/version2. Modern kind counts include the new enum; day roll/reopen validates count/state digest through original code. Provider-state digest continues to select only native ProviderState rows; account/budget/pool/cycle projections parse the changed native reader and select their original known financial/lifecycle kinds. Source shows no extra debit/slot/refund/activation or state-digest contract edit. New real-journal control includes verdict/checkpoint/day roll/reopen and compares provider/account/budget behavior; actual broader reader-consumer and architecture gates remain necessary despite unchanged function AST."
+    },
+    {
+      "scope": "Revision6 vocabulary negative/release compatibility boundary",
+      "refs": [
+        "tests/unit/brain/test_canary_verdict_journal.py:150-191",
+        "src/trader_domain/brain_records.py:1640-1669"
+      ],
+      "result": "Negative control patches only an explicit frozen revision6 kind vocabulary DATA into the unchanged decoder and proves new kind UNKNOWN_KIND in that limited input model. It does not execute a deployed compiled old reader or qualify installer/rollback. Actual writer-release/reader capability/deployed rollback binding remains explicitly OPEN before any release that writes the new kind; compiled capability hash alone grants none."
+    },
+    {
+      "scope": "Literal controls and genuine fixture causality",
+      "refs": [
+        "tests/unit/brain/test_canary_verdict_runtime.py:43-304",
+        "tests/unit/brain/test_canary_verdict_journal.py:39-359",
+        "tests/unit/service/canary_status_fixture.py:114-285",
+        "tests/unit/service/brain_status_fixture.py:60-102",
+        "tests/unit/service/test_brain_canary_schedule.py:81-173"
+      ],
+      "result": "Independently parsed6 new runtime selectors/13 literal cases and8 journal selectors/26 literal cases, total14/39. Literal parametrize names exclude reserved request. Healthy path uses original actual Journal/Settings/Admin/current completed STATUS lifecycle/publisher/CoreInvocationProducer and an observed CALL_INVOKE before original receive. Protected-directory/HELLO/runner report/channel/clock identities are explicitly synthetic DATA; no native Core UID or CLI credential qualification is claimed. Cases cover correct/malformed/wrong echo/revoked/late/ABSTAIN, genuine generation0, fresh runtime replay, post-acceptance failure, cancel/expiry/no fabricated completion, unsolicited result, strict newkind/golden, hash-valid bad joins/order/duplicate/late, modern checkpoint/dayroll and closed journal."
+    }
+  ],
+  "independent_inverse_and_ast": {
+    "runtime": "Independently applied five narrowly specified literal reverse changes to current runtime bytes (imports, receive addition, return annotation, accepted return/new helper) and restored exact BASE hash72798aa539d167c73631a615bc4a056b9d452294ea0fcb574f1cea603836a174. Of122 old named functions only receive/_probe changed; sole new function _record_canary_verdict. _probe_current/_one/_expire/cancel and all other120 old named function ASTs exact.",
+    "records": "55 old named function ASTs exact; only new CanaryVerdictRecordV1._native_v1. Existing record class bodies/codec diff reviewed; original legacy tuple/golden payloads unchanged.",
+    "fixtures_tests": "Builders7 old functions: only sample_records changes by append. test_records33 old functions: only appended-kind enumeration expectation changes. test_record_v2 14 old functions: only reader revision/pair count expectations in2 functions change. Supplied inverse4 independently compared byte exact to preserved BASE; narrow subreview independently corroborates old17 sample/golden preservation.",
+    "limits": "No product imports, compile/static reruns, pytest collection, Docker/native/CLI/provider/paid actions or Git were performed by reviewer. AST and literal byte/hash analysis only."
+  },
+  "runtime_status": "Frozen author receipt says all39 runtime controls UNRUN. No later actual native/gate result was consumed by this review; current Root pre-gate/qualification remains its separate owner. Source review cannot replace it.",
+  "remaining_acceptance_debt": [
+    "Root current source-bound authoritative pre-gate, first meaningful39/native controls and affected reader/consumer/architecture gates with before/after archive identity; preserve any actual RED. No unchanged prior result is relabelled as current changed-reader acceptance.",
+    "Actual deployed writer/reader/rollback release capability binding before any production release that writes CANARY_VERDICT. Revision6 vocabulary DATA negative is expected incompatibility, not a compatibility pass.",
+    "Future scheduler/backoff failure chain must consume ordered fresh qualified history and original native busy/current STATUS/account/model/install/debt/budget authority. This bounded component implements no startup VERSION/STATUS producer, backoff retry/quota/idle timer or permission restoration.",
+    "Required phase mutation/native owner/deployment/release/verified merge and current HANDOFF/shared memory are Root-owned and remain outside this source-only disposition."
+  ],
+  "pair_review_preservation": "Separate prior Pair4+Root2 integrated V2 dde7ce718acc7f695073494c1b5d9587be9e6a391d92d022733b2f472ac38425 remains OPEN2; this verdict review neither supersedes nor closes it.",
+  "next": "Root preserve this one integrated CLOSED0 source-only review against exact56f48/735e, finish current gate/native/affected qualifications and keep actual release-reader debt OPEN. No source repair requested by this review.",
+  "performed": "Read exact saved proposal/checkpoint/proofs and leased sources/known fixtures/affected consumers; SHA256/literal/AST analysis; write only this ignored immutable cache evidence file. No source/docs/architecture/Git/tests/static/native/credentials/provider actions."
+}

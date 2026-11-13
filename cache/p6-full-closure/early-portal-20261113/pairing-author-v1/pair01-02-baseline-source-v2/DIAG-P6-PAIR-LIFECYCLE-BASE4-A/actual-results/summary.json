@@ -1,0 +1,89 @@
+{
+ "label": "DIAG-P6-PAIR-LIFECYCLE-BASE4-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+  "failed: tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup"
+ ],
+ "started_utc": "2026-11-13T11:19:22.358938+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 74080,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.9,
+   "tail": "{\"files\": 2504, \"directories\": 204, \"skipped\": 0}",
+   "files": 2504,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close",
+      "kind": "failed",
+      "fingerprint": "86727ca269e67a24579166845c5bc9734e4311a3f133ec821a7eb863d77a36bf",
+      "lines": [
+       "E           assert (1, 22) == (0, -1)",
+       "E",
+       "E             At index 0 diff: 1 != 0",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     0,",
+       "E             -     -1,",
+       "E             ?     -",
+       "E             +     1,",
+       "E             +     22,",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup",
+      "kind": "failed",
+      "fingerprint": "2cdf7d3d8ec9b97a42abec68e682d66b3198def128c03669fb6d81e132617e7a",
+      "lines": [
+       "E           assert (False, False, False, 1) == (True, True, True, 0)",
+       "E",
+       "E             At index 0 diff: False != True",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     True,",
+       "E             -     True,",
+       "E             -     True,",
+       "E             +     False,",
+       "E             +     False,",
+       "E             +     False,",
+       "E             -     0,",
+       "E             ?     ^",
+       "E             +     1,",
+       "E             ?     ^",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

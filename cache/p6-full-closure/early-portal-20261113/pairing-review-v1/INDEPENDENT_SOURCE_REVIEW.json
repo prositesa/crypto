@@ -1,0 +1,237 @@
+{
+  "schema": "p6.portal-pairing.integrated-nonauthor-source-review.v1",
+  "status": "OPEN2_SOURCE_ONLY_NO_RUNTIME_OR_NATIVE_ACCEPTANCE",
+  "reviewer": "/root/p6_transport_continuation (authorednoneofPair4)",
+  "source_head_reported_by_Root": "55596c6d63f497acac0e83afba924d6f8bd43c4e",
+  "checkpoint_sha256": "58767932e9551c82e260d7faa0ca29ad338a9881046a7ed9a8a2f728c3093a6c",
+  "source_proof_sha256": "4b0ff4c3ffa9a2abfe0fd3f7d68bef03240e92eca52bc439a758f6b0e77db817",
+  "source4_independently_byte_exact": {
+    "src/trader_domain/portal_pairing_wire.py": "290f4871b8a8f4b2489ab91cbf170c56dc5b16d740bcbef76327abe2b2b68e3a",
+    "src/trader_dash/pairing.py": "5df4714a5433ef1c511d0351b9e56eaaa295db3ec82293b2958320b34337a6d4",
+    "tests/unit/domain/test_portal_pairing_wire.py": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+    "tests/unit/dash/test_pairing.py": "5f42b76e7e5b605c2af1086a5a3cbb4f48f54920f4005f83393c1ae2a02e4964"
+  },
+  "original_device5_independently_byte_exact": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+  },
+  "additional_native_custody_inputs": {
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  "preflight_contract_sha256": "ce4a3fe2776b48b26fbea4706296164850464332bd70ddaa765bb51dadc3450d",
+  "source_contract_reviewed": [
+    {
+      "topic": "Closed operator wire/privacy",
+      "refs": [
+        "src/trader_domain/portal_pairing_wire.py:33-93,104-154"
+      ],
+      "disposition": "Nativev1/strictclosedcanonicalJSON; exactpair or64lowerhexunpair; unknown/duplicate/noncanonical/coerced/trailing/multiple/crossdirection rejected.1024BODY+4header cap exact. encodevalidatesrawdeclaredfieldsbeforewarn-errorserialization, codeoutofrepr/fixederror, no UID/auth/paired/browsercode/token/CSRF input."
+    },
+    {
+      "topic": "Native production binding and original mutation owner",
+      "refs": [
+        "src/trader_dash/pairing.py:65-92,109-142,333-365,448-460"
+      ],
+      "disposition": "ActualLinux real/effective/saveduid+gid1002 beforeendpointIO/admission/currentness. SameexactDeviceCustody/endpointobject,fixed/data/portal anchors1002tuple, originalnativeSystemClock/os.urandom boundary and exactoriginalissue_pairing/revoke definitions/code/globalbindings. No secondstore/issuingpolicy or callerDTO/nativepeerflag; originalDevice5held."
+    },
+    {
+      "topic": "Native peer/admission/one-attempt IO",
+      "refs": [
+        "src/trader_dash/pairing.py:85-92,296-315,368-377,418-446,463-504"
+      ],
+      "disposition": "ActualSO_PEERCRED1003beforeframeread/decode, samecredential+FDstamp beforedecode/mutation/privateencodedreply. Fouracceptedclientcap; one absolute1s loopdeadline acrossEOF/lockwait/reply; originaldurablecommit synchronouscanoutlastdeadline but nextcheck denieslateACK. No rollback/retry onlostreply; lockserializes originalissue/revoke+reply. Successfulactual1002/1003 path remainsunmeasured."
+    },
+    {
+      "topic": "Anchored endpoint and safe identity retirement",
+      "refs": [
+        "src/trader_dash/pairing.py:145-277"
+      ],
+      "disposition": "Parent1002:1004/0750 protectedancestor/path+FDchecks; socket1002:1004/0660, distinctkernelFD/pathinode retained. Existingfile/link/listenerrefused, noadoption; originaldevino checkseparatesownershipfrommetadatamodechangeonclose. ForeignreusedFDdetached ratherthanclosed. SameUID replacementbetweenbindandcapture remainsconditional/unmeasured, no arbitraryracefix/exploitclaim."
+    },
+    {
+      "topic": "Known and unknown error semantics",
+      "refs": [
+        "src/trader_dash/pairing.py:368-407,481-510,512-549"
+      ],
+      "disposition": "Expectedwire/peer/custody/IOerrorclosesrequestwithoutsuccess/retry; unknownworkerprimary retainedandnormallyraisedbywait/close; start/endpointclose primarycleanup fixednotes appropriate. Two specific lifecycle gaps below remain, not a general allPythonheap claim."
+    }
+  ],
+  "blocking_source_findings": [
+    {
+      "id": "PAIR-01",
+      "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+      "title": "Cancelled-before-entry worker leaves accepted socket through successful close",
+      "refs": [
+        "src/trader_dash/pairing.py:428-432",
+        "src/trader_dash/pairing.py:390-393",
+        "src/trader_dash/pairing.py:496-504",
+        "src/trader_dash/pairing.py:521-549"
+      ],
+      "cause": "_admit retainspeerin_clients then schedules_serve. A real workerTask may be cancelledwhilequeuedbeforeitscoroutinebodyeverstarts. Then _serve finally cannotrun; _done discardstaskandreturnsimmediatelyoncancelled. _finish_close onlygathers remainingtasks/closesendpoint, never retiresresidual_clients; it can set_closed andreturn success withacceptedpeerFDstillopen/mapretained. No actualauthoritybypass orfdreuseassumption required.",
+      "support": "Task cancellation-before-firststep injectsCancel via coroutine.throw beforebodycleanup; localPython314Lib/asyncio/tasks.py283-302 reviewed; source-onlysemanticreference, not targetruntime measurement.",
+      "causal_control": "On originaladmittedconnection, current-threadoriginal_admit code+self returnobserver cancelsitsnewactualworkerbeforefirststep; keepactual1002server/1003peer(nativefixture), no fakeUID/peer getter. Then originalclose mustretireacceptedFD/remove_clients/joinalltasks+ownedendpoint; captureallnativeoutcomesandrestoreobserver beforefinaloracles. Alternatively exactrealSocketpair/originalTask resource-onlyfixture may prove ownershipDATA, but it is not operatoradmissionqualification and mustnot fakeproductionUID1003.",
+      "smallest_required_behavior": "Retain explicitTask-to-peer ownership or equivalentdonecleanup independentof_serve entry; close mustsweep/join anyresidual ownedacceptedFDs usingtheiroriginalidentities andholdonretirementfailure. Do not dependsolelyoncoroutinefinally, GC ordefaultreadyqueueordering."
+    },
+    {
+      "id": "PAIR-02",
+      "status": "OPEN_SOURCE_ONLY_UNMEASURED",
+      "title": "Unknown listener-cleanup failure escapes done callback before primary failure notification",
+      "refs": [
+        "src/trader_dash/pairing.py:390-407",
+        "src/trader_dash/pairing.py:506-510",
+        "tests/unit/dash/test_pairing.py:170-198,260-292"
+      ],
+      "cause": "When workerhasanunexpectedprimary,_done storesittheninvokes_close_socket(listener). Only_EXPECTED iscaught. An unexpectedsecondarycleanupRuntimeError afteractualnativeclose propagatesoutofcallback beforecancel_acceptor/_stopped.set. Thus wait() canblockforever insteadofraisingstoredoriginalprimary, andeventloopreportssecondarycallbackerror. Existingunknownendpointcleanupcontrols exerciselater_finish_close, notthisearlier_done branch.",
+      "causal_control": "Useactualownedendpoint/listener andoriginalfailedTask. Wrap_close_socket solelyasfaultinjection: forwardoriginalnativeclose,thenraiseone retainedunexpectedcleanupRuntimeError forlisteneronly (no auth/peer spoof/flags). Captureloopcallbackexception andboundedwait outcome,restorehelper,then originalclose toretireendpoint beforefinaloracles. Requirewait raise exactworkerprimary plusfixedsecondarynote, withacceptorretired/no danglingtask. MechanicsDATA isdistinct fromactual1002/1003productionqualification.",
+      "smallest_required_behavior": "Retain originalworkerprimary,recordfixedsecondarycleanupdebt withoutprivatedata, and guarantee cancellation/notification in finallyevenunknowncleanupfails; do not turnunknowncleanupinto success or replaceprimary. No blanketcatcharoundauthentication/mutation."
+    }
+  ],
+  "controls": {
+    "literal_cases": 51,
+    "inventory": {
+      "tests/unit/domain/test_portal_pairing_wire.py": {
+        "literal_cases": 35,
+        "selectors": [
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_pair_request_and_private_reply_are_exact_canonical_roundtrips",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_exact_digest_revocation_reports_only_original_change",
+            "parameters": [
+              "changed"
+            ],
+            "literal_cases": 2
+          },
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals",
+            "parameters": [
+              "fields"
+            ],
+            "literal_cases": 12
+          },
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_noncanonical_duplicate_or_invalid_json_is_refused",
+            "parameters": [
+              "body"
+            ],
+            "literal_cases": 7
+          },
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_exact_length_and_cap_are_required",
+            "parameters": [
+              "frame"
+            ],
+            "literal_cases": 6
+          },
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_multiple_frames_and_cross_direction_verbs_are_refused",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_bypass_constructed_reply_is_revalidated_before_private_serialization",
+            "parameters": [
+              "field",
+              "value"
+            ],
+            "literal_cases": 5
+          },
+          {
+            "selector": "tests/unit/domain/test_portal_pairing_wire.py::test_encoder_rejects_wrong_model_type_and_header_boundary_is_exact",
+            "parameters": [],
+            "literal_cases": 1
+          }
+        ]
+      },
+      "tests/unit/dash/test_pairing.py": {
+        "literal_cases": 16,
+        "selectors": [
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_owned_endpoint_tracks_distinct_kernel_and_path_identities_and_retires",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_existing_endpoint_is_never_adopted_or_unlinked",
+            "parameters": [
+              "kind"
+            ],
+            "literal_cases": 3
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_real_non_deploy_kernel_peer_is_refused",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_one_original_frame_requires_eof_with_bounded_socket_io",
+            "parameters": [
+              "ending"
+            ],
+            "literal_cases": 4
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_production_start_rejects_actual_wrong_identity_before_endpoint_effect",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_actual_failed_worker_is_retained_and_rethrown_at_owned_shutdown",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_replaced_endpoint_refuses_and_foreign_path_survives_close",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_reused_listener_descriptor_is_never_closed_as_owned",
+            "parameters": [],
+            "literal_cases": 1
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_unknown_endpoint_cleanup_failure_preserves_the_actual_original_primary",
+            "parameters": [
+              "worker_first"
+            ],
+            "literal_cases": 2
+          },
+          {
+            "selector": "tests/unit/dash/test_pairing.py::test_changed_parent_metadata_holds_but_retires_the_original_directory_fd",
+            "parameters": [],
+            "literal_cases": 1
+          }
+        ]
+      }
+    },
+    "reserved_request": [],
+    "all_runtime": "UNRUN_BY_AUTHOR_AND_REVIEWER",
+    "coverage_limits": "Existing16Linuxmechanics coverendpoint/UIDnegative/EOF/errors/path/FDreuse/parentmetadata. No currentcase coversqueued-worker cancellation-before-entry orunknown_done listenercleanup. Real1002/1003positive,parallel4+serialmutation/lostreply/closecancel/nativefactory stillopen exactlyasauthorpacket."
+  },
+  "static_reused_not_rerun": {
+    "sha256": "b3aebd7ff801fcfc214167ff13b245d7da17dba75570065d5f90e8df67e48910",
+    "all_returncodes_zero": true,
+    "exact_source_before_after_held": true
+  },
+  "scope_grants": "Root alone owns exactSCOPE-NET/constructor/import registrations; no scanner/grant waiver reviewed or suppliedhere.",
+  "stdlib_semantic_reference": {
+    "path": "C:/Python314/Lib/asyncio/tasks.py",
+    "sha256": "3dc29324a51ba1d7a08b17c03a778b72dbb2921e66ee491f68cf6505837bc552",
+    "lines": "283-302; localsourceonlynotnativegate"
+  },
+  "qualification_limits": [
+    "Openfindings are sourcebranches,not executedRED/exploit/nativeoperatorproof. Source51controls allUNRUN, no pass/cureinferred fromstatic.",
+    "No arbitrary allPythonmemory/transitivemodule immutability claim. SameUID pathnameinterference conditional/unmeasured; no newheapguard scope.",
+    "SSH ForceCommandclient/IMAGErunpath/lifecycle/HTTP/TLS/CSRF/SSE/Core/defaults remainunhooked. Core7699PASS/Device3162PASS reportedelsewhere are separateboundedresults, not pairingacceptance."
+  ],
+  "review_operations": "Read/hash/AST exact4,base5,additionalClock/state andreceipts/localstdlibsource; onlythisignoredJSONwritten. No productimports/tests/source/Git/docs/architecture/native/Docker/SSH/credentials/provider/browser/operations.",
+  "delegation": "Bounded existingchildcodecsubreview followup refused agentthreadlimit; no childactive/progress claimed. Reviewer directlyreviewedall4.",
+  "next": "Rootpreserves55596/checkpoint002/static andthisoneintegratedOPEN2, assignssameauthor minimalownership/errornotification repair+causalcontrols, then delta review/healthycomponent+nativepositive/affectedgates. No phaseacceptance."
+}

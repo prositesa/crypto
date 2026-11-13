@@ -1,0 +1,65 @@
+{
+  "status": "FIRST_COHERENT_FOUR_NEW_FILES_COMPILE_AST_ONLY_STATIC_RUNTIME_UNRUN",
+  "lease": "Root8013d1a79 codex/p6-portal-request-admission",
+  "preflight_sha256": "8d049444d2966da3d29374925e84ee237bd3cf6d8dfe50dafdb50442c3bf3911",
+  "files": {
+    "src/trader_domain/portal_http_prelude.py": {
+      "sha256": "bd56d8c84dea0fc04fccb1c97b71eca466820047e46655e464641e601dd86c86",
+      "bytes": 3143
+    },
+    "src/trader_dash/security.py": {
+      "sha256": "647528476735e4e2a30d3fa5ba7487637564340ff84bea94eb30ffcf63fee937",
+      "bytes": 13809
+    },
+    "tests/unit/domain/test_portal_http_prelude.py": {
+      "sha256": "b0f3803eb3fbc7b5cfa800dfb9dd8c21ad1036639c6e85bb47bdda131cbd35ca",
+      "bytes": 4600
+    },
+    "tests/unit/dash/test_security.py": {
+      "sha256": "b239b13e185b0318b074da1025f9ae5d4cf76cee696a370ac348dae4e625673a",
+      "bytes": 9145
+    }
+  },
+  "original_kernel_custody_and_tests_pins": {
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "tests/unit/domain/test_portal_security.py": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130",
+    "tests/unit/domain/test_portal_devices.py": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "tests/unit/dash/test_device_sources.py": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0"
+  },
+  "selectors": {
+    "tests/unit/domain/test_portal_http_prelude.py": [
+      "test_original_missing_or_unpaired_is_pending_never_an_accepted_flag",
+      "test_original_grammar_and_first_refusal_are_delegated",
+      "test_exact_route_method_precedes_origin_after_host_client",
+      "test_each_closed_write_method_still_waits_for_actual_csrf",
+      "test_no_read_or_health_kind_can_bypass_the_write_only_boundary",
+      "test_original_full_plaintext_policy_remains_unchanged_and_refuses_none"
+    ],
+    "tests/unit/dash/test_security.py": [
+      "test_actual_pair_hash_and_ordinary_write_scope_without_persistent_seen",
+      "test_missing_unpaired_and_real_hash_mismatch_preserve_first_refusal",
+      "test_metadata_refuses_before_pair_state_or_entropy_changes",
+      "test_lost_raw_bootstrap_is_csrf_only_and_old_hash_becomes_invalid",
+      "test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write",
+      "test_revocation_inside_actual_scope_is_rechecked_before_private_completion",
+      "test_source_definition_replacement_is_refused_before_foreign_call",
+      "test_malformed_bounded_code_values_reach_original_global_attempt_counter"
+    ]
+  },
+  "known_refinements": [
+    "Make operation table immutable; add final actual hash-CSRF recheck immediately before private reply.",
+    "Avoid second refusal event when protected effect itself already raised its original AdmissionRefusedError; retain unexpected primary and one postcheck event.",
+    "Revalidate original policy constructor inputs before binding,without modifying old policy; inspect source currentness before delegate consumption.",
+    "Make all new parametrize values literal; source static Ruff/format/Mypy still UNRUN.",
+    "Add actual global-lockout/reissue,explicit bootstrap method/body refusal,expiry,protected revoke and unknown-primary restoration controls.",
+    "Event backlog is redacted bounded memory with overflow count; actual HTTP publisher/log sink and native request source still UNHOOKED."
+  ],
+  "runtime": "UNRUN_BY_AUTHOR",
+  "phase6_closed": false
+}

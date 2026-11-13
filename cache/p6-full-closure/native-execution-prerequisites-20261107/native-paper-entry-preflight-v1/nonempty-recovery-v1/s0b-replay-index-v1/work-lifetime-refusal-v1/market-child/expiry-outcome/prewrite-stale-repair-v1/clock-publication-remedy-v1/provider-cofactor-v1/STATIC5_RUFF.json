@@ -1,0 +1,65 @@
+{
+  "bytes": 74956,
+  "exit": 1,
+  "findings": [
+    {
+      "cell": null,
+      "code": "F821",
+      "end_location": {
+        "column": 26,
+        "row": 1410
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 19,
+        "row": 1410
+      },
+      "message": "Undefined name `raw_get`",
+      "name": "undefined-name",
+      "noqa_row": 1410,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 36,
+        "row": 1412
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 13,
+        "row": 1412
+      },
+      "message": "Private member accessed: `_provider_origin`",
+      "name": "private-member-access",
+      "noqa_row": 1412,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    },
+    {
+      "cell": null,
+      "code": "SLF001",
+      "end_location": {
+        "column": 62,
+        "row": 1412
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\clock_service.py",
+      "fix": null,
+      "location": {
+        "column": 38,
+        "row": 1412
+      },
+      "message": "Private member accessed: `_provider_binding`",
+      "name": "private-member-access",
+      "noqa_row": 1412,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+    }
+  ],
+  "sha256": "2c946ad3cb2cd8ef3c1ded4d676bcd9c8c0489f9594113e7343479e305d1455b",
+  "stderr": ""
+}

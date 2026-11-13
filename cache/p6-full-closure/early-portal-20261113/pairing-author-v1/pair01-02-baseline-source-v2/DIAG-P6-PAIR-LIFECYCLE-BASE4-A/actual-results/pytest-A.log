@@ -1,0 +1,259 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_portal_pairing_wire.py::test_pair_request_and_private_reply_are_exact_canonical_roundtrips tests/unit/dash/test_pairing.py::test_owned_endpoint_tracks_distinct_kernel_and_path_identities_and_retires tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_original_worker_cancelled_before_entry_retires_owned_peer_during_close __
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_worker_cancelled0')
+endpoint = <trader_dash.pairing._Endpoint object at 0x7cadfecdf890>
+
+    def test_original_worker_cancelled_before_entry_retires_owned_peer_during_close(
+        tmp_path: Path,
+        endpoint: pairing._Endpoint,
+    ) -> None:
+        async def run() -> None:
+            with _custody(tmp_path) as custody:
+                server = pairing.PortalPairingServer(custody)
+                listener = _resource_only_endpoint(server, endpoint)
+                first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+                before = original._dc_files(tmp_path / "custody-DATA")
+                task = _resource_only_worker(server, first)
+                # No await between actual Task creation and its cancellation. Its
+                # original coroutine has no chance to install its body/finally.
+                task.cancel()
+                try:
+                    with pytest.raises(asyncio.CancelledError):
+                        await task
+                    await server.close()
+                    observed = (len(server._clients), first.fileno())
+                    retired = (
+                        task.cancelled(),
+                        not server._tasks,
+                        listener.fileno(),
+                        endpoint.parent_fd,
+                        endpoint.path.exists(),
+                        server._closed,
+                    )
+                    after = original._dc_files(tmp_path / "custody-DATA")
+                finally:
+                    # Preserve the pre-repair leak oracle while retiring actual
+                    # fixture FDs before asserting it; never rely on GC cleanup.
+                    first.close()
+                    second.close()
+                assert before == after
+                assert retired == (True, True, -1, None, False, True)
+                assert not server._started
+                assert observed == (0, -1)
+    
+>       asyncio.run(run())
+
+tests/unit/dash/test_pairing.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _custody(tmp_path) as custody:
+            server = pairing.PortalPairingServer(custody)
+            listener = _resource_only_endpoint(server, endpoint)
+            first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+            before = original._dc_files(tmp_path / "custody-DATA")
+            task = _resource_only_worker(server, first)
+            # No await between actual Task creation and its cancellation. Its
+            # original coroutine has no chance to install its body/finally.
+            task.cancel()
+            try:
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                await server.close()
+                observed = (len(server._clients), first.fileno())
+                retired = (
+                    task.cancelled(),
+                    not server._tasks,
+                    listener.fileno(),
+                    endpoint.parent_fd,
+                    endpoint.path.exists(),
+                    server._closed,
+                )
+                after = original._dc_files(tmp_path / "custody-DATA")
+            finally:
+                # Preserve the pre-repair leak oracle while retiring actual
+                # fixture FDs before asserting it; never rely on GC cleanup.
+                first.close()
+                second.close()
+            assert before == after
+            assert retired == (True, True, -1, None, False, True)
+            assert not server._started
+>           assert observed == (0, -1)
+E           assert (1, 22) == (0, -1)
+E             
+E             At index 0 diff: 1 != 0
+E             
+E             Full diff:
+E               (
+E             -     0,
+E             -     -1,
+E             ?     -
+E             +     1,
+E             +     22,
+E               )
+
+tests/unit/dash/test_pairing.py:386: AssertionError
+_ test_done_listener_secondary_failure_notifies_original_primary_before_cleanup _
+
+tmp_path = PosixPath('/scratch/basetemp/test_done_listener_secondary_f0')
+endpoint = <trader_dash.pairing._Endpoint object at 0x7cadfe23bce0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cadfe23be10>
+
+    def test_done_listener_secondary_failure_notifies_original_primary_before_cleanup(
+        tmp_path: Path,
+        endpoint: pairing._Endpoint,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            with _custody(tmp_path) as custody:
+                server = pairing.PortalPairingServer(custody)
+                listener = _resource_only_endpoint(server, endpoint)
+                first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+                before = original._dc_files(tmp_path / "custody-DATA")
+                primary = RuntimeError("ORIGINAL_WORKER_FAILURE_DATA")
+                secondary = RuntimeError("ORIGINAL_LISTENER_CLEANUP_FAILURE_DATA")
+                server._acceptor = asyncio.create_task(server._accept())
+                server._acceptor.add_done_callback(server._done)
+                await asyncio.sleep(0)  # Actual original acceptor waits on its real listener.
+                acceptor = server._acceptor
+                try:
+                    snapshot, native_closed, original_calls = await _original_failed_worker_window(
+                        server,
+                        first,
+                        listener,
+                        primary,
+                        secondary,
+                        monkeypatch,
+                    )
+                    # The helper/fault injection is restored before native original
+                    # shutdown. Cleanup/accounting precedes the captured gap oracle.
+                    with pytest.raises(RuntimeError) as closing:
+                        await server.close()
+                    retired = (
+                        listener.fileno(),
+                        first.fileno(),
+                        endpoint.parent_fd,
+                        endpoint.path.exists(),
+                        len(server._clients),
+                        bool(server._tasks),
+                    )
+                    after = original._dc_files(tmp_path / "custody-DATA")
+                finally:
+                    first.close()
+                    second.close()
+                    if not server._closed:
+                        with pytest.raises(RuntimeError):
+                            await server.close()
+                assert closing.value is primary
+                assert acceptor.done()
+                assert before == after
+                assert retired == (-1, -1, None, False, 0, False)
+                assert native_closed == (-1,)
+                assert original_calls == ("ORIGINAL_FRAME_DATA",)
+                assert not server._started
+                assert snapshot == (True, True, True, 0)
+                assert "PAIRING_LISTENER_CLEANUP_HELD" in getattr(primary, "__notes__", ())
+    
+>       asyncio.run(run())
+
+tests/unit/dash/test_pairing.py:527: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _custody(tmp_path) as custody:
+            server = pairing.PortalPairingServer(custody)
+            listener = _resource_only_endpoint(server, endpoint)
+            first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+            before = original._dc_files(tmp_path / "custody-DATA")
+            primary = RuntimeError("ORIGINAL_WORKER_FAILURE_DATA")
+            secondary = RuntimeError("ORIGINAL_LISTENER_CLEANUP_FAILURE_DATA")
+            server._acceptor = asyncio.create_task(server._accept())
+            server._acceptor.add_done_callback(server._done)
+            await asyncio.sleep(0)  # Actual original acceptor waits on its real listener.
+            acceptor = server._acceptor
+            try:
+                snapshot, native_closed, original_calls = await _original_failed_worker_window(
+                    server,
+                    first,
+                    listener,
+                    primary,
+                    secondary,
+                    monkeypatch,
+                )
+                # The helper/fault injection is restored before native original
+                # shutdown. Cleanup/accounting precedes the captured gap oracle.
+                with pytest.raises(RuntimeError) as closing:
+                    await server.close()
+                retired = (
+                    listener.fileno(),
+                    first.fileno(),
+                    endpoint.parent_fd,
+                    endpoint.path.exists(),
+                    len(server._clients),
+                    bool(server._tasks),
+                )
+                after = original._dc_files(tmp_path / "custody-DATA")
+            finally:
+                first.close()
+                second.close()
+                if not server._closed:
+                    with pytest.raises(RuntimeError):
+                        await server.close()
+            assert closing.value is primary
+            assert acceptor.done()
+            assert before == after
+            assert retired == (-1, -1, None, False, 0, False)
+            assert native_closed == (-1,)
+            assert original_calls == ("ORIGINAL_FRAME_DATA",)
+            assert not server._started
+>           assert snapshot == (True, True, True, 0)
+E           assert (False, False, False, 1) == (True, True, True, 0)
+E             
+E             At index 0 diff: False != True
+E             
+E             Full diff:
+E               (
+E             -     True,
+E             -     True,
+E             -     True,
+E             +     False,
+E             +     False,
+E             +     False,
+E             -     0,
+E             ?     ^
+E             +     1,
+E             ?     ^
+E               )
+
+tests/unit/dash/test_pairing.py:524: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close
+FAILED tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup
+2 failed, 2 passed in 0.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T11:19:22.358938+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74080, "steps": {"snapshot": {"exit": 0, "seconds": 25.9, "tail": "{\"files\": 2504, \"directories\": 204, \"skipped\": 0}", "files": 2504, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_pairing.py::test_original_worker_cancelled_before_entry_retires_owned_peer_during_close", "kind": "failed", "fingerprint": "86727ca269e67a24579166845c5bc9734e4311a3f133ec821a7eb863d77a36bf", "lines": ["E           assert (1, 22) == (0, -1)", "E", "E             At index 0 diff: 1 != 0", "E", "E             Full diff:", "E               (", "E             -     0,", "E             -     -1,", "E             ?     -", "E             +     1,", "E             +     22,", "E               )"]}, {"id": "tests/unit/dash/test_pairing.py::test_done_listener_secondary_failure_notifies_original_primary_before_cleanup", "kind": "failed", "fingerprint": "2cdf7d3d8ec9b97a42abec68e682d66b3198def128c03669fb6d81e132617e7a", "lines": ["E           assert (False, False, False, 1) == (True, True, True, 0)", "E", "E             At index 0 diff: False != True", "E", "E             Full diff:", "E               (", "E             -     True,", "E             -     True,", "E             -     True,", "E             +     False,", "E             +     False,", "E             +     False,", "E             -     0,", "E             ?     ^", "E             +     1,", "E             ?     ^", "E               )"]}], "skips": {}, "skip_ids": {}}}}}

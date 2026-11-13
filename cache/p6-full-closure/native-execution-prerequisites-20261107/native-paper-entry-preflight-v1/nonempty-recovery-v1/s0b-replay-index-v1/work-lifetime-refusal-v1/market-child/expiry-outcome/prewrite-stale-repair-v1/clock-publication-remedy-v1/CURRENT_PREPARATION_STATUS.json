@@ -1,0 +1,35 @@
+{
+  "updated_utc": "2026-11-13T11:28:32.176346+00:00",
+  "source_status": "CURRENT_R1_SOURCE_REVIEW_OPEN_ONE_SESSION_LEAF",
+  "runtime": "UNRUN",
+  "independent_review": {
+    "file": "independent-final-r1/INDEPENDENT_FINAL_REVIEW.json",
+    "sha256": "0bd4ac135c953d828839c612b1f43b3835d89625347af63d200b9f812b0b4ea3",
+    "open": 1,
+    "other_findings_and_typing_delta": "CLOSED_BOUNDED_SOURCE_ONLY"
+  },
+  "mypy9": {
+    "status": "RED17_TEST_TYPING_PRESERVED",
+    "identity_qualified": true
+  },
+  "mypy10": {
+    "status": "PASS4",
+    "identity_qualified": true,
+    "receipt_sha256": "09f8ca294bdcac410de6906d0beab6e8cafda998df2be7ed70acb783c412fb7a",
+    "test": "candidate_primary_test_mypyfix.py",
+    "test_sha256": "c94eb89b078a239b8aec23fe441df7edcdabbff93eedb344e46bcb6056f332c5"
+  },
+  "immutable_delivery_r1": {
+    "src/trader/risk/memory_store.py": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "src/trader/risk/native_paper.py": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "src/trader/admin/ctl/clock_service.py": "8e6b7cf8dd16e061bb07d192c8eda05c020104f935be5721df0effe7c5d5b4d9",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "74430cb52f23f50c6799e71780ea499cdfd68ff41b9eabd80b1ad4b79d9dade0"
+  },
+  "current_physical_inputs": {
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/risk/native_paper.py": "0d167d2368c66e79b2fb89f7a33171a3164652629891a8c964886a9f0ee9c153",
+    "src/trader/admin/ctl/clock_service.py": "8d49723b221dcd0089897035771c3ee19ff4d907594ea999134dd077335d5441",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "a4838be44d42b8d778b4c7b27d893aaf4276e9565dcc2bb7850ed3946b7d4ee6"
+  },
+  "next": "Author exact original SessionLoan defining fence only after Root file release; cofactor postawait/session cleanup guard delta; frozen changed-delta review/static before Root integration"
+}

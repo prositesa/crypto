@@ -1,0 +1,12 @@
+273: E         Broken contracts
+274: E         ----------------
+275: E         
+276: E         AR-D-01: core sub-packages form no import cycle
+277: E         -----------------------------------------------
+278: E         
+279: E         No cycles are allowed in trader.
+280: E         It could be made acyclic by removing 1 dependency:
+281: E         
+282: E         - .store -> .adapters (1 import)
+283: E         
+284: E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).

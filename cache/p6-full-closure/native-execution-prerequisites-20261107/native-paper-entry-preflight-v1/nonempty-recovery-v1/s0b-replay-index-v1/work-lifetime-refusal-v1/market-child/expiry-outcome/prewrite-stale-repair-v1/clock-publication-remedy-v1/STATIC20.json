@@ -1,0 +1,278 @@
+[
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "7cf291be26f81fac7911f536c07bea3722cce90483f691c3e0f9617dc47c6bd1",
+    "stderr": "Found 74 errors (74 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/risk/memory_store.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "c122487dfce16668ebaa3df2f1c1f6a2a251309329c83996af6aa23c4b73b509",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "5bbe24aac540b3d43bd0e3b33c17c795f28443c596ab847f704bfb9172c9b5ad",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "check",
+    "exit": 1,
+    "sha256": "5bbe24aac540b3d43bd0e3b33c17c795f28443c596ab847f704bfb9172c9b5ad",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 39,
+          "row": 1383
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 1383
+        },
+        "message": "Too many statements (52 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1383,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 75,
+          "row": 1456
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    assert context.get() is None and reading.get() is False\n    assert not active\n",
+              "end_location": {
+                "column": 1,
+                "row": 1457
+              },
+              "location": {
+                "column": 1,
+                "row": 1456
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 5,
+          "row": 1456
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 1456,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 75,
+          "row": 1464
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    assert context.get() is None and reading.get() is False\n    assert not active\n",
+              "end_location": {
+                "column": 1,
+                "row": 1465
+              },
+              "location": {
+                "column": 1,
+                "row": 1464
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 5,
+          "row": 1464
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 1464,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "B009",
+        "end_location": {
+          "column": 59,
+          "row": 1521
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "source_module._copy_clock_snapshot",
+              "end_location": {
+                "column": 59,
+                "row": 1521
+              },
+              "location": {
+                "column": 13,
+                "row": 1521
+              }
+            }
+          ],
+          "message": "Replace `getattr` with attribute access"
+        },
+        "location": {
+          "column": 13,
+          "row": 1521
+        },
+        "message": "Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.",
+        "name": "get-attr-with-constant",
+        "noqa_row": 1521,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/get-attr-with-constant"
+      },
+      {
+        "cell": null,
+        "code": "B009",
+        "end_location": {
+          "column": 87,
+          "row": 1524
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "source_module._copy_clock_view",
+              "end_location": {
+                "column": 87,
+                "row": 1524
+              },
+              "location": {
+                "column": 45,
+                "row": 1524
+              }
+            }
+          ],
+          "message": "Replace `getattr` with attribute access"
+        },
+        "location": {
+          "column": 45,
+          "row": 1524
+        },
+        "message": "Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.",
+        "name": "get-attr-with-constant",
+        "noqa_row": 1524,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/get-attr-with-constant"
+      }
+    ]
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "5bbe24aac540b3d43bd0e3b33c17c795f28443c596ab847f704bfb9172c9b5ad",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/admin/ctl/clock_service.py",
+    "action": "style",
+    "exit": 0,
+    "sha256": "8e6b7cf8dd16e061bb07d192c8eda05c020104f935be5721df0effe7c5d5b4d9",
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/admin/ctl/clock_service.py",
+    "action": "format",
+    "exit": 0,
+    "sha256": "8e6b7cf8dd16e061bb07d192c8eda05c020104f935be5721df0effe7c5d5b4d9",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/admin/ctl/clock_service.py",
+    "action": "check",
+    "exit": 0,
+    "sha256": "8e6b7cf8dd16e061bb07d192c8eda05c020104f935be5721df0effe7c5d5b4d9",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/admin/ctl/clock_service.py",
+    "action": "format_check",
+    "exit": 0,
+    "sha256": "8e6b7cf8dd16e061bb07d192c8eda05c020104f935be5721df0effe7c5d5b4d9",
+    "stderr": ""
+  }
+]

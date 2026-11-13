@@ -775,32 +775,49 @@ def _decode_current_status(
     profile.require_ready()
     try:
         row = json.loads(
-            raw.decode("ascii"), object_pairs_hook=_pairs,
-            parse_float=_number, parse_constant=_number,
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_number,
+            parse_constant=_number,
         )
     except (ValueError, UnicodeError, RecursionError):
         raise _refuse() from None
     fields = _COMMON | {
-        "purpose", "account_add_record_hash", "activation_record_hash",
-        "context_generation", "stable_installation_sha256",
-        "observed_installation_sha256", "operation_id",
+        "purpose",
+        "account_add_record_hash",
+        "activation_record_hash",
+        "context_generation",
+        "stable_installation_sha256",
+        "observed_installation_sha256",
+        "operation_id",
     }
     if type(row) is not dict or set(row) != fields or _canonical(row) != raw:
         raise _refuse()
-    issued, expires, generation = row["issued_mono_ns"], row["expires_mono_ns"], row["context_generation"]
+    issued, expires, generation = (
+        row["issued_mono_ns"],
+        row["expires_mono_ns"],
+        row["context_generation"],
+    )
     if (
         row["format"] != "brain.account-current-status-context.v1"
-        or type(row["purpose"]) is not str or row["purpose"] != "STARTUP"
-        or type(row["provider_id"]) is not str or row["provider_id"] != profile.provider
-        or type(row["runner_uid"]) is not int or row["runner_uid"] != profile.runner_uid
+        or type(row["purpose"]) is not str
+        or row["purpose"] != "STARTUP"
+        or type(row["provider_id"]) is not str
+        or row["provider_id"] != profile.provider
+        or type(row["runner_uid"]) is not int
+        or row["runner_uid"] != profile.runner_uid
         or row["account_id"] != request.account_id
         or row["operation_id"] != request.operation_id
         or hashlib.sha256(raw).hexdigest() != request.context_sha256
-        or row["boot_id"] != stamp.boot_id or row["time_namespace"] != stamp.time_namespace
-        or type(clock_ns) is not int or type(issued) is not int or type(expires) is not int
+        or row["boot_id"] != stamp.boot_id
+        or row["time_namespace"] != stamp.time_namespace
+        or type(clock_ns) is not int
+        or type(issued) is not int
+        or type(expires) is not int
         or not 0 <= issued <= clock_ns < expires <= _MAX_NS
         or not 0 < expires - issued <= _MAX_LIFETIME_NS
-        or type(generation) is not int or not 1 <= generation <= _MAX_NS
+        or type(generation) is not int
+        or not 1 <= generation <= _MAX_NS
         or not _matches(row["account_add_record_hash"], _SHA)
         or not _matches(row["activation_record_hash"], _SHA)
         or not _matches(row["stable_installation_sha256"], _SHA)
@@ -811,19 +828,39 @@ def _decode_current_status(
     identity = {
         "format": "brain.current-account-status/v1",
         "provider": row["provider_id"],
-        **{key: row[key] for key in (
-            "purpose", "account_id", "account_add_record_hash", "activation_record_hash",
-            "context_generation", "start_nonce", "boot_id", "time_namespace",
-            "stable_installation_sha256",
-        )},
+        **{
+            key: row[key]
+            for key in (
+                "purpose",
+                "account_id",
+                "account_add_record_hash",
+                "activation_record_hash",
+                "context_generation",
+                "start_nonce",
+                "boot_id",
+                "time_namespace",
+                "stable_installation_sha256",
+            )
+        },
     }
     if hashlib.sha256(_canonical(identity)[:-1]).hexdigest() != request.operation_id:
         raise _refuse()
     binding = StatusBindingV2(
-        profile.provider, profile.runner_uid, profile.cli_uid, request,
-        issued, expires, stamp.boot_id, stamp.time_namespace, row["start_nonce"],
-        row["purpose"], row["account_add_record_hash"], row["activation_record_hash"],
-        generation, row["stable_installation_sha256"], row["observed_installation_sha256"],
+        profile.provider,
+        profile.runner_uid,
+        profile.cli_uid,
+        request,
+        issued,
+        expires,
+        stamp.boot_id,
+        stamp.time_namespace,
+        row["start_nonce"],
+        row["purpose"],
+        row["account_add_record_hash"],
+        row["activation_record_hash"],
+        generation,
+        row["stable_installation_sha256"],
+        row["observed_installation_sha256"],
     )
     validate_status_binding_v2(binding, profile, request)
     return binding

@@ -86,14 +86,18 @@ def match_status_v2(
     profile, check, binding, stamp = inputs.profile, inputs.check, inputs.binding, inputs.now_ns
     validate_status_binding_v2(binding, profile, check)
     release = _object(inputs.release)
-    stable = hashlib.sha256(canonical({
-        "format": "brain.current-status-installation/v1",
-        "release": release,
-        "provider_id": profile.provider,
-        "runner_uid": profile.runner_uid,
-        "cli_version": profile.version,
-        "tree_sha256": profile.tree_sha256,
-    })).hexdigest()
+    stable = hashlib.sha256(
+        canonical(
+            {
+                "format": "brain.current-status-installation/v1",
+                "release": release,
+                "provider_id": profile.provider,
+                "runner_uid": profile.runner_uid,
+                "cli_version": profile.version,
+                "tree_sha256": profile.tree_sha256,
+            }
+        )
+    ).hexdigest()
     require(condition=stable == binding.stable_installation_sha256)
     expected: dict[str, object] = {
         "provider_id": profile.provider,
@@ -120,10 +124,13 @@ def match_status_v2(
     )
     measured = row["measured_mono_ns"]
     require(
-        condition=type(stamp) is int and type(measured) is int
+        condition=type(stamp) is int
+        and type(measured) is int
         and 0 <= measured <= stamp < binding.expires_mono_ns
         and stamp - measured <= 300000 * 1_000_000
     )
-    result = StatusCodeIdentity(profile.provider, profile.runner_uid, profile.version, profile.tree_sha256)
+    result = StatusCodeIdentity(
+        profile.provider, profile.runner_uid, profile.version, cast("str", profile.tree_sha256)
+    )
     result.check(profile)
     return result, canonical(expected), cast("int", measured)

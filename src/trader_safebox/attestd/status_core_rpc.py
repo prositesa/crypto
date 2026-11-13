@@ -24,7 +24,10 @@ from trader_safebox.attestd.status_current_wire import (
 )
 
 if TYPE_CHECKING:
-    from trader_safebox.attestd.status_protocol import AccountStatusRequestV1, AccountStatusRequestV2
+    from trader_safebox.attestd.status_protocol import (
+        AccountStatusRequestV1,
+        AccountStatusRequestV2,
+    )
     from trader_safebox.vault.clock import Clock
 _TIMEOUT_MS = 5000
 

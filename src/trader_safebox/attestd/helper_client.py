@@ -1554,7 +1554,6 @@ class HelperClient:
 
         return await self._start(data, HandoffKind.CALL, duration, revalidate)
 
-
     async def start_current_status(
         self,
         profile: LaunchProfile,

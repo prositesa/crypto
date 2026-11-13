@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict
 from typing import cast
 
@@ -65,6 +66,11 @@ def encode_request_v2(
     require(condition=type(check) is AccountStatusRequestV2)
     check.__post_init__()
     require(condition=all(type(value) is str for value in (provider, start_nonce, nonce)))
+    require(
+        condition=re.fullmatch(r"[a-z][a-z0-9_]{0,31}", provider) is not None
+        and re.fullmatch(r"[0-9a-f]{32}", start_nonce) is not None
+        and re.fullmatch(r"[0-9a-f]{32}", nonce) is not None
+    )
     result = canonical(
         {
             "format": "brain.status-current.request.v2",
@@ -84,7 +90,9 @@ def decode_reply_v2(payload: bytes, nonce: str) -> dict[str, object]:
     require(
         condition=set(value) == {"format", "nonce", "identity"}
         and value["format"] == "brain.status-current.reply.v2"
-        and type(value["nonce"]) is str and value["nonce"] == nonce
+        and type(value["nonce"]) is str
+        and value["nonce"] == nonce
         and type(value["identity"]) is dict
+        and canonical(value) == payload
     )
     return cast("dict[str, object]", value["identity"])

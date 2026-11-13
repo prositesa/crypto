@@ -32,6 +32,7 @@ native = once(native, "    async def commit_system_async(self, system: object) -
 native = once(native, ") -> _NativePaperJournalInput | _NativePaperObservedInput:\n", ") -> _NativePaperJournalInput | _NativePaperObservedInput | _NativePaperQueryInput:\n    if type(loan) is _QUERY_INPUT_CLASS:\n        return _check_native_paper_query(loan, caller=caller, current=current)\n")
 native = once(native, "def _finish_native_paper_journal(loan: object) -> None:\n", "def _finish_native_paper_journal(loan: object) -> None:\n    if type(loan) is _QUERY_INPUT_CLASS:\n        query_captured = _check_native_paper_query(loan, caller=False, current=False)\n        del _QUERY_INPUTS[query_captured]\n        return\n")
 native = once(native, '        "commit_primary_observed_async",\n', '        "commit_primary_observed_async",\n        "commit_primary_query_async",\n')
+native = once(native, '        "_cleanup_owned",\n', '        "_cleanup_owned",\n        "native_query_boot",\n')
 native = once(native, '        ("_native_primary_observed_value", False),\n', '        ("_native_primary_observed_value", False),\n        ("_native_primary_query_value", False),\n        ("_publish_native_primary_query", True),\n        ("_primary_read_check", True),\n        ("_read_native_primary_stage", True),\n        ("_native_primary_query_plan", True),\n        ("_primary_query_source", True),\n        ("_native_primary_stage_debts", True),\n        ("_primary_query_saved", True),\n')
 
 store = once(store, "from trader_domain.exec_ids import DispatchPurpose\n", "from trader_domain.exec_ids import DispatchKey, DispatchPurpose\n")
@@ -47,12 +48,13 @@ query_arm = '''        if type(captured) is _NativePaperQueryInput:
             if type(backend) is not NativePaperBackend:
                 raise RepositoryError("PAPER_PRIMARY_ORIGINAL_BACKEND_REQUIRED")
             NativePaperBackend.check_metadata(backend)
-            for name, original, _code, _globals, bound in backend._issuer.economic:  # noqa: SLF001 -- Fixed original issuer methods, not dynamic publisher authority.
+            for name, _original, _code, _globals, bound in backend._issuer.economic:  # noqa: SLF001 -- Fixed original issuer methods, not dynamic publisher authority.
                 if name == "_publish_native_primary_query" and bound:
                     break
             else:
                 raise RepositoryError("PAPER_PRIMARY_ORIGINAL_QUERY_PUBLISHER_REQUIRED")
-            return cast("PaperObservedCalculation", original(self, work, captured))
+            query_result: PaperObservedCalculation = _original(self, work, captured)
+            return query_result
 '''
 store = once(store, "        if type(captured) is _NativePaperObservedInput:\n", query_arm + "        if type(captured) is _NativePaperObservedInput:\n")
 store = once(store, "    def _publish_native_primary_observed(", (E / "query_store_methods.py.txt").read_text(encoding="utf-8") + "\n    def _publish_native_primary_observed(")
@@ -92,6 +94,9 @@ runtime = once(runtime, "    def _retain(self) -> None:\n", runtime_methods + " 
 source_name = "src/trader/sys/service/paper_financial_source.py"
 source = load(source_name)
 source = once(source, "from hashlib import sha256\n", "from hashlib import sha256\nfrom threading import Lock\n")
+source = once(source, "from trader.store.repos.paper_risk import PaperRiskPublication\n", "from trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError, PaperRiskPublication\n")
+source = once(source, "from trader_domain.venues import InstrumentKey, VenueId\n", "from trader_domain.outcomes import OutcomeClass\nfrom trader_domain.venues import InstrumentKey, VenueId\n")
+source = once(source, "_PRIMARY_CAPTURE_FIELDS = (\n", "_PRIMARY_ORDER_NOT_FOUND_CODE = -2013\n\n_PRIMARY_CAPTURE_FIELDS = (\n")
 source = once(source, "    from collections.abc import ", "    from collections.abc import Awaitable, ")
 source = once(source, "    from trader.risk.paper_prepared import _RuntimeMetadata\n", "    from trader.risk.paper_prepared import _RuntimeMetadata\n    from trader_domain.risk_inputs import NativePaperSourceV2\n")
 source = once(source, "from trader.config.settings import Settings\nfrom trader.execution.dispatch import (\n", "from trader.config.settings import Settings\nfrom trader.execution.tools import query_order as _query_order\nfrom trader.execution.dispatch import (\n")
@@ -126,4 +131,16 @@ source = once(source, '        binding = origin.bound[0]\n        operating_task
 source = once(source, '        for binding in origin.bound:\n            for operating_pending, _witness in binding.operating_pending.values():\n', '        for binding in origin.bound:\n            life = binding.primary\n            if life is not None:\n                life.revoked = True\n                for key in life.keys.values():\n                    with key.lock:\n                        key.revoked = True\n                retained = retained or bool(life.tasks or life.errors or any(\n                    key.loan is not None or key.capture is not None for key in life.keys.values()\n                ))\n            for operating_pending, _witness in binding.operating_pending.values():\n')
 
 outputs.update({np_name:native,risk_name:risk,store_name:store,runtime_name:runtime,source_name:source})
+records_name = "src/trader/sys/service/paper_order_records.py"
+records = load(records_name)
+records = once(records, "def _engine(actor: object, owner: _ActorOwner) -> ExecEngine:\n", '''def native_query_boot(records: NativePaperOrderRecords) -> str:
+    """Original registered engine boot; DATA equality cannot bind an engine."""
+    owner = _cleanup_owned(records)
+    engine = _engine(records, owner)
+    return engine._boot_id
+
+
+def _engine(actor: object, owner: _ActorOwner) -> ExecEngine:
+''')
+outputs[records_name] = records
 exec(compile((E / "assemble_boot_custody.py").read_text(encoding="utf-8"), str(E / "assemble_boot_custody.py"), "exec"))

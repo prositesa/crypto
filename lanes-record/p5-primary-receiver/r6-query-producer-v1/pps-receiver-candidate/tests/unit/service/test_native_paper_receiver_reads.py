@@ -10,6 +10,7 @@ import asyncio
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from hashlib import sha256
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -22,20 +23,28 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import BTC
 from tests.unit.service.test_native_paper_initial_state import physical_census
 from trader.adapters.paper.venue import PaperVenue
 from trader.execution.engine import ExecStatus
+from trader.risk import native_paper
+from trader.risk.memory_store import InvalidCommit
 from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper_risk import PaperRiskEvent
 from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service import paper_protection_source as defining_reads
 from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_machine import OrderState
+from trader_domain.exec_machine import EffectKind, OrderState
+from trader_domain.paper_ports import encode_transition
 from trader_domain.venue_models import VenueResult
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from types import CodeType, FrameType
 
-    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.risk.native_paper import NativePaperMachineSnapshot
+    from trader.store.connection import WriterConnection
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
+    from trader_domain.paper_ports import PaperSaved
 
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -204,10 +213,23 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
             assert report.order_state is OrderState.ACKED
             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             source = active.case.financial
+            machine = active.case.owner.machine_snapshot()
+            record = actual.records.record(key)
+            assert record is not None
+            saved = await active.case.paper.owner.run(
+                lambda _writer: active.case.paper.latest(record.scope)
+            )
+            assert saved is not None
+            debts = await actual.records.pending_primary_effects(deadline_ns=deadline)
+            assert any(
+                effect.kind is EffectKind.VERIFY_ORDER for debt in debts for effect in debt.effects
+            )
             receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
             keys = await receiver.open(deadline_ns=deadline)
             assert key in keys
             assert not defining_reads._RECEIVER_QUERIES
+            with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"):
+                defining_reads._require_receiver_idle(source)
             with _observe_receiver_read(source) as seen:
                 await receiver.verify(key)
             assert len(seen.loans) == len(seen.results) == len(seen.scopes) == 1
@@ -216,5 +238,59 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
             assert not defining_reads._RECEIVER_QUERIES
             assert not active.case.owner._works
             assert not active.case.paper._native_journal_sources
+            await _assert_actual_query_publication(
+                active.case, key, saved, machine, actual.engine._boot_id, deadline
+            )
+            assert await actual.records.pending_primary_effects(deadline_ns=deadline) == debts
+            terminal = await receiver.finish()
+            assert terminal.state == "HELD"
+            assert terminal.remaining == debts
+            defining_reads._require_receiver_idle(source)
 
     asyncio.run(scenario())
+
+
+async def _assert_actual_query_publication(
+    case: InitialCase,
+    key: DispatchKey,
+    served: PaperSaved,
+    before: NativePaperMachineSnapshot,
+    boot_id: str,
+    deadline_ns: int,
+) -> None:
+    def read(writer: WriterConnection) -> None:
+        with writer.read_budget(case.paper._primary_read_check(writer, deadline_ns)):
+            case.paper._sync(writer, case.paper._financial_scopes)
+            journal = case.paper._risk
+            assert journal is not None
+            queries = journal.verified_queries(writer, key)
+            assert len(queries) == 1
+            query = queries[0]
+            assert query.dispatch_key == key
+            assert query.event.sequence > served.sequence
+            value = PaperRiskEvent.from_bytes(canonical_bytes(query.event.payload))
+            assert value.plan_origin_json is not None
+            origin = native_paper._primary_query_data(value.plan_origin_json)
+            assert origin["head_publication_id"] == before.publication_id
+            assert origin["served_event_id"] == served.event_id
+            assert origin["served_audit_sequence"] == served.audit_sequence
+            assert origin["served_sequence"] == served.sequence
+            assert origin["served_revision"] == served.revision
+            assert (
+                origin["served_transition_sha256"]
+                == sha256(encode_transition(served.transition)).hexdigest()
+            )
+            assert origin["observed_boot_id"] == boot_id
+            assert origin["dispatch_json"] == dict(before.dispatches)[key]
+            current = case.owner.machine_snapshot()
+            assert current.publication_id == query.event.event_id
+            assert value.parent_publication_id == before.publication_id
+            assert (
+                value.order_previous_sha256
+                == sha256(dict(before.orders)[key].encode("ascii")).hexdigest()
+            )
+            assert value.order_json == dict(current.orders)[key]
+            assert current.dispatches == before.dispatches
+            assert current.dispatch_states == before.dispatch_states
+
+    await case.paper.owner.run(read)

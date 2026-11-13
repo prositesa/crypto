@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-noop-ab579-a",
+ "label": "DIAG-NOOP-AB579-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-NOOP-AB579-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T06:28:00Z",
+  "head": "ab5796184ea3c63c5dd84f06255a48e1cc6b5fe2",
+  "tree": "4e71704cb1f31cf04d17e79117c5d0a1b57ab17c",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "e4e39f0969adf42dcb9926558fcd9110c887bcd53b8fd789f21666fdb4d466f3"
+ },
+ "after": {
+  "utc": "2026-11-13T06:29:05Z",
+  "head": "ab5796184ea3c63c5dd84f06255a48e1cc6b5fe2",
+  "tree": "4e71704cb1f31cf04d17e79117c5d0a1b57ab17c",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "e4e39f0969adf42dcb9926558fcd9110c887bcd53b8fd789f21666fdb4d466f3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-NOOP-AB579-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

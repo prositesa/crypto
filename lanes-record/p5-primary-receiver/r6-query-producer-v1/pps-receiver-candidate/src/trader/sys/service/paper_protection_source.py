@@ -917,6 +917,7 @@ async def begin_stage(
         or desk._checkpoint_owner is not binding.records
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OBSERVED_ORIGIN_REQUIRED")
+    _require_receiver_idle(binding.source)
     stage = _ProtectionStage(binding, caller, origin, deadline_ns, None, desk)
     _STAGES[id(stage)] = stage, binding, caller, origin, deadline_ns, desk, None
     binding.stages[caller] = stage
@@ -1464,6 +1465,13 @@ def _receiver_current(scope: _ReceiverQuery) -> _PrimaryReadLoan:
     loan = _receiver_loan(scope)
     source_module.NativePaperFinancialSource.primary_read_loan_current(scope.source, loan)
     return loan
+
+
+def _require_receiver_idle(source: NativePaperFinancialSource) -> None:
+    _originals()
+    source_module._CHECK_SOURCE(source)
+    if source_module.NativePaperFinancialSource.primary_stage_active(source):
+        raise InvalidCommit("PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE")
 
 
 def receiver_reads(source: NativePaperFinancialSource, captured: object) -> ProtectionReads:

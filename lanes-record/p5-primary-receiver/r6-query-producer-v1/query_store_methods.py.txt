@@ -78,12 +78,13 @@
         NativePaperBackend.check_metadata(backend)
         issuer = backend._issuer  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
         issuer.canonical(current=False)
-        for name, capture, _code, _globals, _bound in issuer.economic:
+        for name, _capture, _code, _globals, _bound in issuer.economic:
             if name == "_native_journal_source":
                 break
         else:
             raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")
-        return cast("NativePaperSourceV2", capture(self, journal, writer, cut))
+        source: NativePaperSourceV2 = _capture(self, journal, writer, cut)
+        return source
 
     def _native_primary_stage_debts(self, writer: WriterConnection, *, deadline_ns: int) -> tuple[PaperPrimaryEffectDebt, ...]:
         if writer.transaction_active:
@@ -95,7 +96,7 @@
                 raise AuditIntegrityError("PAPER_PRIMARY_STAGE_NATIVE_HISTORY_REQUIRED")
             return journal.primary_effects_pending(writer, current)
 
-    def _publish_native_primary_query(  # noqa: PLR0915 -- One original Writer FULL and physical-result accounting boundary.
+    def _publish_native_primary_query(  # noqa: C901, PLR0915 -- One original Writer FULL and physical-result accounting boundary.
         self, work: NativePaperWork, captured: _NativePaperQueryInput,
     ) -> PaperObservedCalculation:
         """Same owned Writer FULL for one authenticated QUERY, without a venue write."""
@@ -116,7 +117,7 @@
             check = self._primary_read_check(writer, captured.deadline_ns)
             with writer.read_budget(check):
                 self._sync(writer, self._financial_scopes)
-                before = self._fingerprint(writer)
+                before, trusted = self._fingerprint(writer), self._trust
                 journal, current, cut = self._risk, self._risk_publication, self._financial_cut
                 if journal is None or current is None or cut is None:
                     raise RepositoryError("PAPER_JOURNAL_CURRENT_PUBLICATION_REQUIRED")
@@ -162,7 +163,6 @@
                     )
             post_source: NativePaperSourceV2 | None = None
             post_error: BaseException | None = None
-            self._trust = None
             try:
                 issuer = work._capture.backend._issuer  # noqa: SLF001 -- Same original NativeWork/issuer/journal custody.
                 issuer.canonical(current=False)
@@ -172,6 +172,14 @@
                 else:
                     raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve actual post-FULL refusal through committed accounting.
                 with writer.read_budget(check):
+                    after = self._fingerprint(writer)
+                    if (
+                        trusted is not None and self._trust is trusted and trusted.writer() is writer
+                        and trusted.fingerprint == before and after[1] == before[1]
+                    ):
+                        self._trust = _Trust(weakref.ref(writer), after)
+                    else:
+                        self._trust = None
                     self._sync(writer, self._financial_scopes)
                     post_cut = self._financial_cut
                     if post_cut is None:

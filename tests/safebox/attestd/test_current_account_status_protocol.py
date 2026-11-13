@@ -1,4 +1,7 @@
-"""Explicit local STATUS string-version2 DATA; original execution routing stays held."""
+"""Exact STATUS string-version2 DATA and closed family routing.
+
+Native operation custody and execution acceptance are separate.
+"""
 
 import hashlib
 import json
@@ -8,7 +11,7 @@ import pytest
 
 from trader_safebox.attestd import status_protocol as status
 from trader_safebox.attestd.helper_client import TerminalReceipt
-from trader_safebox.attestd.protocol import ProtocolError, decode_request
+from trader_safebox.attestd.protocol import decode_request
 
 _ACCOUNT = "acc_" + "0" * 26
 _SESSION = "sgn_" + "1" * 26
@@ -51,7 +54,7 @@ def _reply(kind: Kind) -> status.StatusOutputV2 | status.StatusRefusedV2:
     )
 
 
-def test_request_is_exact_no_sid_data_and_generic_execution_router_stays_unhooked() -> None:
+def test_request_is_exact_no_sid_data_and_generic_router_dispatches_closed_v2() -> None:
     value = _request()
     raw = status.encode_status_request_v2(value)
     expected = _canonical(
@@ -74,8 +77,9 @@ def test_request_is_exact_no_sid_data_and_generic_execution_router_stays_unhooke
     }
     with pytest.raises(status.StatusProtocolError):
         status.decode_status_request(raw)
-    with pytest.raises(ProtocolError):
-        decode_request(raw)
+    decoded = decode_request(raw)
+    assert type(decoded) is status.AccountStatusRequestV2
+    assert decoded == value
 
 
 @pytest.mark.parametrize("kind", ["output", "refused"])

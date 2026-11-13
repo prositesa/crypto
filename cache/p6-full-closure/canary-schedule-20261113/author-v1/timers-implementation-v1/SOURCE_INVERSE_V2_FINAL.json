@@ -1,0 +1,66 @@
+{
+  "status": "PASS_SOURCE_ONLY",
+  "source": {
+    "src/trader/sys/service/brain_canary_schedule.py": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+    "tests/unit/service/test_brain_canary_backoff.py": "43c26ca17fb725c131b785915c4fc8c43bf939e61cf3f9aa07bf39c3ae220400",
+    "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+    "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+  },
+  "inverse": {
+    "src/trader/agent/brain/budget.py": {
+      "old_sha256": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "whole_byte_inverse": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "whole_old_AST_inverse_exact": true,
+      "all_old_functions_byte_and_AST_exact": true
+    },
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "old_sha256": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "whole_byte_inverse": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "whole_old_AST_inverse_exact": true,
+      "changed_old_functions": [
+        "__init__",
+        "_available",
+        "_consider",
+        "_pump",
+        "_submit",
+        "check_binding",
+        "consume"
+      ],
+      "new_functions": [
+        "_arm",
+        "_consume_provider",
+        "_old_receipt",
+        "_scheduled",
+        "_wait"
+      ],
+      "all_other_original_functions_byte_and_AST_exact": true,
+      "original_busy_start_close_beginclose_unchanged": true
+    }
+  },
+  "fixed_original_inputs": {
+    "src/trader/agent/brain/canary_history.py": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+    "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+    "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+    "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+    "src/trader/sys/service/brain_canary.py": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+    "src/trader/sys/service/brain_admin.py": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader_domain/brain_ids.py": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "tests/unit/service/test_brain_canary_schedule.py": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+    "tests/unit/brain/test_canary_trigger_ids.py": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+    "tests/unit/brain/test_canary_verdict_runtime.py": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+    "tests/unit/brain/test_canary_verdict_journal.py": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+    "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41"
+  },
+  "original25_and39": "BYTE_EXACT",
+  "runtime": "UNRUN"
+}

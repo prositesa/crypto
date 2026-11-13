@@ -51,6 +51,7 @@ def _make_primary_query_completion_access() -> tuple[
                 return None
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
         module, scope, reader, code, closure, cells, defaults, keywords = binding
+        checked_reader: Any = reader
         if (
             system.modules is not modules
             or modules.get("trader.store.repos.paper") is not module
@@ -58,18 +59,19 @@ def _make_primary_query_completion_access() -> tuple[
             or fields_of(module) is not scope
             or scope.get("_native_query_completion_inputs") is not reader
             or kind_of(reader) is not function_kind
-            or reader.__code__ is not code
-            or reader.__globals__ is not scope
-            or reader.__closure__ is not closure
-            or reader.__defaults__ is not defaults
-            or reader.__kwdefaults__ is not keywords
+            or checked_reader.__code__ is not code
+            or checked_reader.__globals__ is not scope
+            or checked_reader.__closure__ is not closure
+            or checked_reader.__defaults__ is not defaults
+            or checked_reader.__kwdefaults__ is not keywords
             or any_true(cell.cell_contents is not value for cell, value in paired(closure or (), cells, strict=True))
         ):
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_READER_REQUIRED")
-        value = reader(writer, self, delivery)
+        value = checked_reader(writer, self, delivery)
         if value is not None and kind_of(value) is not data_kind:
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_FULL_RECORDS_REQUIRED")
-        return value
+        checked: _PrimaryQueryFullData | None = value
+        return checked
 
     return declare, full_data
 

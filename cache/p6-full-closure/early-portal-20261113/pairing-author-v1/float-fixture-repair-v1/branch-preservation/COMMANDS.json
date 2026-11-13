@@ -1,0 +1,254 @@
+[
+  {
+    "argv": [
+      "git",
+      "branch",
+      "--show-current"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "f451adda48a587954a4097694b8b32abbc7e814f9671ee935471740c24a804f8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "e60fdb3534c73f6b622766770b4c0acf91c090ad80709c2b505a954effc23fcc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--cached",
+      "--name-only",
+      "-z"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--name-only",
+      "-z"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "4ccaa0e9e16ea97f3bc76a0932714c04c925d13cd08e811e7257be011bb0f0f0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "tests/unit/domain/test_portal_pairing_wire.py",
+      "AGENTS.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/HANDOFF.md"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--stat",
+      "--",
+      "tests/unit/domain/test_portal_pairing_wire.py",
+      "AGENTS.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/HANDOFF.md"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "31efb9b89dc226354a765c552eedea280ad308c569b2ecd5c97c7e42c17acee8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "add",
+      "--",
+      "tests/unit/domain/test_portal_pairing_wire.py",
+      "AGENTS.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/HANDOFF.md"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--cached",
+      "--name-only",
+      "-z"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "4ccaa0e9e16ea97f3bc76a0932714c04c925d13cd08e811e7257be011bb0f0f0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "show",
+      ":tests/unit/domain/test_portal_pairing_wire.py"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "4d3a0a1efe682f8c831a400eb98c1748203696d832389546dab1ddabb95bc55a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "show",
+      ":AGENTS.md"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "fb59aa74bfb5c6c3749bedb9c96b62d9fedb89573b66cc564b01378aadeff5a6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "show",
+      ":docs/spec/mistakes-ledger.md"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "fe57155091e9fd2a165faa99bd6736dc1fd8eeb073b7c6a6318abd511250b614",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "show",
+      ":docs/HANDOFF.md"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "58b3838209a06d3c125e3df259c4c0855fa8b03f84328f64bdace6d89d4da504",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "commit",
+      "-m",
+      "test: build malformed pairing float before decoder refusal"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "3c53d1c6ab4214918ebb1be29da03b61e0290b6fee3b17450050c26d1254d236",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "099153775d6c1817ce4ca066dc1caef3fae63085b9522e1d35ca1318a1a18b27",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD^{tree}"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "1b2b3bd006e67c33f8a0dd265ae1b47fb5ad1da0e66a5fe3532d90cee98caa06",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "-z",
+      "b5bfdd402a75aa23b78dffb389c8c226adf1360d"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "4ccaa0e9e16ea97f3bc76a0932714c04c925d13cd08e811e7257be011bb0f0f0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "show",
+      "HEAD:tests/unit/domain/test_portal_pairing_wire.py"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "4d3a0a1efe682f8c831a400eb98c1748203696d832389546dab1ddabb95bc55a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=no"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "ls-tree",
+      "-r",
+      "--name-only",
+      "-z",
+      "HEAD"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "f187de8fcd41b24b148259cc23fdea089827810ad72dc0e07e01925b0c54eeb1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "argv": [
+      "git",
+      "push",
+      "origin",
+      "HEAD:refs/heads/codex/p6-portal-pairing"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "297f1ceade022ff73b1ad98dc6c803d256687d41dcc65aabec20e1071adddd93"
+  },
+  {
+    "argv": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "origin",
+      "refs/heads/codex/p6-portal-pairing"
+    ],
+    "returncode": 0,
+    "stdout_sha256": "5f5975f5d5f2b6aa89ca1862cdd81aef918bf984f106344dc504537d0633603f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

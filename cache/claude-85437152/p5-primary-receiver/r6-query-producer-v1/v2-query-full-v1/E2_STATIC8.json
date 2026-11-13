@@ -1,0 +1,321 @@
+[
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "845da2c8ab09fe0bc4607d85da34d4b9891adc3fa492b65da97f1a460e628f5f",
+    "stderr": "[]",
+    "findings": null
+  },
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "8a66f0304f933ff642351b65f89aa18d2c730a609ea32676ec0c4ac46673a1b4",
+    "stderr": "",
+    "findings": null
+  },
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "before": "91fd23c388c183fdbe9b0c85fc29df871d87e86da970d08f383deb4c144150a6",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 41,
+          "row": 5386
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 5386
+        },
+        "message": "Private member accessed: `_physical_commit`",
+        "name": "private-member-access",
+        "noqa_row": 5386,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 46,
+          "row": 5429
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 5429
+        },
+        "message": "Private member accessed: `_primary_query_saved`",
+        "name": "private-member-access",
+        "noqa_row": 5429,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 31,
+          "row": 5430
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 64,
+                "row": 5430
+              },
+              "location": {
+                "column": 15,
+                "row": 5430
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 17,
+          "row": 5430
+        },
+        "message": "Unused `noqa` directive (unused: `SLF001`)",
+        "name": "unused-noqa",
+        "noqa_row": 5430,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "PLW0211",
+        "end_location": {
+          "column": 34,
+          "row": 5590
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 5590
+        },
+        "message": "First argument of a static method should not be named `self`",
+        "name": "bad-staticmethod-argument",
+        "noqa_row": 5590,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/bad-staticmethod-argument"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 74,
+          "row": 5616
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 5616
+        },
+        "message": "Private member accessed: `_complete_primary_effects_with_query_pending`",
+        "name": "private-member-access",
+        "noqa_row": 5616,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "PLW0211",
+        "end_location": {
+          "column": 34,
+          "row": 5662
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 5662
+        },
+        "message": "First argument of a static method should not be named `self`",
+        "name": "bad-staticmethod-argument",
+        "noqa_row": 5662,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/bad-staticmethod-argument"
+      }
+    ]
+  },
+  {
+    "logical": "src/trader/store/repos/paper.py",
+    "action": "format_check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "91fd23c388c183fdbe9b0c85fc29df871d87e86da970d08f383deb4c144150a6",
+    "stderr": "",
+    "findings": null,
+    "final_sha256": "91fd23c388c183fdbe9b0c85fc29df871d87e86da970d08f383deb4c144150a6",
+    "initial_sha256": "845da2c8ab09fe0bc4607d85da34d4b9891adc3fa492b65da97f1a460e628f5f"
+  },
+  {
+    "logical": "src/trader/store/repos/paper_risk.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_risk.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "9ca34998910b041bd44f2d6e76789a01702a2a4774bbc04c947fa63e1aefda53",
+    "stderr": "[]",
+    "findings": null
+  },
+  {
+    "logical": "src/trader/store/repos/paper_risk.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_risk.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "9ca34998910b041bd44f2d6e76789a01702a2a4774bbc04c947fa63e1aefda53",
+    "stderr": "",
+    "findings": null
+  },
+  {
+    "logical": "src/trader/store/repos/paper_risk.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_risk.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "4ecba9696bc77587e6b5bc535d3adef63bcf15debcf7beaf13542c57ff08a838",
+    "stderr": "",
+    "findings": []
+  },
+  {
+    "logical": "src/trader/store/repos/paper_risk.py",
+    "action": "format_check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_risk.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "4ecba9696bc77587e6b5bc535d3adef63bcf15debcf7beaf13542c57ff08a838",
+    "stderr": "",
+    "findings": null,
+    "final_sha256": "4ecba9696bc77587e6b5bc535d3adef63bcf15debcf7beaf13542c57ff08a838",
+    "initial_sha256": "9ca34998910b041bd44f2d6e76789a01702a2a4774bbc04c947fa63e1aefda53"
+  }
+]

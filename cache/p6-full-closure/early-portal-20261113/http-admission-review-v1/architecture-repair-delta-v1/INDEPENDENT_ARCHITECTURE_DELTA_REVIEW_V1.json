@@ -1,0 +1,211 @@
+{
+  "format": "p6.http-architecture-root-two.independent-delta-review.v1",
+  "utc": "2026-11-13 12:46:32 UTC",
+  "reviewer": "/root/p6_acceptance_audit NONAUTHOR of the two reviewed architecture files; AUTHOR of held HTTP4, whose behavior is deliberately not re-reviewed here.",
+  "disposition": "OPEN1_SOURCE_ONLY",
+  "reviewed_scope": [
+    "tests/architecture/rules/scope_portal.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "inputs": {
+    "root_frozen_v4_sha256": "bae3551b9bd981aa8bc109581d1aa0c1999342860b349dc791e7b4867d811259",
+    "root_proof_v4_sha256": "9ab3ab94fa07599ade4e1044c49962218344c2e9cfc283bda2e4523630721475",
+    "root_static_v4_sha256": "4ffca994c8b3d22698fd1e52949f28539065184afdf8d72349145208a451e1c6",
+    "prior_nonauthor_integrated_review_sha256": "0f009d4ad6e56e1438611d9784737d8f9cfe7b0ce3bcb9928e1415783b96683d"
+  },
+  "current_identity_before_and_after": {
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "b79c7c84f6e35d6543291f204f6edb5280d5af88f8733343a818683b4f8f1e69",
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "tests/unit/domain/test_portal_security.py": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130",
+    "tests/unit/domain/test_portal_devices.py": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "tests/unit/dash/test_device_sources.py": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0"
+  },
+  "independent_delta_identity": {
+    "scope_portal": "Exact76fc held from prior integrated6 review; seven identity rows/nine raw occurrences unchanged.",
+    "old_top_level_function_AST_held": 122,
+    "changed_existing_functions": [
+      "_assert_l12_http_policy_data_context",
+      "test_l12_http_policy_rows_reject_context_or_capability_expansion"
+    ],
+    "new_function": [
+      "_assert_l12_closed_vocabulary_bindings"
+    ],
+    "original_two_stream_tripwire_wiring": "Exact prior a957 function ASTs retained; earlier independent old-prefix inverse reused, not rerun with Git.",
+    "author_four": "Four hashes held only; their independent HTTP4-01/02 source closures reused from nonauthor0f009. No self-authored HTTP4 behavior review by this reviewer."
+  },
+  "positive_dispositions": [
+    "Complete WriteMethod ClassDef header now explicitly requires empty decorator_list/keywords/type_params before exact StrEnum base and three-member body.",
+    "Explicit duplicate/foreign/aliased StrEnum/WriteMethod ImportFrom binders produce nonmatching exact list; Import, arg, global/nonlocal, named-def/name/rest and NameStore guards cover their stated direct forms. Legitimate StrEnum imports for both prelude and security AdmissionReason are retained.",
+    "Mandatory original raw stream checks still invoke exact context before granting, and exact identity-owned rows/scanner/restricted tables remain held. No capability/global-scanner waiver.",
+    "Four new literal source mutants exercise decorator/metaclass/type-parameter/explicit duplicate import paths without importing mutated product modules. Existing author HOST_AST results are evidence only; no helper or test executed by this reviewer."
+  ],
+  "findings": [
+    {
+      "id": "HTTP6-ARCH-01",
+      "status": "OPEN_REMAINING_DEFINING_BINDER_FORMS_SOURCE_ONLY",
+      "root_cause": "The new binder inventory records only module/name/asname and filters only explicit closed names. It does not represent relative import level or wildcard unknown bindings, so it cannot yet establish its promised unique actual defining imports.",
+      "locations": [
+        {
+          "file": "tests/architecture/test_tripwires.py",
+          "lines": [
+            3618,
+            3619,
+            3620,
+            3621,
+            3622,
+            3623,
+            3624,
+            3625,
+            3639
+          ]
+        },
+        {
+          "file": "tests/architecture/test_tripwires.py",
+          "lines": [
+            3672,
+            3673,
+            3674,
+            3675,
+            3676,
+            3690,
+            3691,
+            3692,
+            3693,
+            3694
+          ]
+        }
+      ],
+      "relative_form": "Changing only `from enum import StrEnum` to `from .enum import StrEnum` retains exact checked tuple(enum,StrEnum,None), ClassDef header/body and raw write vocabulary but resolves a different actual module. The analogous relative WriteMethod import is also indistinguishable. Existing any-import checks also omit level.",
+      "wildcard_form": "An extra `from trader_domain.foreign_policy import *` after a genuine import contributes no tuple under the closed-name filter; ast.alias is excluded from later name checks, so potential foreign rebinding is not rejected by this finite binder guard. No product import or external exploit is claimed.",
+      "unchanged_import_contract_limit": "Read-only imports.py97-102 explicitly processes only level0 module imports and omits wildcard candidate entries; it does not supply the missing unique closed-symbol origin proof. No global scanner repair is requested.",
+      "AST_only_data_examples": [
+        {
+          "source": "from enum import StrEnum",
+          "AST_level": 0,
+          "AST_module": "enum",
+          "AST_aliases": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "rows_seen_by_written_3tuple_filter": [
+            [
+              "enum",
+              "StrEnum",
+              null
+            ]
+          ]
+        },
+        {
+          "source": "from .enum import StrEnum",
+          "AST_level": 1,
+          "AST_module": "enum",
+          "AST_aliases": [
+            {
+              "name": "StrEnum",
+              "asname": null
+            }
+          ],
+          "rows_seen_by_written_3tuple_filter": [
+            [
+              "enum",
+              "StrEnum",
+              null
+            ]
+          ]
+        },
+        {
+          "source": "from trader_domain.portal_http_prelude import WriteMethod",
+          "AST_level": 0,
+          "AST_module": "trader_domain.portal_http_prelude",
+          "AST_aliases": [
+            {
+              "name": "WriteMethod",
+              "asname": null
+            }
+          ],
+          "rows_seen_by_written_3tuple_filter": [
+            [
+              "trader_domain.portal_http_prelude",
+              "WriteMethod",
+              null
+            ]
+          ]
+        },
+        {
+          "source": "from .trader_domain.portal_http_prelude import WriteMethod",
+          "AST_level": 1,
+          "AST_module": "trader_domain.portal_http_prelude",
+          "AST_aliases": [
+            {
+              "name": "WriteMethod",
+              "asname": null
+            }
+          ],
+          "rows_seen_by_written_3tuple_filter": [
+            [
+              "trader_domain.portal_http_prelude",
+              "WriteMethod",
+              null
+            ]
+          ]
+        },
+        {
+          "source": "from trader_domain.foreign_policy import *",
+          "AST_level": 0,
+          "AST_module": "trader_domain.foreign_policy",
+          "AST_aliases": [
+            {
+              "name": "*",
+              "asname": null
+            }
+          ],
+          "rows_seen_by_written_3tuple_filter": []
+        }
+      ],
+      "smallest_repair": "Inside this exact helper, reject every wildcard ImportFrom in these two declaration sources and include node.level in the exact import tuple with expected0; add two precise source-mutant controls while keeping current original12 payloads/rows/scanners/HTTP4 exact.",
+      "runtime": "UNMEASURED_NO_HELPER_EXECUTION_TEST_BASELINE_OR_CURE_CLAIM"
+    }
+  ],
+  "literal_scope": {
+    "HTTP_author_cases": 76,
+    "Root_architecture_cases": 13,
+    "Root_mutants": [
+      "extra-method",
+      "wrong-value",
+      "enum-executable",
+      "method-shadow",
+      "extra-consumer",
+      "foreign-call",
+      "moved-vocabulary",
+      "foreign-import",
+      "decorated-enum",
+      "enum-metaclass",
+      "enum-type-parameter",
+      "import-shadow"
+    ],
+    "all89_runtime": "UNRUN_AS_REPORTED_BY_ROOT_NO_REVIEWER_EXECUTION"
+  },
+  "remaining": [
+    "Root exact own helper/data-control repair, immutable source/static/proof then narrow architecture2 delta re-review only.",
+    "Current preflight/healthy/affected authoritative checks, final integrated train/native/merge/deploy remain open.",
+    "Actual native HTTP/TLS/UID1002/Core/client/SSE/default/event publication remain unhooked; source-only review is no phase acceptance."
+  ],
+  "operations": "Read exact pinned artifacts/source/unchanged import contract; hash and stdlib AST parsing only, one ignored review artifact write. No product/test/helper imports or execution, no source/Git/docs/tests/gates/native edits.",
+  "phase6_closed": false
+}

@@ -1,0 +1,164 @@
+{
+  "utc": "2026-11-13T13:02:53.187955+00:00",
+  "checks": [
+    {
+      "name": "format-write",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0,
+      "source_before": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "source_after": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "output_sha256": "3926259571176267c7245e8c4a1e66910d34ad08ab95185aab4f02656f937034"
+    },
+    {
+      "name": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_budget_availability.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0,
+      "source_before": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "source_after": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_budget_availability.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0,
+      "source_before": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "source_after": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "output_sha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985"
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_budget_availability.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0,
+      "source_before": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "source_after": {
+        "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+        "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+        "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+        "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+        "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+        "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+        "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+        "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+      },
+      "output_sha256": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6"
+    }
+  ],
+  "source": {
+    "src/trader/sys/service/brain_canary_schedule.py": "770456ef9eb072e0e697d054bb5e6115c362808433c626778128362efad6334a",
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+    "tests/unit/service/test_brain_canary_backoff.py": "e39ba4254ba1c09e3539fb15a83936bc510b27de9ec305e53a7081eca5839af0",
+    "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+    "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+  },
+  "runtime": "UNRUN",
+  "state": "SOURCE_STATIC_ONLY"
+}

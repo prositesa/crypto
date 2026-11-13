@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "check": "ruff-format",
+      "exit": 0
+    },
+    {
+      "check": "ruff-check",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 0
+    }
+  ],
+  "source": {
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "b79c7c84f6e35d6543291f204f6edb5280d5af88f8733343a818683b4f8f1e69"
+  },
+  "scope": "STATIC_ONLY_NO_PRODUCT_EXECUTION"
+}

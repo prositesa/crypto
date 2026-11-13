@@ -1,0 +1,81 @@
+{
+ "label": "DIAG-CLOCK-GENUINE3-R5-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]"
+ ],
+ "started_utc": "2026-11-13T12:46:38.199840+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 288400,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 30.0,
+   "tail": "{\"files\": 2588, \"directories\": 203, \"skipped\": 1}",
+   "files": 2588,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 60.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+      "kind": "failed",
+      "fingerprint": "7bdc153e1d8f7579f60cd6973f15c7a1333307922a45009c9dbdf461003c142c",
+      "lines": [
+       "E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E                       assert None is not None",
+       "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non",
+       "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+      "kind": "failed",
+      "fingerprint": "add0715ed90d0fb7109c9c637cff4da9fcf4d24aa8d0f2636a85cbf2167a53cd",
+      "lines": [
+       "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E               ValueError: invalid local event set 0x?",
+       "E               STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+      "kind": "failed",
+      "fingerprint": "0edbe151fcea3211a595fbdfc1c1d5009f2a1712ff76929ed09872022a5c2c4d",
+      "lines": [
+       "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E                       AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+       "E                       assert None is not None",
+       "E                        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=Non",
+       "E                        +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, ap",
+       "E                       STALE_CONTROL_FIXTURE_CLEANUP_SECONDARY:RuntimeError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

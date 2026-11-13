@@ -1,0 +1,12 @@
+{
+  "returncode": 0,
+  "stdout": "3 files reformatted\n",
+  "stderr": "",
+  "scope": "NEWtest3 ONLY; production3 HOLD unchanged",
+  "source_after": {
+    "tests/unit/brain/test_current_account_status_wire.py": "edd0cd83b8a006bc8edcbb7d487238d18aaecf164c8f73ff932704b905a24d8c",
+    "tests/unit/brain/test_current_status_ids.py": "013f8cfb3ed16545c607ffd195921148b5b36dae2c0eba5f279366a3c9a7dfd4",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "49dea21e331a18c4f067c14381c1b55a74f411a1e755e8baeac075e5f9f47e59"
+  },
+  "source_only_refinement": "Mypy WireModel attribute uses actual validated model_dump. Construct mutated terminal DATA BEFORE raises; only encode actualsubject inside raises, no pre-encoder constructor refusal masking."
+}

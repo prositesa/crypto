@@ -56,6 +56,9 @@ new = '''        expected = primary_effect_debt(
             queries=queries, head_sequence=head.sequence,
         )'''
 changed = changed.replace(old, new)
+old = 'if expected is None or prior is None or prior[0] != origin.sequence or prior[1] != expected:'
+assert changed.count(old) == 1
+changed = changed.replace(old, 'if prior is None or prior[0] != origin.sequence or prior[1] != expected:', 1)
 # Only COMPLETE's enumerator uses the active original producer overlay. The
 # historical replay entry continues using its actual replay-installed risk head.
 class_tree = ast.parse(changed)

@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_current_account_status_wire.py::test_current_v2_has_literal_golden_exact_keys_and_original_frame_direction tests/unit/brain/test_current_status_ids.py::test_identity_has_independent_literal_golden_and_stable_canonical_formula tests/safebox/attestd/test_current_account_status_protocol.py::test_request_is_exact_no_sid_data_and_generic_execution_router_stays_unhooked
+....                                                                     [100%]
+4 passed in 0.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T13:36:24.931976+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76536, "steps": {"snapshot": {"exit": 0, "seconds": 25.2, "tail": "{\"files\": 2502, \"directories\": 203, \"skipped\": 0}", "files": 2502, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

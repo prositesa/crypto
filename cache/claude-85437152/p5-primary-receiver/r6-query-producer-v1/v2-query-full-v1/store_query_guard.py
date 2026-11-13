@@ -2,6 +2,9 @@ def _make_primary_query_completion_guard() -> Callable[[], None]:
     """Freeze new bookkeeping operands at the defining Store declaration."""
     module = sys.modules["trader.store.repos.paper_risk"]
     namespace = vars(module)
+    source_namespace = globals()
+    source_bindings = tuple((name, value) for name, value in source_namespace.items()
+                            if not name.startswith(("_build_primary_query_", "_make_primary_query_completion_")))
     kind = PaperRiskRepository
     bindings = tuple(namespace.items())
     functions = tuple(
@@ -9,11 +12,27 @@ def _make_primary_query_completion_guard() -> Callable[[], None]:
          tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
         for _name, fn in bindings if type(fn) is FunctionType
     )
+    source_functions = tuple(
+        (fn, fn.__code__, fn.__globals__, fn.__closure__,
+         tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
+        for name, fn in source_bindings if type(fn) is FunctionType
+        and name not in {"_native_query_completion_inputs", "_primary_query_completion_originals"}
+    )
     layout = tuple(vars(kind).items())
     methods = tuple(
         (fn, fn.__code__, fn.__globals__, fn.__closure__,
          tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
         for _name, fn in layout if type(fn) is FunctionType
+    )
+    source_kind = PaperRepository
+    source_layout = tuple((name, value) for name, value in vars(source_kind).items()
+                          if name not in {"__init__", "native_binding", "_publish_native_primary_query", "_complete_primary_effects_with_query"})
+    source_methods = tuple(
+        (fn, fn.__code__, fn.__globals__, fn.__closure__,
+         tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
+        for name, value in vars(source_kind).items()
+        if name not in {"__init__", "native_binding", "_publish_native_primary_query", "_complete_primary_effects_with_query"}
+        for fn in ((value,) if type(value) is FunctionType else (value.__func__,) if type(value) in (staticmethod, classmethod) else ())
     )
     schemas = tuple(
         (value, value.__mro__, tuple(vars(value).items()), tuple(
@@ -27,6 +46,8 @@ def _make_primary_query_completion_guard() -> Callable[[], None]:
             "DispatchRecord", "OutboxEvent", "PaperRiskEvent", "PaperRiskPublication",
             "TypeAdapter", "BaseModel", "Fraction",
             "WriterConnection", "WriterThread", "AuditLog", "PaperFinancialCut",
+            "PaperPrimaryEffectDebt", "PaperRiskGraph", "_PaperMachineState",
+            "PaperRiskRepository",
         } and isinstance(value, type)
     )
     adapters = tuple((value, tuple(vars(value).items())) for label, value in bindings
@@ -57,6 +78,8 @@ def _make_primary_query_completion_guard() -> Callable[[], None]:
             system.modules is not modules
             or modules.get("trader.store.repos.paper_risk") is not module
             or fields_of(module) is not namespace
+            or any_true(source_namespace.get(name) is not value for name, value in source_bindings)
+            or any_true(fields_of(source_kind).get(name) is not value for name, value in source_layout)
             or any_true(namespace.get(name) is not value for name, value in bindings)
             or any_true(namespace.get(name, missing) is not value for name, value in primitives)
             or any_true(fields_of(kind).get(name) is not value for name, value in layout)
@@ -70,7 +93,7 @@ def _make_primary_query_completion_guard() -> Callable[[], None]:
                 or fn.__closure__ is not closure or fn.__defaults__ is not defaults
                 or fn.__kwdefaults__ is not keywords
                 or any_true(cell.cell_contents is not value for cell, value in paired(closure or (), cells, strict=True))
-                for fn, code, scope, closure, cells, defaults, keywords in (*functions, *methods, *schema_functions)
+                for fn, code, scope, closure, cells, defaults, keywords in (*functions, *source_functions, *source_methods, *methods, *schema_functions)
             )
             or any_true(
                 schema.__mro__ != mro

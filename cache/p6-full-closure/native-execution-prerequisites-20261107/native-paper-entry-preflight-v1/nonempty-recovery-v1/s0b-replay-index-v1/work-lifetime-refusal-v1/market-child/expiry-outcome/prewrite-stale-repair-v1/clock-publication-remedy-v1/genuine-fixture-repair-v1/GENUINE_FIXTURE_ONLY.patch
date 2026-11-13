@@ -1,0 +1,183 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -55,6 +55,8 @@
+ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.ctl import test_market_loopback_hub as loopback_peer
++from tests.unit.service import test_native_paper_fresh_bootstrap as bootstrap_cases
+ from tests.unit.service import test_native_paper_order_records as actor_cases
+ from tests.unit.service import test_native_paper_primary_observed as primary_cases
+ from tests.unit.service import test_native_paper_read_data as read_cases
+@@ -68,6 +70,7 @@
+ from trader.risk import memory_store as clock_owner
+ from trader.risk import native_paper as native_work
+ from trader.risk.engine import RiskEngine
++from trader.risk.inputs import RiskCollector
+ from trader.risk.memory_store import InvalidCommit, Stale, _Root
+ from trader.risk.native_paper import (
+     NativePaperWork,
+@@ -100,6 +103,7 @@
+ from trader_domain.exec_machine import EffectKind, OrderState
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_records import canonical_json
++from trader_domain.venues import VenueId
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator, Mapping
+@@ -1254,6 +1258,25 @@
+ 
+ 
+ @contextmanager
++def _global_control_events(tool: int, events: int) -> Iterator[None]:
++    """Only the leased test tool observes non-local events; restore its exact mask."""
++    monitor = sys.monitoring
++    before = monitor.get_events(tool)
++    try:
++        monitor.set_events(tool, before | events)
++        yield
++    finally:
++        subject_error = sys.exception()
++        try:
++            monitor.set_events(tool, before)
++            assert monitor.get_events(tool) == before
++        except Exception as cleanup:
++            if subject_error is None:
++                raise
++            subject_error.add_note("STALE_CONTROL_GLOBAL_MASK_SECONDARY:" + type(cleanup).__name__)
++
++
++@contextmanager
+ def _damage_clock_after_actual_source_await(
+     controller: clock_owner.OwnedClockController, monkeypatch: pytest.MonkeyPatch
+ ) -> Iterator[dict[str, Any]]:
+@@ -1293,11 +1316,11 @@
+             assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
+             assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
+             monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+-            monitor.set_local_events(tool, check_code, monitor.events.RAISE)
+-            yield facts
++            with _global_control_events(tool, monitor.events.RAISE):
++                yield facts
+         finally:
+             monitor.set_local_events(tool, code, 0)
+-            monitor.set_local_events(tool, check_code, 0)
++            assert monitor.get_local_events(tool, check_code) == 0
+             monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+             monitor.register_callback(tool, monitor.events.RAISE, None)
+             monitor.free_tool_id(tool)
+@@ -1384,7 +1407,7 @@
+ def _retire_actual_calibration_monitor(tool: int, code: CodeType, check_code: CodeType) -> None:
+     monitor = sys.monitoring
+     monitor.set_local_events(tool, code, 0)
+-    monitor.set_local_events(tool, check_code, 0)
++    assert monitor.get_local_events(tool, check_code) == 0
+     monitor.register_callback(tool, monitor.events.PY_START, None)
+     monitor.register_callback(tool, monitor.events.RAISE, None)
+     monitor.free_tool_id(tool)
+@@ -1437,8 +1460,8 @@
+             assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+             assert monitor.register_callback(tool, monitor.events.RAISE, raised) is None
+             monitor.set_local_events(tool, code, monitor.events.PY_START)
+-            monitor.set_local_events(tool, check_code, monitor.events.RAISE)
+-            yield facts
++            with _global_control_events(tool, monitor.events.RAISE):
++                yield facts
+         finally:
+             subject_error = sys.exception()
+             try:
+@@ -1564,10 +1587,15 @@
+     try:
+         for event, callback in callbacks:
+             assert monitor.register_callback(tool, event, callback) is None
++        nonlocal_mask = monitor.events.RAISE | monitor.events.PY_UNWIND
++        global_events = 0
+         for code, mask in events:
+             assert monitor.get_local_events(tool, code) == 0
+-            monitor.set_local_events(tool, code, mask)
+-        yield tool
++            global_events |= mask & nonlocal_mask
++            if local := mask & ~nonlocal_mask:
++                monitor.set_local_events(tool, code, local)
++        with _global_control_events(tool, global_events):
++            yield tool
+     finally:
+         subject_error = sys.exception()
+         try:
+@@ -1864,7 +1892,8 @@
+                 facts["closed"] = True
+ 
+         def unwound(actual: CodeType, _offset: int, failure: BaseException) -> None:
+-            assert actual is send_code
++            if actual is not send_code:
++                return
+             if facts["inner_returned"] and isinstance(failure, RuntimeError):
+                 facts["refused"] = failure
+                 patch.undo()
+@@ -2143,6 +2172,58 @@
+             original.add_note("STALE_CONTROL_SUBJECT_CLEANUP_SECONDARY:" + type(cleanup).__name__)
+ 
+ 
++async def _fresh_actual_manual_funding(
++    actual: system_cases._ActualSettingChain, case: InitialCase
++) -> None:
++    """Refresh this manual collector's real stream reception before any selected Work."""
++    original = actual.original
++    collector = original.risk._source
++    assert type(collector) is RiskCollector
++    reads = collector._venues[VenueId.BINANCE].funding
++    assert type(reads) is actor_cases._NativeHubReads
++    source = original.plans._owned().market
++    hub = source._hub_required()
++    assert reads.hub is hub
++    assert hub._store._source_operations._sink is source
++    assert source._controller is case.owner.market_source()
++    assert source._controller._owner is source
++    funding, key = reads.native_funding, original.intent.instrument_key
++    funding.require_source(source, (key,))
++    assert key == bootstrap_cases.BTC
++    assert not case.owner._works
++    assert case.peer_quiet[0] is True
++    assert case.peer_emitting[0] is False
++    before = bootstrap_cases._actual_native_mark(source)[1]
++    clock = case.paper.owner.clock
++    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
++    last: funding_source.PaperFundingUnavailableError | None = None
++    try:
++        case.peer_quiet[0], case.peer_emitting[0] = False, True
++        while clock.monotonic_ns() < deadline:
++            try:
++                await funding.refresh(
++                    key, deadline_ns=deadline, max_age_ns=3 * domain_clock.NS_PER_S
++                )
++            except funding_source.PaperFundingUnavailableError as failure:
++                last = failure
++            else:
++                if bootstrap_cases._actual_native_mark(source)[1] > before:
++                    break
++            await asyncio.sleep(0.02)
++        else:
++            raise AssertionError("no fresh actual manual funding reception") from last
++    finally:
++        case.peer_quiet[0], case.peer_emitting[0] = True, False
++    await asyncio.sleep(2 * loopback_peer.PUSH_EVERY_S)
++    stable = bootstrap_cases._actual_native_mark(source)
++    await asyncio.sleep(loopback_peer.PUSH_EVERY_S)
++    assert bootstrap_cases._actual_native_mark(source) == stable
++    assert stable[1] > before
++    cut = funding.capture(max_age_ns=3 * domain_clock.NS_PER_S)
++    funding.validate(cut, max_age_ns=3 * domain_clock.NS_PER_S)
++    assert not case.owner._works
++
++
+ @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+ def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+@@ -2158,6 +2239,7 @@
+             ):
+                 case, original = (active.case, actual.original)
+                 census = await physical_census(case)
++                await _fresh_actual_manual_funding(actual, case)
+                 with _observe_original_evaluate_fault(), _genuine_decision_stale_gates() as gates:
+                     (
+                         entered,

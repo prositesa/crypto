@@ -1,0 +1,27 @@
+{
+  "status": "FROZEN_SINGLE_TEST_FILE_FIXTURE_REPAIR_READY_FOR_ROOT_FAILED_ONE_QUALIFICATION",
+  "file": "tests/unit/domain/test_portal_pairing_wire.py",
+  "sha256": "4d3a0a1efe682f8c831a400eb98c1748203696d832389546dab1ddabb95bc55a",
+  "bytes": 5000,
+  "old_sha256": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+  "source_proof_sha256": "d81f531cd75879d668ddb9f483ab55a4b8f0ba81999af42c0598d316b4850bad",
+  "parameter_literal_preflight_sha256": "aa583c629af262d49630509339bf121a5c008a716dfe66ed75e5682797f63f00",
+  "static_sha256": "9eb6bb22658b7b61d9f7e57010c41301eef3bfa1707c01533c93f85f549c5e84",
+  "static": "RUFF_FORMAT_STRICT_MYPY1_PASS_SOURCE_HELD",
+  "compile_AST": "PASS",
+  "parameter_cases_unchanged": 12,
+  "literal_file_cases_unchanged": 35,
+  "failed_selector": "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]",
+  "cause": "Native canonical_bytes fixture refused1.0 before decoder; no product parser fault was measured.",
+  "repair": "Exact native float v malformed fixture uses independent deterministic stdlibJSON; all other current literals preserve original canonical path. Frame constructed before unchanged decoder-only PairingWireError scope and message/redaction oracles.",
+  "byte_inverse": "WHOLE304D_EXACT",
+  "all_other_task_inputs_and_docs": "HASH_HELD_BEFORE_AFTER",
+  "author_runtime": "UNRUN",
+  "remaining": [
+    "Root frozen commit/metadata and bounded exact fields9 host-selector data adapter qualification, original845 unchanged.",
+    "Run original failedONE only; preserve original full8 RED and reuse its3224 passes.",
+    "Carry one-file source review into later integrated batch and required full/native/default/deploy/phase acceptance."
+  ],
+  "hold": "Only this test file changed; author holds until Root next release. No product/Git/docs/tests/gates/native or hostselector edits.",
+  "phase6_closed": false
+}

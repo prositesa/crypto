@@ -1,0 +1,7 @@
+                report = json.loads(done.out)
+                state['cleanup_capture_sha256'] = host.validate_cleanup_capture(helper, json.loads(joined_raw), done.out)
+                state['native_status'] = report['status']
+                state['resolver_exit'] = report['resolver']['exit']
+                assert done.code == 0 and done.err == b''
+                assert report['status'] == 'GENUINE_NATIVE_RESOLUTION_CAPTURED' and report['resolver']['exit'] == 0
+                assert report['data_after'] == json.loads(joined_raw)['data_id']

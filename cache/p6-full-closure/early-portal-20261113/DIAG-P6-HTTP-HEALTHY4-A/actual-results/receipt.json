@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-http-strict-healthy4",
+ "label": "DIAG-P6-HTTP-HEALTHY4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HTTP-HEALTHY4-A",
+  "--",
+  "tests/architecture/test_tripwires.py::test_l12_http_policy_rows_are_owned_data_with_exact_context",
+  "tests/unit/dash/test_security.py::test_actual_pair_hash_and_ordinary_write_scope_without_persistent_seen",
+  "tests/unit/dash/test_security.py::test_rotation_requires_old_hash_and_keeps_current_browser_token",
+  "tests/unit/dash/test_security.py::test_lost_raw_recovery_requires_genuine_operator_one_use_repair_without_cookie_bypass"
+ ],
+ "before": {
+  "utc": "2026-11-13T13:11:21Z",
+  "head": "6f4f5370baf7233cd731f66f7e0fece716d15724",
+  "tree": "b1da3deb878c19ea41087c37568d053a214e6239",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "42fc30f4cf595eab992b93fee8139624d01d8419f0b3ce136cb01ee901097d5f"
+ },
+ "after": {
+  "utc": "2026-11-13T13:11:52Z",
+  "head": "6f4f5370baf7233cd731f66f7e0fece716d15724",
+  "tree": "b1da3deb878c19ea41087c37568d053a214e6239",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "42fc30f4cf595eab992b93fee8139624d01d8419f0b3ce136cb01ee901097d5f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-HTTP-HEALTHY4-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

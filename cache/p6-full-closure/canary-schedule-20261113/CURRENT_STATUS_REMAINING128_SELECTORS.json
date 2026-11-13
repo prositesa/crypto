@@ -1,0 +1,23 @@
+[
+  "tests/unit/brain/test_current_account_status_wire.py::test_current_operation_version_requires_native_integer_two",
+  "tests/unit/brain/test_current_account_status_wire.py::test_integer_enum_cannot_escape_current_version_during_encode",
+  "tests/unit/brain/test_current_account_status_wire.py::test_foreign_signin_or_authority_fields_are_refused",
+  "tests/unit/brain/test_current_account_status_wire.py::test_missing_fields_and_mutated_model_cannot_silently_drop_data",
+  "tests/unit/brain/test_current_account_status_wire.py::test_old_v1_bytes_and_validator_stay_distinct_from_current_v2",
+  "tests/unit/brain/test_current_account_status_wire.py::test_new_frames_refuse_ambiguous_noncanonical_and_unsupported_versions",
+  "tests/unit/brain/test_current_account_status_wire.py::test_current_report_reuses_original_installed_consistency_without_legacy_inheritance",
+  "tests/unit/brain/test_current_status_ids.py::test_every_actual_lineage_field_changes_the_identity",
+  "tests/unit/brain/test_current_status_ids.py::test_invalid_or_coerced_lineage_is_refused_after_healthy_control",
+  "tests/unit/brain/test_current_status_ids.py::test_refresh_times_and_observed_bytes_are_not_identity_parameters",
+  "tests/unit/brain/test_current_status_ids.py::test_purpose_data_never_classifies_an_initial_seed_or_claims_an_attempt",
+  "tests/unit/brain/test_current_status_ids.py::test_hash_consumption_refuses_non_native_value_objects",
+  "tests/unit/brain/test_current_status_ids.py::test_hash_revalidates_unsafe_native_field_mutation_then_original_restoration",
+  "tests/unit/brain/test_current_status_ids.py::test_hash_refuses_subclass_even_with_original_data_and_accepts_max_generation",
+  "tests/safebox/attestd/test_current_account_status_protocol.py::test_reply_roundtrip_uses_exact_v2_fields_with_original_terminal_data",
+  "tests/safebox/attestd/test_current_account_status_protocol.py::test_request_rejects_cross_version_signin_aliases_and_foreign_fields",
+  "tests/safebox/attestd/test_current_account_status_protocol.py::test_replies_are_closed_canonical_bounded_and_unambiguous",
+  "tests/safebox/attestd/test_current_account_status_protocol.py::test_output_reuses_original_scalar_bounds_and_refuses_authority_fields",
+  "tests/safebox/attestd/test_current_account_status_protocol.py::test_terminal_metadata_must_remain_the_original_closed_receipt_shape",
+  "tests/safebox/attestd/test_current_account_status_protocol.py::test_old_version1_exact_bytes_models_and_codecs_remain_unchanged",
+  "tests/safebox/attestd/test_current_account_status_protocol.py::test_encode_revalidates_mutated_request_output_and_terminal_data"
+]

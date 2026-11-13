@@ -1,0 +1,63 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-http-strict-remaining87",
+ "label": "DIAG-P6-HTTP-REMAINING87-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HTTP-REMAINING87-A",
+  "--",
+  "tests/unit/domain/test_portal_http_prelude.py::test_original_missing_or_unpaired_is_pending_never_an_accepted_flag",
+  "tests/unit/domain/test_portal_http_prelude.py::test_original_grammar_and_first_refusal_are_delegated",
+  "tests/unit/domain/test_portal_http_prelude.py::test_exact_route_method_precedes_origin_after_host_client",
+  "tests/unit/domain/test_portal_http_prelude.py::test_each_closed_write_method_still_waits_for_actual_csrf",
+  "tests/unit/domain/test_portal_http_prelude.py::test_no_read_or_health_kind_can_bypass_the_write_only_boundary",
+  "tests/unit/domain/test_portal_http_prelude.py::test_original_full_plaintext_policy_remains_unchanged_and_refuses_none",
+  "tests/unit/dash/test_security.py::test_missing_unpaired_and_real_hash_mismatch_preserve_first_refusal",
+  "tests/unit/dash/test_security.py::test_metadata_refuses_before_pair_state_or_entropy_changes",
+  "tests/unit/dash/test_security.py::test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write",
+  "tests/unit/dash/test_security.py::test_revocation_inside_actual_scope_is_rechecked_before_private_completion",
+  "tests/unit/dash/test_security.py::test_source_definition_replacement_is_refused_before_foreign_call",
+  "tests/unit/dash/test_security.py::test_malformed_bounded_code_values_reach_original_global_attempt_counter",
+  "tests/unit/dash/test_security.py::test_http_failures_keep_original_global_lockout_across_code_reissue",
+  "tests/unit/dash/test_security.py::test_pair_expiry_and_replay_remain_original_one_use_policy",
+  "tests/unit/dash/test_security.py::test_rotation_has_no_general_write_route_or_body_exemption",
+  "tests/unit/dash/test_security.py::test_invalid_pair_envelope_never_reaches_original_attempt_state",
+  "tests/unit/dash/test_security.py::test_rotation_and_ordinary_write_reject_actual_inactive_device",
+  "tests/unit/dash/test_security.py::test_revoke_is_protected_and_only_original_target_is_committed",
+  "tests/unit/dash/test_security.py::test_self_revoke_commits_and_refuses_stale_completion_without_replay",
+  "tests/unit/dash/test_security.py::test_unknown_effect_primary_is_preserved_after_currentness_refusal",
+  "tests/unit/dash/test_security.py::test_instance_operation_shadow_refuses_before_foreign_call_and_restores",
+  "tests/unit/dash/test_security.py::test_redacted_event_backlog_has_explicit_loss_accounting_and_no_private_payload",
+  "tests/unit/dash/test_security.py::test_actual_revocation_at_private_encoding_refuses_committed_reply_without_replay",
+  "tests/unit/dash/test_security.py::test_actual_revoked_row_active_shadow_is_refused_before_foreign_delegate_and_effect",
+  "tests/unit/dash/test_security.py::test_same_original_first_refusal_code_is_checked_before_foreign_grammar_and_effect",
+  "tests/unit/dash/test_security.py::test_rotation_requires_actual_old_csrf_before_entropy_hash_revision_or_private_reply",
+  "tests/architecture/test_tripwires.py::test_l12_http_policy_rows_reject_context_or_capability_expansion",
+  "tests/architecture/test_tripwires.py::test_l12_closed_declaration_rejects_binding_expansion"
+ ],
+ "before": {
+  "utc": "2026-11-13T13:21:28Z",
+  "head": "6f4f5370baf7233cd731f66f7e0fece716d15724",
+  "tree": "b1da3deb878c19ea41087c37568d053a214e6239",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "42fc30f4cf595eab992b93fee8139624d01d8419f0b3ce136cb01ee901097d5f"
+ },
+ "after": {
+  "utc": "2026-11-13T13:22:07Z",
+  "head": "6f4f5370baf7233cd731f66f7e0fece716d15724",
+  "tree": "b1da3deb878c19ea41087c37568d053a214e6239",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "42fc30f4cf595eab992b93fee8139624d01d8419f0b3ce136cb01ee901097d5f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-HTTP-REMAINING87-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

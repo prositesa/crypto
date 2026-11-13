@@ -1,0 +1,23 @@
+complex-structure: `test_l12_http_policy_rows_reject_context_or_capability_expansion` is too complex (14 > 12)
+    --> tests\architecture\test_tripwires.py:3791:5
+     |
+3789 |     ],
+3790 | )
+3791 | def test_l12_http_policy_rows_reject_context_or_capability_expansion(fault: str) -> None:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3792 |     prelude = (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8")
+3793 |     security = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+     |
+
+too-many-branches: Too many branches (14 > 12)
+    --> tests\architecture\test_tripwires.py:3791:5
+     |
+3789 |     ],
+3790 | )
+3791 | def test_l12_http_policy_rows_reject_context_or_capability_expansion(fault: str) -> None:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3792 |     prelude = (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8")
+3793 |     security = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+     |
+
+Found 2 errors.

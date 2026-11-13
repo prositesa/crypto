@@ -1,0 +1,254 @@
+unformatted: File would be reformatted
+    --> src\trader_domain\brain_wire.py:862:43
+     |
+861  |
+     - CurrentStatusOperationVersion = Annotated[StrictInt, BeforeValidator(_current_status_operation_version)]
+862  + CurrentStatusOperationVersion = Annotated[
+863  +     StrictInt, BeforeValidator(_current_status_operation_version)
+864  + ]
+865  |
+--------------------------------------------------------------------------------
+1507 |     elif isinstance(
+     -         frame.body, (AccountStatusCheckV1, AccountStatusReportV1, AccountStatusCheckV2, AccountStatusReportV2)
+1508 +         frame.body,
+1509 +         (AccountStatusCheckV1, AccountStatusReportV1, AccountStatusCheckV2, AccountStatusReportV2),
+1510 |     ):
+     |
+
+unformatted: File would be reformatted
+   --> src\trader_safebox\attestd\status_protocol.py:450:23
+    |
+449 |
+    - def _current_identity(provider: str, uid: int, request: AccountStatusRequestV2) -> dict[str, object]:
+450 + def _current_identity(
+451 +     provider: str, uid: int, request: AccountStatusRequestV2
+452 + ) -> dict[str, object]:
+453 |     _text(provider, _TOKEN)
+    |
+
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_current_account_status_protocol.py:29:21
+    |
+28  |     return status.StatusOutputV2(
+    -         "codex_cli", 1133, _request(), "0.162.1", "c" * 64,
+    -         TerminalReceipt("EXITED", 0, 17, 0, None), None, 0, 4,
+    -         hashlib.sha256(b"").hexdigest(), hashlib.sha256(b"DATA").hexdigest(),
+29  +         "codex_cli",
+30  +         1133,
+31  +         _request(),
+32  +         "0.162.1",
+33  +         "c" * 64,
+34  +         TerminalReceipt("EXITED", 0, 17, 0, None),
+35  +         None,
+36  +         0,
+37  +         4,
+38  +         hashlib.sha256(b"").hexdigest(),
+39  +         hashlib.sha256(b"DATA").hexdigest(),
+40  |     )
+41  |
+42  |
+43  | def _reply(kind: Kind) -> status.StatusOutputV2 | status.StatusRefusedV2:
+    -     return _output() if kind == "output" else status.StatusRefusedV2("codex_cli", 1133, _request(), "SLOT_BUSY")
+44  +     return (
+45  +         _output()
+46  +         if kind == "output"
+47  +         else status.StatusRefusedV2("codex_cli", 1133, _request(), "SLOT_BUSY")
+48  +     )
+49  |
+--------------------------------------------------------------------------------
+53  |     raw = status.encode_status_request_v2(value)
+    -     expected = _canonical({"type": "account.status", "version": "2", "account_id": _ACCOUNT,
+    -                            "operation_id": "a" * 64, "context_sha256": "b" * 64})
+54  +     expected = _canonical(
+55  +         {
+56  +             "type": "account.status",
+57  +             "version": "2",
+58  +             "account_id": _ACCOUNT,
+59  +             "operation_id": "a" * 64,
+60  +             "context_sha256": "b" * 64,
+61  +         }
+62  +     )
+63  |     assert raw == expected
+64  |     assert status.decode_status_request_v2(raw) == value
+    -     assert set(json.loads(raw)) == {"type", "version", "account_id", "operation_id", "context_sha256"}
+65  +     assert set(json.loads(raw)) == {
+66  +         "type",
+67  +         "version",
+68  +         "account_id",
+69  +         "operation_id",
+70  +         "context_sha256",
+71  +     }
+72  |     with pytest.raises(status.StatusProtocolError):
+--------------------------------------------------------------------------------
+97  |     ("field", "value"),
+    -     [("version", 2), ("version", True), ("version", "1"), ("version", "3"),
+    -      ("session_id", _SESSION), ("core_signin_session_id", _SESSION), ("account_id", None),
+    -      ("account_id", _SESSION), ("operation_id", "A" * 64), ("context_sha256", True),
+    -      ("model", "forbidden"), ("purpose", "STARTUP"), ("timeout_ms", 1)],
+98  +     [
+99  +         ("version", 2),
+100 +         ("version", True),
+101 +         ("version", "1"),
+102 +         ("version", "3"),
+103 +         ("session_id", _SESSION),
+104 +         ("core_signin_session_id", _SESSION),
+105 +         ("account_id", None),
+106 +         ("account_id", _SESSION),
+107 +         ("operation_id", "A" * 64),
+108 +         ("context_sha256", True),
+109 +         ("model", "forbidden"),
+110 +         ("purpose", "STARTUP"),
+111 +         ("timeout_ms", 1),
+112 +     ],
+113 | )
+    - def test_request_rejects_cross_version_signin_aliases_and_foreign_fields(field: str, value: object) -> None:
+114 + def test_request_rejects_cross_version_signin_aliases_and_foreign_fields(
+115 +     field: str, value: object
+116 + ) -> None:
+117 |     row = json.loads(status.encode_status_request_v2(_request()))
+--------------------------------------------------------------------------------
+123 | @pytest.mark.parametrize("kind", ["output", "refused"])
+    - @pytest.mark.parametrize("fault", ["duplicate", "whitespace", "missing", "oversize", "float", "mixed"])
+124 + @pytest.mark.parametrize(
+125 +     "fault", ["duplicate", "whitespace", "missing", "oversize", "float", "mixed"]
+126 + )
+127 | def test_replies_are_closed_canonical_bounded_and_unambiguous(kind: Kind, fault: str) -> None:
+--------------------------------------------------------------------------------
+152 |     ("field", "value"),
+    -     [("runner_uid", True), ("runner_uid", 0), ("stdout_bytes", status.STDOUT_CAP + 1),
+    -      ("stderr_bytes", True), ("stderr_bytes", status.STDERR_CAP + 1),
+    -      ("stdout_sha256", "bad"), ("output_stop", "SUCCESS"), ("version", 2),
+    -      ("cleanup", "COMPLETE")],
+153 +     [
+154 +         ("runner_uid", True),
+155 +         ("runner_uid", 0),
+156 +         ("stdout_bytes", status.STDOUT_CAP + 1),
+157 +         ("stderr_bytes", True),
+158 +         ("stderr_bytes", status.STDERR_CAP + 1),
+159 +         ("stdout_sha256", "bad"),
+160 +         ("output_stop", "SUCCESS"),
+161 +         ("version", 2),
+162 +         ("cleanup", "COMPLETE"),
+163 +     ],
+164 | )
+    - def test_output_reuses_original_scalar_bounds_and_refuses_authority_fields(field: str, value: object) -> None:
+165 + def test_output_reuses_original_scalar_bounds_and_refuses_authority_fields(
+166 +     field: str, value: object
+167 + ) -> None:
+168 |     row = json.loads(status.encode_status_reply_v2(_output()))
+--------------------------------------------------------------------------------
+194 |     raw = status.encode_status_request(old)
+    -     assert raw == _canonical({"type": "account.status", "version": "1", "account_id": _ACCOUNT,
+    -                               "session_id": _SESSION, "operation_id": "a" * 64, "context_sha256": "b" * 64})
+195 +     assert raw == _canonical(
+196 +         {
+197 +             "type": "account.status",
+198 +             "version": "1",
+199 +             "account_id": _ACCOUNT,
+200 +             "session_id": _SESSION,
+201 +             "operation_id": "a" * 64,
+202 +             "context_sha256": "b" * 64,
+203 +         }
+204 +     )
+205 |     assert status.decode_status_request(raw) == old
+--------------------------------------------------------------------------------
+225 |     with pytest.raises(status.StatusProtocolError):
+    -         status.encode_status_reply_v2(replace(_output(), terminal=TerminalReceipt("EXITED", 0, 17, True, None)))
+226 +         status.encode_status_reply_v2(
+227 +             replace(_output(), terminal=TerminalReceipt("EXITED", 0, 17, True, None))
+228 +         )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_current_account_status_wire.py:19:12
+    |
+18  | _CONTEXT = "b" * 64
+    - _GOLDEN = {"check": "9cc002962c7fd7e98eb148a963bf089daac94eb2c5a74c28ad88a998115147cd", "report": "a5757070de293337f402321dffd5d467f2c76dc476c7582cac71092077c04ae3"}
+19  + _GOLDEN = {
+20  +     "check": "9cc002962c7fd7e98eb148a963bf089daac94eb2c5a74c28ad88a998115147cd",
+21  +     "report": "a5757070de293337f402321dffd5d467f2c76dc476c7582cac71092077c04ae3",
+22  + }
+23  |
+--------------------------------------------------------------------------------
+122 | @pytest.mark.parametrize("kind", ["check", "report"])
+    - @pytest.mark.parametrize("extra", ["session_id", "core_signin_session_id", "context_ref", "paired", "model"])
+123 + @pytest.mark.parametrize(
+124 +     "extra", ["session_id", "core_signin_session_id", "context_ref", "paired", "model"]
+125 + )
+126 | def test_foreign_signin_or_authority_fields_are_refused(kind: Kind, extra: str) -> None:
+--------------------------------------------------------------------------------
+165 |     with pytest.raises(bw.FrameError) as missing_sid:
+    -         bw.decode_frame(_frame(_payload(kind, _fields(kind, operation_version=1))), accept=_accept(kind))
+166 +         bw.decode_frame(
+167 +             _frame(_payload(kind, _fields(kind, operation_version=1))), accept=_accept(kind)
+168 +         )
+169 |     assert missing_sid.value.fault is bw.FrameFault.BAD_BODY
+--------------------------------------------------------------------------------
+173 | @pytest.mark.parametrize("fault", ["duplicate", "whitespace", "float", "unknown_version"])
+    - def test_new_frames_refuse_ambiguous_noncanonical_and_unsupported_versions(kind: Kind, fault: str) -> None:
+174 + def test_new_frames_refuse_ambiguous_noncanonical_and_unsupported_versions(
+175 +     kind: Kind, fault: str
+176 + ) -> None:
+177 |     payload = _payload(kind, _fields(kind))
+178 |     if fault == "duplicate":
+    -         payload = payload.replace(b'"operation_version":2', b'"operation_version":2,"operation_version":2')
+179 +         payload = payload.replace(
+180 +             b'"operation_version":2', b'"operation_version":2,"operation_version":2'
+181 +         )
+182 |     elif fault == "whitespace":
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_current_status_ids.py:54:12
+    |
+53  |     ).encode("ascii")
+    -     assert hashlib.sha256(independent).hexdigest() == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+54  +     assert (
+55  +         hashlib.sha256(independent).hexdigest()
+56  +         == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+57  +     )
+58  |     assert _identity(fields) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+--------------------------------------------------------------------------------
+106 | )
+    - def test_invalid_or_coerced_lineage_is_refused_after_healthy_control(field: str, value: object) -> None:
+    -     assert _identity(_fields()) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+107 + def test_invalid_or_coerced_lineage_is_refused_after_healthy_control(
+108 +     field: str, value: object
+109 + ) -> None:
+110 +     assert (
+111 +         _identity(_fields()) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+112 +     )
+113 |     with pytest.raises((ValueError, TypeError)):
+114 |         _identity(_fields(**{field: value}))
+115 |
+116 |
+    - @pytest.mark.parametrize("extra", ["issued_mono_ns", "expires_mono_ns", "observed_installation_sha256"])
+117 + @pytest.mark.parametrize(
+118 +     "extra", ["issued_mono_ns", "expires_mono_ns", "observed_installation_sha256"]
+119 + )
+120 | def test_refresh_times_and_observed_bytes_are_not_identity_parameters(extra: str) -> None:
+121 |     fields = _fields()
+    -     before = {**fields, "issued_mono_ns": 1, "expires_mono_ns": 2, "observed_installation_sha256": "e" * 64}
+    -     after = {**fields, "issued_mono_ns": 3, "expires_mono_ns": 4, "observed_installation_sha256": "f" * 64}
+    -     assert _identity(before) == _identity(after) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+122 +     before = {
+123 +         **fields,
+124 +         "issued_mono_ns": 1,
+125 +         "expires_mono_ns": 2,
+126 +         "observed_installation_sha256": "e" * 64,
+127 +     }
+128 +     after = {
+129 +         **fields,
+130 +         "issued_mono_ns": 3,
+131 +         "expires_mono_ns": 4,
+132 +         "observed_installation_sha256": "f" * 64,
+133 +     }
+134 +     assert (
+135 +         _identity(before)
+136 +         == _identity(after)
+137 +         == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+138 +     )
+139 |     signature = inspect.signature(current_status_operation_id_of)
+    |
+
+5 files would be reformatted, 1 file already formatted

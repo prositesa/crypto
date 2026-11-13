@@ -1,0 +1,21 @@
+{
+  "base": "a9579ce1a74f6c0e56fef5590100cc47c78be95b",
+  "files": {
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "62ae39e0cc22dc08ab774bf2d3c9c57db2687d57bd348e0c7bcd57b2a31c9011"
+  },
+  "proof_sha256": "9f854037233c92e4b70317b95b70bc1c62e6af7d53626749bc4ac981749bfd69",
+  "static_sha256": "7e65cc87cf5ee7b03db54923b4b2928ec70f04576166e55a9445d1ff30708c40",
+  "actual_cases": 15,
+  "scope": "SOURCE_ONLY_91_AUTHOR_PLUS_ARCHITECTURE_CASES_ALL_UNRUN",
+  "old_eight_control_block_byte_exact_a957": true,
+  "new_six_declaration_mutants": [
+    "decorated-enum",
+    "enum-metaclass",
+    "enum-type-parameter",
+    "import-shadow",
+    "relative-import",
+    "wildcard-import"
+  ],
+  "no_scanner_or_row_identity_change": true
+}

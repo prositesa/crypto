@@ -1,0 +1,109 @@
+{
+  "format": "root.sanitized-local-process-observation.v1",
+  "at": "2026-11-13T13:52:01.987504+00:00",
+  "observer_pid": 60680,
+  "source": "actualWin32Process.commandline parsedinmemory; no rawargv/environment/credential data stored",
+  "rows": [
+    {
+      "name": "pythonw.exe",
+      "pid": 4920,
+      "parent_pid": 3600,
+      "created": "/Date(1794476883905)/",
+      "entrypoint": "scripts/sync_state.py",
+      "module": null,
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "pythonw.exe",
+      "pid": 15144,
+      "parent_pid": 7432,
+      "created": "/Date(1794477222672)/",
+      "entrypoint": "scripts/sync_state.py",
+      "module": null,
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "python.exe",
+      "pid": 104040,
+      "parent_pid": 76368,
+      "created": "/Date(1794576718787)/",
+      "entrypoint": "OUTSIDE_CANONICAL_REPO",
+      "module": null,
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "python.exe",
+      "pid": 93804,
+      "parent_pid": 104040,
+      "created": "/Date(1794576759327)/",
+      "entrypoint": "_wf/claude-85437152/run_with_receipt.py",
+      "module": null,
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "python.exe",
+      "pid": 44588,
+      "parent_pid": 93804,
+      "created": "/Date(1794576807157)/",
+      "entrypoint": "OUTSIDE_CANONICAL_REPO",
+      "module": null,
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "python.exe",
+      "pid": 21232,
+      "parent_pid": 90632,
+      "created": "/Date(1794577915397)/",
+      "entrypoint": ".cache/claude-85437152/p5-primary-receiver/r6-query-producer-v1/v2-query-full-v1/mypy_e2_full_controls.py",
+      "module": null,
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "python.exe",
+      "pid": 59124,
+      "parent_pid": 21232,
+      "created": "/Date(1794577917286)/",
+      "entrypoint": null,
+      "module": "mypy",
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "python.exe",
+      "pid": 44544,
+      "parent_pid": 59124,
+      "created": "/Date(1794577917297)/",
+      "entrypoint": null,
+      "module": "mypy",
+      "stdin_or_command_opaque": false,
+      "is_this_observer": false,
+      "scope_hints": []
+    },
+    {
+      "name": "python.exe",
+      "pid": 60680,
+      "parent_pid": 67384,
+      "created": "/Date(1794577920370)/",
+      "entrypoint": null,
+      "module": null,
+      "stdin_or_command_opaque": true,
+      "is_this_observer": true,
+      "scope_hints": []
+    }
+  ],
+  "SSH_executed": false,
+  "no_PID_absence_authority": true
+}

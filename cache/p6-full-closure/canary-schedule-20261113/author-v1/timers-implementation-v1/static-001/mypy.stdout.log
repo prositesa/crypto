@@ -1,0 +1,7 @@
+tests\unit\service\test_brain_canary_backoff.py:344: error: Redundant cast to "object"  [redundant-cast]
+tests\unit\service\test_brain_canary_backoff.py:344: note: Error code "redundant-cast" not covered by "type: ignore[assignment]" comment
+tests\unit\brain\test_canary_schedule_history.py:59: error: "JournalRecord" has no attribute "context"  [attr-defined]
+tests\unit\brain\test_canary_schedule_history.py:90: error: Module "tests.unit.service.test_brain_canary_backoff" does not explicitly export attribute "original"  [attr-defined]
+tests\unit\brain\test_canary_schedule_history.py:117: error: Name "data.ManualClock" is not defined  [name-defined]
+tests\unit\brain\test_canary_schedule_history.py:148: error: Module "tests.unit.service.canary_status_fixture" does not explicitly export attribute "ManualClock"  [attr-defined]
+Found 5 errors in 2 files (checked 6 source files)

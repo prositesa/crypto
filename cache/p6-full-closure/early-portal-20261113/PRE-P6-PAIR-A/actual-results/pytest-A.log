@@ -1,0 +1,109 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/hardening tests/unit/dash/test_device_sources.py tests/unit/dash/test_devices.py tests/unit/dash/test_pairing.py tests/unit/domain/test_portal_devices.py tests/unit/domain/test_portal_pairing_wire.py tests/unit/domain/test_portal_security.py
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+.................................................................F...... [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.........................................................                [100%]
+=================================== FAILURES ===================================
+_ test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9] _
+
+fields = {'v': 1.0, 'verb': 'pair'}
+
+    @pytest.mark.parametrize(
+        "fields",
+        [
+            {"v": 1, "verb": "pair", "uid": 1003},
+            {"v": 1, "verb": "pair", "authenticated": True},
+            {"v": 1, "verb": "pair", "paired": True},
+            {"v": 1, "verb": "pair", "code": CODE},
+            {"v": 1, "verb": "brain.test"},
+            {"v": 1, "verb": "unpair"},
+            {"v": 1, "verb": "unpair", "device_digest": "A" * 64},
+            {"v": 1, "verb": "unpair", "device_digest": "a" * 63},
+            {"v": True, "verb": "pair"},
+            {"v": 1.0, "verb": "pair"},
+            {"v": "1", "verb": "pair"},
+            {"v": 2, "verb": "pair"},
+        ],
+    )
+    def test_foreign_authority_and_non_native_inputs_are_data_free_refusals(fields: object) -> None:
+        with pytest.raises(PairingWireError) as refused:
+>           decode_request(_frame(fields))
+                           ^^^^^^^^^^^^^^
+
+tests/unit/domain/test_portal_pairing_wire.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/domain/test_portal_pairing_wire.py:32: in _frame
+    body = canonical_bytes(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:148: in canonical_bytes
+    _plain(value, 0),
+    ^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:128: in _plain
+    result[_text(key)] = _plain(item, depth + 1)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/canonical_json.py:136: in _plain
+    return _scalar(value)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1.0
+
+    def _scalar(value: object) -> object:
+        """The JSON form of a scalar; ``CanonicalJsonError`` for a float or a type with no form."""
+        if value is None or isinstance(value, bool):
+            return value
+        if isinstance(value, int):
+            return int(value)
+        if isinstance(value, float):
+>           raise CanonicalJsonError("a float is refused: write a Decimal or an integer (GL 0.5)")
+E           trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)
+
+src/trader_domain/canonical_json.py:107: CanonicalJsonError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]
+1 failed, 3224 passed in 2282.55s (0:38:02)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T12:13:41.282069+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 437348, "steps": {"snapshot": {"exit": 0, "seconds": 36.1, "tail": "{\"files\": 2504, \"directories\": 204, \"skipped\": 0}", "files": 2504, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2285.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3224}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]", "kind": "failed", "fingerprint": "41d4ce09bef85815e41152318d1401ea76797102ef6489fceb408cded8612f94", "lines": ["E           trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,293 @@
+{
+  "source": {
+    "src/trader/sys/service/brain_canary_schedule.py": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+    "tests/unit/service/test_brain_canary_backoff.py": "43c26ca17fb725c131b785915c4fc8c43bf939e61cf3f9aa07bf39c3ae220400",
+    "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+    "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_wrong_echo_uses_each_backoff_step_and_current_native_success_resets",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 159,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_original_quota_parking_never_calls_early_and_known_expiry_coalesces_with_backoff",
+      "literal_cases": 2,
+      "parameter_names": [
+        "known"
+      ],
+      "line": 207,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_idle_24h_boundary_runs_once_without_catchup_or_cached_status_restore",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 242,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_without_refund",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 284,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_budget_due_beyond_request_lifetime_preserves_unpaid_original_source",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 326,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_unknown_future_receipt_family_is_data_rejected_before_legacy_sid_access",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 364,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_one_provider_24h_failure_storm_has_bounded_steps_and_native_accounting",
+      "literal_cases": 4,
+      "parameter_names": [
+        "storm"
+      ],
+      "line": 407,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_account",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 466,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_due_timer_revalidates_actual_revocation_or_human_disable_without_new_debit",
+      "literal_cases": 2,
+      "parameter_names": [
+        "blocked"
+      ],
+      "line": 496,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_owned_timer_close_stops_admission_without_cancelling_or_refunding_original_call",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 545,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_canary_backoff.py::test_original_clock_fault_propagates_before_a_future_timer_can_hide_it",
+      "literal_cases": 2,
+      "parameter_names": [
+        "wall_step"
+      ],
+      "line": 572,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_history.py::test_actual_scheduled_verdict_keeps_old_unknown_source_and_adds_native_prefix_proof",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 42,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_history.py::test_real_native_acceptance_of_unrecognized_or_ineligible_source_never_resets_chain",
+      "literal_cases": 4,
+      "parameter_names": [
+        "case"
+      ],
+      "line": 86,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_history.py::test_reopen_and_dayroll_reconstruct_scheduled_facts_without_new_calls_or_permission",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 146,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_history.py::test_projection_rejects_foreign_or_closed_journal_without_repair",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 182,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_probe_availability_has_no_admission_effect_and_original_reserve_still_wins",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 120,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_original_rolling_window_retry_is_exact_and_does_not_reset_at_day_boundary",
+      "literal_cases": 4,
+      "parameter_names": [
+        "field",
+        "window"
+      ],
+      "line": 151,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_zero_caps_are_event_held_with_no_fabricated_retry_or_debit",
+      "literal_cases": 4,
+      "parameter_names": [
+        "field"
+      ],
+      "line": 182,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_disabled_policy_or_absent_durable_enable_cannot_become_a_projection_grant",
+      "literal_cases": 2,
+      "parameter_names": [
+        "enabled_in_settings"
+      ],
+      "line": 198,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_min_gap_precedes_slot_and_changing_account_preserves_the_original_debit",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 214,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_global_and_provider_slots_return_original_deadline_plus_one",
+      "literal_cases": 2,
+      "parameter_names": [
+        "global_slot"
+      ],
+      "line": 246,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_unknown_and_known_quota_remain_parked_without_account_rotation",
+      "literal_cases": 4,
+      "parameter_names": [
+        "provider_scope",
+        "known"
+      ],
+      "line": 277,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_provider_and_account_quota_use_latest_native_state_and_greatest_known_hold",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 299,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_completion_releases_only_slot_and_never_refunds_window_debit",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 330,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_day_roll_and_reopen_preserve_actual_rolling_day_debit",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 373,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_original_clock_progress_refusal_propagates_without_window_or_slot_reset",
+      "literal_cases": 2,
+      "parameter_names": [
+        "wall_step"
+      ],
+      "line": 397,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_closed_original_journal_error_propagates_instead_of_availability_hold",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 414,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_schedule_scope_is_literal_content_id_of_exact_native_source",
+      "literal_cases": 3,
+      "parameter_names": [
+        "trigger",
+        "golden"
+      ],
+      "line": 23,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_source_hash_never_coerces_or_accepts_undefined_identity",
+      "literal_cases": 7,
+      "parameter_names": [
+        "value"
+      ],
+      "line": 34,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_trigger_string_is_not_native_closed_trigger",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 39,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_failures_have_bounded_nondecreasing_engineering_delays",
+      "literal_cases": 7,
+      "parameter_names": [
+        "failures",
+        "minutes"
+      ],
+      "line": 47,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_failure_count_is_native_positive_integer",
+      "literal_cases": 6,
+      "parameter_names": [
+        "value"
+      ],
+      "line": 54,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_due_arithmetic_refuses_overflow_and_coercion",
+      "literal_cases": 6,
+      "parameter_names": [
+        "at",
+        "duration"
+      ],
+      "line": 62,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_due_arithmetic_keeps_exact_closed_int64_boundary",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "line": 67,
+      "runtime": "UNRUN"
+    }
+  ],
+  "literal_cases": 79,
+  "test_functions": 34,
+  "reserved_request": "ABSENT_LITERAL_PARAMETER_NAMES",
+  "all_unrun": true
+}

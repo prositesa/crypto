@@ -1,0 +1,1239 @@
+{
+  "format": "p6.current-account-status-paired-data-six.independent-source-review.v1",
+  "utc": "2026-11-13T13:10:25.396238+00:00",
+  "reviewer": "/root/canary_context_author/timer_budget_author; NONAUTHOR of these6; authored only separate timers budget2",
+  "disposition": "CLOSED0_SOURCE_ONLY_NO_RUNTIME_OR_PRODUCTION_ACCEPTANCE",
+  "findings": [],
+  "base_and_source_identity": {
+    "root_reported_base": "56f48ce1d488b1da9b4e7c564792459ff12cb08e",
+    "root_preserved_first_WIP": "a2684bc1b3f7989f96452caab8a6ccf1f679118e",
+    "final_source6_identity": "Exact frozen checkpoint+six source hashes, not an inferred later Git head/tree. Root owns actual preservation/merge/source census.",
+    "checkpoint_sha256": "a7d28e68dfa48e6103b770da397875297b169a77a708b7e3f9a0bd646f1197b5",
+    "lease_sha256": "e3081e024d8f21c9f8ad7089cb935be68101b9a69a07a283908b5ea8a91db94c",
+    "author_source_proof_sha256": "3af1b70d4b757506a32c681e21536ace87ae7893aff9dbc2f55e03f4a6ffb7c4",
+    "author_static_receipt_sha256": "95d3201aabf7ec3f5227bc6602a83bafd3365cf483e13e41f908583378f705af",
+    "actual_static_receipt": ".cache\\p6-full-closure\\canary-schedule-20261113\\current-status-data-author-v1\\static-003\\RESULT.json",
+    "author_selectors_sha256": "1411f89f2c38d2142be84e11273c1be8761f1fca96e2836cadb7288e2ff7922c",
+    "prior_independent_startup_contract_review_sha256": "4c98b97b95dbba6ae73d0fa52fa40988589958a74fe1d328ba42720bb1e96ec8",
+    "prior_source_proposal_sha256": "bc000495722a1886b65cd5a02a70a147182c9387b3c48d0c8249b7015bc5bb11"
+  },
+  "six_sources_verified_before_and_after": {
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "src/trader_safebox/attestd/status_protocol.py": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+    "tests/unit/brain/test_current_account_status_wire.py": "bb6c1a5ae071e4ac1638622c56684a97889670ef1bc74e46aec0cb77bf210dce",
+    "tests/unit/brain/test_current_status_ids.py": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "34006c6604219650eb0910693c2b7ffc17d51431ae7323a4cad771a4ea4d63f2"
+  },
+  "held29_execution_and_ownership_inputs_verified_before_and_after": {
+    "src/trader/agent/brain/runtime.py": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+    "src/trader/agent/brain/accounts.py": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+    "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+    "src/trader/sys/service/brain_status_rpc.py": "30785842d24e29c46fe1b33434e82ef9801cc1f8bb42cb0b67a9d0c391e42f13",
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+    "src/trader/sys/service/brain.py": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+    "src/trader/sys/service/server.py": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+    "src/trader_harness/supervisor/account_control.py": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+    "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+    "src/trader_harness/supervisor/startup.py": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+    "src/trader_harness/supervisor/invocation.py": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
+    "src/trader_harness/supervisor/attest_result.py": "8f99e734e9f7655801d23100f47232f584dfe4cc4babf5f0568dc0c3f878bcd4",
+    "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+    "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+    "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+    "src/trader_safebox/attestd/helper_client.py": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+    "src/trader_safebox/attestd/status_execution.py": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "src/trader_safebox/attestd/status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "src/trader_safebox/attestd/status_core_rpc.py": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+    "src/trader_safebox/attestd/status_identity_match.py": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+    "src/trader_safebox/attestd/status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+    "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_root_policy.py": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+  },
+  "original_three_tests_independently_held": {
+    "tests/unit/brain/test_account_status_wire.py": "218a9c78b6091497b9a365949edd6b8e452382bb5a8644288f6ef9d61a65f30e",
+    "tests/unit/brain/test_ids.py": "5f58b9a10133d7b39e2575d5e744f125f26d6f27d20e103a5a926f93b2dcc7bd",
+    "tests/safebox/attestd/test_account_status_protocol.py": "00e33cd511477ddbe951bebaeea4edec906303525825c33f748b97e25c5a8da9"
+  },
+  "effective_scope": {
+    "owner": "Phase6 B6/B7 metadata/identity prerequisite only; current plan0b990 and superseding P78 STATUS-before-Core-canary correction. No P9 expansion.",
+    "actual_plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "actual_rules_sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "actual_answers_sha256": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    "authority": "Root exact6 lease only. New family UNHOOKED, no native current-account receipt/Root execution/paid probe/Ready/default model/activation/canary reset/trigger authority."
+  },
+  "independent_compatibility_inverse": {
+    "brain_wire.py": {
+      "whole_byte_inverse_sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "recipe": "Replace only the four named shared dispatch definitions with actual immutable original source; remove exact appended v2 version/helper/type models and additional body-map block. Result independently equals original whole bytes. Old import AST unchanged.",
+      "changed_old_functions": [
+        "LinkFrame.__post_init__",
+        "_status_encode_body",
+        "encode_frame",
+        "_body_model"
+      ],
+      "all_other_old_function_AST_exact": true,
+      "count_note": "37 module/class functions plus one nested original function:38 old named definitions total; the entire old byte inverse also covers the nested body."
+    },
+    "brain_ids.py": {
+      "whole_byte_inverse_sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "old15_functions_AST_exact": true,
+      "recipe": "Remove new currentSTATUS suffix and exactly dataclass/canonical_sha256 import additions. Actual immutable old source bytes restored. Existing source imports/formulas remain."
+    },
+    "status_protocol.py": {
+      "whole_byte_inverse_sha256": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+      "old20_functions_AST_exact": true,
+      "original_whole_prefix_byte_exact": true,
+      "recipe": "Current file starts with entire immutable original bytes; new explicit string-v2 definitions are an additive suffix only. Old imports/types/validators/encoders/decoders unchanged."
+    },
+    "reference": "Actual original three files read from already existing p6-canary-verdict worktree and individually matched lease old SHA before comparison; no Git command/import/test used.",
+    "reviewer_proof_diagnostic": "Initial inverse helper added one surplus LF when cutting the brain_ids suffix and refused its byte comparison. Corrected cut retained measured original terminal LF; exact inverse succeeded. This was reviewer stdlib proof construction, not a source/runtime failure; sources untouched."
+  },
+  "positive_dispositions": [
+    {
+      "scope": "Core closed v2 metadata",
+      "result": "New CheckV2 has exactly operation_version/account_id/operation_id/context_sha256 and no SID/provider/model/path. New ReportV2 mirrors original report DATA except no SID and independent type. Both use strict native integer2 BeforeValidator plus StrictInt; bool/IntEnum/float/string rejected at original validation and encode revalidation. No alias/dummy SID or inherited legacy report identity."
+    },
+    {
+      "scope": "Core shared framing/v1 compatibility",
+      "result": "Envelope wire version stays1 and actual original direction/verb maps stay fixed. New version2 body map used only exact integer2 on existing account.check/status.report; wrong verbs/extra/mixed fields remain original BAD_BODY. Status model encoder checks exact type/field set and reruns strict validation; unsafe mutation cannot be silently serialized. Original body-size cap/duplicate parser/canonical encode-roundtrip/direction checks remain unchanged. Only four declared dispatch functions changed; old v1 validator/model and bytes remain through exact inverse and authored compatibility controls."
+    },
+    {
+      "scope": "Strict operation identity",
+      "result": "CurrentStatusOperationData is exact frozen slots10-field DATA. ID consumer requires exact class, then original native provider/positive integer1..MAX_INT64 validators and exact primitive text/fullmatch hashes/account/nonce/boot/time-domain/purpose STARTUP|VERIFIED_VERSION. Consumes actual fields anew, so unsafe bool/float/subclass mutation refuses. Tagged canonical lowercase SHA256 includes all10 lineage values and format tag. Issued/expiry/observed refreshed installation bytes absent from identity; no Clock/counter/random/new HUMAN/SID/cycle record. Pure hash never classifies event, establishes currentness or claims an attempt."
+    },
+    {
+      "scope": "Separate attestd v2 codec family",
+      "result": "Explicit new request/output/refused dataclasses and _v2 encode/decode use string version2 and exact key sets removing only SID. Actual original ASCII/canonical/bounded/duplicate/noninteger helpers reused; no generic router hook. UID positive native int/bool refusal and original stdout/stderr/hash/stop/refusal vocabulary bounds retained. Version integer2 is refused here, independently of Core int2 grammar."
+    },
+    {
+      "scope": "Original terminal interpretation",
+      "result": "StatusOutputV2 requires exact original TerminalReceipt type, validates native exit/signal fields, roundtrips original decode_terminal shape and equality, closed helper.exit/version1/cleanup COMPLETE/wait-status/RSS with actual terminal checks. No new native cleanup success or Root approval inferred from codec DATA. Failure/nonterminal/extra/contradictory fields rejected by original helper validator."
+    },
+    {
+      "scope": "Execution remains unhooked and refusing",
+      "result": "Actual unchanged generic attestd protocol.decode_request still routes account.status only through original v1 decoder; v2 fails, no fallback into call/signin. Existing runner ControlWorker._account_control rejects unknown V2 body rather than reading SID. Existing Core BrainServer._application handles only exact v1 report and rejects V2 with APPLICATION_CAPABILITY_UNAVAILABLE. All runtime/account/context/STATUS/RootPolicy/spawner/IMAGE execution29 pins held; no receipt publication or trigger installation exists in this6 source slice."
+    },
+    {
+      "scope": "Control quality and interpretation",
+      "result": "All132 cases use explicit DATA, literal canonical goldens, oldv1 byte crosschecks and actual original parser/validator APIs. They do not fabricate native receipts/capability success. Exact version-only valid v1 controls expose accidental validator broadening; missing/mixed fields cannot mask that. ID unsafe mutation is restored in finally before healthy identity. Terminal fixtures use actual five-field TerminalReceipt constructor. No pytest request name reserved in literal parametrizations."
+    }
+  ],
+  "independent_literal_DATA_golden_hashes": {
+    "state": "Literal canonical JSON/SHA computation using stdlib only, not product/codec/test execution or native result",
+    "core_check_payload": "9cc002962c7fd7e98eb148a963bf089daac94eb2c5a74c28ad88a998115147cd",
+    "core_report_payload": "a5757070de293337f402321dffd5d467f2c76dc476c7582cac71092077c04ae3",
+    "operation_id": "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb",
+    "attestd_output_metadata": "9a5f2c62e10c5ba898df1cc47f8668ea74492b4e5458d377c387fec481fb5951",
+    "attestd_refused_metadata": "034fcde642d12a22c24fae71547170af0f8f1c80d81b9f583aed8d427baf9f95"
+  },
+  "control_scope": {
+    "counts": {
+      "tests/unit/brain/test_current_account_status_wire.py": 45,
+      "tests/unit/brain/test_current_status_ids.py": 43,
+      "tests/safebox/attestd/test_current_account_status_protocol.py": 44
+    },
+    "total": 132,
+    "selectors": {
+      "tests/unit/brain/test_current_account_status_wire.py": [
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_current_v2_has_literal_golden_exact_keys_and_original_frame_direction",
+          "literal_cases": 2,
+          "parameter_names": [
+            "kind"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_current_operation_version_requires_native_integer_two",
+          "literal_cases": 18,
+          "parameter_names": [
+            "kind",
+            "version"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_integer_enum_cannot_escape_current_version_during_encode",
+          "literal_cases": 2,
+          "parameter_names": [
+            "kind"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_foreign_signin_or_authority_fields_are_refused",
+          "literal_cases": 10,
+          "parameter_names": [
+            "kind",
+            "extra"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_missing_fields_and_mutated_model_cannot_silently_drop_data",
+          "literal_cases": 2,
+          "parameter_names": [
+            "kind"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_old_v1_bytes_and_validator_stay_distinct_from_current_v2",
+          "literal_cases": 2,
+          "parameter_names": [
+            "kind"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_new_frames_refuse_ambiguous_noncanonical_and_unsupported_versions",
+          "literal_cases": 8,
+          "parameter_names": [
+            "kind",
+            "fault"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_account_status_wire.py::test_current_report_reuses_original_installed_consistency_without_legacy_inheritance",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "runtime": "UNRUN_BY_REVIEWER"
+        }
+      ],
+      "tests/unit/brain/test_current_status_ids.py": [
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_identity_has_independent_literal_golden_and_stable_canonical_formula",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_every_actual_lineage_field_changes_the_identity",
+          "literal_cases": 10,
+          "parameter_names": [
+            "field",
+            "value"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_invalid_or_coerced_lineage_is_refused_after_healthy_control",
+          "literal_cases": 19,
+          "parameter_names": [
+            "field",
+            "value"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_refresh_times_and_observed_bytes_are_not_identity_parameters",
+          "literal_cases": 3,
+          "parameter_names": [
+            "extra"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_purpose_data_never_classifies_an_initial_seed_or_claims_an_attempt",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_hash_consumption_refuses_non_native_value_objects",
+          "literal_cases": 3,
+          "parameter_names": [
+            "donor"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_hash_revalidates_unsafe_native_field_mutation_then_original_restoration",
+          "literal_cases": 5,
+          "parameter_names": [
+            "field",
+            "value"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/unit/brain/test_current_status_ids.py::test_hash_refuses_subclass_even_with_original_data_and_accepts_max_generation",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "runtime": "UNRUN_BY_REVIEWER"
+        }
+      ],
+      "tests/safebox/attestd/test_current_account_status_protocol.py": [
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_request_is_exact_no_sid_data_and_generic_execution_router_stays_unhooked",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_reply_roundtrip_uses_exact_v2_fields_with_original_terminal_data",
+          "literal_cases": 2,
+          "parameter_names": [
+            "kind"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_request_rejects_cross_version_signin_aliases_and_foreign_fields",
+          "literal_cases": 13,
+          "parameter_names": [
+            "field",
+            "value"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_replies_are_closed_canonical_bounded_and_unambiguous",
+          "literal_cases": 12,
+          "parameter_names": [
+            "kind",
+            "fault"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_output_reuses_original_scalar_bounds_and_refuses_authority_fields",
+          "literal_cases": 9,
+          "parameter_names": [
+            "field",
+            "value"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_terminal_metadata_must_remain_the_original_closed_receipt_shape",
+          "literal_cases": 5,
+          "parameter_names": [
+            "fault"
+          ],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_old_version1_exact_bytes_models_and_codecs_remain_unchanged",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "runtime": "UNRUN_BY_REVIEWER"
+        },
+        {
+          "selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_encode_revalidates_mutated_request_output_and_terminal_data",
+          "literal_cases": 1,
+          "parameter_names": [],
+          "runtime": "UNRUN_BY_REVIEWER"
+        }
+      ]
+    },
+    "runtime": "ALL132_UNRUN_BY_REVIEWER; author reports same at freeze. Static PASS95d320/sourceproof3af1 are source evidence only, not actual runtime qualification."
+  },
+  "reviewed_source_declarations": {
+    "src/trader_domain/brain_wire.py": [
+      {
+        "name": "StateEffect",
+        "line": 147,
+        "end_line": 161,
+        "ast_sha256": "06c218515e75abeb4dfdf3144b6313a9bff0e90216c0d980ae6240dfc7872097"
+      },
+      {
+        "name": "BrainReason",
+        "line": 164,
+        "end_line": 206,
+        "ast_sha256": "dda714a8d9fa9ec9f7b441ce08e747790a5870ec462db618639ab08fb1358f10"
+      },
+      {
+        "name": "CallOutcome",
+        "line": 271,
+        "end_line": 275,
+        "ast_sha256": "56cc4e91788ce4befe6787075173b8e22edde7b55a07bc964c7c08dfce6ffd5a"
+      },
+      {
+        "name": "CallPurpose",
+        "line": 278,
+        "end_line": 282,
+        "ast_sha256": "235dcf488bb45c4c02c4fbb3729d07fe0b6e2add331102c5d864a579b14b0a86"
+      },
+      {
+        "name": "SignInState",
+        "line": 285,
+        "end_line": 295,
+        "ast_sha256": "104995f814dd0a882bbfb8e0758e9fb690e6a1f8077f287b198ecd028bd53377"
+      },
+      {
+        "name": "LinkVerb",
+        "line": 304,
+        "end_line": 320,
+        "ast_sha256": "b4e13859fd04e0b33057c1821b8c8fca0610f111341f98891ab37951e22452c9"
+      },
+      {
+        "name": "_utf8_capped",
+        "line": 352,
+        "end_line": 366,
+        "ast_sha256": "6d1016c23067775e959c32d83b4fc3bd98c41d53e57f801f98fd1f6bbabff2a3"
+      },
+      {
+        "name": "_wire_decimal",
+        "line": 369,
+        "end_line": 375,
+        "ast_sha256": "2fbcf02ac81242b036b566747a2bfc653634daf0fdf7942a594ac657ef43eb91"
+      },
+      {
+        "name": "_https_url",
+        "line": 378,
+        "end_line": 382,
+        "ast_sha256": "409f7bc83cf0e932eb460bd75acff6011b638da997622cd0f3234e5a503d3517"
+      },
+      {
+        "name": "WireModel",
+        "line": 423,
+        "end_line": 432,
+        "ast_sha256": "67fa5ff7623c8c1c74a6b8b05689e98d4d47975cbbc0f76f8aada64f874a6f6f"
+      },
+      {
+        "name": "RunnerHello",
+        "line": 438,
+        "end_line": 444,
+        "ast_sha256": "cfe85eed44eb8fd1a2aa3b44dc4bac85cf500443f810990faf263aa318d87ac8"
+      },
+      {
+        "name": "CallUsage",
+        "line": 447,
+        "end_line": 454,
+        "ast_sha256": "f1d6a2473175d532c5d1bc78ab24bbbe5394799a18d6aca0b1c0f396ecda863b"
+      },
+      {
+        "name": "BrainCallResult",
+        "line": 457,
+        "end_line": 500,
+        "ast_sha256": "299bce2fd24191790ea8bbba4cb4ed474a34870d86fd0691d8001ad958e6840b"
+      },
+      {
+        "name": "SignInEvent",
+        "line": 503,
+        "end_line": 531,
+        "ast_sha256": "65c1a928da4b9aba02b1bf14e9430ca29777da19908e0a086f61f9e828a1b73b"
+      },
+      {
+        "name": "ProviderStatusReport",
+        "line": 534,
+        "end_line": 563,
+        "ast_sha256": "4c711f15b6bf881f52a15ad322d6cde91476f626ea92c594a9bccdb1398336ad"
+      },
+      {
+        "name": "InstallEvent",
+        "line": 566,
+        "end_line": 572,
+        "ast_sha256": "1656383c1b874617d59135c7e5c84fd0c29b76cad663d55b55adc17d430657ce"
+      },
+      {
+        "name": "BrainCallRequest",
+        "line": 578,
+        "end_line": 610,
+        "ast_sha256": "ae88e8f82d5a292ffd2305983c1bbc18c4987052f702866946723f0ade4ac21e"
+      },
+      {
+        "name": "request_sha256",
+        "line": 616,
+        "end_line": 622,
+        "ast_sha256": "3bbee66166da02b9450acf995da54cf9f8dbf9705728bd50c5f8477543294ec3"
+      },
+      {
+        "name": "InvocationMetadataV1",
+        "line": 625,
+        "end_line": 680,
+        "ast_sha256": "08644584a274060d591753fd0bf4043974e814881870348083a0610f178c7201"
+      },
+      {
+        "name": "BrainInvocationV1",
+        "line": 683,
+        "end_line": 717,
+        "ast_sha256": "91b5ca63633101ee4fc6ed306d3c6c1870f25c2f77b8eb78f5abf879eaa986b8"
+      },
+      {
+        "name": "InvocationReplayGuard",
+        "line": 720,
+        "end_line": 757,
+        "ast_sha256": "b796fc5422a10929435bce2438f54dc9e63ff6be8e7df9a02a270e1dc68643eb"
+      },
+      {
+        "name": "CallCancel",
+        "line": 760,
+        "end_line": 763,
+        "ast_sha256": "467a90625259a3e7a88411a13e606b88f1025f55ac5be3a13a878a9778d7d17b"
+      },
+      {
+        "name": "SignInStart",
+        "line": 766,
+        "end_line": 770,
+        "ast_sha256": "c2a9f926354eec9293e4fba6788027b53f64e547d3acc91a0f8e7826e011e18a"
+      },
+      {
+        "name": "SignInCode",
+        "line": 773,
+        "end_line": 780,
+        "ast_sha256": "d7bd8f5bc636548fecc6cf7702f76f0afdf41411324e8d754f01bef04f1c0b7e"
+      },
+      {
+        "name": "SignInCancel",
+        "line": 783,
+        "end_line": 786,
+        "ast_sha256": "42aa58b78b7800b813e140f34ffe194eb194a400756456415161d019ca436c81"
+      },
+      {
+        "name": "SignOut",
+        "line": 789,
+        "end_line": 792,
+        "ast_sha256": "3735cf50cefc5f388f3cfb51aefc64be74117c4a05afbc06bc57235400fff0a3"
+      },
+      {
+        "name": "AccountCheck",
+        "line": 795,
+        "end_line": 798,
+        "ast_sha256": "29e284baead267c122554fce1ce5c97e816c92a0021f73c5399e4b2dfc472757"
+      },
+      {
+        "name": "_status_operation_version",
+        "line": 801,
+        "end_line": 804,
+        "ast_sha256": "aea7edcdb20bdec35569b8780cfa1fc7c7d89753feed66727665005072fb71c4"
+      },
+      {
+        "name": "AccountStatusCheckV1",
+        "line": 810,
+        "end_line": 821,
+        "ast_sha256": "63663cc66b7ec93c1c6c98b2e7dfb93b23f689b251c2ab69fbeb0507813cae6b"
+      },
+      {
+        "name": "AccountStatusReportV1",
+        "line": 824,
+        "end_line": 853,
+        "ast_sha256": "78604f0122b0f767a1e38fb954269b55ae5e1d2fe7b37b35481083b83b10b2ef"
+      },
+      {
+        "name": "_current_status_operation_version",
+        "line": 859,
+        "end_line": 862,
+        "ast_sha256": "1c33964273cf3171e094a783f60454f8ed2ecf700c44ab91474f942e31b733bf"
+      },
+      {
+        "name": "AccountStatusCheckV2",
+        "line": 870,
+        "end_line": 876,
+        "ast_sha256": "3673b0bab9ca7c14086a279963a08df02c15ca559ece064b8332e8fed7c4c1f5"
+      },
+      {
+        "name": "AccountStatusReportV2",
+        "line": 879,
+        "end_line": 901,
+        "ast_sha256": "a752a68712cb1435d50b4909bd668046863fa1b3f8c7b6b70a2a4924333e2793"
+      },
+      {
+        "name": "_AccountOperationIdentity",
+        "line": 931,
+        "end_line": 941,
+        "ast_sha256": "a701e11c5cd7075e6ca31e5f9e8692d0427ba99cd40eb1e3b6056eafa5dbb3fe"
+      },
+      {
+        "name": "AccountOperationRequestV1",
+        "line": 944,
+        "end_line": 960,
+        "ast_sha256": "47b916d57ac732693ddd6f94cbdae7b6493aa221738507b32fe0f1ad8c237419"
+      },
+      {
+        "name": "AccountOperationCancelV1",
+        "line": 963,
+        "end_line": 981,
+        "ast_sha256": "9369259a2a164617dc869352fb8f034a0d150b5afeb26eb84e915a687bb29de3"
+      },
+      {
+        "name": "AccountOperationContextV1",
+        "line": 984,
+        "end_line": 1015,
+        "ast_sha256": "ffbf5c033bd0c9b7a24091a707e41bcc9890cea03cf3c523570b6a744ce21355"
+      },
+      {
+        "name": "AccountOperationHelperTerminalV1",
+        "line": 1018,
+        "end_line": 1026,
+        "ast_sha256": "a725efd7192b5446f347912c7c7ae1b6c3edd105269d8fc569d0300de9cd7541"
+      },
+      {
+        "name": "AccountOperationPhaseReceiptV1",
+        "line": 1029,
+        "end_line": 1065,
+        "ast_sha256": "06b9da38dc4a5d4a054347e3da44b510613a76a4d430bfe5b7e74cee44a014a3"
+      },
+      {
+        "name": "AccountOperationResultV1",
+        "line": 1068,
+        "end_line": 1125,
+        "ast_sha256": "a068420f4f19738b35145281912f54bf8626be2ea317b593af57a97eea993a24"
+      },
+      {
+        "name": "AccountOperationReportV1",
+        "line": 1128,
+        "end_line": 1131,
+        "ast_sha256": "a3a4f735bde2b9475a9251276ed1332d878a750d249e30000951fae6cfecf06f"
+      },
+      {
+        "name": "AccountOperationLookupControlV1",
+        "line": 1134,
+        "end_line": 1143,
+        "ast_sha256": "fc6f24fc3fa54433e22c2e164c969c6b0b548ebda2b5472841b836db0b418c32"
+      },
+      {
+        "name": "AccountOperationLookupReportV1",
+        "line": 1146,
+        "end_line": 1156,
+        "ast_sha256": "f4e6565aa4b98fd63d954700fa214099d53ab24ba255d1c3e5f3114983fe8334"
+      },
+      {
+        "name": "AccountOperationHistoryV1",
+        "line": 1159,
+        "end_line": 1202,
+        "ast_sha256": "1159ab412bce8bf4dc5e77b387536e0e54b852195bef5f68d7dcbf1ef7038883"
+      },
+      {
+        "name": "AccountOperationLookupCompleteV1",
+        "line": 1205,
+        "end_line": 1242,
+        "ast_sha256": "7201776553dc3c413277f75e5b2702446b48a050ccf23f8e557d03cbfa2f20bf"
+      },
+      {
+        "name": "AccountOperationLookupAckV1",
+        "line": 1245,
+        "end_line": 1257,
+        "ast_sha256": "dcb8cbc662b0ab2390c260f6e3e56471f43ec82fe305c61afbddc7d7d8a677fb"
+      },
+      {
+        "name": "AccountOperationCurrentV1",
+        "line": 1260,
+        "end_line": 1304,
+        "ast_sha256": "78d1d89fd09d651a15b8a84b0b730c4bcc0cc6279701d5e79adaf8fd433b0bb5"
+      },
+      {
+        "name": "AccountOperationClaimV1",
+        "line": 1307,
+        "end_line": 1313,
+        "ast_sha256": "4dd04eb236367a8d3b9ea71cfae73362f29cf5b73a0378d6fe8debad750dc8b0"
+      },
+      {
+        "name": "AccountOperationCompletionAckV1",
+        "line": 1316,
+        "end_line": 1322,
+        "ast_sha256": "2359e8d88121a19de50355e81d8f524a6350acedf9ae6da7eb1e749f1a3a9f39"
+      },
+      {
+        "name": "AccountOperationCancelAckV1",
+        "line": 1325,
+        "end_line": 1330,
+        "ast_sha256": "59e66f003067a8bf986db64a65407732d29a84fadae228d4f47f15613e064d1a"
+      },
+      {
+        "name": "FrameFault",
+        "line": 1374,
+        "end_line": 1388,
+        "ast_sha256": "17d53f9cea64269ebc2bdca2e2e13810986d2330c3744e02e022a1e611ea9c38"
+      },
+      {
+        "name": "FrameError",
+        "line": 1391,
+        "end_line": 1396,
+        "ast_sha256": "25bf3b612873435bfc6420a3056e7c321565578a0907f4944e2b1685a7abc6c8"
+      },
+      {
+        "name": "LinkFrame",
+        "line": 1400,
+        "end_line": 1429,
+        "ast_sha256": "34fb9db23fde25ec0b2745eab2ac4a965ea35ebcf6589983e7f888641ab253b6"
+      },
+      {
+        "name": "_status_body_bound",
+        "line": 1432,
+        "end_line": 1434,
+        "ast_sha256": "40aa1674c9970ec039f47f054d2b9feb9065f90da848a0e2b5436b7a7dd1b537"
+      },
+      {
+        "name": "_status_encode_body",
+        "line": 1437,
+        "end_line": 1452,
+        "ast_sha256": "e73d7ace4677bfb78cb5a04731a5b709ac68b887d750dfe73d3204c1e13f3322"
+      },
+      {
+        "name": "_account_operation_encode",
+        "line": 1455,
+        "end_line": 1492,
+        "ast_sha256": "592204238c13f4ee0127c536f3c885f3ff8a27d1c05c46a6537556f49379a6d6"
+      },
+      {
+        "name": "encode_frame",
+        "line": 1495,
+        "end_line": 1522,
+        "ast_sha256": "3d84fc9140482ce5d275ce564a70a914a7ba45b38e4117d07afd08828034bdab"
+      },
+      {
+        "name": "frame_length",
+        "line": 1525,
+        "end_line": 1538,
+        "ast_sha256": "7a7b82b5deba60a2d198dc05786b95a1367a4fd52cff65d2803d95afbcbe1b93"
+      },
+      {
+        "name": "_parsed_payload",
+        "line": 1541,
+        "end_line": 1550,
+        "ast_sha256": "8945458106d3a27d24a0ea30788c929b8b0a7ab860a619984503a596a92b2c7d"
+      },
+      {
+        "name": "_accepted_verb",
+        "line": 1553,
+        "end_line": 1558,
+        "ast_sha256": "777d60f08f45db1ab58b1eb68bdd3891bc7209d7df7a25eb8a8e14809a43e748"
+      },
+      {
+        "name": "_refusal",
+        "line": 1561,
+        "end_line": 1565,
+        "ast_sha256": "2d6e5e2089e5dcf5e495f109cb5bbf6a77d233d2603ca6b917ef5803e66c1a73"
+      },
+      {
+        "name": "_body_model",
+        "line": 1568,
+        "end_line": 1601,
+        "ast_sha256": "fff246c2edd13ad2bb3d6f5653ea625d47e12c665d0df0d2b615c547233ead8f"
+      },
+      {
+        "name": "decode_frame",
+        "line": 1604,
+        "end_line": 1629,
+        "ast_sha256": "17908154b35fe5260f22dcfa09acbec1406bf6695640707a1c3b3c172ff8fd35"
+      }
+    ],
+    "src/trader_domain/brain_ids.py": [
+      {
+        "name": "_id_pattern",
+        "line": 80,
+        "end_line": 81,
+        "ast_sha256": "a678ce5207096b3be29550b132a5ff9ea608aac6a888e67d17925c9b3469ff04"
+      },
+      {
+        "name": "_whole",
+        "line": 118,
+        "end_line": 122,
+        "ast_sha256": "1279e2d0a427e0b44cabc5f0cbbb28f51eb5fbbeaa8b02a58d007acf650a10c9"
+      },
+      {
+        "name": "_matching",
+        "line": 125,
+        "end_line": 128,
+        "ast_sha256": "57103b33b0e23b263ff1d0d7d84cb467a42abb5fb8ce3276285caa90b4ab716f"
+      },
+      {
+        "name": "_symbol",
+        "line": 131,
+        "end_line": 135,
+        "ast_sha256": "be099611aa55b8d4920504dde23d1bf3f1db0f57ce597309c65a52410404a09a"
+      },
+      {
+        "name": "_provider",
+        "line": 138,
+        "end_line": 141,
+        "ast_sha256": "c934ee839319a432f11dac37dc4bdb9266a0d2345da0e01bbfae4b67a9055dbc"
+      },
+      {
+        "name": "_role",
+        "line": 144,
+        "end_line": 147,
+        "ast_sha256": "537d4ef8abf76ec540368fe85b5ace12b67bfade677b56661380654245627e9b"
+      },
+      {
+        "name": "cycle_id_of",
+        "line": 150,
+        "end_line": 157,
+        "ast_sha256": "b47571c52c653765082c2fef714a8b4cd7edaa4b5c0f2dab252ad3047636a538"
+      },
+      {
+        "name": "canary_scope_id_of",
+        "line": 160,
+        "end_line": 170,
+        "ast_sha256": "598720b529fd920f75a36d4d7fa1c8a78003679215b295f2eff1f487303fe7f3"
+      },
+      {
+        "name": "signin_canary_scope_id_of",
+        "line": 173,
+        "end_line": 188,
+        "ast_sha256": "084479a2a7c73847a3f9053842572be84bd1aae2f4163e00308b917acc47f9d8"
+      },
+      {
+        "name": "prediction_id_of",
+        "line": 191,
+        "end_line": 211,
+        "ast_sha256": "526254645c885b89e58a16a208664c471be95258efe0b9791251e39aa5e54a5d"
+      },
+      {
+        "name": "episode_id_of",
+        "line": 214,
+        "end_line": 225,
+        "ast_sha256": "fbb7404092b6ee2a2b3f9ad519f92c7bdd725598587300a35b3ba9368dcc7855"
+      },
+      {
+        "name": "decision_id_of",
+        "line": 228,
+        "end_line": 236,
+        "ast_sha256": "1269d437835155e6296deaa96ce44698a22182cb60a11ce1c737cad5b875577a"
+      },
+      {
+        "name": "label_id_of",
+        "line": 239,
+        "end_line": 251,
+        "ast_sha256": "7fa76fad1a7c4a9bfd87fe901c983dc25b5e2a3719186ad8d3d6f1387552b3c2"
+      },
+      {
+        "name": "request_id_of",
+        "line": 254,
+        "end_line": 277,
+        "ast_sha256": "f6f04fb6168ff1845e28e74b2d02f5b16683f34289881f107b2b3c71ea6b41a6"
+      },
+      {
+        "name": "pack_ref_of",
+        "line": 280,
+        "end_line": 287,
+        "ast_sha256": "9fb9910c61af83d66db487f6377921a79fd328abbbfbe805ae1ae00b9d4c68dd"
+      },
+      {
+        "name": "CurrentStatusOperationData",
+        "line": 299,
+        "end_line": 311,
+        "ast_sha256": "6d9ca81ee04ca9856dcb292276351907a25eaed29e9ab38ac2c720140f51ccf2"
+      },
+      {
+        "name": "current_status_operation_id_of",
+        "line": 314,
+        "end_line": 342,
+        "ast_sha256": "e00f6c3607e9031e1e093fc1d2f54b87ea4ade207e39e119c98000730219856f"
+      }
+    ],
+    "src/trader_safebox/attestd/status_protocol.py": [
+      {
+        "name": "StatusProtocolError",
+        "line": 60,
+        "end_line": 61,
+        "ast_sha256": "bf7ce96e9ea61636abaa8906cfffee5d88a5c667fd21330c7fd2a13dbaa156e5"
+      },
+      {
+        "name": "StatusNotStartedError",
+        "line": 64,
+        "end_line": 65,
+        "ast_sha256": "b6c987a757b6f95dd9edbf84d97edfda1a627812e569884533f30bcf42b64dda"
+      },
+      {
+        "name": "_text",
+        "line": 68,
+        "end_line": 71,
+        "ast_sha256": "e2375b5b15ae32d0e88de952fd0157a3497f3e580745a1f9a527992cb3ab149c"
+      },
+      {
+        "name": "_count",
+        "line": 74,
+        "end_line": 77,
+        "ast_sha256": "98501b0668f46b1cadde9d05e7fbdb4291e6e8f16966f8ee82ec295acf1d7b90"
+      },
+      {
+        "name": "_pairs",
+        "line": 80,
+        "end_line": 84,
+        "ast_sha256": "f7063cac73dcb446393c155df5c5f581ed950944eee684cb5f299ecc857fd9e3"
+      },
+      {
+        "name": "_number",
+        "line": 87,
+        "end_line": 88,
+        "ast_sha256": "6903c23b0ed5291bd27eba62a1e2a60db7bef32979f6048585a5da727cef8abf"
+      },
+      {
+        "name": "_json",
+        "line": 91,
+        "end_line": 97,
+        "ast_sha256": "0006573349798ac0a0b21a73f0a7fd1bf385669216ee3233808e5568b1c982e9"
+      },
+      {
+        "name": "_object",
+        "line": 100,
+        "end_line": 111,
+        "ast_sha256": "e6f7f5170094806515eeb193b22abdfeb7cc19c66db41447fd8ff2b38a0aaf59"
+      },
+      {
+        "name": "AccountStatusRequestV1",
+        "line": 115,
+        "end_line": 128,
+        "ast_sha256": "0dc6e1172c76fc4970fb479064ffa14f3437df6c1ea3903e7cee9144e859584f"
+      },
+      {
+        "name": "encode_status_request",
+        "line": 131,
+        "end_line": 144,
+        "ast_sha256": "51707c1d9dc282132e4898c80018138102aa1309b3068a9be0caadc1636cf791"
+      },
+      {
+        "name": "decode_status_request",
+        "line": 147,
+        "end_line": 169,
+        "ast_sha256": "dafde9c61aebb1f8e47172222ac3096be799e1be76d9d84c4852ef206ea8edb9"
+      },
+      {
+        "name": "StatusBinding",
+        "line": 173,
+        "end_line": 203,
+        "ast_sha256": "7be84ad27c89b3b2afb851b41acc6eb841d64bada43f64f03a9625fb4eddb43c"
+      },
+      {
+        "name": "StatusBindingPort",
+        "line": 206,
+        "end_line": 219,
+        "ast_sha256": "5ee713e980556decfca4e47f560dabe9c043543158a1fe890cf78b337988ed1f"
+      },
+      {
+        "name": "validate_status_binding",
+        "line": 222,
+        "end_line": 235,
+        "ast_sha256": "f7d34063278d7979d05c93655e289490618fcab505117eeb3b26214e3d2fedcb"
+      },
+      {
+        "name": "StatusRefused",
+        "line": 239,
+        "end_line": 248,
+        "ast_sha256": "603a83d558f3578f39eebc54cb06343dea8dd1e23fe41fb63f9fe253d5a5bfe9"
+      },
+      {
+        "name": "StatusOutput",
+        "line": 252,
+        "end_line": 293,
+        "ast_sha256": "d64f34fde4933215a3d590e1b804a0c8d179061989b651d29293789202304ee0"
+      },
+      {
+        "name": "_identity",
+        "line": 296,
+        "end_line": 308,
+        "ast_sha256": "17c24624f9bcf8e9974a7c6138c18cb4ab7ca8b250cd31ed370039d4d3847a74"
+      },
+      {
+        "name": "_terminal",
+        "line": 311,
+        "end_line": 319,
+        "ast_sha256": "b22f57090ce73c64a21dc3cd2a256892726d69578a86919f890c35cba910c200"
+      },
+      {
+        "name": "encode_status_reply",
+        "line": 322,
+        "end_line": 344,
+        "ast_sha256": "2df9878a39f94cebc078409bfa292de677c8e20319bf4a65370bbe1d2daeddad"
+      },
+      {
+        "name": "decode_status_reply",
+        "line": 347,
+        "end_line": 399,
+        "ast_sha256": "2d24e036c41bc67754acf226c1a197b34ce11c0de58554f78558d0cc77382f4a"
+      },
+      {
+        "name": "AccountStatusRequestV2",
+        "line": 410,
+        "end_line": 418,
+        "ast_sha256": "fbfb017746e4eaf72cb1967401d04f6ad0303202f18d85d722951244c2c71442"
+      },
+      {
+        "name": "encode_status_request_v2",
+        "line": 421,
+        "end_line": 433,
+        "ast_sha256": "29d866cbef7b70ca8fcd0110ba5a770bec32bc347e35106baeff269e76cf60f8"
+      },
+      {
+        "name": "decode_status_request_v2",
+        "line": 436,
+        "end_line": 447,
+        "ast_sha256": "a115f20cccdbdc3095f1cc97fc161be5175a8e9a5026d9763d302478ff57e36d"
+      },
+      {
+        "name": "_current_identity",
+        "line": 450,
+        "end_line": 463,
+        "ast_sha256": "632f72067f4043bec9e978073d7263807fe55adeede2bc535341b136ddfee3d9"
+      },
+      {
+        "name": "StatusRefusedV2",
+        "line": 467,
+        "end_line": 476,
+        "ast_sha256": "84e7d51ff854acb4398935ba740c013a6e5d1861a09d187ff81a602383b899f2"
+      },
+      {
+        "name": "StatusOutputV2",
+        "line": 480,
+        "end_line": 521,
+        "ast_sha256": "2d08c30418ed146884227f535b86099d5bc935ac0e5aed541a58fafa9b50f451"
+      },
+      {
+        "name": "encode_status_reply_v2",
+        "line": 524,
+        "end_line": 546,
+        "ast_sha256": "76ab46ca9419fda43b5b9bd3fd8ecd4be426129c1ed34dd29a2d6bae6f4d867d"
+      },
+      {
+        "name": "decode_status_reply_v2",
+        "line": 549,
+        "end_line": 595,
+        "ast_sha256": "520236d4d25ea6ecda28cb816bce6de7b608b02a654539a038fedc09c0956340"
+      }
+    ],
+    "tests/unit/brain/test_current_account_status_wire.py": [
+      {
+        "name": "_fields",
+        "line": 25,
+        "end_line": 45,
+        "ast_sha256": "8f02bd7a67fa2187e8dd47f119184c67ef4d437fc47a768995dfaff1a0c3750d"
+      },
+      {
+        "name": "_model",
+        "line": 48,
+        "end_line": 49,
+        "ast_sha256": "4f3edeaf2da7d7b43856488ad0863b4c1259d08f831c2f892eece5728b6848a7"
+      },
+      {
+        "name": "_verb",
+        "line": 52,
+        "end_line": 53,
+        "ast_sha256": "b77e0bba923e772f5831778ab74f9afa5ee672ff5f0560024514c46c1746565c"
+      },
+      {
+        "name": "_accept",
+        "line": 56,
+        "end_line": 57,
+        "ast_sha256": "ade69a08af9a6ac8cac756a20988a91e56cb168c53ae32c3d36f511c3322c40b"
+      },
+      {
+        "name": "_payload",
+        "line": 60,
+        "end_line": 61,
+        "ast_sha256": "bcda6fdcc4b216142810b3ba6227b50bf6ca3f67efd0c1efef666ea3bf90110d"
+      },
+      {
+        "name": "_frame",
+        "line": 64,
+        "end_line": 65,
+        "ast_sha256": "58975f8be4512f244e00b052fa9da68f59dcb64e93204e56873122412b6aeab2"
+      },
+      {
+        "name": "test_current_v2_has_literal_golden_exact_keys_and_original_frame_direction",
+        "line": 69,
+        "end_line": 94,
+        "ast_sha256": "fb9ad72ce5b60d2ec798c36f5e79b37a0e37381de7ddf4dd3b819a82b3874317"
+      },
+      {
+        "name": "test_current_operation_version_requires_native_integer_two",
+        "line": 99,
+        "end_line": 108,
+        "ast_sha256": "c9eb566d109a1ca87d9f37e1dcff824d7d7ecce0bbc00c8570ee6aa475dd5bff"
+      },
+      {
+        "name": "test_integer_enum_cannot_escape_current_version_during_encode",
+        "line": 112,
+        "end_line": 124,
+        "ast_sha256": "c52451835947d2e30c21a1f6bf5f1092b1390055c7d4fc4dd2c4a29a0da3aa57"
+      },
+      {
+        "name": "test_foreign_signin_or_authority_fields_are_refused",
+        "line": 131,
+        "end_line": 140,
+        "ast_sha256": "92b581d2854cd5cdab09143e9cadab92edbb33c508be5782320e8941046bfb35"
+      },
+      {
+        "name": "test_missing_fields_and_mutated_model_cannot_silently_drop_data",
+        "line": 144,
+        "end_line": 155,
+        "ast_sha256": "8ac6311207813c96a021fccf627d3ec853e8aaae0e603e7a2b46e407969d0b54"
+      },
+      {
+        "name": "test_old_v1_bytes_and_validator_stay_distinct_from_current_v2",
+        "line": 159,
+        "end_line": 178,
+        "ast_sha256": "cdb0c40f6d1b8d1eab1f15ca2a5634ebb9adeafd65b235dd2f5b31b0362a6bd1"
+      },
+      {
+        "name": "test_new_frames_refuse_ambiguous_noncanonical_and_unsupported_versions",
+        "line": 183,
+        "end_line": 198,
+        "ast_sha256": "77e7ff88ede08c8543ed547455192b5cedb03eedf9d35a80f67546c0a6650f02"
+      },
+      {
+        "name": "test_current_report_reuses_original_installed_consistency_without_legacy_inheritance",
+        "line": 201,
+        "end_line": 208,
+        "ast_sha256": "2069fe0b4eb0e90b3262a9d7ec5ce21c10c41d0c83d368af33a3e4e9923e4d7e"
+      }
+    ],
+    "tests/unit/brain/test_current_status_ids.py": [
+      {
+        "name": "_fields",
+        "line": 14,
+        "end_line": 28,
+        "ast_sha256": "0c6053c7d7679a4625b846566426f9274e0dab3f87cdea1b161d63e97607f2a2"
+      },
+      {
+        "name": "_data",
+        "line": 31,
+        "end_line": 43,
+        "ast_sha256": "ead0bc2baa767fda9ab5b7a7297743c6319e533f4c79cc49a3f933c33a786180"
+      },
+      {
+        "name": "_identity",
+        "line": 46,
+        "end_line": 47,
+        "ast_sha256": "bcc482b7338a13d4145a5ca89c3b9d3af51d7a37ae257e9a30ceabcacc304609"
+      },
+      {
+        "name": "test_identity_has_independent_literal_golden_and_stable_canonical_formula",
+        "line": 50,
+        "end_line": 64,
+        "ast_sha256": "fdebd2ac69d6e3cc731f76b7d360786736277b2ae0bfe1a07a647fdf93766414"
+      },
+      {
+        "name": "test_every_actual_lineage_field_changes_the_identity",
+        "line": 82,
+        "end_line": 84,
+        "ast_sha256": "b6ec2af67828345d07116fded04b973a2a571ab636cac1c5299f00995dbbb45f"
+      },
+      {
+        "name": "test_invalid_or_coerced_lineage_is_refused_after_healthy_control",
+        "line": 111,
+        "end_line": 118,
+        "ast_sha256": "bfccf43279295c731ca237d83877b1c655193fdd2738e2c8de9459f458f87ddb"
+      },
+      {
+        "name": "test_refresh_times_and_observed_bytes_are_not_identity_parameters",
+        "line": 124,
+        "end_line": 147,
+        "ast_sha256": "3092f81afd8c2f41c6d3ae780ce2c056b3e86000bd013aa5b65d3bf38cde3b3e"
+      },
+      {
+        "name": "test_purpose_data_never_classifies_an_initial_seed_or_claims_an_attempt",
+        "line": 150,
+        "end_line": 157,
+        "ast_sha256": "a207af4c45870f47ca225adc1f842dd0e7e6ae31727b8a674d5a107930ed69c4"
+      },
+      {
+        "name": "test_hash_consumption_refuses_non_native_value_objects",
+        "line": 161,
+        "end_line": 164,
+        "ast_sha256": "e7a06822ee83db662d5ef7af05f04d897349c37c6061c7db49c2c91282a514f9"
+      },
+      {
+        "name": "test_hash_revalidates_unsafe_native_field_mutation_then_original_restoration",
+        "line": 177,
+        "end_line": 189,
+        "ast_sha256": "e8daa65f55c753e46437195efe97e2d2fa9d42f637ff2396b07545f919424c1a"
+      },
+      {
+        "name": "test_hash_refuses_subclass_even_with_original_data_and_accepts_max_generation",
+        "line": 192,
+        "end_line": 202,
+        "ast_sha256": "7b3d3f957e8851ab47c8ef77ff4dc019d6e7c9a87df7a5b72661d65bf386b240"
+      }
+    ],
+    "tests/safebox/attestd/test_current_account_status_protocol.py": [
+      {
+        "name": "_request",
+        "line": 22,
+        "end_line": 23,
+        "ast_sha256": "91471cc7688a06bfde6d14f8859f665020e465bf353dbbf33c971dad6ebdc37f"
+      },
+      {
+        "name": "_canonical",
+        "line": 26,
+        "end_line": 27,
+        "ast_sha256": "17e9ee8a8e5e95991889077bc059de1470d19834ecc82086db386e87f97573fc"
+      },
+      {
+        "name": "_output",
+        "line": 30,
+        "end_line": 43,
+        "ast_sha256": "82a9ac392239a28b4a5ae84e1040109715aacb395fa3c503d98cec39727c9a86"
+      },
+      {
+        "name": "_reply",
+        "line": 46,
+        "end_line": 51,
+        "ast_sha256": "8a910849f5cc74b4c976530011fb74a81cbfe54219a5d29acc218b359cf31d9a"
+      },
+      {
+        "name": "test_request_is_exact_no_sid_data_and_generic_execution_router_stays_unhooked",
+        "line": 54,
+        "end_line": 78,
+        "ast_sha256": "8c601e4b7d7724a73011576a6efcd62d625a67c37146bc8cd417da110993930e"
+      },
+      {
+        "name": "test_reply_roundtrip_uses_exact_v2_fields_with_original_terminal_data",
+        "line": 82,
+        "end_line": 97,
+        "ast_sha256": "52672aca8ecb8402ebc24564acf931545dceefb1c5ce612c10309b9a8649f810"
+      },
+      {
+        "name": "test_request_rejects_cross_version_signin_aliases_and_foreign_fields",
+        "line": 118,
+        "end_line": 124,
+        "ast_sha256": "eedfa9b787f145d1da0b0d72c119311ff6be767cf1ffe67af6fdd7500deb27cf"
+      },
+      {
+        "name": "test_replies_are_closed_canonical_bounded_and_unambiguous",
+        "line": 131,
+        "end_line": 152,
+        "ast_sha256": "1d5cfe0b5c67dfe0edcfecf08e668ee00a9286c04f71ede6ce03f4b3d83a0e1f"
+      },
+      {
+        "name": "test_output_reuses_original_scalar_bounds_and_refuses_authority_fields",
+        "line": 169,
+        "end_line": 175,
+        "ast_sha256": "95c4e027f8acadd8040c5324715e164b0af2de62585c3fb56da1135b1d105ece"
+      },
+      {
+        "name": "test_terminal_metadata_must_remain_the_original_closed_receipt_shape",
+        "line": 179,
+        "end_line": 193,
+        "ast_sha256": "bc9842f557518213dea01ca222ebe71b3321178e0f1a08466f32cc87d70d3ee2"
+      },
+      {
+        "name": "test_old_version1_exact_bytes_models_and_codecs_remain_unchanged",
+        "line": 196,
+        "end_line": 221,
+        "ast_sha256": "f0ba2c2faba9c139af1b6b5209d589f1dc1d5ce6f480413020fe125f7b7da682"
+      },
+      {
+        "name": "test_encode_revalidates_mutated_request_output_and_terminal_data",
+        "line": 224,
+        "end_line": 242,
+        "ast_sha256": "8ac6007a50c75c0361a2b5ae27cd7d2d1d68ad9c699b923066d5285994ffa0f6"
+      }
+    ]
+  },
+  "open_integration_and_release_dependencies": [
+    "CS01 remains OPEN for actual mixed-family completed receipt publication/consumption until coordinated real consumer guard and genuine old/new receipt integration controls. No new no-SID value may be inserted into original _status_completed under this DATA slice. A separately delivered timer shape guard by itself is not real new-family integration acceptance.",
+    "CS02 remains OPEN before trigger enablement: later actual STARTUP and genuine VERIFIED_VERSION source notifications must coalesce one actual same-event attempt key; initial missing/compiled-to-installed seed is STARTUP/UNKNOWN, never VERSION. Same-pin restoration/observed refresh cannot remint. This pure helper intentionally distinguishes purposes but supplies no classifier/claim owner.",
+    "Actual paired22path producer/consumer/protected permit/Root/status HOME/session/install/revocation/cancellation/shared slot/native terminal+EOF/sealed-output/parser/currentness chain remains unimplemented/UNHOOKED here. Existing Root helper_version2 CALL/STATUS selector ABI stays exact; Core operation_version2 is not a new Root field or authority.",
+    "No STATUS/HELLO/history result grants canary OK/DECISION or resets backoff. Later canary still needs current original budgeted native PROBE and actual qualified CANARY_VERDICT ACCEPTED_CURRENT source lineage.",
+    "Root current pre-gate, actual first healthy/remaining132/affected authoritative/native gates, installed reader/release/rollback/SafeBox manifest and dependency integration/verified merge/deployment/current HANDOFF/shared memory remain required. Bounded source C0 is not wholePhase6 acceptance."
+  ],
+  "preserved_initial_author_diagnostics": [
+    "PREPARATION569d stdout UTF8 display refusal",
+    "static-001239c actualRuff/format/Mypy failure",
+    "source3WIP08914 preservedRoota268",
+    "static-002a14 PASS retainedbefore justifiednewtest2causalrefinement"
+  ],
+  "operations": "Read-only six source/tests, exact lease/checkpoints/proofs/prior review and narrowly required original validators/application consumers; stdlib SHA/AST/diff/whole-byte inverse/literal DATA hash only. No product/pytest/guard imports or execution, test/static reruns, Git/docs/source edits, native/SSH/provider/credentials/RouterOS actions. Only this ONE canonical ignored-cache review receipt is written. Two initially guessed agent link/server paths were absent in a read-only search; actual BrainServer owner was resolved from original brain.py import and checked in service/server.py, no changed source or execution.",
+  "phase6_closed": false
+}

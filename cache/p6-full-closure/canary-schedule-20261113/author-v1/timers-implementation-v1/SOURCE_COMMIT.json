@@ -1,0 +1,308 @@
+{
+  "utc": "2026-11-13T13:21:12.156093+00:00",
+  "status": "BRANCH_SOURCE_PRESERVED_COMMITTED_PUSHED_REMOTE_HEAD_VERIFIED_NOT_PHASE_ACCEPTANCE",
+  "branch": "codex/p6-canary-timers",
+  "head": "620120a687b55a02ab5b124ce1217ab9c5d0e9d7",
+  "tree": "8de4313ad96944a356a37fdb420a6cd6ee3baae2",
+  "git_tracked_count": 2504,
+  "remote_head": "620120a687b55a02ab5b124ce1217ab9c5d0e9d7",
+  "url": "https://github.com/prositesa/crypto/commit/620120a687b55a02ab5b124ce1217ab9c5d0e9d7",
+  "frozen_sha256": "b97603e409af0f336250b53cbcee5686d09b4c5861d76598c1082c8f19242b46",
+  "source": {
+    "src/trader/sys/service/brain_canary_schedule.py": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "src/trader/agent/brain/canary_schedule_history.py": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+    "tests/unit/service/test_brain_canary_backoff.py": "43c26ca17fb725c131b785915c4fc8c43bf939e61cf3f9aa07bf39c3ae220400",
+    "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+    "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac"
+  },
+  "docs": {
+    "docs/HANDOFF.md": "0533c21804a31c09ec10e05916870f2013abd457bf524fcc20c93d5c6c343ad0",
+    "AGENTS.md": "8d3641decf7d70c91a30b4110a6c65dee9b1ccf4fe3e52b6c96965c32b00bdbc",
+    "docs/spec/mistakes-ledger.md": "a65322fa4f41c8ddb4666b4e3777b5dd704d39174fee9b86d88a53f7632548db"
+  },
+  "authorized_stage_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/agent/brain/budget.py",
+    "src/trader/agent/brain/canary_schedule_history.py",
+    "src/trader/sys/service/brain_canary_schedule.py",
+    "src/trader_domain/brain_canary_schedule.py",
+    "tests/unit/brain/test_canary_budget_availability.py",
+    "tests/unit/brain/test_canary_schedule_history.py",
+    "tests/unit/brain/test_canary_schedule_ids.py",
+    "tests/unit/service/test_brain_canary_backoff.py"
+  ],
+  "actual_changed_stage_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/agent/brain/canary_schedule_history.py",
+    "src/trader/sys/service/brain_canary_schedule.py",
+    "tests/unit/brain/test_canary_schedule_history.py",
+    "tests/unit/brain/test_canary_schedule_ids.py",
+    "tests/unit/service/test_brain_canary_backoff.py"
+  ],
+  "static_receipt_sha256": "8e4b82328ac6d89e652f4ba106afcc11ec7198de0019bc523714c302121832c5",
+  "inverse_sha256": "2eb2e4fdc1cc6c80803e5fd97a027af50775b3dc854f5b6b993c2fe0f7b40b3b",
+  "guard_sha256": "b226f897e1e019863293fb56dd8a69b701088380ffb2f373c94d88ac2c14c91a",
+  "selectors_sha256": "73281c75391f0b844efba11417b882a611ea44cd9ad34b2fdadd854160679768",
+  "new_cases": 79,
+  "runtime": "ALL79_UNRUN",
+  "source_before_after_commit_push": "FROZEN8_AND_ALL_ORIGINAL_FIXED_INPUTS_HELD",
+  "old_WIP_HEAD": "9b3af621b5e2ec4995a6ef7e3cf680e4de1f90c9",
+  "precheck_sha256": "2cfd31b5ad196d03074fb3ce66fd1c7f8a0181ad83cf2e597a12d957c37e03f5",
+  "commands": [
+    {
+      "args": [
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--name-only",
+        "-z"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "ls-files",
+        "-z"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "add",
+        "--",
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "src/trader/agent/brain/budget.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "tests/unit/brain/test_canary_budget_availability.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_schedule_ids.py",
+        "tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--name-only",
+        "-z"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":src/trader/sys/service/brain_canary_schedule.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":src/trader/agent/brain/budget.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":src/trader_domain/brain_canary_schedule.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":src/trader/agent/brain/canary_schedule_history.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":tests/unit/brain/test_canary_schedule_history.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":tests/unit/brain/test_canary_budget_availability.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        ":tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "commit",
+        "-m",
+        "feat(brain): add budgeted automatic canary timers"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:src/trader/sys/service/brain_canary_schedule.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:src/trader/agent/brain/budget.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:src/trader_domain/brain_canary_schedule.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:src/trader/agent/brain/canary_schedule_history.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:tests/unit/brain/test_canary_schedule_history.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:tests/unit/brain/test_canary_budget_availability.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "show",
+        "HEAD:tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "push",
+        "origin",
+        "HEAD:refs/heads/codex/p6-canary-timers"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "ls-remote",
+        "--exit-code",
+        "origin",
+        "refs/heads/codex/p6-canary-timers"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "status",
+        "--porcelain",
+        "--untracked-files=normal"
+      ],
+      "exit_code": 0
+    },
+    {
+      "args": [
+        "ls-files",
+        "-z"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "next": "Root independent integrated source8 review, currentPG, healthy-first and actual affected scope; canonical main pointer/sharedmemory/sync/PR/gates remain Root-owned. Samepin native notification/currentSTATUS/installed reader/release/rollback/native/default/deployment/fullPhase6 OPEN.",
+  "phase6_closed": false
+}

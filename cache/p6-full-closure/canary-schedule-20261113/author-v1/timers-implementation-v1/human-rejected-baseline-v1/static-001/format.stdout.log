@@ -1,0 +1,15 @@
+unformatted: File would be reformatted
+   --> tests\unit\service\test_brain_canary_backoff.py:646:20
+    |
+645 |             assert rejected.output_json is not None
+    -             assert rejected.output_sha256 == hashlib.sha256(
+    -                 rejected.output_json.encode("utf-8")
+    -             ).hexdigest()
+646 +             assert (
+647 +                 rejected.output_sha256
+648 +                 == hashlib.sha256(rejected.output_json.encode("utf-8")).hexdigest()
+649 +             )
+650 |             receipt = rig.runtime.receive(rig.session, rejected)
+    |
+
+1 file would be reformatted

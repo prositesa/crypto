@@ -1,0 +1,72 @@
+{
+  "utc": "2026-11-13T13:49:38.031815+00:00",
+  "source_sha256": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+  "checks": [
+    {
+      "name": "imports",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0,
+      "before": "d980e89162e3038cf54fa084662bda16bf673612b1dc915fbf52e89a42ba3d19",
+      "after": "81941b99aef95e305466fb5f520ea75e2bc863635f483cfaca0ae7172a2993eb",
+      "stdout_sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+    },
+    {
+      "name": "format-write",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0,
+      "before": "81941b99aef95e305466fb5f520ea75e2bc863635f483cfaca0ae7172a2993eb",
+      "after": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+      "stdout_sha256": "413a709001976657cb743636fd34e48fc41d8d302d665460d3f874b3313da127"
+    },
+    {
+      "name": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0,
+      "before": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+      "after": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0,
+      "before": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+      "after": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "tests/unit/service/test_brain_canary_backoff.py"
+      ],
+      "exit_code": 0,
+      "before": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+      "after": "768bc255b717550ca90a93183c9431b5ee10a54411d14ee2669c94e9e9446d16",
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "new1": "UNRUN",
+  "runtime": "NO_PRODUCT_OR_TEST_IMPORT_EXECUTION"
+}

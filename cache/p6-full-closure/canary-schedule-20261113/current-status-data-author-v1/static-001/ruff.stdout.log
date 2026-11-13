@@ -1,0 +1,259 @@
+too-many-arguments: Too many arguments in function definition (10 > 7)
+   --> src\trader_domain\brain_ids.py:295:5
+    |
+295 | def current_status_operation_id_of(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+296 |     *,
+297 |     purpose: str,
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader_domain\brain_wire.py:857:43
+    |
+856 | def _current_status_operation_version(value: object) -> int:
+857 |     if type(value) is not int or value != 2:
+    |                                           ^
+858 |         raise ValueError("only native integer current STATUS operation version2 is spoken")
+859 |     return value
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_domain\brain_wire.py:862:101
+    |
+862 | CurrentStatusOperationVersion = Annotated[StrictInt, BeforeValidator(_current_status_operation_version)]
+    |                                                                                                     ^^^^
+
+line-too-long: Line too long (110 > 100)
+    --> src\trader_domain\brain_wire.py:1506:101
+     |
+1504 |         body = _account_operation_encode(frame.body)
+1505 |     elif isinstance(
+1506 |         frame.body, (AccountStatusCheckV1, AccountStatusReportV1, AccountStatusCheckV2, AccountStatusReportV2)
+     |                                                                                                     ^^^^^^^^^^
+1507 |     ):
+1508 |         LinkFrame.__post_init__(frame)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader_domain\brain_wire.py:1583:84
+     |
+1581 |             raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
+1582 |     operation = _ACCOUNT_STATUS_BODY_MODELS.get(verb) if "operation_version" in body else None
+1583 |     if type(body.get("operation_version")) is int and body["operation_version"] == 2:
+     |                                                                                    ^
+1584 |         operation = _CURRENT_ACCOUNT_STATUS_BODY_MODELS.get(verb)
+1585 |     model = LINK_BODY_MODELS[verb] if operation is None else operation
+     |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_safebox\attestd\status_protocol.py:450:101
+    |
+450 | def _current_identity(provider: str, uid: int, request: AccountStatusRequestV2) -> dict[str, object]:
+    |                                                                                                     ^
+451 |     _text(provider, _TOKEN)
+452 |     if _count(uid, _MAX_NS) == 0:
+    |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\safebox\attestd\test_current_account_status_protocol.py:36:101
+   |
+35 | def _reply(kind: Kind) -> status.StatusOutputV2 | status.StatusRefusedV2:
+36 |     return _output() if kind == "output" else status.StatusRefusedV2("codex_cli", 1133, _request(), "SLOT_BUSY")
+   |                                                                                                     ^^^^^^^^^^^^
+
+line-too-long: Line too long (102 > 100)
+  --> tests\safebox\attestd\test_current_account_status_protocol.py:46:101
+   |
+44 |     assert raw == expected
+45 |     assert status.decode_status_request_v2(raw) == value
+46 |     assert set(json.loads(raw)) == {"type", "version", "account_id", "operation_id", "context_sha256"}
+   |                                                                                                     ^^
+47 |     with pytest.raises(status.StatusProtocolError):
+48 |         status.decode_status_request(raw)
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\safebox\attestd\test_current_account_status_protocol.py:78:101
+   |
+76 |      ("model", "forbidden"), ("purpose", "STARTUP"), ("timeout_ms", 1)],
+77 | )
+78 | def test_request_rejects_cross_version_signin_aliases_and_foreign_fields(field: str, value: object) -> None:
+   |                                                                                                     ^^^^^^^^
+79 |     row = json.loads(status.encode_status_request_v2(_request()))
+80 |     row[field] = value
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\safebox\attestd\test_current_account_status_protocol.py:86:101
+   |
+85 | @pytest.mark.parametrize("kind", ["output", "refused"])
+86 | @pytest.mark.parametrize("fault", ["duplicate", "whitespace", "missing", "oversize", "float", "mixed"])
+   |                                                                                                     ^^^
+87 | def test_replies_are_closed_canonical_bounded_and_unambiguous(kind: Kind, fault: str) -> None:
+88 |     raw = status.encode_status_reply_v2(_reply(kind))
+   |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\safebox\attestd\test_current_account_status_protocol.py:118:101
+    |
+116 |      ("cleanup", "COMPLETE")],
+117 | )
+118 | def test_output_reuses_original_scalar_bounds_and_refuses_authority_fields(field: str, value: object) -> None:
+    |                                                                                                     ^^^^^^^^^^
+119 |     row = json.loads(status.encode_status_reply_v2(_output()))
+120 |     row[field] = value
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\safebox\attestd\test_current_account_status_protocol.py:147:101
+    |
+145 |     raw = status.encode_status_request(old)
+146 |     assert raw == _canonical({"type": "account.status", "version": "1", "account_id": _ACCOUNT,
+147 |                               "session_id": _SESSION, "operation_id": "a" * 64, "context_sha256": "b" * 64})
+    |                                                                                                     ^^^^^^^^
+148 |     assert status.decode_status_request(raw) == old
+149 |     assert type(decode_request(raw)) is status.AccountStatusRequestV1
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\attestd\test_current_account_status_protocol.py:169:100
+    |
+167 |         status.encode_status_reply_v2(output)
+168 |     with pytest.raises(status.StatusProtocolError):
+169 |         status.encode_status_reply_v2(replace(_output(), terminal=TerminalReceipt("EXITED", 0, 17, True, None)))
+    |                                                                                                    ^^^^
+
+line-too-long: Line too long (112 > 100)
+   --> tests\safebox\attestd\test_current_account_status_protocol.py:169:101
+    |
+167 |         status.encode_status_reply_v2(output)
+168 |     with pytest.raises(status.StatusProtocolError):
+169 |         status.encode_status_reply_v2(replace(_output(), terminal=TerminalReceipt("EXITED", 0, 17, True, None)))
+    |                                                                                                     ^^^^^^^^^^^^
+
+line-too-long: Line too long (165 > 100)
+  --> tests\unit\brain\test_current_account_status_wire.py:19:101
+   |
+17 | …
+18 | …
+19 | …c28ad88a998115147cd", "report": "a5757070de293337f402321dffd5d467f2c76dc476c7582cac71092077c04ae3"}
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\brain\test_current_account_status_wire.py:120:101
+    |
+119 | @pytest.mark.parametrize("kind", ["check", "report"])
+120 | @pytest.mark.parametrize("extra", ["session_id", "core_signin_session_id", "context_ref", "paired", "model"])
+    |                                                                                                     ^^^^^^^^^
+121 | def test_foreign_signin_or_authority_fields_are_refused(kind: Kind, extra: str) -> None:
+122 |     marker = "SYNTHETIC_PRIVATE_FIELD_DATA"
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\brain\test_current_account_status_wire.py:161:101
+    |
+159 |         _model(kind).model_validate(old_fields, strict=True)
+160 |     with pytest.raises(bw.FrameError) as missing_sid:
+161 |         bw.decode_frame(_frame(_payload(kind, _fields(kind, operation_version=1))), accept=_accept(kind))
+    |                                                                                                     ^^^^^
+162 |     assert missing_sid.value.fault is bw.FrameFault.BAD_BODY
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\brain\test_current_account_status_wire.py:167:101
+    |
+165 | @pytest.mark.parametrize("kind", ["check", "report"])
+166 | @pytest.mark.parametrize("fault", ["duplicate", "whitespace", "float", "unknown_version"])
+167 | def test_new_frames_refuse_ambiguous_noncanonical_and_unsupported_versions(kind: Kind, fault: str) -> None:
+    |                                                                                                     ^^^^^^^
+168 |     payload = _payload(kind, _fields(kind))
+169 |     if fault == "duplicate":
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\brain\test_current_account_status_wire.py:170:101
+    |
+168 |     payload = _payload(kind, _fields(kind))
+169 |     if fault == "duplicate":
+170 |         payload = payload.replace(b'"operation_version":2', b'"operation_version":2,"operation_version":2')
+    |                                                                                                     ^^^^^^^
+171 |     elif fault == "whitespace":
+172 |         payload = b" " + payload
+    |
+
+line-too-long: Line too long (120 > 100)
+  --> tests\unit\brain\test_current_status_ids.py:54:101
+   |
+52 |         separators=(",", ":"),
+53 |     ).encode("ascii")
+54 |     assert hashlib.sha256(independent).hexdigest() == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+55 |     assert _identity(fields) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+56 |     assert _identity(dict(reversed(tuple(fields.items())))) == _identity(fields)
+   |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_current_status_ids.py:104:101
+    |
+102 |     ],
+103 | )
+104 | def test_invalid_or_coerced_lineage_is_refused_after_healthy_control(field: str, value: object) -> None:
+    |                                                                                                     ^^^^
+105 |     assert _identity(_fields()) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+106 |     with pytest.raises((ValueError, TypeError)):
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\test_current_status_ids.py:105:101
+    |
+103 | )
+104 | def test_invalid_or_coerced_lineage_is_refused_after_healthy_control(field: str, value: object) -> None:
+105 |     assert _identity(_fields()) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+    |                                                                                                     ^
+106 |     with pytest.raises((ValueError, TypeError)):
+107 |         _identity(_fields(**{field: value}))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_current_status_ids.py:110:101
+    |
+110 | @pytest.mark.parametrize("extra", ["issued_mono_ns", "expires_mono_ns", "observed_installation_sha256"])
+    |                                                                                                     ^^^^
+111 | def test_refresh_times_and_observed_bytes_are_not_identity_parameters(extra: str) -> None:
+112 |     fields = _fields()
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\brain\test_current_status_ids.py:113:101
+    |
+111 | def test_refresh_times_and_observed_bytes_are_not_identity_parameters(extra: str) -> None:
+112 |     fields = _fields()
+113 |     before = {**fields, "issued_mono_ns": 1, "expires_mono_ns": 2, "observed_installation_sha256": "e" * 64}
+    |                                                                                                     ^^^^^^^^
+114 |     after = {**fields, "issued_mono_ns": 3, "expires_mono_ns": 4, "observed_installation_sha256": "f" * 64}
+115 |     assert _identity(before) == _identity(after) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\brain\test_current_status_ids.py:114:101
+    |
+112 |     fields = _fields()
+113 |     before = {**fields, "issued_mono_ns": 1, "expires_mono_ns": 2, "observed_installation_sha256": "e" * 64}
+114 |     after = {**fields, "issued_mono_ns": 3, "expires_mono_ns": 4, "observed_installation_sha256": "f" * 64}
+    |                                                                                                     ^^^^^^^
+115 |     assert _identity(before) == _identity(after) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+116 |     signature = inspect.signature(current_status_operation_id_of)
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\unit\brain\test_current_status_ids.py:115:101
+    |
+113 |     before = {**fields, "issued_mono_ns": 1, "expires_mono_ns": 2, "observed_installation_sha256": "e" * 64}
+114 |     after = {**fields, "issued_mono_ns": 3, "expires_mono_ns": 4, "observed_installation_sha256": "f" * 64}
+115 |     assert _identity(before) == _identity(after) == "2541263bc94587abe03b9b82d83321f693cd2028003039e5ecf880ae2f7ee1fb"
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+116 |     signature = inspect.signature(current_status_operation_id_of)
+117 |     assert set(signature.parameters) == set(fields)
+    |
+
+Found 26 errors.

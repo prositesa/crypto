@@ -1,0 +1,100 @@
+--- reviewed-eac4805c
++++ final-37257e20
+@@ -5432,7 +5432,10 @@
+         query_kind,
+         saved_fn,
+         str_kind,
++        work_check,
++        work_code,
+         work_kind,
++        work_scope,
+         writer_owns,
+     ) = values
+ 
+@@ -5440,10 +5443,14 @@
+         @staticmethod
+         def validate(record: tuple[Any, ...]) -> _PrimaryQueryFullData:
+             writer, journal, paper, work, captured, disposition, data, _used = record
+-            if kind_of(work) is not work_kind or kind_of(captured) is not query_kind:
++            if (
++                kind_of(work) is not work_kind
++                or kind_of(captured) is not query_kind
++                or work_check.__code__ is not work_code
++                or work_check.__globals__ is not work_scope
++            ):
+                 raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
+-            work._issued()  # noqa: SLF001 -- Original registered Work, never a nominal DATA assertion.
+-            work.check(caller=False)
++            work_check(work, caller=False)
+             if kind_of(journal) is not journal_kind:
+                 raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_JOURNAL_REQUIRED")
+             members = own_fields(journal, "__dict__")
+@@ -5532,10 +5539,15 @@
+         key_get,
+         key_pop,
+         keys,
++        kind_of,
+         original,
+         reference,
+         validate,
+         verified_query_kind,
++        work_check,
++        work_code,
++        work_kind,
++        work_scope,
+     ) = values
+ 
+     class _Implementation:
+@@ -5548,9 +5560,15 @@
+             disposition: _QueryDisposition,
+             plan: tuple[PaperRiskPublication, str, tuple[PaperPrimaryEffectDebt, ...]],
+         ) -> object:
++            if (
++                kind_of(work) is not work_kind
++                or work_check.__code__ is not work_code
++                or work_check.__globals__ is not work_scope
++            ):
++                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
++            work_check(work, caller=False)
++            original()
+             current, publication_id, planned = plan
+-            original()
+-            work._issued()  # noqa: SLF001 -- Registry authentication before original Work members.
+             if work in issued:
+                 raise error_kind("PAPER_PRIMARY_QUERY_COMPLETION_DELIVERY_ALREADY_ISSUED")
+             journal = paper._risk  # noqa: SLF001 -- Original producer's own journal.
+@@ -6141,7 +6159,10 @@
+             query_kind,
+             saved_fn,
+             str_kind,
++            work_check,
++            work_code,
+             work_kind,
++            work_scope,
+             writer_owns,
+         )
+     )
+@@ -6157,10 +6178,15 @@
+             key_get,
+             key_pop,
+             keys,
++            kind_of,
+             original,
+             reference,
+             validate,
+             verified_query_kind,
++            work_check,
++            work_code,
++            work_kind,
++            work_scope,
+         )
+     )
+     _native_query_completion_inputs = _builders[2](
+@@ -6253,6 +6279,7 @@
+             _complete_primary_effects_with_query,
+             release,
+             _publish_native_primary_query,
++            operands_current,
+         )
+     )
+     return (

@@ -1,0 +1,13 @@
+{
+  "owner": "same Pair author /root/p6_acceptance_audit / Codex01a1d35d-6f16 / win-naji",
+  "branch": "codex/p6-portal-pairing",
+  "exact_file": "tests/unit/domain/test_portal_pairing_wire.py",
+  "source_before": "304d48ea6212d70afae080e0663350330610907c12c2cab50c9f889c161e1898",
+  "actual_failed_result_sha256": "34227937c7e7b50f02db3a201fd593da6a24f7e166a7290619ba0066654d9f08",
+  "failed_selector": "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]",
+  "diagnosis": "Original _frame canonical_bytes rejects native float v=1.0 before decode_request; actual decoder PairingWireError/message/redaction oracle unreached",
+  "repair": "Only exact nativefloat-v malformed fixture uses independent deterministic stdlibJSON allow_nan=False; allotherfields retain originalcanonical_bytes. Constructframe BEFORE expected PairingWireError scope so decoderalone supplies rejection.",
+  "fixed": "Same12paramfields/order/signature/fields9 ID/payload/assertions and allotherpassedcases; productwire/canonical andallotherfiles BYTEFIXED",
+  "next": "One-file source/static/inverse/freeze then exact failedfields9 ONLY via original845 with literal parameter preflight; original3224passes reused",
+  "no_runtime_cure_claim": true
+}

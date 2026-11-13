@@ -1,0 +1,28 @@
+{
+  "scope": "READONLY CAUSAL SOURCE TRACE; no new runtime",
+  "pins": {
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "449d47328719c0130181582f7740c85af82e0c4ad878bad9f2dde75f23172910",
+    "tests/unit/service/test_native_paper_order_records.py": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+    "tests/unit/service/test_native_paper_initial_state.py": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py": "8fec431526185769be7a441416db403c30eef38b3ff018604fa2774895b5b68c",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+    "tests/unit/ctl/test_market_loopback_hub.py": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+    "src/trader/sys/service/paper_funding.py": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/risk/native_paper.py": "06c0246512c8ebcce9a6ca67944e8513a878807ee2ca9b6d4baf4ec67b9a7adb"
+  },
+  "actual_faults_sha256": "8683d0683af12abf7ea5bd88735d6442a277a7fdfb8ab199f11e766a305106e2",
+  "manual_graph": "actor_cases._controlled_manual_chain1833 secondarySource, NativePaperFunding2061 ->_NativeHubReads2066 -> collectorfunding2113; exact type/source/hub/controller guarded in new fixturehelper. InitialCase publicsource/funding deliberately notused.",
+  "actual_read_pair_checks": "paper_funding522/523 require true received/event ages; refresh611+631 cannot manufacture newMARK; streampeer mustemit and genuinecontrollerpublish actualreceipt.",
+  "retirement_order": "Native.commit_async4510 waitsPublisher thencheck_returned, marksconsumed4532/retire4533/del4534. Writerreturn gate precedes this. Risk._increase nextiteration->_decide noopExpiry thenfresh_stamp1379 has no guaranteed asyncyield; no new afterretire hook invented.",
+  "valid_new_boundary": "existing physicalcensus completes FIRST; freshactualmanualfunding helper finishes+quiesces before test creates original subject orselectedWork. EveryoldWorkphase follows existing unchangedscenario.",
+  "first_vs_retry_failure_position": "Not distinguished by original8683 diagnostic; no timing inference invented. Runtimefailed3 required aftersourcefix.",
+  "monitoring_API": {
+    "primary_source": "https://docs.python.org/3.14/library/sys.monitoring.html#local-events",
+    "observed_failure": "actualset_local_events(...RAISE)0x800 rejected; RAISE/PY_UNWIND excluded localAPI perofficial3.14docs",
+    "repair": "ownedtool globalmask only; targetCodefilters includingnewunwindguard; exactpriorglobalrestore; unchangedlocalbits and otherTools/productmasks"
+  },
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,21 @@
+{
+  "base": "a9579ce1a74f6c0e56fef5590100cc47c78be95b",
+  "files": {
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "b79c7c84f6e35d6543291f204f6edb5280d5af88f8733343a818683b4f8f1e69"
+  },
+  "proof_sha256": "9ab3ab94fa07599ade4e1044c49962218344c2e9cfc283bda2e4523630721475",
+  "static_sha256": "4ffca994c8b3d22698fd1e52949f28539065184afdf8d72349145208a451e1c6",
+  "actual_cases": 13,
+  "scope": "SOURCE_ONLY_ALL89_AUTHOR_AND_ARCHITECTURE_CASES_UNRUN",
+  "findings_closed_by_source_only": [
+    "complete ClassDef header",
+    "exact original import defining binders; duplicate/foreign rejected"
+  ],
+  "historical_static_refusals": [
+    "static-v2",
+    "static-v3",
+    "binders-context-refusal-v2"
+  ],
+  "no_original_scanner_or_grant_row_delta": true
+}

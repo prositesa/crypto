@@ -13,9 +13,10 @@ for f in README.md LANES_STATE.md LANES_STATE.json; do add "$OUT/$f" "lanes-reco
 for f in "$OUT"/results/*.json; do add "$f" "lanes-record/results/$(basename "$f")"; done
 for f in "$OUT"/wip/*/*; do [ -f "$f" ] && add "$f" "lanes-record/wip/$(basename "$(dirname "$f")")/$(basename "$f")"; done
 add "$OUT/last_refresh.txt" "lanes-record/last_refresh.txt" 2>/dev/null || true
-# SAVE-EVERY-LETTER-20261113: the whole PRIMARY folder (designs, Root decisions, run logs), the handover file, the notes,
+# SAVE-EVERY-LETTER-20261113: Claude's own PRIMARY files (top level: designs, Root decisions; diag-runs: run logs);
+# Root's subfolders there are Root's and are not carried, the handover file, the notes,
 # Claude's own receipts and the session workflow scripts; nothing here holds a secret.
-while IFS= read -r f; do add "$f" "lanes-record/p5-primary-receiver/${f#$P5/}"; done < <(find "$P5" -type f)
+while IFS= read -r f; do add "$f" "lanes-record/p5-primary-receiver/${f#$P5/}"; done < <(find "$P5" -maxdepth 1 -type f; find "$P5/diag-runs" -type f)
 for f in HANDOVER_TO_CODEX.md COORDINATOR_NOTES.md LINUX_LEGS.md LINUX_LEGS.json linux-legs-queue.log; do [ -f "$OUT/$f" ] && add "$OUT/$f" "lanes-record/$f"; done
 for f in .cache/integration/receipts/DIAG-*.json .cache/integration/receipts/PRE-prim-*.json; do [ -f "$f" ] && add "$f" "lanes-record/receipts/$(basename "$f")"; done
 for f in _wf/claude-85437152/lanes-20261112/session-workflow-scripts/*.js; do [ -f "$f" ] && add "$f" "lanes-record/session-workflow-scripts/$(basename "$f")"; done

@@ -1,0 +1,318 @@
+{
+  "utc": "2026-11-13T13:24:34.136115+00:00",
+  "state": "PUBLISHED_SOURCE6_PLUS_ROOT_AUTHORIZED_METADATA1_DOCS_SAME_COMMIT_SOURCE_ONLY",
+  "branch": "codex/p6-current-status-data",
+  "source_commit": "4a85291eb528a9ac8c8a77edcf2fe644fa5b62f7",
+  "tree": "405e7e0fd70977894bce69ecb96356f3e5437fa2",
+  "parent_claim_commit": "3b1760870ca0c73075bff3f2b0ea053915fc71c8",
+  "root_initial_WIP_commit": "a2684bc1b3f7989f96452caab8a6ccf1f679118e",
+  "tracked_file_count": 2501,
+  "expected_count": 2501,
+  "source6": {
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "bytes": 64401,
+      "lines": 1629
+    },
+    "src/trader_domain/brain_ids.py": {
+      "sha256": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "bytes": 14956,
+      "lines": 342
+    },
+    "src/trader_safebox/attestd/status_protocol.py": {
+      "sha256": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+      "bytes": 21189,
+      "lines": 595
+    },
+    "tests/unit/brain/test_current_account_status_wire.py": {
+      "sha256": "bb6c1a5ae071e4ac1638622c56684a97889670ef1bc74e46aec0cb77bf210dce",
+      "bytes": 8453,
+      "lines": 208
+    },
+    "tests/unit/brain/test_current_status_ids.py": {
+      "sha256": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+      "bytes": 7380,
+      "lines": 202
+    },
+    "tests/safebox/attestd/test_current_account_status_protocol.py": {
+      "sha256": "34006c6604219650eb0910693c2b7ffc17d51431ae7323a4cad771a4ea4d63f2",
+      "bytes": 8211,
+      "lines": 242
+    }
+  },
+  "manifest_sha256": "446f06af5281becae4c5bd1c5b330393ef1de9086c15ff6adae219d8ed641b51",
+  "metadata_qualification_sha256": "1e4e7d5315cbda2a22fbec319d30a70d44414e39c074cf4ee88c38bafe93cfc7",
+  "independent_source_review_sha256": "1a7fa66c6fb4ae2b06209ecbe251e8f12cc1da1b56c7f9587c88b5c32907a879",
+  "independent_metadata_review": "Root NEXT; exact ancillary two-operation metadata proof provided, six-source C0 does not assert a native metadata test",
+  "static_receipt_sha256": "95d3201aabf7ec3f5227bc6602a83bafd3365cf483e13e41f908583378f705af",
+  "static_reused_source6_unchanged": true,
+  "frozen_source6_before_staging_after_commit_push_exact": true,
+  "doc_hashes": {
+    "AGENTS.md": {
+      "before_sha256": "f6cfd47de4823dde2d0f080a95d3a7a6d8fd0969d3b67c272119409bf192a137",
+      "after_sha256": "dc5c9ff7de90ccc85927a7192b903174880a368b68b89bd398fd547a7d32e9e3"
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "before_sha256": "cc868c326aa3417c9151ad1fda0aedc318f14251afc3106d28b2d03a825b6449",
+      "after_sha256": "2828d047e3f9593be6f9626d50ad5250ffa8df8004afc0527937b4b42c2da696"
+    },
+    "docs/HANDOFF.md": {
+      "before_sha256": "305d1724727cbf8e2e83bd0ab848cad0ade7e83e977f0016f9c0562bcbedfa94",
+      "after_sha256": "ef8c89dfb4df2ddcc4827ea4a4962009e21b8e684c37242d50bc93a9dff16ccb"
+    }
+  },
+  "owned_commit_paths": [
+    "src/trader_domain/brain_wire.py",
+    "src/trader_domain/brain_ids.py",
+    "src/trader_safebox/attestd/status_protocol.py",
+    "tests/unit/brain/test_current_account_status_wire.py",
+    "tests/unit/brain/test_current_status_ids.py",
+    "tests/safebox/attestd/test_current_account_status_protocol.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "AGENTS.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/HANDOFF.md"
+  ],
+  "no_other_changed_paths": true,
+  "index_guard_initial_empty": true,
+  "final_index_and_worktree_clean": true,
+  "remote_head_observed": "4a85291eb528a9ac8c8a77edcf2fe644fa5b62f7\trefs/heads/codex/p6-current-status-data",
+  "git_log": [
+    {
+      "argv": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8a00fc7d358ed51537c8ebbc0cd3ff5f9f3acf15eea662da596ab95ac609f1e3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "41995ba5e5c0c74c5bd498475c55f5bf86b5a726a6fe31466e615b3f83229d52",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "5c04f93e954e0fb7f77e2df9acc93324e1da77eb3610eef9fb9431b19157326d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "ls-remote",
+        "--heads",
+        "origin",
+        "refs/heads/codex/p6-current-status-data"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "c9e9335337eb68103ded2399da4b327242be663a4cbb9ab557ddcbca848d488b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "add",
+        "--",
+        "src/trader_domain/brain_wire.py",
+        "src/trader_domain/brain_ids.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/unit/brain/test_current_account_status_wire.py",
+        "tests/unit/brain/test_current_status_ids.py",
+        "tests/safebox/attestd/test_current_account_status_protocol.py",
+        "src/trader_safebox/data/MANIFEST.toml",
+        "AGENTS.md",
+        "docs/spec/mistakes-ledger.md",
+        "docs/HANDOFF.md"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--name-only"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "b9eea4de1ab35d0a76554fbb345710da0b4d7911751640f3cfc14f409e0f7a3e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "ls-files"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d200d822540b5136de67fe972ce878324f47b8d456cca2423b732f67ebebf9cc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8a00fc7d358ed51537c8ebbc0cd3ff5f9f3acf15eea662da596ab95ac609f1e3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "commit",
+        "-m",
+        "Preserve strict paired current-status DATA and exact SafeBox metadata"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ad350acdcbf9c98faef8dda7857ee32f3988526695b120b702077008f4c55343",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ab531782937e4dae3646b5bccb48214f579e10c616aa371967b5892c2730dc2c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "b1f31f11c9814114c5a3a99f83327d218f3b3f96a01969b2057b6032e9fe11e6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "ls-files"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d200d822540b5136de67fe972ce878324f47b8d456cca2423b732f67ebebf9cc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--name-only",
+        "3b1760870ca0c73075bff3f2b0ea053915fc71c8",
+        "4a85291eb528a9ac8c8a77edcf2fe644fa5b62f7"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "b9eea4de1ab35d0a76554fbb345710da0b4d7911751640f3cfc14f409e0f7a3e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "HEAD:refs/heads/codex/p6-current-status-data"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "453aed5788a090f78b6ce837d88153e3c318ecc8aec45e8d8bf0c5c709c1446b"
+    },
+    {
+      "argv": [
+        "git",
+        "ls-remote",
+        "--heads",
+        "origin",
+        "refs/heads/codex/p6-current-status-data"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d9bdce610a8ee4500c01929b7b6075cd5307bcb62aead32c732c990a99576b54",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8a00fc7d358ed51537c8ebbc0cd3ff5f9f3acf15eea662da596ab95ac609f1e3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "preserved_guard_refusal_sha256": "0641c28ce5c2d91bf62c41e574198edd9cead5ff10a173db5dc88a7e38935a77",
+  "runtime": "ALL132_UNRUN_PENDING_LINUX; no tests/productimports/native/gates by child",
+  "unhooked": true,
+  "next": "Root main pointer/PR, metadata independent acceptance as needed/current pregate/Linux132+affected scope. CS01/02/full22/native/release/fullPhase6OPEN; no automatic merge/deploy."
+}

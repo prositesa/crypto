@@ -1,0 +1,50 @@
+{
+  "scope": "HOST_AST_ONLY_NOT_NATIVE_TEST_GATE_OR_ACCEPTANCE",
+  "original": {
+    "tests/architecture/rules/scope_portal.py": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+    "tests/architecture/test_tripwires.py": "b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14"
+  },
+  "current": {
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "743fce07b83159a92c5b60700db272f0d783df303c523f4518bf5bc303024ec3"
+  },
+  "whole_old_tripwires_prefix_inverse_byte_exact": true,
+  "old_functions": 121,
+  "intentional_old_functions_changed": [
+    "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it"
+  ],
+  "all_other_old_functions_AST_exact": true,
+  "all_original_assertions_preserved": true,
+  "new_context_positive": "PASS",
+  "meaningful_source_mutants_refused": [
+    "extra-method",
+    "wrong-value",
+    "enum-executable",
+    "method-shadow",
+    "extra-consumer",
+    "foreign-call",
+    "moved-vocabulary",
+    "foreign-import",
+    "decorated-enum",
+    "enum-metaclass",
+    "enum-type-parameter",
+    "import-shadow",
+    "relative-import",
+    "wildcard-import"
+  ],
+  "actual_corrected_HTTP_source": {
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6"
+  },
+  "scanner_helpers_unchanged": {
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "no_product_or_pytest_imports": true,
+  "no_gate_waiver": true,
+  "next": "Static checks and integrated nonauthor source6 review, then original current pre-gate and actual Linux acceptance"
+}

@@ -1,0 +1,62 @@
+{
+  "utc": "2026-11-13T12:49:41.404418+00:00",
+  "source": {
+    "src/trader/sys/service/brain_canary_schedule.py": "66f23f2559255768135be40bde39c1962b1bdc4ee8f95d129dfef85871ed997c",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "src/trader/agent/brain/canary_schedule_history.py": "cbf4912b6f933bdf77db69c595c278d09f6a1704bd1955b59b0fff077736300d",
+    "tests/unit/service/test_brain_canary_backoff.py": "9f17c93dc849e99e03802b683ca91baa55de18a02c25e65d5bba18e452d02021",
+    "tests/unit/brain/test_canary_schedule_history.py": "88a1842f677914996650be94a49610af6b6ae6931a002e438ab2375366ccbc1e",
+    "tests/unit/brain/test_canary_schedule_ids.py": "1fec9b471babc6c0d5b3d21fd3c0a97bbf7f6f486f1822f3a4f1a0b1285cfc85"
+  },
+  "checks": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 1,
+      "output_sha256": "e6d03d6969358f41ffb85cee32a9a9928cfc7ec643a85fdef0fed5c4ea01426f"
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 1,
+      "output_sha256": "23484d46dddd3ed3bc2ab4fd753e7a0e19150fb6fcbabe69f2abcfeeb7bc1bd4"
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 1,
+      "output_sha256": "42b660eb12f9aa8d834e6f216152b58d56f8d97a7b1c3cd6e37b5fd8e5816c2d"
+    }
+  ],
+  "source_held": true,
+  "runtime": "UNRUN",
+  "state": "INITIAL_SOURCE_STATIC_DIAGNOSTICS_NOT_ACCEPTANCE"
+}

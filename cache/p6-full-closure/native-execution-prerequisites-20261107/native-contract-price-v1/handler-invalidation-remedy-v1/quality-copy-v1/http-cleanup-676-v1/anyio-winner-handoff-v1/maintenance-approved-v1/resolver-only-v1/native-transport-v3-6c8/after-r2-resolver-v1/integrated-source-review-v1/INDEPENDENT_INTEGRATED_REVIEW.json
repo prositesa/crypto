@@ -1,0 +1,212 @@
+{
+  "format": "p5.http-anyio.independent-integrated-source-review.v1",
+  "reviewer": "postcommit_controls; nonauthor of all tracked HTTP PR188 net source. Prior ignored resolver caller/preflight work is context only; coauthored ENC3/Clock outside this netdiff excluded.",
+  "status": "INDEPENDENT_INTEGRATED_SOURCE_REVIEW_COMPLETE",
+  "verdict": "NO_OPEN_SOURCE_FINDINGS",
+  "open_source_findings": 0,
+  "findings": [],
+  "source_head": "bcdef10eaa6a68fbf2c7db899f0e52a77265bee8",
+  "original_review_head": "a131a786b3aefa4d9bd5419aa5e2c0e2239d311d",
+  "later_delta": "Only read HANDOFF update for actual PG/failed2 result; 17 other files exact. Initial oldHEAD assertion stopped without writing readiness and was corrected to this explicit current doc-only delta.",
+  "base": "aa4b0a95f6375d5703611ad831a9a4c0d7482ab5",
+  "owned_paths": {
+    "AGENTS.md": {
+      "base_sha256": "c12141ba9af0a0459bcdd830fa5ef8e6f244f8fecd255301959f1c8b18a5f99c",
+      "reviewed_sha256": "1ff5ebd244e39d86bcbc6b7a70ed44376549359168809747666359267774e638",
+      "bytes": 109671
+    },
+    "deps/README.md": {
+      "base_sha256": "65969f8c9dd0833c1230d3d2ced49b1788bb3b9c6efc87730766da2deb8c0e68",
+      "reviewed_sha256": "bb4f49c1b8e8f21ec9bd9e32ffdf43be16bc273441f92d6c6c80f54fe2ef7f1f",
+      "bytes": 14368
+    },
+    "deps/lock-manifest.json": {
+      "base_sha256": "98d04f1b85a53721276516289fec712c6f27758f8768e4875a3458bb70ad7aa9",
+      "reviewed_sha256": "51ad9e618b68d9e0a06427814ece3306960c625303ab14d52f77e732389f8074",
+      "bytes": 68548
+    },
+    "deps/locks/core.lock": {
+      "base_sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "reviewed_sha256": "e3d5eaa542291557f7114ed200d28d1e321290fc54a366906751f6d1e041b06b",
+      "bytes": 5152
+    },
+    "deps/locks/dash.lock": {
+      "base_sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+      "reviewed_sha256": "2477ec5309dba012eab4db8b4138afd7482759cf59dd5b2665d57eb6e11f39b2",
+      "bytes": 3573
+    },
+    "deps/locks/harness.lock": {
+      "base_sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "reviewed_sha256": "13b9e9ee37e370c68de12d81d41154d522b55edf61f4cc441cd41f02384792f3",
+      "bytes": 2681
+    },
+    "deps/locks/shim.lock": {
+      "base_sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+      "reviewed_sha256": "6d7c6ee54b6c2b18a3b6ab28da1da40913915a983d7b8c468176e3d9bbe93604",
+      "bytes": 6040
+    },
+    "deps/release-ages.json": {
+      "base_sha256": "a8440ae08fee566dea4fc6215396556e53da295c82a917dd6417cc6060e49db8",
+      "reviewed_sha256": "71b52bd79cf72d67e5b85dc155bbdedad39eb8f92b22cfb69725f6cfdfbc4bde",
+      "bytes": 25301
+    },
+    "deps/release-policy.json": {
+      "base_sha256": "d392b06b6aef9159058cb53630b21174104a2446e3db457f624e01f4d19c7adc",
+      "reviewed_sha256": "7823534d00ad3b65b353bf5cf60a7990bfd0ed2aca8fed68006ca9512812a7b0",
+      "bytes": 1873
+    },
+    "docs/HANDOFF.md": {
+      "base_sha256": "60651d1922632c05e758ed84dfb4133948d5c7293a8604e147e613b965f8e135",
+      "reviewed_sha256": "242f57fc6c489b161332f6d408b4a10356f3614906923e038f7e8b27d5e424f0",
+      "bytes": 1408000
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "base_sha256": "394d4da62e5bcfb7dc56b9af132eb2dddce2238d2e3eeaed8de540ff273c7298",
+      "reviewed_sha256": "7060ee3e84b4e33dec7a7982ec6e2502be8469c37265d1d792f2705c52673c01",
+      "bytes": 83829
+    },
+    "requirements-dev.lock": {
+      "base_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "reviewed_sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9",
+      "bytes": 13986
+    },
+    "requirements.lock": {
+      "base_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "reviewed_sha256": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+      "bytes": 8721
+    },
+    "scripts/linux_gate.py": {
+      "base_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "reviewed_sha256": "c94041deb3115c197669714725add970f99c7ce0a030bda51e1b2271b2225432",
+      "bytes": 246549
+    },
+    "scripts/lock.py": {
+      "base_sha256": "29eb3253995a9ed261b211d5363d7cfc96223e5af54784499db15a97c4ac9dda",
+      "reviewed_sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+      "bytes": 55848
+    },
+    "tests/contract/transport/test_lifecycle.py": {
+      "base_sha256": "97fe3a029643587cca144f439860b4a36091995fc1ed83a033d7dc414adb7c03",
+      "reviewed_sha256": "72bdb31bf44e68a80ae2b15ee6953f69c1cf097f56215e26908e76f1acc9cc25",
+      "bytes": 34806
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "base_sha256": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de",
+      "reviewed_sha256": "b1a6c3263537fdb7209ca1ff1bf12535dfa2924a47c9e5044e1f3dcc53b33492",
+      "bytes": 63061
+    },
+    "tests/unit/scaffold/test_lock.py": {
+      "base_sha256": "88e2e7acdd8bddd2dbb6015a63ae1c216a77ec6019f7901b005f925bc2c643c6",
+      "reviewed_sha256": "66be2db6eaf67f3fb3181e51daeae47c3e7db797f7a2defd2cb44ae4ff7f6b32",
+      "bytes": 56566
+    }
+  },
+  "scope": "Whole actual18 PR188 paths, bounded15 noncoordination source/locks plus3 coordinationdocs. No inherited349-file HTTP/P5/SI9/funding/runtime train review/acceptance.",
+  "reviewed_behaviour": [
+    {
+      "area": "Original native single-pin resolver",
+      "disposition": "Closed source review",
+      "evidence": "No change flags preserves legacy path. Actual native/platform guard precedes pip. One existing Linux pin/exact changed version/hash only; held pergroup closure+all other version/hash sets remain fixed. Request validation before pip, drift/target/binary/platform/repeated-CLI controls cover refusal. Original816ef source matches actual R3/native supplier."
+    },
+    {
+      "area": "Maintenance provenance and offline writes",
+      "disposition": "Closed source review",
+      "evidence": "Both documents agree on optional declaration presence/value; exact schema and target/version/hash bind actual pure-wheel rows BEFORE first file write; check_manifest repeats binding. Paired equal malformed/false targets/hash and manifest tamper controls reject while absent declaration legacy stays valid. from is generated by actual held producer; reviewed current actual4.15.1 from also joins original base; manifest alone is not native-custody proof."
+    },
+    {
+      "area": "Snapshot privacy boundary",
+      "disposition": "Closed source review",
+      "evidence": "Only existing snapshot function changed. Original shared refusal and secret-directory policy unchanged; relative filename checked before file Path join/lstat/read; known secret dirs pruned before descent. Synthetic join/stat/lstat/read/scandir sentinels and public bytes/modes/mtime/router-pack agreement retain public-copy semantics. Normal directory enumeration remains original Path.walk."
+    },
+    {
+      "area": "Actual transport and winning backend lifecycle",
+      "disposition": "Closed source review",
+      "evidence": "Real loopback requests exercise caller cancel after original connection return, original500ms total deadline, healthy response, and peer diagnostic. Pre-fallback closing/peer EOF remain subject oracles; TIMEOUT never relabelled EOF. Winning original backend branch tests genuine noncancelled positive and outer cancellation after socket creation, exact ClosedResourceError plus EOF before corrective owned cleanup; fallback closes only exact handles, primary+cleanup failures grouped. No dependency code/vendored runtime monkeypatch; new wheel actual force-close matches this boundary."
+    },
+    {
+      "area": "Exact approved dependency and release metadata",
+      "disposition": "Closed source review",
+      "evidence": "Independent JSON join proves actual nativee3 and x869b44 all8 closures/groupnotes/57 unique packages agree; soleAnyIO4.15.1->4.16.0/c66 changes6 lock rows, other56 versions/wheel names/hashes exact. SafeBox4/manifest row and its data MANIFEST unchanged. Actual wheel/license/socket hashes equal retained verification/tag; MIT and >=3.10 compatible, no install."
+    },
+    {
+      "area": "Measured two-test remedy",
+      "disposition": "Closed source review",
+      "evidence": "Correctly keeps cfe/legacyarm registry BASE pins and full runner unchanged, while asserting exact derived b04/native f4 runtime targets separately. Preserves Oct9 useracceptance/Oct15 history/min3, exact Nov12ref/Nov9cutoff/newAnyIO wheel metadata and older71 records. Actual prior2151PASS2FAIL1authorizedskip remains RED; no runtime pass inferred from source."
+    },
+    {
+      "area": "Docs, inputs and ownership",
+      "disposition": "Closed source review",
+      "evidence": "Existing actual human approval ANYIO-4.16-20261112/proposal19a3 read from readme-answers1950; native-only/emulation withdrawal/current debt truthful. Current HANDOFF reports Root PG/PASS2 and explicitly retains native/finaltrain/gates/merge/release/phase OPEN. No new secret, LIVE, role or ordinary ARM authorization."
+    }
+  ],
+  "independent_data_proof": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after-r2-resolver-v1\\integrated-source-review-v1\\INDEPENDENT_DATA_AND_SCOPE_JOIN.json",
+    "sha256": "b9d6d2822c70b4e9bc323e99c5bd128c9a3fb945e26c237d29640f6f7e0daddb",
+    "bytes": 6886
+  },
+  "net_diff": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after-r2-resolver-v1\\integrated-source-review-v1\\REVIEWED_NET_DIFF.patch",
+    "sha256": "7250b765f3a21584b8144f61a7f77f72972860c3c548e466b18cb48fa1474a46",
+    "bytes": 123966
+  },
+  "reused_evidence": [
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\http-topology-readonly-v1\\TOPOLOGY_OWNERSHIP.json",
+      "sha256": "11d3cbe4435afac687a000f44dff45081e690c6dcc5c1f3b46bf1ea744ec49cb",
+      "bytes": 25246
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\http-topology-readonly-v1\\ROOT_BOUNDED_SOURCE_COMPOSITION.json",
+      "sha256": "c588f282b5d8628791af60f563d3a77336d19242e508fdc039b4ff4e9ff49eed",
+      "bytes": 3610
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\ANYIO_416_MAINTENANCE_PROPOSAL.json",
+      "sha256": "19a3ae1e535606f31c9661e486fcc43b38b326b60359147bed2811d10ca6d546",
+      "bytes": 4091
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\WHEEL_VERIFIED.json",
+      "sha256": "e8231bfab92e6a9998b7013f23acea20d264f4f7fb7052aeea82891af7fd1729",
+      "bytes": 1205
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\anyio416-x86-4e84-r3\\ROOT_ORIGINAL_X86_ACCEPTANCE.json",
+      "sha256": "7697db82a83fdc3eabde91b8077beae72a77dd2ef90150410cfce5bad4f6e1ac",
+      "bytes": 1544
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after-r2-resolver-v1\\ROOT_TERMINAL_VERIFICATION.json",
+      "sha256": "3f691796f688a043db47f376e443ec7053569e421a1721494ee5c5dbed96335b",
+      "bytes": 2175
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after-r2-resolver-v1\\PRE-HTTP-ANYIO-DFA-A\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "9d93bfc68ba2edb2d8b31a09ea39f756d2e68ce763cc8fef0572fbe4c8d5047d",
+      "bytes": 1185
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after-r2-resolver-v1\\http-actual2-repair-v1\\SOURCE_FREEZE.json",
+      "sha256": "78e820cbfc8fb8fc46f633730ed411bd82815567ed45bac9867e78b87efc8fee",
+      "bytes": 2977
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after-r2-resolver-v1\\http-actual2-repair-v1\\ROOT_TEST2_DELTA_REVIEW_AND_INTEGRATION.json",
+      "sha256": "53c9d7d810fe355016fb7880002ee5f33c97f2711d05bbdd4583abd179b412cf",
+      "bytes": 947
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after-r2-resolver-v1\\http-actual2-repair-v1\\MYPY1_RESULT.json",
+      "sha256": "ac629488ac3a347b10bfc101aa9a2b20bf18a808e55e8d6aee751cfd09abed79",
+      "bytes": 228182
+    }
+  ],
+  "tests_and_gates": "NONE executed or repeated by reviewer; no imports of product/test modules, Ruff/Mypy/verify/resolve/install/native/SSH/Docker. Prior qualified statics/runtime retained only as bounded evidence.",
+  "remaining": [
+    "Root alone qualifies current PG/actualfailed2 receipts and required affected acceptance; this review is source-only.",
+    "Native HTTP controls/PAPER cause qualification under original scoped release/cleanup/window; historical PAPER warning cause remains unproven.",
+    "Required final integration train/authoritative gates/verified merge/release and full Phase5/6 acceptance remain open.",
+    "Original C186 UNKNOWN and .3 exclusive maintenance hold unchanged; next native prerequisite must use existing original cleanup/release, not ordinary jobs or replay."
+  ],
+  "limitations": "No new runtime/whole-gate/phase acceptance. No independent review of this agent\u2019s ENC3/Clock code within this task."
+}

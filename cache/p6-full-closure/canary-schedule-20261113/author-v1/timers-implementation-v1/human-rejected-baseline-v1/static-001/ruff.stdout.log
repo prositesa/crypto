@@ -1,0 +1,21 @@
+too-many-statements: Too many statements (69 > 50)
+   --> tests\unit\service\test_brain_canary_backoff.py:631:5
+    |
+631 | def test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+632 |     tmp_path: Path, owned_status_files: Path
+633 | ) -> None:
+    |
+
+too-many-statements: Too many statements (67 > 50)
+   --> tests\unit\service\test_brain_canary_backoff.py:634:15
+    |
+632 |     tmp_path: Path, owned_status_files: Path
+633 | ) -> None:
+634 |     async def run() -> None:
+    |               ^^^
+635 |         async with data.rig(tmp_path, owned_status_files) as rig:
+636 |             # Genuine HUMAN request and native result precede automatic startup.
+    |
+
+Found 2 errors.

@@ -1,0 +1,36 @@
+{
+  "operations": [
+    {
+      "check": "imports",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader/sys/service/brain_canary_schedule.py",
+        "src/trader_domain/brain_canary_schedule.py",
+        "src/trader/agent/brain/canary_schedule_history.py",
+        "tests/unit/service/test_brain_canary_backoff.py",
+        "tests/unit/brain/test_canary_schedule_history.py",
+        "tests/unit/brain/test_canary_schedule_ids.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "runtime": "UNRUN"
+}

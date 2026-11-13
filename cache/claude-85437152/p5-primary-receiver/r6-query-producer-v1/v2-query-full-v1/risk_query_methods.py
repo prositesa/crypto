@@ -82,11 +82,11 @@
                     continue
                 if self._query_completion_data(writer, delivery) is not data:
                     raise RepositoryConflictError("PAPER_PRIMARY_QUERY_COMPLETION_DELIVERY_CHANGED")
+                payload, audit = loads_strict(expected.to_bytes()), AuditLog(writer, self.owner.clock)
             # Exact original V1 ordering: read budget closes before the caller's
             # same FULL appends audit/outbox; no transaction or savepoint here.
-            payload = loads_strict(expected.to_bytes())
-            audit = AuditLog(writer, self.owner.clock).append_pending(action, payload, self.context)
-            row_id = outbox_pending(writer, self.owner.clock, self.context, kind, payload, audit.sequence)
+            audit_head = audit.append_pending(action, payload, self.context)
+            row_id = outbox_pending(writer, self.owner.clock, self.context, kind, payload, audit_head.sequence)
             with writer.read_budget(read_check):
                 row = self._event(writer, row_id)
                 anchors = writer.query(

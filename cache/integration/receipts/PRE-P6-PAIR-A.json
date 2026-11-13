@@ -1,0 +1,58 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pair-lifecycle-repair-pg",
+ "label": "PRE-P6-PAIR-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-PAIR-A",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/dash/test_device_sources.py",
+  "tests/unit/dash/test_devices.py",
+  "tests/unit/dash/test_pairing.py",
+  "tests/unit/domain/test_portal_devices.py",
+  "tests/unit/domain/test_portal_pairing_wire.py",
+  "tests/unit/domain/test_portal_security.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T12:13:38Z",
+  "head": "f5d81f24016137adc6ce349e03ec8f09f93d58f9",
+  "tree": "5c2aef8e5d9f2a80433b2dabbd2864d667e976cb",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "7504a6f73d32102c228dd0948f90855a691234228c5473c07f4ee2f1230c1ea0"
+ },
+ "after": {
+  "utc": "2026-11-13T12:52:25Z",
+  "head": "f5d81f24016137adc6ce349e03ec8f09f93d58f9",
+  "tree": "5c2aef8e5d9f2a80433b2dabbd2864d667e976cb",
+  "status_porcelain": [],
+  "tracked_files": 2503,
+  "tracked_index_sha256": "7504a6f73d32102c228dd0948f90855a691234228c5473c07f4ee2f1230c1ea0"
+ },
+ "scope": {
+  "base": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/hardening",
+   "tests/unit/dash/test_device_sources.py",
+   "tests/unit/dash/test_devices.py",
+   "tests/unit/dash/test_pairing.py",
+   "tests/unit/domain/test_portal_devices.py",
+   "tests/unit/domain/test_portal_pairing_wire.py",
+   "tests/unit/domain/test_portal_security.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]",
+  "RED PRE-P6-PAIR-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

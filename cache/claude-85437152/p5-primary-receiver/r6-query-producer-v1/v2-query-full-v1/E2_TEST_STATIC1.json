@@ -1,0 +1,879 @@
+[
+  {
+    "logical": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "8538819ef05efd72ac7760ed669b5cd8b947be4d049907f909bfdfccdcf679d9",
+    "stderr": "[]",
+    "findings": null
+  },
+  {
+    "logical": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "8538819ef05efd72ac7760ed669b5cd8b947be4d049907f909bfdfccdcf679d9",
+    "stderr": "",
+    "findings": null
+  },
+  {
+    "logical": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "-"
+    ],
+    "exit": 1,
+    "before": "852ea6910f708c90db23e4af605534bd9c811713d09cd0f1ff3d5be4a986e695",
+    "stderr": "",
+    "findings": [
+      {
+        "cell": null,
+        "code": "TC001",
+        "end_location": {
+          "column": 47,
+          "row": 37
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "from typing import TYPE_CHECKING",
+              "end_location": {
+                "column": 33,
+                "row": 14
+              },
+              "location": {
+                "column": 1,
+                "row": 14
+              }
+            },
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 38
+              },
+              "location": {
+                "column": 1,
+                "row": 37
+              }
+            },
+            {
+              "content": "    from trader_domain.exec_ids import DispatchKey\n",
+              "end_location": {
+                "column": 1,
+                "row": 42
+              },
+              "location": {
+                "column": 1,
+                "row": 42
+              }
+            }
+          ],
+          "message": "Move into type-checking block"
+        },
+        "location": {
+          "column": 36,
+          "row": 37
+        },
+        "message": "Move application import `trader_domain.exec_ids.DispatchKey` into a type-checking block",
+        "name": "typing-only-first-party-import",
+        "noqa_row": 37,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+      },
+      {
+        "cell": null,
+        "code": "N818",
+        "end_location": {
+          "column": 25,
+          "row": 55
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": null,
+        "location": {
+          "column": 7,
+          "row": 55
+        },
+        "message": "Exception name `_OriginalFullAbort` should be named with an Error suffix",
+        "name": "error-suffix-on-exception-name",
+        "noqa_row": 55,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 79,
+          "row": 103
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert writer.transaction_active\n        assert writer._read_budget_token is None\n",
+              "end_location": {
+                "column": 1,
+                "row": 104
+              },
+              "location": {
+                "column": 1,
+                "row": 103
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 103
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 103,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 48,
+          "row": 104
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert type(result) is tuple\n        assert result\n",
+              "end_location": {
+                "column": 1,
+                "row": 105
+              },
+              "location": {
+                "column": 1,
+                "row": 104
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 104
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 104,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 76,
+          "row": 108
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "            assert data is not None\n            assert data.query.dispatch_key == self.key\n",
+              "end_location": {
+                "column": 1,
+                "row": 109
+              },
+              "location": {
+                "column": 1,
+                "row": 108
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 13,
+          "row": 108
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 108,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 83,
+          "row": 154
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert writer.transaction_active\n        assert writer._read_budget_token is not None\n",
+              "end_location": {
+                "column": 1,
+                "row": 155
+              },
+              "location": {
+                "column": 1,
+                "row": 154
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 154
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 154,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PLC0415",
+        "end_location": {
+          "column": 57,
+          "row": 161
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 161
+        },
+        "message": "`import` should be at the top-level of a file",
+        "name": "import-outside-top-level",
+        "noqa_row": 161,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 91,
+          "row": 189
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    assert journal is not None and seen.query_id is not None\n    assert seen.delivery is not None\n",
+              "end_location": {
+                "column": 1,
+                "row": 190
+              },
+              "location": {
+                "column": 1,
+                "row": 189
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 5,
+          "row": 189
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 189,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 80,
+          "row": 194
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert len(queries) == 1\n        assert queries[0].event.event_id == seen.query_id\n",
+              "end_location": {
+                "column": 1,
+                "row": 195
+              },
+              "location": {
+                "column": 1,
+                "row": 194
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 194
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 194,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 73,
+          "row": 196
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert current is not None\n        assert current.event_id == seen.query_id\n",
+              "end_location": {
+                "column": 1,
+                "row": 197
+              },
+              "location": {
+                "column": 1,
+                "row": 196
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 196
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 196,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 68,
+          "row": 217
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    assert journal is not None\n    assert journal._publication is not None\n",
+              "end_location": {
+                "column": 1,
+                "row": 218
+              },
+              "location": {
+                "column": 1,
+                "row": 217
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 5,
+          "row": 217
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 217,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT012",
+        "end_location": {
+          "column": 24,
+          "row": 239
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 220
+        },
+        "message": "`pytest.raises()` block should contain a single simple statement",
+        "name": "pytest-raises-with-multiple-statements",
+        "noqa_row": 220,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-raises-with-multiple-statements"
+      },
+      {
+        "cell": null,
+        "code": "SIM117",
+        "end_location": {
+          "column": 35,
+          "row": 221
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "    with pytest.raises(_OriginalFullAbort) as caught, writer.transaction():\n        audit = AuditLog(writer, case.paper.owner.clock).append_pending(\n            PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION, row.payload, journal.context\n        )\n        outbox_pending(\n            writer,\n            case.paper.owner.clock,\n            journal.context,\n            PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,\n            row.payload,\n            audit.sequence,\n        )\n        with writer.read_budget(case.paper._primary_read_check(writer, deadline)):\n            head = journal._event(writer, journal._publication.event_id)\n            with pytest.raises(\n                AuditIntegrityError, match=r\"^PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED$\"\n            ):\n                journal._primary_effect_completions(writer, head)\n        raise abort",
+              "end_location": {
+                "column": 24,
+                "row": 239
+              },
+              "location": {
+                "column": 1,
+                "row": 220
+              }
+            }
+          ],
+          "message": "Combine `with` statements"
+        },
+        "location": {
+          "column": 5,
+          "row": 220
+        },
+        "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+        "name": "multiple-with-statements",
+        "noqa_row": 220,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/multiple-with-statements"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 92,
+          "row": 265
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "                    assert disposition is not None\n                    assert disposition.body_error is seen.error\n",
+              "end_location": {
+                "column": 1,
+                "row": 266
+              },
+              "location": {
+                "column": 1,
+                "row": 265
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 21,
+          "row": 265
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 265,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 89,
+          "row": 271
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "                assert case.runtime._primary_physical_reaped()\n                assert not case.owner._works\n",
+              "end_location": {
+                "column": 1,
+                "row": 272
+              },
+              "location": {
+                "column": 1,
+                "row": 271
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 17,
+          "row": 271
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 271,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 57,
+          "row": 275
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "            assert seen.checked\n            assert not seen.interrupted\n",
+              "end_location": {
+                "column": 1,
+                "row": 276
+              },
+              "location": {
+                "column": 1,
+                "row": 275
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 13,
+          "row": 275
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 275,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 78,
+          "row": 288
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "            assert len(history.latest) == 1\n            assert history.latest[0] is not None\n",
+              "end_location": {
+                "column": 1,
+                "row": 289
+              },
+              "location": {
+                "column": 1,
+                "row": 288
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 13,
+          "row": 288
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 288,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 79,
+          "row": 289
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "            assert history.financial is not None\n            assert seen.query_id is not None\n",
+              "end_location": {
+                "column": 1,
+                "row": 290
+              },
+              "location": {
+                "column": 1,
+                "row": 289
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 13,
+          "row": 289
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 289,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 85,
+          "row": 307
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": null,
+        "location": {
+          "column": 63,
+          "row": 307
+        },
+        "message": "Undefined name `PaperPrimaryEffectDebt`",
+        "name": "undefined-name",
+        "noqa_row": 307,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "F821",
+        "end_location": {
+          "column": 71,
+          "row": 308
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": null,
+        "location": {
+          "column": 49,
+          "row": 308
+        },
+        "message": "Undefined name `PaperPrimaryEffectDebt`",
+        "name": "undefined-name",
+        "noqa_row": 308,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 76,
+          "row": 312
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "            assert journal is not None\n            assert journal._publication is not None\n",
+              "end_location": {
+                "column": 1,
+                "row": 313
+              },
+              "location": {
+                "column": 1,
+                "row": 312
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 13,
+          "row": 312
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 312,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 94,
+          "row": 331
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "                assert history.latest == (committed.saved,)\n                assert history.financial is not None\n",
+              "end_location": {
+                "column": 1,
+                "row": 332
+              },
+              "location": {
+                "column": 1,
+                "row": 331
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 17,
+          "row": 331
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 331,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 81,
+          "row": 354
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert journal is not None\n        assert journal._effect_index_state == \"COMPLETE\"\n",
+              "end_location": {
+                "column": 1,
+                "row": 355
+              },
+              "location": {
+                "column": 1,
+                "row": 354
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 354
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 354,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 85,
+          "row": 356
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "        assert len(queries) == 1\n        assert queries[0].event.event_id == committed.query_id\n",
+              "end_location": {
+                "column": 1,
+                "row": 357
+              },
+              "location": {
+                "column": 1,
+                "row": 356
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 9,
+          "row": 356
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 356,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      }
+    ]
+  },
+  {
+    "logical": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "action": "format_check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "-"
+    ],
+    "exit": 0,
+    "before": "852ea6910f708c90db23e4af605534bd9c811713d09cd0f1ff3d5be4a986e695",
+    "stderr": "",
+    "findings": null,
+    "final_sha256": "852ea6910f708c90db23e4af605534bd9c811713d09cd0f1ff3d5be4a986e695",
+    "initial_sha256": "8538819ef05efd72ac7760ed669b5cd8b947be4d049907f909bfdfccdcf679d9"
+  }
+]

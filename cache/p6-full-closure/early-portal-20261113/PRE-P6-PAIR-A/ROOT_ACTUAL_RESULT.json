@@ -1,0 +1,84 @@
+{
+  "head": "f5d81f24016137adc6ce349e03ec8f09f93d58f9",
+  "tree": "5c2aef8e5d9f2a80433b2dabbd2864d667e976cb",
+  "label": "PRE-P6-PAIR-A",
+  "scope": {
+    "base": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+    "delta": false,
+    "required": [
+      "tests/architecture",
+      "tests/hardening",
+      "tests/unit/dash/test_device_sources.py",
+      "tests/unit/dash/test_devices.py",
+      "tests/unit/dash/test_pairing.py",
+      "tests/unit/domain/test_portal_devices.py",
+      "tests/unit/domain/test_portal_pairing_wire.py",
+      "tests/unit/domain/test_portal_security.py"
+    ]
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 3224
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]",
+      "kind": "failed",
+      "fingerprint": "41d4ce09bef85815e41152318d1401ea76797102ef6489fceb408cded8612f94",
+      "lines": [
+        "E           trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 2285.1,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 7837,
+      "sha256": "ffe1edaba74306b3e3fd050bb6fe2b2301e462c0de004bf442938ec90b85fbfa"
+    },
+    "summary.json": {
+      "bytes": 1377,
+      "sha256": "4b572c0b55b140dc7fc5b2036892b6659cfdaa189a8c6bc00909773e388a22a9"
+    },
+    "receipt.json": {
+      "bytes": 1930,
+      "sha256": "7e6a7304e99a3045b8fc00e736f5c707a62324fd38da5b5de7276a561f1469c4"
+    },
+    "ROOT_START.json": {
+      "bytes": 1465,
+      "sha256": "bc18c7e3d90cae1fa43aa4d8bfd4dd0986156a9b63f2c48e1da29cf96e35037b"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 759178,
+      "sha256": "94e1d115f64ed6ab144dc124690a304aed80e4d364453d02e38fcd53d6ba7572"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 759178,
+      "sha256": "94e1d115f64ed6ab144dc124690a304aed80e4d364453d02e38fcd53d6ba7572"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 408,
+      "sha256": "c410a06aecbb77754cc4825bfddf8b2e36ebdda17cddff8746d4641450f8aea1"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3107,
+      "sha256": "0980a6868b7e531348ec123444bffa038f50930679ab9556844f5deb1255c4e8"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

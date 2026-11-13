@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "source_before": "4d3a0a1efe682f8c831a400eb98c1748203696d832389546dab1ddabb95bc55a",
+  "source_after": "4d3a0a1efe682f8c831a400eb98c1748203696d832389546dab1ddabb95bc55a",
+  "source_held": true,
+  "results": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/domain/test_portal_pairing_wire.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/domain/test_portal_pairing_wire.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "tests/unit/domain/test_portal_pairing_wire.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN"
+}

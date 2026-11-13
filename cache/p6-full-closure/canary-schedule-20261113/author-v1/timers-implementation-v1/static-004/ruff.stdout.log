@@ -1,0 +1,59 @@
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\service\test_brain_canary_backoff.py:577:9
+    |
+575 |       async def run() -> None:
+576 |           primary: BudgetRefusedError | None = None
+577 | /         with pytest.raises(BudgetRefusedError) as refused:
+578 | |             async with (
+579 | |                 data.rig(tmp_path, owned_status_files) as rig,
+580 | |                 automatic(rig) as (owner, waiter),
+581 | |             ):
+582 | |                 await complete(rig, owner, await frame(rig), correct=False)
+583 | |                 rig.clock.step_utc_ns(wall_step)
+584 | |                 waiter.advance(0)
+585 | |                 assert owner._task is not None
+586 | |                 try:
+587 | |                     async with asyncio.timeout(2):
+588 | |                         await owner._task
+589 | |                 except BudgetRefusedError as error:
+590 | |                     primary = error
+591 | |                     assert error.reason is BrainReason.STALE_RESPONSE
+592 | |                     assert rig.channel.sent.empty()
+593 | |                     assert (
+594 | |                         len(
+595 | |                             [
+596 | |                                 entry
+597 | |                                 for entry in rig.journal.replay()
+598 | |                                 if type(entry.record) is AiDispatchRecord
+599 | |                             ]
+600 | |                         )
+601 | |                         == 1
+602 | |                     )
+603 | |                     assert (
+604 | |                         len(
+605 | |                             [
+606 | |                                 entry
+607 | |                                 for entry in rig.journal.replay()
+608 | |                                 if type(entry.record) is AiCallRecord
+609 | |                             ]
+610 | |                         )
+611 | |                         == 1
+612 | |                     )
+613 | |                     raise
+    | |_________________________^
+614 |           assert primary is not None
+615 |           assert refused.value is primary
+    |
+
+pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead
+   --> tests\unit\service\test_brain_canary_backoff.py:591:21
+    |
+589 |                 except BudgetRefusedError as error:
+590 |                     primary = error
+591 |                     assert error.reason is BrainReason.STALE_RESPONSE
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+592 |                     assert rig.channel.sent.empty()
+593 |                     assert (
+    |
+
+Found 2 errors.

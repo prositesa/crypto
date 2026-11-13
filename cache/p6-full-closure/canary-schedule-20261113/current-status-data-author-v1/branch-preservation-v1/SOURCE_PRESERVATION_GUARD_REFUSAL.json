@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-13T13:23:40.551348+00:00",
+  "state": "PRESERVED_ACTUAL_ASSERTION_REFUSAL_BEFORE_STAGING",
+  "cause": "Wrapper .strip() removed first porcelain row leading space, so fixed-width path[3:] misparsed AGENTS.md; no foreign change was present. Scalar-output trimming is invalid for status records.",
+  "actual_first_row": " M AGENTS.md",
+  "bad_only": [
+    "GENTS.md"
+  ],
+  "missing_from_bad": [
+    "AGENTS.md"
+  ],
+  "correct_preserved_columns_match_owned10": true,
+  "index_still_empty": true,
+  "source6_frozen": true,
+  "original_status_raw_sha256": "5c04f93e954e0fb7f77e2df9acc93324e1da77eb3610eef9fb9431b19157326d",
+  "no_native_or_git_mutation_from_refusal": true
+}

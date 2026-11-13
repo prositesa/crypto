@@ -1,0 +1,218 @@
+unformatted: File would be reformatted
+   --> src\trader\agent\brain\canary_schedule_history.py:103:18
+    |
+102 |
+    - def _root_source(
+    -     prefix: tuple[JournalEntry, ...], debit: AiDispatchRecord
+    - ) -> JournalEntry | None:
+103 + def _root_source(prefix: tuple[JournalEntry, ...], debit: AiDispatchRecord) -> JournalEntry | None:
+104 |     matches = [
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\sys\service\brain_canary_schedule.py:169:35
+    |
+168 |             or type(human.runtime.budget) is not CallBudget
+    -             or not _native_method(human.runtime.budget, "check_probe_availability", _BUDGET_AVAILABLE)
+169 +             or not _native_method(
+170 +                 human.runtime.budget, "check_probe_availability", _BUDGET_AVAILABLE
+171 +             )
+172 |             or human.runtime.budget._journal is not human.runtime.journal  # noqa: SLF001 -- Advisory projection must read the original financial owner.
+--------------------------------------------------------------------------------
+271 |             for (owner, account), completed in tuple(runtime._status_completed.items()):  # noqa: SLF001 -- Native original receipts only; unknown future families are held.
+    -                 if owner is not provider or not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
+272 +                 if owner is not provider or not AutomaticCanaryOwner._old_receipt(
+273 +                     self, provider, account, completed
+274 +                 ):
+275 |                     continue
+    -                 source = _signin_source(history.entries, provider, account, completed.intent.session_id)
+276 +                 source = _signin_source(
+277 +                     history.entries, provider, account, completed.intent.session_id
+278 +                 )
+279 |                 if not history.consumed(provider, signin_canary_scope_id_of(source.record_hash)):
+--------------------------------------------------------------------------------
+287 |                 continue
+    -             candidate = history.quota(provider, active.account_id) or history.idle(provider, active.account_id)
+288 +             candidate = history.quota(provider, active.account_id) or history.idle(
+289 +                 provider, active.account_id
+290 +             )
+291 |             if candidate is not None:
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_canary_schedule_history.py:22:49
+    |
+21  | from trader.agent.brain.providers_state import provider_state_digest
+    - from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns, scheduled_canary_scope_id_of
+22  + from trader_domain.brain_canary_schedule import (
+23  +     IDLE_NS,
+24  +     CanaryTrigger,
+25  +     backoff_ns,
+26  +     scheduled_canary_scope_id_of,
+27  + )
+28  | from trader_domain.brain_catalog import Role
+29  | from trader_domain.brain_ids import request_id_of
+    - from trader_domain.brain_records import AiCallRecord, AiDispatchRecord, CanaryVerdict, CanaryVerdictRecordV1
+30  + from trader_domain.brain_records import (
+31  +     AiCallRecord,
+32  +     AiDispatchRecord,
+33  +     CanaryVerdict,
+34  +     CanaryVerdictRecordV1,
+35  + )
+36  | from trader_domain.brain_wire import BrainInvocationV1
+--------------------------------------------------------------------------------
+42  |     async def run() -> None:
+    -         async with data.rig(tmp_path, owned_status_files) as rig, timers.automatic(rig) as (owner, waiter):
+43  +         async with (
+44  +             data.rig(tmp_path, owned_status_files) as rig,
+45  +             timers.automatic(rig) as (owner, waiter),
+46  +         ):
+47  |             first = await timers.frame(rig)
+--------------------------------------------------------------------------------
+71  |                 assert record.dispatch_record_hash == attempt.dispatch.record_hash
+    -                 assert attempt.invocation.record.context.dispatch_record_hash == attempt.dispatch.record_hash
+72  +                 assert (
+73  +                     attempt.invocation.record.context.dispatch_record_hash
+74  +                     == attempt.dispatch.record_hash
+75  +                 )
+76  |             assert projected.consumed(data.P, due.scope_id)
+--------------------------------------------------------------------------------
+85  |     async def run() -> None:
+    -         async with data.rig(tmp_path, owned_status_files) as rig, timers.automatic(rig) as (owner, _waiter):
+86  +         async with (
+87  +             data.rig(tmp_path, owned_status_files) as rig,
+88  +             timers.automatic(rig) as (owner, _waiter),
+89  +         ):
+90  |             sent = await timers.frame(rig)
+91  |             await timers.complete(rig, owner, sent, correct=case == "accepted_parent")
+92  |             original = owner._calls[data.P].job
+    -             first_debit = next(e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord)
+93  +             first_debit = next(
+94  +                 e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord
+95  +             )
+96  |             tag = CanaryTrigger.IDLE24H if case == "early_idle" else CanaryTrigger.BACKOFF
+--------------------------------------------------------------------------------
+103 |                     "request_id": request_id_of(scope, Role.FORECASTER, data.P, 0),
+    -                 }, strict=True,
+104 +                 },
+105 +                 strict=True,
+106 |             )
+--------------------------------------------------------------------------------
+139 |     async def run() -> tuple[str, str, int, data.ManualClock]:
+    -         async with data.rig(tmp_path, owned_status_files) as rig, timers.automatic(rig) as (owner, waiter):
+140 +         async with (
+141 +             data.rig(tmp_path, owned_status_files) as rig,
+142 +             timers.automatic(rig) as (owner, waiter),
+143 +         ):
+144 |             await timers.complete(rig, owner, await timers.frame(rig))
+--------------------------------------------------------------------------------
+153 |     tip, source_hash, due, clock = asyncio.run(run())
+    -     with BrainJournal.open(tmp_path / "journal", clock, state_digest=provider_state_digest) as journal:
+154 +     with BrainJournal.open(
+155 +         tmp_path / "journal", clock, state_digest=provider_state_digest
+156 +     ) as journal:
+157 |         before = journal.tip
+    |
+
+unformatted: File would be reformatted
+  --> tests\unit\brain\test_canary_schedule_ids.py:47:65
+   |
+46 | )
+   - def test_failures_have_bounded_nondecreasing_engineering_delays(failures: int, minutes: int) -> None:
+47 + def test_failures_have_bounded_nondecreasing_engineering_delays(
+48 +     failures: int, minutes: int
+49 + ) -> None:
+50 |     assert backoff_ns(failures) == minutes * 60 * NS_PER_S
+   |
+
+unformatted: File would be reformatted
+   --> tests\unit\service\test_brain_canary_backoff.py:37:38
+    |
+36  | )
+    - from trader_domain.brain_wire import BrainInvocationV1, BrainReason, CallOutcome, LinkFrame, ProviderStatusReport
+37  + from trader_domain.brain_wire import (
+38  +     BrainInvocationV1,
+39  +     BrainReason,
+40  +     CallOutcome,
+41  +     LinkFrame,
+42  +     ProviderStatusReport,
+43  + )
+44  | from trader_domain.clock import NS_PER_S, ManualClock
+--------------------------------------------------------------------------------
+83  | @asynccontextmanager
+    - async def automatic(rig: data.CodexRig) -> AsyncIterator[tuple[AutomaticCanaryOwner, TimeDataWaiter]]:
+84  + async def automatic(
+85  +     rig: data.CodexRig,
+86  + ) -> AsyncIterator[tuple[AutomaticCanaryOwner, TimeDataWaiter]]:
+87  |     waiter = TimeDataWaiter(rig.clock)
+--------------------------------------------------------------------------------
+145 |     assert len([e for e in entries if type(e.record) is CanaryVerdictRecordV1]) == count
+    -     assert all(e.record.check is CheckStatus.NOT_CHECKED for e in entries if type(e.record) is AiCallRecord)
+146 +     assert all(
+147 +         e.record.check is CheckStatus.NOT_CHECKED for e in entries if type(e.record) is AiCallRecord
+148 +     )
+149 |     assert not rig.runtime._pending
+--------------------------------------------------------------------------------
+286 |                 issued = owner._calls[data.P]
+    -                 with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN") as original_error:
+287 +                 with pytest.raises(
+288 +                     RuntimeRefusedError, match="DELIVERY_UNCERTAIN"
+289 +                 ) as original_error:
+290 |                     await asyncio.shield(issued.future)
+--------------------------------------------------------------------------------
+306 |                 await complete(rig, owner, await frame(rig))
+    -                 assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 2
+307 +                 assert (
+308 +                     len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
+309 +                     == 2
+310 +                 )
+311 |                 assert len([e for e in rig.journal.replay() if type(e.record) is AiCallRecord]) == 1
+--------------------------------------------------------------------------------
+327 |                 aw.AdminWriteV2(
+    -                     v=2, request_id="paced-canary-HUMAN-DATA", verb=AdminVerb.ROLES_SET,
+    -                     device_id="synthetic-human-device", provider_id=data.P,
+328 +                     v=2,
+329 +                     request_id="paced-canary-HUMAN-DATA",
+330 +                     verb=AdminVerb.ROLES_SET,
+331 +                     device_id="synthetic-human-device",
+332 +                     provider_id=data.P,
+333 |                     if_settings_sha256=rig.files.current_digest,
+--------------------------------------------------------------------------------
+340 |             sent = await frame(rig)
+    -             assert rig.runtime.receive(rig.session, data.answer(rig, sent)) is await rig.owner._calls[data.P].future
+341 +             assert (
+342 +                 rig.runtime.receive(rig.session, data.answer(rig, sent))
+343 +                 is await rig.owner._calls[data.P].future
+344 +             )
+345 |             async with automatic(rig) as (owner, waiter):
+--------------------------------------------------------------------------------
+377 |                     aw.AdminWriteV2(
+    -                         v=2, request_id="restored-old-status-settings-DATA", verb=AdminVerb.ROLES_SET,
+    -                         device_id="synthetic-human-device", provider_id=data.P,
+378 +                         v=2,
+379 +                         request_id="restored-old-status-settings-DATA",
+380 +                         verb=AdminVerb.ROLES_SET,
+381 +                         device_id="synthetic-human-device",
+382 +                         provider_id=data.P,
+383 |                         if_settings_sha256=rig.files.current_digest,
+--------------------------------------------------------------------------------
+437 |             assert current.account_id == rig.account
+    -             assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == count
+    -             assert len([e for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1]) == count
+438 +             assert (
+439 +                 len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
+440 +                 == count
+441 +             )
+442 +             assert (
+443 +                 len([e for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1])
+444 +                 == count
+445 +             )
+446 |             assert all(
+447 |                 e.record.verdict in {CanaryVerdict.ACCEPTED_CURRENT, CanaryVerdict.REJECTED}
+    -                 for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1
+448 +                 for e in rig.journal.replay()
+449 +                 if type(e.record) is CanaryVerdictRecordV1
+450 |             )
+    |
+
+5 files would be reformatted, 1 file already formatted

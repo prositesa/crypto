@@ -1,0 +1,13 @@
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:22: error: Module "trader.risk.memory_store" has no attribute "encode_paper_root"  [attr-defined]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:109: error: Item "None" of "PaperRiskRepository | None" has no attribute "_query_completion_data"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:113: error: Item "None" of "PaperRiskRepository | None" has no attribute "verified_queries"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:114: error: Item "None" of "PaperRiskRepository | None" has no attribute "_effect_index_state"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:115: error: Item "None" of "PaperRiskRepository | None" has no attribute "_effect_index_after"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:116: error: Item "None" of "PaperRiskRepository | None" has no attribute "_effect_index"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:118: error: Item "None" of "PaperRiskRepository | None" has no attribute "primary_effects_pending"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:122: error: Item "None" of "PaperRiskRepository | None" has no attribute "_effect_index"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:128: error: Item "None" of "PaperRiskRepository | None" has no attribute "_event"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:138: error: Item "None" of "PaperRiskRepository | None" has no attribute "_query_completion_data"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:139: error: Item "None" of "PaperRiskRepository | None" has no attribute "_query_completion_data"  [union-attr]
+tests\unit\store\test_paper_primary_effect_completion_v2_full.py:391: error: Invalid index type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None" for "dict[str, tuple[int, PaperPrimaryEffectDebt, tuple[OutboxEvent, PaperPrimaryEffectCompletion | PaperPrimaryEffectCompletionV2] | None]]"; expected type "str"  [index]
+Found 12 errors in 1 file (checked 5 source files)

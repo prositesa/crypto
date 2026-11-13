@@ -128,11 +128,40 @@ family = family[:start] + '''    # One completed defining reader, before the can
     operands_current = _guard_factory()
     surfaces = tuple_of(
         (fn, fn.__code__, fn.__globals__, fn.__closure__, tuple_of(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
-        for fn in (validate, issue, _native_query_completion_inputs, _complete_primary_effects_with_query, release, _publish_native_primary_query)
+        for fn in (validate, issue, _native_query_completion_inputs, _complete_primary_effects_with_query, release, _publish_native_primary_query, operands_current)
     )
     return _publish_native_primary_query, _complete_primary_effects_with_query, _native_query_completion_inputs, original
 '''
 family = family.replace("active.values()", "active_values()")
+family = family.replace("    paper_kind = PaperRepository\n", "    paper_kind = PaperRepository\n    journal_kind = PaperRiskRepository\n    append_completion = PaperRiskRepository._complete_primary_effects_with_query_pending\n    verified_query_kind = VerifiedPrimaryQuery\n    str_kind = str\n    journal_methods = tuple(name for name, value in vars(journal_kind).items() if type(value) in (FunctionType, staticmethod, classmethod))\n", 1)
+family = family.replace("    journal_kind = PaperRiskRepository\n", "    journal_kind = PaperRiskRepository\n    read_check_fn = PaperRepository._primary_read_check\n    saved_fn = PaperRepository._primary_query_saved\n    writer_owns = WriterThread.audit_connection_is_owned\n    paper_methods = tuple(name for name, value in vars(paper_kind).items() if type(value) in (FunctionType, staticmethod, classmethod))\n", 1)
+family = family.replace("        work.check(caller=False)\n        if (", "        work.check(caller=False)\n        if kind_of(journal) is not journal_kind:\n            raise error_kind(\"PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_JOURNAL_REQUIRED\")\n        members = own_fields(journal, \"__dict__\")\n        if kind_of(members) is not dict_of or any_true(kind_of(name) is not str_kind for name in members) or any_true(name in members for name in journal_methods):\n            raise error_kind(\"PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_JOURNAL_REQUIRED\")\n        if (", 1)
+family = family.replace("VerifiedPrimaryQuery(actual, canonical_bytes(actual.payload), captured.record.key)", "verified_query_kind(actual, canonical_bytes(actual.payload), captured.record.key)")
+family = family.replace("paper.owner.audit_connection_is_owned(writer)", "writer_owns(paper.owner, writer)")
+family = family.replace("paper._primary_query_saved(writer, actual.payload)", "saved_fn(paper, writer, actual.payload)")
+family = family.replace("self._primary_read_check(writer, record[4].deadline_ns)", "read_check_fn(self, writer, record[4].deadline_ns)")
+family = family.replace("        original()\n        if (\n            type(work)", "        original()\n        if any_true(name in own_fields(self, \"__dict__\") for name in paper_methods):\n            raise error_kind(\"PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_SOURCE_REQUIRED\")\n        if (\n            type(work)", 1)
+family = family.replace("        return data\n", "        checked_data: _PrimaryQueryFullData = data\n        return checked_data\n", 1)
+work_entry = '''        if kind_of(work) is not work_kind or work_check.__code__ is not work_code or work_check.__globals__ is not work_scope:
+            raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
+        work_check(work, caller=False)
+'''
+old_validate = '''        if kind_of(work) is not work_kind or kind_of(captured) is not query_kind:
+            raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_COMPLETION_WORK_REQUIRED")
+        work._issued()  # noqa: SLF001 -- Original registered Work, never a nominal DATA assertion.
+        work.check(caller=False)
+'''
+assert family.count(old_validate) == 1
+family = family.replace(old_validate, work_entry.replace("kind_of(work) is not work_kind or", "kind_of(work) is not work_kind or kind_of(captured) is not query_kind or", 1), 1)
+old_issue = '''        original()
+        work._issued()  # noqa: SLF001 -- Registry authentication before original Work members.
+'''
+assert family.count(old_issue) == 1
+family = family.replace(old_issue, work_entry + "        original()\n        current, publication_id, planned = plan\n", 1)
+family = family.replace("        return validate(record)\n", "        checked_data: _PrimaryQueryFullData = validate(record)\n        return checked_data\n", 1)
+family = family.replace("        return record[1]._complete_primary_effects_with_query_pending(writer, delivery, read_check=check)\n", "        completed: tuple[tuple[str, str], ...] = append_completion(record[1], writer, delivery, read_check=check)\n        return completed\n", 1)
+family = family.replace("self._complete_primary_effects_with_query(writer, delivery)", "_complete_primary_effects_with_query(self, writer, delivery)")
+family = family.replace("        issuer = source_scope.get(\"_NATIVE_PAPER_ISSUER\")", "        issuer: Any = source_scope.get(\"_NATIVE_PAPER_ISSUER\")", 1)
 family = family.replace("    key_layout = tuple(vars(Delivery).items())\n", "    key_layout = tuple(vars(Delivery).items())\n    key_mro, key_bases = Delivery.__mro__, Delivery.__bases__\n", 1)
 family = family.replace("            or any_true(fields_of(Delivery).get(name) is not value for name, value in key_layout)\n", "            or Delivery.__mro__ is not key_mro or Delivery.__bases__ is not key_bases\n            or any_true(fields_of(Delivery).get(name) is not value for name, value in key_layout)\n", 1)
 family = family.replace('"SELECT action,book,component,database_name,actor,risk_record_hash FROM audit_log WHERE seq=?",', '"SELECT action,book,component,database_name,actor,risk_record_hash "\n            "FROM audit_log WHERE seq=?",')
@@ -143,6 +172,9 @@ family = family.replace("if record is None or record[2] is not self or record[-1
 family = family.replace("        current: PaperRiskPublication, publication_id: str,\n        planned: tuple[PaperPrimaryEffectDebt, ...],", "        plan: tuple[PaperRiskPublication, str, tuple[PaperPrimaryEffectDebt, ...]],")
 family = family.replace("    ) -> Delivery:\n        original()", "    ) -> Delivery:\n        current, publication_id, planned = plan\n        original()", 1)
 family = family.replace("issue(self, writer, work, captured, disposition, current, publication_id, planned)", "issue(self, writer, work, captured, disposition, (current, publication_id, planned))")
+family = family.replace("    paper_kind = PaperRepository\n", "    paper_kind = PaperRepository\n    length_of = len\n", 1)
+family = family.replace("len(", "length_of(")
+family = family.replace("kind_of(row[2]) is tuple", "kind_of(row[2]) is tuple_of")
 # Local static construction methods preserve shared lexical cells without
 # counting the unchanged original nested publisher against the factory budget.
 start = family.index("    def original()")

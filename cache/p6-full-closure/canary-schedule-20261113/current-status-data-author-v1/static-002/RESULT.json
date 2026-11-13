@@ -1,0 +1,79 @@
+{
+  "utc": "2026-11-13T12:49:45.377886+00:00",
+  "state": "PASS",
+  "source_before": {
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "src/trader_safebox/attestd/status_protocol.py": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+    "tests/unit/brain/test_current_account_status_wire.py": "edd0cd83b8a006bc8edcbb7d487238d18aaecf164c8f73ff932704b905a24d8c",
+    "tests/unit/brain/test_current_status_ids.py": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "49dea21e331a18c4f067c14381c1b55a74f411a1e755e8baeac075e5f9f47e59"
+  },
+  "source_after": {
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "src/trader_safebox/attestd/status_protocol.py": "f6b21a4bec053b8539bf738e55071048e6129a6c07a830b372988726d1796e8e",
+    "tests/unit/brain/test_current_account_status_wire.py": "edd0cd83b8a006bc8edcbb7d487238d18aaecf164c8f73ff932704b905a24d8c",
+    "tests/unit/brain/test_current_status_ids.py": "12526b52cd7ee19014e882be76e9fe99a22854d1dc2ca5c266d32f6ebcc8b7c0",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "49dea21e331a18c4f067c14381c1b55a74f411a1e755e8baeac075e5f9f47e59"
+  },
+  "source_held": true,
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/brain_wire.py",
+        "src/trader_domain/brain_ids.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/unit/brain/test_current_account_status_wire.py",
+        "tests/unit/brain/test_current_status_ids.py",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/brain_wire.py",
+        "src/trader_domain/brain_ids.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/unit/brain/test_current_account_status_wire.py",
+        "tests/unit/brain/test_current_status_ids.py",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "6 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\current-status-data-author-v1\\static-002\\mypy-cache",
+        "src/trader_domain/brain_wire.py",
+        "src/trader_domain/brain_ids.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/unit/brain/test_current_account_status_wire.py",
+        "tests/unit/brain/test_current_status_ids.py",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "Success: no issues found in 6 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "runtime": "UNRUN_NO_PRODUCT_IMPORTS_OR_TESTS"
+}

@@ -1,0 +1,117 @@
+{
+  "format": "p6.http-architecture-root-two.independent-delta-review.v2",
+  "utc": "2026-11-13 12:53:30 UTC",
+  "reviewer": "/root/p6_acceptance_audit NONAUTHOR of architecture2; self-authored HTTP4 held by hash only, behavior review reused from prior independent /root/canary_context_author.",
+  "disposition": "CLOSED0_SOURCE_ONLY_FOR_BOUNDED_ARCHITECTURE2_DELTA",
+  "findings": [],
+  "closed_finding": {
+    "id": "HTTP6-ARCH-01",
+    "previous_open_receipt_sha256": "c83e06bdf6b870e9e708c232be686682c26af39466b563d76011f6bc8defeb94",
+    "status": "CLOSED0_SOURCE_ONLY",
+    "relative_import_resolution": "Actual binding rows now include node.level and expected tuples require0, so `from .enum import StrEnum` and analogous relative WriteMethod binding cannot equal the exact original absolute import row.",
+    "wildcard_resolution": "Every ImportFrom in both bounded declaration modules asserts alias.name != star before filtering closed symbols; wildcard expansion cannot evade inventory via an empty tuple list.",
+    "locations": [
+      {
+        "file": "tests/architecture/test_tripwires.py",
+        "lines": [
+          3612,
+          3616,
+          3617,
+          3623,
+          3624,
+          3625,
+          3626,
+          3627,
+          3628,
+          3643
+        ]
+      },
+      {
+        "file": "tests/architecture/test_tripwires.py",
+        "lines": [
+          3849,
+          3850,
+          3851,
+          3852
+        ]
+      }
+    ],
+    "scope": "Finite direct declaration/binder contract only; no arbitrary heap, dynamic namespace, stdlib, external HTTP exploit or native acceptance claim."
+  },
+  "inputs": {
+    "root_frozen_v6_sha256": "a55a9f0c2a8a882f2114af2fef00298839e3e15be6bbd97255462d3abd380765",
+    "root_source_proof_v6_sha256": "9f854037233c92e4b70317b95b70bc1c62e6af7d53626749bc4ac981749bfd69",
+    "root_static_v6_sha256": "7e65cc87cf5ee7b03db54923b4b2928ec70f04576166e55a9445d1ff30708c40",
+    "prior_full_independent_integrated6_sha256": "0f009d4ad6e56e1438611d9784737d8f9cfe7b0ce3bcb9928e1415783b96683d"
+  },
+  "identities_before_and_after": {
+    "tests/architecture/rules/scope_portal.py": "76fc150ba1ebc2e0bb560c38ab18c84a32c32d0fb057f484bcd46170346ee243",
+    "tests/architecture/test_tripwires.py": "62ae39e0cc22dc08ab774bf2d3c9c57db2687d57bd348e0c7bcd57b2a31c9011",
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_dash/security.py": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab",
+    "tests/unit/domain/test_portal_http_prelude.py": "4110bda6818bcfadb5c7e0b82dcb30b072109b496cda7a09f33e8232d6c9df29",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/_device_sources.py": "5eee7e4e10dd1e999812a24774ccee876786438f647a656dfd5ef9e253c2d5c3",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "tests/unit/domain/test_portal_security.py": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130",
+    "tests/unit/domain/test_portal_devices.py": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b",
+    "tests/unit/dash/test_devices.py": "138e28c34531c652758d91919f77e70bf49e811751d2b819a5fe8019ae626815",
+    "tests/unit/dash/test_device_sources.py": "7cec42b9a17a1b9b5965e0c53f61436f99ea750d96bb8f0870aa1e12616425f0"
+  },
+  "independent_source_delta": {
+    "scope_portal": "Exact76fc registry bytes retained; original seven identity-owned rows/nine occurrences unchanged.",
+    "old_top_level_AST_held_from_prior_integrated6": 123,
+    "only_changed_prior_function": [
+      "_assert_l12_http_policy_data_context"
+    ],
+    "new_functions": [
+      "_assert_l12_closed_vocabulary_bindings",
+      "test_l12_closed_declaration_rejects_binding_expansion"
+    ],
+    "old8_mutant_control": "Whole function AST including literal eight payloads/decorator restored exactly to a957 independent0f009 hash. Root proof separately binds its whole-byte block/prefix inverse; this reviewer did not infer whitespace-byte equality from AST alone.",
+    "all_original_stream_wiring": "Original two wired tripwire function ASTs exact to independently reviewed a957; original prefix inverse evidence reused.",
+    "header_and_duplicate_fix": "Complete empty decorators/keywords/type_params checks and exact base/body remain in the same mandatory context. Explicit duplicate/foreign/aliased import binding refusals retained.",
+    "new_control_split": "Six declaration/header/import mutants now in one separate parameterized test; original eight controls retained as one exact test. Relative import and wildcard payloads are actual source changes, asserted different before context refusal; no mutant module import."
+  },
+  "static_evidence": "Author static2 Ruff format/check/Mypy exit0 tied to exact current2 hashes; reviewer did not rerun checks. V5 complexity-only refusal remains retained, no product/native RED or runtime cure claim.",
+  "control_scope": {
+    "HTTP4": 76,
+    "architecture": 15,
+    "architecture_original_mutants": [
+      "extra-method",
+      "wrong-value",
+      "enum-executable",
+      "method-shadow",
+      "extra-consumer",
+      "foreign-call",
+      "moved-vocabulary",
+      "foreign-import"
+    ],
+    "architecture_new_mutants": [
+      "decorated-enum",
+      "enum-metaclass",
+      "enum-type-parameter",
+      "import-shadow",
+      "relative-import",
+      "wildcard-import"
+    ],
+    "architecture_positive": 1,
+    "all91": "RUNTIME_UNRUN_AS_REPORTED_BY_ROOT_NOT_EXECUTED_BY_REVIEWER",
+    "author_host_AST": "Positive+14 mutants source-only author evidence reused; reviewer performed stdlib parsing/source shape/hash checks, no helper execution."
+  },
+  "review_debt_composition": "Prior nonauthor0f009 closed HTTP4-01/02 on held strict HTTP4. This nonauthor Root2 delta closes only remaining architecture finding. Together they satisfy this bounded component source-review debt; final integrated acceptance/train review remains OPEN.",
+  "remaining": [
+    "Root immutable source/current preflight and actual healthy-first/affected authoritative qualification.",
+    "Actual native HTTP/TLS/UID1002/Core/client/SSE/default/event publication and private delivery remain unhooked.",
+    "Final train, required native gates, verified merges/release/deployment and full Phase6 acceptance remain open."
+  ],
+  "operations": "Read exact frozen/proof/static/previous independent artifacts and actual source, hash verification, stdlib AST parse/shape comparisons and this ignored evidence write only. No source imports, Root helper/test execution, product/native actions, source/Git/docs edits.",
+  "phase6_closed": false
+}

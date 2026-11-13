@@ -1,0 +1,13 @@
+{
+  "original_sha256": "a900aa7333970d9373a2c249d0af46bd2135fc3fb52e459e57f081ee7f1f9e34",
+  "current_sha256": "5b0edfde20b0cac41b314964d62f2d034f82427f29f166ee04573b34219a39bb",
+  "inverse_byte_exact": true,
+  "scope": "HOST_AST_ONLY_NOT_GATE",
+  "delta": "Independentc83e defining binder same-root cause: append2 relative/star mutants plus separate result paths",
+  "preparation_refusal": {
+    "chunk": "010c74",
+    "dependent_absent_file_chunk": "3d5814",
+    "cause": "Complex quote-bearing source passed to PowerShell -c; preparation failed before creating workflow. Dependent absent-file invocation also returned nonzero; no source test/commit/readiness followed.",
+    "correction": "File-backed apply_patch plus separately checked preparation result before any dependent invocation"
+  }
+}

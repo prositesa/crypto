@@ -1,0 +1,363 @@
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\brain_canary_schedule.py:169:101
+    |
+167 | …     or CallBudget._parked is not _PARKED  # noqa: SLF001 -- A substituted availability guard cannot qualify consumption.
+168 | …     or type(human.runtime.budget) is not CallBudget
+169 | …     or not _native_method(human.runtime.budget, "check_probe_availability", _BUDGET_AVAILABLE)
+    |                                                                                               ^^
+170 | …     or human.runtime.budget._journal is not human.runtime.journal  # noqa: SLF001 -- Advisory projection must read the original fin…
+171 | …     or human.runtime.budget._clock is not human.runtime.clock  # noqa: SLF001
+    |
+
+complex-structure: `consume` is too complex (14 > 12)
+   --> src\trader\sys\service\brain_canary_schedule.py:240:9
+    |
+238 |         )
+239 |
+240 |     def consume(self) -> None:
+    |         ^^^^^^^
+241 |         """Revalidate original owners and current native facts at every consumption."""
+242 |         AutomaticCanaryOwner.check_binding(self)
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader\sys\service\brain_canary_schedule.py:240:9
+    |
+238 |         )
+239 |
+240 |     def consume(self) -> None:
+    |         ^^^^^^^
+241 |         """Revalidate original owners and current native facts at every consumption."""
+242 |         AutomaticCanaryOwner.check_binding(self)
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> src\trader\sys\service\brain_canary_schedule.py:270:101
+    |
+268 | …     submitted = False
+269 | …     for (owner, account), completed in tuple(runtime._status_completed.items()):  # noqa: SLF001 -- Native original receipts only; …
+270 | …         if owner is not provider or not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
+    |                                                                                               ^^^^^^^^^^^^^^^^^^
+271 | …             continue
+272 | …         source = _signin_source(history.entries, provider, account, completed.intent.session_id)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\brain_canary_schedule.py:272:101
+    |
+270 |                 if owner is not provider or not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
+271 |                     continue
+272 |                 source = _signin_source(history.entries, provider, account, completed.intent.session_id)
+    |                                                                                                     ^^^^
+273 |                 if not history.consumed(provider, signin_canary_scope_id_of(source.record_hash)):
+274 |                     AutomaticCanaryOwner._consider(self, provider, account, completed, model)
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\sys\service\brain_canary_schedule.py:282:101
+    |
+280 |             if active is None:
+281 |                 continue
+282 |             candidate = history.quota(provider, active.account_id) or history.idle(provider, active.account_id)
+    |                                                                                                     ^^^^^^^^^^^
+283 |             if candidate is not None:
+284 |                 AutomaticCanaryOwner._scheduled(self, candidate, provider, model, history, now)
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_canary_schedule_history.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / import asyncio
+ 8 | | from dataclasses import replace
+ 9 | | from pathlib import Path
+10 | |
+11 | | import pytest
+12 | |
+13 | | from tests.unit.service import canary_status_fixture as data
+14 | | from tests.unit.service import test_brain_canary_backoff as timers
+15 | | from tests.unit.service.brain_status_fixture import (
+16 | |     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file custody DATA.
+17 | | )
+18 | | from trader.agent.brain.canary_history import CanaryHistory
+19 | | from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory
+20 | | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+21 | | from trader.agent.brain.providers_state import provider_state_digest
+22 | | from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns, scheduled_canary_scope_id_of
+23 | | from trader_domain.brain_catalog import Role
+24 | | from trader_domain.brain_ids import request_id_of
+25 | | from trader_domain.brain_records import AiCallRecord, AiDispatchRecord, CanaryVerdict, CanaryVerdictRecordV1
+26 | | from trader_domain.brain_wire import BrainInvocationV1
+   | |______________________________________________________^
+help: Organize imports
+   |
+21 | from trader.agent.brain.providers_state import provider_state_digest
+   - from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns, scheduled_canary_scope_id_of
+22 + from trader_domain.brain_canary_schedule import (
+23 +     IDLE_NS,
+24 +     CanaryTrigger,
+25 +     backoff_ns,
+26 +     scheduled_canary_scope_id_of,
+27 + )
+28 | from trader_domain.brain_catalog import Role
+29 | from trader_domain.brain_ids import request_id_of
+   - from trader_domain.brain_records import AiCallRecord, AiDispatchRecord, CanaryVerdict, CanaryVerdictRecordV1
+30 + from trader_domain.brain_records import (
+31 +     AiCallRecord,
+32 +     AiDispatchRecord,
+33 +     CanaryVerdict,
+34 +     CanaryVerdictRecordV1,
+35 + )
+36 | from trader_domain.brain_wire import BrainInvocationV1
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\brain\test_canary_schedule_history.py:22:101
+   |
+20 | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+21 | from trader.agent.brain.providers_state import provider_state_digest
+22 | from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns, scheduled_canary_scope_id_of
+   |                                                                                                     ^^^^^^^^^^^^
+23 | from trader_domain.brain_catalog import Role
+24 | from trader_domain.brain_ids import request_id_of
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\brain\test_canary_schedule_history.py:25:101
+   |
+23 | from trader_domain.brain_catalog import Role
+24 | from trader_domain.brain_ids import request_id_of
+25 | from trader_domain.brain_records import AiCallRecord, AiDispatchRecord, CanaryVerdict, CanaryVerdictRecordV1
+   |                                                                                                     ^^^^^^^^
+26 | from trader_domain.brain_wire import BrainInvocationV1
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\brain\test_canary_schedule_history.py:33:101
+   |
+31 | ) -> None:
+32 |     async def run() -> None:
+33 |         async with data.rig(tmp_path, owned_status_files) as rig, timers.automatic(rig) as (owner, waiter):
+   |                                                                                                     ^^^^^^^
+34 |             first = await timers.frame(rig)
+35 |             await timers.complete(rig, owner, first, correct=False)
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\brain\test_canary_schedule_history.py:59:101
+   |
+57 |                 assert type(record) is CanaryVerdictRecordV1
+58 |                 assert record.dispatch_record_hash == attempt.dispatch.record_hash
+59 |                 assert attempt.invocation.record.context.dispatch_record_hash == attempt.dispatch.record_hash
+   |                                                                                                     ^^^^^^^^^
+60 |             assert projected.consumed(data.P, due.scope_id)
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\brain\test_canary_schedule_history.py:70:101
+   |
+68 | ) -> None:
+69 |     async def run() -> None:
+70 |         async with data.rig(tmp_path, owned_status_files) as rig, timers.automatic(rig) as (owner, _waiter):
+   |                                                                                                     ^^^^^^^^
+71 |             sent = await timers.frame(rig)
+72 |             await timers.complete(rig, owner, sent, correct=case == "accepted_parent")
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\brain\test_canary_schedule_history.py:74:101
+   |
+72 |             await timers.complete(rig, owner, sent, correct=case == "accepted_parent")
+73 |             original = owner._calls[data.P].job
+74 |             first_debit = next(e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord)
+   |                                                                                                     ^
+75 |             tag = CanaryTrigger.IDLE24H if case == "early_idle" else CanaryTrigger.BACKOFF
+76 |             source_hash = "0" * 64 if case == "foreign" else first_debit.record_hash
+   |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\brain\test_canary_schedule_history.py:118:101
+    |
+116 | ) -> None:
+117 |     async def run() -> tuple[str, str, int, data.ManualClock]:
+118 |         async with data.rig(tmp_path, owned_status_files) as rig, timers.automatic(rig) as (owner, waiter):
+    |                                                                                                     ^^^^^^^
+119 |             await timers.complete(rig, owner, await timers.frame(rig))
+120 |             waiter.advance(IDLE_NS)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_canary_schedule_history.py:129:101
+    |
+128 |     tip, source_hash, due, clock = asyncio.run(run())
+129 |     with BrainJournal.open(tmp_path / "journal", clock, state_digest=provider_state_digest) as journal:
+    |                                                                                                     ^^^
+130 |         before = journal.tip
+131 |         history = CanaryScheduleHistory(journal)
+    |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\brain\test_canary_schedule_ids.py:47:101
+   |
+45 |     ("failures", "minutes"), [(1, 15), (2, 30), (3, 60), (4, 120), (5, 240), (6, 360), (99, 360)]
+46 | )
+47 | def test_failures_have_bounded_nondecreasing_engineering_delays(failures: int, minutes: int) -> None:
+   |                                                                                                     ^
+48 |     assert backoff_ns(failures) == minutes * 60 * NS_PER_S
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_brain_canary_backoff.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | import asyncio
+10 | | from contextlib import asynccontextmanager
+11 | | from typing import TYPE_CHECKING, cast
+12 | |
+13 | | import pytest
+14 | |
+15 | | from tests.unit.service import canary_status_fixture as data
+16 | | from tests.unit.service import test_brain_canary_schedule as original
+17 | | from tests.unit.service.brain_status_fixture import (
+18 | |     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file DATA; no global defaults changed.
+19 | | )
+20 | | from trader.agent.brain.accounts import AccountBook
+21 | | from trader.agent.brain.canary_history import CanaryHistory
+22 | | from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory
+23 | | from trader.agent.brain.runtime import RuntimeRefusedError
+24 | | from trader.config.brain_keys import MIN_GAP_KEYS
+25 | | from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+26 | | from trader_domain import brain_adminwire as aw
+27 | | from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns
+28 | | from trader_domain.brain_records import (
+29 | |     AdminVerb,
+30 | |     AiCallRecord,
+31 | |     AiDispatchRecord,
+32 | |     AiInvocationRecord,
+33 | |     CanaryVerdict,
+34 | |     CanaryVerdictRecordV1,
+35 | |     CheckStatus,
+36 | | )
+37 | | from trader_domain.brain_wire import BrainInvocationV1, BrainReason, CallOutcome, LinkFrame, ProviderStatusReport
+38 | | from trader_domain.clock import NS_PER_S, ManualClock
+   | |_____________________________________________________^
+39 |
+40 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+36 | )
+   - from trader_domain.brain_wire import BrainInvocationV1, BrainReason, CallOutcome, LinkFrame, ProviderStatusReport
+37 + from trader_domain.brain_wire import (
+38 +     BrainInvocationV1,
+39 +     BrainReason,
+40 +     CallOutcome,
+41 +     LinkFrame,
+42 +     ProviderStatusReport,
+43 + )
+44 | from trader_domain.clock import NS_PER_S, ManualClock
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> tests\unit\service\test_brain_canary_backoff.py:37:101
+   |
+35 |     CheckStatus,
+36 | )
+37 | from trader_domain.brain_wire import BrainInvocationV1, BrainReason, CallOutcome, LinkFrame, ProviderStatusReport
+   |                                                                                                     ^^^^^^^^^^^^^
+38 | from trader_domain.clock import NS_PER_S, ManualClock
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\service\test_brain_canary_backoff.py:78:101
+   |
+77 | @asynccontextmanager
+78 | async def automatic(rig: data.CodexRig) -> AsyncIterator[tuple[AutomaticCanaryOwner, TimeDataWaiter]]:
+   |                                                                                                     ^^
+79 |     waiter = TimeDataWaiter(rig.clock)
+80 |     owner = AutomaticCanaryOwner(rig.owner, waiter=waiter)
+   |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\service\test_brain_canary_backoff.py:138:101
+    |
+136 |     assert len([e for e in entries if type(e.record) is AiCallRecord]) == count
+137 |     assert len([e for e in entries if type(e.record) is CanaryVerdictRecordV1]) == count
+138 |     assert all(e.record.check is CheckStatus.NOT_CHECKED for e in entries if type(e.record) is AiCallRecord)
+    |                                                                                                     ^^^^^^^^
+139 |     assert not rig.runtime._pending
+140 |     assert not rig.runtime._queued
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_brain_canary_backoff.py:277:101
+    |
+275 |                 await settled()
+276 |                 issued = owner._calls[data.P]
+277 |                 with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN") as original_error:
+    |                                                                                                     ^^
+278 |                     await asyncio.shield(issued.future)
+279 |                 request = issued.job.request
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\service\test_brain_canary_backoff.py:295:101
+    |
+293 |                 waiter.advance(source.due_utc_ns - rig.clock.now_utc_ns())
+294 |                 await complete(rig, owner, await frame(rig))
+295 |                 assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 2
+    |                                                                                                     ^^^^
+296 |                 assert len([e for e in rig.journal.replay() if type(e.record) is AiCallRecord]) == 1
+297 |                 assert len(CanaryHistory(rig.journal).snapshot()) == 1
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\service\test_brain_canary_backoff.py:323:101
+    |
+321 |             assert type(human) is aw.AdminStateV2
+322 |             sent = await frame(rig)
+323 |             assert rig.runtime.receive(rig.session, data.answer(rig, sent)) is await rig.owner._calls[data.P].future
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+324 |             async with automatic(rig) as (owner, waiter):
+325 |                 await settled()
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_brain_canary_backoff.py:357:101
+    |
+355 |                 reply = rig.admin.handle(
+356 |                     aw.AdminWriteV2(
+357 |                         v=2, request_id="restored-old-status-settings-DATA", verb=AdminVerb.ROLES_SET,
+    |                                                                                                     ^^
+358 |                         device_id="synthetic-human-device", provider_id=data.P,
+359 |                         if_settings_sha256=rig.files.current_digest,
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\service\test_brain_canary_backoff.py:414:101
+    |
+412 |             assert current is not None
+413 |             assert current.account_id == rig.account
+414 |             assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == count
+    |                                                                                                     ^^^^
+415 |             assert len([e for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1]) == count
+416 |             assert all(
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\service\test_brain_canary_backoff.py:415:101
+    |
+413 |             assert current.account_id == rig.account
+414 |             assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == count
+415 |             assert len([e for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1]) == count
+    |                                                                                                     ^^^^^^^^^
+416 |             assert all(
+417 |                 e.record.verdict in {CanaryVerdict.ACCEPTED_CURRENT, CanaryVerdict.REJECTED}
+    |
+
+Found 26 errors.
+[*] 2 fixable with the `--fix` option.

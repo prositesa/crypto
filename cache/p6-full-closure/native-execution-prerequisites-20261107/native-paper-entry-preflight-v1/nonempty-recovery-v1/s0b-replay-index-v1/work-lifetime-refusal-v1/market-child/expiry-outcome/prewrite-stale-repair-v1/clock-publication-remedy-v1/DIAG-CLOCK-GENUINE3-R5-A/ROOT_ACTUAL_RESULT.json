@@ -1,0 +1,249 @@
+{
+  "source": "bbc96b7d14d420311bed0d877eae3a0aa1b77b43",
+  "status": "ACTUAL3FAIL0PASS_CLEAN_SOURCE_AND_METADATA_EXACT",
+  "scope": "DIAGNOSTIC_NOT_PHASE_ACCEPTANCE",
+  "files": {
+    "ACTUAL_receipt.json": "063fc4de40f39752685662a121479cefed2f996971c0d4ad771f334d68d24bd7",
+    "ACTUAL_summary.json": "5028f3dea4507068fc05000af44cec6b0b5d65e5e07a68e1475fe61b52580be9",
+    "ACTUAL_pytest-A.log": "843d481ca2a2643f4a15e930d95319b9c07d9e33879d8e7cb1d2979d94882978"
+  },
+  "exact_label_absent": true,
+  "original_fault_observer": [
+    {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    },
+    {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    },
+    {
+      "observation_failed": false,
+      "overflow": false,
+      "retired": true,
+      "rows": [
+        {
+          "exception_type": [
+            "trader.sys.service.paper_funding",
+            "PaperFundingUnavailableError"
+          ],
+          "funding_pair_predicates": {
+            "event_in_current_interval": true,
+            "funding_interval_matches": true,
+            "history_ordered": true,
+            "next_funding_matches": true,
+            "original_body_page_point_order": true,
+            "original_event_age_in_limit": false,
+            "original_pair_locals_complete": true,
+            "original_receipt_age_in_limit": false,
+            "regular_rates_only": true,
+            "request_symbol_matches": true,
+            "request_venue_matches": true,
+            "settlement_after_original_point": true,
+            "two_rows": true
+          },
+          "stage": "collection",
+          "trace_code_lines": [
+            [
+              "/work/src/trader/risk/engine.py",
+              "_decide",
+              1381
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "collect",
+              1556
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_collect",
+              1625
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_read",
+              2000
+            ],
+            [
+              "/work/src/trader/risk/inputs.py",
+              "_instrument",
+              2053
+            ],
+            [
+              "/work/tests/unit/service/test_native_paper_order_records.py",
+              "funding",
+              1669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "capture",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "<genexpr>",
+              669
+            ],
+            [
+              "/work/src/trader/sys/service/paper_funding.py",
+              "_forecast",
+              530
+            ]
+          ],
+          "trace_overflow": false
+        }
+      ],
+      "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+    }
+  ],
+  "actual_cause": "Actual original funding collection rejects stale mark event and receipt; other11 original pair predicates true. New signature/collection errors no longer block and test reaches actual noFULL/census+recollectedFULL/receipt assertions, then original approval remainsNone. Actual source funding freshness guard is correct and must remain. RuntimeLifetimeChanged plus monitoring invalidlocalRAISE0x800 secondaries retained.",
+  "remaining": "Genuine original fixture feed freshness between original scopes and monitoring event cleanup must be repaired before accepting the whole3. No product age/deadline/guard/assertion weakening."
+}

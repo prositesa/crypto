@@ -1,0 +1,181 @@
+{
+  "format": "p6.automatic-timers.budget-subauthor-source-receipt.v1",
+  "author": "/root/canary_context_author/timer_budget_author",
+  "state": "FROZEN_SOURCE_STATIC_ONLY_ALL24_RUNTIME_CONTROLS_UNRUN",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-canary-timers",
+  "parent_claim": "f4f458430; exact subordinate2 of Root timers8",
+  "final_sources": {
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b"
+  },
+  "implementation": "Only additive CallBudget.check_probe_availability(provider, account)->None, using original clock/ledger/parking/windows/calls/enabled/global+provider slot/cadence-presence restrictions. No append, reserve refactor, grant, refund or ledger reset. Original reserve remains authority after intervening work.",
+  "actual_completed_checks": [
+    {
+      "order": 1,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 1,
+      "summary": "One test line-too-long finding at original line258,115>100; product method unaffected."
+    },
+    {
+      "order": 2,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe format --check src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 1,
+      "summary": "One new test file would reformat, budget already formatted."
+    },
+    {
+      "order": 3,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe --strict src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 1,
+      "summary": "12 errors in the new test only: eight uses of a None-returning advisory call in an assertion expression; four dynamic dataclass keyword typing errors. No tests/imports executed."
+    },
+    {
+      "order": 4,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe format tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 0,
+      "summary": "One test file reformatted."
+    },
+    {
+      "order": 5,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 0,
+      "summary": "All checks passed after formatting, before later test typing correction."
+    },
+    {
+      "order": 6,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe format --check src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 0,
+      "summary": "Two files already formatted before later test typing correction."
+    },
+    {
+      "order": 7,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe format tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 0,
+      "summary": "One test file unchanged after typing-only correction."
+    },
+    {
+      "order": 8,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 0,
+      "summary": "Final all checks passed."
+    },
+    {
+      "order": 9,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe format --check src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 0,
+      "summary": "Final two files already formatted."
+    },
+    {
+      "order": 10,
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe --strict src/trader/agent/brain/budget.py tests/unit/brain/test_canary_budget_availability.py",
+      "exit_code": 0,
+      "summary": "Final success: no issues found in two source files."
+    }
+  ],
+  "final_source_proof": {
+    "compile_AST": "PASS for both held files; stdlib only, no product imports",
+    "whole_budget_byte_inverse": "Removing only the added check_probe_availability method plus its separating blank line reproduces original b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89 exactly.",
+    "original_budget_AST_inverse": "EXACT; same module AST after removing only the added method.",
+    "new_test_functions": 12,
+    "literal_cases": 24,
+    "reserved_request": "ABSENT"
+  },
+  "proof_helper_refusal": {
+    "status": "PRESERVED_DIAGNOSTIC_NOT_PRODUCT_FAILURE",
+    "summary": "Initial selector helper tried ast.literal_eval on the parameter payload [-1,11*NS_PER_S]; arithmetic BinOp caused ValueError before any proof output. Corrected helper counts only AST list elements and literal parameter names; final count24 and request-absence check passed. No source change or test/product import was used for this correction."
+  },
+  "literal_selectors": [
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_probe_availability_has_no_admission_effect_and_original_reserve_still_wins",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_original_rolling_window_retry_is_exact_and_does_not_reset_at_day_boundary",
+      "literal_cases": 4,
+      "parameter_names": [
+        "field",
+        "window"
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_zero_caps_are_event_held_with_no_fabricated_retry_or_debit",
+      "literal_cases": 4,
+      "parameter_names": [
+        "field"
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_disabled_policy_or_absent_durable_enable_cannot_become_a_projection_grant",
+      "literal_cases": 2,
+      "parameter_names": [
+        "enabled_in_settings"
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_min_gap_precedes_slot_and_changing_account_preserves_the_original_debit",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_global_and_provider_slots_return_original_deadline_plus_one",
+      "literal_cases": 2,
+      "parameter_names": [
+        "global_slot"
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_unknown_and_known_quota_remain_parked_without_account_rotation",
+      "literal_cases": 4,
+      "parameter_names": [
+        "provider_scope",
+        "known"
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_provider_and_account_quota_use_latest_native_state_and_greatest_known_hold",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_completion_releases_only_slot_and_never_refunds_window_debit",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_day_roll_and_reopen_preserve_actual_rolling_day_debit",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_original_clock_progress_refusal_propagates_without_window_or_slot_reset",
+      "literal_cases": 2,
+      "parameter_names": [
+        "wall_step"
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/brain/test_canary_budget_availability.py::test_closed_original_journal_error_propagates_instead_of_availability_hold",
+      "literal_cases": 1,
+      "parameter_names": [],
+      "runtime": "UNRUN"
+    }
+  ],
+  "risks_and_limits": [
+    "Original slot refusal uses minimum native pending deadline+1, which can exceed MAX_INT64 at the original boundary; scheduler must validate due arithmetic, never silently grant/clamp. No existing reserve semantics were changed.",
+    "Budget fixtures are explicit DATA with actual native Journal/typed dispatch/accounting, not native provider auth/Root or paid-call acceptance.",
+    "No claim of runtime cure, whole gate, phase closure, deployment or native acceptance."
+  ],
+  "operations": "Only the leased two source paths authored before freeze; canonical static commands and stdlib compile/AST/hash/inverse checks only. No pytest/test collection/product imports/native/Docker/Git/docs/HANDOFF/credentials actions. This receipt write did not repeat checks or alter held source.",
+  "current_receipt_write": "Hash re-read only for final pin binding; actual already-completed outputs summarized without transcripts, invented timing or test execution."
+}

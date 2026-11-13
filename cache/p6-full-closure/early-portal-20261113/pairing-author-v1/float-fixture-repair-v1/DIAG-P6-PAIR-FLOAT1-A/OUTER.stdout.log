@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_portal_pairing_wire.py::test_foreign_authority_and_non_native_inputs_are_data_free_refusals[fields9]
+.                                                                        [100%]
+1 passed in 0.18s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T13:34:26.951461+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68944, "steps": {"snapshot": {"exit": 0, "seconds": 26.2, "tail": "{\"files\": 2504, \"directories\": 204, \"skipped\": 0}", "files": 2504, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-PAIR-FLOAT1-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED b5bfdd402 DIAG-P6-PAIR-FLOAT1-A (DIAGNOSTIC, not qualifying)

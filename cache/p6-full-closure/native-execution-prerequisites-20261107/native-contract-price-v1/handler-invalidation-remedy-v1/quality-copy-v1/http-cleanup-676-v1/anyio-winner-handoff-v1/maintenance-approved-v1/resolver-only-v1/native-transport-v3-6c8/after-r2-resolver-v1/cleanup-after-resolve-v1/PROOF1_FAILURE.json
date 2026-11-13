@@ -1,0 +1,27 @@
+{
+  "actual_false_matches": [
+    {
+      "line": 95,
+      "source": "bound, joined_raw, fixed = library.r2_inputs(host)"
+    },
+    {
+      "line": 108,
+      "source": "prior_release = library.release_inputs(host, resolve_release, resolve_release_raw)"
+    }
+  ],
+  "candidate_modified": false,
+  "candidate_sha256": "aa4a84214780c322718fa0f0a68c362837f8c3b81c633c93c1de305e6a1ca365",
+  "dependent_readiness_stopped": true,
+  "exit": 1,
+  "failed_proof_assertion": "Scanned entire Assign nodes including read expressions; target-only inspection is required for writes",
+  "failure_type": "AssertionError",
+  "native_or_tests_executed": false,
+  "next": "Correct only proof assignment-target inspection; requalify complete proof.",
+  "partial_artifacts": [
+    "WHOLE_BYTE_PROJECTION.json",
+    "CALLER_DELTA.patch"
+  ],
+  "status": "PROOF1_ASSERTION_FAILURE_PRESERVED",
+  "traceback_location": "stdin line45",
+  "utc": "2026-11-13T13:20:22.788096+00:00"
+}

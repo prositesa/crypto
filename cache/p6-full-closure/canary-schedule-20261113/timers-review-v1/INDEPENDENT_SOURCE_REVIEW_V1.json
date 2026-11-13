@@ -1,0 +1,742 @@
+{
+  "format": "P6_TIMERS_INDEPENDENT_INTEGRATED_REVIEW/v1",
+  "utc": "2026-11-13T13:37:27.150633+00:00",
+  "reviewer": "/root/p6_transport_continuation; independent nonauthor of all8",
+  "author": "/root/canary_context_author + budget subauthor",
+  "disposition": "OPEN2_INTEGRATED_SOURCE_AND_ACTUAL_STATIC_REFUSAL_NO_RUNTIME_ACCEPTANCE",
+  "source_head_from_published_Root_and_source_receipt": "620120a687b55a02ab5b124ce1217ab9c5d0e9d7",
+  "tree_from_published_receipt": "8de4313ad96944a356a37fdb420a6cd6ee3baae2",
+  "count_from_existing_published_and_PG_receipts": 2504,
+  "no_Git_run_by_reviewer": true,
+  "checkpoint_sha256": "b97603e409af0f336250b53cbcee5686d09b4c5861d76598c1082c8f19242b46",
+  "lease_sha256": "8d36fc347f70645a7c6175bcef46058bb70f3323360e8d457cede4096022422c",
+  "proposal_sha256": "04900e3b981677bc7deeecd515e51fe13bb05e1f5911bc12a3448b400b4381ff",
+  "effective_plan_pins": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+  },
+  "effective_scope": "Existing B6/B7; PLAN904 andHB41363-1376, P78-2design448-451. No P9 expansion, startup/currentSTATUS/IMAGE authority. Root interpretation narrows unrelated HUMAN UNKNOWN exception only; no new user decision.",
+  "source8": {
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "sha256": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+      "bytes": 20510,
+      "lines": 450,
+      "snapshot_bytes_equal": true
+    },
+    "src/trader/agent/brain/budget.py": {
+      "sha256": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+      "bytes": 18132,
+      "lines": 484,
+      "snapshot_bytes_equal": true
+    },
+    "src/trader_domain/brain_canary_schedule.py": {
+      "sha256": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+      "bytes": 1797,
+      "lines": 52,
+      "snapshot_bytes_equal": true
+    },
+    "src/trader/agent/brain/canary_schedule_history.py": {
+      "sha256": "4ea84c6e6368b0bbfb3803297b4f6e5d785c86660cc29f39da817f10c1f3a50c",
+      "bytes": 11664,
+      "lines": 315,
+      "snapshot_bytes_equal": true
+    },
+    "tests/unit/service/test_brain_canary_backoff.py": {
+      "sha256": "43c26ca17fb725c131b785915c4fc8c43bf939e61cf3f9aa07bf39c3ae220400",
+      "bytes": 25674,
+      "lines": 620,
+      "snapshot_bytes_equal": true
+    },
+    "tests/unit/brain/test_canary_schedule_history.py": {
+      "sha256": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+      "bytes": 8766,
+      "lines": 196,
+      "snapshot_bytes_equal": true
+    },
+    "tests/unit/brain/test_canary_budget_availability.py": {
+      "sha256": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+      "bytes": 16059,
+      "lines": 423,
+      "snapshot_bytes_equal": true
+    },
+    "tests/unit/brain/test_canary_schedule_ids.py": {
+      "sha256": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac",
+      "bytes": 2666,
+      "lines": 69,
+      "snapshot_bytes_equal": true
+    }
+  },
+  "fixed_original18": {
+    "src/trader/agent/brain/canary_history.py": {
+      "sha256": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+      "held": true
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "held": true
+    },
+    "src/trader/agent/brain/accounts.py": {
+      "sha256": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603",
+      "held": true
+    },
+    "src/trader/agent/brain/providers_state.py": {
+      "sha256": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+      "held": true
+    },
+    "src/trader/agent/brain/settings.py": {
+      "sha256": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+      "held": true
+    },
+    "src/trader/sys/service/brain_canary.py": {
+      "sha256": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+      "held": true
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac",
+      "held": true
+    },
+    "src/trader/sys/service/brain.py": {
+      "sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364",
+      "held": true
+    },
+    "src/trader_domain/brain_ids.py": {
+      "sha256": "a31a764a56613c686068ac9d479e9d5c1ed255774190dea91c3fc72376d4a672",
+      "held": true
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "held": true
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "held": true
+    },
+    "tests/unit/service/test_brain_canary_schedule.py": {
+      "sha256": "2bab4d5110202ffa684a7069595b60b37be2ea3c62be9e76db4fc9172ef155f2",
+      "held": true
+    },
+    "tests/unit/service/canary_status_fixture.py": {
+      "sha256": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+      "held": true
+    },
+    "tests/unit/brain/test_budget.py": {
+      "sha256": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+      "held": true
+    },
+    "tests/unit/brain/test_canary_trigger_ids.py": {
+      "sha256": "6e35bbcc496927f364f6fdb6f7dee984c28ac72c2f5d87cbece095a611455e55",
+      "held": true
+    },
+    "tests/unit/brain/test_canary_verdict_runtime.py": {
+      "sha256": "c237877af2e0c46fc8bdccba7853497fbeddad5610585c2cd062cb9ca4239903",
+      "held": true
+    },
+    "tests/unit/brain/test_canary_verdict_journal.py": {
+      "sha256": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "held": true
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "held": true
+    }
+  },
+  "additional_inputs_read": {
+    "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+    "tests/unit/service/brain_status_fixture.py": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+    "tests/unit/brain/test_runtime.py": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+    "deploy/router/brain_root_policy.py": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "AGENTS.md": "8d3641decf7d70c91a30b4110a6c65dee9b1ccf4fe3e52b6c96965c32b00bdbc"
+  },
+  "author_static_receipt_sha256": "8e4b82328ac6d89e652f4ba106afcc11ec7198de0019bc523714c302121832c5",
+  "author_static": "Ruff/format/strictMypy8 PASS reused, not rerun; canonical current pre-gate independently RED before tests",
+  "author_source_proofs": {
+    "SOURCE_INVERSE_V2_FINAL.json": "2eb2e4fdc1cc6c80803e5fd97a027af50775b3dc854f5b6b993c2fe0f7b40b3b",
+    "SOURCE_GUARDS_V1_FINAL.json": "b226f897e1e019863293fb56dd8a69b701088380ffb2f373c94d88ac2c14c91a",
+    "NEW_LITERAL_SELECTORS_V1.json": "73281c75391f0b844efba11417b882a611ea44cd9ad34b2fdadd854160679768"
+  },
+  "independent_old_source_inverse_and_AST": {
+    "src/trader/agent/brain/budget.py": {
+      "reference_sha256": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "current_sha256": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+      "old_function_count": 18,
+      "changed_old_functions": [],
+      "new_functions": [
+        "CallBudget.check_probe_availability"
+      ],
+      "all_other_old_function_AST_and_source_bytes_exact": true,
+      "literal_inverse_hunks": [
+        {
+          "operation": "insert",
+          "old_line_start": 340,
+          "old_line_end": 339,
+          "new_line_start": 340,
+          "new_line_end": 370,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "53b51913f1b805c4be5593052985d87297dc679c3aeba08f49bb8dc5f1bb6059"
+        }
+      ],
+      "whole_byte_inverse_sha256": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+      "whole_byte_inverse_equal": true,
+      "whole_AST_inverse_equal": true,
+      "remove_only_new_advisory_method_plus_its_one_separator_restores_whole_old_bytes": true
+    },
+    "src/trader/sys/service/brain_canary_schedule.py": {
+      "reference_sha256": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "current_sha256": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+      "old_function_count": 13,
+      "changed_old_functions": [
+        "AutomaticCanaryOwner.__init__",
+        "AutomaticCanaryOwner._available",
+        "AutomaticCanaryOwner._consider",
+        "AutomaticCanaryOwner._pump",
+        "AutomaticCanaryOwner._submit",
+        "AutomaticCanaryOwner.check_binding",
+        "AutomaticCanaryOwner.consume"
+      ],
+      "new_functions": [
+        "AutomaticCanaryOwner._arm",
+        "AutomaticCanaryOwner._consume_provider",
+        "AutomaticCanaryOwner._old_receipt",
+        "AutomaticCanaryOwner._scheduled",
+        "_wait"
+      ],
+      "all_other_old_function_AST_and_source_bytes_exact": true,
+      "literal_inverse_hunks": [
+        {
+          "operation": "replace",
+          "old_line_start": 1,
+          "old_line_end": 1,
+          "new_line_start": 1,
+          "new_line_end": 1,
+          "old_segment_sha256": "d3e5d6f27cec4646bc115a3bf78d6e634f1d04691522dee07895f4e2b76cd0a7",
+          "new_segment_sha256": "c5412f56fb23a4026216f8daa1a247443d165f1c51739170ea1f43c2bbd6703e"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 5,
+          "old_line_end": 6,
+          "new_line_start": 5,
+          "new_line_end": 6,
+          "old_segment_sha256": "8f622a96825499badbe62a0824372b89eff1c69e7f2d3e443c14b2c49b1ab5eb",
+          "new_segment_sha256": "0812b2f79d3ea39ced2e991f1afeed22675490fc61ed94e66d744b631d615492"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 18,
+          "old_line_end": 17,
+          "new_line_start": 18,
+          "new_line_end": 18,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "a6c475e03e12d98407df286e787ccf195d32a8889b7bac146d5484db07e69a56"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 19,
+          "old_line_end": 19,
+          "new_line_start": 20,
+          "new_line_end": 26,
+          "old_segment_sha256": "e89def5e312f8718dc6798503b060593a1a7d524f25fe21468c0c4cd1c26d771",
+          "new_segment_sha256": "54186b3b06a756c1104f30732ff73319f36e436565e2993a4d0f5877047f7962"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 29,
+          "old_line_end": 28,
+          "new_line_start": 36,
+          "new_line_end": 36,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "9902d1f2183077ce4a34071236d246b0e2336a2ec8ca3d715ea0922cf5babe40"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 49,
+          "old_line_end": 49,
+          "new_line_start": 57,
+          "new_line_end": 59,
+          "old_segment_sha256": "fce093de03d1e1d5dc335947af045959606df2f64a47b0872e8bdf57f11d46ae",
+          "new_segment_sha256": "d82e4a7e278bcfb6e094be2ca9d91377a2f92d82804f059a28757d204145f22c"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 59,
+          "old_line_end": 58,
+          "new_line_start": 69,
+          "new_line_end": 70,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "97cbbda5fb0846cc2fcc73f774af7e5e0fdabe48a8bc76c331fd0a060b703cad"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 108,
+          "old_line_end": 107,
+          "new_line_start": 120,
+          "new_line_end": 131,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "aade5c95c335c262175776db5cdac656da109ae185f34ebcdb37f9e12c5926d2"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 109,
+          "old_line_end": 109,
+          "new_line_start": 133,
+          "new_line_end": 138,
+          "old_segment_sha256": "0543d3cd1207e72d5ead4f750e6da47341d675338bcc13d4ee33a6d2440e1be2",
+          "new_segment_sha256": "7ada11837626a17bbed3ad0b62fcfe4288e3f72d07aa123b0355643689f8132f"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 120,
+          "old_line_end": 119,
+          "new_line_start": 149,
+          "new_line_end": 150,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "28bf20f19ac33a84c93a83bf8d7bd03929714db10a04aa8b61975d9d31f5b83d"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 138,
+          "old_line_end": 137,
+          "new_line_start": 169,
+          "new_line_end": 175,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "3ebb83ac139352b8ef98794daa150b22064082dc79e7bac275fc69d24e416ea8"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 171,
+          "old_line_end": 171,
+          "new_line_start": 209,
+          "new_line_end": 211,
+          "old_segment_sha256": "a187cc0987662d3ba7c7019b6f48414687c0c31aace59cedbd250b40fa6412c6",
+          "new_segment_sha256": "d307ebddba12d34b28d1aa6b7a3369a3a14060f3b20c4680e98aa4719cab3a7d"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 216,
+          "old_line_end": 221,
+          "new_line_start": 256,
+          "new_line_end": 337,
+          "old_segment_sha256": "0adb18596b62520793755ff82e75beb44d9119423a3139a3cc0a46070f6032ed",
+          "new_segment_sha256": "bd3b94330d73270ee4235482156f62fe983594edf9b4af07016090bed9f640bb"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 227,
+          "old_line_end": 226,
+          "new_line_start": 343,
+          "new_line_end": 344,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "1350909ce054ace75bd03f1521d9ca0a943c62ea230a63a4fd0e7511a5f07cb6"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 236,
+          "old_line_end": 238,
+          "new_line_start": 354,
+          "new_line_end": 354,
+          "old_segment_sha256": "eaeca88c22b57ed489531409e9865b687cb5bfb14adb6585e637e0b71457df4c",
+          "new_segment_sha256": "89abf3aa8ec69355250edafa455a7334121659e8bde276bb02ac3fa665c64034"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 261,
+          "old_line_end": 260,
+          "new_line_start": 377,
+          "new_line_end": 377,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "7fa213888cc7447e7d3d2d5a9ee3f6348d8fcf4cfa1ab930e471a06205d908e9"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 262,
+          "old_line_end": 262,
+          "new_line_start": 379,
+          "new_line_end": 385,
+          "old_segment_sha256": "2c72b2b5569736a0b03f8b6046f6e90f6532f491070b28d4745d49a6c9f703cf",
+          "new_segment_sha256": "cb0cfc70b9c3f1fc35db84ec0507d91068d93ebdd600bdb8f475bd3ef3c37725"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 264,
+          "old_line_end": 263,
+          "new_line_start": 387,
+          "new_line_end": 388,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "eb154f03c1beaf2a6a9eed930ba851079dede086efe0714a96ef317dbd7d3409"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 278,
+          "old_line_end": 277,
+          "new_line_start": 403,
+          "new_line_end": 404,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "c1548dc7e90d0b8ba578627ae1a35faef28e3dffd84fdfcc75a1a2efbe0ac3b3"
+        },
+        {
+          "operation": "insert",
+          "old_line_start": 280,
+          "old_line_end": 279,
+          "new_line_start": 407,
+          "new_line_end": 411,
+          "old_segment_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "new_segment_sha256": "36b617a157d42fd93094ce658f6521bc255f777978e6031b647e9692abadd69b"
+        },
+        {
+          "operation": "replace",
+          "old_line_start": 288,
+          "old_line_end": 288,
+          "new_line_start": 420,
+          "new_line_end": 420,
+          "old_segment_sha256": "b9a427144de9445fab78730e0482ad919e72ed680d6b08b36eccc78b8a3bd44b",
+          "new_segment_sha256": "ca05c88dd0f780250470c35d957806d8e6e4adcb2c0939d00a0ca51fb13402e9"
+        }
+      ],
+      "whole_byte_inverse_sha256": "a92223ea0b7ceb1445394127a4a6cfda7b14f1599d11fcc4e2a1624368a900f9",
+      "whole_byte_inverse_equal": true,
+      "whole_AST_inverse_equal": true,
+      "_busy_start_close_beginclose_whole_source_exact": true
+    }
+  },
+  "controls": {
+    "new_functions": 34,
+    "literal_cases": 79,
+    "per_file_counts": {
+      "tests/unit/service/test_brain_canary_backoff.py": 17,
+      "tests/unit/brain/test_canary_schedule_history.py": 7,
+      "tests/unit/brain/test_canary_budget_availability.py": 24,
+      "tests/unit/brain/test_canary_schedule_ids.py": 31
+    },
+    "all_unrun": true,
+    "reserved_request": "ABSENT_LITERAL_PARAM_NAMES",
+    "selectors": [
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_wrong_echo_uses_each_backoff_step_and_current_native_success_resets",
+        "literal_cases": 1,
+        "line": 159,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_original_quota_parking_never_calls_early_and_known_expiry_coalesces_with_backoff",
+        "literal_cases": 2,
+        "line": 207,
+        "parameter_names": [
+          "known"
+        ]
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_idle_24h_boundary_runs_once_without_catchup_or_cached_status_restore",
+        "literal_cases": 1,
+        "line": 242,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_without_refund",
+        "literal_cases": 1,
+        "line": 284,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_budget_due_beyond_request_lifetime_preserves_unpaid_original_source",
+        "literal_cases": 1,
+        "line": 326,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_unknown_future_receipt_family_is_data_rejected_before_legacy_sid_access",
+        "literal_cases": 1,
+        "line": 364,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_one_provider_24h_failure_storm_has_bounded_steps_and_native_accounting",
+        "literal_cases": 4,
+        "line": 407,
+        "parameter_names": [
+          "storm"
+        ]
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_fresh_genuine_signin_preserves_admitted_automatic_delay_and_original_account",
+        "literal_cases": 1,
+        "line": 466,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_due_timer_revalidates_actual_revocation_or_human_disable_without_new_debit",
+        "literal_cases": 2,
+        "line": 496,
+        "parameter_names": [
+          "blocked"
+        ]
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_owned_timer_close_stops_admission_without_cancelling_or_refunding_original_call",
+        "literal_cases": 1,
+        "line": 545,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_original_clock_fault_propagates_before_a_future_timer_can_hide_it",
+        "literal_cases": 2,
+        "line": 572,
+        "parameter_names": [
+          "wall_step"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_history.py::test_actual_scheduled_verdict_keeps_old_unknown_source_and_adds_native_prefix_proof",
+        "literal_cases": 1,
+        "line": 42,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_history.py::test_real_native_acceptance_of_unrecognized_or_ineligible_source_never_resets_chain",
+        "literal_cases": 4,
+        "line": 86,
+        "parameter_names": [
+          "case"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_history.py::test_reopen_and_dayroll_reconstruct_scheduled_facts_without_new_calls_or_permission",
+        "literal_cases": 1,
+        "line": 146,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_history.py::test_projection_rejects_foreign_or_closed_journal_without_repair",
+        "literal_cases": 1,
+        "line": 182,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_probe_availability_has_no_admission_effect_and_original_reserve_still_wins",
+        "literal_cases": 1,
+        "line": 120,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_original_rolling_window_retry_is_exact_and_does_not_reset_at_day_boundary",
+        "literal_cases": 4,
+        "line": 151,
+        "parameter_names": [
+          "field",
+          "window"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_zero_caps_are_event_held_with_no_fabricated_retry_or_debit",
+        "literal_cases": 4,
+        "line": 182,
+        "parameter_names": [
+          "field"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_disabled_policy_or_absent_durable_enable_cannot_become_a_projection_grant",
+        "literal_cases": 2,
+        "line": 198,
+        "parameter_names": [
+          "enabled_in_settings"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_min_gap_precedes_slot_and_changing_account_preserves_the_original_debit",
+        "literal_cases": 1,
+        "line": 214,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_global_and_provider_slots_return_original_deadline_plus_one",
+        "literal_cases": 2,
+        "line": 246,
+        "parameter_names": [
+          "global_slot"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_unknown_and_known_quota_remain_parked_without_account_rotation",
+        "literal_cases": 4,
+        "line": 277,
+        "parameter_names": [
+          "provider_scope",
+          "known"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_provider_and_account_quota_use_latest_native_state_and_greatest_known_hold",
+        "literal_cases": 1,
+        "line": 299,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_actual_completion_releases_only_slot_and_never_refunds_window_debit",
+        "literal_cases": 1,
+        "line": 330,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_day_roll_and_reopen_preserve_actual_rolling_day_debit",
+        "literal_cases": 1,
+        "line": 373,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_original_clock_progress_refusal_propagates_without_window_or_slot_reset",
+        "literal_cases": 2,
+        "line": 397,
+        "parameter_names": [
+          "wall_step"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_budget_availability.py::test_closed_original_journal_error_propagates_instead_of_availability_hold",
+        "literal_cases": 1,
+        "line": 414,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_schedule_scope_is_literal_content_id_of_exact_native_source",
+        "literal_cases": 3,
+        "line": 23,
+        "parameter_names": [
+          "trigger",
+          "golden"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_source_hash_never_coerces_or_accepts_undefined_identity",
+        "literal_cases": 7,
+        "line": 34,
+        "parameter_names": [
+          "value"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_trigger_string_is_not_native_closed_trigger",
+        "literal_cases": 1,
+        "line": 39,
+        "parameter_names": []
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_failures_have_bounded_nondecreasing_engineering_delays",
+        "literal_cases": 7,
+        "line": 47,
+        "parameter_names": [
+          "failures",
+          "minutes"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_failure_count_is_native_positive_integer",
+        "literal_cases": 6,
+        "line": 54,
+        "parameter_names": [
+          "value"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_due_arithmetic_refuses_overflow_and_coercion",
+        "literal_cases": 6,
+        "line": 62,
+        "parameter_names": [
+          "at",
+          "duration"
+        ]
+      },
+      {
+        "selector": "tests/unit/brain/test_canary_schedule_ids.py::test_due_arithmetic_keeps_exact_closed_int64_boundary",
+        "literal_cases": 1,
+        "line": 67,
+        "parameter_names": []
+      }
+    ],
+    "original25_service_and39_verdict_tests": "Exact held original source hashes above; no old runtime rerun/credit created",
+    "positive_scope": "Genuine original STATUS/publisher/journal/Clock/AccountBook/Admin/CoreInvocationProducer/Runtime receive and actual native accepted/rejected verdict records. ManualClock/runner input/owned filesystem profiles and timer waiter are DATA, no native UID/CLI/production qualification.",
+    "fixture_limit": "TimeDataWaiter waits its explicit gate during timed waits; some tests explicitly advance0 or gate.set to release it. That seam controls time only and is not proof that a real timed production Event wake or native hardware readiness occurred. Actual default _wait source independently reviewed; authoritative Linux/native qualification remains open."
+  },
+  "findings": [
+    {
+      "id": "TIMERS-01",
+      "severity": "P1_BEFORE_TIMER_ACCEPTANCE",
+      "class": "SOURCE_ONLY_NOT_EXECUTED_RED",
+      "file": "src/trader/agent/brain/canary_schedule_history.py",
+      "lines": [
+        149,
+        157
+      ],
+      "title": "First actual qualified HUMAN REJECTED is ignored along with unrelated UNKNOWN debt",
+      "cause": "After processing actual fact, the last-is-None plus TEST branch unconditionally continues. Only ACCEPTED_CURRENT was handled above; an actual joined REJECTED fact reaches this branch and is discarded before failures+=1. Therefore backoff(provider) returnsNone for the first known HUMAN rejection. The genuine already-unpaid SIGNIN source is then selected at schedule.py275-291 and can submit immediately, constrained only by original reserve/min-gap, without the required15min delay. This is a source-control finding, not a measured old runtime failure.",
+      "effective_contract": "PLAN904/HB41369-73 + Root precision: only unrelated HUMAN UNKNOWN before any actual automatic admission is excluded. Actual joined HUMAN REJECTED seeds15min; manual next TEST remains original explicit HUMAN action and budget. Existing admitted chain persists across genuine signin/model/account/settings; actual qualified HUMAN ACCEPTED_CURRENT may reset it.",
+      "minimal_repair": "Restrict the pre-chain HUMAN TEST exception to UNKNOWN/missing fact. Keep the actual recognized source/invocation/native verdict joins, original explicit HUMAN path and all budget/debt behavior. No synthetic result/verdict, no readiness/reset from UNKNOWN.",
+      "real_control_proposal": {
+        "selector": "tests/unit/service/test_brain_canary_backoff.py::test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin",
+        "state": "PROPOSED_NOT_EXISTING_OR_RUN",
+        "sequence": [
+          "Use existing genuine rig completed STATUS+original publisher/CoreInvocationProducer, with automatic owner not yet started.",
+          "Run actual Admin TEST, observe actual CALL_INVOKE, consume wrong echo with matching output SHA via original receive; assert original retained native REJECTED fact and exact one debit/invocation/result/verdict/inflight0 before final timer oracles.",
+          "Start original automatic owner with same unpaid genuine SIGNIN source, observe zero new frame; require backoff source=actual HUMAN dispatch hash and due=original completion observation+15min.",
+          "Advance actual ManualClock to due-1 then due; zero then exactly one original accounted automatic PROBE with BACKOFF scope and same proper account/current STATUS.",
+          "Optionally parameterize an actual fresh genuine signin before due; it must not erase the same known failure progression.",
+          "Consume original valid completion and assert native accepted reset/coalescing/no immediate extra signin probe, two exact accounted calls and no readiness fabrication.",
+          "Retain unchanged AUTO01/AUTO02 controls proving unrelated HUMAN UNKNOWN cannot manufacture automatic failure and no debt/refund/slot changes."
+        ]
+      },
+      "runtime_red_measured": false
+    },
+    {
+      "id": "TIMERS-02",
+      "severity": "P1_STATIC_READINESS_REFUSAL",
+      "class": "ACTUAL_CANONICAL_PREGATE_STATIC_RED_NO_TEST_EXECUTION",
+      "file": "tests/unit/service/test_brain_canary_backoff.py",
+      "lines": [
+        84,
+        86
+      ],
+      "title": "New lifecycle settling loop uses forbidden zero-delay yield",
+      "cause": "New settled() awaits asyncio.sleep(0) eight times in a loop. Existing AGENTS lifecycle rule explicitly covers fixed small loops. Canonical default pre-gate actually refused this line before producing affected paths or executing tests. Ruff/format/Mypy green does not override that refusal. No new arm64 starvation measurement is asserted.",
+      "actual_evidence": {
+        "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\automatic-timers-pregate\\RESULT.json",
+        "actual_raw_result_sha256": "b66599b18c1e07e117818c14a8b43d7b4bf566b3b3406742879abc68e0d10cfe",
+        "stdout_sha256": "c4cc738ef498f352e1ee056cf27be8f312c3995c79626c1d9f469abd9b6bdf16",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "before_after_sha256": "d66d5f4a9ffe1b749b353b197f174cfca6f8508cee9e67c85724caf7eef1cec4",
+        "source_head": "620120a687b55a02ab5b124ce1217ab9c5d0e9d7",
+        "tree": "8de4313ad96944a356a37fdb420a6cd6ee3baae2",
+        "count": 2504,
+        "exit": 1,
+        "affected_paths": [],
+        "stdout": "base origin/main merge-base 0f94522cd, HEAD 620120a68, 31 changed files (27 .py)\r\nPREGATE RED:\r\n - guard (lesson 5): tests/unit/service/test_brain_canary_backoff.py:86 asyncio.sleep(0) inside a loop spins and starves the waited thread on arm64"
+      },
+      "minimal_repair": "Replace only the settling-loop wait with the existing positive tick/Event discipline; preserve eight yields, payloads, assertions and all old test/source inputs. Requalify changed test and default pre-gate under Root; no waiver or rerun of already accepted unrelated scope.",
+      "real_control": "This is the actual canonical static guard observation; source6/other tests remain held until Root assigns exact fixture delta.",
+      "runtime_red_measured": false
+    }
+  ],
+  "reviewed_contract_results": {
+    "reset": "Only existing actual native ACCEPTED_CURRENT fact with dispatch/call/invocation + recognized root/scheduled source can reset. Echo/OK/NOT_CHECKED/Future/ProviderState/missingverdict never reset. TIMERS-01 is the precise first-known-HUMAN-rejection progression exception.",
+    "source_prefix": "Fresh native held journal strict-chain validation, original CanaryHistory unchanged. Original root TEST/SIGNIN and recursively due exact BACKOFF/QUOTA/IDLE source prefix, original native invocation/schema/deadline/dispatch binding. Missing source/invocation excluded from qualified reset; missing verdict UNKNOWN. Expired original admitted dispatch with actual invocation may conservatively anchor deadline+delay with no fabricated result/verdict.",
+    "backoff": "15/30/60/120/240/360/360minutes, provider chain across settings/account/model, previous actual dispatch source/account; failed chain precedes idle. Correct exceptTIMERS-01.",
+    "quota": "Latest provider/account native states, unknown untilNone has no inventeddeadline, max known parking applies through original parked/budget. Actual post-expiry admitted PROBE coalesces source; no unpark/readiness setter or automatic activation.",
+    "idle": "Latest real same-provider dispatch/call activity including postponement-only legacy/HUMAN/DECISION; no invented initial origin,24h, missed days coalesce, fresh accounted admission becomes activity.",
+    "debt_accounting": "Original _busy/hidden-queue/pending Future ownership exact; original reserve/receive/cancel/expiry exact. Advisory only reuses native ledger/rollingwindows/min-gap/parking/global+provider slots/cadence and has no append/debit/refund/slot grant. Source stable through no-debit deferral and actual native durable IDs deduplicate.",
+    "clock_wait_close": "One original Event/task +one deadline timeout; no extra production watcher/poll/catchup. Native budget view validates progress even before future timer, unexpected/clock/overflow errors propagate; old beginclose/close/start/busy exact. Test helper has actual static refusalTIMERS-02.",
+    "CS01": "Exact old native completed class/intent and same row pointer guard before legacy SID consumption and again before actual dispatch, original native completed-status revalidation final. Unknown-row DATA rejection is not real new-family coexistence/consumer acceptance.",
+    "no_new_authority": "No account switch/activation/defaultmodel/STATUS receipt/Ready/paid/provider/Root/native authority in schedule metadata, waiter or history; originals final."
+  },
+  "remaining_dependencies": [
+    "CS01 future actual currentSTATUS family publication/paired receipt integration remains UNHOOKED and unqualified; unknown-row DATA guard alone does not close it.",
+    "Same-pin installation resume automatic Event notification gap remains separate original-owner dependency, no polling repair here.",
+    "Startup/current-account/verified-version STATUS22 +CS02 actual source classification and one-attempt coalescing remain separate unimplemented production scope.",
+    "Current defaultPG must become GREEN after exact repairs; all79 new runtime controls/affected consumers require actual Linux and later native/final train qualification under Root.",
+    "Installed reader7/newkind cohort/release/rollback binding, verified merges/deployment/current canonical HANDOFF/sharedmemory and all wholePhase6 acceptance remain OPEN."
+  ],
+  "no_further_concrete_source_blocker_found_in_frozen8": true,
+  "operations": "Read whole actual8 source/control files plus exact original owners/fixtures and saved proposal/plan/checkpoint/static/PREGATE receipts. stdlib UTF8/SHA/AST/diff/literal-source inverse only. No product/test imports or execution, no pytest/collection/static reruns/gates/Git/docs/source edits/native/SSH/provider/paid/credentials. Only this ONE canonical ignored review receipt written. Truncated initial large display was followed by focused remaining full-source chunks; no source/test run resulted.",
+  "next": "Root preserve/report ONE batch OPEN2, assign sameauthor minimal source and fixture repairs + genuine known-HUMAN-rejection control, then frozen delta/source review/currentPG/actual controls. No reviewer edits or runtime RED/cure claim.",
+  "phase6_closed": false
+}

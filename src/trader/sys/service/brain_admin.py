@@ -10,8 +10,8 @@ Every account-scoped record carries the terms chip shown for that account's plan
 brain.account.add journals the plan itself (record version2).
 Only brain.provider.enable writes true, after the terms/account/model checks, and
 no brain.roles.set may leave an enabled provider without its forecaster model.
-brain.test (canary contract absent from L0/runner), brain.cli.activate (B10
-release owner) and the B8/B11 read views remain explicit unavailable capabilities.
+brain.test requires its concrete Core canary owner; an absent owner still refuses.
+brain.cli.activate (B10 release owner) and the B8/B11 read views remain unavailable.
 """
 
 from __future__ import annotations
@@ -802,10 +802,11 @@ class BrainAdmin:
             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
         if native.provider_id is None or native.changes:
             raise ActionRefusedError("SETTINGS_REFUSED")
-        self._files.check()
-        if native.if_settings_sha256 != self._files.current_digest:
-            raise ActionRefusedError("STALE_SETTINGS")
         try:
+            HumanCanaryOwner.check_binding(owner, self._runtime, self._files, self._contexts)
+            SettingsFile.check(self._files)
+            if native.if_settings_sha256 != self._files.current_digest:
+                raise ActionRefusedError("STALE_SETTINGS")
             target = HumanCanaryOwner.prepare(owner, native.provider_id)
         except RuntimeRefusedError as error:
             code = _CANARY_CODES.get(error.code)
@@ -824,7 +825,7 @@ class BrainAdmin:
             account_id=target.account_id,
             before_sha256=self._files.current_digest,
             after_sha256=self._files.current_digest,
-            terms_status=_terms_for(row),
+            terms_status=_shown_terms(row),
             switch_reason=None,
             code_chars=None,
         )
@@ -833,10 +834,6 @@ class BrainAdmin:
         return self._state(native.request_id, version=native.v, applied=True)
 
     def _write_request(self, native: aw.AdminWrite | aw.AdminWriteV2) -> aw.AdminReply:
-        if native.verb is AdminVerb.TEST:
-            if type(native) is not aw.AdminWriteV2:
-                return self._refused(native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v)
-            return self._test_request(native)
         if native.verb not in _SUPPORTED:
             return self._refused(native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v)
         self._files.check()
@@ -1259,6 +1256,10 @@ class BrainAdmin:
             return self._action(native)
         if isinstance(native, aw.AdminSignInCodeV2):
             return self._signin_code(native)
+        if native.verb is AdminVerb.TEST:
+            if type(native) is not aw.AdminWriteV2:
+                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+            return self._test_request(native)
         return self._write_request(native)
 
     def handle(self, request: aw.AdminRequest) -> aw.AdminReply:

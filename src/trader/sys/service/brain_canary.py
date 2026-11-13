@@ -8,10 +8,11 @@ fallback or readiness setter lives here.
 
 from __future__ import annotations
 
-import asyncio
 import os
 from dataclasses import dataclass
 from functools import partial
+from types import MethodType
+from typing import TYPE_CHECKING
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError
@@ -42,9 +43,28 @@ from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_S
 
+if TYPE_CHECKING:
+    import asyncio
+
 _NONCE_BYTES = 16
 # Existing C9 cloud ceiling; native role/profile/remaining limits stay smaller.
 _CEILING_S = 300
+_JOURNAL_REPLAY = BrainJournal.replay
+_RUNTIME_SUBMIT = BrainRuntime.submit
+_RUNTIME_STATUS = BrainRuntime._completed_status  # noqa: SLF001 -- Retain the defining native prerequisite operation, not an instance callback.
+_PRODUCER_CHECK = CoreInvocationProducer.check
+_PRODUCER_PRODUCE = CoreInvocationProducer.produce
+_CONTEXT_PUBLISH = AccountContextPublisher.publish_invocation
+_SETTINGS_CHECK = SettingsFile.check
+_SETTINGS_PREVIEW = SettingsFile.preview
+_SETTINGS_VALUES = SettingsFile.effective_values
+
+
+def _native_method(owner: object, name: str, source: object) -> bool:
+    if name in vars(owner):
+        return False
+    method = getattr(owner, name, None)
+    return type(method) is MethodType and method.__self__ is owner and method.__func__ is source
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,7 +111,11 @@ class HumanCanaryOwner:
         ):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
         self.runtime, self.files, self.contexts = runtime, files, contexts
-        self._original_runtime, self._original_files, self._original_contexts = runtime, files, contexts
+        self._original_runtime, self._original_files, self._original_contexts = (
+            runtime,
+            files,
+            contexts,
+        )
         self._producer = producer
         self._journal, self._clock = runtime.journal, runtime.clock
         self._started = self._closed = False
@@ -128,6 +152,15 @@ class HumanCanaryOwner:
             or runtime._invocations is not self._producer  # noqa: SLF001 -- Native composition must already have bound this exact producer.
             or runtime._status_contexts is not contexts  # noqa: SLF001 -- Same original native STATUS publisher remains bound.
             or runtime._login_contexts is not contexts  # noqa: SLF001 -- Same original native login publisher remains bound.
+            or not _native_method(self._journal, "replay", _JOURNAL_REPLAY)
+            or not _native_method(runtime, "submit", _RUNTIME_SUBMIT)
+            or not _native_method(runtime, "_completed_status", _RUNTIME_STATUS)
+            or not _native_method(self._producer, "check", _PRODUCER_CHECK)
+            or not _native_method(self._producer, "produce", _PRODUCER_PRODUCE)
+            or not _native_method(contexts, "publish_invocation", _CONTEXT_PUBLISH)
+            or not _native_method(files, "check", _SETTINGS_CHECK)
+            or not _native_method(files, "preview", _SETTINGS_PREVIEW)
+            or not _native_method(files, "effective_values", _SETTINGS_VALUES)
         ):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
 
@@ -173,8 +206,7 @@ class HumanCanaryOwner:
         calls = [
             entry.record
             for entry in entries
-            if type(entry.record) is AiCallRecord
-            and entry.record.request_id == request.request_id
+            if type(entry.record) is AiCallRecord and entry.record.request_id == request.request_id
         ]
         if len(dispatches) > 1 or len(calls) > 1:
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
@@ -187,7 +219,18 @@ class HumanCanaryOwner:
             dispatches[0].deadline_utc_ns,
         ) != (provider, request.account_id, request.model_id, request.deadline_utc_ns):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
-        if calls or (not dispatches and issued.future.done()) or now > request.deadline_utc_ns:
+        if calls and (
+            calls[0].result.provider_id,
+            calls[0].result.account_id,
+            calls[0].result.model,
+            calls[0].deadline_utc_ns,
+        ) != (provider, request.account_id, request.model_id, request.deadline_utc_ns):
+            raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+        if (
+            calls
+            or (not dispatches and issued.future.done())
+            or (dispatches and now > request.deadline_utc_ns)
+        ):
             # Only this local index retires. A deadline is the original budget
             # expiry, not proof of native process/slot retirement; original
             # runtime/native admission remains mandatory for the next request.
@@ -245,7 +288,6 @@ class HumanCanaryOwner:
         target = HumanCanaryOwner.prepare(self, record.provider_id)
         if (
             entry not in BrainJournal.replay(self._journal)
-            or record.actor != "HUMAN"
             or record.account_id != target.account_id
             or record.before_sha256 != self.files.current_digest
             or record.after_sha256 != self.files.current_digest
@@ -272,7 +314,9 @@ class HumanCanaryOwner:
             account_id=target.account_id,
             deadline_utc_ns=now + duration,
         )
-        job = BrainJob(target.provider_id, request, None, None, 0, 0, None, nonce, InvocationIntent.probe())
+        job = BrainJob(
+            target.provider_id, request, None, None, 0, 0, None, nonce, InvocationIntent.probe()
+        )
         future = BrainRuntime.submit(self.runtime, job)
         issued = _Issued(job, future)
         self._calls[target.provider_id] = issued

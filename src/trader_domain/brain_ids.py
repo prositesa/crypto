@@ -12,6 +12,7 @@ the hash, never a float, a clock reading, a counter of the process, a uuid or a 
 | Id | Prefix | Made from |
 |---|---|---|
 | ``cycle_id_of`` | ``cyc_`` | the cycle boundary in exchange milliseconds |
+| ``canary_scope_id_of`` | ``cyc_`` | purpose PROBE and its durable HUMAN TEST record hash |
 | ``prediction_id_of`` | ``prd_`` | cycle, symbol, provider, model, role |
 | ``episode_id_of`` | ``epi_`` | cycle, symbol (one discussion per candidate symbol and cycle) |
 | ``decision_id_of`` | ``dec_`` | episode (one FINAL decision per discussion) |

@@ -448,7 +448,8 @@ class BrainService:
             return
         self._closed = True
         if self._canary is not None:
-            HumanCanaryOwner.close(self._canary)  # Admission closes before the first shutdown await.
+            # Admission closes before the first shutdown await.
+            HumanCanaryOwner.close(self._canary)
         if self._installation is not None:
             self._installation.begin_close()  # Close admission before the first shutdown await.
         self.pack_builder = None

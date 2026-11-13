@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-fresh-one-commit-r9-a",
+ "label": "DIAG-E2-FRESH-ONE-COMMIT-R9-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-E2-FRESH-ONE-COMMIT-R9-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "before": {
+  "utc": "2026-11-13T15:43:31Z",
+  "head": "dff9d4d91b5f645d6afb0d32e1090b27a0a7ef28",
+  "tree": "720f923d38295d7bab5143f732625481a9cc0bf6",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "02fae02de2d39fd14fcbf1d0cfd9761f36161aae1060318c28925b3ad7964f08"
+ },
+ "after": {
+  "utc": "2026-11-13T15:44:27Z",
+  "head": "dff9d4d91b5f645d6afb0d32e1090b27a0a7ef28",
+  "tree": "720f923d38295d7bab5143f732625481a9cc0bf6",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "02fae02de2d39fd14fcbf1d0cfd9761f36161aae1060318c28925b3ad7964f08"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "RED DIAG-E2-FRESH-ONE-COMMIT-R9-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

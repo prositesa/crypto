@@ -6,7 +6,11 @@ work board. No Phase5 acceptance, runtime readiness or deployment is claimed by 
 pass or merge. Every exit item below remains OPEN until its actual required evidence is joined.
 
 Current source carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181),
-`claude/p5-primary-receiver`, source6c8f72aba09a31599db24141aa701f6645e18515. The actual
+`claude/p5-primary-receiver`. The QUERY nine-source/three-new-test WIP is integrated from
+manifest `4053ccb508b66faab23ca27e211a2c84176733bd1373159dba6bf1d68c7f4801`;
+static/Mypy12 passed, final IR09 source disposition and all new runtime checks are pending.
+V2/E2/protection completion is not delivered and VERIFY debts remain pending. The original
+prewrite diagnostic used source6c8f72aba09a31599db24141aa701f6645e18515. The actual
 ab579 Linux diagnostic ended RED1/PASS1/CLEAN: the genuine no-op expiry control passed;
 the original receiver still failed before Writer/FULL on a metadata-only DECISION Root change.
 The four-file prewrite no-effect Stale repair has independent source review CLOSED1/OPEN0

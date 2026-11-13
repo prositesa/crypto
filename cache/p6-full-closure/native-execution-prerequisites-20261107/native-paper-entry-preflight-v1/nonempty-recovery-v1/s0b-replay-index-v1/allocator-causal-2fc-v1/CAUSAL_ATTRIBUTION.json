@@ -1,0 +1,53 @@
+{
+  "source": "2fc0bfe05a221327ea49d705657b144997c86464",
+  "tree": "133439c2820ae23068440040bba94636b7aa4d0f",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "result_sha256": "35f197280e550034cd07edf231e8674977b69ccfd9c2a55192add081d5e36753",
+  "ordered_cases": [
+    {
+      "id": "tests/unit/service/test_native_paper_financial_source.py::test_actual_unstarted_public_facts_cannot_become_financial_genesis",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback[__init__]",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback[__new__]",
+      "outcome": "passed"
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+      "outcome": "failed",
+      "primitive_type": "TypeError",
+      "primitive_message": "object.__new__() takes exactly one argument (the type to instantiate)",
+      "frame": "src/trader/sys/service/paper_financial_source.py:4619",
+      "operation": "kind(settings, store, market, keys, deadline_ns=deadline_ns, seal=_SOURCE_SEAL)",
+      "fingerprint": "68a1a509c2b3639061d466174b26cb27f6634fa4f3038b5417f2f02f068393ba"
+    }
+  ],
+  "outcome_basis": "Original command order, literal parametrization order, total3 passed/1 failed/no skips or deselections, and exactly one failed id in original report. Per-pass verbose messages were not emitted.",
+  "earlier_setup_refusal": false,
+  "classification": "CAUSAL_TEST_PROCESS_CONSTRUCTOR_SLOT_CONTAMINATION",
+  "mechanism_source": {
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Objects/typeobject.c",
+    "retained_source_sha256": "fbfe5ac18847548ffd203a1b5e2d14f5464010c3cc6ecdc5adb790d4fd36ae8c",
+    "clauses": [
+      "update_one_slot10663-10679 inherited __new__ restoration uses existing tp_new",
+      "slot_tp_new9917-9929 forwards constructor args",
+      "object_new6404-6410 raises when args are supplied and tp_new differs from object_new"
+    ]
+  },
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "protected_file": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "cleanup": {
+    "proof_sha256": "78e9fdfcd594d9bc34e4dffdae15543e9c2b2e27caa7f769f08866b9e57b44c7",
+    "actual_exact_label_inventory_empty": true,
+    "no_specific_CID_claim": true
+  },
+  "limits": [
+    "No Source allocator or factory guard repair is warranted by this test isolation finding.",
+    "The subsequent cache candidate remains unexecuted until Root releases it.",
+    "No whole-scope74 failure repair acceptance, phase closure, H rerun, router action, or final gate acceptance."
+  ]
+}

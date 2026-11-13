@@ -26,13 +26,21 @@ repetition. All earlier RED results and setup repairs remain in the existing evi
 The actual ten-input native test-container prerequisite completed (`628e1138`, joined
 `7addbbae`, handover `284e5571`). The original resolver caller has Root source review
 closed (`19c28a51`), exact installed bytes `f3a0f927`, binding `a18c024c` and ACK
-`53c6378a`. Fresh process census `1cfdc211` and release `d7065340` are recorded. The ONE
-original resolver attempt is consumed and active (exec98129), waiting for its original
-mutex without a terminal result. Its intent must never be deleted or replayed. Native
-request/result status remains unknown until the original capture returns. Joined runner IDs remain retained
-DATA until the original resolver reopens/flocks/fstats them. Native resolution,
-dependency adoption, HTTP cleanup and full phase acceptance remain OPEN. Original
-C186 interrupted outcome remains UNKNOWN and must never be replayed.
+`53c6378a`. The ONE original resolver attempt completed with exit0: actual result `223e84a8`,
+raw report `3301b7e7`, Root verification `3f691796`. It ran on trader-test, aarch64,
+Python3.14.8/glibc2.41; its original child was bounded, reaped, group-empty with EOF.
+No files were created/removed or package installed. Actual native plan `e3efd186`
+and retained x86 R3 `9b44d6fc` agree on all eight closures/package versions and the
+approved AnyIO4.15.1 -> 4.16.0 pin. All47 frozen inputs remain exact. The next step
+is offline merge/verification by the original lock tool, then dependency adoption and
+HTTP cleanup qualification. Original C186 remains UNKNOWN and must never be replayed.
+
+Clock candidate `5757/ac95/a79` has static/Mypy3-file passes and source inverse
+`b450088e`; independent review `444e182e` remains OPEN1 (CLK-IR01). Original
+estimator operands and actual Clock/Provider/Rest callbacks need defining guards before
+calls. The bounded repair now includes the actually consumed original Provider.bind
+metadata in `src/trader/admin/ctl/clock_service.py`; no new Clock, wire, recording API,
+stack authority or deadline/financial guard waiver is authorized. Runtime is UNRUN.
 
 Evidence remains under `.cache/p6-full-closure/native-execution-prerequisites-20261107/`
 `native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/`

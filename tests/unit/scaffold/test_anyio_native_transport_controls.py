@@ -32,7 +32,7 @@ _FILES: Final = (
     (
         "transport_host_DRAFT.py.txt",
         "transport_host_DRAFT.py",
-        "46b4c5d4c5829b26dda19d8b02f92f875624a378c5bfdbac14ecebaf9c653f63",
+        "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd",
     ),
     (
         "sync_state_original_c186.py.txt",

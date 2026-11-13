@@ -163,4 +163,5 @@ effects = once(effects, "from trader.store.repos.base import RepositoryError\n",
 effects = once(effects, "@dataclass(frozen=True, slots=True)\nclass PaperPrimaryEffectRefusal:", '__all__ = ["NativePaperPrimaryReceiver", "PaperPrimaryEffectReceipt", "PaperPrimaryEffectRefusal", "complete_primary_effects_pending"]\n\n\n@dataclass(frozen=True, slots=True)\nclass PaperPrimaryEffectRefusal:')
 outputs[effects_name] = effects
 exec(compile((E / "assemble_query_disposition.py").read_text(encoding="utf-8"), str(E / "assemble_query_disposition.py"), "exec"))
+exec(compile((E / "assemble_closed_stage_census.py").read_text(encoding="utf-8"), str(E / "assemble_closed_stage_census.py"), "exec"))
 exec(compile((E / "assemble_boot_custody.py").read_text(encoding="utf-8"), str(E / "assemble_boot_custody.py"), "exec"))

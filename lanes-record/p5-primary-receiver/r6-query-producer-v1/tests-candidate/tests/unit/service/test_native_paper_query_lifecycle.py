@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import copy
 import inspect
 import subprocess
 import sys
@@ -18,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Event
 from types import CodeType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from pydantic import TypeAdapter
@@ -50,6 +51,7 @@ from trader_domain.risk_reservations import (
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
+    from types import FunctionType, ModuleType
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.execution.engine import ExecEngine
@@ -350,7 +352,7 @@ def test_genuine_finish_delivery_after_horizon_never_claims_fresh_census(
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
-            code = PaperRepository._native_primary_stage_debts.__code__
+            code = cast("FunctionType", PaperRepository._native_primary_stage_debts).__code__
             before = tuple(sys.monitoring.get_tool(index) for index in range(6))
             tool = next(index for index, owner in enumerate(before) if owner is None)
             observed: list[bool] = []
@@ -424,6 +426,9 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
             item = native_paper._primary_reservation(ledger, record, order)
             assert type(item) is ReservationItem
             assert item.binding is not None
+            cloned = copy.copy(item)
+            assert cloned == item
+            assert cloned is not item
             # Pure MODEL UNKNOWN data is never assigned to the native ROOT or SQL.
             unknown = mark_unknown(
                 ledger,
@@ -438,6 +443,7 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
             )
             assert not unknown.faults
             assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
+            leased = source_module._economic_store_method(case.paper, "_native_primary_stage_debts")
             for donated_role in (
                 "supplier",
                 "item_class",
@@ -451,6 +457,10 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                 "list",
                 "sys",
                 "RepositoryError",
+                "FunctionType",
+                "tuple",
+                "guard",
+                "closed_supplier",
                 "native_tuple",
                 "native_len",
                 "native_InvalidCommit",
@@ -466,6 +476,7 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                     _calls.append(True)
                     return item
 
+                target: ModuleType
                 if donated_role.startswith("native_"):
                     target, name = native_paper, donated_role.removeprefix("native_")
                 else:
@@ -474,6 +485,8 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                         "supplier": "_primary_reservation",
                         "item_class": "ReservationItem",
                         "phase_class": "ReservationPhase",
+                        "guard": "_primary_reservation_originals",
+                        "closed_supplier": "_primary_unknown_reservation",
                     }.get(donated_role, donated_role)
                 with monkeypatch.context() as changed:
                     changed.setattr(target, name, donated, raising=False)
@@ -481,11 +494,7 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
                         RepositoryError,
                         match="PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED",
                     ):
-                        await case.paper.owner.run(
-                            lambda writer: case.paper._native_primary_stage_debts(
-                                writer, deadline_ns=query.deadline_ns
-                            )
-                        )
+                        await case.paper.owner.run(lambda writer: leased(case.paper, writer, deadline_ns=query.deadline_ns))
                 assert calls == [], donated_role
                 assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
             debts, unknown_keys = await case.paper.owner.run(

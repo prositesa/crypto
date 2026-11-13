@@ -813,6 +813,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Local network grants name each actual static finding and pin its real method ownership, endpoint, address family and kernel identity source. Check the positive AST predicate against current source before native tests, then reject altered authority/transport contexts; preserve all previous tests and original scanner/restricted grants.
 
+- Owned cleanup must continue through every peer, path and parent descriptor after any earlier failure. Cancelled-before-entry Tasks cannot supply coroutine-finally cleanup; sweep the original owner map and guarantee original-primary notification even when secondary cleanup fails.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

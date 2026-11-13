@@ -525,3 +525,58 @@ def test_done_listener_secondary_failure_notifies_original_primary_before_cleanu
             assert "PAIRING_LISTENER_CLEANUP_HELD" in getattr(primary, "__notes__", ())
 
     asyncio.run(run())
+
+
+def test_endpoint_listener_unknown_failure_preserves_primary_and_retires_original_parent(
+    tmp_path: Path,
+    endpoint: pairing._Endpoint,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _custody(tmp_path):
+        before = original._dc_files(tmp_path / "custody-DATA")
+        endpoint.open()
+        endpoint.check()
+        listener = endpoint.listener
+        descriptor = endpoint.parent_fd
+        assert listener is not None
+        assert descriptor is not None
+        identity = os.fstat(descriptor)
+        assert endpoint.parent_identity is not None
+        assert (identity.st_dev, identity.st_ino) == endpoint.parent_identity[:2]
+        primary = RuntimeError("ORIGINAL_ENDPOINT_LISTENER_FAILURE_DATA")
+        native_close = pairing._close_socket
+        native_closed: list[int] = []
+
+        def close_then_fail(peer: socket.socket, expected: tuple[int, ...]) -> None:
+            native_close(peer, expected)
+            if peer is listener:
+                native_closed.append(peer.fileno())
+                raise primary
+
+        try:
+            with monkeypatch.context() as changed:
+                changed.setattr(pairing, "_close_socket", close_then_fail)
+                with pytest.raises(RuntimeError) as refused:
+                    endpoint.close()
+            try:
+                os.fstat(descriptor)
+            except OSError as error:
+                descriptor_closed = error.errno == errno.EBADF
+            else:
+                descriptor_closed = False
+            observed = (endpoint.parent_fd, descriptor_closed)
+            retired = (listener.fileno(), endpoint.listener, endpoint.path.exists())
+            after = original._dc_files(tmp_path / "custody-DATA")
+        finally:
+            # Capture the original parent debt first, then retire the ordinary
+            # fixture through the restored real endpoint method before oracles.
+            endpoint.close()
+        assert refused.value is primary
+        assert native_closed == [-1]
+        assert before == after
+        assert retired == (-1, None, False)
+        assert endpoint.parent_fd is None
+        with pytest.raises(OSError, match="Bad file descriptor") as original_closed:
+            os.fstat(descriptor)
+        assert original_closed.value.errno == errno.EBADF
+        assert observed == (None, True)

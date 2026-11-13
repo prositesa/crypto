@@ -105,6 +105,18 @@ def _close_socket(peer: socket.socket, identity: tuple[int, ...]) -> None:
     peer.close()
 
 
+def _retain_cleanup(
+    primary: BaseException | None,
+    secondary: BaseException,
+    note: str,
+) -> BaseException:
+    if primary is None:
+        return secondary
+    if primary is not secondary:
+        BaseException.add_note(primary, note)
+    return primary
+
+
 @dataclass(frozen=True, slots=True)
 class _Operation:
     name: str
@@ -257,28 +269,29 @@ class _Endpoint:
                     condition=_identity(info) == self.path_identity and stat.S_ISSOCK(info.st_mode)
                 )
                 self.path.unlink()
-        except (OSError, PairingHeldError) as error:
+        except BaseException as error:  # noqa: BLE001 -- First error is re-raised.
             failure = error
         finally:
             self.path_identity = None
             listener, self.listener = self.listener, None
-            if listener is not None and self.listener_identity is not None:
-                try:
-                    _close_socket(listener, self.listener_identity)
-                except PairingHeldError as error:
-                    failure = failure or error
-            descriptor, self.parent_fd = self.parent_fd, None
-            if descriptor is not None:
-                try:
-                    original = self.parent_identity
-                    _require(
-                        condition=original is not None
-                        and _identity(os.fstat(descriptor))[:2] == original[:2]
-                    )
-                except (OSError, PairingHeldError) as error:
-                    failure = failure or error
-                else:
-                    os.close(descriptor)
+            try:
+                if listener is not None and self.listener_identity is not None:
+                    try:
+                        _close_socket(listener, self.listener_identity)
+                    except BaseException as error:  # noqa: BLE001 -- First error is re-raised.
+                        failure = _retain_cleanup(failure, error, "PAIRING_ENDPOINT_CLEANUP_HELD")
+            finally:
+                descriptor, self.parent_fd = self.parent_fd, None
+                if descriptor is not None:
+                    try:
+                        original = self.parent_identity
+                        _require(
+                            condition=original is not None
+                            and _identity(os.fstat(descriptor))[:2] == original[:2]
+                        )
+                        os.close(descriptor)
+                    except BaseException as error:  # noqa: BLE001 -- First error is re-raised.
+                        failure = _retain_cleanup(failure, error, "PAIRING_ENDPOINT_CLEANUP_HELD")
         if failure is not None:
             raise failure
 
@@ -397,14 +410,17 @@ class PortalPairingServer:
             self._closing = True
             listener = self._endpoint.listener
             identity = self._endpoint.listener_identity
-            if listener is not None and identity is not None:
-                try:
+            try:
+                if listener is not None and identity is not None:
                     _close_socket(listener, identity)
-                except _EXPECTED:
-                    BaseException.add_note(error, "PAIRING_LISTENER_CLEANUP_HELD")
-            if self._acceptor is not None and task is not self._acceptor:
-                self._acceptor.cancel()
-            self._stopped.set()
+            except BaseException:  # noqa: BLE001 -- Original worker failure stays observable.
+                BaseException.add_note(error, "PAIRING_LISTENER_CLEANUP_HELD")
+            finally:
+                try:
+                    if self._acceptor is not None and task is not self._acceptor:
+                        self._acceptor.cancel()
+                finally:
+                    self._stopped.set()
 
     async def _accept(self) -> None:
         listener = self._endpoint.listener
@@ -518,6 +534,21 @@ class PortalPairingServer:
         # composition owner can await the same close again to confirm retirement.
         await asyncio.shield(self._close_task)
 
+    def _retire_clients(self) -> None:
+        # The original ownership map exists before the worker's first step.
+        # Its cleanup therefore cannot depend on entering _serve's finally.
+        for peer, identity in tuple(self._clients.items()):
+            try:
+                _close_socket(peer, identity)
+                _require(condition=peer.fileno() < 0)
+            except BaseException as error:  # noqa: BLE001 -- Close re-raises retained failure.
+                self._failure = _retain_cleanup(self._failure, error, "PAIRING_PEER_CLEANUP_HELD")
+            finally:
+                # Failed retirement of an open original descriptor remains owned
+                # and the retained error prevents close from claiming success.
+                if peer.fileno() < 0:
+                    self._clients.pop(peer, None)
+
     async def _finish_close(self) -> None:
         acceptor = self._acceptor
         tasks = tuple(self._tasks)
@@ -536,14 +567,16 @@ class PortalPairingServer:
         finally:
             self._acceptor = None
             try:
-                self._original_endpoint.close()
-            except BaseException:
-                if self._failure is not None:
-                    BaseException.add_note(self._failure, "PAIRING_ENDPOINT_CLEANUP_HELD")
-                    raise self._failure from None
-                raise
+                self._retire_clients()
             finally:
-                self._closed = True
-                self._stopped.set()
+                try:
+                    self._original_endpoint.close()
+                except BaseException as error:  # noqa: BLE001 -- Close re-raises retained failure.
+                    self._failure = _retain_cleanup(
+                        self._failure, error, "PAIRING_ENDPOINT_CLEANUP_HELD"
+                    )
+                finally:
+                    self._closed = True
+                    self._stopped.set()
         if self._failure is not None:
             raise self._failure

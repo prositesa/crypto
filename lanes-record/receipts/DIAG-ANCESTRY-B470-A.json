@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-ancestry-b470-a",
+ "label": "DIAG-ANCESTRY-B470-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-ANCESTRY-B470-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_index.py::test_observed_ancestry_budget_scans_past_earlier_candidate_and_retries"
+ ],
+ "before": {
+  "utc": "2026-11-13T02:44:53Z",
+  "head": "b47057fb7c2373c6f14de2633558b43cb6b96d76",
+  "tree": "649ec281bd33db06262dc299c6b8f30c2a31c9cc",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "362ecc101a7bbc27428bcfcb0be7cbb0c367f932de3a6e7e54bb60eaa33de861"
+ },
+ "after": {
+  "utc": "2026-11-13T02:50:41Z",
+  "head": "b47057fb7c2373c6f14de2633558b43cb6b96d76",
+  "tree": "649ec281bd33db06262dc299c6b8f30c2a31c9cc",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "362ecc101a7bbc27428bcfcb0be7cbb0c367f932de3a6e7e54bb60eaa33de861"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-ANCESTRY-B470-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

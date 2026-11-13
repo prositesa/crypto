@@ -447,7 +447,9 @@ def decode_status_request_v2(raw: bytes) -> AccountStatusRequestV2:
     return value
 
 
-def _current_identity(provider: str, uid: int, request: AccountStatusRequestV2) -> dict[str, object]:
+def _current_identity(
+    provider: str, uid: int, request: AccountStatusRequestV2
+) -> dict[str, object]:
     _text(provider, _TOKEN)
     if _count(uid, _MAX_NS) == 0:
         raise StatusProtocolError("invalid current STATUS peer")

@@ -39,6 +39,7 @@ Pure L0: no I/O, no clock, no randomness.
 """
 
 import re
+from dataclasses import dataclass
 from typing import Annotated, Final
 
 from pydantic import Field, StrictStr, TypeAdapter, ValidationError
@@ -286,46 +287,54 @@ def pack_ref_of(pack_sha256: str) -> str:
     return PACK_REF_PREFIX + digest[:PACK_REF_HEX_CHARS]
 
 
+# Current STATUS has a separate full SHA256 operation identity, not a prefixed
+# cycle/request id or an authorization token. Existing id formulas stay exact.
 _CURRENT_STATUS_ACCOUNT: Final = re.compile(ACCOUNT_ID_PATTERN)
 _CURRENT_STATUS_NONCE: Final = re.compile(r"[0-9a-f]{32}")
 _CURRENT_STATUS_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _CURRENT_STATUS_DOMAIN: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
 
 
-def current_status_operation_id_of(
-    *,
-    purpose: str,
-    provider: ProviderId,
-    account_id: str,
-    account_add_record_hash: str,
-    activation_record_hash: str,
-    context_generation: int,
-    start_nonce: str,
-    boot_id: str,
-    time_namespace: str,
-    stable_installation_sha256: str,
-) -> str:
-    """Hash closed lineage DATA; no native selection, attempt claim or STATUS permit.
+@dataclass(frozen=True, slots=True)
+class CurrentStatusOperationData:
+    """Closed lineage DATA; construction grants no selection or operation authority."""
 
-    Observed refresh bytes and issued/expiry times deliberately are not inputs.
-    Trigger classification and coalescing remain the future original owner's duty.
+    purpose: str
+    provider: ProviderId
+    account_id: str
+    account_add_record_hash: str
+    activation_record_hash: str
+    context_generation: int
+    start_nonce: str
+    boot_id: str
+    time_namespace: str
+    stable_installation_sha256: str
+
+
+def current_status_operation_id_of(data: CurrentStatusOperationData) -> str:
+    """Hash revalidated closed DATA, never a permit, trigger or attempt claim.
+
+    Refresh bytes and issued/expiry times are not inputs. The future native
+    owner must select one actual purpose and coalesce repeated notifications.
     """
-    if type(purpose) is not str or purpose not in {"STARTUP", "VERIFIED_VERSION"}:
+    if type(data) is not CurrentStatusOperationData:
+        raise TypeError("native current STATUS operation DATA required")
+    if type(data.purpose) is not str or data.purpose not in {"STARTUP", "VERIFIED_VERSION"}:
         raise ValueError("current STATUS purpose is not supported")
     fields: dict[str, object] = {
         "format": "brain.current-account-status/v1",
-        "purpose": purpose,
-        "provider": _provider(provider),
-        "context_generation": _whole(context_generation, 1, MAX_INT64, "context_generation"),
+        "purpose": data.purpose,
+        "provider": _provider(data.provider),
+        "context_generation": _whole(data.context_generation, 1, MAX_INT64, "context_generation"),
     }
     for name, value, pattern in (
-        ("account_id", account_id, _CURRENT_STATUS_ACCOUNT),
-        ("account_add_record_hash", account_add_record_hash, _SHA256),
-        ("activation_record_hash", activation_record_hash, _SHA256),
-        ("start_nonce", start_nonce, _CURRENT_STATUS_NONCE),
-        ("boot_id", boot_id, _CURRENT_STATUS_BOOT),
-        ("time_namespace", time_namespace, _CURRENT_STATUS_DOMAIN),
-        ("stable_installation_sha256", stable_installation_sha256, _SHA256),
+        ("account_id", data.account_id, _CURRENT_STATUS_ACCOUNT),
+        ("account_add_record_hash", data.account_add_record_hash, _SHA256),
+        ("activation_record_hash", data.activation_record_hash, _SHA256),
+        ("start_nonce", data.start_nonce, _CURRENT_STATUS_NONCE),
+        ("boot_id", data.boot_id, _CURRENT_STATUS_BOOT),
+        ("time_namespace", data.time_namespace, _CURRENT_STATUS_DOMAIN),
+        ("stable_installation_sha256", data.stable_installation_sha256, _SHA256),
     ):
         if type(value) is not str:
             raise ValueError("current STATUS lineage requires native text")

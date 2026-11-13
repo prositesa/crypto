@@ -853,13 +853,18 @@ class AccountStatusReportV1(WireModel):
         return self
 
 
+CURRENT_STATUS_OPERATION_VERSION: Final = 2
+
+
 def _current_status_operation_version(value: object) -> int:
-    if type(value) is not int or value != 2:
+    if type(value) is not int or value != CURRENT_STATUS_OPERATION_VERSION:
         raise ValueError("only native integer current STATUS operation version2 is spoken")
     return value
 
 
-CurrentStatusOperationVersion = Annotated[StrictInt, BeforeValidator(_current_status_operation_version)]
+CurrentStatusOperationVersion = Annotated[
+    StrictInt, BeforeValidator(_current_status_operation_version)
+]
 
 
 class AccountStatusCheckV2(WireModel):
@@ -1503,7 +1508,8 @@ def encode_frame(frame: LinkFrame) -> bytes:
         LinkFrame.__post_init__(frame)
         body = _account_operation_encode(frame.body)
     elif isinstance(
-        frame.body, (AccountStatusCheckV1, AccountStatusReportV1, AccountStatusCheckV2, AccountStatusReportV2)
+        frame.body,
+        (AccountStatusCheckV1, AccountStatusReportV1, AccountStatusCheckV2, AccountStatusReportV2),
     ):
         LinkFrame.__post_init__(frame)
         body = _status_encode_body(frame.verb, frame.body)
@@ -1580,7 +1586,10 @@ def _body_model(verb: LinkVerb, body: dict[str, object]) -> WireModel:
         except ValidationError as exc:
             raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
     operation = _ACCOUNT_STATUS_BODY_MODELS.get(verb) if "operation_version" in body else None
-    if type(body.get("operation_version")) is int and body["operation_version"] == 2:
+    if (
+        type(body.get("operation_version")) is int
+        and body["operation_version"] == CURRENT_STATUS_OPERATION_VERSION
+    ):
         operation = _CURRENT_ACCOUNT_STATUS_BODY_MODELS.get(verb)
     model = LINK_BODY_MODELS[verb] if operation is None else operation
     data = canonical_bytes(body)

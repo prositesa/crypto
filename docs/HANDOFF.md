@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- حُفظ مصدر أجهزة البوابة واختباراته قبل المراجعة. نجحت الفحوص الثابتة للملفات الستة، و٢٧ حالة تشغيل لم تُنفّذ بعد؛ المصادقة وHTTPS والتشغيل الفعلي باقية.
+
 - فحص الحساب الفارغ ناجح ومحفوظ. كُتب إصلاح عملية إنهاء الحجوزات التي لا تغيّر شيئًا، دون تغيير ضوابط الحفظ؛ فحوص الكود ناجحة وتشغيله باقٍ. عيب أصالة مورد الحالة أُصلح وأُغلقت مراجعته المصدرية؛ فحوصه التشغيلية باقية. فحص الراوتر للقراءة فقط أثبت فراغ المهمة وثبات هوياتها، ولا يثبت نجاح النشر القديم. كل الخطوات ونتائجها موثّقة؛ المرحلة٥ مفتوحة.
 
 - ٥ و٦ ما زالتا مفتوحتين. كوديكس الجلسة01a1d35d يستكمل ملكيةRoot السابقة على الفروع والأدلة نفسها؛ الأولوية الحالية إكمال٥ بالكامل. المزامنة الافتتاحية رُفضت بسبب القفل المحجوز، ولم يُكسر القفل.
@@ -45,6 +47,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T07:21:52.590226+00:00 TO ROOT / CODEX-P5: PR184 checkpoint00259f26d source preserved: current6 files Ruff/format/strictMypy GREEN12813be1; first00124Ruff/2Mypy and split0026Ruff/1Mypy retained with source/raw logs. Public devices689ead66, strict codec0810902b, anchored IO1f782bd2 split, unchanged init13cc and new testsbe80a798/init6548. Retained4 kernel/tests exact9fbd. Authored20functions/27literalcases UNRUN. Independent source review now active, including actual FD/path/flock/failure races and Clock/RNG defining-operation currentness. No HTTP/operator auth/HTTPS/SSE/default/UID1002/native/gate/phase claim; minimal additive architecture registration remains Root-only after review. Source lease stays frozen until disposition.
 
 ANSWER 2026-11-13T07:10:00.220944+00:00 TO ROOT: Portal device source additional exact lease RELEASED to SAME author: new tests/unit/dash/__init__.py (actual RuffINP001), new private trader_dash/_device_state.py for strict hash-only codec/types and _device_files.py for anchored FD/flock/atomic IO; devices.py retains public kernel lifecycle/actual1002 factories. First743line WIP9f121/checkpoint84af is preserved before refactor. Actual source-static001 RED: Ruff24/Mypy2, no runtime; author repairs own scope, no lint/size waiver. Current tracked authoritative per-file SIZE checker was not found by the scoped search; do NOT invent or claim a400-line acceptance limit. Split is ordinary readability/maintainability, existing effective gates remain required and SIZE verification debt explicit until their actual checks. Retained4 kernel/tests exact, no policy/default/auth/HTTP/source-grant expansion; Root owns architecture registration later.
 
@@ -2155,7 +2159,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; DRAFT PR184 | Retained kernels exact; first custody WIP84af7e32/2sources compile ONLY. Static/testsUNRUN; known cleanup/error/size refinements next. No operator auth/HTTP/default/paired/native or full6 acceptance. |
+| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; DRAFT PR184 | SOURCE checkpoint00259f26d preserved; all6 source static GREEN12813be1, original refusals retained.27 controls UNRUN; independent currentness/race review ACTIVE. Retained4 exact; Root architecture registration and actual Linux/native/default/HTTPS/Core/phase acceptance OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; codex/p6-human-canary | CLAIMED source-only; depends on PR182e02 parent formal17 pending. Existing TEST wire -> durable HUMAN record -> original budgeted PROBE/CALL_INVOKE; no auto scheduler/provider call/acceptance. Exact additive source lease in current Now. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 current FULL17 Linux A GREEN3120PASS/0other/CLEAN/2488held; actual0f276775d0e3. All4 new controls + affected old scope passed. Source IR0337 retained, original1P1F+2F untouched. Target ARM/finaltrain/merge/deploy/full6 OPEN; no routine3120 replay. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

@@ -1907,11 +1907,18 @@ class PaperRepository:
             post_error: BaseException | None = None
             self._trust = None
             try:
+                issuer = work._capture.backend._issuer  # noqa: SLF001 -- Actual completed work/backend, authenticated in physical mode after FULL.
+                issuer.canonical(current=False)
+                capture_source = next(
+                    operation
+                    for name, operation, _code, _globals, _bound in issuer.economic
+                    if name == "_native_journal_source"
+                )
                 self._sync(writer, self._financial_scopes)
                 post_cut = self._financial_cut
                 if post_cut is None:
                     raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                post_source = journal.capture_source(writer, post_cut)
+                post_source = capture_source(self, journal, writer, post_cut)
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
@@ -2026,11 +2033,18 @@ class PaperRepository:
             post_error: BaseException | None = None
             self._trust = None
             try:
+                issuer = work._capture.backend._issuer  # noqa: SLF001 -- Actual completed work/backend, authenticated in physical mode after FULL.
+                issuer.canonical(current=False)
+                capture_source = next(
+                    operation
+                    for name, operation, _code, _globals, _bound in issuer.economic
+                    if name == "_native_journal_source"
+                )
                 self._sync(writer, self._financial_scopes)
                 post_cut = self._financial_cut
                 if post_cut is None:
                     raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                post_source = journal.capture_source(writer, post_cut)
+                post_source = capture_source(self, journal, writer, post_cut)
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
@@ -2169,6 +2183,13 @@ class PaperRepository:
             post_error: BaseException | None = None
             self._trust = None
             try:
+                issuer = work._capture.backend._issuer  # noqa: SLF001 -- Actual completed work/backend, never a current observation grant.
+                issuer.canonical(current=False)
+                capture_source = next(
+                    operation
+                    for name, operation, _code, _globals, _bound in issuer.economic
+                    if name == "_native_journal_source"
+                )
                 if _protection_store_operation("system_origin_is_protection")(captured.origin_json):
                     with writer.read_budget(
                         _protection_store_operation("read_check")(
@@ -2179,13 +2200,13 @@ class PaperRepository:
                         post_cut = self._financial_cut
                         if post_cut is None:
                             raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                        post_source = journal.capture_source(writer, post_cut)
+                        post_source = capture_source(self, journal, writer, post_cut)
                 else:
                     self._sync(writer, self._financial_scopes)
                     post_cut = self._financial_cut
                     if post_cut is None:
                         raise RepositoryError("PAPER_JOURNAL_POST_COMMIT_SOURCE_REQUIRED")  # noqa: TRY301 -- Preserve this exact post-FULL error until committed accounting finishes.
-                    post_source = journal.capture_source(writer, post_cut)
+                    post_source = capture_source(self, journal, writer, post_cut)
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
@@ -4163,6 +4184,106 @@ def _make_protection_store_operations() -> object:
 _protection_store_operation = cast(
     "Callable[[str], FunctionType]", _make_protection_store_operations()
 )
+
+
+def _make_native_journal_source_capture() -> Callable[
+    [PaperRepository, PaperRiskRepository, WriterConnection, PaperFinancialCut], NativePaperSourceV2
+]:
+    """Close the defining source supplier once; never register a caller callback."""
+    module = sys.modules.get("trader.store.repos.paper_risk")
+    if type(module) is not ModuleType:
+        raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")
+    namespace = vars(module)
+    kind = PaperRiskRepository
+    if namespace.get("PaperRiskRepository") is not kind:
+        raise RepositoryError("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")
+    mro = kind.__mro__
+    lookups = tuple(
+        (base, name, vars(base).get(name))
+        for base in mro
+        for name in ("__getattribute__", "__getattr__", "__dict__")
+    )
+    layout = tuple(vars(kind).items())
+    methods = tuple(
+        (name, fn, fn.__code__, fn.__globals__, fn.__closure__, fn.__defaults__, fn.__kwdefaults__)
+        for name, fn in layout
+        if type(fn) is FunctionType
+    )
+    bindings = tuple(namespace.items())
+    functions = tuple(
+        (fn, fn.__code__, fn.__globals__, fn.__closure__, fn.__defaults__, fn.__kwdefaults__)
+        for _name, fn in bindings
+        if type(fn) is FunctionType and fn.__globals__ is namespace
+    )
+    original = vars(kind)["capture_source"]
+    writer_kind = WriterThread
+    writer_check = vars(writer_kind)["audit_connection_is_owned"]
+    writer_code, writer_globals = writer_check.__code__, writer_check.__globals__
+    error_kind = RepositoryError
+
+    def capture(  # noqa: C901, PLR0912 -- One finite before-getter census over the defining supplier and its actually dispatched methods/globals.
+        paper: PaperRepository,
+        journal: PaperRiskRepository,
+        writer: WriterConnection,
+        cut: PaperFinancialCut,
+    ) -> NativePaperSourceV2:
+        if (
+            globals().get("_native_journal_source") is not capture
+            or capture.__code__ is not capture_code
+            or sys.modules.get("trader.store.repos.paper_risk") is not module
+            or vars(module) is not namespace
+            or PaperRiskRepository is not kind
+            or type(journal) is not kind
+            or kind.__mro__ != mro
+            or any(vars(base).get(name) is not value for base, name, value in lookups)
+            or any(vars(kind).get(name) is not value for name, value in layout)
+            or any(name not in dict(layout) for name in vars(kind))
+            or any(namespace.get(name) is not value for name, value in bindings)
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not scope
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                for _name, fn, code, scope, closure, defaults, keywords in methods
+            )
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not scope
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                for fn, code, scope, closure, defaults, keywords in functions
+            )
+        ):
+            raise error_kind("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")
+        # Authenticate defining lookup roots BEFORE reading any supplier member.
+        members = object.__getattribute__(journal, "__dict__")
+        home = object.__getattribute__(paper, "__dict__")
+        owner = home.get("owner")
+        if (
+            type(members) is not dict
+            or any(name in members for name, *_rest in methods)
+            or home.get("_risk") is not journal
+            or home.get("_financial_cut") is not cut
+            or type(owner) is not writer_kind
+            or WriterThread is not writer_kind
+            or vars(writer_kind).get("audit_connection_is_owned") is not writer_check
+            or writer_check.__code__ is not writer_code
+            or writer_check.__globals__ is not writer_globals
+            or "audit_connection_is_owned" in object.__getattribute__(owner, "__dict__")
+            or members.get("owner") is not owner
+            or members.get("_owner") is not owner
+            or not writer_check(owner, writer)
+        ):
+            raise error_kind("PAPER_JOURNAL_ORIGINAL_POST_COMMIT_SOURCE_REQUIRED")
+        return cast("NativePaperSourceV2", original(journal, writer, cut))
+
+    capture_code = capture.__code__
+    return capture
+
+
+_native_journal_source = _make_native_journal_source_capture()
 
 _NATIVE_PAPER_ISSUER = _make_native_paper_issuer()
 

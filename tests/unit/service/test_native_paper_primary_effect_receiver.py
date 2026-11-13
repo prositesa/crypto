@@ -58,7 +58,12 @@ from tests.unit.store.test_paper_primary_effect_completion import (
     synthetic_verify_order_discharge,
 )
 from trader.execution.engine import ExecStatus
-from trader.risk.native_paper import NativePaperWork, NativePaperWorkKind, encode_paper_root
+from trader.risk.native_paper import (
+    NativePaperWork,
+    NativePaperWorkKind,
+    PaperExpiryCalculation,
+    encode_paper_root,
+)
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.repos import risk as risk_repo
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
@@ -753,6 +758,11 @@ def _observe_original_lifetime_refusal() -> Iterator[None]:
             accounted = work._accounted_root
             expected = work._before if accounted is None else accounted
             current = local.get("current")
+            result = (
+                parent.f_locals.get("result")
+                if (parent := sys._getframe(1).f_back) is not None
+                else None
+            )
             kind = next(
                 label
                 for value, label in (
@@ -778,6 +788,14 @@ def _observe_original_lifetime_refusal() -> Iterator[None]:
                     "same_controller": owner._clock_controller is work._controller,
                     "same_controller_clock": work._controller._clock is work._clock,
                     "accounted": accounted is not None,
+                    "physical_commit_present": work._physical_commit is not None,
+                    "caller_result_is_expiry": type(result) is PaperExpiryCalculation,
+                    "caller_expiry_has_no_successor": result.after is None
+                    if type(result) is PaperExpiryCalculation
+                    else None,
+                    "caller_expiry_has_no_step": result.step is None
+                    if type(result) is PaperExpiryCalculation
+                    else None,
                     "caller": local["caller"],
                     "same_task": asyncio.current_task() is work._task if local["caller"] else None,
                     "current_was_read": "current" in local,

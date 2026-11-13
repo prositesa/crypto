@@ -54,6 +54,7 @@ from trader.risk.native_paper import NativePaperRiskRepository, encode_paper_roo
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import paper_database_settings
+from trader.store.repos import paper as defining_store
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository, _native_system_return_owner
@@ -1653,28 +1654,36 @@ class _PostFullSourceError(Exception):
 class _PostFullSourceObservation:
     case: InitialCase
     publish_code: CodeType
-    error: _PostFullSourceError
+    error: BaseException
     work: NativePaperWork | None = None
     prior_source: NativePaperSourceV2 | None = None
     machine: object = None
     fingerprint: object = None
     accounted: int = 0
     retired: int = 0
+    expected_error: str | None = None
 
     def capture(self, code: CodeType, _offset: int) -> None:
         frame = sys._getframe(1)
         caller = frame.f_back
-        if caller is None or caller.f_code is not self.publish_code or self.work is not None:
+        if caller is not None and caller.f_code is defining_store._native_journal_source.__code__:
+            caller = caller.f_back
+        if caller is None or not self.select_committed(caller):
             return
+        assert code is PaperRiskRepository.capture_source.__code__
+        assert frame.f_locals["self"] is self.case.paper._risk
+        assert frame.f_locals["writer"] is caller.f_locals["writer"]
+        raise self.error
+
+    def select_committed(self, caller: FrameType) -> bool:
+        if caller.f_code is not self.publish_code or self.work is not None:
+            return False
         values = caller.f_locals
         # These locals exist only beyond the original transaction's successful FULL.
         if "post_source" not in values or "post_error" not in values:
-            return
-        assert code is PaperRiskRepository.capture_source.__code__
+            return False
         assert values["self"] is self.case.paper
-        assert frame.f_locals["self"] is self.case.paper._risk
         writer = cast("WriterConnection", values["writer"])
-        assert frame.f_locals["writer"] is writer
         assert not writer.transaction_active
         work = cast("NativePaperWork", values["work"])
         checkpoint = values["checkpoint"]
@@ -1685,7 +1694,7 @@ class _PostFullSourceObservation:
         assert checkpoint.publication_id == values["publication_id"]
         self.work, self.prior_source, self.machine = work, self.case.owner._source, checkpoint
         self.fingerprint = self.case.paper._fingerprint(writer)
-        raise self.error
+        return True
 
     def account_return(
         self, code: CodeType, _offset: int, result: object, frame: FrameType
@@ -1716,6 +1725,11 @@ class _PostFullSourceObservation:
         latest = frame.f_locals["latest"]
         assert actual.clock is latest.clock
         assert actual.market is latest.market
+        if self.expected_error is not None:
+            error = self.case.paper._native_journal_sources[work][1]
+            assert type(error) is RepositoryError
+            assert str(error) == self.expected_error
+            self.error = error
         _assert_actual_source_error_registry(self.case.paper, work, receipt, self.error)
         self.accounted += 1
 
@@ -1850,7 +1864,7 @@ async def _assert_failed_full_retirement(
     assert case.owner._closed
     # Read the unchanged physical files through their SAME original Writer.
     assert await case.paper.owner.run(case.paper._fingerprint) == observed.fingerprint
-    with pytest.raises(_PostFullSourceError) as closed:
+    with pytest.raises(type(caught), match="^" + re.escape(str(caught)) + "$") as closed:
         await case.runtime.close()
     assert closed.value is caught
     case.close_error = caught

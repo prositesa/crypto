@@ -32,17 +32,17 @@ _FILES: Final = (
     (
         "transport_host_DRAFT.py.txt",
         "transport_host_DRAFT.py",
-        "4fcdc3ad3b37beb88322e8bd476731307c6b2db0b44896c5529cd451e9c0a776",
+        "46b4c5d4c5829b26dda19d8b02f92f875624a378c5bfdbac14ecebaf9c653f63",
     ),
     (
-        "sync_state_original_3a8.py.txt",
-        "sync_state_original_3a8.py",
-        "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247",
+        "sync_state_original_c186.py.txt",
+        "sync_state_original_c186.py",
+        "ba251eee7f9d262899cdca42d5a8af49b377c2df12087f7989f9b1c5a957a6d9",
     ),
     (
         "check_anyio_transport_preparation.py.txt",
         "check_anyio_transport_preparation.py",
-        "96c562ce50b7fb4ebf4bb28adee626a624aadcc10cee6b4aae808c22227569f3",
+        "56262e4c21745e2e56c90c421538bddd0fa23904613aae5cc6c693c752cf331e",
     ),
     (
         "inputs/requirements.lock",

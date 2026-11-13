@@ -13,9 +13,9 @@ from types import ModuleType
 R = Path("C:/Users/NSDAA/CRYPTO")
 REL = ".cache/p6-full-closure/native-execution-prerequisites-20261107/native-contract-price-v1/handler-invalidation-remedy-v1/quality-copy-v1/http-cleanup-676-v1/anyio-winner-handoff-v1/maintenance-approved-v1/resolver-only-v1/native-transport-v3-6c8"
 BASE = R / REL
-CLI = R / ".claude/worktrees/run-p6-lock3a8-affected-a/scripts/sync_state.py"
-CLI_SHA = "c44407389db93327916a6e7ccef3b42aa13f8dbc0c624372ee80b35a05d31247"
-SELECTED = ".cache/sync-router/anyio-416-6c8fe9bc8-20261112.json"
+CLI = R / ".claude/worktrees/run-p6-longpath-c186-pg/scripts/sync_state.py"
+CLI_SHA = "ba251eee7f9d262899cdca42d5a8af49b377c2df12087f7989f9b1c5a957a6d9"
+SELECTED = ".cache/sync-router/anyio-416-6c8fe9bc8-c186.json"
 HEAD = "6c8fe9bc8b31f61f87768e94b0069b0bd38a5519"
 LIMIT = 1048576
 
@@ -164,7 +164,7 @@ def manifest_candidate(native, after_source, envelope):
         entries.append({
             "name": "anyio-input-" + str(position), "src": source_root+name,
             "dst": native.BASE+"/inputs/"+name, "mode": "0644", "restart": None,
-            "test": {"cwd": test_root, "argv": ["{python}","-I","-B","local_asset_check_DRAFT.py"]},
+            "test": {"cwd": test_root, "argv": ["{python}","-I","-B","local_asset_check_c186.py"]},
             "after": ["python3","-I","-B","-c",after_source,compact,name],
         })
     return {"format":1,"host":"trader@172.31.0.3","port":22,
@@ -201,12 +201,12 @@ def bound_inputs(binding_path, expected_sha):
     native=pinned(BASE/"native_maintenance_DRAFT.py",document["native_sha256"])
     after=pinned(BASE/"after_file_DRAFT.py",document["after_sha256"])
     envelope=pinned(BASE/"BOUND_ENVELOPE.json",document["envelope_sha256"])
-    pinned(BASE/"local_asset_check_DRAFT.py",document["local_checker_sha256"])
+    pinned(BASE/"local_asset_check_c186.py",document["local_checker_sha256"])
     receipts = {}
     for field,name in [("bootstrap_receipt_sha256","ACTUAL_BOOTSTRAP.json"),
                        ("image_receipt_sha256","ACTUAL_IMAGE_JOIN.json"),
                        ("source_qualification_sha256","ROOT_SOURCE_QUALIFICATION.json"),
-                       ("local_controls_sha256","eof-repair-v1/LOCAL_CONTROLS.json")]:
+                       ("local_controls_sha256","longpath-c186/LOCAL_CONTROLS.json")]:
         receipts[field] = json.loads(pinned(BASE/name,document[field]))
     helper = load_helper(native)
     bound = helper.envelope(envelope.decode("utf-8"), True)
@@ -253,12 +253,12 @@ def deploy_once(ack_path, ack_sha256, binding_sha256, *, wait_s, capture):
     require(type(wait_s) in (int,float) and 0 < wait_s <= 7200, "FINITE_MUTEX_WAIT_REQUIRED")
     require(type(capture) is dict and capture == {}, "EMPTY_CALLER_CAPTURE_REQUIRED")
     adapter_sha=digest(io(Path(__file__)).read_bytes())
-    require(ack_path == BASE/"ROOT_DEPLOY_ACK.json", "EXACT_ROOT_ACK_PATH_REQUIRED")
+    require(ack_path == BASE/"ROOT_DEPLOY_ACK_C186.json", "EXACT_ROOT_ACK_PATH_REQUIRED")
     validate_ack(json.loads(pinned(ack_path,ack_sha256)),binding_sha256,"DEPLOY_TEN_INPUTS",adapter_sha)
-    intent=io(BASE/"ACTUAL_DEPLOY_INTENT.json")
+    intent=io(BASE/"ACTUAL_DEPLOY_INTENT_C186.json")
     with intent.open("x",encoding="utf-8") as stream:
         json.dump({"one_attempt":True,"ack_sha256":ack_sha256,"binding_sha256":binding_sha256},stream)
-    binding_path=BASE/"BOUND_TRANSPORT.json"
+    binding_path=BASE/"BOUND_TRANSPORT_C186.json"
     with original_cli(pinned(CLI,CLI_SHA)) as cli:
         args=cli.build_parser().parse_args(["deploy","--repo",str(R),"--yes","--manifest",SELECTED])
         host=cli.Host()

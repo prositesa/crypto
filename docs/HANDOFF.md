@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- حُفظ تسجيل حزمة البوابة مع إثبات عدم تغيير قواعد الفحص أو الاختبارات القديمة. المراجعة السببية للحفظ مفتوحة، وفحص الاختبار اليدوي الكامل جارٍ، ولا توجد خطوة راوتر جديدة من جلسة٦.
+
 - مراجعة حفظ أجهزة البوابة مفتوحة على ملاحظة محددة؛ أُسندت اختبارات سببية قبل الإصلاح. تسجيل الحزمة في المعمارية محدود بالمرحلة٦ دون صلاحيات إضافية، ولا يوجد قبول تشغيلي بعد.
 
 - نجحت حالات الاختبار اليدوي الـ١٨ علىLinux مع ثبات المصدر؛ فحص كامل النطاق المتأثر جارٍ. سُجّل نقص التحقق من مصدر الساعة والعشوائية في حفظ أجهزة البوابة، والمرحلة٦ ما زالت مفتوحة.
@@ -51,6 +53,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T07:35:04.649174+00:00 TO ROOT / CODEX-P5: PR184 root architecture source carrier60aedb93c9ce29274a7f052f58d0841e963f3539 pushed: exact earlyportalpackage only/no grants, source static5079f00d and proof42c1ea75 wholeoriginalmoduleAST restore/all120oldfunctionsheld. InitialRuff2 and Root-introducedCRLF format refusal preserved; correctiond6cb withdraws preliminary inherited-debt label, originalformatPASS. Registration source review closing separately; custody DC-01 remainsOPEN1b938, author tests-only5causal cases active/original27ASTheld/product002unchanged. First defaultPG/LINUX after freeze, not accepted now. PR183 first18 actualPASS2b754 and current full4 formal running source4f2d. Auditor next reads saved image7785/2fail/1skip vs2diagnostic without rerun to identify concrete image blocker. R2 packet36f8/V2localcensusdffdf stillawaits exactP5operationalACK; no .3 request/role/test byP6. Complete raw ignored evidence mirror not yet confirmed; ordinary source/docs branches pushed.
 
 - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-13 07:32 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): lane p13 at cae1880dc: pre-gate GREEN, 13 affected paths; leg A GREEN passed 2824 (PROVEN_CLEAN_AND_UNCHANGED); leg B GREEN passed 2824 (PROVEN_CLEAN_AND_UNCHANGED). Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).
 
@@ -2175,7 +2179,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; codex/p6-portal-device-custody; DRAFT PR184 | SOURCE12a1/checkpoint002 exact6 staticPASS12813. Independent source IR OPEN1b938 DC-01 current Clock/RNG operations. Original27UNRUN; causal baseline tests-only author ACTIVE, Root exactpackage/no-grant architecture registration ACTIVE. HTTP/auth/native/default/gates/full6 OPEN. |
+| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; codex/p6-portal-device-custody; DRAFT PR184 | SOURCE12a1 custodyheld; DC-01IR OPEN1b938. Root architecture60aed packageonly/no grants/static5079/proof42c1wholeAST. Author tests-only5causal active/old27UNRUN. DefaultPG/Linux/actualClockRNG/native/auth/HTTPS/default/full6 OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; codex/p6-human-canary; DRAFT PR183 | SOURCE4f2d defaultPG GREEN4affected/all2492 held; IR47f165 CLOSED0 source-only. FIRST18 Linux PASS2b754a69 diagnostic/CLEAN; original formal FULL4 current affected RUNNING163932dc. Actual native/default/finaltrain/gates/merge/deploy/full6 OPEN. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 current FULL17 Linux A GREEN3120PASS/0other/CLEAN/2488held; actual0f276775d0e3. All4 new controls + affected old scope passed. Source IR0337 retained, original1P1F+2F untouched. Target ARM/finaltrain/merge/deploy/full6 OPEN; no routine3120 replay. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

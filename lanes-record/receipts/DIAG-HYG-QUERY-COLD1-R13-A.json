@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-hyg-query-cold1-r13-a",
+ "label": "DIAG-HYG-QUERY-COLD1-R13-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HYG-QUERY-COLD1-R13-A",
+  "--",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation"
+ ],
+ "before": {
+  "utc": "2026-11-13T22:57:10Z",
+  "head": "117157fb2ac02ef88d999a6b20093fa15ca0dec1",
+  "tree": "a9757aa53c7e0615723cd8220a0352a4b3f6e2db",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "900b304f8035ec3350e8c519b692031dbd8115599f881f74cfff44124220ff80"
+ },
+ "after": {
+  "utc": "2026-11-13T22:57:54Z",
+  "head": "117157fb2ac02ef88d999a6b20093fa15ca0dec1",
+  "tree": "a9757aa53c7e0615723cd8220a0352a4b3f6e2db",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "900b304f8035ec3350e8c519b692031dbd8115599f881f74cfff44124220ff80"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HYG-QUERY-COLD1-R13-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1036,7 +1036,6 @@ def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
                 AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
                 monkeypatch,
             )
-            rig.pipes.helper.frame_timeout_ms = 50
             rig.pipes.helper.cleanup_timeout_ms = 50
             cancel = asyncio.Event()
             with startup_native_listener(tmp_path, monkeypatch) as listener:
@@ -1068,6 +1067,9 @@ def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
                 try:
                     with pytest.raises(transport.HelperError) as caught:
                         await rig.service.execute(rig.profile, rig.check, cancel)
+                    assert rig.granted.is_set()
+                    assert type(rig.pipes.native) is transport.HelperSession
+                    assert len(rig.requests) == 1
                     assert type(caught.value) is not CurrentStatusDeniedError
                     assert not cancel.is_set()
                     assert rig.slots.snapshot().total == 1

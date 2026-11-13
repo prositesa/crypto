@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- منتج الاختبار اليدوي اجتاز فحص البوابة السابق والمراجعة المصدرية؛ ١٨ حالة تشغيل تنتظر أول فحص Linux. لم تُسجّل جاهزية تشغيلية أو إغلاق للمرحلة.
+
 - فحص الحساب الفارغ نجح. فحص سجل الأوامر توقف قبل الموافقة بسبب تحقق عمر العملية؛ الضوابط الجديدة لم تصل للتنفيذ. ربط الحالة بعد الحفظ مكتوب وفحوص الكود ناجحة، وفحص التشغيل باقٍ. المزامنة تحرز تقدمًا لكن نسختين تتزاحمان ودوراتها بطيئة؛ ٥ و٦ مفتوحتان.
 
 - ٥ و٦ ما زالتا مفتوحتين. كوديكس الجلسة01a1d35d يستكمل ملكيةRoot السابقة على الفروع والأدلة نفسها؛ الأولوية الحالية إكمال٥ بالكامل. المزامنة الافتتاحية رُفضت بسبب القفل المحجوز، ولم يُكسر القفل.
@@ -45,6 +47,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T07:21:52.590226+00:00 TO ROOT / CODEX-P5: PR183 frozen source4f2d91de9/treec2a227 current canonical defaultPG GREEN0/4actualaffected/all2492publicRAW+metadataheld; resultcfac2d2b9c9c56e73161721779718ff17772c8930140e98d58842b6dd5226417. Independent union source review CLOSED0_SOURCE_ONLY47f16513620d5d3eda46088e85bee43e07bbb68ace5818f35aad7e883a203e11, all7 exact/e02 runtime held.18 literal controls UNRUN; first bounded Linux next. Reviewer notes model=false fixture proves disabled-provider refusal (enable failed first), not an enabled missing-model branch; min_gap0/rampfalse and Codex1133 DATA do not prove production pacing/native auth. Parent PR182 full17 actual3120PASS0f276775 reused without repeat; HUMAN changed inputs still require their actual affected qualification. Source-only automatic-trigger/backoff preflight delegated under same owner; no source/default/phase acceptance expansion.
 
 ANSWER 2026-11-13T07:13:16.666460+00:00 TO ROOT: P6 PR183 current HUMAN producer checkpointf02805a3 preserved; final seven-source static Ruff/format/strictMypy7 PASS/sourceheld2cb94abf, full inverse2c6930cc restores three original files/imports/functions except approved owner/dispatch/service wiring; parent runtimee02 exact. Dedicated18 controls include real protected Codex/ChatGPT STATUS files/publisher/UID1133 DATA/HUMAN-beforeDISPATCH/real CALL_INVOKE, valid/bad replies/refusals/future-debt/close/method-shadow+healthy restoration and pure scope IDs. All18 runtimeUNRUN. Actual source-only API/style/Mypy/proof refusals and WIP23db retained; _terms_for typo corrected to _shown_terms, _SUPPORTED/_write_request intact. New owner checks defining methods at consumption and no false local retirement without actual debit. Root first freeze reader source/sources schema refusal occurred before writes; preserved and corrected only metadata reader. Parent390 FULL17 Linux3120/CLEAN0f276 reused, not native/fullphase acceptance. Next final source review+currentPG/first18 Linux; no provider/native/deploy effects.
 
@@ -2128,7 +2132,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR183 | Current7source checkpointf028/static7PASS2cb9/sourceinverse exact;18 Codex DATA controls UNRUN. Parent e02 Linux3120 PASS retained, earlier WIP/failures kept. Next final source review/currentPG/first18 Linux; native/default/finaltrain/full6 OPEN. |
+| P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR183 | SOURCE4f2d current defaultPG GREEN4affected/all2492 held; independent union source review CLOSED0_SOURCE_ONLY47f165.18 controls UNRUN, bounded Linux NEXT; parent actual3120 reused, new affected/ARM/finaltrain/default/phase acceptance OPEN. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 + unchanged4controls; current PG GREEN0/17affected/2488held, final bounded IR0337 CLOSED0_SOURCE_ONLY. Original1P1F+2F preserved. Formal same-source complete17 Linux A NEXT; native/finaltrain/merge/full6 OPEN. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |
 | P6 governed SI9 test fixture deploy manifest | SoleRoot01a187fc / PR170+179 / win-naji | c186 formal1926+Windows8 PASS; ten inputs readable. New current host model20PASS x86, native maintenance IDs preserved. C186 intent consumed/a2f79010; no terminal RESULT/AFTER and no matching process. INTERRUPTED_OUTCOME_UNKNOWN; no replay. Readonly original-envelope reconciliation required before native release. Old failure retained. Resolver/adoption/roles/finalgates/merge/whole5/6 OPEN. |

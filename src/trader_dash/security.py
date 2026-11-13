@@ -365,7 +365,9 @@ class PortalSecurity:
             if (
                 inspect.getattr_static(owner, name, _ABSENT) is not function
                 or function.__code__ is not code
-                or any(function.__globals__.get(key, _ABSENT) is not value for key, value in bindings)
+                or any(
+                    function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
+                )
                 or (
                     owner is PortalSecurity
                     and inspect.getattr_static(self, name, _ABSENT) is not function

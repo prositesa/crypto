@@ -797,7 +797,7 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Coordination event times come from the actual UTC clock or verified Git/receipt metadata, never an estimated future time. A prepared handover is not an executed transfer: keep current ownership until the owner posts the explicit execution marker in the current HANDOFF, and recheck new messages before dispatching a formerly reserved check. Preserve and correct premature claims; do not reset valid source work or duplicate a newly started run.
 
-- Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result.
+- Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result. Include shared settling helpers in that literal inventory; a helper outside the test body is still covered, and Ruff/Mypy success never substitutes for the original loop guard.
 
 - A newly admitted provider canary withdraws only its prior provider/account/model readiness before sending. A successful completion revalidates the SAME original native STATUS receipt identity and the live installation/session/account/model/context/deadline before restoring readiness. Refusing readiness preserves the original budget debit, journaled completion, visible owner errors and pending/future retirement; a retired or replaced receipt never gains a legacy fallback.
 
@@ -817,7 +817,7 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Validate the original budget clock/ledger while a canary timer is still in the future; a due time must not hide regression, drift or source errors. Propagate the original primary, retain original debt and counted debits, and never turn a no-effect budget view into admission.
 
-- Distinguish unrelated HUMAN UNKNOWN debt from a never-admitted automatic sign-in source. Its first probe may resume only after actual original retirement; UNKNOWN is not an invented automatic failure. Once an automatic failure chain is admitted, fresh sign-in/account/model/settings do not reset or bypass it. Coalesce a later real automatic admission with an unpaid sign-in, without rewriting a HUMAN TEST as that work.
+- Distinguish unrelated HUMAN UNKNOWN debt from a never-admitted automatic sign-in source. Its first probe may resume only after actual original retirement; UNKNOWN is not an invented automatic failure. This exception covers only absent/UNKNOWN verdicts: an actual joined native HUMAN REJECTED seeds the first15min progression and holds unpaid automatic sign-in work. A new explicit HUMAN TEST retains its original budgeted authority. Fresh sign-in/account/model/settings never reset or bypass an extant known failure chain; only genuine qualified native ACCEPTED_CURRENT may reset it. Coalesce a later real automatic admission with an unpaid sign-in, without rewriting a HUMAN TEST as that work.
 
 ## 5. Before you stop (or when a usage limit is near)
 

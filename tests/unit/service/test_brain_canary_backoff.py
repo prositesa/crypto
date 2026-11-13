@@ -7,6 +7,7 @@ receipt, Ready flag, verdict, process retirement or budget permission.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
@@ -28,12 +29,18 @@ from trader.config.brain_keys import AI_MAX_CONCURRENT_CALLS, MIN_GAP_KEYS, MODE
 from trader.config.settings import build_settings
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
 from trader_domain import brain_adminwire as aw
-from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns
+from trader_domain.brain_canary_schedule import (
+    IDLE_NS,
+    CanaryTrigger,
+    backoff_ns,
+    scheduled_canary_scope_id_of,
+)
 from trader_domain.brain_records import (
     AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
     AiInvocationRecord,
+    BrainAdminRecord,
     CanaryVerdict,
     CanaryVerdictRecordV1,
     CheckStatus,
@@ -43,6 +50,7 @@ from trader_domain.brain_wire import (
     BrainReason,
     CallOutcome,
     LinkFrame,
+    LinkVerb,
     ProviderStatusReport,
 )
 from trader_domain.clock import NS_PER_S, ManualClock
@@ -51,6 +59,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator
     from pathlib import Path
 
+    from trader.agent.brain.canary_history import CanaryFact
     from trader.config.settings import Settings
 
 
@@ -83,7 +92,7 @@ class TimeDataWaiter:
 
 async def settled() -> None:
     for _ in range(8):
-        await asyncio.sleep(0)
+        await asyncio.sleep(0.001)
 
 
 @asynccontextmanager
@@ -616,5 +625,104 @@ def test_original_clock_fault_propagates_before_a_future_timer_can_hide_it(
             await fails()
         assert len(observed) == 1
         assert refused.value is observed[0]
+
+    asyncio.run(run())
+
+
+async def _actual_rejected_human(rig: data.CodexRig) -> CanaryFact:
+    # Genuine HUMAN request and native result precede automatic startup.
+    applied = rig.admin.handle(data.canary_request(rig))
+    assert type(applied) is aw.AdminStateV2
+    assert applied.state == "APPLIED"
+    human_frame = await frame(rig)
+    assert human_frame.verb is LinkVerb.CALL_INVOKE
+    assert type(human_frame.body) is BrainInvocationV1
+    human_issued = rig.owner._calls[data.P]
+    rejected = data.answer(rig, human_frame, correct=False)
+    assert rejected.output_json is not None
+    assert (
+        rejected.output_sha256 == hashlib.sha256(rejected.output_json.encode("utf-8")).hexdigest()
+    )
+    receipt = rig.runtime.receive(rig.session, rejected)
+    assert receipt is await human_issued.future
+    assert receipt is not None
+    native = CanaryHistory(rig.journal).snapshot()
+    assert len(native) == 1
+    human_fact = native[0]
+    verdict = human_fact.entry.record
+    assert type(verdict) is CanaryVerdictRecordV1
+    assert verdict.verdict is CanaryVerdict.REJECTED
+    assert human_fact.source is not None
+    assert type(human_fact.source.record) is BrainAdminRecord
+    assert human_fact.source.record.verb is AdminVerb.TEST
+    assert human_fact.source.record.actor == "HUMAN"
+    assert verdict.dispatch_record_hash == human_fact.dispatch.record_hash
+    assert verdict.call_record_hash == human_fact.call.record_hash
+    assert verdict.request_id == human_issued.job.request.request_id
+    assert receipt.journal_hash == human_fact.call.record_hash
+    assert rig.journal.replay().index(human_fact.source) < rig.journal.replay().index(
+        human_fact.dispatch
+    )
+    accounting(rig, 1)
+    assert rig.runtime.budget.view(data.P).hour == 1
+    assert rig.runtime.budget.view(data.P).in_flight == 0
+    assert rig.channel.sent.empty()
+    return human_fact
+
+
+def test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            human_fact = await _actual_rejected_human(rig)
+            verdict = human_fact.entry.record
+            assert type(verdict) is CanaryVerdictRecordV1
+            human_issued = rig.owner._calls[data.P]
+            receipt = human_issued.future.result()
+            # Capture the projection, but finish any actual original calls before
+            # asserting the scheduling oracle on either baseline or repair.
+            projected = CanaryScheduleHistory(rig.journal).backoff(data.P)
+            due = verdict.at_utc_ns + backoff_ns(1)
+            expected_scope = scheduled_canary_scope_id_of(
+                CanaryTrigger.BACKOFF, human_fact.dispatch.record_hash
+            )
+            observed: list[LinkFrame] = []
+            async with automatic(rig) as (owner, waiter):
+
+                async def observe_and_complete() -> LinkFrame | None:
+                    await settled()
+                    if rig.channel.sent.empty():
+                        return None
+                    actual = rig.channel.sent.get_nowait()
+                    assert type(actual.body) is BrainInvocationV1
+                    observed.append(actual)
+                    await complete(rig, owner, actual)
+                    return actual
+
+                early = await observe_and_complete()
+                waiter.advance(due - rig.clock.now_utc_ns() - 1)
+                before_boundary = await observe_and_complete()
+                waiter.advance(1)
+                boundary = await observe_and_complete()
+                # Both paths retain all original accounting and retire debt;
+                # the old product's early call is completed, never refunded.
+                accounting(rig, 1 + len(observed))
+                assert len(observed) == 1
+                assert rig.runtime.budget.view(data.P).hour == 2
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                assert not human_issued.future.cancelled()
+                assert human_issued.future.result() is receipt
+                assert rig.channel.sent.empty()
+                assert early is None
+                assert before_boundary is None
+                assert projected is not None
+                assert projected.source == human_fact.dispatch
+                assert projected.due_utc_ns == due
+                assert boundary is not None
+                assert type(boundary.body) is BrainInvocationV1
+                assert boundary.body.request.cycle_id == expected_scope
+                assert boundary.body.request.account_id == rig.account
+                assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
 
     asyncio.run(run())

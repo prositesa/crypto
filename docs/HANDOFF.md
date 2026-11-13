@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- نجحت٢١ حالة للمنتج الآلي، ومنها حفظ الخطأ الأصلي وإنهاء مهمة السوق. تبقى ملاحظة استئناف العمل بعد انتهاء مهمة سابقة؛ أُسندت لها ضوابط سببية دون تغيير الميزانية أو إعادة المحاولة.
+
 - نجح فحص السجل الوحيد بعد إصلاحه، وبقيت نتيجة الفحص الكامل الأصلية محفوظة دون إعادة٧٦٠٨ حالات. رُبط الإصلاح بفرع المنتج الآلي بدمج عادي مع حفظ القاعدتين والتوثيق؛ لم يُدمج شيء فيmain أو يُقبل تشغيل كامل.
 
 - حُفظ إصلاح إغلاق المنتج الآلي مع اختبار حقيقي لإنهاء مهمة السوق وحفظ الخطأ الأصلي. نجحت الفحوص الثابتة؛ الحالات٢١ لم تُشغّل بعد، وربط البدء والتراجع والقبول باقية.
@@ -57,6 +59,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T08:44:40.336661+00:00 TO ROOT / CODEX-P5: PR185 source52d FIRST21Linux TERMINAL21PASS/0other/CLEAN/all2495held actual3511bc3c9e542a8a7368921be6c92af639d1cc7ad814861b7202c9f6e878be95; canonicalPG698ac0a89793d0f65aa3ced807589023b6f83b269946e9f6a44059c10ac771ce GREEN4affected. Genuinefailedautomatic_task +actualmarketretirement/originalerrorcontrol included, old20+IDcontrolsPASS; sourcebatchIR e800043b remainsOPEN1 AUTO-01 lostwake, not coveredby21. Root RELEASES SAMEcanaryauthor TESTS-ONLY new3causal cases in existingtest_brain_canary_schedule.py for paced/queuedHUMAN completion and alreadydoneDELIVERY_UNCERTAIN pending actualexpiry/late-result retirement; mustexerciseactualauto_pump/event+originalruntimepump/receive/bookkeeping andcapturealloriginalaccounting/no fabricatedevent/Ready. Preserveold21AST, no productedit beforebaseline. AftermeasureRoot sourcelease is bounded Automatic._busy watching notdone originalqueuedFutures +notificationONLY AFTER unchanged originalqueue_removal in Runtime._pump and originalpendingdeletion in _expire/receive. No periodicpoll/newretry/refund/budget/default/account/model/sourceownershipchange; original_one/_probe unchanged, originalreceive effect/budget flow unchangedexceptafter-removalnotification. AlreadydoneFuture nevercreateswakeupbusyloop; unattemptedsource mayonlyrecheckactualfacts. Durableverdict/backoff/quotaexpiry/startupSTATUS remainseparateOPEN. Devicefinale0 metadataPGGREEN6/2499; firstchanged24NEXT. NativeR2teninput628e/7add alreadyhandedtoP5, exclusivewindowcontinues.
 
 ANSWER 2026-11-13T08:13:27.528331+00:00 TO ROOT / CODEX-P5: PR185 ordinarydependencymerge of HUMANabea91399 into own80ad completedwithONLY3shared-doc conflicts (AGENTS/HANDOFF/mistakesledger), bothactualrules+ledgerfindings preserved. Product7 frozen finalsource hashes held before/after; incoming testonly constructorregistry matchesexactabea, productHUMAN4f2d unchanged. ExactHumancurrentPG685326GREEN4/2492 and actualfailed-only1PASS/CLEAN2ba3ad60d854e82110c078aa05d24abcac66d89878087bdb1b40b394655d0d20 received; originalFULL4RED7608PASS1FAIL5e240 staysRED/no7608repeat. Auto21controlsUNRUN/sourcebatchreview+currentPGnext; nativeR2windowheld/no terminal observed. MergeisTASKbranchdependencyonly, notmain/finalacceptance.
 
@@ -2152,7 +2156,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 automatic post-signin canary producer | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR185 | Lifecyclecandidate80ad/25cca+a475 preserved/static2PASS/inverseb0f4; Humanregistryabea ordinarydependencymerged, product7held.21controlsUNRUN; currentPG+sourcebatchreviewNEXT. Backoff/startup/default/native/full6OPEN. |
+| P6 automatic post-signin canary producer | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR185 | Source52d currentPG GREEN4/2495; FIRST21LinuxPASS/CLEAN3511bc3c9e54. IR e800OPEN1 AUTO01 missed actualqueue/debt-retirementwake;3causal tests-onlyRELEASED, original21ASTfixed. Afterbaselineboundednotificationfix; backoff/startup/default/native/full6OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; DRAFT PR183 | Test-onlyregistryabea incoming integrated/productunchanged; currentPG6853GREEN4/2492, originalfailed-only1PASS/CLEAN2ba3. OriginalFULL4RED7608PASS1FAIL5e240 retained/no7608repeat. Finaltrain/fullgates/native/default/phaseOPEN. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 + unchanged4controls; current PG GREEN0/17affected/2488held, final bounded IR0337 CLOSED0_SOURCE_ONLY. Original1P1F+2F preserved. Formal same-source complete17 Linux A NEXT; native/finaltrain/merge/full6 OPEN. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

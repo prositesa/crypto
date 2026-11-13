@@ -1,0 +1,248 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\app.py:53:6
+    |
+52  | _HEADERS = frozenset(
+    -     {"host", "origin", "sec-fetch-site", "content-type", "x-trader-csrf", "cookie",
+    -      "content-length", "transfer-encoding"}
+53  +     {
+54  +         "host",
+55  +         "origin",
+56  +         "sec-fetch-site",
+57  +         "content-type",
+58  +         "x-trader-csrf",
+59  +         "cookie",
+60  +         "content-length",
+61  +         "transfer-encoding",
+62  +     }
+63  | )
+--------------------------------------------------------------------------------
+92  |         fn = cast("FunctionType", function)
+    -         return cls(owner, name, raw, fn, fn.__code__, tuple(
+    -             (key, fn.__globals__.get(key, _ABSENT))
+    -             for key in fn.__code__.co_names if key != "_SOURCES"
+    -         ))
+93  +         return cls(
+94  +             owner,
+95  +             name,
+96  +             raw,
+97  +             fn,
+98  +             fn.__code__,
+99  +             tuple(
+100 +                 (key, fn.__globals__.get(key, _ABSENT))
+101 +                 for key in fn.__code__.co_names
+102 +                 if key != "_SOURCES"
+103 +             ),
+104 +         )
+105 |
+106 |     def check(self) -> None:
+    -         _held(condition=(
+    -             inspect.getattr_static(self.owner, self.name, _ABSENT) is self.raw
+    -             and self.function.__code__ is self.code
+    -             and all(self.function.__globals__.get(key, _ABSENT) is value
+    -                     for key, value in self.bindings)
+    -         ))
+107 +         _held(
+108 +             condition=(
+109 +                 inspect.getattr_static(self.owner, self.name, _ABSENT) is self.raw
+110 +                 and self.function.__code__ is self.code
+111 +                 and all(
+112 +                     self.function.__globals__.get(key, _ABSENT) is value
+113 +                     for key, value in self.bindings
+114 +                 )
+115 +             )
+116 +         )
+117 |
+--------------------------------------------------------------------------------
+123 |             if type(owner) is operation.owner:
+    -                 _held(condition=inspect.getattr_static(owner, operation.name, _ABSENT)
+    -                       is operation.raw)
+124 +                 _held(
+125 +                     condition=inspect.getattr_static(owner, operation.name, _ABSENT)
+126 +                     is operation.raw
+127 +                 )
+128 |
+--------------------------------------------------------------------------------
+155 |             kind=policy.RequestKind.WRITE if path == PAIR_PATH else policy.RequestKind.READ,
+    -             host=headers.get("host"), origin=headers.get("origin"),
+156 +             host=headers.get("host"),
+157 +             origin=headers.get("origin"),
+158 |             sec_fetch_site=headers.get("sec-fetch-site"),
+    -             content_type=headers.get("content-type"), csrf=headers.get("x-trader-csrf"),
+159 +             content_type=headers.get("content-type"),
+160 +             csrf=headers.get("x-trader-csrf"),
+161 |             client_ip=client[0],
+--------------------------------------------------------------------------------
+182 |     prefix = "/api/v1/brains/"
+    -     if not value.path.startswith(prefix) or "/" in value.path[len(prefix):]:
+183 +     if not value.path.startswith(prefix) or "/" in value.path[len(prefix) :]:
+184 |         raise ValueError("PORTAL_ROUTE")
+185 |     if len(value.query) > _QUERY_BYTES:
+186 |         raise ValueError("PORTAL_QUERY_LIMIT")
+    -     fields: dict[str, object] = {"provider_id": ProviderId(value.path[len(prefix):])}
+    -     for key, text in parse_qsl(value.query.decode("ascii"), keep_blank_values=True,
+    -                                strict_parsing=True, encoding="utf-8", errors="strict"):
+187 +     fields: dict[str, object] = {"provider_id": ProviderId(value.path[len(prefix) :])}
+188 +     for key, text in parse_qsl(
+189 +         value.query.decode("ascii"),
+190 +         keep_blank_values=True,
+191 +         strict_parsing=True,
+192 +         encoding="utf-8",
+193 +         errors="strict",
+194 +     ):
+195 |         if key not in _QUERY_FIELDS or key in fields:
+--------------------------------------------------------------------------------
+221 |     def _check(self) -> None:
+    -         _held(condition=type(self) is _HTTP and not self._closed
+    -               and self._security is self._original_security
+    -               and self._client is self._original_client)
+222 +         _held(
+223 +             condition=type(self) is _HTTP
+224 +             and not self._closed
+225 +             and self._security is self._original_security
+226 +             and self._client is self._original_client
+227 +         )
+228 |         _sources(self, self._security, self._client)
+--------------------------------------------------------------------------------
+235 |         with self._security.paired_read(value.facts, value.cookie):
+    -             if (value.headers.get("content-length", "0") != "0"
+    -                     or "transfer-encoding" in value.headers):
+236 +             if (
+237 +                 value.headers.get("content-length", "0") != "0"
+238 +                 or "transfer-encoding" in value.headers
+239 +             ):
+240 |                 self._security._refuse(policy.RequestRefusal.MALFORMED)
+--------------------------------------------------------------------------------
+244 |             except (ValueError, TypeError):
+    -                 self._security._refuse(AdmissionReason.ROUTE if not value.path.startswith(
+    -                     "/api/v1/brains/") else policy.RequestRefusal.MALFORMED)
+245 +                 self._security._refuse(
+246 +                     AdmissionReason.ROUTE
+247 +                     if not value.path.startswith("/api/v1/brains/")
+248 +                     else policy.RequestRefusal.MALFORMED
+249 +                 )
+250 |             self._check()
+--------------------------------------------------------------------------------
+272 |         self._check()
+    -         headers = [(k.lower().encode("ascii"), v.encode("ascii"))
+    -                    for k, v in policy.response_headers(policy.ResponseKind.API)]
+    -         headers.extend([(b"content-type", b"application/json"),
+    -                         (b"content-length", str(len(reply.body)).encode("ascii"))])
+273 +         headers = [
+274 +             (k.lower().encode("ascii"), v.encode("ascii"))
+275 +             for k, v in policy.response_headers(policy.ResponseKind.API)
+276 +         ]
+277 +         headers.extend(
+278 +             [
+279 +                 (b"content-type", b"application/json"),
+280 +                 (b"content-length", str(len(reply.body)).encode("ascii")),
+281 +             ]
+282 +         )
+283 |         if reply.pair is not None:
+--------------------------------------------------------------------------------
+315 |             self._busy = acquired = True
+    -             reply = await (self._pair(value, receive) if value.path == PAIR_PATH
+    -                            else self._get(value, receive))
+316 +             reply = await (
+317 +                 self._pair(value, receive) if value.path == PAIR_PATH else self._get(value, receive)
+318 +             )
+319 |             await self._send(value, reply, actual_send)
+--------------------------------------------------------------------------------
+342 |     body = b'{"code":"PORTAL_REQUEST_REFUSED"}'
+    -     headers = [(k.lower().encode("ascii"), v.encode("ascii"))
+    -                for k, v in policy.response_headers(policy.ResponseKind.API)]
+    -     headers.extend([(b"content-type", b"application/json"),
+    -                     (b"content-length", str(len(body)).encode("ascii"))])
+343 +     headers = [
+344 +         (k.lower().encode("ascii"), v.encode("ascii"))
+345 +         for k, v in policy.response_headers(policy.ResponseKind.API)
+346 +     ]
+347 +     headers.extend(
+348 +         [
+349 +             (b"content-type", b"application/json"),
+350 +             (b"content-length", str(len(body)).encode("ascii")),
+351 +         ]
+352 +     )
+353 |     await send({"type": "http.response.start", "status": status, "headers": headers})
+--------------------------------------------------------------------------------
+414 |             for result in results:
+    -                 if isinstance(result, BaseException) and not isinstance(result, asyncio.CancelledError):
+415 +                 if isinstance(result, BaseException) and not isinstance(
+416 +                     result, asyncio.CancelledError
+417 +                 ):
+418 |                     self._failure = _retain(self._failure, result)
+--------------------------------------------------------------------------------
+467 |     _held(condition=type(owner) in (_HTTP, _Runtime))
+    -     application = FastAPI(debug=False, docs_url=None, redoc_url=None, openapi_url=None,
+    -                           redirect_slashes=False,
+    -                           lifespan=owner.lifespan if type(owner) is _Runtime else None)
+468 +     application = FastAPI(
+469 +         debug=False,
+470 +         docs_url=None,
+471 +         redoc_url=None,
+472 +         openapi_url=None,
+473 +         redirect_slashes=False,
+474 +         lifespan=owner.lifespan if type(owner) is _Runtime else None,
+475 +     )
+476 |     application.mount("/", owner)
+--------------------------------------------------------------------------------
+492 |     _sources()
+    -     _held(condition=type(core_path) is type(Path("/")) and core_path.is_absolute()
+    -           and core_path.name == "core.sock")
+493 +     _held(
+494 +         condition=type(core_path) is type(Path("/"))
+495 +         and core_path.is_absolute()
+496 +         and core_path.name == "core.sock"
+497 +     )
+498 |     return _framework(_Runtime(core_path))
+--------------------------------------------------------------------------------
+507 |     for owner, names in (
+    -         (PortalSecurity, ("__init__", "_check", "_read_current", "paired_read", "_cookie",
+    -                           "_call", "initial_pair", "_initial_metadata", "_private", "_refuse")),
+508 +         (
+509 +             PortalSecurity,
+510 +             (
+511 +                 "__init__",
+512 +                 "_check",
+513 +                 "_read_current",
+514 +                 "paired_read",
+515 +                 "_cookie",
+516 +                 "_call",
+517 +                 "initial_pair",
+518 +                 "_initial_metadata",
+519 +                 "_private",
+520 +                 "_refuse",
+521 +             ),
+522 +         ),
+523 |         (PortalSecurity.paired_read, ("__wrapped__",)),
+--------------------------------------------------------------------------------
+528 |         (view_source, ("private_view_bytes",)),
+    -         (_HTTP, ("__init__", "_check", "begin_close", "_get", "_pair", "_pair_current",
+    -                   "_send", "__call__")),
+529 +         (
+530 +             _HTTP,
+531 +             (
+532 +                 "__init__",
+533 +                 "_check",
+534 +                 "begin_close",
+535 +                 "_get",
+536 +                 "_pair",
+537 +                 "_pair_current",
+538 +                 "_send",
+539 +                 "__call__",
+540 +             ),
+541 +         ),
+542 |         (_Runtime, ("__init__", "__call__", "_observe", "_finish", "close", "lifespan")),
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_dash\security.py:368:24
+    |
+367 |                 or function.__code__ is not code
+    -                 or any(function.__globals__.get(key, _ABSENT) is not value for key, value in bindings)
+368 +                 or any(
+369 +                     function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
+370 +                 )
+371 |                 or (
+    |
+
+2 files would be reformatted

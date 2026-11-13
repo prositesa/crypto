@@ -1,0 +1,187 @@
+private-member-access: Private member accessed: `_TOKEN`
+   --> src\trader_dash\app.py:121:16
+    |
+119 |         for name, value in scope["headers"]:
+120 |             key = name.decode("ascii").lower()
+121 |             if policy._TOKEN.fullmatch(key) is None:
+    |                ^^^^^^^^^^^^^
+122 |                 raise ValueError("PORTAL_HEADER_GRAMMAR")
+123 |             if key in _HEADERS:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `19` with a constant variable
+   --> src\trader_dash\app.py:169:86
+    |
+167 |             raise ValueError("PORTAL_QUERY_FIELDS")
+168 |         if key in _INTEGERS:
+169 |             if not text or not text.isascii() or not text.isdecimal() or len(text) > 19:
+    |                                                                                      ^^
+170 |                 raise ValueError("PORTAL_QUERY_INTEGER")
+171 |             fields[key] = int(text)
+    |
+
+private-member-access: Private member accessed: `_check`
+   --> src\trader_dash\app.py:197:9
+    |
+195 |               and self._client is self._original_client)
+196 |         _sources(self, self._security, self._client)
+197 |         self._security._check()
+    |         ^^^^^^^^^^^^^^^^^^^^^
+198 |
+199 |     def begin_close(self) -> None:
+    |
+
+private-member-access: Private member accessed: `_refuse`
+   --> src\trader_dash\app.py:206:17
+    |
+204 |             if (value.headers.get("content-length", "0") != "0"
+205 |                     or "transfer-encoding" in value.headers):
+206 |                 self._security._refuse(policy.RequestRefusal.MALFORMED)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^
+207 |             await _body(receive, 0)
+208 |             try:
+    |
+
+private-member-access: Private member accessed: `_refuse`
+   --> src\trader_dash\app.py:211:17
+    |
+209 |                 query = _query(value)
+210 |             except (ValueError, TypeError):
+211 |                 self._security._refuse(AdmissionReason.ROUTE if not value.path.startswith(
+    |                 ^^^^^^^^^^^^^^^^^^^^^^
+212 |                     "/api/v1/brains/") else policy.RequestRefusal.MALFORMED)
+213 |             self._check()
+    |
+
+private-member-access: Private member accessed: `_initial_metadata`
+   --> src\trader_dash\app.py:219:9
+    |
+218 |     async def _pair(self, value: _Input, receive: Receive) -> _Reply:
+219 |         self._security._initial_metadata(value.facts, value.path, PAIR_PATH)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+220 |         if value.query:
+221 |             self._security._refuse(policy.RequestRefusal.MALFORMED)
+    |
+
+private-member-access: Private member accessed: `_refuse`
+   --> src\trader_dash\app.py:221:13
+    |
+219 |         self._security._initial_metadata(value.facts, value.path, PAIR_PATH)
+220 |         if value.query:
+221 |             self._security._refuse(policy.RequestRefusal.MALFORMED)
+    |             ^^^^^^^^^^^^^^^^^^^^^^
+222 |         body = await _body(receive, MAX_BODY_BYTES)
+223 |         self._check()
+    |
+
+private-member-access: Private member accessed: `_private`
+   --> src\trader_dash\app.py:232:9
+    |
+230 |             raise PortalHTTPHeldError
+231 |         token = device_cookie_from_header(reply.set_cookie.split(";", 1)[0])
+232 |         self._security._private(token, reply.csrf, include_cookie=True)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^
+233 |
+234 |     async def _send(self, value: _Input, reply: _Reply, send: Send) -> None:
+    |
+
+private-member-access: Private member accessed: `_refuse`
+   --> src\trader_dash\app.py:270:17
+    |
+268 |             self._check()
+269 |             if self._busy:
+270 |                 self._security._refuse(AdmissionReason.OWNER_HELD)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^
+271 |             value = _Input.of(scope)
+272 |             self._busy = acquired = True
+    |
+
+private-member-access: Private member accessed: `_refuse`
+   --> src\trader_dash\app.py:289:17
+    |
+287 |             self._check()
+288 |             try:
+289 |                 self._security._refuse(policy.RequestRefusal.MALFORMED)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^
+290 |             except AdmissionRefusedError as error:
+291 |                 await _error(send, error.event.status)
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\app.py:344:16
+    |
+342 |         except asyncio.CancelledError:
+343 |             raise
+344 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+345 |             self._failure = _retain(self._failure, error)
+346 |         else:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\app.py:358:24
+    |
+356 |                 try:
+357 |                     await close(owner)
+358 |                 except BaseException as error:
+    |                        ^^^^^^^^^^^^^
+359 |                     self._failure = _retain(self._failure, error)
+360 |         observer = self._observer
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_dash\app.py:365:101
+    |
+363 |             results = await asyncio.gather(observer, return_exceptions=True)
+364 |             for result in results:
+365 |                 if isinstance(result, BaseException) and not isinstance(result, asyncio.CancelledError):
+    |                                                                                                     ^^^^
+366 |                     self._failure = _retain(self._failure, result)
+367 |         if self._custody is not None:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\app.py:370:20
+    |
+368 |             try:
+369 |                 _CUSTODY_CLOSE(self._custody)
+370 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+371 |                 self._failure = _retain(self._failure, error)
+372 |         if self._failure is not None:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\app.py:385:20
+    |
+383 |             except asyncio.CancelledError as error:
+384 |                 primary = _retain(primary, error)
+385 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+386 |                 primary = _retain(primary, error)
+387 |         try:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\app.py:389:16
+    |
+387 |         try:
+388 |             self._cleanup.result()
+389 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+390 |             primary = _retain(primary, error)
+391 |         if primary is not None:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_dash\security.py:368:101
+    |
+366 |                 inspect.getattr_static(owner, name, _ABSENT) is not function
+367 |                 or function.__code__ is not code
+368 |                 or any(function.__globals__.get(key, _ABSENT) is not value for key, value in bindings)
+    |                                                                                                     ^^
+369 |                 or (
+370 |                     owner is PortalSecurity
+    |
+
+Found 17 errors.

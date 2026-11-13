@@ -1,0 +1,96 @@
+{
+  "head": "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7",
+  "tree": "9d88d7daadb893a1ccd3a1802bb85b035813318a",
+  "label": "DIAG-P6-STARTUP-REMAINING235-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 3,
+    "passed": 232
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]",
+      "kind": "failed",
+      "fingerprint": "f73426338b294104538638a55f90f18a6a3aca0321bf672201c8c490db76d71d",
+      "lines": [
+        "E                   AssertionError: assert 'PROV.CLI_ERROR' == 'CLI_ERROR'",
+        "E",
+        "E                     - CLI_ERROR",
+        "E                     + PROV.CLI_ERROR",
+        "E                     ? +++++"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+      "kind": "failed",
+      "fingerprint": "f73426338b294104538638a55f90f18a6a3aca0321bf672201c8c490db76d71d",
+      "lines": [
+        "E                   AssertionError: assert 'PROV.CLI_ERROR' == 'CLI_ERROR'",
+        "E",
+        "E                     - CLI_ERROR",
+        "E                     + PROV.CLI_ERROR",
+        "E                     ? +++++"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+      "kind": "failed",
+      "fingerprint": "f96cd344afcb1a13218dba2083353bf92c77027e402ff43c080a17b9021f60c2",
+      "lines": [
+        "E       KeyError: 'stdout_sha256'",
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CLEANUP_UNCONFIRMED"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 42.4,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 45353,
+      "sha256": "329b999422b1c28830bc159cfecd4d74791bf98da97b408053467a2d7b797fe4"
+    },
+    "summary.json": {
+      "bytes": 2903,
+      "sha256": "7af61ca4b0eea9813e4129cb792c18e98225b161f0a5191e1ccadc6415e18119"
+    },
+    "receipt.json": {
+      "bytes": 10346,
+      "sha256": "8d56ec3502e532527f557d29aed07f88ba5cf0b12f246545165700700b47be61"
+    },
+    "ROOT_START.json": {
+      "bytes": 9633,
+      "sha256": "3ac79d6cf2d9243ce370e63c2bcc0d8c1f48061492854aa053f9fa06038da9d3"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 762498,
+      "sha256": "5db73e88db20eb9c4bc5aa859b8630e2cf885caa2f516f5d0fe876caa7b48051"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 762498,
+      "sha256": "5db73e88db20eb9c4bc5aa859b8630e2cf885caa2f516f5d0fe876caa7b48051"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 462,
+      "sha256": "080472f36063ccc8fcd5bd708367b458e58936ea80ee30a2420830de46b4ee6f"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3118,
+      "sha256": "7fde87b61c6b05a21994402ea6a50fb476454e012def28c104c5315fa89ef667"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

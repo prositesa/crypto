@@ -1,0 +1,277 @@
+{
+  "head": "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7",
+  "tree": "9d88d7daadb893a1ccd3a1802bb85b035813318a",
+  "git_metadata_count": 2513,
+  "new5_functions": 76,
+  "new5_literal_cases": 250,
+  "excluded_functions": 11,
+  "excluded_literal_cases": 15,
+  "remaining_functions": 65,
+  "remaining_literal_cases": 235,
+  "source33_pins": {
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "tests/unit/service/test_brain_current_status.py": "3a11d113259fb264501e48ca9c3b82ac7145b9dee97bb2c6b0e4203dc47b312b",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "77c1f3653eb3ac68b98fa4dbad85bb77af035bb044000478dada17a4fefe09cc",
+    "src/trader/sys/service/brain.py": "7b8c9dd1dfa54d8ef9b1fda03b4cae57890bcaf4ac063bf7d8d07677f334ed7a",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader/sys/service/brain_canary_schedule.py": "a6e215c686018932fc702dcad34cfb34fff7da04b771ff51f7dea0f6c3cf935f",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "1d29c5823ce759c78d2bdc795e79c6a2d2af085ed2ea1f34894db517e58345aa",
+    "src/trader_safebox/data/MANIFEST.toml": "872f4133097f7d413527ee3a628afc69179bf869e131fd132361252a3ce30fb0",
+    "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "70554f4363a7c09183cdc8488b6d21c57d9bc1a1df8ddf82aabbc4655c8de328",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "fe9539c83b813089ad13ab9184b3d36d0bc4821766a318e0edfff7689d9f5d46",
+    "tests/unit/deploy/test_image_context.py": "81a6e0e651f063659d19c9e9b5bcd4ccd1b901cd060a30247d9bf6862d8cd5df"
+  },
+  "pregate_sha256": "6a0ea59b0a6301907e3838ae3983880713388ecb9e43470f3e4dadb6e3f51dc5",
+  "selectors_sha256": "33c8f9f2ea258295e10238679b433570665bf8db8796778d00a325e840b05d9a",
+  "receipt_qualification": {
+    "healthy_original": {
+      "head": "681dfb780f9d00994b13190ab4839d449fe3df7f",
+      "result_sha256": "a7acbc838fdcd9beba09287a146c116231c6122679ed7284cdeaf0acaa9a86f9",
+      "outcomes": {
+        "failed": 1,
+        "passed": 5
+      },
+      "selectors": [
+        "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+        "tests/unit/brain/test_current_status_control_worker.py::test_original_pump_delivers_current_family_once_without_a_signin_pair",
+        "tests/safebox/attestd/test_current_status_native_execution.py::test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot",
+        "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_exact_golden_returns_original_context_without_signin_or_home",
+        "tests/unit/brain/test_current_status_control_worker.py::test_original_native_unix_v2_client_returns_positive_after_sealed_output_eof_and_cleanup"
+      ],
+      "failure_ids": [
+        "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect"
+      ],
+      "actual_receipt_sha256": "1b8218040018300a8c407063f17b98e1e7e5b2e816ce7771cce67e468d0b825c"
+    },
+    "constructor_fixed": {
+      "head": "6022deb708bd66cd6e354048e1de45047edcab47",
+      "result_sha256": "9f736d364a771450232aecc1ee30724d49ec7c09d3e5c9b390f8479737650cf6",
+      "outcomes": {
+        "passed": 1
+      },
+      "selectors": [
+        "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect"
+      ],
+      "failure_ids": [],
+      "actual_receipt_sha256": "e892710a6f972c7d69d6e3060fe70a6223d046d0aa80355a862d60f0c44e736e"
+    },
+    "core4_baseline": {
+      "head": "6022deb708bd66cd6e354048e1de45047edcab47",
+      "result_sha256": "9e25ada969409d3dc10189fac97caaae4a9757f7d64206d2fc9638ca53fb2954",
+      "outcomes": {
+        "failed": 4,
+        "passed": 2
+      },
+      "selectors": [
+        "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+        "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy",
+        "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+        "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+      ],
+      "failure_ids": [
+        "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+        "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]",
+        "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+        "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+      ],
+      "actual_receipt_sha256": "dfc8be49cd361ef12e5c56276daae86da4176f143633eb063d0d762d232b0c75"
+    },
+    "core4_fixed": {
+      "head": "154f8165a63bfb4450a86c22b7f123cd9437efb0",
+      "result_sha256": "98fd10a068c95a5a811e12c964682f394000973352abc5feebd26f03985b2329",
+      "outcomes": {
+        "passed": 4
+      },
+      "selectors": [
+        "tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin",
+        "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[producer_method]",
+        "tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe",
+        "tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider"
+      ],
+      "failure_ids": [],
+      "actual_receipt_sha256": "e498fab95a95bee74dde7b294801f88f3b4e0fa436e08a84954f5ef6f57df6e2"
+    },
+    "pregrant": {
+      "head": "18f2dac9a02eee6bcc06a2bed3a87cc60b1a0d4a",
+      "result_sha256": "6a1fb06d1fe36b7c5b589f471ca42e74dca0c4660374237e08c5a950caf573bc",
+      "outcomes": {
+        "passed": 1
+      },
+      "selectors": [
+        "tests/safebox/attestd/test_current_status_native_execution.py::test_pregrant_fixture_failure_preserves_primary_and_joins_actual_pipe_reader"
+      ],
+      "failure_ids": [],
+      "actual_receipt_sha256": "d83d8cc11314d33c1a7d434c9f33bf37ccad3f7297fdbf3ffe7e5ddf3db1586b"
+    },
+    "subject": {
+      "head": "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7",
+      "result_sha256": "922802c0aa74b24173f64b2d10d2a6bc426bc55bd885da0a5461210cba4c8835",
+      "outcomes": {
+        "passed": 2
+      },
+      "selectors": [
+        "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup"
+      ],
+      "failure_ids": [],
+      "actual_receipt_sha256": "3046aca0cd620347aa04580a36a52484ed84d5f2aa0309da6d9e541692be3eab"
+    }
+  },
+  "qualified_current_input_delta_paths": {
+    "healthy_original": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_current_status_native_execution.py",
+      "tests/unit/service/test_brain_current_status.py"
+    ],
+    "constructor_fixed": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_current_status_native_execution.py",
+      "tests/unit/service/test_brain_current_status.py"
+    ],
+    "core4_baseline": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_current_status_native_execution.py",
+      "tests/unit/service/test_brain_current_status.py"
+    ],
+    "core4_fixed": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_current_status_native_execution.py"
+    ],
+    "pregrant": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_current_status_native_execution.py"
+    ],
+    "subject": []
+  },
+  "baseline_pass_case_ids": [
+    "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[runtime_method]",
+    "tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy[owner_pointer]"
+  ],
+  "unchanged_specialized_owner_case_AST": {
+    "runtime_method": "7fd9101e6947feade49ef28f6d6071039740fee13786445badc8a16dc971633f",
+    "owner_pointer": "f519a62b2355f33650c427da53181ab7ac39bab7b76df982b45578d47e4920dd"
+  },
+  "activated_true_setup_bridge_AST": "9d516f410973ca97099454f6c1881ac2f7b1cb40bf8e148f99bc38800708fd17",
+  "local_fixture_closure_bridges": {
+    "safebox_healthy_slot": {
+      "definitions": [
+        "CurrentAccountsData",
+        "CurrentIdentityData",
+        "CurrentRig",
+        "test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot"
+      ],
+      "AST_sha256": "773164c9545d9240e02e64bafa09c1683a8234c0bedf985eb46524f3b266c720"
+    },
+    "pregrant_fixture": {
+      "definitions": [
+        "PregrantPipeFailure",
+        "StartupNativePipes",
+        "test_pregrant_fixture_failure_preserves_primary_and_joins_actual_pipe_reader"
+      ],
+      "AST_sha256": "d8b548ebc283afa47b2b234a2254f0d3a1693107aef0d6763bd80b45b8286801"
+    }
+  },
+  "all_other_tracked_package_config_import_source_inputs_exact": true,
+  "MF_and_answers": "MF changes only existing native-test FILE digest/PIN/INVARIANT/order/7locks held47b2; answers2b73 exact EOF appendix qualifiedd4cce, real accounts BLOCKED P7/P8.",
+  "no_reserved_literal_request": true,
+  "pure_AST_helper_sha256": "1051081e6ff89eee04b395658c15af4deb437bb03d35b81ac450a9bbfc5a335f",
+  "required_formal_scope_from_actual_pregate": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/integration/service/test_market_loopback.py",
+    "tests/integration/service/test_socket_linux.py",
+    "tests/safebox/attestd/test_account_execution.py",
+    "tests/safebox/attestd/test_account_status_operation.py",
+    "tests/safebox/attestd/test_account_status_protocol.py",
+    "tests/safebox/attestd/test_accounts.py",
+    "tests/safebox/attestd/test_backend_profile_held.py",
+    "tests/safebox/attestd/test_call_fault.py",
+    "tests/safebox/attestd/test_cancel_send_completion.py",
+    "tests/safebox/attestd/test_current_account_status_protocol.py",
+    "tests/safebox/attestd/test_current_status_context.py",
+    "tests/safebox/attestd/test_current_status_native_execution.py",
+    "tests/safebox/attestd/test_execution.py",
+    "tests/safebox/attestd/test_helper_client.py",
+    "tests/safebox/attestd/test_helper_terminal_eof.py",
+    "tests/safebox/attestd/test_live_watch.py",
+    "tests/safebox/attestd/test_nonattested_episode.py",
+    "tests/safebox/attestd/test_production_inputs.py",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_render.py",
+    "tests/safebox/attestd/test_reply.py",
+    "tests/safebox/attestd/test_runtime.py",
+    "tests/safebox/attestd/test_server.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/safebox/attestd/test_signin_protocol.py",
+    "tests/safebox/attestd/test_signin_server.py",
+    "tests/safebox/attestd/test_status_core_custody.py",
+    "tests/safebox/attestd/test_status_core_rpc.py",
+    "tests/safebox/attestd/test_status_current_release.py",
+    "tests/safebox/attestd/test_status_current_wire.py",
+    "tests/safebox/attestd/test_status_identity_match.py",
+    "tests/safebox/attestd/test_status_identity_rpc.py",
+    "tests/safebox/attestd/test_status_runtime.py",
+    "tests/safebox/attestd/test_status_slot_ownership.py",
+    "tests/safebox/frozen",
+    "tests/safebox/gate/test_attest.py",
+    "tests/unit/brain",
+    "tests/unit/deploy/test_brain_account_composition.py",
+    "tests/unit/deploy/test_brain_account_homes.py",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "tests/unit/deploy/test_brain_account_operation_policy.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_proc_churn.py",
+    "tests/unit/deploy/test_brain_current_status_root.py",
+    "tests/unit/deploy/test_brain_root_policy.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/deploy/test_brain_status_root.py",
+    "tests/unit/deploy/test_brain_version_startup.py",
+    "tests/unit/deploy/test_image_context.py",
+    "tests/unit/service"
+  ],
+  "formal_condition": "Only actual235 PASS/CLEAN and same source33/reviews/policy/grants plus current default affected scope exact54; original845 normal, no overrides.",
+  "scope": "FROZEN_AST_RECEIPT_SUBTRACTION_AND_INPUT_QUALIFICATION_ONLY_NO_RUNTIME_RESULT"
+}

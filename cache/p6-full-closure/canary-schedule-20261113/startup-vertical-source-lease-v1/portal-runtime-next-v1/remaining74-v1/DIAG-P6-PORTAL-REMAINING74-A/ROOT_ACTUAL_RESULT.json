@@ -1,0 +1,73 @@
+{
+  "head": "45c3b662e4a51bcb9f3d79473f03eef01546c124",
+  "tree": "c8f9526d05a6b4526722b7cc410c15c07a9ba094",
+  "label": "DIAG-P6-PORTAL-REMAINING74-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1,
+    "passed": 73
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows",
+      "kind": "failed",
+      "fingerprint": "1efa1891330838716738612a92de932a41876e102e0c9c7cefd83a0150417b8c",
+      "lines": [
+        "E       AssertionError: Regex pattern did not match.",
+        "E         Expected regex: 'frame size'",
+        "E         Actual message: 'invalid message'"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 24.0,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 4800,
+      "sha256": "1dac028984598c591f2518e287d0ff444ecbdb7448cac54d7bdc2d5faed15b7e"
+    },
+    "summary.json": {
+      "bytes": 1394,
+      "sha256": "f2d16073074ea94e62bf4301c9e2e79ce834455282035dcd40be730b20ee8878"
+    },
+    "receipt.json": {
+      "bytes": 3399,
+      "sha256": "b5519224ab01c6d122753955a1651f02e469b11ee97710b9115f7b3ad05454b2"
+    },
+    "ROOT_START.json": {
+      "bytes": 2975,
+      "sha256": "efc2d123541ca5a4458edaf808c02fff806486f6f529df46aaa034a5583f30ed"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 770268,
+      "sha256": "2eac5de5480e834df623fe440ca5aeaf494d6185a84dfc7526f2ead5feb75646"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 770268,
+      "sha256": "2eac5de5480e834df623fe440ca5aeaf494d6185a84dfc7526f2ead5feb75646"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 460,
+      "sha256": "d99688cce8d321804bf8ecbd570b0291e3986c2cf832363e726cfb0a308fcae0"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3136,
+      "sha256": "21ae8625a2317e159ef1b9bbd6746e7a1dbde8e1b6470486d97e8e1e0f1f1ec2"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

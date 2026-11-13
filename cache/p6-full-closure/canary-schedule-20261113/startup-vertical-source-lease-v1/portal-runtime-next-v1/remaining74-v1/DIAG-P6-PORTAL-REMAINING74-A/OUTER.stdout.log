@@ -1,0 +1,33 @@
+ore.py::test_declared_origin_rejects_code_changed_before_constructor_and_binding tests/unit/dash/test_core.py::test_declared_field_namespace_binding_refuses_before_foreign_call_and_restores_healthy tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context
+....................F................................................... [ 97%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_private_projection_envelope_cap_refuses_instead_of_truncating_rows ____
+
+    def test_private_projection_envelope_cap_refuses_instead_of_truncating_rows() -> None:
+        terms = portal_data._terms(reason="x" * 4096, source="y" * 4096, recheck_note="z" * 4096)
+        rows = tuple(portal_data._account(index, terms=terms) for index in range(128))
+        message = aw.AdminPortalStateV2(
+            v=2,
+            request_id="portal-read1",
+            verb="brain.reply",
+            projection="private-portal/v1",
+            query=PortalRead(provider_id=portal_data.P, page_size=128),
+            view=portal_data._view(accounts=rows, total_accounts=128),
+        )
+>       with pytest.raises(WireError, match="frame size"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'frame size'
+E         Actual message: 'invalid message'
+
+tests/unit/brain/test_adminwire.py:448: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows
+1 failed, 73 passed in 22.01s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T20:42:53.698062+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 213476, "steps": {"snapshot": {"exit": 0, "seconds": 24.8, "tail": "{\"files\": 2540, \"directories\": 204, \"skipped\": 0}", "files": 2540, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 24.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 73}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows", "kind": "failed", "fingerprint": "1efa1891330838716738612a92de932a41876e102e0c9c7cefd83a0150417b8c", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'frame size'", "E         Actual message: 'invalid message'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows
+RED DIAG-P6-PORTAL-REMAINING74-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 45c3b662e DIAG-P6-PORTAL-REMAINING74-A (DIAGNOSTIC, not qualifying)

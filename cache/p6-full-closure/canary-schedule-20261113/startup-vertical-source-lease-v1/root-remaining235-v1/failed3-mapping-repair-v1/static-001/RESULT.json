@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "tests/unit/service/test_brain_current_status.py": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee"
+  },
+  "source_before_after_held": true,
+  "dependency_pins_before_after_held": {
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader_safebox/data/MANIFEST.toml": "872f4133097f7d413527ee3a628afc69179bf869e131fd132361252a3ce30fb0"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-remaining235-v1\\failed3-mapping-repair-v1\\mypy",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 2 source files\r\n"
+    }
+  }
+}

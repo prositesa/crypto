@@ -1,0 +1,44 @@
+{
+  "utc": "2026-11-13T20:42:36.931369+00:00",
+  "status": "FROZEN_FAILED3_MAPPING_SOURCE2_STATIC_PASS_RUNTIME_REQUIRED",
+  "sources": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "before_sha256": "3a11d113259fb264501e48ca9c3b82ac7145b9dee97bb2c6b0e4203dc47b312b",
+      "sha256": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac"
+    },
+    "tests/safebox/attestd/test_current_status_native_execution.py": {
+      "before_sha256": "77c1f3653eb3ac68b98fa4dbad85bb77af035bb044000478dada17a4fefe09cc",
+      "sha256": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee"
+    }
+  },
+  "proof_sha256": "e689e3cd0a5278321075d8b120f02db5ae6c80408502e3e7e47972f593c26dba",
+  "static_sha256": "13e4d1cd4dd6de7c22bcb1e1a04630ab5da5a96df9170ef69a34adb702bee316",
+  "selectors_sha256": "58323190931f69522dc33ea542c0d215d8d9a2d92486004da31b6c51d20276be",
+  "whole_byte_inverse_exact_both": true,
+  "SafeBox_testfunctions": 23,
+  "SafeBox_literal_cases": 101,
+  "per_file_census": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "testfunctions": 32,
+      "literal_cases": 60
+    },
+    "tests/safebox/attestd/test_current_status_native_execution.py": {
+      "testfunctions": 12,
+      "literal_cases": 24
+    },
+    "tests/safebox/attestd/test_current_status_context.py": {
+      "testfunctions": 11,
+      "literal_cases": 77
+    }
+  },
+  "failed_selectors": [
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+  ],
+  "failed_literal_cases": 3,
+  "bridge_callers_exact_same_two_Native_functions": true,
+  "no_fake_fields_report_terminal_SHA_cleanup_or_product_change": true,
+  "MF_companion_Root_pending": true,
+  "next": "Root MF single FILE companion/Rule/ledger/HF+integrated delta review/qualification/commit/PG then ONLY actual failed3; 232PASS and original1/2/4/6 held. Formal54/wholephase/physicalauth/merge/deploy OPEN",
+  "HOLD": "Source2 author frozen; no additional edits or runtime without Root release"
+}

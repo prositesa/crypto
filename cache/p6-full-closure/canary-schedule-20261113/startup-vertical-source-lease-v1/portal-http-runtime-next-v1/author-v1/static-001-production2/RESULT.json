@@ -1,0 +1,50 @@
+{
+  "before": {
+    "src/trader_dash/security.py": "882112f72d605cb7a3e25af4da83d56c2ff980826ee3851954a1aa0036c0e19f",
+    "src/trader_dash/app.py": "26f58e8bb565f28808c07b342cdc7755a2888ee31b1aeb958c33f6a80a7a41cc"
+  },
+  "after": {
+    "src/trader_dash/security.py": "882112f72d605cb7a3e25af4da83d56c2ff980826ee3851954a1aa0036c0e19f",
+    "src/trader_dash/app.py": "26f58e8bb565f28808c07b342cdc7755a2888ee31b1aeb958c33f6a80a7a41cc"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "6fee41001092a6978de06e2903132b77aa613c3ef8b95d1676f7ea625d41acbd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "bd8f39c59dae48e51a9d7be47aae149c41cd6fb8d50f78aa98b9dccd2d952f6c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\author-v1\\static-001-production2\\mypy-cache",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "8aee81ca132727000bd25888a296f32e6fbf85de778ffb9febbd107ea24a353c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "status": "STATIC_REFUSAL"
+}

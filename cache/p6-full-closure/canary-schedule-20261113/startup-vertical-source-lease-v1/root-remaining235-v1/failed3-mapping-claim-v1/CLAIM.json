@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-13T20:37:47.622684+00:00",
+  "owner": "RootCodex01a1d35d-6f16/win-naji; source2 /root/p6_safebox_failure; Root exclusive Git/index/HF/MF",
+  "before": {
+    "tests/unit/service/test_brain_current_status.py": "3a11d113259fb264501e48ca9c3b82ac7145b9dee97bb2c6b0e4203dc47b312b",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "77c1f3653eb3ac68b98fa4dbad85bb77af035bb044000478dada17a4fefe09cc",
+    "src/trader_safebox/data/MANIFEST.toml": "872f4133097f7d413527ee3a628afc69179bf869e131fd132361252a3ce30fb0"
+  },
+  "actual_result": "9f1f8f2db4d3e99d317829d35dda5d7306b2ec13cc08ca7167a569a3056be2a5",
+  "actual_raw": "329b999422b1c28830bc159cfecd4d74791bf98da97b408053467a2d7b797fe4",
+  "scope": [
+    "Native test: import authoritative BrainReason; replace only incorrect bare CLI_ERROR value oracle with exact enum identity BrainReason.CLI_ERROR. Keep existing is-not-None/native terminal/EOF/FD/accounting/debt assertions.",
+    "Core test: existing retire_current_from_native bridge recognizes the two original decoder output/refused schemas. Existing two output SHA assertions unchanged under output branch. Refused branch exact type, empty supplied stdout/stderr, original read_output(row, []) verifies no descriptors/empty bytes. Same original Runner _current_report and Runtime.account_current_status, no fabricated fields or report.",
+    "Strengthen preflight refusal report checks with version_ok/auth_method None and authoritative exact reason; original signed_in None and all remaining assertions fixed.",
+    "Root only: replace the single existing Native-test FILE hash row in MANIFEST after final source, all 321 rows/kinds/PIN/INVARIANT/order/7 locks unchanged."
+  ],
+  "diagnosis": "Actual two postcleanup failures reached genuine terminal/EOF/closed HelperSession/debt release/Core report; only literal prefix oracle fails. Preflight actual no-grant/no-native/no-output refusal reaches bridge which wrongly indexes output-only SHA fields. Original Runner already accepts Refused and creates unknown authentication/version status. No product defect established.",
+  "fixed": "ALL product paths/protocol/schema/Root API/grants/permissions/deadlines/cleanup limits/old payloads and previous passing cases. No swallowing RuntimeRefusedError, fake SHA/terminal/cleanup, broadened expected exception, or passing232 replay.",
+  "next": "Source2 exact static, inverse/all-other-AST proof/census and frozen checkpoint -> Root one-row MF/review/commit/PG -> ONLY actual failed3. Formal54 and phase6/native/default/merge/deploy OPEN."
+}

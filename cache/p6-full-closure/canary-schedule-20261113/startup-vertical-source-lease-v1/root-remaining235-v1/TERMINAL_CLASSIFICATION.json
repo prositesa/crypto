@@ -1,0 +1,51 @@
+{
+  "head": "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7",
+  "tree": "9d88d7daadb893a1ccd3a1802bb85b035813318a",
+  "actual_result_sha256": "9f1f8f2db4d3e99d317829d35dda5d7306b2ec13cc08ca7167a569a3056be2a5",
+  "exit": 1,
+  "outcomes": {
+    "failed": 3,
+    "passed": 232
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "failures": [
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]",
+      "kind": "failed",
+      "fingerprint": "f73426338b294104538638a55f90f18a6a3aca0321bf672201c8c490db76d71d",
+      "lines": [
+        "E                   AssertionError: assert 'PROV.CLI_ERROR' == 'CLI_ERROR'",
+        "E",
+        "E                     - CLI_ERROR",
+        "E                     + PROV.CLI_ERROR",
+        "E                     ? +++++"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+      "kind": "failed",
+      "fingerprint": "f73426338b294104538638a55f90f18a6a3aca0321bf672201c8c490db76d71d",
+      "lines": [
+        "E                   AssertionError: assert 'PROV.CLI_ERROR' == 'CLI_ERROR'",
+        "E",
+        "E                     - CLI_ERROR",
+        "E                     + PROV.CLI_ERROR",
+        "E                     ? +++++"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+      "kind": "failed",
+      "fingerprint": "f96cd344afcb1a13218dba2083353bf92c77027e402ff43c080a17b9021f60c2",
+      "lines": [
+        "E       KeyError: 'stdout_sha256'",
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CLEANUP_UNCONFIRMED"
+      ]
+    }
+  ],
+  "formal54_started": false,
+  "formal_condition_met": false,
+  "disposition": "STOP; original complete bounded235 result preserved; same SafeBox owner diagnosis required. No automatic source/oracle/product/timeout changes, no replay of passing232.",
+  "older243": "Still INTERRUPTED/UNQUALIFIED/INCOMPLETE with strict summary absent; this different completed235 scope does not replace its status."
+}

@@ -1,0 +1,16 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:4523:13
+     |
+4521 |           "condition_neutralized": (
+4522 |               "def _require(*, condition: bool) -> None:\n    if not condition:",
+4523 | /             "def _require(*, condition: bool) -> None:\n    condition = True\n    "
+4524 | |             "if not condition:",
+     | |_______________________________^
+4525 |           ),
+4526 |           "frame_replaced": (
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

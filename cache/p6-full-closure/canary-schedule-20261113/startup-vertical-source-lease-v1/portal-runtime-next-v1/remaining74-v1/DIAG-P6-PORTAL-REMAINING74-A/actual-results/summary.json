@@ -1,0 +1,55 @@
+{
+ "label": "DIAG-P6-PORTAL-REMAINING74-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows"
+ ],
+ "started_utc": "2026-11-13T20:42:53.698062+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 213476,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.8,
+   "tail": "{\"files\": 2540, \"directories\": 204, \"skipped\": 0}",
+   "files": 2540,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 24.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 73
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows",
+      "kind": "failed",
+      "fingerprint": "1efa1891330838716738612a92de932a41876e102e0c9c7cefd83a0150417b8c",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'frame size'",
+       "E         Actual message: 'invalid message'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+from pathlib import Path
+import ast,hashlib,json
+R=Path(r'C:/Users/NSDAA/CRYPTO');W=R/'.claude/worktrees/p6-portal-core-ipc';E=R/'.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-runtime-next-v1/remaining74-v1/failed-cap1-repair-v1';p=W/'tests/unit/brain/test_adminwire.py';before=p.read_bytes();sha=lambda v:hashlib.sha256(v).hexdigest();assert sha(before)=='a6b228be5c3c1b9789143423fa4d20a579340c48e18b58d2bcd497958cf4ae07';text=before.decode('utf-8')
+for value in ('^frame size refused$','^invalid message$'):
+ old='match="'+value+'"';new='match=r"'+value+'"';assert text.count(old)==1;text=text.replace(old,new,1)
+after=text.encode('utf-8');assert ast.dump(ast.parse(before.decode('utf-8')),include_attributes=False)==ast.dump(ast.parse(text),include_attributes=False);assert p.read_bytes()==before;p.write_bytes(after);(E/'AFTER_RAW_REGEX.py').write_bytes(after)
+script=(R/'_wf/codex-01a187fc/static_portal_cap_source1_20261113.py').read_text(encoding='utf-8').replace('a6b228be5c3c1b9789143423fa4d20a579340c48e18b58d2bcd497958cf4ae07',sha(after)).replace("E/'static-001'","E/'static-002'");out=R/'_wf/codex-01a187fc/static_portal_cap_source1_v2_20261113.py';out.write_text(script,encoding='utf-8',newline='\n');print(json.dumps({'before':sha(before),'after':sha(after),'constant_AST_held':True},indent=2))

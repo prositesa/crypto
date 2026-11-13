@@ -1,0 +1,61 @@
+{
+  "refusal_sha256": "e23f27df0b42d99de4561b342a103367699b3fac81dd1d912f8db79546983104",
+  "adapters": [
+    {
+      "predecessor": "portal_architecture_static2_20261113.py",
+      "predecessor_sha256": "4ec2c3e7f0cadb5e4467f11486f9faaa0e7da33ca059ab2af68b3c093a739ab8",
+      "derived": "portal_architecture_repair_static1_20261113.py",
+      "derived_sha256": "74be7a1843d2f9369fd67e3cb63179a5c37b1d888f872888d6189a51ac414953",
+      "edits": [
+        [
+          "root-architecture-client-v1'",
+          "root-architecture-client-v1/review-repair-v1'"
+        ],
+        [
+          "names = ['tests/architecture/rules/scope_portal.py', 'tests/architecture/test_tripwires.py']",
+          "names = ['tests/architecture/test_tripwires.py']"
+        ]
+      ],
+      "whole_byte_inverse_exact": true
+    },
+    {
+      "predecessor": "portal_core_architecture_ast_controls_linux_20261113.py",
+      "predecessor_sha256": "57fbb37b12f589874469997f6f91033b622ed8beb2553891bcd0551d6d657325",
+      "derived": "portal_core_architecture_repair_ast_controls_linux_20261113.py",
+      "derived_sha256": "95be95ab2ed6d41a5f96867259d8a61eb8434a901e1438a14391e6534c44f93d",
+      "edits": [
+        [
+          "len(set(faults)) == 16",
+          "len(set(faults)) == 19"
+        ]
+      ],
+      "whole_byte_inverse_exact": true
+    },
+    {
+      "predecessor": "run_portal_core_architecture_ast_controls_20261113.py",
+      "predecessor_sha256": "22e688bd11ee08b8167b29e8fb2d5ba478f00f747b33ccf1620e57d3a17f7e7d",
+      "derived": "run_portal_core_architecture_repair_ast_controls_20261113.py",
+      "derived_sha256": "f8c67e35172b640ecb022fb5ab2ddd2080de4b20056ea57b4749fdada3a55df7",
+      "edits": [
+        [
+          "root-architecture-client-v1'",
+          "root-architecture-client-v1/review-repair-v1'"
+        ],
+        [
+          "portal_core_architecture_ast_controls_linux_20261113.py",
+          "portal_core_architecture_repair_ast_controls_linux_20261113.py"
+        ],
+        [
+          "static-002/RESULT.json",
+          "static-001/RESULT.json"
+        ],
+        [
+          "'--name', 'p6-portal-core-' + sys.argv[1]",
+          "'--name', 'p6-portal-core-review-' + sys.argv[1]"
+        ]
+      ],
+      "whole_byte_inverse_exact": true
+    }
+  ],
+  "portal_source_W_unchanged": true
+}

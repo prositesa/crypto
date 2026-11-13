@@ -1,0 +1,119 @@
+{
+  "utc": "2026-11-13T20:09:55.843294+00:00",
+  "status": "SOURCE_ONLY_C0_PORTAL_ARCH01_CLOSED_FINAL9_COMMITTED_IDENTITY_PENDING",
+  "reviewer": "/root/p6_acceptance_audit; nonauthor of this Root architecture repair",
+  "checkpoint": {
+    "relative_path": "portal-runtime-next-v1/root-architecture-client-v1/review-repair-v1/final-source-v1",
+    "sha256": "985cb97fcaf12a3b5bcb4e4c4f390bd140f3247e02c5221ccf77f8b2b5ee1652",
+    "proof_sha256": "e74c9da814a6e03b1380e0a3e5e42f40a374848a302678a1f807d9a5776a7549",
+    "byte_delta_sha256": "d5f9b13c8f278293768762d4042e4a04d312609dce4f653ee14302db8877bd0c",
+    "static1_reported_PASS_sha256": "b081b3fc1b2264f4e244cd0c242f13fd94917679a8cc39e10d43f57e14e86d7e",
+    "original_pure_AST_positive_plus19_reported_sha256": "bf9bfd53d057683142c71c410f81cdbed53734e016067407ea8821a5cbd9d34e",
+    "selectors_sha256": "c0c3096a8c30462365c189b3e8c33a8146a5fd166fb459c6d07c209d2dd53d62"
+  },
+  "bounded_scope": "Only exact PORTAL-ARCH01 three source witnesses from retained da7fa995. Source2 original review and stable seven production/test inputs reused. No new grant/product/API/auth/role/limit change. Final integrated nine-input commit identity not yet supplied.",
+  "closed_finding": {
+    "id": "PORTAL-ARCH01",
+    "source_disposition": "CLOSED_SOURCE_ONLY",
+    "guard_neutralization": {
+      "refs": [
+        "tests/architecture/test_tripwires.py:4146",
+        "tests/architecture/test_tripwires.py:4151"
+      ],
+      "assessment": "Actual _require FunctionDef, signature and entire body are compared by normalized stdlib AST against its original fail-closed definition. Extra condition=True cannot remain alongside a merely-present original statement."
+    },
+    "frame_replacement": {
+      "refs": [
+        "tests/architecture/test_tripwires.py:4245",
+        "tests/architecture/test_tripwires.py:4271",
+        "tests/architecture/test_tripwires.py:4433"
+      ],
+      "assessment": "Each actual native_query/message/frame assignment must be the exact original direct read-body assignment and its target must be the sole Name Store/Del for that identifier across the module. Same-name arg/global/nonlocal are refused. The frame overwrite witness introduces a second Store and is refused; assignment, augmented assignment, destructuring, NamedExpr and deletion that contain Name Store/Del cannot bypass that finite predicate."
+    },
+    "failure_cleanup": {
+      "refs": [
+        "tests/architecture/test_tripwires.py:4408",
+        "tests/architecture/test_tripwires.py:4419"
+      ],
+      "assessment": "The actual outer read failure ExceptHandler is normalized-AST equal to the original BaseException primary handler, including awaited original _finish, secondary cause and bare rethrow. A mere present unawaited Call no longer satisfies it."
+    },
+    "controls": {
+      "refs": [
+        "tests/architecture/test_tripwires.py:4484",
+        "tests/architecture/test_tripwires.py:4521"
+      ],
+      "new3_payloads": [
+        {
+          "fault": "cleanup_unawaited",
+          "before_literal": "                await self._finish(writer, endpoint)",
+          "after_literal": "                self._finish(writer, endpoint)",
+          "changed_source_sha256": "feff2df09c2c19b5cce514c01947690817467b11633d4ce9bd2592fe2db93bfb",
+          "parseable": true,
+          "reviewer_execution": false
+        },
+        {
+          "fault": "condition_neutralized",
+          "before_literal": "def _require(*, condition: bool) -> None:\n    if not condition:",
+          "after_literal": "def _require(*, condition: bool) -> None:\n    condition = True\n    if not condition:",
+          "changed_source_sha256": "2c9ac99d452013b7cced3ab654db69a1e020c2c679a8b249831f92e03d9146e5",
+          "parseable": true,
+          "reviewer_execution": false
+        },
+        {
+          "fault": "frame_replaced",
+          "before_literal": "frame = aw.encode_request(message)",
+          "after_literal": "frame = aw.encode_request(message)\n        frame = b\"FOREIGN_FRAME_DATA\"",
+          "changed_source_sha256": "e646bbf7e67d9ee1384b0ea5907e6fc3fede672d1c12244667c8ca61881142d1",
+          "parseable": true,
+          "reviewer_execution": false
+        }
+      ],
+      "all_original16_payloads_and_control_AST_exact_after_only_new3_removal": true,
+      "actual_cached_x86_result_reused": "Owner reports original scanner/real conftest/actual predicate positive plus19 mutants callbacks normal-return in bf9bfd53. This is pure AST execution only, not pytest or product runtime. Reviewer read/checked payloads and did not execute them.",
+      "literal_pytest_cases": 20,
+      "pytest_cases_UNRUN": true
+    }
+  },
+  "independent_preservation": {
+    "whole_byte_inverse_to_dc963_exact": true,
+    "whole_module_AST_inverse_exact": true,
+    "exact_old_raw_prefix_before_new_portal_definitions": true,
+    "retained_original129_definitions": "Prior 0285 independent preservation reused; this delta changes none of those definitions.",
+    "changed_previously_new_portal_definitions": [
+      "_assert_portal_core_roles",
+      "_assert_portal_core_cleanup",
+      "_assert_portal_core_network_context",
+      "test_portal_core_import_grant_cannot_admit_a_changed_native_context"
+    ],
+    "added_definitions": [
+      "_assert_portal_core_frame_provenance",
+      "_portal_core_single_local_binding"
+    ],
+    "scope4e099_clientccc57_held": true,
+    "old16_ast_exact_after_only_new3_removed": true
+  },
+  "current_named_source9_before_after_held": {
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "tests/architecture/test_tripwires.py": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  },
+  "prior_evidence_preserved": {
+    "finding_sha256": "da7fa995b067fefb985eaa566e9c966faee54dad329e85007da5bcfcf475bc9c",
+    "repair3_SOURCE_C0_sha256": "7494eb80a8579d0bdaf87785acc51746e038ce97305397eb501879327d596108",
+    "stable_source_review_sha256": "ed827667274ac037149f069caa65650aba417117e07a276590b205290fd2aa23",
+    "initial_architecture2_checkpoint_sha256": "c7b94b2455bfc1eda44836a12529b66a4f614b0d28b6867e09381287cf8733aa"
+  },
+  "limits": [
+    "Finite selected guard/provenance/cleanup witnesses, not proof against every arbitrary AST edit, all-heap mutation or alternate program. Current source ccc57 independently reviewed unchanged.",
+    "No reviewer helper/scanner/module extraction or execution, product imports, tests/static rerun/native/Git/HANDOFF/source edits. Only evidence JSON written.",
+    "All new pytest controls and original current authoritative gates, actual native1001/1002 factory/peer/Linux/router/HTTP/TLS/SSE/default/release/verified merge/fullPhase6 remain open.",
+    "Final same integrated batch seal requires Parent verified final committed H/T/count and exact named9 source entries after its ordinary dependency join. Existing source-only reviews are reusable if those nine blobs remain exact."
+  ],
+  "new_findings": []
+}

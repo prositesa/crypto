@@ -1,0 +1,28 @@
+{
+  "head": "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7",
+  "tree": "9d88d7daadb893a1ccd3a1802bb85b035813318a",
+  "source_sha256": "77c1f3653eb3ac68b98fa4dbad85bb77af035bb044000478dada17a4fefe09cc",
+  "actual_result_sha256": "922802c0aa74b24173f64b2d10d2a6bc426bc55bd885da0a5461210cba4c8835",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "passed": 2
+  },
+  "exit": 0,
+  "unconditional_subject_oracles_after_actual_execute": [
+    "assert rig.granted.is_set()",
+    "assert type(rig.pipes.native) is transport.HelperSession",
+    "assert len(rig.requests) == 1"
+  ],
+  "oracle_lines": [
+    1070,
+    1071,
+    1072
+  ],
+  "oracles_qualified_by_actual_two_case_pass_and_exact_frozen_controlflow": true,
+  "inference_boundary": "A PASS executes the three direct fixture assertions in each selected case; this is fixture grant/native HelperSession/one-request evidence, no physical Root permission or real-account authentication.",
+  "actual_before_cleanup_notes": [],
+  "fixed_observer_failure_note_lines": [],
+  "no_selected_frame_override": true,
+  "unchanged_cleanup_fault_budget": 50,
+  "scope": "EXACT_FAILED2_FIXTURE_SUBJECT_ONLY_NO_SOLE_LATENCY_CAUSE_OR_PHASE_ACCEPTANCE"
+}

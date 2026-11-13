@@ -1,0 +1,91 @@
+{
+  "utc": "2026-11-13T20:42:36.931369+00:00",
+  "status": "FROZEN_FAILED3_MAPPING_SOURCE2_STATIC_PASS_RUNTIME_REQUIRED",
+  "claim_commit": "797692fc3a15bff956e090a08d171e5b4a269713",
+  "claim_sha256": "67f40ed0bc0c85424b574a49103c04dcfdab7e7e357bd601b41d20c58fcea45c",
+  "before": {
+    "tests/unit/service/test_brain_current_status.py": "3a11d113259fb264501e48ca9c3b82ac7145b9dee97bb2c6b0e4203dc47b312b",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "77c1f3653eb3ac68b98fa4dbad85bb77af035bb044000478dada17a4fefe09cc"
+  },
+  "after": {
+    "tests/unit/service/test_brain_current_status.py": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee"
+  },
+  "whole_byte_inverse_exact_both": true,
+  "all_other_definitions_source_AST_exact": true,
+  "Native_original_asserts_ordered_AST_exact_except_declared_stricter_reason_enum": true,
+  "Native_preflight3_unknown_field_assertions_added": true,
+  "Native_finally_and_original_native_EOF_FD_slot_debt_currentness_oracles_exact": true,
+  "Core_existing_decoder_client_report_runtime_consumer_statements_source_exact": true,
+  "Core_output_SHA_assert_AST_exact_under_output_branch": true,
+  "Core_refused_mapping": "exact closed refused type+both empty supplied bytes+ORIGINAL runner_current.read_output(row,[]) verifies refusal/no output; SAME original AccountStatusClient._current_report and SAME runtime.account_current_status; no fake fields/report/cleanup",
+  "Core_helper_callers_before_after": [
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+  ],
+  "current_global_symbol_files": [
+    "tests/safebox/attestd/test_current_status_native_execution.py",
+    "tests/unit/service/test_brain_current_status.py"
+  ],
+  "all_original_casecounts_and_literal_parametrize_names_held": true,
+  "SafeBox_total": {
+    "testfunctions": 23,
+    "literal_cases": 101
+  },
+  "per_file_census": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "testfunctions": 32,
+      "literal_cases": 60
+    },
+    "tests/safebox/attestd/test_current_status_native_execution.py": {
+      "testfunctions": 12,
+      "literal_cases": 24
+    },
+    "tests/safebox/attestd/test_current_status_context.py": {
+      "testfunctions": 11,
+      "literal_cases": 77
+    }
+  },
+  "failed_selectors": [
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+  ],
+  "failed_literal_cases": 3,
+  "all_fixed_source_dependencies_before_after": {
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_execution.py": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "tests/unit/brain/test_current_status_control_worker.py": "61583ef581e3b58632b7f3feb4d2cd448632a61cb3af4cd52c0271cc346db799",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader_safebox/data/MANIFEST.toml": "872f4133097f7d413527ee3a628afc69179bf869e131fd132361252a3ce30fb0"
+  },
+  "production_schema_reason_prefix_deadlines_budgets_payload_changes": false,
+  "new_noqa_or_lint_waiver": false,
+  "actual_remaining235_preserved": {
+    "ROOT": "9f1f8f2db4d3e99d317829d35dda5d7306b2ec13cc08ca7167a569a3056be2a5",
+    "raw_sha256": "329b999422b1c28830bc159cfecd4d74791bf98da97b408053467a2d7b797fe4",
+    "receipt_sha256": "8d56ec3502e532527f557d29aed07f88ba5cf0b12f246545165700700b47be61",
+    "outcomes": {
+      "passed": 232,
+      "failed": 3
+    },
+    "interpretation": "exact wrong prefix oracle2; closed Refused schema mapped through output-only fixture SHA key1, then original Runtime retains unretired debt. No earlier failure relabeled or product defect established."
+  },
+  "prior_passes": "newpipe1/subjectcleanup2/Core4/healthy6 retained exact earlier sources, no replay by author",
+  "static_result_sha256": "13e4d1cd4dd6de7c22bcb1e1a04630ab5da5a96df9170ef69a34adb702bee316",
+  "MF_companion": "Root only existing Native FILE row77c1->46118, original872f preserved by author, all321/kinds/order/PIN/INVARIANT/7locks fixed",
+  "author_effects": "only2 claimed tests+ignored evidence/workflow; no product imports/pytest/Docker/native/Git/HF/index/MF",
+  "next": "Root MF single FILE companion/Rule/ledger/HF+integrated delta review/qualification/commit/PG then ONLY actual failed3; 232PASS and original1/2/4/6 held. Formal54/wholephase/physicalauth/merge/deploy OPEN"
+}

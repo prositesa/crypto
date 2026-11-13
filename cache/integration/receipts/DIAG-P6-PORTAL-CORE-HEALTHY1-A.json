@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-core-ipc-healthy1",
+ "label": "DIAG-P6-PORTAL-CORE-HEALTHY1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-PORTAL-CORE-HEALTHY1-A",
+  "--",
+  "tests/unit/dash/test_core.py::test_original_core_projection_read_reaches_native_portal_client_without_mutation"
+ ],
+ "before": {
+  "utc": "2026-11-13T20:24:54Z",
+  "head": "45c3b662e4a51bcb9f3d79473f03eef01546c124",
+  "tree": "c8f9526d05a6b4526722b7cc410c15c07a9ba094",
+  "status_porcelain": [],
+  "tracked_files": 2539,
+  "tracked_index_sha256": "f7bb892771876d33f62ad086b0b7d2f99b448eed8a746b50965f169188e1c0f4"
+ },
+ "after": {
+  "utc": "2026-11-13T20:25:42Z",
+  "head": "45c3b662e4a51bcb9f3d79473f03eef01546c124",
+  "tree": "c8f9526d05a6b4526722b7cc410c15c07a9ba094",
+  "status_porcelain": [],
+  "tracked_files": 2539,
+  "tracked_index_sha256": "f7bb892771876d33f62ad086b0b7d2f99b448eed8a746b50965f169188e1c0f4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-PORTAL-CORE-HEALTHY1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

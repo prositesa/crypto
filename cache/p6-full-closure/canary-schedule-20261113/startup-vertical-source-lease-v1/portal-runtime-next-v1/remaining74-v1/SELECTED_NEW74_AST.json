@@ -1,0 +1,231 @@
+[
+  {
+    "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_golden_is_tagged_and_bare_status_stays_legacy",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 349,
+    "function_AST_sha256": "ef32ebc77be476a853502396cdacbcfdac55cea4b2ab975637ab1602409d68a2",
+    "source_sha256": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3"
+  },
+  {
+    "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_dates_roundtrip_json_without_changing_legacy_pack",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 362,
+    "function_AST_sha256": "96344791712e49ba456697b169513d820ea32470de28445f6e00a7b1607e8934",
+    "source_sha256": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3"
+  },
+  {
+    "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_request_rejects_mixed_or_coerced_fields",
+    "literal_cases": 10,
+    "parameters": [
+      {
+        "names": [
+          "attack"
+        ],
+        "literal_rows": 10
+      }
+    ],
+    "function_line": 391,
+    "function_AST_sha256": "bb70405e3565e8b02eb4d5ee9ec9920958500ace65f01008a454c822bc4d1bc5",
+    "source_sha256": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3"
+  },
+  {
+    "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_reply_revalidates_nested_native_scope_before_dump",
+    "literal_cases": 8,
+    "parameters": [
+      {
+        "names": [
+          "attack"
+        ],
+        "literal_rows": 8
+      }
+    ],
+    "function_line": 415,
+    "function_AST_sha256": "f9fb40347c8b614d32f858b22db145ce2c5dbbfa029440bd5610088c5e803777",
+    "source_sha256": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3"
+  },
+  {
+    "selector": "tests/unit/brain/test_adminwire.py::test_private_projection_envelope_cap_refuses_instead_of_truncating_rows",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 437,
+    "function_AST_sha256": "b360e38f3f56e8d694c742f61385fe6c4041e85295c9aa79fc6b08900b4f7176",
+    "source_sha256": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_original_projection_source_substitution_never_runs_and_restores_healthy",
+    "literal_cases": 4,
+    "parameters": [
+      {
+        "names": [
+          "target"
+        ],
+        "literal_rows": 4
+      }
+    ],
+    "function_line": 158,
+    "function_AST_sha256": "9441b91d33415ab64dbed53654b8112887fee91803703b76d6ce165286037d2e",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_projection_binding_rejects_different_actual_owners_and_duplicate_binding",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": [
+          "owner"
+        ],
+        "literal_rows": 2
+      }
+    ],
+    "function_line": 187,
+    "function_AST_sha256": "fc7161785b87d3dbf3e7bd225c3affd1d67be0082cc9c351d5667ba5ae9814e1",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_actual_core_refuses_stale_or_cross_scoped_original_queries_without_mutation",
+    "literal_cases": 4,
+    "parameters": [
+      {
+        "names": [
+          "change"
+        ],
+        "literal_rows": 4
+      }
+    ],
+    "function_line": 213,
+    "function_AST_sha256": "32c55b4c5699c6a27862bed5e10782c0ac5fe9a53e95903c704566720031200e",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_changed_endpoint_after_actual_connect_refuses_before_private_dispatch",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 250,
+    "function_AST_sha256": "7546083f3c82dd04119a4f92eb6acfbdfcc5aeaf7d65e3133678f6679d0bcd6e",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_native_peer_uid_is_measured_after_original_protected_path_check",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 278,
+    "function_AST_sha256": "9f7abd4d5f0d5763449b967aed1530851559c40b501cb99502e68dffeeb3516a",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_closed_native_reply_correlation_and_frame_boundaries_refuse",
+    "literal_cases": 5,
+    "parameters": [
+      {
+        "names": [
+          "attack"
+        ],
+        "literal_rows": 5
+      }
+    ],
+    "function_line": 316,
+    "function_AST_sha256": "9235f9f9c426fa256a28fd3d51f863657f0ab4cc6aa8e533b189958e605cb761",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_actual_client_cancellation_joins_original_owned_cleanup_and_closes_directories",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 353,
+    "function_AST_sha256": "92d7d43b2051431924e5be6a4b43d408b94736b4760a034ed897675b3527cff4",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_client_original_primary_survives_actual_cleanup_secondary_and_latches_hold",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 404,
+    "function_AST_sha256": "d0ce76bb49b8babc78d6ddb1126d0fe563c38002c72480211458ae749208f38f",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_all_captured_instance_delegates_refuse_before_foreign_call_and_restore_native_read",
+    "literal_cases": 8,
+    "parameters": [
+      {
+        "names": [
+          "target"
+        ],
+        "literal_rows": 8
+      }
+    ],
+    "function_line": 477,
+    "function_AST_sha256": "66211effc5748c13f88d8b8f2a7df30e98aed33b0f668f5fc7ace878c15b5c49",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_declared_field_code_changed_after_binding_refuses_before_call_and_restores_healthy",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": [
+          "field_name"
+        ],
+        "literal_rows": 2
+      }
+    ],
+    "function_line": 544,
+    "function_AST_sha256": "863591018f75acbc19c536bbf4d96d8aa09257e2148c86dc5c907a5151948324",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_declared_origin_rejects_code_changed_before_constructor_and_binding",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": [
+          "field_name"
+        ],
+        "literal_rows": 2
+      }
+    ],
+    "function_line": 631,
+    "function_AST_sha256": "122352e02021c76bec891759851096002ff59250c25bf55a7993c99db7ad6069",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/unit/dash/test_core.py::test_declared_field_namespace_binding_refuses_before_foreign_call_and_restores_healthy",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": [
+          "binding"
+        ],
+        "literal_rows": 2
+      }
+    ],
+    "function_line": 655,
+    "function_AST_sha256": "26e60f64e6dd1396389c2c59f6432782b33583417176afb73f3d3e09002776dd",
+    "source_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459"
+  },
+  {
+    "selector": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+    "literal_cases": 1,
+    "parameters": [],
+    "function_line": 4438,
+    "function_AST_sha256": "ef8ba340fee642fb8ea723ab94b6f8b83fc2cf66f2ff2758de4430ce75cc80ec",
+    "source_sha256": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  },
+  {
+    "selector": "tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context",
+    "literal_cases": 19,
+    "parameters": [
+      {
+        "names": [
+          "fault"
+        ],
+        "literal_rows": 19
+      }
+    ],
+    "function_line": 4489,
+    "function_AST_sha256": "dd4f53dd93a66601d22db197188da8ccb22c55c567bffb123a6b16f54a8d65aa",
+    "source_sha256": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  }
+]

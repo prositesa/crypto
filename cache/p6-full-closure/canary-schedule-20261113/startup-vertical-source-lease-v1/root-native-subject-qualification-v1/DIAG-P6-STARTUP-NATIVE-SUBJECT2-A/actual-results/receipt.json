@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-native-subject2",
+ "label": "DIAG-P6-STARTUP-NATIVE-SUBJECT2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-NATIVE-SUBJECT2-A",
+  "--",
+  "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup"
+ ],
+ "before": {
+  "utc": "2026-11-13T20:12:56Z",
+  "head": "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7",
+  "tree": "9d88d7daadb893a1ccd3a1802bb85b035813318a",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "7ac40082c457698031c1933f048802a27ca592be1db1550e69967f901fa1ad04"
+ },
+ "after": {
+  "utc": "2026-11-13T20:13:48Z",
+  "head": "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7",
+  "tree": "9d88d7daadb893a1ccd3a1802bb85b035813318a",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "7ac40082c457698031c1933f048802a27ca592be1db1550e69967f901fa1ad04"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-STARTUP-NATIVE-SUBJECT2-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

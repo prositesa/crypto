@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-failed3-map-a",
+ "label": "DIAG-P6-STARTUP-FAILED3-MAPPING-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-FAILED3-MAPPING-A",
+  "--",
+  "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+  "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+ ],
+ "before": {
+  "utc": "2026-11-13T20:49:28Z",
+  "head": "8fb909673c07d0307fdc737ac0e1b7f829c3f4c5",
+  "tree": "112b93c81300ecf6ed35425dfb44ea42fcd4ebe5",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "b7fcf63866405a0c436f043507381f2359e212ec6d3996605614626f9368e10f"
+ },
+ "after": {
+  "utc": "2026-11-13T20:50:13Z",
+  "head": "8fb909673c07d0307fdc737ac0e1b7f829c3f4c5",
+  "tree": "112b93c81300ecf6ed35425dfb44ea42fcd4ebe5",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "b7fcf63866405a0c436f043507381f2359e212ec6d3996605614626f9368e10f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-STARTUP-FAILED3-MAPPING-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,129 @@
+{
+  "utc": "2026-11-13T20:15:06.388855+00:00",
+  "status": "SOURCE_ONLY_C0",
+  "independent_integrated_source_review": "CLOSED_FOR_EXACT_NINE_INPUTS",
+  "open_source_findings": 0,
+  "reviewer": "/root/p6_acceptance_audit; nonauthor of the nine inputs in this same integrated portal batch",
+  "goal": "Original Core private read projection through the existing portal-only native Core Unix ABI/client/factory and its finite architecture registration, including exact declared-origin/instance-delegate and architecture control-flow repairs.",
+  "subject": {
+    "head": "45c3b662e4a51bcb9f3d79473f03eef01546c124",
+    "tree": "c8f9526d05a6b4526722b7cc410c15c07a9ba094",
+    "tracked_count": 2539,
+    "count_provenance": "Root verified Git metadata receipt only; no protected bootstrap path stat/read/hash",
+    "parents": [
+      "651d964fe2d60092dbbccfeb5d47c1be8efea886",
+      "0c6aee68b3ae222a573e6b6302e2ed13b30fc5a7"
+    ],
+    "source_receipt_relative_path": "portal-runtime-next-v1/dependency-current193-subject-v1/RESULT.json",
+    "source_receipt_sha256": "3075eed6f34268da08a7fccf326c42ce7b3a115dd5343541e5b285db067838cc",
+    "ordinary_join": "Exact Current1930c6a joined into651d; Root reports only docs3 plus manifest/two dependency tests changed; all reviewed nine bytes unchanged. Remote verification and W-clean supplied by parent, not inferred from this source-only review.",
+    "root_attests_all9physical_and_committed_exact": true,
+    "git_commands_run_by_reviewer": false
+  },
+  "source9_before": {
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "tests/architecture/test_tripwires.py": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  },
+  "source9_after": {
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe",
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_dash/core.py": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec",
+    "tests/unit/brain/test_adminwire.py": "ff01a680543643740692429ed0966cd1dfb7242e42884330471bdaedea3993a3",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "tests/architecture/test_tripwires.py": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221"
+  },
+  "immutable_reviewed_snapshots_all_exact": true,
+  "derived_git_blob_ids_from_exact_worktree_bytes": {
+    "src/trader/sys/service/brain_admin.py": "9b963e19d899f69b8487aae99ecea55af370f39b",
+    "src/trader/sys/service/brain_portal_view.py": "954fed1570854064bb1f253eec5d3f66a26ae274",
+    "src/trader/sys/service/brain.py": "d3530641cd12796b54c7a8fc81893084fa509f90",
+    "src/trader_domain/brain_adminwire.py": "d7c85903d680a731967c833ab14de6a956bf5199",
+    "src/trader_dash/core.py": "4ba13e3885d2e520652d20d0f4e13125bf07b582",
+    "tests/unit/brain/test_adminwire.py": "86dfd1e5997e5ceb8dc4a1d64a954d9abe5a212d",
+    "tests/unit/dash/test_core.py": "e2acefa5165cff0a795d13002401f8ae510f8eb5",
+    "tests/architecture/rules/scope_portal.py": "7c3aed47c1a03a02475b64e0640b8b0da73e27bf",
+    "tests/architecture/test_tripwires.py": "bb5b1eab14c1ab699fd77652b68316b0b356df71"
+  },
+  "derived_blob_id_note": "Computed native Git object encoding from the nine exact physical byte strings without Git commands. Actual committed source equality is Root receipt all9physical_and_committed_exact, not a new independent Git tree enumeration.",
+  "effective6_before_after_held": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+  },
+  "answers_qualification": {
+    "sha256": "d4cce6873a5d7d48bf9426a8288527439171bf2c05506e31aaab05aeb2fc02fb",
+    "current_answers_sha256": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    "limits": "Real provider sign-ins/actual signed-in captures/canaries/L0-L1 probes remain BLOCKED until the named P7/P8 decision; no falseGREEN, UID/auth bypass or acceptance waiver. Source/API/model/role/limit scope unchanged."
+  },
+  "integrated_assessment": [
+    "Closed tagged private-portal/v1 v2 read/query echo reuses original strict fields and private JSON mode only; legacy37 codec cases/readerrev2/original _pack retained. No new public verb or caller DTO authority.",
+    "Original producer/runtime/files/journal/Clock owners and direct field helper declaration origin are joined in actual Admin consumption; all eight current instance delegates and two declared field producers checked before/after read. Original before-bind donor origin and restored healthy causal controls reviewed.",
+    "Actual client source remains one selected protected core.sock native Unix exchange: original actual UID1002/peerUID1001, path/FD and peer checks before private bytes, closed read family, correlation/query echo, exact EOF and owned failure/success/cancellation cleanup. Tester expected UID DATA is not production-role acceptance.",
+    "Root factory is the exact one import/one binder of BrainPortalProjection(runtime,settings_file) to original Admin after construction; old startup/canary/recovery/lifecycle order retained.",
+    "Finite two-row client grants match actual original scanner socket import/open_unix_connection and are identity-wired once; original scanner, HTTP7/Pair4 and old129 architecture definitions retained. Complete actual _require, sole consumed local stores and exact awaited failure-handler AST close the recorded control-flow witnesses."
+  ],
+  "finding_dispositions": [
+    {
+      "id": "PORTAL-IR01",
+      "status": "CLOSED_SOURCE_ONLY",
+      "receipt_sha256": "7494eb80a8579d0bdaf87785acc51746e038ce97305397eb501879327d596108"
+    },
+    {
+      "id": "PORTAL-IR02_including_prebind_declaring_origin",
+      "status": "CLOSED_SOURCE_ONLY",
+      "receipt_sha256": "7494eb80a8579d0bdaf87785acc51746e038ce97305397eb501879327d596108"
+    },
+    {
+      "id": "PORTAL-ARCH01_three_control_flow_witnesses",
+      "status": "CLOSED_SOURCE_ONLY",
+      "receipt_sha256": "f7cc9b98e141e71c72603bb40f78497d0a0ba69897686cc04a8513a03f9329c6"
+    }
+  ],
+  "reused_exact_review_evidence": {
+    "STABLE_SOURCE_REVIEW_V1.json": "ed827667274ac037149f069caa65650aba417117e07a276590b205290fd2aa23",
+    "SOURCE_FINDING_01_INSTANCE_DELEGATES.json": "6e1254ef2d2ff64d878b2e9ea04076ffad73dba2c63596e5b681ae778f08d656",
+    "SOURCE_FINDING_02_FIELD_HELPER_CODE.json": "0671437dba2fe98beb36ffaf13404ecf038b19eaf38820dd8a7aeab9018c6f88",
+    "SOURCE_FINDING_02_DECLARING_ORIGIN_SUPPLEMENT.json": "b5b493ec3e79877a234727a73fbfded0b2d58fca04d8631059ea4473af9a7957",
+    "REPAIR3_DELTA_SOURCE_REVIEW_V1.json": "7494eb80a8579d0bdaf87785acc51746e038ce97305397eb501879327d596108",
+    "ARCHITECTURE2_SOURCE_FINDING_01.json": "da7fa995b067fefb985eaa566e9c966faee54dad329e85007da5bcfcf475bc9c",
+    "ARCHITECTURE2_REPAIR_DELTA_SOURCE_REVIEW_V1.json": "f7cc9b98e141e71c72603bb40f78497d0a0ba69897686cc04a8513a03f9329c6"
+  },
+  "static_and_controls": {
+    "author5_initial_static_PASS_sha256": "a987bdf56bbfcb30a4772e206f1dcbd1fb7b944d00a7e534f22e7a53ae7eab00",
+    "repair3_static_PASS_sha256": "91554c97311fdc08ef1c30738f8072483654a2613d43df77f30494f85047dc8f",
+    "architecture2_static_PASS_sha256": "c8f5885c58a8bf74e401670396e462dce92e14da9a176787d4637e964956f559",
+    "architecture_repair1_static_PASS_sha256": "b081b3fc1b2264f4e244cd0c242f13fd94917679a8cc39e10d43f57e14e86d7e",
+    "architecture_reported_original_pure_AST_positive_plus19_sha256": "bf9bfd53d057683142c71c410f81cdbed53734e016067407ea8821a5cbd9d34e",
+    "reported_pure_AST_is_not_pytest_or_product_runtime": true,
+    "reviewed_codec_client_cases": {
+      "total": 92,
+      "old_legacy": 37,
+      "new_initial": 41,
+      "new_repair": 14,
+      "new_55_runtime_UNRUN": true
+    },
+    "architecture_new_pytest_cases": 20,
+    "architecture_pytest_UNRUN": true,
+    "private90_and_current_affected_gates": "PENDING; not accepted by this source review"
+  },
+  "authority_and_execution_debt": [
+    "This seals only independent source review for the exact H/T/nine byte inputs. It does not make DraftPR194 or Phase6 complete, merge-ready or operationally accepted.",
+    "Original current preGate at metadata2539, healthy-first, all new controls and required affected/Linux/native/phase gates remain Root next. No current gate result inferred from old component passes.",
+    "Actual Linux role1001/1002 factory/peer custody, paired-device HTTP/TLS/SSE/default lifecycle/release/deployment/verified merge/final train remain separate acceptance debt. No paid CLI/provider request or new grant is authorized.",
+    "Finite guards are not a recursive/all-heap or declaration-table/source-package tampering guarantee. Exact prior source changes and negative evidence remain preserved."
+  ],
+  "reviewer_actions": "Read/hash/stdlib AST and inverse evidence only. This final step rechecked nine exact physical/snapshot hashes and six effective pins before/after and the Root identity receipt. No Git, helper/product import/execution, tests, static reruns, native, docs/HANDOFF or source edits; only this final evidence file written."
+}

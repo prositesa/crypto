@@ -1,0 +1,13 @@
+{
+  "id": "NEW-E15-CF-02",
+  "group": "E15-NEW",
+  "fault": "PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620)",
+  "kind": "RUN",
+  "module": "trader.adapters.paper.venue",
+  "anchor": "            raise ValueError(\"Paper cannot accept a LIVE envelope\")\n",
+  "replacement": "            pass\n",
+  "killing": [
+    "tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core"
+  ],
+  "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+}

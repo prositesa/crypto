@@ -1,0 +1,16 @@
+{
+  "reviewer": "/root/postcommit_controls",
+  "scope": "Read only 12 additive wrapper lines and surrounding control order; no wrapper or product execution.",
+  "candidate_sha256": "7dbbc4bc0c66b7bc470bc2d74d3231cb5a5a3410d77af72ee0892ab7a9f17e1e",
+  "original_sha256": "1b79d3842fbecb99485deb47ac005df8f03c1cbac969e1de6fcadfe902a50388",
+  "disposition": "NO_CONCRETE_FINDING_BOUNDED_METADATA_ADVISORY",
+  "observations": [
+    "Exact full commit selector only; strips suffix before original literal AST lookup.",
+    "Original common path, identifier, unique function, FunctionDef, parametrize count and no kwargs validation precedes commit schema check.",
+    "New branch requires sole pytest.mark.parametrize with mode literal3 and records selected_id; continue skips only original schedule-specific schema checks.",
+    "Original reserved-request walk, full source capture/index/count/protected-name check, source and receipt pins, command/labels/defaultPG/flags and terminal exact assertion remain unchanged."
+  ],
+  "original_inverse": "12 additive lines removed restores entire original9068bytes exactly",
+  "runtime": "UNRUN",
+  "not_Root_acceptance": true
+}

@@ -1,0 +1,47 @@
+{
+  "utc": "2026-11-13T15:27:09.163627+00:00",
+  "sha256": "c6f6f44949ca7d80d4885af3c921117b6ab27895b0d4685f498c0668333a8985",
+  "AST_compile": "PASS_NO_EXECUTION",
+  "records": [
+    {
+      "name": "format_check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/execution/test_protection.py",
+        "-",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--stdin-filename",
+        "tests/unit/execution/test_protection.py",
+        "-",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    }
+  ],
+  "identity_unchanged": true
+}

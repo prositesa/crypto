@@ -1,0 +1,79 @@
+{
+  "commits": {
+    "TIMER": {
+      "head": "b2dddb79593f6fe4d8e189a865a31d8434b2ad79",
+      "parent": "c3c2bdd35332b80307650b87ee21ae2442ffb14c",
+      "only_staged_committed_path": "docs/HANDOFF.md",
+      "before_sha256": "96e57c4384d0d0abb31256dc202d0d30cebe0c352a81c1bad11000cd4abcada6",
+      "after_sha256": "b2f93fa76b586129ba0a5732a4e19d4fc85fa903c46ee29270728e4d7f6db211",
+      "preexisting_source_WIP_preserved_unstaged": false,
+      "status_before": "",
+      "status_after": ""
+    },
+    "STARTUP": {
+      "head": "ddad66ce82e827d58eacf5930a2a3cf5d447100f",
+      "parent": "d0aa01b33fd6d02bdb73cb912cfd9a48f24b07b7",
+      "only_staged_committed_path": "docs/HANDOFF.md",
+      "before_sha256": "d354e74c1405d9a8e1c827963ab03218540745787ffd2902180c6bd98e5cb74e",
+      "after_sha256": "48bd7fdba11baa9fe1a59b16911026dfef30e4bbe66540b33dadefeb361fbae1",
+      "preexisting_source_WIP_preserved_unstaged": true,
+      "status_before": "M src/trader/agent/brain/runtime.py\n M src/trader/sys/service/brain_status_current.py\n M src/trader/sys/service/brain_status_query.py\n M src/trader_harness/supervisor/control_worker.py\n M src/trader_safebox/attestd/accounts.py\n M src/trader_safebox/attestd/helper_client.py\n M src/trader_safebox/attestd/status_core_rpc.py\n M src/trader_safebox/attestd/status_current_wire.py\n M src/trader_safebox/attestd/status_execution.py\n M src/trader_safebox/attestd/status_identity_match.py\n?? src/trader/sys/service/brain_current_status.py\n?? tests/safebox/attestd/test_current_status_context.py\n?? tests/safebox/attestd/test_current_status_native_execution.py",
+      "status_after": "M src/trader/agent/brain/runtime.py\n M src/trader/sys/service/brain_status_current.py\n M src/trader/sys/service/brain_status_query.py\n M src/trader_harness/supervisor/control_worker.py\n M src/trader_safebox/attestd/accounts.py\n M src/trader_safebox/attestd/helper_client.py\n M src/trader_safebox/attestd/status_core_rpc.py\n M src/trader_safebox/attestd/status_current_wire.py\n M src/trader_safebox/attestd/status_execution.py\n M src/trader_safebox/attestd/status_identity_match.py\n?? src/trader/sys/service/brain_current_status.py\n?? tests/safebox/attestd/test_current_status_context.py\n?? tests/safebox/attestd/test_current_status_native_execution.py"
+    },
+    "MAIN": {
+      "head": "99c99a8c06bc5fb3a0127d06bc96e52791914cd7",
+      "parent": "5e3edd7d6135eb2e35a06e9f6e2da688900dd541",
+      "only_staged_committed_path": "docs/HANDOFF.md",
+      "before_sha256": "5e0defbf1be97b41127bb6141b32ad00878d30c861f69c9bf8673c73f25e9a01",
+      "after_sha256": "174dff74f41fc07f733ec13a3fca452a612374bdfe6a628b66b131dc9fefdebe",
+      "preexisting_source_WIP_preserved_unstaged": false,
+      "status_before": "",
+      "status_after": ""
+    }
+  },
+  "PR192_open_draft_verified_head": "b2dddb79593f6fe4d8e189a865a31d8434b2ad79",
+  "timer_source8_sha256_before_after_exact": {
+    "src/trader/agent/brain/budget.py": "b24c0e346648dd309bb7c40274ac4946e6cca66b3599fe3a3fb60e879a7c567a",
+    "src/trader/agent/brain/canary_schedule_history.py": "884282bd4cb40d64a1f3d7277e2720021cbce82cb1860077fc8a6125ada41d0d",
+    "src/trader/sys/service/brain_canary_schedule.py": "2c3ed73bc31458e4c7843de5a987311345161707acb2715e12332a9ee3e7b02e",
+    "src/trader_domain/brain_canary_schedule.py": "069001a2a054f106d094ffe78d893ca2256b4d7de0c2b32095643044123b4161",
+    "tests/unit/brain/test_canary_budget_availability.py": "92b49eed00146f38fcd71b899ca8c075366bb58681cfd2591a1d713940655c7b",
+    "tests/unit/brain/test_canary_schedule_history.py": "f7ef0dcf57aabe32ef62b6bc06615236a7110fd44f6b442eb6a37431697ba22a",
+    "tests/unit/brain/test_canary_schedule_ids.py": "09fa0e7c9c033c66d282a64e220b682c6ece4c6b1fe7c1ef6316cdf5b5cd78ac",
+    "tests/unit/service/test_brain_canary_backoff.py": "ee537139fc022a4f78b981edf33d92a7f5734d018a4ae9ffd33df7d5b8a9ac81"
+  },
+  "startup_source12_sha256_before_after_exact": {
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "353f908a68a73d5f67f30cfa7a9570167bbfceb6e72a74a12708eca1046777f3",
+    "src/trader_safebox/attestd/status_current_wire.py": "c7f5b61dffef6858ce7cd096cd257375d566d2e4c2db7f4ee80c10c8847036ef",
+    "src/trader_safebox/attestd/status_execution.py": "eae0b7de028107fc2dae50e2507f6f69b060d68eaf6505ecd2e0e8af4d629c42",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "6947d351b9a7318030f79e698be6f42b5b483778097fc4630293b879a8013399",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "9fc36b7b588f9d7065096773d36a95943e8749b057dc3b9ab46db354c4c82fb0"
+  },
+  "startup_source_index_blobs_unchanged_HF_only_commit": true,
+  "startup_preexisting_Core_WIP_left_unstaged": true,
+  "timer_actual": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\PRE-P6-TIMERS-A\\ROOT_ACTUAL_RESULT.json",
+    "sha256": "488edef2c05505c57e0fbfe4ae56a51454c68b063b26f62146526bbe10d29376",
+    "passed": 7755,
+    "other": 0,
+    "seconds": 996.7,
+    "source": "c9908b53cea08396bf32df270b0de806faaf7c25",
+    "scope": "CURRENT_FULL4_AFFECTED_X86_A_ONLY"
+  },
+  "SafeBox_static": "SOURCE_STATIC12PASS9ebe71d3/initialRED3cbd preserved/all76 runtimeUNRUN",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-runtime-next-v1\\PROPOSAL.json",
+    "sha256": "483771e00d64c59a87f9965ed0d8aa8cdff5d0f9935fb781795a1b43c1792165",
+    "status": "PROPOSALONLY_AFTER20COHERENTFREEZE_NOCLAIM"
+  },
+  "latest_sync": "Root54326LOCK_HELDexit1/no break/ignoredmirrorUNCONFIRMED",
+  "no_tests_source_or_native_operations": true,
+  "timestamp_utc": "2026-11-13T15:29:10+00:00"
+}

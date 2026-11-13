@@ -1,0 +1,54 @@
+{
+  "utc": "2026-11-13T15:39:24.274755+00:00",
+  "status": "FROZEN_SOURCE_STATIC_READY_ROOT_REVIEW_AND_LINUX_RUNTIME_PENDING",
+  "source_scope_proof_sha256": "d0ce1c7b2560655bcaf2a88e1dbe9ba9769867b231312d3c5bfc18eeeb473573",
+  "static_reuse_sha256": "e19db3262a8de31effeadca192f62cf5bc075932a7a7e251816249bf7b8ee749",
+  "Mypy": {
+    "exit": 0,
+    "identity_qualified": true,
+    "files_checked": 4,
+    "context_files": 2085,
+    "receipt": "MYPY2_RESULT.json",
+    "receipt_sha256": "b871984da21d9141066d56d12a67c20278c5bb0706fdb3f8ae4f93b71aaf6e35",
+    "physical_source": "dff9d4d91b5f645d6afb0d32e1090b27a0a7ef28",
+    "physical_tree": "720f923d38295d7bab5143f732625481a9cc0bf6"
+  },
+  "delivery": {
+    "src/trader/execution/engine.py": {
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "bytes": 67668
+    },
+    "src/trader/execution/protection.py": {
+      "sha256": "adba0821d16e073ad18a1496ea164fe1bf2961c0b9b98960d369ba2ca7c2c9b1",
+      "bytes": 80725
+    },
+    "tests/unit/execution/test_async_slice_lifecycle.py": {
+      "sha256": "eaa26b1bb98fa1047c04c5b9b28ebb3de67ae1b8428ced2c42d47f90cdc1dfa6",
+      "bytes": 18924
+    },
+    "tests/unit/execution/test_protection.py": {
+      "sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+      "bytes": 37109
+    }
+  },
+  "new_literal_control_cases": 34,
+  "new_functions": 7,
+  "all_existing_test_class_function_AST_and_payloads_exact": true,
+  "source_outside_three_methods_raw_exact": true,
+  "outer_run_exception_class_set_exact": [
+    "Exception",
+    "asyncio.CancelledError"
+  ],
+  "same_original_async_END_one_await_same_Task": "source sequence preserved; actual runtime control pending Root",
+  "historical_failures_preserved": [
+    "SOURCE_STATIC1_FAILURE.json",
+    "SOURCE_STATIC2_FAILURE.json",
+    "ASYNC_TEST_STATIC1_FAILURE.json",
+    "STATIC4_FAILURE.json",
+    "MYPY1_RESULT.json",
+    "INVERSE_PREPARATION_FAILURES.json"
+  ],
+  "review": "Root integrated source review PENDING; child authored protection controls is not independent acceptance. Earlier read-only policy advisory reusable only for unchanged inputs.",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

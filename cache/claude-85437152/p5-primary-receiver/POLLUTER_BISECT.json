@@ -1,0 +1,96 @@
+{
+ "target": "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool",
+ "started": "2026-11-13T15:32:57.512367+00:00",
+ "rounds": [
+  {
+   "round": 0,
+   "runs": [
+    {
+     "label": "DIAG-pol-01",
+     "args_count": 2,
+     "target_failed": true,
+     "outcomes": {
+      "failed": 1,
+      "passed": 4
+     },
+     "exit": 1,
+     "receipt_clean": true,
+     "first_args": [
+      "tests/unit/service/test_native_paper_financial_source.py",
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+     ],
+     "group": "financial_source"
+    },
+    {
+     "label": "DIAG-pol-02",
+     "args_count": 2,
+     "target_failed": false,
+     "outcomes": {
+      "failed": 8,
+      "passed": 1408
+     },
+     "exit": 1,
+     "receipt_clean": true,
+     "first_args": [
+      "tests/architecture",
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+     ],
+     "group": "architecture"
+    },
+    {
+     "label": "DIAG-pol-03",
+     "args_count": 1,
+     "target_failed": false,
+     "outcomes": {
+      "passed": 2
+     },
+     "exit": 0,
+     "receipt_clean": true,
+     "first_args": [
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py"
+     ],
+     "group": "fresh_bootstrap_whole"
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "halves": [
+    2,
+    2
+   ],
+   "h1_target_failed": false,
+   "h2_target_failed": true,
+   "labels": [
+    "DIAG-pol-04",
+    "DIAG-pol-05"
+   ],
+   "receipts_clean": [
+    true,
+    true
+   ]
+  },
+  {
+   "round": 2,
+   "halves": [
+    1,
+    1
+   ],
+   "h1_target_failed": false,
+   "h2_target_failed": true,
+   "labels": [
+    "DIAG-pol-06",
+    "DIAG-pol-07"
+   ],
+   "receipts_clean": [
+    true,
+    true
+   ]
+  }
+ ],
+ "group": "financial_source",
+ "initial_candidates": 4,
+ "result": "POLLUTER_FOUND",
+ "polluter": "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback[__new__]",
+ "finished": "2026-11-13T15:42:17.213992+00:00"
+}

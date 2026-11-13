@@ -1,0 +1,54 @@
+{
+  "scope": "HOST_STATIC_ONLY_NO_PRODUCT_IMPORT_OR_RUNTIME_ACCEPTANCE",
+  "source": {
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/brain.py": "58c1f6db396ac56242a67b15356baeb91704d9390bbd5b235ec526728e3ddcbe",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "tests/safebox/attestd/test_current_account_status_protocol.py": "1d29c5823ce759c78d2bdc795e79c6a2d2af085ed2ea1f34894db517e58345aa"
+  },
+  "before_after_identity": true,
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_current_status_root.py",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_current_status_root.py",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\root-static-002-complete-source\\mypy",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_current_status_root.py",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "exit": 1
+    }
+  ],
+  "exit": 1
+}

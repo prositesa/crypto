@@ -1,0 +1,679 @@
+unformatted: File would be reformatted
+   --> src\trader_safebox\attestd\accounts.py:778:33
+    |
+777 |         row = json.loads(
+    -             raw.decode("ascii"), object_pairs_hook=_pairs,
+    -             parse_float=_number, parse_constant=_number,
+778 +             raw.decode("ascii"),
+779 +             object_pairs_hook=_pairs,
+780 +             parse_float=_number,
+781 +             parse_constant=_number,
+782 |         )
+783 |     except (ValueError, UnicodeError, RecursionError):
+784 |         raise _refuse() from None
+785 |     fields = _COMMON | {
+    -         "purpose", "account_add_record_hash", "activation_record_hash",
+    -         "context_generation", "stable_installation_sha256",
+    -         "observed_installation_sha256", "operation_id",
+786 +         "purpose",
+787 +         "account_add_record_hash",
+788 +         "activation_record_hash",
+789 +         "context_generation",
+790 +         "stable_installation_sha256",
+791 +         "observed_installation_sha256",
+792 +         "operation_id",
+793 |     }
+794 |     if type(row) is not dict or set(row) != fields or _canonical(row) != raw:
+795 |         raise _refuse()
+    -     issued, expires, generation = row["issued_mono_ns"], row["expires_mono_ns"], row["context_generation"]
+796 +     issued, expires, generation = (
+797 +         row["issued_mono_ns"],
+798 +         row["expires_mono_ns"],
+799 +         row["context_generation"],
+800 +     )
+801 |     if (
+802 |         row["format"] != "brain.account-current-status-context.v1"
+    -         or type(row["purpose"]) is not str or row["purpose"] != "STARTUP"
+    -         or type(row["provider_id"]) is not str or row["provider_id"] != profile.provider
+    -         or type(row["runner_uid"]) is not int or row["runner_uid"] != profile.runner_uid
+803 +         or type(row["purpose"]) is not str
+804 +         or row["purpose"] != "STARTUP"
+805 +         or type(row["provider_id"]) is not str
+806 +         or row["provider_id"] != profile.provider
+807 +         or type(row["runner_uid"]) is not int
+808 +         or row["runner_uid"] != profile.runner_uid
+809 |         or row["account_id"] != request.account_id
+810 |         or row["operation_id"] != request.operation_id
+811 |         or hashlib.sha256(raw).hexdigest() != request.context_sha256
+    -         or row["boot_id"] != stamp.boot_id or row["time_namespace"] != stamp.time_namespace
+    -         or type(clock_ns) is not int or type(issued) is not int or type(expires) is not int
+812 +         or row["boot_id"] != stamp.boot_id
+813 +         or row["time_namespace"] != stamp.time_namespace
+814 +         or type(clock_ns) is not int
+815 +         or type(issued) is not int
+816 +         or type(expires) is not int
+817 |         or not 0 <= issued <= clock_ns < expires <= _MAX_NS
+818 |         or not 0 < expires - issued <= _MAX_LIFETIME_NS
+    -         or type(generation) is not int or not 1 <= generation <= _MAX_NS
+819 +         or type(generation) is not int
+820 +         or not 1 <= generation <= _MAX_NS
+821 |         or not _matches(row["account_add_record_hash"], _SHA)
+--------------------------------------------------------------------------------
+830 |         "provider": row["provider_id"],
+    -         **{key: row[key] for key in (
+    -             "purpose", "account_id", "account_add_record_hash", "activation_record_hash",
+    -             "context_generation", "start_nonce", "boot_id", "time_namespace",
+    -             "stable_installation_sha256",
+    -         )},
+831 +         **{
+832 +             key: row[key]
+833 +             for key in (
+834 +                 "purpose",
+835 +                 "account_id",
+836 +                 "account_add_record_hash",
+837 +                 "activation_record_hash",
+838 +                 "context_generation",
+839 +                 "start_nonce",
+840 +                 "boot_id",
+841 +                 "time_namespace",
+842 +                 "stable_installation_sha256",
+843 +             )
+844 +         },
+845 |     }
+846 |     if hashlib.sha256(_canonical(identity)[:-1]).hexdigest() != request.operation_id:
+847 |         raise _refuse()
+848 |     binding = StatusBindingV2(
+    -         profile.provider, profile.runner_uid, profile.cli_uid, request,
+    -         issued, expires, stamp.boot_id, stamp.time_namespace, row["start_nonce"],
+    -         row["purpose"], row["account_add_record_hash"], row["activation_record_hash"],
+    -         generation, row["stable_installation_sha256"], row["observed_installation_sha256"],
+849 +         profile.provider,
+850 +         profile.runner_uid,
+851 +         profile.cli_uid,
+852 +         request,
+853 +         issued,
+854 +         expires,
+855 +         stamp.boot_id,
+856 +         stamp.time_namespace,
+857 +         row["start_nonce"],
+858 +         row["purpose"],
+859 +         row["account_add_record_hash"],
+860 +         row["activation_record_hash"],
+861 +         generation,
+862 +         row["stable_installation_sha256"],
+863 +         row["observed_installation_sha256"],
+864 |     )
+    |
+
+unformatted: File would be reformatted
+    --> src\trader_safebox\attestd\helper_client.py:1557:1
+     |
+1556 |
+     -
+1557 |     async def start_current_status(
+     |
+
+unformatted: File would be reformatted
+  --> src\trader_safebox\attestd\status_core_rpc.py:27:56
+   |
+26 | if TYPE_CHECKING:
+   -     from trader_safebox.attestd.status_protocol import AccountStatusRequestV1, AccountStatusRequestV2
+27 +     from trader_safebox.attestd.status_protocol import (
+28 +         AccountStatusRequestV1,
+29 +         AccountStatusRequestV2,
+30 +     )
+31 |     from trader_safebox.vault.clock import Clock
+   |
+
+unformatted: File would be reformatted
+  --> src\trader_safebox\attestd\status_current_wire.py:87:40
+   |
+86 |         and value["format"] == "brain.status-current.reply.v2"
+   -         and type(value["nonce"]) is str and value["nonce"] == nonce
+87 +         and type(value["nonce"]) is str
+88 +         and value["nonce"] == nonce
+89 |         and type(value["identity"]) is dict
+   |
+
+unformatted: File would be reformatted
+   --> src\trader_safebox\attestd\status_execution.py:236:52
+    |
+235 |             try:
+    -                 session = await self._start_family(
+    -                     profile, request, binding, accounts=accounts
+    -                 )
+236 +                 session = await self._start_family(profile, request, binding, accounts=accounts)
+237 |             except StatusNotStartedError:
+--------------------------------------------------------------------------------
+352 |     def _refused(
+    -         self, profile: LaunchProfile, request: AccountStatusRequestV1 | AccountStatusRequestV2, code: str
+353 +         self,
+354 +         profile: LaunchProfile,
+355 +         request: AccountStatusRequestV1 | AccountStatusRequestV2,
+356 +         code: str,
+357 |     ) -> OwnedStatusResult:
+358 |         if type(request) is AccountStatusRequestV2:
+    -             return OwnedStatusResult(StatusRefusedV2(profile.provider, profile.runner_uid, request, code))
+359 +             return OwnedStatusResult(
+360 +                 StatusRefusedV2(profile.provider, profile.runner_uid, request, code)
+361 +             )
+362 |         return OwnedStatusResult(StatusRefused(profile.provider, profile.runner_uid, request, code))
+--------------------------------------------------------------------------------
+369 |         # readiness; each operation performs the independent native checks.
+    -         if not all(callable(getattr(owner, name, None)) for owner, name in (
+    -             (accounts, "for_current_status"), (accounts, "revalidate_current_status"),
+    -             (identity, "current_v2"), (identity, "revalidate_v2"),
+    -         )):
+370 +         if not all(
+371 +             callable(getattr(owner, name, None))
+372 +             for owner, name in (
+373 +                 (accounts, "for_current_status"),
+374 +                 (accounts, "revalidate_current_status"),
+375 +                 (identity, "current_v2"),
+376 +                 (identity, "revalidate_v2"),
+377 +             )
+378 +         ):
+379 |             raise HelperHeldError("current STATUS trusted producer unavailable")
+380 |         return cast("StatusBindingPortV2", accounts), cast("StatusIdentityPortV2", identity)
+381 |
+382 |     async def _preflight_family(
+    -         self, profile: LaunchProfile, request: AccountStatusRequestV1 | AccountStatusRequestV2,
+    -         accounts: StatusBindingPort, identity: StatusIdentityPort,
+383 +         self,
+384 +         profile: LaunchProfile,
+385 +         request: AccountStatusRequestV1 | AccountStatusRequestV2,
+386 +         accounts: StatusBindingPort,
+387 +         identity: StatusIdentityPort,
+388 |     ) -> tuple[StatusBinding | StatusBindingV2, StatusCodeIdentity]:
+389 |         if type(request) is AccountStatusRequestV2:
+390 |             current_accounts, current_identity = self._current_ports(accounts, identity)
+    -             return await self._preflight_current(profile, request, current_accounts, current_identity)
+391 +             return await self._preflight_current(
+392 +                 profile, request, current_accounts, current_identity
+393 +             )
+394 |         return await self._preflight(profile, request, accounts, identity)
+395 |
+396 |     async def _start_family(
+    -         self, profile: LaunchProfile, request: AccountStatusRequestV1 | AccountStatusRequestV2,
+    -         binding: StatusBinding | StatusBindingV2, *, accounts: StatusBindingPort,
+397 +         self,
+398 +         profile: LaunchProfile,
+399 +         request: AccountStatusRequestV1 | AccountStatusRequestV2,
+400 +         binding: StatusBinding | StatusBindingV2,
+401 +         *,
+402 +         accounts: StatusBindingPort,
+403 |     ) -> HelperSession:
+--------------------------------------------------------------------------------
+414 |     async def _preflight_current(
+    -         self, profile: LaunchProfile, request: AccountStatusRequestV2,
+    -         accounts: StatusBindingPortV2, identity: StatusIdentityPortV2,
+415 +         self,
+416 +         profile: LaunchProfile,
+417 +         request: AccountStatusRequestV2,
+418 +         accounts: StatusBindingPortV2,
+419 +         identity: StatusIdentityPortV2,
+420 |     ) -> tuple[StatusBindingV2, StatusCodeIdentity]:
+421 |         encode_status_request_v2(request)
+    -         if type(profile) is not LaunchProfile or self.profiles.for_peer(profile.runner_uid) != profile:
+422 +         if (
+423 +             type(profile) is not LaunchProfile
+424 +             or self.profiles.for_peer(profile.runner_uid) != profile
+425 +         ):
+426 |             raise HelperHeldError("current STATUS profile unavailable")
+--------------------------------------------------------------------------------
+438 |     async def _output_family(
+    -         self, profile: LaunchProfile, request: AccountStatusRequestV1 | AccountStatusRequestV2,
+    -         binding: StatusBinding | StatusBindingV2, code: StatusCodeIdentity,
+    -         accounts: StatusBindingPort, identity: StatusIdentityPort, cancel: asyncio.Event,
+    -         drained: Drained, receipt: TerminalReceipt,
+439 +         self,
+440 +         profile: LaunchProfile,
+441 +         request: AccountStatusRequestV1 | AccountStatusRequestV2,
+442 +         binding: StatusBinding | StatusBindingV2,
+443 +         code: StatusCodeIdentity,
+444 +         accounts: StatusBindingPort,
+445 +         identity: StatusIdentityPort,
+446 +         cancel: asyncio.Event,
+447 +         drained: Drained,
+448 +         receipt: TerminalReceipt,
+449 |     ) -> OwnedStatusResult:
+--------------------------------------------------------------------------------
+453 |             current_accounts, current_identity = self._current_ports(accounts, identity)
+    -             return await self._output_current(_CurrentStatusInputs(
+    -                 profile, request, binding, code, current_accounts, current_identity, cancel
+    -             ), drained, receipt)
+454 +             return await self._output_current(
+455 +                 _CurrentStatusInputs(
+456 +                     profile, request, binding, code, current_accounts, current_identity, cancel
+457 +                 ),
+458 +                 drained,
+459 +                 receipt,
+460 +             )
+461 |         if type(binding) is not StatusBinding:
+462 |             raise HelperHeldError("STATUS output family differs")
+463 |         return await self._output(
+    -             _StatusInputs(profile, request, binding, code, accounts, identity, cancel), drained, receipt
+464 +             _StatusInputs(profile, request, binding, code, accounts, identity, cancel),
+465 +             drained,
+466 +             receipt,
+467 |         )
+--------------------------------------------------------------------------------
+487 |         metadata = StatusOutputV2(
+    -             profile.provider, profile.runner_uid, request, code.cli_version, code.tree_sha256,
+    -             receipt, None if stop is None else stop.value, len(drained.stdout), len(drained.stderr),
+    -             digest(drained.stdout), digest(drained.stderr),
+488 +             profile.provider,
+489 +             profile.runner_uid,
+490 +             request,
+491 +             code.cli_version,
+492 +             code.tree_sha256,
+493 +             receipt,
+494 +             None if stop is None else stop.value,
+495 +             len(drained.stdout),
+496 +             len(drained.stderr),
+497 +             digest(drained.stdout),
+498 +             digest(drained.stderr),
+499 |         )
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_safebox\attestd\status_identity_match.py:89:29
+    |
+88  |     release = _object(inputs.release)
+    -     stable = hashlib.sha256(canonical({
+    -         "format": "brain.current-status-installation/v1",
+    -         "release": release,
+    -         "provider_id": profile.provider,
+    -         "runner_uid": profile.runner_uid,
+    -         "cli_version": profile.version,
+    -         "tree_sha256": profile.tree_sha256,
+    -     })).hexdigest()
+89  +     stable = hashlib.sha256(
+90  +         canonical(
+91  +             {
+92  +                 "format": "brain.current-status-installation/v1",
+93  +                 "release": release,
+94  +                 "provider_id": profile.provider,
+95  +                 "runner_uid": profile.runner_uid,
+96  +                 "cli_version": profile.version,
+97  +                 "tree_sha256": profile.tree_sha256,
+98  +             }
+99  +         )
+100 +     ).hexdigest()
+101 |     require(condition=stable == binding.stable_installation_sha256)
+--------------------------------------------------------------------------------
+126 |     require(
+    -         condition=type(stamp) is int and type(measured) is int
+127 +         condition=type(stamp) is int
+128 +         and type(measured) is int
+129 |         and 0 <= measured <= stamp < binding.expires_mono_ns
+130 |         and stamp - measured <= 300000 * 1_000_000
+131 |     )
+    -     result = StatusCodeIdentity(profile.provider, profile.runner_uid, profile.version, profile.tree_sha256)
+132 +     result = StatusCodeIdentity(
+133 +         profile.provider, profile.runner_uid, profile.version, profile.tree_sha256
+134 +     )
+135 |     result.check(profile)
+    |
+
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_current_status_context.py:80:40
+    |
+79  |     return AccountStatusRequestV2(
+    -         cast("str", row["account_id"]), cast("str", row["operation_id"]),
+80  +         cast("str", row["account_id"]),
+81  +         cast("str", row["operation_id"]),
+82  |         hashlib.sha256(owner._canonical(row)).hexdigest(),
+83  |     )
+84  |
+85  |
+    - def binding_data(
+    -     profile: LaunchProfile, row: dict[str, object], stamp: int
+    - ) -> StatusBindingV2:
+86  + def binding_data(profile: LaunchProfile, row: dict[str, object], stamp: int) -> StatusBindingV2:
+87  |     return owner._decode_current_status(
+    -         owner._canonical(row), profile, check_data(row),
+    -         ContextIdentity(BOOT, "kernel-global", stamp), stamp,
+88  +         owner._canonical(row),
+89  +         profile,
+90  +         check_data(row),
+91  +         ContextIdentity(BOOT, "kernel-global", stamp),
+92  +         stamp,
+93  |     )
+--------------------------------------------------------------------------------
+99  |     return {
+    -         **asdict(binding.request), "provider_id": profile.provider,
+    -         "runner_uid": profile.runner_uid, "cli_version": profile.version,
+    -         "tree_sha256": profile.tree_sha256, "start_nonce": binding.start_nonce,
+    -         "boot_id": binding.boot_id, "time_namespace": binding.time_namespace,
+    -         "expires_mono_ns": binding.expires_mono_ns, "release": release,
+100 +         **asdict(binding.request),
+101 +         "provider_id": profile.provider,
+102 +         "runner_uid": profile.runner_uid,
+103 +         "cli_version": profile.version,
+104 +         "tree_sha256": profile.tree_sha256,
+105 +         "start_nonce": binding.start_nonce,
+106 +         "boot_id": binding.boot_id,
+107 +         "time_namespace": binding.time_namespace,
+108 +         "expires_mono_ns": binding.expires_mono_ns,
+109 +         "release": release,
+110 |         "installation_sha256": binding.observed_installation_sha256,
+    -         "measured_mono_ns": stamp, "purpose": binding.purpose,
+111 +         "measured_mono_ns": stamp,
+112 +         "purpose": binding.purpose,
+113 |         "account_add_record_hash": binding.account_add_record_hash,
+--------------------------------------------------------------------------------
+121 | def stable_data(profile: LaunchProfile, release: dict[str, object]) -> str:
+    -     return hashlib.sha256(canonical({
+    -         "format": "brain.current-status-installation/v1", "release": release,
+    -         "provider_id": profile.provider, "runner_uid": profile.runner_uid,
+    -         "cli_version": profile.version, "tree_sha256": profile.tree_sha256,
+    -     })).hexdigest()
+122 +     return hashlib.sha256(
+123 +         canonical(
+124 +             {
+125 +                 "format": "brain.current-status-installation/v1",
+126 +                 "release": release,
+127 +                 "provider_id": profile.provider,
+128 +                 "runner_uid": profile.runner_uid,
+129 +                 "cli_version": profile.version,
+130 +                 "tree_sha256": profile.tree_sha256,
+131 +             }
+132 +         )
+133 +     ).hexdigest()
+134 |
+--------------------------------------------------------------------------------
+148 |
+    - @pytest.mark.parametrize(("field", "invalid"), [
+    -     ("format", "brain.account-status-context.v1"), ("purpose", "VERIFIED_VERSION"),
+    -     ("runner_uid", True), ("provider_id", "claude_cli"), ("context_generation", True),
+    -     ("context_generation", 0), ("context_generation", 2**63),
+    -     ("account_add_record_hash", "A" * 64), ("activation_record_hash", None),
+    -     ("stable_installation_sha256", "f" * 64), ("observed_installation_sha256", True),
+    -     ("boot_id", "87654321-1234-1234-1234-123456789abc"),
+    -     ("time_namespace", "time:[1]"), ("start_nonce", "C" * 32),
+    -     ("issued_mono_ns", True), ("issued_mono_ns", 1001),
+    -     ("expires_mono_ns", 1000), ("expires_mono_ns", 2**63),
+    -     ("operation_id", "f" * 64), ("session_id", "sgn_" + "1" * 26),
+    - ])
+149 + @pytest.mark.parametrize(
+150 +     ("field", "invalid"),
+151 +     [
+152 +         ("format", "brain.account-status-context.v1"),
+153 +         ("purpose", "VERIFIED_VERSION"),
+154 +         ("runner_uid", True),
+155 +         ("provider_id", "claude_cli"),
+156 +         ("context_generation", True),
+157 +         ("context_generation", 0),
+158 +         ("context_generation", 2**63),
+159 +         ("account_add_record_hash", "A" * 64),
+160 +         ("activation_record_hash", None),
+161 +         ("stable_installation_sha256", "f" * 64),
+162 +         ("observed_installation_sha256", True),
+163 +         ("boot_id", "87654321-1234-1234-1234-123456789abc"),
+164 +         ("time_namespace", "time:[1]"),
+165 +         ("start_nonce", "C" * 32),
+166 +         ("issued_mono_ns", True),
+167 +         ("issued_mono_ns", 1001),
+168 +         ("expires_mono_ns", 1000),
+169 +         ("expires_mono_ns", 2**63),
+170 +         ("operation_id", "f" * 64),
+171 +         ("session_id", "sgn_" + "1" * 26),
+172 +     ],
+173 + )
+174 | def test_closed_context_refuses_mutated_lineage_clock_and_foreign_family(
+--------------------------------------------------------------------------------
+201 |     with pytest.raises(owner.AccountContextError):
+    -         owner._decode_current_status(raw, profiles().for_peer(1133), check,
+    -                                     ContextIdentity(BOOT, "kernel-global", 1000), 1000)
+202 +         owner._decode_current_status(
+203 +             raw,
+204 +             profiles().for_peer(1133),
+205 +             check,
+206 +             ContextIdentity(BOOT, "kernel-global", 1000),
+207 +             1000,
+208 +         )
+209 |
+210 |
+211 | @pytest.mark.parametrize("version", [2, True, "3", None])
+    - def test_generic_router_never_downlevels_unknown_or_native_integer_versions(version: object) -> None:
+212 + def test_generic_router_never_downlevels_unknown_or_native_integer_versions(
+213 +     version: object,
+214 + ) -> None:
+215 |     row = _object(encode_status_request_v2(check_data(context_data(1000))))
+--------------------------------------------------------------------------------
+248 |                 replacement = tmp_path / "replacement"
+    -                 replacement.write_bytes(owner._canonical({**row, "observed_installation_sha256": "f" * 64}))
+249 +                 replacement.write_bytes(
+250 +                     owner._canonical({**row, "observed_installation_sha256": "f" * 64})
+251 +                 )
+252 |                 replacement.chmod(0o444)
+--------------------------------------------------------------------------------
+287 |     with pytest.raises(owner.AccountContextError):
+    -         asyncio.run(owner.AccountBindings(SystemClock(), profiles()).for_current_status(
+    -             profiles().for_peer(1133), check_data(context_data(1000))))
+288 +         asyncio.run(
+289 +             owner.AccountBindings(SystemClock(), profiles()).for_current_status(
+290 +                 profiles().for_peer(1133), check_data(context_data(1000))
+291 +             )
+292 +         )
+293 |
+294 |
+    - @pytest.mark.parametrize("fault", ["valid", "observed", "release", "generation", "sid", "bool", "future"])
+295 + @pytest.mark.parametrize(
+296 +     "fault", ["valid", "observed", "release", "generation", "sid", "bool", "future"]
+297 + )
+298 | def test_exact20_metadata_matches_actual_local_release_and_original_binding(
+--------------------------------------------------------------------------------
+302 |     profile, stamp = release.profiles.for_peer(1133), 1000
+    -     binding = binding_data(profile, context_data(stamp, stable=stable_data(profile, release_row)), stamp)
+303 +     binding = binding_data(
+304 +         profile, context_data(stamp, stable=stable_data(profile, release_row)), stamp
+305 +     )
+306 |     row = metadata_data(profile, binding, release_row, stamp)
+--------------------------------------------------------------------------------
+336 |     profile, stamp = release.profiles.for_peer(1133), clock.monotonic_ns()
+    -     binding = binding_data(profile, context_data(stamp, stable=stable_data(profile, release_row)), stamp)
+337 +     binding = binding_data(
+338 +         profile, context_data(stamp, stable=stable_data(profile, release_row)), stamp
+339 +     )
+340 |     helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+--------------------------------------------------------------------------------
+382 |
+    - @pytest.mark.parametrize("fault", ["valid", "nonce", "old-version", "trailing", "rights", "oversize", "no-eof"])
+383 + @pytest.mark.parametrize(
+384 +     "fault", ["valid", "nonce", "old-version", "trailing", "rights", "oversize", "no-eof"]
+385 + )
+386 | def test_rpc2_actual_stream_retains_cap_peer_frame_eof_and_descriptor_cleanup(
+--------------------------------------------------------------------------------
+412 |                 with peer:
+    -                     size = int.from_bytes(await _read_exact(peer, 4, now(clock) + 1_000_000_000, clock), "big")
+413 +                     size = int.from_bytes(
+414 +                         await _read_exact(peer, 4, now(clock) + 1_000_000_000, clock), "big"
+415 +                     )
+416 |                     body = _object(await _read_exact(peer, size, now(clock) + 1_000_000_000, clock))
+417 |                     assert body["format"] == "brain.status-current.request.v2"
+418 |                     assert body["check"] == {"operation_version": 2, **asdict(check)}
+419 |                     assert await loop.sock_recv(peer, 1) == b""
+    -                     payload = canonical({
+    -                         "format": "brain.status-current.reply.v1" if fault == "old-version" else "brain.status-current.reply.v2",
+    -                         "nonce": "wrong" if fault == "nonce" else body["nonce"],
+    -                         "identity": {"DATA": True},
+    -                     })
+420 +                     payload = canonical(
+421 +                         {
+422 +                             "format": "brain.status-current.reply.v1"
+423 +                             if fault == "old-version"
+424 +                             else "brain.status-current.reply.v2",
+425 +                             "nonce": "wrong" if fault == "nonce" else body["nonce"],
+426 +                             "identity": {"DATA": True},
+427 +                         }
+428 +                     )
+429 |                     packet = len(payload).to_bytes(4, "big") + payload
+--------------------------------------------------------------------------------
+436 |                         try:
+    -                             peer.sendmsg([packet], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", descriptor))])
+437 +                             peer.sendmsg(
+438 +                                 [packet],
+439 +                                 [
+440 +                                     (
+441 +                                         socket.SOL_SOCKET,
+442 +                                         socket.SCM_RIGHTS,
+443 +                                         struct.pack("i", descriptor),
+444 +                                     )
+445 +                                 ],
+446 +                             )
+447 |                         finally:
+--------------------------------------------------------------------------------
+451 |                     if fault == "no-eof":
+    -                         await asyncio.Event().wait()  # Retain real stream until client deadline, then owned task cancellation.
+452 +                         await (
+453 +                             asyncio.Event().wait()
+454 +                         )  # Retain real stream until client deadline, then owned task cancellation.
+455 |
+    |
+
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_current_status_native_execution.py:60:37
+    |
+59  |         permit.write_bytes(self.raw)
+    -         self.current = binding_data(profiles().for_peer(1133), context_data(self.clock.monotonic_ns()), self.clock.monotonic_ns())
+60  +         self.current = binding_data(
+61  +             profiles().for_peer(1133),
+62  +             context_data(self.clock.monotonic_ns()),
+63  +             self.clock.monotonic_ns(),
+64  +         )
+65  |
+--------------------------------------------------------------------------------
+97  |         assert profile.tree_sha256 is not None
+    -         return StatusCodeIdentity(profile.provider, profile.runner_uid, profile.version, profile.tree_sha256)
+98  +         return StatusCodeIdentity(
+99  +             profile.provider, profile.runner_uid, profile.version, profile.tree_sha256
+100 +         )
+101 |
+--------------------------------------------------------------------------------
+117 |         self.service = HelperStatusExecution(
+    -             self.table, self.slots, self.pipes.helper, self.pipes.clock,
+    -             accounts=self.accounts, identity=self.identity,
+118 +             self.table,
+119 +             self.slots,
+120 +             self.pipes.helper,
+121 +             self.pipes.clock,
+122 +             accounts=self.accounts,
+123 +             identity=self.identity,
+124 |         )
+--------------------------------------------------------------------------------
+132 |     async def grant(
+    -         self, data: bytes, kind: transport.HandoffKind, duration: int,
+133 +         self,
+134 +         data: bytes,
+135 +         kind: transport.HandoffKind,
+136 +         duration: int,
+137 |         revalidate: Callable[[], Awaitable[None]] | None = None,
+--------------------------------------------------------------------------------
+144 |         assert packet == {
+    -             "helper_version": 2, "helper_mode": "CALL", "kind": "STATUS",
+    -             "provider": self.profile.provider, "account_id": self.check.account_id,
+    -             "context_ref": "status/codex_cli.json", "context_sha256": self.check.context_sha256,
+    -             "timeout_ms": duration, "system": "", "prompt": "", "schema_id": "", "schema": "",
+145 +             "helper_version": 2,
+146 +             "helper_mode": "CALL",
+147 +             "kind": "STATUS",
+148 +             "provider": self.profile.provider,
+149 +             "account_id": self.check.account_id,
+150 +             "context_ref": "status/codex_cli.json",
+151 +             "context_sha256": self.check.context_sha256,
+152 +             "timeout_ms": duration,
+153 +             "system": "",
+154 +             "prompt": "",
+155 +             "schema_id": "",
+156 +             "schema": "",
+157 |         }
+--------------------------------------------------------------------------------
+183 |             os.close(rig.pipes.all[5])
+    -             await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(terminal(
+    -                 status=15 if cancelled else 0, reason="CANCELLED" if cancelled else "EXITED"
+    -             )))
+184 +             await asyncio.get_running_loop().sock_sendall(
+185 +                 rig.pipes.right,
+186 +                 frame(
+187 +                     terminal(
+188 +                         status=15 if cancelled else 0, reason="CANCELLED" if cancelled else "EXITED"
+189 +                     )
+190 +                 ),
+191 +             )
+192 |             await release.wait()
+--------------------------------------------------------------------------------
+217 |             assert result.descriptor is not None
+    -             stdout, stderr = read_sealed(result.descriptor, result.metadata.stdout_bytes, result.metadata.stderr_bytes)
+218 +             stdout, stderr = read_sealed(
+219 +                 result.descriptor, result.metadata.stdout_bytes, result.metadata.stderr_bytes
+220 +             )
+221 |             assert stdout == b""
+--------------------------------------------------------------------------------
+248 |         async def start(
+    -             data: bytes, kind: transport.HandoffKind, duration: int,
+249 +             data: bytes,
+250 +             kind: transport.HandoffKind,
+251 +             duration: int,
+252 |             revalidate: Callable[[], Awaitable[None]] | None = None,
+--------------------------------------------------------------------------------
+269 |             if fault == "failed-cleanup":
+    -                 packet = {"type": "helper.failure", "version": 1, "code": "CLEANUP_FAILED",
+    -                           "cleanup": "FAILED", "wait_status": 0, "peak_rss_bytes": 1}
+270 +                 packet = {
+271 +                     "type": "helper.failure",
+272 +                     "version": 1,
+273 +                     "code": "CLEANUP_FAILED",
+274 +                     "cleanup": "FAILED",
+275 +                     "wait_status": 0,
+276 +                     "peak_rss_bytes": 1,
+277 +                 }
+278 |             await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(packet))
+--------------------------------------------------------------------------------
+359 |             rig.service.identity = rig.identity
+    -             rig.accounts.current = replace(rig.accounts.current, expires_mono_ns=rig.accounts.current.issued_mono_ns + 1)
+360 +             rig.accounts.current = replace(
+361 +                 rig.accounts.current, expires_mono_ns=rig.accounts.current.issued_mono_ns + 1
+362 +             )
+363 |             result = await rig.service.execute(rig.profile, rig.check, asyncio.Event())
+--------------------------------------------------------------------------------
+382 |         monkeypatch.setattr(rig.pipes.helper, "_start", rig.grant)
+    -         server = AttestServer(rig.table, rig.slots, execution=NoCallsData(),
+    -                               attestation=NoAttestsData(), frame_timeout_ms=1000, status=rig.service)
+383 +         server = AttestServer(
+384 +             rig.table,
+385 +             rig.slots,
+386 +             execution=NoCallsData(),
+387 +             attestation=NoAttestsData(),
+388 +             frame_timeout_ms=1000,
+389 +             status=rig.service,
+390 +         )
+391 |         reader = asyncio.StreamReader()
+--------------------------------------------------------------------------------
+418 |             os.close(rig.pipes.all[5])
+    -             await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(terminal(
+    -                 status=0 if control == "none" else 15,
+    -                 reason="EXITED" if control == "none" else "CANCELLED",
+    -             )))
+419 +             await asyncio.get_running_loop().sock_sendall(
+420 +                 rig.pipes.right,
+421 +                 frame(
+422 +                     terminal(
+423 +                         status=0 if control == "none" else 15,
+424 +                         reason="EXITED" if control == "none" else "CANCELLED",
+425 +                     )
+426 +                 ),
+427 +             )
+428 |             rig.pipes.right.shutdown(socket.SHUT_WR)
+429 |
+430 |         native = asyncio.create_task(peer())
+431 |         try:
+    -             await server._status_connection(reader, cast("asyncio.StreamWriter", object()), rig.profile, rig.check)
+432 +             await server._status_connection(
+433 +                 reader, cast("asyncio.StreamWriter", object()), rig.profile, rig.check
+434 +             )
+435 |             assert len(sent) == (1 if control in {"none", "cancel"} else 0)
+    |
+
+8 files would be reformatted, 4 files already formatted

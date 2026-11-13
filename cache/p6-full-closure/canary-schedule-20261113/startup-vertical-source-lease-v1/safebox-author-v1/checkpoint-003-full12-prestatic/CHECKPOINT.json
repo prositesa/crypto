@@ -1,0 +1,37 @@
+{
+  "credit": "SOURCE_ONLY_NO_RUNTIME_NATIVE_DEFAULT_RELEASE",
+  "literal_test_functions": [
+    "tests/safebox/attestd/test_current_status_context.py::test_independent_exact16_context_matches_golden_and_dispatches_without_sid",
+    "tests/safebox/attestd/test_current_status_context.py::test_closed_context_refuses_mutated_lineage_clock_and_foreign_family",
+    "tests/safebox/attestd/test_current_status_context.py::test_context_raw_canonical_and_bound_checks_are_independent",
+    "tests/safebox/attestd/test_current_status_context.py::test_generic_router_never_downlevels_unknown_or_native_integer_versions",
+    "tests/safebox/attestd/test_current_status_context.py::test_actual_context_file_rechecked_after_cached_identity_observation",
+    "tests/safebox/attestd/test_current_status_context.py::test_actual_foreign_uid_refuses_before_context_read",
+    "tests/safebox/attestd/test_current_status_context.py::test_exact20_metadata_matches_actual_local_release_and_original_binding",
+    "tests/safebox/attestd/test_current_status_context.py::test_actual_identity_registry_requires_original_object_and_current_native_owners",
+    "tests/safebox/attestd/test_current_status_context.py::test_rpc2_actual_stream_retains_cap_peer_frame_eof_and_descriptor_cleanup",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_current_family_keeps_original_debt_until_actual_confirmed_cleanup",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_current_clean_success_rechecks_original_permit_and_code_after_native_retirement",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_current_local_expiry_is_known_no_start_and_absent_owner_never_sends",
+    "tests/safebox/attestd/test_current_status_native_execution.py::test_current_server_uses_exact_v2_output_and_original_owned_control_cleanup"
+  ],
+  "reserved_parametrize_request": false,
+  "sources": {
+    "src/trader_safebox/attestd/accounts.py": "aa56233e1b24ac47e60d64c1c9a7cf5ba3fa7c16920f7f432f7c6a0a7cf580cb",
+    "src/trader_safebox/attestd/helper_client.py": "309654604d06437623d12e09103ed8fafaedff89384875a5a6952fd3bf019068",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "2bd69a969cc89a067943f250c9b527c7db13727ca9ae02727a0cc62211cfc41a",
+    "src/trader_safebox/attestd/status_current_wire.py": "c3fe6fb27b9d3abb490f251b8692343ef82b3b77a983d23c820b678aeb3f5ea4",
+    "src/trader_safebox/attestd/status_execution.py": "3199d05f313d63d2c9dd6213f4f7346d236e570496dbae73241f8b67c05c48c3",
+    "src/trader_safebox/attestd/status_identity_match.py": "4d7556d262c8097dc54aa1f1198ebf134b0ea20aba1e21a55af872dba024f56e",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "ec1d410b5bde0534b2e377246a7b418c82abb5928b3469f44468ee0c5384b605",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "88ba496af2d450b03fbb558584b0312443dfb8c1b16a20c3cf46284fdf0b1bde"
+  },
+  "static": "RUFF_FORMAT_MYPY_UNRUN",
+  "status": "FULL12_COMPILE_ONLY_PRESTATIC",
+  "tests": "ALL_UNRUN"
+}

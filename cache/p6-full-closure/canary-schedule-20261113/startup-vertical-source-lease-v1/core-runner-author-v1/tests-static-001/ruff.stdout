@@ -1,0 +1,923 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:124:9
+    |
+122 |         core.incoming.put_nowait(frame())
+123 |         await status.entered.wait()
+124 |         assert worker._pair is None and not core.sent
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+125 |         assert len(status.checks) == 1 and status.checks[0] == check()
+126 |         status.release.set()
+    |
+help: Break down assertion into multiple parts
+    |
+123 |         await status.entered.wait()
+    -         assert worker._pair is None and not core.sent
+124 +         assert worker._pair is None
+125 +         assert not core.sent
+126 |         assert len(status.checks) == 1 and status.checks[0] == check()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:125:9
+    |
+123 |         await status.entered.wait()
+124 |         assert worker._pair is None and not core.sent
+125 |         assert len(status.checks) == 1 and status.checks[0] == check()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+126 |         status.release.set()
+127 |         result = await core.next()
+    |
+help: Break down assertion into multiple parts
+    |
+124 |         assert worker._pair is None and not core.sent
+    -         assert len(status.checks) == 1 and status.checks[0] == check()
+125 +         assert len(status.checks) == 1
+126 +         assert status.checks[0] == check()
+127 |         status.release.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:128:9
+    |
+126 |         status.release.set()
+127 |         result = await core.next()
+128 |         assert result.verb is LinkVerb.STATUS_REPORT and type(result.body) is AccountStatusReportV2
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+129 |         assert (
+130 |             result.body.operation_id == check().operation_id
+    |
+help: Break down assertion into multiple parts
+    |
+127 |         result = await core.next()
+    -         assert result.verb is LinkVerb.STATUS_REPORT and type(result.body) is AccountStatusReportV2
+128 +         assert result.verb is LinkVerb.STATUS_REPORT
+129 +         assert type(result.body) is AccountStatusReportV2
+130 |         assert (
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:129:9
+    |
+127 |           result = await core.next()
+128 |           assert result.verb is LinkVerb.STATUS_REPORT and type(result.body) is AccountStatusReportV2
+129 | /         assert (
+130 | |             result.body.operation_id == check().operation_id
+131 | |             and "session_id" not in AccountStatusReportV2.model_fields
+132 | |         )
+    | |_________^
+133 |           worker.request_stop()
+134 |           await task
+    |
+help: Break down assertion into multiple parts
+    |
+130 |             result.body.operation_id == check().operation_id
+    -             and "session_id" not in AccountStatusReportV2.model_fields
+131 |         )
+132 +         assert (
+133 +             "session_id" not in AccountStatusReportV2.model_fields
+134 +         )
+135 |         worker.request_stop()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:135:9
+    |
+133 |         worker.request_stop()
+134 |         await task
+135 |         assert worker._current_status is None and not worker._status_debt
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+136 |         assert core.closed.is_set() and len(core.sent) == 1
+    |
+help: Break down assertion into multiple parts
+    |
+134 |         await task
+    -         assert worker._current_status is None and not worker._status_debt
+135 +         assert worker._current_status is None
+136 +         assert not worker._status_debt
+137 |         assert core.closed.is_set() and len(core.sent) == 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:136:9
+    |
+134 |         await task
+135 |         assert worker._current_status is None and not worker._status_debt
+136 |         assert core.closed.is_set() and len(core.sent) == 1
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+137 |
+138 |     run_unit(run())
+    |
+help: Break down assertion into multiple parts
+    |
+135 |         assert worker._current_status is None and not worker._status_debt
+    -         assert core.closed.is_set() and len(core.sent) == 1
+136 +         assert core.closed.is_set()
+137 +         assert len(core.sent) == 1
+138 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:148:9
+    |
+146 |         await worker._dispatch(frame())
+147 |         original = worker._current_status
+148 |         assert original is not None and check().operation_id in worker._current_seen
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+149 |         await worker._dispatch(frame())
+150 |         assert worker._current_status is original
+    |
+help: Break down assertion into multiple parts
+    |
+147 |         original = worker._current_status
+    -         assert original is not None and check().operation_id in worker._current_seen
+148 +         assert original is not None
+149 +         assert check().operation_id in worker._current_seen
+150 |         await worker._dispatch(frame())
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:156:9
+    |
+154 |         await worker._advance_current_status()
+155 |         await worker._dispatch(frame())
+156 |         assert len(status.checks) == 1 and len(core.sent) == 1
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+157 |         assert worker.last_refusal == "current_status_busy_or_unconfirmed"
+158 |         await worker.aclose()
+    |
+help: Break down assertion into multiple parts
+    |
+155 |         await worker._dispatch(frame())
+    -         assert len(status.checks) == 1 and len(core.sent) == 1
+156 +         assert len(status.checks) == 1
+157 +         assert len(core.sent) == 1
+158 |         assert worker.last_refusal == "current_status_busy_or_unconfirmed"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:185:9
+    |
+183 |         with pytest.raises(worker_module.ControlWorkerError, match="correlation_refused"):
+184 |             await worker._advance_current_status()
+185 |         assert worker._status_debt and worker._current_status is row and not core.sent
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+186 |         await worker._dispatch(frame(check(1)))
+187 |         assert len(status.checks) == 1
+    |
+help: Break down assertion into multiple parts
+    |
+184 |             await worker._advance_current_status()
+    -         assert worker._status_debt and worker._current_status is row and not core.sent
+185 +         assert worker._status_debt and worker._current_status is row
+186 +         assert not core.sent
+187 |         await worker._dispatch(frame(check(1)))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:190:9
+    |
+188 |         with pytest.raises(worker_module.ControlWorkerError, match="cleanup_unconfirmed"):
+189 |             await worker.aclose()
+190 |         assert worker._current_status is row and not worker._closed and core.closed.is_set()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+191 |
+192 |     run_unit(run())
+    |
+help: Break down assertion into multiple parts
+    |
+189 |             await worker.aclose()
+    -         assert worker._current_status is row and not worker._closed and core.closed.is_set()
+190 +         assert worker._current_status is row and not worker._closed
+191 +         assert core.closed.is_set()
+192 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:206:9
+    |
+204 |         with pytest.raises(worker_module.ControlWorkerError, match="cleanup_unconfirmed"):
+205 |             await worker.aclose()
+206 |         assert row.task.cancelled() and worker._current_status is row
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+207 |         assert worker._status_debt and not worker._closed and not core.sent
+208 |         assert core.closed.is_set() and status.finished.is_set()
+    |
+help: Break down assertion into multiple parts
+    |
+205 |             await worker.aclose()
+    -         assert row.task.cancelled() and worker._current_status is row
+206 +         assert row.task.cancelled()
+207 +         assert worker._current_status is row
+208 |         assert worker._status_debt and not worker._closed and not core.sent
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:207:9
+    |
+205 |             await worker.aclose()
+206 |         assert row.task.cancelled() and worker._current_status is row
+207 |         assert worker._status_debt and not worker._closed and not core.sent
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+208 |         assert core.closed.is_set() and status.finished.is_set()
+    |
+help: Break down assertion into multiple parts
+    |
+206 |         assert row.task.cancelled() and worker._current_status is row
+    -         assert worker._status_debt and not worker._closed and not core.sent
+207 +         assert worker._status_debt and not worker._closed
+208 +         assert not core.sent
+209 |         assert core.closed.is_set() and status.finished.is_set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:208:9
+    |
+206 |         assert row.task.cancelled() and worker._current_status is row
+207 |         assert worker._status_debt and not worker._closed and not core.sent
+208 |         assert core.closed.is_set() and status.finished.is_set()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+209 |
+210 |     run_unit(run())
+    |
+help: Break down assertion into multiple parts
+    |
+207 |         assert worker._status_debt and not worker._closed and not core.sent
+    -         assert core.closed.is_set() and status.finished.is_set()
+208 +         assert core.closed.is_set()
+209 +         assert status.finished.is_set()
+210 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:226:9
+    |
+224 |         with pytest.raises(LookupError) as raised:
+225 |             await task
+226 |         assert raised.value is primary and not core.sent and worker._status_debt
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+227 |         assert worker._current_status is not None and not worker._closed
+228 |         assert any(
+    |
+help: Break down assertion into multiple parts
+    |
+225 |             await task
+    -         assert raised.value is primary and not core.sent and worker._status_debt
+226 +         assert raised.value is primary and not core.sent
+227 +         assert worker._status_debt
+228 |         assert worker._current_status is not None and not worker._closed
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:227:9
+    |
+225 |             await task
+226 |         assert raised.value is primary and not core.sent and worker._status_debt
+227 |         assert worker._current_status is not None and not worker._closed
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+228 |         assert any(
+229 |             "CURRENT_STATUS_RUN_CLOSE_SECONDARY:ControlWorkerError" == note
+    |
+help: Break down assertion into multiple parts
+    |
+226 |         assert raised.value is primary and not core.sent and worker._status_debt
+    -         assert worker._current_status is not None and not worker._closed
+227 +         assert worker._current_status is not None
+228 +         assert not worker._closed
+229 |         assert any(
+    |
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\unit\brain\test_current_status_control_worker.py:229:13
+    |
+227 |         assert worker._current_status is not None and not worker._closed
+228 |         assert any(
+229 |             "CURRENT_STATUS_RUN_CLOSE_SECONDARY:ControlWorkerError" == note
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+230 |             for note in getattr(primary, "__notes__", ())
+231 |         )
+    |
+    |
+228 |         assert any(
+    -             "CURRENT_STATUS_RUN_CLOSE_SECONDARY:ControlWorkerError" == note
+229 +             note == "CURRENT_STATUS_RUN_CLOSE_SECONDARY:ControlWorkerError"
+230 |             for note in getattr(primary, "__notes__", ())
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:251:9
+    |
+249 |         await worker._advance_current_status()
+250 |         result = await core.next()
+251 |         assert type(result.body) is AccountStatusReportV2 and result.body.signed_in is False
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+252 |         assert worker._pair is None and not worker._status_debt
+253 |         await worker.aclose()
+    |
+help: Break down assertion into multiple parts
+    |
+250 |         result = await core.next()
+    -         assert type(result.body) is AccountStatusReportV2 and result.body.signed_in is False
+251 +         assert type(result.body) is AccountStatusReportV2
+252 +         assert result.body.signed_in is False
+253 |         assert worker._pair is None and not worker._status_debt
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_current_status_control_worker.py:252:9
+    |
+250 |         result = await core.next()
+251 |         assert type(result.body) is AccountStatusReportV2 and result.body.signed_in is False
+252 |         assert worker._pair is None and not worker._status_debt
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+253 |         await worker.aclose()
+    |
+help: Break down assertion into multiple parts
+    |
+251 |         assert type(result.body) is AccountStatusReportV2 and result.body.signed_in is False
+    -         assert worker._pair is None and not worker._status_debt
+252 +         assert worker._pair is None
+253 +         assert not worker._status_debt
+254 |         await worker.aclose()
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_brain_current_status.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | import asyncio
+10 | | import hashlib
+11 | | from contextlib import asynccontextmanager
+12 | | from dataclasses import dataclass, replace
+13 | | from typing import TYPE_CHECKING, cast
+14 | |
+15 | | import pytest
+16 | |
+17 | | from tests.unit.brain import record_builders as old
+18 | | from tests.unit.brain.test_runtime import Channel
+19 | | from tests.unit.service import brain_status_fixture as status_data
+20 | | from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing actual-fil…
+21 | | from tests.unit.service.canary_status_fixture import P, TREE, _base, action, applied
+22 | | from tests.unit.service.test_brain_installation import _projection
+23 | | from trader.agent.brain.accounts import AccountBook
+24 | | from trader.agent.brain.journal import BrainJournal
+25 | | from trader.agent.brain.providers_state import provider_state_digest
+26 | | from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
+27 | | from trader.config.secret_scan import looks_like_secret
+28 | | from trader.sys.service import brain
+29 | | from trader.sys.service import brain_installation as reader
+30 | | from trader.sys.service.server import BrainServer
+31 | | from trader.sys.service.brain_status_listener import BrainStatusListener
+32 | | from trader.sys.service.brain_account_context import AccountContextPublisher
+33 | | from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, snapshot
+34 | | from trader.sys.service.brain_current_status import CurrentStatusOwner
+35 | | from trader.sys.service.brain_canary import HumanCanaryOwner
+36 | | from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+37 | | from tests.unit.service.test_brain_installation_factory import Log
+38 | | from trader.sys.service.brain_status_current import (
+39 | |     CoreStatusCurrentProducer,
+40 | |     StatusCurrentUnavailableError,
+41 | | )
+42 | | from trader.sys.service.brain_status_query import StatusCurrentQuery
+43 | | from trader_domain import brain_adminwire as aw
+44 | | from trader_domain.brain_ids import current_status_operation_id_of
+45 | | from trader_domain.brain_records import AdminVerb, AiCallRecord, AiDispatchRecord, BrainAdminRecord
+46 | | from trader_domain.brain_specs import CODEX_SPEC
+47 | | from trader_domain.brain_wire import (
+48 | |     AccountStatusCheckV2,
+49 | |     AccountStatusReportV2,
+50 | |     BrainReason,
+51 | |     LinkVerb,
+52 | |     RunnerHello,
+53 | | )
+54 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+55 | | from trader_domain.clock import NS_PER_S, ManualClock
+   | |_____________________________________________________^
+56 |
+57 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+20 | from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing actual-file DATA ownership fixture, unchanged defaults.
+   - from tests.unit.service.canary_status_fixture import P, TREE, _base, action, applied
+21 + from tests.unit.service.canary_status_fixture import TREE, P, _base, action, applied
+22 | from tests.unit.service.test_brain_installation import _projection
+23 + from tests.unit.service.test_brain_installation_factory import Log
+24 | from trader.agent.brain.accounts import AccountBook
+--------------------------------------------------------------------------------
+30 | from trader.sys.service import brain_installation as reader
+   - from trader.sys.service.server import BrainServer
+   - from trader.sys.service.brain_status_listener import BrainStatusListener
+31 | from trader.sys.service.brain_account_context import AccountContextPublisher
+32 | from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, snapshot
+   - from trader.sys.service.brain_current_status import CurrentStatusOwner
+33 | from trader.sys.service.brain_canary import HumanCanaryOwner
+34 | from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+   - from tests.unit.service.test_brain_installation_factory import Log
+35 + from trader.sys.service.brain_current_status import CurrentStatusOwner
+36 | from trader.sys.service.brain_status_current import (
+37 |     CoreStatusCurrentProducer,
+38 |     StatusCurrentUnavailableError,
+39 | )
+40 + from trader.sys.service.brain_status_listener import BrainStatusListener
+41 | from trader.sys.service.brain_status_query import StatusCurrentQuery
+42 + from trader.sys.service.server import BrainServer
+43 | from trader_domain import brain_adminwire as aw
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:194:9
+    |
+192 |             )
+193 |         )
+194 |         assert type(enabled) is aw.AdminStateV2 and enabled.state == "APPLIED"
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+195 |         invocation = CoreInvocationProducer(journal, clock, publisher=contexts)
+196 |         runtime.bind_invocations(invocation)
+    |
+help: Break down assertion into multiple parts
+    |
+193 |         )
+    -         assert type(enabled) is aw.AdminStateV2 and enabled.state == "APPLIED"
+194 +         assert type(enabled) is aw.AdminStateV2
+195 +         assert enabled.state == "APPLIED"
+196 |         invocation = CoreInvocationProducer(journal, clock, publisher=contexts)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:258:13
+    |
+256 |             operation = intent.operation
+257 |             active = AccountBook.of(value.journal).current(P, value.clock.now_utc_ns())
+258 |             assert active is not None and active.generation >= 1
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+259 |             assert (operation.activation_record_hash, operation.context_generation) == (
+260 |                 active.record_hash,
+    |
+help: Break down assertion into multiple parts
+    |
+257 |             active = AccountBook.of(value.journal).current(P, value.clock.now_utc_ns())
+    -             assert active is not None and active.generation >= 1
+258 +             assert active is not None
+259 +             assert active.generation >= 1
+260 |             assert (operation.activation_record_hash, operation.context_generation) == (
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:265:13
+    |
+263 |             assert check.operation_id == current_status_operation_id_of(operation)
+264 |             assert hashlib.sha256(value.path.read_bytes()).hexdigest() == check.context_sha256
+265 |             assert not value.runtime._signins and not value.runtime._status_pending
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+266 |             report = value.report(check)
+267 |             value.runtime.account_current_status(value.session, report)
+    |
+help: Break down assertion into multiple parts
+    |
+264 |             assert hashlib.sha256(value.path.read_bytes()).hexdigest() == check.context_sha256
+    -             assert not value.runtime._signins and not value.runtime._status_pending
+265 +             assert not value.runtime._signins
+266 +             assert not value.runtime._status_pending
+267 |             report = value.report(check)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:269:13
+    |
+267 |             value.runtime.account_current_status(value.session, report)
+268 |             result = value.runtime._completed_status(value.session, value.account)
+269 |             assert type(result) is AccountStatusReportV2 and result == report
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |             assert not value.path.exists() and not value.runtime._current_status_exchanges
+271 |             assert not value.runtime._canaries
+    |
+help: Break down assertion into multiple parts
+    |
+268 |             result = value.runtime._completed_status(value.session, value.account)
+    -             assert type(result) is AccountStatusReportV2 and result == report
+269 +             assert type(result) is AccountStatusReportV2
+270 +             assert result == report
+271 |             assert not value.path.exists() and not value.runtime._current_status_exchanges
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:270:13
+    |
+268 |             result = value.runtime._completed_status(value.session, value.account)
+269 |             assert type(result) is AccountStatusReportV2 and result == report
+270 |             assert not value.path.exists() and not value.runtime._current_status_exchanges
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+271 |             assert not value.runtime._canaries
+272 |             assert value.journal.replay() == before
+    |
+help: Break down assertion into multiple parts
+    |
+269 |             assert type(result) is AccountStatusReportV2 and result == report
+    -             assert not value.path.exists() and not value.runtime._current_status_exchanges
+270 +             assert not value.path.exists()
+271 +             assert not value.runtime._current_status_exchanges
+272 |             assert not value.runtime._canaries
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:304:13
+    |
+302 |                 == check.operation_id
+303 |             )
+304 |             assert value.channel.sent.empty() and not value.path.exists()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+305 |             assert len(value.owner._attempts) == 1
+    |
+help: Break down assertion into multiple parts
+    |
+303 |             )
+    -             assert value.channel.sent.empty() and not value.path.exists()
+304 +             assert value.channel.sent.empty()
+305 +             assert not value.path.exists()
+306 |             assert len(value.owner._attempts) == 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:322:13
+    |
+320 |             with pytest.raises(RuntimeRefusedError, match="SIGNED_IN_CONTEXT_REQUIRED"):
+321 |                 value.runtime._completed_status(value.session, value.account)
+322 |             assert value.channel.sent.empty() and not value.path.exists()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+323 |
+324 |     asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+321 |                 value.runtime._completed_status(value.session, value.account)
+    -             assert value.channel.sent.empty() and not value.path.exists()
+322 +             assert value.channel.sent.empty()
+323 +             assert not value.path.exists()
+324 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:349:13
+    |
+347 |             assert set(body) == {"format", "nonce", "identity"}
+348 |             identity = cast("dict[str, object]", body["identity"])
+349 |             assert len(identity) == 20 and "session_id" not in identity
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+350 |             assert (
+351 |                 identity["installation_sha256"]
+    |
+help: Break down assertion into multiple parts
+    |
+348 |             identity = cast("dict[str, object]", body["identity"])
+    -             assert len(identity) == 20 and "session_id" not in identity
+349 +             assert len(identity) == 20
+350 +             assert "session_id" not in identity
+351 |             assert (
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:355:13
+    |
+353 |                   == hashlib.sha256(value.installation.path.read_bytes()).hexdigest()
+354 |               )
+355 | /             assert (
+356 | |                 identity["purpose"] == "STARTUP" and identity["operation_id"] == check.operation_id
+357 | |             )
+    | |_____________^
+358 |               assert identity["release"] == value.installation.value["release"]
+359 |               value.runtime.account_current_status(value.session, value.report(check))
+    |
+help: Break down assertion into multiple parts
+    |
+355 |             assert (
+    -                 identity["purpose"] == "STARTUP" and identity["operation_id"] == check.operation_id
+356 +                 identity["purpose"] == "STARTUP"
+357 +             )
+358 +             assert (
+359 +                 identity["operation_id"] == check.operation_id
+360 |             )
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:388:13
+    |
+386 |             with pytest.raises(RuntimeRefusedError):
+387 |                 value.runtime.account_current_status(value.session, value.report(check, **fields))
+388 |             assert value.path.read_bytes() == before and not value.runtime._status_completed
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+389 |             value.runtime.account_current_status(value.session, value.report(check))
+390 |             assert (
+    |
+help: Break down assertion into multiple parts
+    |
+387 |                 value.runtime.account_current_status(value.session, value.report(check, **fields))
+    -             assert value.path.read_bytes() == before and not value.runtime._status_completed
+388 +             assert value.path.read_bytes() == before
+389 +             assert not value.runtime._status_completed
+390 |             value.runtime.account_current_status(value.session, value.report(check))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:413:13
+    |
+411 |             value.owner.notify_startup(value.session)
+412 |             await value.runtime._flush()
+413 |             assert not value.path.exists() and not value.runtime._status_completed
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+414 |             assert not value.runtime._current_status_exchanges and value.channel.sent.empty()
+415 |             assert len(value.owner._attempts) == 1 and not value.runtime._canaries
+    |
+help: Break down assertion into multiple parts
+    |
+412 |             await value.runtime._flush()
+    -             assert not value.path.exists() and not value.runtime._status_completed
+413 +             assert not value.path.exists()
+414 +             assert not value.runtime._status_completed
+415 |             assert not value.runtime._current_status_exchanges and value.channel.sent.empty()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:414:13
+    |
+412 |             await value.runtime._flush()
+413 |             assert not value.path.exists() and not value.runtime._status_completed
+414 |             assert not value.runtime._current_status_exchanges and value.channel.sent.empty()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+415 |             assert len(value.owner._attempts) == 1 and not value.runtime._canaries
+    |
+help: Break down assertion into multiple parts
+    |
+413 |             assert not value.path.exists() and not value.runtime._status_completed
+    -             assert not value.runtime._current_status_exchanges and value.channel.sent.empty()
+414 +             assert not value.runtime._current_status_exchanges
+415 +             assert value.channel.sent.empty()
+416 |             assert len(value.owner._attempts) == 1 and not value.runtime._canaries
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:415:13
+    |
+413 |             assert not value.path.exists() and not value.runtime._status_completed
+414 |             assert not value.runtime._current_status_exchanges and value.channel.sent.empty()
+415 |             assert len(value.owner._attempts) == 1 and not value.runtime._canaries
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+416 |
+417 |     asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+414 |             assert not value.runtime._current_status_exchanges and value.channel.sent.empty()
+    -             assert len(value.owner._attempts) == 1 and not value.runtime._canaries
+415 +             assert len(value.owner._attempts) == 1
+416 +             assert not value.runtime._canaries
+417 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:432:13
+    |
+430 |             value.installation.refresh()
+431 |             value.runtime._expire_statuses()
+432 |             assert value.path.read_bytes() == original and value.runtime._status_busy(P)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+433 |             value.owner.notify_startup(value.session)
+434 |             await value.runtime._flush()
+    |
+help: Break down assertion into multiple parts
+    |
+431 |             value.runtime._expire_statuses()
+    -             assert value.path.read_bytes() == original and value.runtime._status_busy(P)
+432 +             assert value.path.read_bytes() == original
+433 +             assert value.runtime._status_busy(P)
+434 |             value.owner.notify_startup(value.session)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:435:13
+    |
+433 |             value.owner.notify_startup(value.session)
+434 |             await value.runtime._flush()
+435 |             assert value.channel.sent.empty() and len(value.owner._attempts) == 1
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+436 |             value.runtime.account_current_status(value.session, value.report(check))
+437 |             assert not value.runtime._status_busy(P) and not value.path.exists()
+    |
+help: Break down assertion into multiple parts
+    |
+434 |             await value.runtime._flush()
+    -             assert value.channel.sent.empty() and len(value.owner._attempts) == 1
+435 +             assert value.channel.sent.empty()
+436 +             assert len(value.owner._attempts) == 1
+437 |             value.runtime.account_current_status(value.session, value.report(check))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:437:13
+    |
+435 |             assert value.channel.sent.empty() and len(value.owner._attempts) == 1
+436 |             value.runtime.account_current_status(value.session, value.report(check))
+437 |             assert not value.runtime._status_busy(P) and not value.path.exists()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+438 |             assert not value.runtime._status_completed and not value.runtime._canaries
+    |
+help: Break down assertion into multiple parts
+    |
+436 |             value.runtime.account_current_status(value.session, value.report(check))
+    -             assert not value.runtime._status_busy(P) and not value.path.exists()
+437 +             assert not value.runtime._status_busy(P)
+438 +             assert not value.path.exists()
+439 |             assert not value.runtime._status_completed and not value.runtime._canaries
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:438:13
+    |
+436 |             value.runtime.account_current_status(value.session, value.report(check))
+437 |             assert not value.runtime._status_busy(P) and not value.path.exists()
+438 |             assert not value.runtime._status_completed and not value.runtime._canaries
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+439 |
+440 |     asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+437 |             assert not value.runtime._status_busy(P) and not value.path.exists()
+    -             assert not value.runtime._status_completed and not value.runtime._canaries
+438 +             assert not value.runtime._status_completed
+439 +             assert not value.runtime._canaries
+440 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:454:13
+    |
+452 |             value.owner.notify_startup(value.session)
+453 |             await value.runtime._flush()
+454 |             assert value.channel.sent.empty() and not value.path.exists()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+455 |             assert not value.runtime._signins and not value.owner._attempts
+456 |             assert not value.runtime._current_status_pending
+    |
+help: Break down assertion into multiple parts
+    |
+453 |             await value.runtime._flush()
+    -             assert value.channel.sent.empty() and not value.path.exists()
+454 +             assert value.channel.sent.empty()
+455 +             assert not value.path.exists()
+456 |             assert not value.runtime._signins and not value.owner._attempts
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:455:13
+    |
+453 |             await value.runtime._flush()
+454 |             assert value.channel.sent.empty() and not value.path.exists()
+455 |             assert not value.runtime._signins and not value.owner._attempts
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+456 |             assert not value.runtime._current_status_pending
+    |
+help: Break down assertion into multiple parts
+    |
+454 |             assert value.channel.sent.empty() and not value.path.exists()
+    -             assert not value.runtime._signins and not value.owner._attempts
+455 +             assert not value.runtime._signins
+456 +             assert not value.owner._attempts
+457 |             assert not value.runtime._current_status_pending
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:488:17
+    |
+486 |                 with pytest.raises(RuntimeRefusedError):
+487 |                     value.owner.notify_startup(value.session)
+488 |                 assert calls == [] and not value.path.exists() and value.channel.sent.empty()
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+489 |                 assert not value.runtime._current_status_pending
+490 |             check = await value.check()
+    |
+help: Break down assertion into multiple parts
+    |
+487 |                     value.owner.notify_startup(value.session)
+    -                 assert calls == [] and not value.path.exists() and value.channel.sent.empty()
+488 +                 assert calls == [] and not value.path.exists()
+489 +                 assert value.channel.sent.empty()
+490 |                 assert not value.runtime._current_status_pending
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:513:13
+    |
+511 |             value.owner.notify_startup(second)
+512 |             await value.runtime._flush()
+513 |             assert len(value.owner._attempts) == 1 and value.channel.sent.empty()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+514 |             assert not value.path.exists() and not value.runtime._status_completed
+515 |             assert not value.runtime._signins
+    |
+help: Break down assertion into multiple parts
+    |
+512 |             await value.runtime._flush()
+    -             assert len(value.owner._attempts) == 1 and value.channel.sent.empty()
+513 +             assert len(value.owner._attempts) == 1
+514 +             assert value.channel.sent.empty()
+515 |             assert not value.path.exists() and not value.runtime._status_completed
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:514:13
+    |
+512 |             await value.runtime._flush()
+513 |             assert len(value.owner._attempts) == 1 and value.channel.sent.empty()
+514 |             assert not value.path.exists() and not value.runtime._status_completed
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+515 |             assert not value.runtime._signins
+    |
+help: Break down assertion into multiple parts
+    |
+513 |             assert len(value.owner._attempts) == 1 and value.channel.sent.empty()
+    -             assert not value.path.exists() and not value.runtime._status_completed
+514 +             assert not value.path.exists()
+515 +             assert not value.runtime._status_completed
+516 |             assert not value.runtime._signins
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:619:13
+    |
+617 |                 assert primary.__cause__ is current_error
+618 |             assert seen == ["automatic", "current", "runtime", "server", "journal"]
+619 |             assert value.owner._closed and value.runtime._closed and value.server.closing
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+620 |
+621 |     asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+618 |             assert seen == ["automatic", "current", "runtime", "server", "journal"]
+    -             assert value.owner._closed and value.runtime._closed and value.server.closing
+619 +             assert value.owner._closed and value.runtime._closed
+620 +             assert value.server.closing
+621 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:648:13
+    |
+646 |                 with pytest.raises(LookupError) as raised:
+647 |                     await service.start()
+648 |             assert raised.value is primary and primary.__cause__ is cleanup
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+649 |             assert seen == ["listener-start", "current-close"]
+650 |             assert service._closed and value.runtime._closed and value.server.closing
+    |
+help: Break down assertion into multiple parts
+    |
+647 |                     await service.start()
+    -             assert raised.value is primary and primary.__cause__ is cleanup
+648 +             assert raised.value is primary
+649 +             assert primary.__cause__ is cleanup
+650 |             assert seen == ["listener-start", "current-close"]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:650:13
+    |
+648 |             assert raised.value is primary and primary.__cause__ is cleanup
+649 |             assert seen == ["listener-start", "current-close"]
+650 |             assert service._closed and value.runtime._closed and value.server.closing
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+651 |
+652 |     asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+649 |             assert seen == ["listener-start", "current-close"]
+    -             assert service._closed and value.runtime._closed and value.server.closing
+650 +             assert service._closed and value.runtime._closed
+651 +             assert value.server.closing
+652 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status.py:687:13
+    |
+685 |                 with pytest.raises(LookupError) as raised:
+686 |                     brain._dispose_failed_factory(None, files, journal, primary)
+687 |             assert raised.value is primary and primary.__cause__ is cleanup
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+688 |             assert seen == ["files", "journal"]
+    |
+help: Break down assertion into multiple parts
+    |
+686 |                     brain._dispose_failed_factory(None, files, journal, primary)
+    -             assert raised.value is primary and primary.__cause__ is cleanup
+687 +             assert raised.value is primary
+688 +             assert primary.__cause__ is cleanup
+689 |             assert seen == ["files", "journal"]
+    |
+
+Found 45 errors.
+[*] 45 fixable with the `--fix` option.

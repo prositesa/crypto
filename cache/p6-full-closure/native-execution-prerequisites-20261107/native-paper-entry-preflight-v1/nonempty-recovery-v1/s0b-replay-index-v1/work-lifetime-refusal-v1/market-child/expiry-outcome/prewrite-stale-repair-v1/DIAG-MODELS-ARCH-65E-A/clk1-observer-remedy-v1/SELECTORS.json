@@ -1,0 +1,30 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "literal_AST_exists": true,
+      "source_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+      "literal_AST_exists": true,
+      "source_sha256": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+      "literal_AST_exists": true,
+      "source_sha256": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "literal_AST_exists": true,
+      "source_sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+      "literal_AST_exists": true,
+      "source_sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb"
+    }
+  ],
+  "scope": "Affected architecture and representative genuine observer consumers; Root decides required authoritative scope. No test executed. No added parametrize decorator or literal names; original decorators preserved exact."
+}

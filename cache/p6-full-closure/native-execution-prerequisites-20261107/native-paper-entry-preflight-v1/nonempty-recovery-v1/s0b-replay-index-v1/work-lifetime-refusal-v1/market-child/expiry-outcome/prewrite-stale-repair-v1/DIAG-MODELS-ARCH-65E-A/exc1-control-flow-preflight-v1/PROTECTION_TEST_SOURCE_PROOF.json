@@ -1,0 +1,66 @@
+{
+  "utc": "2026-11-13T15:28:11.031262+00:00",
+  "scope": "EXCLUSIVE cache test_protection.py only; MODEL/DATA control additions, no original Store/Source authority",
+  "source": {
+    "path": "tests/unit/execution/test_protection.py",
+    "original_sha256": "ed2c2d30f05c7705a49feffd4576a896f04556ab9f32caac06f335dc45a172ad",
+    "original_bytes": 29201,
+    "candidate_sha256": "c6f6f44949ca7d80d4885af3c921117b6ab27895b0d4685f498c0668333a8985",
+    "candidate_bytes": 37073
+  },
+  "exact_preservation": {
+    "full_original_RAW_prefix": true,
+    "all_original_AST_nodes": true,
+    "all_original_imports_assertions_payloads_decorators": true,
+    "inverse": "Remove exactly appended suffix beginning after original29201 bytes; recovered RAW bytes and AST equal original.",
+    "no_added_noqa_import_or_except_clause": true,
+    "physical_source_original_unchanged": true
+  },
+  "new_nodes": [
+    "_CheckpointDataCrash",
+    "_checkpoint_data_failure",
+    "test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt",
+    "test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt",
+    "test_successful_inflight_checkpoint_cannot_clear_another_model_failure"
+  ],
+  "selectors_literal_AST_validated": [
+    "tests/unit/execution/test_protection.py::test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt[error]",
+    "tests/unit/execution/test_protection.py::test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt[cancel]",
+    "tests/unit/execution/test_protection.py::test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt[exit]",
+    "tests/unit/execution/test_protection.py::test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt[interrupt]",
+    "tests/unit/execution/test_protection.py::test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt[crash]",
+    "tests/unit/execution/test_protection.py::test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt[group]",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt[error]",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt[cancel]",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt[exit]",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt[interrupt]",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt[crash]",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt[group]",
+    "tests/unit/execution/test_protection.py::test_successful_inflight_checkpoint_cannot_clear_another_model_failure"
+  ],
+  "new_parametrize_name": "fault_kind",
+  "reserved_request_absent": true,
+  "controls": {
+    "first_checkpoint": "6 classes through original public protect and real fixture Cover before any added algo/order/cancel; pytest consumes fatal types INSIDE coroutine; exact exception identity, actual sameTask, stickyTrue, original pending/None cover, subsequent original checkpoint refuses without callback.",
+    "adjustment": "6 classes through original successful public protect then original move_stop/ADJUST; exact exception identity/sameTask and real command action, same cover/binding/deadline/algo and original order/algo/cancel logs, stickyTrue, repeated original move refuses with no second callback.",
+    "concurrency": "Original successful protect then two actual checkpoint invocations on real existing Cover with controlled DATA recorder. First original call waits, second original call raises exactRuntimeError and latches shared debt. First then returns normally; debt must remain True and later call refuses before callback. Own successful testTask is drained by gather in finally; captured return is exactly[None], done and both actual Task identities asserted. No product Task/grant/retry/budget changes.",
+    "fatal_types": [
+      "RuntimeError",
+      "asyncio.CancelledError",
+      "SystemExit",
+      "KeyboardInterrupt",
+      "private custom BaseException",
+      "BaseExceptionGroup(custom crash + cancellation)"
+    ]
+  },
+  "static": {
+    "final_receipt": "PROTECTION_TEST_STATIC3_PASS.json",
+    "sha256": "52edb0d88545e2d946d5906a4635a3829f81f4b96f15ada19666a9a2b9c103dc",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "Ruff_check": 0,
+    "Ruff_format_check": 0
+  },
+  "Mypy": "UNRUN_PARENT_PENDING_ROOT_TYPE_CONTEXT",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

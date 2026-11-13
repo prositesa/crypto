@@ -1,0 +1,44 @@
+{
+  "head": "d47906b17be59296237f79e10b9594be1d2814a4",
+  "tree": "9940c7492c59db4d0f3506454a5565750e282384",
+  "git_metadata_count": 2508,
+  "remote_verified": true,
+  "source": {
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/brain.py": "58c1f6db396ac56242a67b15356baeb91704d9390bbd5b235ec526728e3ddcbe",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+    "src/trader/agent/brain/runtime.py": "7ee8f2c7ecd6b097bba53ecc5b30d75cf2b8df0b9be6daef310e930d0fafeb1a",
+    "src/trader/sys/service/brain_status_current.py": "1cdb494ca70c977d9745c68d2ae8cb7963a55b27e2b1a3d9535a139120b751a1",
+    "src/trader/sys/service/brain_account_context.py": "d63708a49ad54968f15c8df614aa670d48d9f81c40902598b5dfa65b3163849b"
+  },
+  "root_static": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_current_status_root.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_current_status_root.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "core_checkpoint": "369e85df383fd8d7a1872d1b0182b417e9b0613cec75506c7b5b019951c24fa1",
+  "status": "WIP_SOURCE_ONLY_NO_ACCEPTANCE",
+  "next": "Release preserved Core3 to same author; finish paired20 and tests, integrated review/static before execution"
+}

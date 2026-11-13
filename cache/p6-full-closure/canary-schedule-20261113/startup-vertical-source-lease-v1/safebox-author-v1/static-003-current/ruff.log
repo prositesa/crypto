@@ -1,0 +1,11 @@
+line-too-long: Line too long (103 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:453:101
+    |
+451 |                         await loop.sock_sendall(peer, packet)
+452 |                     if fault == "no-eof":
+453 |                         # Retain actual stream through client deadline; finally cancels its owned task.
+    |                                                                                                     ^^^
+454 |                         await asyncio.Event().wait()
+    |
+
+Found 1 error.

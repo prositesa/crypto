@@ -1,0 +1,92 @@
+[
+  {
+    "path": "src/trader/execution/engine.py",
+    "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "format_check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/engine.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/execution/engine.py",
+    "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/engine.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/execution/protection.py",
+    "sha256": "4214a194676d459b5895804d79c5592c760905e88df3fa91d05bf2c39dced3f6",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "format_check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/protection.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/execution/protection.py",
+    "sha256": "4214a194676d459b5895804d79c5592c760905e88df3fa91d05bf2c39dced3f6",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/protection.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `TRY301`)\n   --> src\\trader\\execution\\protection.py:693:85\n    |\n691 | \u2026     try:\n692 | \u2026         if not isinstance(owner, _AdjustmentCheckpointOwner):\n693 | \u2026             raise ProtectionError(\"PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED\")  # noqa: TRY301 -- Retain the same failed native own\u2026\n    |                                                                                   ^^^^^^^^^^^^^^\n694 | \u2026         await owner.checkpoint_adjustment(\n695 | \u2026             self, before, evidence, moved, deadline_ns=deadline_ns\n    |\nhelp: Remove unused `noqa` directive\n    |\n692 |             if not isinstance(owner, _AdjustmentCheckpointOwner):\n    -                 raise ProtectionError(\"PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED\")  # noqa: TRY301 -- Retain the same failed native owner debt.\n693 +                 raise ProtectionError(\"PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED\")\n694 |             await owner.checkpoint_adjustment(\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

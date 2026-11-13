@@ -1,0 +1,45 @@
+{
+  "utc": "2026-11-13T14:55:38.438662+00:00",
+  "disposition": "SOURCE_READY_FOR_ROOT_INTEGRATION_REVIEW_RUNTIME_UNRUN",
+  "effective_plan_reused": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "source_scope_and_inverse": {
+    "path": "SOURCE_SCOPE_AND_INVERSE_PROOF.json",
+    "sha256": "be39263b15f051b716c69157c13b97751e4b3fc8c96934836151cb2476bb5216"
+  },
+  "delivery": {
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "sha256": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+      "bytes": 48241
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+      "bytes": 112975
+    }
+  },
+  "AST_Ruff_format": "PASS exact two files; historical initial PASS reused and affected HTTP rerun only after actual static failure",
+  "Mypy": {
+    "receipt": "MYPY1_RESULT.json",
+    "sha256": "db4b58137f64621692767af761075a95d3ee04cbddf2266f6907961ed312087b",
+    "exit": 0,
+    "checked_files": 2,
+    "full_context_files": 2085,
+    "identity_qualified": true,
+    "physical_source_reported_byRoot": "ea1951a42fed2df1cc40ce67a6972b27ade60f86"
+  },
+  "peer_source_advisory": {
+    "path": "peer-source-advisory.json",
+    "sha256": "570901cc64e4e4011b49d0617d6e2e6ae734b906c9fef02cb5c4403abd781612",
+    "source_findings": 0,
+    "Root_final_review_retained": true
+  },
+  "historical_failure_retention": [
+    "STATIC1_FAILURE.json",
+    "retained-static1-order-records.py",
+    "ROOT_DOC_CLAIM_PREPARATION_REFUSAL.json",
+    "../ACTUAL_summary.json",
+    "../ACTUAL_pytest-A.log"
+  ],
+  "next": "Root verifies exact original hashes and patch, integrates only two observer files with HANDOFF same result commit, runs changed CLK architecture selector plus meaningful affected genuine observer paths in Linux and required current gate. No runtime or phase acceptance from static/source review.",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

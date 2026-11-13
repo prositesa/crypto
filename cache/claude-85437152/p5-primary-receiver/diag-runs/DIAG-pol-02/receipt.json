@@ -1,0 +1,48 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-1b8",
+ "label": "DIAG-pol-02",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-pol-02",
+  "--",
+  "-vv",
+  "--tb=short",
+  "tests/architecture",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "before": {
+  "utc": "2026-11-13T15:32:57Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "after": {
+  "utc": "2026-11-13T15:40:08Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+  "  - failed: tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+  "  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+  "  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "RED DIAG-pol-02: pytest-A: 9 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

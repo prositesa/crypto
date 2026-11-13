@@ -1,0 +1,21 @@
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\sys\service\brain.py:482:15
+    |
+480 |             raise
+481 |
+482 |     async def close(self) -> None:
+    |               ^^^^^
+483 |         if self._closed:
+484 |             return
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> src\trader\sys\service\brain.py:566:5
+    |
+566 | def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
+    |     ^^^^^^^^^^^^^^^^
+567 |     group = _native_group()
+568 |     policy, models = snapshot(settings)
+    |
+
+Found 2 errors.

@@ -1,0 +1,29 @@
+{
+  "utc": "2026-11-13T15:02:48.646392+00:00",
+  "state": "NARROW_NEW_FUNCTION_CAST_STYLE_REPAIR_AST_COMPILE_ONLY",
+  "before": {
+    "src/trader/agent/brain/runtime.py": "7ee8f2c7ecd6b097bba53ecc5b30d75cf2b8df0b9be6daef310e930d0fafeb1a",
+    "src/trader/sys/service/brain_account_context.py": "d63708a49ad54968f15c8df614aa670d48d9f81c40902598b5dfa65b3163849b",
+    "src/trader/sys/service/brain_status_current.py": "1cdb494ca70c977d9745c68d2ae8cb7963a55b27e2b1a3d9535a139120b751a1",
+    "src/trader_harness/supervisor/account_control.py": "e0162337ef1107574ea647f86e5dc2476b66905e8742999e388ff2e787a25a01"
+  },
+  "after": {
+    "src/trader/agent/brain/runtime.py": "0dde7dd9030482ae997ac6093889a510005e516a440fe18ac256705904a9e340",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader/sys/service/brain_status_current.py": "151047c0b13a44e5b95d80287d685834f0cfe04a18c289f8e68c909bc028d092",
+    "src/trader_harness/supervisor/account_control.py": "b84201dfb7e8390dc8b2ac8a3cc05e7a9f98994ee3b607d979d4c177656f2491"
+  },
+  "formatter_command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "format",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader/sys/service/brain_status_current.py",
+    "src/trader_harness/supervisor/account_control.py"
+  ],
+  "exit": 0,
+  "stdout_sha256": "779cd08be038ac289c50927416d74769a286b3d89191260af669534feb28cf68",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "refusal_preserved_sha256": "c22cc219917f4e7f80208f2dba6010577a110f952743802bdec896d8f0a98944",
+  "static": "Next corrected4 static only; no tests/gates/native"
+}

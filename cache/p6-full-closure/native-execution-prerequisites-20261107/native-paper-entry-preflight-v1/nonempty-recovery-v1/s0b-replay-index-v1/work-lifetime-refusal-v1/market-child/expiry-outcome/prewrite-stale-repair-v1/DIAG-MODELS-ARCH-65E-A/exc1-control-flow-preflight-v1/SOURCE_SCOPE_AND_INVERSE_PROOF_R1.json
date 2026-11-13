@@ -1,0 +1,111 @@
+{
+  "utc": "2026-11-13T15:38:01.476303+00:00",
+  "claim_sha256": "064ec5e4581f7ea366b01ea06a0ab669e555c23123cc5cd729eb55774d1d4870",
+  "status": "SOURCE_SCOPE_PROVED_TYPECHECK_PENDING",
+  "files": {
+    "src/trader/execution/engine.py": {
+      "original_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "candidate_sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "original_bytes": 67266,
+      "candidate_bytes": 67668,
+      "physical_original_still_exact": true,
+      "outside_owned_source_methods_raw_inverse": true,
+      "old_test_raw_body_preserved": false,
+      "all_old_test_function_class_AST_exact": []
+    },
+    "src/trader/execution/protection.py": {
+      "original_sha256": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+      "candidate_sha256": "adba0821d16e073ad18a1496ea164fe1bf2961c0b9b98960d369ba2ca7c2c9b1",
+      "original_bytes": 80670,
+      "candidate_bytes": 80725,
+      "physical_original_still_exact": true,
+      "outside_owned_source_methods_raw_inverse": true,
+      "old_test_raw_body_preserved": false,
+      "all_old_test_function_class_AST_exact": []
+    },
+    "tests/unit/execution/test_async_slice_lifecycle.py": {
+      "original_sha256": "f833dd6e308a44be7ee9d797e5aca3253d854160e893d916a5ef2b57a10814a6",
+      "candidate_sha256": "eaa26b1bb98fa1047c04c5b9b28ebb3de67ae1b8428ced2c42d47f90cdc1dfa6",
+      "original_bytes": 9189,
+      "candidate_bytes": 18924,
+      "physical_original_still_exact": true,
+      "outside_owned_source_methods_raw_inverse": false,
+      "old_test_raw_body_preserved": true,
+      "all_old_test_function_class_AST_exact": [
+        "AsyncLedger",
+        "AsyncTwap",
+        "test_async_share_validation_precedes_owner_and_keeps_original_hold_math",
+        "test_public_engine_waits_for_slice_open_and_end_without_duplicate_send",
+        "test_partial_async_slice_owner_refuses_before_any_open",
+        "test_slice_only_clock_drift_after_publication_never_hands_off_that_slice"
+      ]
+    },
+    "tests/unit/execution/test_protection.py": {
+      "original_sha256": "ed2c2d30f05c7705a49feffd4576a896f04556ab9f32caac06f335dc45a172ad",
+      "candidate_sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+      "original_bytes": 29201,
+      "candidate_bytes": 37109,
+      "physical_original_still_exact": true,
+      "outside_owned_source_methods_raw_inverse": false,
+      "old_test_raw_body_preserved": true,
+      "all_old_test_function_class_AST_exact": [
+        "protect",
+        "params",
+        "test_first_fill_places_one_pinned_whole_position_stop_and_verifies",
+        "test_repeat_protect_verifies_and_never_sends_a_second_blind_stop",
+        "test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop",
+        "test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline",
+        "test_rc_ft08_vanished_stop_is_replaced_inside_the_deadline",
+        "test_vanished_stop_after_the_deadline_closes_instead",
+        "test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only",
+        "test_rc_ft06_grown_position_resizes_the_quantity_cover_inside_the_deadline",
+        "test_backstop_needs_the_hold_and_no_algo_progress",
+        "test_backstop_waits_while_the_stop_reports_progress",
+        "test_stop_breach_side",
+        "test_looser_stop_is_refused_under_refuse_and_nothing_is_sent",
+        "test_looser_stop_without_approval_is_refused_even_when_risk_decides",
+        "test_crossed_stop_move_is_refused",
+        "test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+        "test_tighter_stop_with_coexistence_has_no_gap_and_cancels_the_old_after_verify",
+        "test_take_profit_is_reduce_only_gtc_limit_or_reduce_only_algo",
+        "test_trailing_callback_rate_outside_the_documented_range_is_refused",
+        "test_trailing_is_additive_and_explicit",
+        "test_flat_cancels_only_our_own_leftovers_by_client_id",
+        "test_liq_reduce_reduces_by_the_fraction_rounded_down",
+        "test_protection_keys_refuse_out_of_range_values",
+        "test_desk_refuses_a_foreign_key_table",
+        "test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+        "test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+        "test_adjustment_data_port_retains_the_actual_command_before_cover_or_venue_change",
+        "test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt",
+        "test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window"
+      ]
+    }
+  },
+  "source_invariants": {
+    "only_three_owned_methods_changed": true,
+    "outer_run_caught_class_set_exact": "Exception, asyncio.CancelledError",
+    "outer_try_run_call_exact": true,
+    "sync_END_branch_exact": true,
+    "outer_bare_raise_exact": true,
+    "outer_reservation_map_finally_exact": true,
+    "normal_END_and_report_validation_exact": true,
+    "protection_original_preconditions_and_try_operations_exact": true,
+    "shared_failure_write_only_True_on_nonreturn": true,
+    "removed_BaseException_handlers": 3,
+    "new_global_helper_aliases": 0,
+    "new_local_exit_closure_freevars": [
+      "primary"
+    ],
+    "new_production_Task_shield_retry_or_budget": 0,
+    "added_waivers_rules_or_API": 0,
+    "obsolete_existing_TRY301_removed": 1
+  },
+  "old_test_oracles": "Every original class/function AST exact and whole original test body raw prefix; only async test typing imports expanded. No old assertion/decorator/payload changed.",
+  "new_controls": "7functions/34literal MODEL cases; all fatal DATA consumed inside coroutine; no native Store/Source or phase acceptance.",
+  "patch_sha256": "8745daeca5df7dc04408dd1f4eb6174a9e36ada3d29baae8758cafa0a7181844",
+  "selectors_sha256": "308f384bc8ed37386a93e858e9fe5bfc27018df612b3b22a867fcb5c3052cef6",
+  "Mypy": "MYPY2 RUNNING; no result inferred",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "at": "2026-11-13T14:52:07.316024+00:00",
+  "reviewer": "clk1_delta_audit / parent postcommit_controls / Root same claim",
+  "scope": "Bounded read-only independent source advisory; no product/test imports, runtime, tests, Git commands/writes, sync, source or rule edits. Advisory does not qualify runtime or whole-gate acceptance.",
+  "source_commit": "ea1951a42fed2df1cc40ce67a6972b27ade60f86",
+  "root_claim_sha256": "a4f516827300476f5e487f22ac4b76087ce0f4d4a56f8dc7b9c7dd9ce28a4432",
+  "files": {
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "original_sha256": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356",
+      "candidate_sha256": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+      "candidate_bytes": 48241,
+      "raw_surgical_reconstruction_exact": true,
+      "full_module_inverse_ast_equal": true,
+      "compile_without_execution": true,
+      "clock_reads_replaced": 3,
+      "all_original_non_clock_AST_unchanged": true,
+      "pins_stable_before_after": true,
+      "signature_unchanged_no_arguments": true,
+      "single_clock_binding": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "original_sha256": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+      "candidate_sha256": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+      "candidate_bytes": 112975,
+      "raw_surgical_reconstruction_exact": true,
+      "full_module_inverse_ast_equal": true,
+      "compile_without_execution": true,
+      "clock_reads_replaced": 5,
+      "all_original_non_clock_AST_unchanged": true,
+      "pins_stable_before_after": true,
+      "field_required_after_four_required_before_defaults": true,
+      "single_internal_constructor": true,
+      "constructor_clock_same_callable_as_start": true,
+      "method_clock_calls": {
+        "copy_begin": 1,
+        "copy_end": 1,
+        "record_cost": 1,
+        "record": 1
+      },
+      "combined_assignment_has_no_host_read": true
+    }
+  },
+  "findings": [],
+  "clock": {
+    "path": "src/trader_domain/clock.py",
+    "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "ordinary_method_not_getter": true,
+    "body_single_direct_time_monotonic_ns_return": true,
+    "SystemClock_monotonic_ns_absent_from_selected_initial_HTTP_cost_and_page_code_sets": true,
+    "no_clock_method_or_rule_delta_in_exact_two_file_candidate_scope": true
+  },
+  "preservation": "Exact raw reconstruction and whole-module inverse AST equality preserve all original tests/assertions, monitor registration/masks, page code guards, diagnostic labels/bounds, UNKNOWN paths, exact error rethrow and retirement. Only two perf_counter_ns imports, eight clock reads, two clock bindings, one private required Callable field and its single internal constructor keyword are permitted.",
+  "disposition": "NO_FINDING_SOURCE_ADVISORY_ONLY; Root retains final review, integration, affected architecture checks and meaningful runtime qualification."
+}

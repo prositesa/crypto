@@ -1,0 +1,343 @@
+line-too-long: Line too long (106 > 100)
+   --> src\trader_safebox\attestd\accounts.py:790:101
+    |
+788 |     if type(row) is not dict or set(row) != fields or _canonical(row) != raw:
+789 |         raise _refuse()
+790 |     issued, expires, generation = row["issued_mono_ns"], row["expires_mono_ns"], row["context_generation"]
+    |                                                                                                     ^^^^^^
+791 |     if (
+792 |         row["format"] != "brain.account-current-status-context.v1"
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_safebox\attestd\status_core_rpc.py:27:5
+   |
+26 |   if TYPE_CHECKING:
+27 | /     from trader_safebox.attestd.status_protocol import AccountStatusRequestV1, AccountStatusRequestV2
+28 | |     from trader_safebox.vault.clock import Clock
+   | |________________________________________________^
+29 |   _TIMEOUT_MS = 5000
+   |
+help: Organize imports
+   |
+26 | if TYPE_CHECKING:
+   -     from trader_safebox.attestd.status_protocol import AccountStatusRequestV1, AccountStatusRequestV2
+27 +     from trader_safebox.attestd.status_protocol import (
+28 +         AccountStatusRequestV1,
+29 +         AccountStatusRequestV2,
+30 +     )
+31 |     from trader_safebox.vault.clock import Clock
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> src\trader_safebox\attestd\status_core_rpc.py:27:101
+   |
+26 | if TYPE_CHECKING:
+27 |     from trader_safebox.attestd.status_protocol import AccountStatusRequestV1, AccountStatusRequestV2
+   |                                                                                                     ^
+28 |     from trader_safebox.vault.clock import Clock
+29 | _TIMEOUT_MS = 5000
+   |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader_safebox\attestd\status_execution.py:355:101
+    |
+354 |     def _refused(
+355 |         self, profile: LaunchProfile, request: AccountStatusRequestV1 | AccountStatusRequestV2, code: str
+    |                                                                                                     ^^^^^
+356 |     ) -> OwnedStatusResult:
+357 |         if type(request) is AccountStatusRequestV2:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_safebox\attestd\status_execution.py:358:101
+    |
+356 |     ) -> OwnedStatusResult:
+357 |         if type(request) is AccountStatusRequestV2:
+358 |             return OwnedStatusResult(StatusRefusedV2(profile.provider, profile.runner_uid, request, code))
+    |                                                                                                     ^^^^^^
+359 |         return OwnedStatusResult(StatusRefused(profile.provider, profile.runner_uid, request, code))
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_safebox\attestd\status_execution.py:380:101
+    |
+378 |         if type(request) is AccountStatusRequestV2:
+379 |             current_accounts, current_identity = self._current_ports(accounts, identity)
+380 |             return await self._preflight_current(profile, request, current_accounts, current_identity)
+    |                                                                                                     ^^
+381 |         return await self._preflight(profile, request, accounts, identity)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_safebox\attestd\status_execution.py:402:101
+    |
+400 |     ) -> tuple[StatusBindingV2, StatusCodeIdentity]:
+401 |         encode_status_request_v2(request)
+402 |         if type(profile) is not LaunchProfile or self.profiles.for_peer(profile.runner_uid) != profile:
+    |                                                                                                     ^^^
+403 |             raise HelperHeldError("current STATUS profile unavailable")
+404 |         profile.frozen_command("STATUS")
+    |
+
+too-many-arguments: Too many arguments in function definition (9 > 7)
+   --> src\trader_safebox\attestd\status_execution.py:415:15
+    |
+413 |         return binding, code
+414 |
+415 |     async def _output_family(
+    |               ^^^^^^^^^^^^^^
+416 |         self, profile: LaunchProfile, request: AccountStatusRequestV1 | AccountStatusRequestV2,
+417 |         binding: StatusBinding | StatusBindingV2, code: StatusCodeIdentity,
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+too-many-positional-arguments: Too many positional arguments (9 > 7)
+   --> src\trader_safebox\attestd\status_execution.py:415:15
+    |
+413 |         return binding, code
+414 |
+415 |     async def _output_family(
+    |               ^^^^^^^^^^^^^^
+416 |         self, profile: LaunchProfile, request: AccountStatusRequestV1 | AccountStatusRequestV2,
+417 |         binding: StatusBinding | StatusBindingV2, code: StatusCodeIdentity,
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_safebox\attestd\status_execution.py:431:101
+    |
+429 |             raise HelperHeldError("STATUS output family differs")
+430 |         return await self._output(
+431 |             _StatusInputs(profile, request, binding, code, accounts, identity, cancel), drained, receipt
+    |                                                                                                     ^^^^
+432 |         )
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader_safebox\attestd\status_identity_match.py:127:101
+    |
+125 |         and stamp - measured <= 300000 * 1_000_000
+126 |     )
+127 |     result = StatusCodeIdentity(profile.provider, profile.runner_uid, profile.version, profile.tree_sha256)
+    |                                                                                                     ^^^^^^^
+128 |     result.check(profile)
+129 |     return result, canonical(expected), cast("int", measured)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:179:101
+    |
+178 | @pytest.mark.parametrize("version", [2, True, "3", None])
+179 | def test_generic_router_never_downlevels_unknown_or_native_integer_versions(version: object) -> None:
+    |                                                                                                     ^
+180 |     row = _object(encode_status_request_v2(check_data(context_data(1000))))
+181 |     row["version"] = version
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:214:101
+    |
+212 |             elif fault == "changed":
+213 |                 replacement = tmp_path / "replacement"
+214 |                 replacement.write_bytes(owner._canonical({**row, "observed_installation_sha256": "f" * 64}))
+    |                                                                                                     ^^^^^^^^
+215 |                 replacement.chmod(0o444)
+216 |                 replacement.replace(path)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:255:101
+    |
+255 | @pytest.mark.parametrize("fault", ["valid", "observed", "release", "generation", "sid", "bool", "future"])
+    |                                                                                                     ^^^^^^
+256 | def test_exact20_metadata_matches_actual_local_release_and_original_binding(
+257 |     monkeypatch: pytest.MonkeyPatch, fault: str
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:261:101
+    |
+259 |     release, _selected, _approval, release_row = release_data(monkeypatch)
+260 |     profile, stamp = release.profiles.for_peer(1133), 1000
+261 |     binding = binding_data(profile, context_data(stamp, stable=stable_data(profile, release_row)), stamp)
+    |                                                                                                     ^^^^^
+262 |     row = metadata_data(profile, binding, release_row, stamp)
+263 |     assert len(row) == 20
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:293:101
+    |
+291 |     clock = SystemClock()
+292 |     profile, stamp = release.profiles.for_peer(1133), clock.monotonic_ns()
+293 |     binding = binding_data(profile, context_data(stamp, stable=stable_data(profile, release_row)), stamp)
+    |                                                                                                     ^^^^^
+294 |     helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+295 |     accounts = owner.AccountBindings(clock, release.profiles, identity=helper)
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:337:101
+    |
+337 | @pytest.mark.parametrize("fault", ["valid", "nonce", "old-version", "trailing", "rights", "oversize", "no-eof"])
+    |                                                                                                     ^^^^^^^^^^^^
+338 | def test_rpc2_actual_stream_retains_cap_peer_frame_eof_and_descriptor_cleanup(
+339 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+    |
+
+too-many-statements: Too many statements (59 > 50)
+   --> tests\safebox\attestd\test_current_status_context.py:338:5
+    |
+337 | @pytest.mark.parametrize("fault", ["valid", "nonce", "old-version", "trailing", "rights", "oversize", "no-eof"])
+338 | def test_rpc2_actual_stream_retains_cap_peer_frame_eof_and_descriptor_cleanup(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+339 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+340 | ) -> None:
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:365:101
+    |
+363 |                 peer, _ = await loop.sock_accept(listener)
+364 |                 with peer:
+365 |                     size = int.from_bytes(await _read_exact(peer, 4, now(clock) + 1_000_000_000, clock), "big")
+    |                                                                                                     ^^^^^^^^^^^
+366 |                     body = _object(await _read_exact(peer, size, now(clock) + 1_000_000_000, clock))
+367 |                     assert body["format"] == "brain.status-current.request.v2"
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:371:101
+    |
+369 |                     assert await loop.sock_recv(peer, 1) == b""
+370 |                     payload = canonical({
+371 |                         "format": "brain.status-current.reply.v1" if fault == "old-version" else "brain.status-current.reply.v2",
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+372 |                         "nonce": "wrong" if fault == "nonce" else body["nonce"],
+373 |                         "identity": {"DATA": True},
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:383:101
+    |
+381 |                         descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+382 |                         try:
+383 |                             peer.sendmsg([packet], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", descriptor))])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+384 |                         finally:
+385 |                             os.close(descriptor)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\safebox\attestd\test_current_status_context.py:389:101
+    |
+387 |                         await loop.sock_sendall(peer, packet)
+388 |                     if fault == "no-eof":
+389 |                         await asyncio.Event().wait()  # Retain real stream until client deadline, then owned task cancellation.
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+390 |
+391 |             before = len(tuple(Path("/proc/self/fd").iterdir()))  # noqa: ASYNC240 -- Immediate native FD fence.
+    |
+
+if-expr-with-false-true: Use `not ...` instead of `False if ... else True`
+   --> tests\safebox\attestd\test_current_status_context.py:403:64
+    |
+401 |                 if fault == "no-eof":
+402 |                     server.cancel()
+403 |                 await asyncio.gather(server, return_exceptions=False if fault != "no-eof" else True)
+    |                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+404 |             assert len(tuple(Path("/proc/self/fd").iterdir())) == before  # noqa: ASYNC240 -- Native lifetime before/after.
+405 |         assert peers
+    |
+help: Replace with `not ...`
+
+line-too-long: Line too long (130 > 100)
+  --> tests\safebox\attestd\test_current_status_native_execution.py:60:101
+   |
+58 |         self.raw = b"CURRENT-PERMIT-DATA"
+59 |         permit.write_bytes(self.raw)
+60 |         self.current = binding_data(profiles().for_peer(1133), context_data(self.clock.monotonic_ns()), self.clock.monotonic_ns())
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+61 |
+62 |     def _check(self, profile: LaunchProfile, selected: AccountStatusRequestV2) -> StatusBindingV2:
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\safebox\attestd\test_current_status_native_execution.py:94:101
+   |
+92 |             raise transport.HelperHeldError("DATA current code retired")
+93 |         assert profile.tree_sha256 is not None
+94 |         return StatusCodeIdentity(profile.provider, profile.runner_uid, profile.version, profile.tree_sha256)
+   |                                                                                                     ^^^^^^^^^
+95 |
+96 |     async def revalidate_v2(
+   |
+
+too-many-statements: Too many statements (56 > 50)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:146:5
+    |
+145 | @pytest.mark.parametrize("cancelled", [False, True])
+146 | def test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+147 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancelled: bool
+148 | ) -> None:
+    |
+
+too-many-statements: Too many statements (54 > 50)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:149:15
+    |
+147 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancelled: bool
+148 | ) -> None:
+149 |     async def run() -> None:
+    |               ^^^
+150 |         rig = CurrentRig(tmp_path)
+151 |         cancel, release = asyncio.Event(), asyncio.Event()
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:192:101
+    |
+190 |             assert result.metadata.request == rig.check
+191 |             assert result.descriptor is not None
+192 |             stdout, stderr = read_sealed(result.descriptor, result.metadata.stdout_bytes, result.metadata.stderr_bytes)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+193 |             assert stdout == b""
+194 |             assert stderr == b"Logged in using ChatGPT\n"
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:324:101
+    |
+322 |             assert rig.slots.snapshot().total == 0
+323 |             rig.service.identity = rig.identity
+324 |             rig.accounts.current = replace(rig.accounts.current, expires_mono_ns=rig.accounts.current.issued_mono_ns + 1)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+325 |             result = await rig.service.execute(rig.profile, rig.check, asyncio.Event())
+326 |             assert type(result.metadata) is StatusRefusedV2
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:346:101
+    |
+344 |         monkeypatch.setattr(rig.pipes.helper, "_start", rig.grant)
+345 |         server = AttestServer(rig.table, rig.slots, execution=NoCallsData(),
+346 |                               attestation=NoAttestsData(), frame_timeout_ms=1000, status=rig.service)
+    |                                                                                                     ^
+347 |         reader = asyncio.StreamReader()
+348 |         sent: list[StatusOutputV2] = []
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\safebox\attestd\test_current_status_native_execution.py:383:101
+    |
+381 |         native = asyncio.create_task(peer())
+382 |         try:
+383 |             await server._status_connection(reader, cast("asyncio.StreamWriter", object()), rig.profile, rig.check)
+    |                                                                                                     ^^^^^^^^^^^^^^^
+384 |             assert len(sent) == (1 if control in {"none", "cancel"} else 0)
+385 |             if sent:
+    |
+
+Found 31 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

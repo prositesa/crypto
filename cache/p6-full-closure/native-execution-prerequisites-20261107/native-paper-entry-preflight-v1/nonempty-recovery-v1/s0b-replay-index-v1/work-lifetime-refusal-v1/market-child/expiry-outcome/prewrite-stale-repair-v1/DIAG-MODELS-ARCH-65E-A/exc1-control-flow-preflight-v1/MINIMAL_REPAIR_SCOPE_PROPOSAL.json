@@ -1,0 +1,70 @@
+{
+  "utc": "2026-11-13T15:16:24.232463+00:00",
+  "status": "PROPOSAL_ONLY_NO_SOURCE_LEASE_OR_IMPLEMENTATION",
+  "source_scope": [
+    "src/trader/execution/engine.py::ExecEngine._schedule",
+    "src/trader/execution/protection.py::ProtectionDesk._checkpoint",
+    "src/trader/execution/protection.py::ProtectionDesk._checkpoint_adjustment"
+  ],
+  "source_pins": {
+    "src/trader/execution/engine.py": {
+      "sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "bytes": 67266
+    },
+    "src/trader/execution/protection.py": {
+      "sha256": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+      "bytes": 80670
+    }
+  },
+  "protection": {
+    "shape": "Before each existing try: completed=False. Keep the whole original try body, then completed=True only after actual await returns. Replace except BaseException with finally: if not completed: self._checkpoint_failed=True. No raise/return/await/new cleanup in finally.",
+    "essential_invariants": [
+      "Only write True, never assign not completed or reset a shared failed latch on success.",
+      "Keep adjustment missing-port refusal inside exactly the same failure boundary.",
+      "Preserve owner=None path and prefailed refusal; no new retry or time window.",
+      "All Exception/CancelledError/SystemExit/KeyboardInterrupt/custom BaseException/group propagate naturally as same object."
+    ]
+  },
+  "engine_recommended_unambiguous_shape": {
+    "mechanism": "Tiny PRIVATE LOCAL synchronous context manager inside original async-failure branch; its __exit__ receives actual cleanup exception as language-supplied DATA, preserving note and raise original from cleanup. No helper registry/public API/new Task/extra await/budget/fallback.",
+    "pseudo_only_not_runnable_candidate": "class _EndObservation:\n    def __enter__(self) -> None:\n        return None\n    def __exit__(self, _kind: object, cleanup: BaseException | None, _traceback: object) -> None:\n        if cleanup is not None:\n            original.add_note(\"Native TWAP END observation remains unresolved: \" + type(cleanup).__name__)\n            raise original from cleanup\nwith _EndObservation():\n    await reservation.end_async()\n# Preserve the original surrounding else, bare raise, and outer finally exactly.",
+    "why_exact": "The local closure holds the actual outer original. On normal END return __exit__ receives None and outer bare raise preserves original. On any cleanup BaseException __exit__ receives the same object, adds the same note and explicitly raises the same original from that exact cleanup; synchronous with runs entirely in the same actual caller Task and original await is still exactly once. Same-object original==cleanup must remain covered too. Local helper avoids a mutable module helper alias/new registration mechanism.",
+    "language_reference": "https://docs.python.org/3.14/reference/compound_stmts.html#the-with-statement",
+    "remaining_proof": "Source reasoning only. Root author must run static checks, exact inverse, independent batch delta review and actual Linux controls before acceptance."
+  },
+  "engine_rejected_or_unqualified_options": [
+    "Narrow except BaseException to Exception or to a finite named tuple: custom BaseException/groups would lose current firstcause coverage.",
+    "Bare finally await end_async: cleanup can replace original.",
+    "Blanket exemption/noqa/alias or moving catch outside execution scan: forbidden unchanged policy.",
+    "Detached Task/gather/retry/shield/new budget: changes original owner/cancellation/physical retirement.",
+    "sys.exception inside finally is NOT RECOMMENDED as a proven drop-in here: official3.14 finally prose says exception information unavailable while sys.exception documents active handlers; no runtime has qualified the exact3.14.8 behavior. Read-only alternative above receives the error explicitly through documented __exit__ protocol."
+  ],
+  "language_docs_consulted": [
+    {
+      "url": "https://docs.python.org/3.14/library/sys.html#sys.exception",
+      "purpose": "Scope of active handled exception inspection; no runtime inference"
+    },
+    {
+      "url": "https://docs.python.org/3.14/reference/compound_stmts.html#finally-clause",
+      "purpose": "Finally automatic propagation/context; caveat on exception information"
+    },
+    {
+      "url": "https://docs.python.org/3.14/reference/compound_stmts.html#the-with-statement",
+      "purpose": "Exact exception type/value/traceback passed to __exit__; raising a specific original preserves explicit cleanup cause"
+    }
+  ],
+  "minimal_existing_test_file_scope": [
+    "tests/unit/execution/test_protection.py",
+    "tests/unit/execution/test_async_slice_lifecycle.py"
+  ],
+  "control_proposal": [
+    "Keep every existing assertion and positive fixture; add exact failed-first-checkpoint cancellation/custom crash/group identity and sticky debt/no-system-write controls in existing DATA owner path.",
+    "Keep adjustment missing/error/cancel and add custom crash/group identity; verify a successful concurrent checkpoint cannot clear an already-failed shared latch.",
+    "Use existing AsyncTwap/AsyncLedger original public ExecEngine submit path, same actual SliceReservation and original LedgerSlices END; inject only declared DATA-port faults after genuine schedule admission. Assert actual same Task at run/END, original primary identity, exact cleanup __cause__ identity and same note, exactly one END delegation, no duplicate send/new Task/retry, local reservation removal and ledger held-or-ended fact truthfully.",
+    "Include original primary error+cleanup error; original cancellation+successful END; cleanup cancellation/custom BaseException/BaseExceptionGroup; actual repeated task cancellation at original END await. Keep original run-level process-death/restart behavior and successful positive report unchanged.",
+    "Do not invent selector names or label DATA owner tests as actual native Store custody; select actual new functions by AST only after authoring."
+  ],
+  "Root_next": "Formal exact disjoint cache source/test claim before implementation; retain current actual E2 first-fault priority. No rule/plan changes. Actual affected architecture and required authoritative gates remain Root-owned.",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

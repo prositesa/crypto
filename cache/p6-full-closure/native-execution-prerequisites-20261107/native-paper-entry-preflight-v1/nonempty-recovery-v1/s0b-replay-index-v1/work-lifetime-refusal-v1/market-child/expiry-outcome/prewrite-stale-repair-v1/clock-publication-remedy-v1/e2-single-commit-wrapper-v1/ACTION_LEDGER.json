@@ -1,0 +1,50 @@
+{
+  "scope": "META_ONLY_CACHE_WRAPPER_NO_PRODUCT_NATIVE_RUNTIME_GIT",
+  "actions": [
+    {
+      "action": "Read exact original helper",
+      "sha256": "1b79d3842fbecb99485deb47ac005df8f03c1cbac969e1de6fcadfe902a50388"
+    },
+    {
+      "action": "Preserve original cachebytes and author new filename with two additive blocks",
+      "candidate_sha256": "7dbbc4bc0c66b7bc470bc2d74d3231cb5a5a3410d77af72ee0892ab7a9f17e1e",
+      "additive_lines": 12
+    },
+    {
+      "action": "Build minimal diff and byteinverse",
+      "patch_sha256": "711a5e02f733b7524810a33ed0bd68980e1e01dd7b1df620a0ab24e907b9f0de",
+      "proof_sha256": "24d7f29605ff3c67b07e7742e5fea3c2b9f290ffd44ae5c42eb565e352943438"
+    },
+    {
+      "action": "Run own stdlib metadata proof script only, parse AST and compile candidate without evaluating compiled code",
+      "result": "PASS_STDLIB_AST_COMPILE_AND_EXACT_BYTE_INVERSE_ONLY"
+    },
+    {
+      "action": "Read known target function AST metadata only",
+      "target": {
+        "logical_path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+        "source_sha256": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+        "function_AST_sha256": "07c15fb19c46533f35682c59351239a237a80b276b759a534218c85908d7131e",
+        "line": 397
+      }
+    },
+    {
+      "action": "Read-only sibling advisory on exact additions/order",
+      "receipt_sha256": "1c6cdb79d790f5f2842a762c22cc0790dcbded237ca938753ce2565e80eec9a5",
+      "result": "NO_CONCRETE_FINDING_BOUNDED_ADVICE_ONLY"
+    },
+    {
+      "action": "Freeze exact candidate and verify original helper stillunchanged",
+      "manifest_sha256": "b4b21b47f6579cc3b59c071583d03f85681225037e320ec16a0dd7b37a6057ec"
+    }
+  ],
+  "original_source_or_wrapper_edits": false,
+  "wrapper_product_execution_or_import": "UNRUN",
+  "runtime": "UNRUN",
+  "Root_owns": [
+    "physical_wf mutation",
+    "diagnostic claim",
+    "single commit-case execution",
+    "receipt/review/acceptance"
+  ]
+}

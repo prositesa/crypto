@@ -1,0 +1,36 @@
+{
+  "ruff": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_harness/supervisor/control_worker.py"
+    ],
+    "exit": 1,
+    "stdout": "too-many-arguments: Too many arguments in function definition (8 > 7)\n   --> src\\trader_harness\\supervisor\\control_worker.py:477:9\n    |\n475 |     \"\"\"One session's sign-in consumer; the existing session remains the sole pump.\"\"\"\n476 |\n477 |     def __init__(\n    |         ^^^^^^^^\n478 |         self,\n479 |         session: InvocationSession,\n    |\n\ncomplex-structure: `run` is too complex (16 > 12)\n   --> src\\trader_harness\\supervisor\\control_worker.py:555:15\n    |\n553 |         self.last_refusal: str | None = None\n554 |\n555 |     async def run(self) -> None:  # noqa: PLR0912 - Single existing pump arbitrates received controls before all outcomes.\n    |               ^^^\n556 |         if self._started or self._closed:\n557 |             raise ControlWorkerError(\"control_worker_already_used\")\n    |\n\ntoo-many-statements: Too many statements (65 > 50)\n   --> src\\trader_harness\\supervisor\\control_worker.py:555:15\n    |\n553 |         self.last_refusal: str | None = None\n554 |\n555 |     async def run(self) -> None:  # noqa: PLR0912 - Single existing pump arbitrates received controls before all outcomes.\n    |               ^^^\n556 |         if self._started or self._closed:\n557 |             raise ControlWorkerError(\"control_worker_already_used\")\n    |\n\nFound 3 errors.\n",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader_harness/supervisor/control_worker.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\worker-static-002\\mypy",
+      "src/trader_harness/supervisor/control_worker.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\r\n",
+    "stderr": ""
+  }
+}

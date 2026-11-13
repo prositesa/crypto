@@ -1,0 +1,70 @@
+{
+  "utc": "2026-11-13T14:54:19.795977+00:00",
+  "scope": "ONLY two observer test modules; source-only cache preparation",
+  "claim": {
+    "path": "ROOT_CLAIM.json",
+    "sha256": "a4f516827300476f5e487f22ac4b76087ce0f4d4a56f8dc7b9c7dd9ce28a4432"
+  },
+  "files": {
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "original": {
+        "sha256": "2dfa6095d2b28e92ee35178f505818598509e087d909ed15d07abd7a3c12d356",
+        "bytes": 48241
+      },
+      "candidate": {
+        "sha256": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+        "bytes": 48241
+      },
+      "whole_byte_inverse": true,
+      "whole_AST_inverse": true,
+      "original_physical_bytes_still_exact": true,
+      "new_direct_perf_names": 0,
+      "new_tests": 0,
+      "all_existing_assertions_and_parametrizations_preserved_by_exact_inverse": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "original": {
+        "sha256": "533e836885a2ac2b207e515877cd413bf1ab224f08a8fa939a9bd787922350a8",
+        "bytes": 112899
+      },
+      "candidate": {
+        "sha256": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+        "bytes": 112975
+      },
+      "whole_byte_inverse": true,
+      "whole_AST_inverse": true,
+      "original_physical_bytes_still_exact": true,
+      "new_direct_perf_names": 0,
+      "new_tests": 0,
+      "all_existing_assertions_and_parametrizations_preserved_by_exact_inverse": true
+    }
+  },
+  "patch": {
+    "path": "CLK1_OBSERVER_ONLY.patch",
+    "sha256": "84e40df8a7d99034b4411306a9a710c23b1fe53439ba867d60c3fa375f2f5f22"
+  },
+  "peer_advisory_sha256": "570901cc64e4e4011b49d0617d6e2e6ae734b906c9fef02cb5c4403abd781612",
+  "existing_clock_rule": {
+    "path": "tests/architecture/rules/clock.py",
+    "function": "scan_host_clock",
+    "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "same_rule_reused": true,
+    "no_rule_or_policy_change": true
+  },
+  "clock": {
+    "path": "src/trader_domain/clock.py",
+    "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "one_SystemClock_per_observer": true,
+    "same_bound_callable_for_initial_and_all_elapsed_reads": true,
+    "selected_monitor_codes_exclude_clock": true
+  },
+  "raw_AST_preservation": "Exact inverse includes every old assertion/test/decorator/monitor mask/code/page guard/bound/error rethrow/retirement/UNKNOWN path; existing setup observer noqa exact, no added waiver. Required private callable field has exactly one internal constructor; no product/public API change.",
+  "checks": {
+    "initial_AST_Ruff_format": "STATIC1_FAILURE.json retains initial PASS and unrelated HTTP count failure",
+    "HTTP_AST_Ruff_format": "STATIC2_HTTP_PASS.json",
+    "Mypy": "RUNNING; result must be terminal and identity-qualified before freeze"
+  },
+  "baseline_cause_sha256": "01edc57fa0c3b78a635a31b1a391ba832994736cd084f2e0c58e81190f1b4705",
+  "runtime": "UNRUN",
+  "phase5": "OPEN"
+}

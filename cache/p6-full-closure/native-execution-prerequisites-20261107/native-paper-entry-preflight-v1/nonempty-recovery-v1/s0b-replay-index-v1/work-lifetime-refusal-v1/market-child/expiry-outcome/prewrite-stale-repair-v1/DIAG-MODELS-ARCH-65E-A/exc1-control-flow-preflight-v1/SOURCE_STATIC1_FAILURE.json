@@ -1,0 +1,47 @@
+[
+  {
+    "path": "src/trader/execution/engine.py",
+    "sha256": "636ae7e9666807a881c2b29d5aff5f3ea44e6fcc23e2e4edcd89aa2b7640f6d4",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "format_check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/engine.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/execution/engine.py",
+    "sha256": "636ae7e9666807a881c2b29d5aff5f3ea44e6fcc23e2e4edcd89aa2b7640f6d4",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/engine.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "unused-variable: [*] Local variable `original` is assigned to but never used\n   --> src\\trader\\execution\\engine.py:844:55\n    |\n842 |                 reservation=reservation,\n843 |             )\n844 |         except (Exception, asyncio.CancelledError) as original:\n    |                                                       ^^^^^^^^\n845 |             # A run that raised or was cancelled stopped: its unsent remainder is released.\n846 |             if isinstance(reservation, AsyncSliceAdmission):\n    |\nhelp: Remove assignment to unused variable `original`\n    |\n843 |             )\n    -         except (Exception, asyncio.CancelledError) as original:\n844 +         except (Exception, asyncio.CancelledError):\n845 |             # A run that raised or was cancelled stopped: its unsent remainder is released.\n    |\n\nundefined-name: Undefined name `original`\n   --> src\\trader\\execution\\engine.py:857:29\n    |\n855 |                     ) -> None:\n856 |                         if cleanup is not None:\n857 |                             original.add_note(\n    |                             ^^^^^^^^\n858 |                                 \"Native TWAP END observation remains unresolved: \"\n859 |                                 + type(cleanup).__name__\n    |\n\nundefined-name: Undefined name `original`\n   --> src\\trader\\execution\\engine.py:861:35\n    |\n859 |                                 + type(cleanup).__name__\n860 |                             )\n861 |                             raise original from cleanup\n    |                                   ^^^^^^^^\n862 |\n863 |                 with _EndObservation():\n    |\n\nFound 3 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,147 @@
+{
+  "utc": "2026-11-13T15:16:24.231043+00:00",
+  "status": "READ_ONLY_CAUSAL_PREFLIGHT_NOT_SOURCE_OR_GATE_ACCEPTANCE",
+  "current_head_read_from_worktree_git_metadata_without_Git_command": "d9ade481805dd2781a887899dbc35640b51a6b3c",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "prior_WIP": {
+    "path": "SOURCE_TRACE_WIP.json",
+    "sha256": "fba81cdef9f6d8e8cd744673d86c7b99b84ec2c3f557f47b89b34a0861de5e73",
+    "preserved_unchanged": true,
+    "reused_matching_source_inputs": true
+  },
+  "policy_advisory": {
+    "path": "PEER_POLICY_ADVISORY.json",
+    "sha256": "4d1b1eecb272b3c3351913941c9360b2e7f74f9724a4321be8c02d6c0a7685d7"
+  },
+  "input_pins": {
+    "src/trader/execution/engine.py": {
+      "sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "bytes": 67266
+    },
+    "src/trader/execution/protection.py": {
+      "sha256": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+      "bytes": 80670
+    },
+    "src/trader/execution/tools.py": {
+      "sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47",
+      "bytes": 44377
+    },
+    "src/trader/execution/guard.py": {
+      "sha256": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02",
+      "bytes": 17714
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa",
+      "bytes": 25747
+    },
+    "tests/architecture/test_exec_static.py": {
+      "sha256": "da923719c41cb54e265709dcef2531d077bab4096df24c408165887dc4972dfd",
+      "bytes": 38638
+    },
+    "tests/unit/execution/test_async_slice_lifecycle.py": {
+      "sha256": "f833dd6e308a44be7ee9d797e5aca3253d854160e893d916a5ef2b57a10814a6",
+      "bytes": 9189
+    },
+    "tests/unit/execution/test_protection.py": {
+      "sha256": "ed2c2d30f05c7705a49feffd4576a896f04556ab9f32caac06f335dc45a172ad",
+      "bytes": 29201
+    },
+    "tests/unit/execution/test_execution_tools.py": {
+      "sha256": "46ae1fdad5ccb27947677ba0cb26ae0ada303bd1984e201b055042f0bf049cc5",
+      "bytes": 70564
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "79e86749aa03541b7d03147396471dbe9a23c4611077845f31774bb3718b1525",
+      "bytes": 317693
+    },
+    "docs/spec/dev-error-protection.md": {
+      "sha256": "4493740819ec85760590314121ca5664f2fe961ed77b29478993416776c5b6c4",
+      "bytes": 11347
+    }
+  },
+  "handlers": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\engine.py",
+      "relative": "src/trader/execution/engine.py",
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "line": 851,
+      "qualified_name": "ExecEngine._schedule",
+      "bound_name": "cleanup",
+      "body_AST": [
+        "Expr",
+        "Raise"
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\protection.py",
+      "relative": "src/trader/execution/protection.py",
+      "source_sha256": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+      "line": 669,
+      "qualified_name": "ProtectionDesk._checkpoint",
+      "bound_name": null,
+      "body_AST": [
+        "Assign",
+        "Raise"
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\protection.py",
+      "relative": "src/trader/execution/protection.py",
+      "source_sha256": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+      "line": 694,
+      "qualified_name": "ProtectionDesk._checkpoint_adjustment",
+      "bound_name": null,
+      "body_AST": [
+        "Assign",
+        "Raise"
+      ]
+    }
+  ],
+  "baseline": {
+    "summary_sha256": "379a38304ab78a760cdb88e1de8bf5cc185a09822a34e6710e3dd742e6c1ea7b",
+    "log_sha256": "d443e56d0191f4dc80fda7f28b3157e0b8bf4079079492aaedf730759544fc96",
+    "rows": [
+      {
+        "line": 190,
+        "text": "E       AssertionError: src/trader/execution/engine.py:851 [EXC-1] except BaseException swallows a crash"
+      },
+      {
+        "line": 191,
+        "text": "E         src/trader/execution/protection.py:669 [EXC-1] except BaseException swallows a crash"
+      },
+      {
+        "line": 192,
+        "text": "E         src/trader/execution/protection.py:694 [EXC-1] except BaseException swallows a crash"
+      }
+    ],
+    "historical_RED_preserved": true
+  },
+  "source_trace": {
+    "ExecEngine._schedule": "Outer except(Exception, asyncio.CancelledError) is unchanged scope. After original TwapPort.run failure, same actual Task awaits the same AsyncSliceAdmission.end_async once. Any cleanup BaseException currently adds a note to exact original and raises original from exact cleanup. Outer finally removes only local reservation map. Normal run then ends once and validates actual report. Process-death BaseException from original run bypasses END, as existing restart contract; do not widen outer scope. Sync END behavior is separate and unchanged.",
+    "ProtectionDesk._checkpoint": "Owner None memory path and existing sticky-failure refusal precede try. Any failure or cancellation of actual checkpoint_protection currently writes stickyTrue and bare reraises original exact object, with no retry/clear or success grant.",
+    "ProtectionDesk._checkpoint_adjustment": "Owner None/prior failure outside try; protocol-completeness refusal AND actual original await are inside try, so both must latch stickyTrue and propagate unchanged. Existing native command/cover facts cannot be promoted after failure."
+  },
+  "approved_in_scope_precedent": {
+    "src/trader/execution/guard.py:293-317": "Remaining-work sentinel and finally preserve BaseException propagation and debt without a catch.",
+    "src/trader/execution/guard.py:406-421": "Completed/faulted flags and finally retain uncertain work.",
+    "src/trader/execution/protection.py:794-799": "Depth lifetime cleanup uses finally.",
+    "src/trader/execution/engine.py:659-673": "Existing lifetime cleanup also uses finally."
+  },
+  "actual_existing_selectors": [
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+    "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed",
+    "tests/unit/execution/test_async_slice_lifecycle.py::test_async_share_validation_precedes_owner_and_keeps_original_hold_math",
+    "tests/unit/execution/test_async_slice_lifecycle.py::test_public_engine_waits_for_slice_open_and_end_without_duplicate_send",
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/execution/test_protection.py::test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window",
+    "tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices"
+  ],
+  "existing_control_limits": "AsyncLedger and checkpoint recorder controls are declared SIMULATION/DATA delegation, not native Store authority; no new physical receipt or whole phase acceptance can follow from them. Existing adjustment matrix has missing/error/cancel and exact original error, unchanged cover, no writes, held debt. Existing first checkpoint checks RuntimeError identity but not customBaseException/cancel. Existing asyncslice positive proves original ledger math/open/end delegation; it does not cover all-class failed-END firstcause.",
+  "no_imports_runtime_Git_or_source_edits": true
+}

@@ -1,0 +1,115 @@
+{
+  "utc": "2026-11-13T14:57:58.102529+00:00",
+  "state": "FIRST_COHERENT_FOUNDATION3_FROZEN_COMPILE_ONLY_FOR_ROOT_WIP_PRESERVATION",
+  "release_head": "be801fe51e39bffa0bae28c1032a4374f577d627",
+  "lease_sha256": "8d9381870da0ba416037cb3c4ab0ebcce3f7e78a5f90b8c19597398754bed263",
+  "sources": {
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "7ee8f2c7ecd6b097bba53ecc5b30d75cf2b8df0b9be6daef310e930d0fafeb1a",
+      "bytes": 111313,
+      "lines": 2637
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "sha256": "1cdb494ca70c977d9745c68d2ae8cb7963a55b27e2b1a3d9535a139120b751a1",
+      "bytes": 12092,
+      "lines": 278
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "sha256": "d63708a49ad54968f15c8df614aa670d48d9f81c40902598b5dfa65b3163849b",
+      "bytes": 72023,
+      "lines": 1629
+    }
+  },
+  "inverse": {
+    "src/trader/agent/brain/runtime.py": {
+      "original_sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "inverse_whole_bytes_equal": true,
+      "inverse_sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "literal_inverse_patch_sha256": "60819d06072ebf72940719c66fde51c1743b04538b8bedffa08f391771b7f324",
+      "changed_old_functions": [],
+      "all_other_old_function_AST_source_exact": true,
+      "new_functions": [
+        "CurrentStatusIntent.__post_init__",
+        "CurrentStatusIntent.account_id",
+        "CurrentStatusIntent.operation_id",
+        "CurrentStatusIntent.provider_id",
+        "CurrentStatusIntent.start_nonce"
+      ]
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "original_sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "inverse_whole_bytes_equal": true,
+      "inverse_sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "literal_inverse_patch_sha256": "74563584ebdcc0459fc6ad57617f7de67c780f4d097ca38322339eba5c6a0508",
+      "changed_old_functions": [
+        "CoreStatusCurrentProducer.__init__"
+      ],
+      "all_other_old_function_AST_source_exact": true,
+      "new_functions": [
+        "CoreStatusCurrentProducer._observe_startup",
+        "CoreStatusCurrentProducer._startup_selection",
+        "CoreStatusCurrentProducer.prepare_startup",
+        "CoreStatusCurrentProducer.revalidate_seed",
+        "StartupStatusSeed.installation_sha256"
+      ]
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "original_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "inverse_whole_bytes_equal": true,
+      "inverse_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "literal_inverse_patch_sha256": "16e2d976ea4d92a083bb24b6e48b17e8a5080705a7928367b6d6a6936160e373",
+      "changed_old_functions": [
+        "AccountContextPublisher.recover_statuses"
+      ],
+      "all_other_old_function_AST_source_exact": true,
+      "new_functions": [
+        "AccountContextPublisher.check_current_status",
+        "AccountContextPublisher.publish_current_status",
+        "AccountContextPublisher.retire_current_status",
+        "_current_status_document",
+        "_current_status_operation",
+        "_current_status_provenance",
+        "_current_status_recovery_provenance",
+        "_recovery_status_provenance"
+      ]
+    }
+  },
+  "actual_progress": [
+    "Native noSID CurrentStatusIntent closed metadata uses exact completed operation helper; no old Runtime function modified yet.",
+    "CoreStatusCurrentProducer actual sameRuntime/Journal/Clock/HUMAN effective account/activation/kernel+installed reader prepares native retained STARTUP seed/stableSHA without any fabricatedpending/signin. Original post-signin methods exact except one new prepared registry in constructor.",
+    "Publisher current16field canonical metadata/hash/HUMAN provenance/new publish/check/retire uses original anchored nativeIO/Clock, old recovery dispatch adds explicit deny-only current grammar. Original oldpostsignin lifecycle held."
+  ],
+  "compile_AST": "All3 parse/compile PASS without imports or product execution",
+  "source_static": "UNRUN; exact commands recorded below, no green claim",
+  "tests": "UNWRITTEN_UNRUN",
+  "static_commands": [
+    [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_account_context.py"
+    ],
+    [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_account_context.py"
+    ],
+    [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\mypy",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_account_context.py"
+    ]
+  ],
+  "static_cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-current-status-startup",
+  "source_hold": "Exact3 now HOLD for Root ordinary WIP commit. Author may progress disjoint still-leased Runner2/new tests while Root preserves, no edit3 until release.",
+  "remaining": "CurrentStatusOwner/Runtime currentexchange/map/capacity/proof lifetime/shared lifecycle, RPC2 currentproof branches, Runner2 and test2 incomplete. ALLnewfamilyUNHOOKED/no native/default/Homes/final3/wholephase acceptance. SafeBox10 other author; Root3/MF/docs/Git Rootonly."
+}

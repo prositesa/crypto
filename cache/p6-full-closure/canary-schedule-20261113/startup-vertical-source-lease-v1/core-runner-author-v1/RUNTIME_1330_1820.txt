@@ -1,0 +1,491 @@
+1330:             )
+1331:         ):
+1332:             raise RuntimeRefusedError("SIGNIN_REFUSED")
+1333:         if self._login_contexts is None:
+1334:             raise RuntimeRefusedError("CORE_LOGIN_CONTEXT_OWNER_REQUIRED")
+1335:         self._retire_login_context(provider, session_id)
+1336:         self.check_context_retirement()
+1337: 
+1338:     def bind_invocations(self, producer: CoreInvocationProducer) -> None:
+1339:         """One concrete production owner, before any session, queue or runtime starts."""
+1340:         if (
+1341:             type(producer) is not CoreInvocationProducer
+1342:             or producer.journal is not self.journal
+1343:             or producer.clock is not self.clock
+1344:             or self._invocations is not None
+1345:             or self._sessions
+1346:             or self._queue
+1347:             or self._task is not None
+1348:             or self._closed
+1349:         ):
+1350:             raise RuntimeRefusedError("CORE_INVOCATION_OWNER_REQUIRED")
+1351:         self._invocations = producer
+1352: 
+1353:     @property
+1354:     def available(self) -> bool:
+1355:         return not self._closed and not self._broken and not self.journal.broken
+1356: 
+1357:     def forecast_routes(self) -> tuple[ForecastRoute, ...]:
+1358:         """Current candidates from this owner, never a caller-provided READY flag.
+1359: 
+1360:         These are not admission receipts. The original submit/prepare/budget path
+1361:         rechecks session/account/model/charter/canary before its durable debit.
+1362:         Unknown plan staysNone and is never used to seat FINAL here.
+1363:         """
+1364:         if not self.available or self._charter is None:
+1365:             return ()
+1366:         self.book.rebuild()
+1367:         routes: dict[ProviderId, ForecastRoute] = {}
+1368:         for provider in sorted(self.settings.enabled, key=lambda p: p.value):
+1369:             try:
+1370:                 self._installation_check(provider)
+1371:             except InstallationHeldError:
+1372:                 continue
+1373:             session = self._sessions.get(provider)
+1374:             current = AccountBook.of(self.journal).current(provider, self.clock.now_utc_ns())
+1375:             model, spec = self._models.get((provider, "forecaster")), self._specs.get(provider)
+1376:             if session is None or current is None or model is None or spec is None:
+1377:                 continue
+1378:             try:
+1379:                 native = self._completed_status(session, current.account_id)
+1380:             except (RuntimeRefusedError, ValueError):
+1381:                 continue
+1382:             if (
+1383:                 not native.installed
+1384:                 or not native.version_ok
+1385:                 or not native.signed_in
+1386:                 or not model_accepted(spec, model)
+1387:             ):
+1388:                 continue
+1389:             if (provider, native.account_id, model) not in self._canaries:
+1390:                 continue
+1391:             try:
+1392:                 self._eligible_state(provider, native.account_id)
+1393:                 activation, generation = self._activation(provider, native.account_id)
+1394:                 limits = self.budget.view(provider)
+1395:                 cadence = limits.effective_cadence_s
+1396:                 if cadence is None:
+1397:                     continue
+1398:                 previous = [
+1399:                     entry.record.at_utc_ns
+1400:                     for entry in self.journal.replay()
+1401:                     if isinstance(entry.record, AiDispatchRecord)
+1402:                     and entry.record.provider_id is provider
+1403:                     and entry.record.role is Role.FORECASTER
+1404:                     and entry.record.purpose is CallPurpose.DECISION
+1405:                 ]
+1406:                 if previous and self.clock.now_utc_ns() < max(previous) + cadence * NS_PER_S:
+1407:                     continue
+1408:                 routes[provider] = ForecastRoute(
+1409:                     provider, native.account_id, model, activation, generation, cadence
+1410:                 )
+1411:             except (RuntimeRefusedError, BudgetRefusedError, ValueError):
+1412:                 continue
+1413:         # This pureB4 boolean is computed from the owned facts above, not accepted
+1414:         # from a frame, port parameter or substitute attestation.
+1415:         states = {
+1416:             provider: SeatState(ready=provider in routes) for provider in self.settings.enabled
+1417:         }
+1418:         order = RoleRouting().chain(Role.FORECASTER, states)
+1419:         return tuple(routes[provider] for provider in order)
+1420: 
+1421:     def check_configuration(
+1422:         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]
+1423:     ) -> None:
+1424:         """Synchronous Core-owner preflight; no dispatch or clock/ledger replacement."""
+1425:         if not self.available or type(settings) is not BrainSettings:
+1426:             raise RuntimeRefusedError("CORE_OWNER_REQUIRED")
+1427:         BrainSettings(
+1428:             settings.budgets,
+1429:             settings.enabled,
+1430:             settings.max_concurrent_calls,
+1431:             settings.configured_cadence_s,
+1432:             settings.frame_timeout_ms,
+1433:         )
+1434:         if self._pending or any(not row[3].future.done() for row in self._queue):
+1435:             raise RuntimeRefusedError("CONFIGURATION_CALLS_BUSY")
+1436:         for key, model in models.items():
+1437:             if type(key) is not tuple or len(key) != _MODEL_KEY_FIELDS:
+1438:                 raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+1439:             provider, role = key
+1440:             if (
+1441:                 type(provider) is not ProviderId
+1442:                 or type(role) is not str
+1443:                 or role not in {"forecaster", "advisor", "final"}
+1444:                 or type(model) is not str
+1445:             ):
+1446:                 raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+1447:             spec = self._specs.get(provider)
+1448:             if spec is None or not model_accepted(spec, model):
+1449:                 raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+1450: 
+1451:     def configure(
+1452:         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]
+1453:     ) -> None:
+1454:         self.check_configuration(settings, models)
+1455:         fresh = BrainSettings(
+1456:             settings.budgets,
+1457:             settings.enabled,
+1458:             settings.max_concurrent_calls,
+1459:             settings.configured_cadence_s,
+1460:             settings.frame_timeout_ms,
+1461:         )
+1462:         disabled = self.settings.enabled - fresh.enabled
+1463:         self.budget.configure(fresh)
+1464:         self.settings, self._models = fresh, dict(models)
+1465:         for session_id, (session, _intent) in tuple(self._status_pending.items()):
+1466:             if session.provider_id in disabled:
+1467:                 view = self._signins.get(session_id)
+1468:                 if view is not None:
+1469:                     self._finish_signin(view, SignInState.CANCELLED)
+1470:                 else:
+1471:                     self._retire_status(session_id)
+1472:         for provider in disabled:
+1473:             self._drop_status_receipts(provider)
+1474:         self._canaries.clear()
+1475:         self._wake.set()
+1476: 
+1477:     def refuse_configuration(self) -> None:
+1478:         """A detected uncertain projection disables admission; no market owner is touched."""
+1479:         self._broken = True
+1480:         for session_id in tuple(self._status_pending):
+1481:             self._retire_status(session_id)
+1482:         self._canaries.clear()
+1483:         for row in self._queue:
+1484:             self._refuse(row[3], "BRAIN_OWNER_FAILED")
+1485:         for pending in self._pending.values():
+1486:             self._refuse(pending.queued, "BRAIN_OWNER_FAILED")
+1487:         self._wake.set()
+1488: 
+1489:     def security(
+1490:         self,
+1491:         event: SecurityEventKind,
+1492:         *,
+1493:         uid: int | None = None,
+1494:         provider: ProviderId | None = None,
+1495:         request_id: str | None = None,
+1496:     ) -> None:
+1497:         self.journal.append(
+1498:             SecurityEventRecord(
+1499:                 at_utc_ns=self.clock.now_utc_ns(),
+1500:                 event=event,
+1501:                 provider_id=provider,
+1502:                 peer_uid=uid,
+1503:                 request_id=request_id,
+1504:                 detail_code=None,
+1505:             )
+1506:         )
+1507: 
+1508:     def attach(self, uid: int, hello: RunnerHello, channel: RunnerChannel) -> Session:
+1509:         """Called only after the real listener obtains SO_PEERCRED, before HELLO echo."""
+1510:         if not self.available or type(uid) is not int or type(hello) is not RunnerHello:
+1511:             raise RuntimeRefusedError("RUNNER_UNAVAILABLE")
+1512:         native = RunnerHello.model_validate(
+1513:             {name: getattr(hello, name) for name in RunnerHello.model_fields}, strict=True
+1514:         )
+1515:         provider = native.provider_id
+1516:         self._installation_check(provider)
+1517:         spec = self._specs.get(provider)
+1518:         if RUNNER_UID_OF.get(provider) != uid or provider in self._sessions:
+1519:             self.security(SecurityEventKind.PEER_REFUSED, uid=uid, provider=provider)
+1520:             raise RuntimeRefusedError("PEER_REFUSED")
+1521:         if (
+1522:             spec is None
+1523:             or spec.tree_sha256 is None
+1524:             or (native.cli_version, native.tree_sha256) != (spec.version_pin, spec.tree_sha256)
+1525:         ):
+1526:             raise RuntimeRefusedError("PINNED_RELEASE_REQUIRED")
+1527:         session = Session(provider, uid, native, channel, self.clock.now_utc_ns())
+1528:         self._sessions[provider] = session
+1529:         self._wake.set()
+1530:         return session
+1531: 
+1532:     def detach(self, session: Session) -> None:
+1533:         if self._sessions.get(session.provider_id) is session:
+1534:             retirement_error: Exception | None = None
+1535:             if self._account_operation_retirement is not None:
+1536:                 try:
+1537:                     self._account_operation_retirement.retire_provider(session.provider_id)
+1538:                 except Exception as error:  # noqa: BLE001 -- Preserve after original session cleanup, never claim retirement.
+1539:                     retirement_error = error
+1540:                     self.refuse_configuration()
+1541:             for view in self._signins.values():
+1542:                 if view.runner is session:
+1543:                     self._retire_signin(view)
+1544:             for row in self._status_exchanges.values():
+1545:                 if row.session is session:
+1546:                     self._mark_status_unknown(row)
+1547:             self._drop_status_receipts(session.provider_id)
+1548:             del self._sessions[session.provider_id]
+1549:             self._reports.pop(session.provider_id, None)
+1550:             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
+1551:             # Relay frames and sign-ins are bound to this runner; a new one starts over.
+1552:             self._outbox = deque(row for row in self._outbox if row[0] is not session)
+1553:             self._signins = {k: v for k, v in self._signins.items() if v.runner is not session}
+1554:             # An uncertain in-flight call keeps its durable slot until its deadline.
+1555:             self._wake.set()
+1556:             if retirement_error is not None:
+1557:                 raise RuntimeRefusedError(
+1558:                     "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
+1559:                 ) from retirement_error
+1560: 
+1561:     def status(self, session: Session, report: ProviderStatusReport) -> None:
+1562:         if (
+1563:             self._sessions.get(session.provider_id) is not session
+1564:             or type(report) is not ProviderStatusReport
+1565:         ):
+1566:             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+1567:         if any(
+1568:             view.runner is session and view.state not in SIGNIN_FINAL_STATES
+1569:             for view in self._signins.values()
+1570:         ):
+1571:             raise RuntimeRefusedError("STATUS_OPERATION_REQUIRED")
+1572:         native = ProviderStatusReport.model_validate(
+1573:             {name: getattr(report, name) for name in ProviderStatusReport.model_fields}, strict=True
+1574:         )
+1575:         if native.provider_id is not session.provider_id or (
+1576:             native.cli_version,
+1577:             native.tree_sha256,
+1578:         ) != (session.hello.cli_version, session.hello.tree_sha256):
+1579:             raise RuntimeRefusedError("STATUS_BINDING_REFUSED")
+1580:         if not session.attached_utc_ns <= native.observed_utc_ns <= self.clock.now_utc_ns():
+1581:             raise RuntimeRefusedError("STATUS_TIME_REFUSED")
+1582:         self._reports[session.provider_id] = native
+1583:         if native.version_ok is not True or not native.installed:
+1584:             self._drop_status_receipts(session.provider_id)
+1585:         elif native.account_id is not None and native.signed_in is not True:
+1586:             self._drop_status_receipts(session.provider_id, native.account_id)
+1587:         if native.signed_in is not True or native.version_ok is not True or not native.installed:
+1588:             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
+1589:         self._wake.set()
+1590: 
+1591:     def _activation(self, provider: ProviderId, account: str) -> tuple[str, int]:
+1592:         book = AccountBook.of(self.journal)
+1593:         current = book.current(provider, self.clock.now_utc_ns())
+1594:         row = book.account(provider, account)
+1595:         if (
+1596:             current is None
+1597:             or current.account_id != account
+1598:             or (row is not None and row.removed_utc_ns is not None)
+1599:         ):
+1600:             raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
+1601:         return current.record_hash, current.generation
+1602: 
+1603:     def _probe_context(self, provider: ProviderId, account: str) -> tuple[str, int]:
+1604:         """A canary verifies the account in effect, or an added one before any switch to it.
+1605: 
+1606:         C13 lets a switch target only an OK account, and OK comes only from a passed Core
+1607:         canary, so an added account (after its sign-in) is probed in its own context: its
+1608:         brain.account.add record at generation 0, never an activation. Passing makes it OK
+1609:         and nothing more: it is not made active and its canary admits no DECISION call.
+1610:         """
+1611:         book = AccountBook.of(self.journal)
+1612:         current = book.current(provider, self.clock.now_utc_ns())
+1613:         if current is not None and current.account_id == account:
+1614:             return self._activation(provider, account)
+1615:         row = book.account(provider, account)
+1616:         if row is None or row.removed_utc_ns is not None:
+1617:             raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
+1618:         return row.added_hash, 0
+1619: 
+1620:     # --- B7 admin effects: called by BrainAdmin only AFTER its durable BRAIN_ADMIN ---
+1621: 
+1622:     def bind_account_operation_retirement(self, owner: AccountOperationRetirement) -> None:
+1623:         if self._account_operation_retirement is not None or self._closed:
+1624:             raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+1625:         self._account_operation_retirement = owner
+1626: 
+1627:     def check_account_operation_idle(self, provider: ProviderId) -> None:
+1628:         if self._account_operation_retirement is not None:
+1629:             check = getattr(self._account_operation_retirement, "check_provider_idle", None)
+1630:             if not callable(check):
+1631:                 raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+1632:             check(provider)
+1633: 
+1634:     def _discard_lookup_control(
+1635:         self, session: Session, control: AccountOperationLookupControlV1
+1636:     ) -> None:
+1637:         self._outbox = deque(
+1638:             (owner, frame)
+1639:             for owner, frame in self._outbox
+1640:             if not (owner is session and frame.body is control)
+1641:         )
+1642: 
+1643:     def account_operation_report(
+1644:         self, session: Session, report: AccountOperationReportV1 | AccountOperationLookupReportV1
+1645:     ) -> None:
+1646:         if self.runner_session(session.provider_id) is not session or type(report) not in {
+1647:             AccountOperationReportV1,
+1648:             AccountOperationLookupReportV1,
+1649:             AccountOperationLookupControlV1,
+1650:         }:
+1651:             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+1652:         owner = self._account_operation_retirement
+1653:         if owner is None:
+1654:             raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+1655:         if type(report) is AccountOperationLookupReportV1:
+1656:             observer = getattr(owner, "observe_lookup_report", None)
+1657:             if not callable(observer):
+1658:                 raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+1659:             observer(session, report)
+1660:         else:
+1661:             owner.observe_runner_report(session, cast("AccountOperationReportV1", report))
+1662: 
+1663:     def account_operation_signed_out(self, session: Session, account: str) -> None:
+1664:         """Local projection only, called by the fsynced native completion owner."""
+1665:         if self.runner_session(session.provider_id) is not session:
+1666:             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+1667:         self._set_state(session.provider_id, account, ProviderBookState.SIGN_IN_NEEDED)
+1668: 
+1669:     def _retire_account_operation_context(self, provider: ProviderId) -> Exception | None:
+1670:         try:
+1671:             if self._account_operation_retirement is not None:
+1672:                 self._account_operation_retirement.retire_provider(provider)
+1673:         except Exception as error:  # noqa: BLE001 -- Return visible debt after original local cleanup.
+1674:             try:
+1675:                 self.refuse_configuration()
+1676:             except Exception as cleanup_error:  # noqa: BLE001 -- Preserve both IO failures; caller still runs local cleanup.
+1677:                 return ExceptionGroup(
+1678:                     "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", [error, cleanup_error]
+1679:                 )
+1680:             return error
+1681:         return None
+1682: 
+1683:     def revoke_account_controls(self, provider: ProviderId, account: str) -> None:
+1684:         """Local revocation only; no official sign-out/success/state receipt is minted."""
+1685:         retirement_error = self._retire_account_operation_context(provider)
+1686:         self._drop_status_receipts(provider, account)
+1687:         for session_id, (_runner, intent) in tuple(self._status_pending.items()):
+1688:             if intent.provider_id is provider and intent.account_id == account:
+1689:                 view = self._signins.get(session_id)
+1690:                 if view is not None and view.state not in SIGNIN_FINAL_STATES:
+1691:                     self._finish_signin(view, SignInState.CANCELLED)
+1692:                 else:
+1693:                     self._retire_status(session_id)
+1694:         self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
+1695:         if retirement_error is not None:
+1696:             raise RuntimeRefusedError(
+1697:                 "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
+1698:             ) from retirement_error
+1699: 
+1700:     def runner_session(self, provider: ProviderId) -> Session:
+1701:         session = self._sessions.get(provider)
+1702:         if not self.available or session is None:
+1703:             raise RuntimeRefusedError("RUNNER_UNAVAILABLE")
+1704:         return session
+1705: 
+1706:     def bind_canary_event(self, event: asyncio.Event) -> None:
+1707:         """Bind a Core wake only; the consumer must acquire its own native facts."""
+1708:         if type(event) is not asyncio.Event or self._canary_event is not None or self._closed:
+1709:             raise RuntimeRefusedError("CANARY_NOTIFICATION_OWNER_REQUIRED")
+1710:         self._canary_event = event
+1711: 
+1712:     def wake(self) -> None:
+1713:         self._wake.set()
+1714: 
+1715:     def account_switched(self, provider: ProviderId) -> None:
+1716:         """A recorded switch changes the context; every canary of the provider re-runs."""
+1717:         retirement_error = self._retire_account_operation_context(provider)
+1718:         self._canaries = {row for row in self._canaries if row[0] is not provider}
+1719:         for session_id, (session, _intent) in tuple(self._status_pending.items()):
+1720:             if session.provider_id is provider:
+1721:                 view = self._signins.get(session_id)
+1722:                 if view is not None and view.state not in SIGNIN_FINAL_STATES:
+1723:                     self._finish_signin(view, SignInState.CANCELLED)
+1724:                 else:
+1725:                     self._retire_status(session_id)
+1726:         self._wake.set()
+1727:         if retirement_error is not None:
+1728:             raise RuntimeRefusedError(
+1729:                 "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
+1730:             ) from retirement_error
+1731: 
+1732:     def set_account_state(
+1733:         self, provider: ProviderId, account: str, state: ProviderBookState
+1734:     ) -> None:
+1735:         self._set_state(provider, account, state)
+1736: 
+1737:     def _relay(self, session: Session, frame: LinkFrame) -> None:
+1738:         if type(frame) is not LinkFrame or frame.verb not in _RELAY_VERBS:
+1739:             raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+1740:         if frame.verb is LinkVerb.ACCOUNT_CHECK:
+1741:             if type(frame.body) is not AccountStatusCheckV1:
+1742:                 raise RuntimeRefusedError("STATUS_OPERATION_REQUIRED")
+1743:             row = self._status_exchanges.get(frame.body.session_id)
+1744:             if (
+1745:                 row is None
+1746:                 or row.session is not session
+1747:                 or (frame.body.account_id, frame.body.operation_id, frame.body.context_sha256)
+1748:                 != (row.intent.account_id, row.intent.operation_id, row.intent.context_sha256)
+1749:             ):
+1750:                 raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+1751:         if frame.verb is LinkVerb.SIGNIN_CANCEL and any(
+1752:             owner is session
+1753:             and queued.verb is LinkVerb.SIGNIN_CANCEL
+1754:             and getattr(queued.body, "session_id", None) == getattr(frame.body, "session_id", None)
+1755:             for owner, queued in self._outbox
+1756:         ):
+1757:             return
+1758:         self._outbox.append((session, frame))
+1759:         self._wake.set()
+1760: 
+1761:     def check_signin_start(self, provider: ProviderId) -> Session:
+1762:         self.check_account_operation_idle(provider)
+1763:         self._installation_check(provider)
+1764:         session = self.runner_session(provider)
+1765:         if self._status_busy(provider):
+1766:             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
+1767:         if any(
+1768:             view.provider_id is provider and view.state not in SIGNIN_FINAL_STATES
+1769:             for view in self._signins.values()
+1770:         ):
+1771:             raise RuntimeRefusedError("SIGNIN_REFUSED")
+1772:         return session
+1773: 
+1774:     def signin_start(self, session_id: str, provider: ProviderId, account: str) -> None:
+1775:         session = self.check_signin_start(provider)
+1776:         frame = LinkFrame(
+1777:             LinkVerb.SIGNIN_START, SignInStart(session_id=session_id, account_id=account)
+1778:         )
+1779:         self._signins = {k: v for k, v in self._signins.items() if v.provider_id is not provider}
+1780:         self._signins[session_id] = _SignIn(
+1781:             session_id, provider, account, session, SignInState.STARTING
+1782:         )
+1783:         self._reports.pop(provider, None)
+1784:         self._drop_status_receipts(provider)
+1785:         self._canaries = {row for row in self._canaries if row[0] is not provider}
+1786:         self._set_state(provider, account, ProviderBookState.SIGNING_IN)
+1787:         self._relay(session, frame)
+1788: 
+1789:     def _open_signin(
+1790:         self, provider: ProviderId, session_id: str, *, cleanup: bool = False
+1791:     ) -> _SignIn:
+1792:         view = self._signins.get(session_id)
+1793:         if (
+1794:             self._closed
+1795:             or (not cleanup and not self.available)
+1796:             or view is None
+1797:             or view.provider_id is not provider
+1798:             or view.state in SIGNIN_FINAL_STATES
+1799:             or self._sessions.get(provider) is not view.runner
+1800:         ):
+1801:             raise RuntimeRefusedError("SIGNIN_REFUSED")
+1802:         return view
+1803: 
+1804:     def check_signin_code(self, provider: ProviderId, session_id: str, code: str) -> str:
+1805:         """Pure precheck; the code is only compared with the spec's pattern."""
+1806:         view = self._open_signin(provider, session_id)
+1807:         spec = self._specs.get(provider)
+1808:         if (
+1809:             view.state is not SignInState.WAITING_USER
+1810:             or not view.needs_paste
+1811:             or spec is None
+1812:             or type(code) is not str
+1813:             or not paste_code_accepted(spec, code)
+1814:         ):
+1815:             raise RuntimeRefusedError("SIGNIN_REFUSED")
+1816:         return view.account_id
+1817: 
+1818:     def signin_code(self, provider: ProviderId, session_id: str, code: str) -> None:
+1819:         self.check_signin_code(provider, session_id, code)
+1820:         view = self._open_signin(provider, session_id)

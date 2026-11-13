@@ -1,0 +1,34 @@
+{
+  "path": "tests/safebox/attestd/test_current_account_status_protocol.py",
+  "before_sha256": "34006c6604219650eb0910693c2b7ffc17d51431ae7323a4cad771a4ea4d63f2",
+  "after_sha256": "1d29c5823ce759c78d2bdc795e79c6a2d2af085ed2ea1f34894db517e58345aa",
+  "whole_byte_inverse_exact": true,
+  "other43_cases_AST_exact": true,
+  "first_case_prior_statements_AST_exact": true,
+  "literal_cases": 44,
+  "old_selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_request_is_exact_no_sid_data_and_generic_execution_router_stays_unhooked",
+  "new_selector": "tests/safebox/attestd/test_current_account_status_protocol.py::test_request_is_exact_no_sid_data_and_generic_router_dispatches_closed_v2",
+  "static": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/safebox/attestd/test_current_account_status_protocol.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "mypy": "UNRUN pending complete paired source",
+  "runtime": "UNRUN",
+  "scope": "SOURCE_COMPANION_ONLY_NO_AUTHORITY_OR_ACCEPTANCE"
+}

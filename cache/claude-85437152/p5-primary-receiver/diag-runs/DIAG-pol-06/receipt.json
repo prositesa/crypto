@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-prim-1b8",
+ "label": "DIAG-pol-06",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-pol-06",
+  "--",
+  "-vv",
+  "--tb=short",
+  "tests/unit/service/test_native_paper_financial_source.py::test_original_factory_refuses_replaced_constructor_before_donated_callback[__init__]",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py::test_genuine_wire_fresh_flat_gr1_precedes_original_risk_and_seeds_one_pool"
+ ],
+ "before": {
+  "utc": "2026-11-13T15:41:36Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "after": {
+  "utc": "2026-11-13T15:42:16Z",
+  "head": "1b8d70c3ca7d6e6b75773175cc2b7e72c962ce1a",
+  "tree": "d1729228ef0806f78239da39eefcf39043065c73",
+  "status_porcelain": [],
+  "tracked_files": 2579,
+  "tracked_index_sha256": "7b78172a6bfaf270c02bd8fb1f6bb474db2706d4ee0fdb48cc35d7c2a3f086ee"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-pol-06: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

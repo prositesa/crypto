@@ -1,0 +1,69 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -32,11 +32,6 @@
+ from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+ from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
+ from trader_domain.brain_ensemble import RoleRouting, SeatState
+-from trader_domain.brain_ids import (
+-    MAX_INT64,
+-    CurrentStatusOperationData,
+-    current_status_operation_id_of,
+-)
+ from trader_domain.brain_invocation import (
+     INVOCATION_ROLES,
+     INVOCATION_SCHEMAS,
+@@ -179,54 +174,6 @@
+             raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+ 
+ 
+-@dataclass(frozen=True, slots=True, repr=False)
+-class CurrentStatusIntent:
+-    """Closed STARTUP metadata; only its original native owner may consume it."""
+-
+-    operation: CurrentStatusOperationData
+-    context_ref: str
+-    context_sha256: str
+-    observed_installation_sha256: str
+-    issued_mono_ns: int
+-    expires_mono_ns: int
+-
+-    def __post_init__(self) -> None:
+-        current_status_operation_id_of(self.operation)
+-        if self.operation.purpose != "STARTUP":
+-            raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+-        if (
+-            type(self.context_ref) is not str
+-            or self.context_ref != f"status/{self.provider_id.value}.json"
+-        ):
+-            raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+-        for value in (self.context_sha256, self.observed_installation_sha256):
+-            if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+-                raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+-        if (
+-            type(self.issued_mono_ns) is not int
+-            or type(self.expires_mono_ns) is not int
+-            or not 0 <= self.issued_mono_ns < self.expires_mono_ns <= MAX_INT64
+-            or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1_000_000
+-        ):
+-            raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+-
+-    @property
+-    def provider_id(self) -> ProviderId:
+-        return self.operation.provider
+-
+-    @property
+-    def account_id(self) -> str:
+-        return self.operation.account_id
+-
+-    @property
+-    def start_nonce(self) -> str:
+-        return self.operation.start_nonce
+-
+-    @property
+-    def operation_id(self) -> str:
+-        return current_status_operation_id_of(self.operation)
+-
+-
+ class StatusContextOwner(Protocol):
+     """Core-only publication/retirement owner; no STATUS execution port yet."""
+ 

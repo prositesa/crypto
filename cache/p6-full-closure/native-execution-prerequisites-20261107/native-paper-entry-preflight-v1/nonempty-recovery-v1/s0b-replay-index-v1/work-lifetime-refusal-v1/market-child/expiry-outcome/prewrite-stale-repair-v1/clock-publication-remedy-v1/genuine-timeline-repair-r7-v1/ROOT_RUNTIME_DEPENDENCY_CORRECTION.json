@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-13T15:23:15.789519+00:00",
+  "status": "R7_RUNTIME_HOLD_SUPERSEDED_BY_ACTUAL_HELPER_DEPENDENCY_TRACE",
+  "source": "d9ade481805dd2781a887899dbc35640b51a6b3c",
+  "root_correction": "EarlierR7holdinferredE2primarypreparewascommon. Actualf322e0+f8ffce show E2onlypreparehelper752 afteractualsettingchainyield; R7ownfresh directRisk path doesNOTcallthathelper. No credit/causeinferencefromE2f30d. R7new6meaningfulindependentruntime nowreleased usingd9PG0/207.",
+  "pins": {
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314"
+  },
+  "targets": {
+    "test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision": {
+      "literal_modes": [
+        "quality",
+        "probe",
+        "invalidate"
+      ],
+      "ownfresh_beforeSubject": true,
+      "separate_E2prepare_call": false,
+      "AST_sha256": "d85ee39386620a9e939021c10138ff9c82da51865995c18ff6391702d2c7b2bb"
+    },
+    "test_genuine_stale_refusal_matrix_retires_without_recollection": {
+      "literal_modes": [
+        "quality",
+        "probe",
+        "invalidate"
+      ],
+      "ownfresh_beforeSubject": true,
+      "separate_E2prepare_call": false,
+      "AST_sha256": "afdd54d86336752f91cb341a82a7d75f0a2a4be57aaf41790e60a4f894f47b8f"
+    }
+  },
+  "old_historical_R6RED": "80a0retained",
+  "first_R7runtime": "UNRUN_NEXT; notoldPASSreplay",
+  "selectors": "whole2functions select3modeseach; original6CASE scope retained"
+}

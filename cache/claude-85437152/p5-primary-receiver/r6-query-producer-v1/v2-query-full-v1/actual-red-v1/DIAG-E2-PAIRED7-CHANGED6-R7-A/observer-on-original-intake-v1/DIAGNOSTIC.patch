@@ -1,0 +1,30 @@
+--- a/tests/unit/service/test_native_paper_primary_observed.py
++++ b/tests/unit/service/test_native_paper_primary_observed.py
+@@ -739,20 +739,23 @@
+ 
+ 
+ async def _prepare_original_primary_for_source_error(
+     actual: system_cases._ActualSettingChain,
+ ) -> int:
+     original = actual.original
+     case = original.active.case
+     deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+-    intake = await original.intake.evaluate(
+-        original.intent,
+-        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+-    )
++    from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics  # noqa: PLC0415 -- Runtime-only reverse test dependency; existing diagnostic only.
++
++    with diagnostics._observe_original_evaluate_fault():
++        intake = await original.intake.evaluate(
++            original.intent,
++            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
++        )
+     assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
+     assert intake.answer.approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
+     intake.answer.approval.verify()
+     await _complete_original_setting_with_identity_oracles(actual, deadline)
+     return deadline
+ 
+ 
+ def test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work(

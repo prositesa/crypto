@@ -1,0 +1,94 @@
+{
+  "status": "ONE_ACTUAL_CONFIRMED_CAUSE_ONLY",
+  "log_sha256": "aa630108a39c677b4e0214abc853a0e76d12b1db94087b8a9efc1ca67f885149",
+  "summary_sha256": "69af846ceb7b6084500e3139713c0107b768f609374fedb2f10e317b466b19b0",
+  "observer": {
+    "observation_failed": false,
+    "overflow": false,
+    "retired": true,
+    "rows": [
+      {
+        "exception_type": [
+          "trader.sys.service.paper_funding",
+          "PaperFundingUnavailableError"
+        ],
+        "funding_pair_predicates": {
+          "event_in_current_interval": true,
+          "funding_interval_matches": true,
+          "history_ordered": true,
+          "next_funding_matches": true,
+          "original_body_page_point_order": true,
+          "original_event_age_in_limit": false,
+          "original_max_age_ns": 3000000000,
+          "original_pair_locals_complete": true,
+          "original_receipt_age_in_limit": false,
+          "original_signed_event_age_ns": 4203219596,
+          "original_signed_receipt_age_ns": 4038143887,
+          "regular_rates_only": true,
+          "request_symbol_matches": true,
+          "request_venue_matches": true,
+          "settlement_after_original_point": true,
+          "two_rows": true
+        },
+        "stage": "collection",
+        "trace_code_lines": [
+          [
+            "/work/src/trader/risk/engine.py",
+            "_decide",
+            1381
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "collect",
+            1556
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_collect",
+            1625
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_read",
+            2000
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_instrument",
+            2053
+          ],
+          [
+            "/work/tests/unit/service/test_native_paper_order_records.py",
+            "funding",
+            1670
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "capture",
+            669
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "<genexpr>",
+            669
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "_forecast",
+            530
+          ]
+        ],
+        "trace_overflow": false
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+  },
+  "matched_predicate": "Original _forecast530 current-pair refusal: received monotonic age4,038,143,887 and signed event age4,203,219,596 > same unchanged3,000,000,000 max; all other11 original booleans true.",
+  "limits": "No measured E2 body or E2 latency cause; no cause credit for other5 unrerun cases; observer is diagnostic not acceptance/performance.",
+  "source_hashes": {
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+    "src/trader/sys/service/paper_funding.py": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314"
+  }
+}

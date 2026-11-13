@@ -1,0 +1,62 @@
+{
+  "scope": "NONAUTHOR_ROOT_HOOKS_SOURCE_ONLY",
+  "disposition": "OPEN1_SOURCE_ONLY",
+  "runtime_executed": false,
+  "reviewed_source": {
+    "src/trader/sys/service/server.py": {
+      "sha256": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "before_sha256": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084"
+    },
+    "src/trader/sys/service/brain.py": {
+      "initial_sha256": "880951763fbe46288fd16cc478b5790ddeb568e95106331639147be01a3e8118",
+      "subsequent_extracted_helper_sha256": "a96bb86f1fa901f7818a65be6693859b9725054626d4fa4d7b25e58746fac3d9",
+      "before_sha256": "25cca358210ceaae8faae651dc76a54116a1a87676562d81aa861ad7d30ee364"
+    }
+  },
+  "source_proof": {
+    "path": "../root-hooks-v1/SOURCE_PROOF.json",
+    "reviewed_sha256": "c4fa91a8d17668d0adab40af0908c04c30f3e94f8b04ae01353b3bc096b71b74"
+  },
+  "findings": [
+    {
+      "id": "STARTUP-ROOT-HOOKS-01",
+      "status": "OPEN_SOURCE_ONLY",
+      "path": "src/trader/sys/service/brain.py",
+      "source_lines": [
+        503,
+        509,
+        515
+      ],
+      "problem": "A failure from new CurrentStatusOwner.close replaces the original AutomaticCanaryOwner.close primary when cleanup runs through finally. Extraction into _close_admission_components preserves this exception ordering.",
+      "causal_chain": [
+        "Original AutomaticCanaryOwner.close raises primary A",
+        "finally invokes new _close_admission_components",
+        "CurrentStatusOwner.close raises secondary B",
+        "remaining installation/shared cleanup executes but B escapes instead of A"
+      ],
+      "required_repair": "Preserve earliest actual primary through all later cleanup failures, retain secondary evidence and continue all original cleanup.",
+      "actual_failure_measured": false,
+      "minimal_control": "Real original automatic close failure plus current-status close secondary; capture primary identity and complete market/current/installation/shared cleanup before final primary oracle."
+    }
+  ],
+  "qualified_checks": [
+    "Same actual BrainStatusListener.producer and publisher are passed to the constructor, server and service joins",
+    "No second Root Runtime binding; sole binding belongs to CurrentStatusOwner constructor per selected API",
+    "notify_startup occurs only after awaited original channel.write HELLO echo with drain and post-drain native channel currentness",
+    "AccountStatusReportV2 is exact-class dispatched under original provider/session frame validation",
+    "Root does not change old native peer, HELLO parsing, framing, RootPolicy, payload or custody operations"
+  ],
+  "begin_close_qualification": {
+    "classification": "NO_SECOND_FINDING_UNDER_SELECTED_API",
+    "contract": "Minimal synchronous admission-close flag only; no binding check, IO, retirement or stored failure raise",
+    "actual_module_present_at_review": false,
+    "next": "Confirm exact defining implementation in complete20 integrated review; do not treat API statement as executed lifetime proof"
+  },
+  "factory_cleanup": "Root additionally elected to preserve original constructing error through existing disposal; adjacent source correction is not an old measured cure.",
+  "limitations": [
+    "Actual CurrentStatusOwner module and runtime/report cross-path behavior require complete20 integrated review",
+    "No imports, product execution, tests, gates, native operations or phase acceptance",
+    "Grammar C0 reused; no unchanged grammar rescan"
+  ],
+  "timestamp_utc": "2026-11-13T14:58:07.647998+00:00"
+}

@@ -1,0 +1,11 @@
+{
+  "utc": "2026-11-13T15:22:07.976696+00:00",
+  "claim_sha256": "064ec5e4581f7ea366b01ea06a0ab669e555c23123cc5cd729eb55774d1d4870",
+  "source2": {
+    "src/trader/execution/engine.py": "636ae7e9666807a881c2b29d5aff5f3ea44e6fcc23e2e4edcd89aa2b7640f6d4",
+    "src/trader/execution/protection.py": "4214a194676d459b5895804d79c5592c760905e88df3fa91d05bf2c39dced3f6"
+  },
+  "changes": "Only original three BaseException handler areas; no old outer clause/nonerror/sync/mapfinally/report changes. Local sync class receives actual cleanup DATA and raises same original from same cleanup. Protection only failure writes shared True.",
+  "runtime": "UNRUN",
+  "Mypy": "HOLD_ROOT_CONTEXT"
+}

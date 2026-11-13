@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-13T15:36:58.349825+00:00",
+  "failures": [
+    {
+      "step": "Initial inverse packaging proof via stdin",
+      "exit": 1,
+      "error": "AssertionError at stdin53; candidate files read-only; no final proof/freeze emitted."
+    },
+    {
+      "step": "Debug inverse packaging proof via stdin",
+      "exit": 1,
+      "error": "SyntaxError at stdin12 before execution; unmatched long chained literal expression; no file writes occurred."
+    }
+  ],
+  "repair_plan": "Persist named scope proof script; use AST-qualified method spans and precise raw-prefix proof instead of fragile hand-written full block/string reconstruction. No candidate source change.",
+  "runtime": "UNRUN"
+}

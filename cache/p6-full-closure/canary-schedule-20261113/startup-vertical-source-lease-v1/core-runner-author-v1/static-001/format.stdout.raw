@@ -1,0 +1,201 @@
+unformatted: File would be reformatted
+   --> src\trader\agent\brain\runtime.py:197:12
+    |
+196 |             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+    -         if type(self.context_ref) is not str or self.context_ref != f"status/{self.provider_id.value}.json":
+197 +         if (
+198 +             type(self.context_ref) is not str
+199 +             or self.context_ref != f"status/{self.provider_id.value}.json"
+200 +         ):
+201 |             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\sys\service\brain_account_context.py:478:18
+    |
+477 |     {
+    -         "format", "purpose", "provider_id", "runner_uid", "account_id",
+    -         "account_add_record_hash", "activation_record_hash", "context_generation",
+    -         "start_nonce", "boot_id", "time_namespace", "issued_mono_ns", "expires_mono_ns",
+    -         "stable_installation_sha256", "observed_installation_sha256", "operation_id",
+478 +         "format",
+479 +         "purpose",
+480 +         "provider_id",
+481 +         "runner_uid",
+482 +         "account_id",
+483 +         "account_add_record_hash",
+484 +         "activation_record_hash",
+485 +         "context_generation",
+486 +         "start_nonce",
+487 +         "boot_id",
+488 +         "time_namespace",
+489 +         "issued_mono_ns",
+490 +         "expires_mono_ns",
+491 +         "stable_installation_sha256",
+492 +         "observed_installation_sha256",
+493 +         "operation_id",
+494 |     }
+--------------------------------------------------------------------------------
+530 |         and row["runner_uid"] == UID_OF[operation.provider] + 30
+    -         and type(issued) is int and type(expires) is int
+531 +         and type(issued) is int
+532 +         and type(expires) is int
+533 |         and 0 <= cast("int", issued) < cast("int", expires) <= _MAX
+--------------------------------------------------------------------------------
+548 |     account = book.account(provider, operation.account_id)
+    -     _require(condition=account is not None and account.added_hash == operation.account_add_record_hash)
+549 |     _require(
+550 +         condition=account is not None and account.added_hash == operation.account_add_record_hash
+551 +     )
+552 +     _require(
+553 |         condition=any(
+554 |             (activation.account_id, activation.record_hash, activation.generation)
+    -             == (operation.account_id, operation.activation_record_hash, operation.context_generation)
+555 +             == (
+556 +                 operation.account_id,
+557 +                 operation.activation_record_hash,
+558 +                 operation.context_generation,
+559 +             )
+560 |             for activation in book.activations(provider)
+--------------------------------------------------------------------------------
+573 |     _require(
+    -         condition=account is not None and account.removed_utc_ns is None
+574 +         condition=account is not None
+575 +         and account.removed_utc_ns is None
+576 |         and account.added_hash == operation.account_add_record_hash
+--------------------------------------------------------------------------------
+842 |     def publish_current_status(
+    -         self, runner: Session, operation: CurrentStatusOperationData,
+    -         observed_installation_sha256: str, *, deadline_utc_ns: int | None = None,
+843 +         self,
+844 +         runner: Session,
+845 +         operation: CurrentStatusOperationData,
+846 +         observed_installation_sha256: str,
+847 +         *,
+848 +         deadline_utc_ns: int | None = None,
+849 |     ) -> CurrentStatusIntent:
+--------------------------------------------------------------------------------
+863 |             measured = self._measured()
+    -             _require(condition=(operation.boot_id, operation.time_namespace)
+    -                      == (measured.boot_id, measured.time_namespace))
+864 +             _require(
+865 +                 condition=(operation.boot_id, operation.time_namespace)
+866 +                 == (measured.boot_id, measured.time_namespace)
+867 +             )
+868 |             issued, expires = self._window(self.clock.now_utc_ns(), deadline_utc_ns)
+--------------------------------------------------------------------------------
+891 |             return CurrentStatusIntent(
+    -                 operation, result.context_ref, result.context_sha256,
+    -                 observed_installation_sha256, issued, expires,
+892 +                 operation,
+893 +                 result.context_ref,
+894 +                 result.context_sha256,
+895 +                 observed_installation_sha256,
+896 +                 issued,
+897 +                 expires,
+898 |             )
+--------------------------------------------------------------------------------
+926 |             now = self.clock.monotonic_ns()
+    -             _require(condition=type(now) is int and intent.issued_mono_ns <= now < intent.expires_mono_ns
+    -                      and (measured.boot_id, measured.time_namespace)
+    -                      == (intent.operation.boot_id, intent.operation.time_namespace))
+927 +             _require(
+928 +                 condition=type(now) is int
+929 +                 and intent.issued_mono_ns <= now < intent.expires_mono_ns
+930 +                 and (measured.boot_id, measured.time_namespace)
+931 +                 == (intent.operation.boot_id, intent.operation.time_namespace)
+932 +             )
+933 |             _check_recovery_candidate(directories, candidate)
+--------------------------------------------------------------------------------
+945 |                 stack.callback(directories.close)
+    -                 candidate = _recovery_candidate(directories, f"{intent.provider_id.value}.json", stack)
+946 +                 candidate = _recovery_candidate(
+947 +                     directories, f"{intent.provider_id.value}.json", stack
+948 +                 )
+949 |                 if candidate is None:
+950 |                     return
+951 |                 document = _current_status_document(candidate.data)
+    -                 _require(condition=document["operation_id"] == intent.operation_id
+    -                          and hashlib.sha256(candidate.data).hexdigest() == intent.context_sha256)
+952 +                 _require(
+953 +                     condition=document["operation_id"] == intent.operation_id
+954 +                     and hashlib.sha256(candidate.data).hexdigest() == intent.context_sha256
+955 +                 )
+956 |                 _remove_status(directories, candidate)
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\sys\service\brain_status_current.py:180:1
+    |
+179 |
+    -
+180 |     def _startup_selection(self, session: Session) -> tuple[str, str, str, int]:
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_harness\supervisor\account_control.py:177:38
+    |
+176 |         {
+    -             "type": "account.status", "version": "2", "account_id": native.account_id,
+    -             "operation_id": native.operation_id, "context_sha256": native.context_sha256,
+177 +             "type": "account.status",
+178 +             "version": "2",
+179 +             "account_id": native.account_id,
+180 +             "operation_id": native.operation_id,
+181 +             "context_sha256": native.context_sha256,
+182 |         }
+--------------------------------------------------------------------------------
+201 |         if (
+    -             type(row.get("version")) is not str or row["version"] != "2"
+202 +             type(row.get("version")) is not str
+203 +             or row["version"] != "2"
+204 |             or kind not in {"account.status.output", "account.status.refused"}
+--------------------------------------------------------------------------------
+442 |         )
+    -
+443 |
+--------------------------------------------------------------------------------
+497 |     def _current_report(
+    -         self, row: dict[str, object], stdout: bytes, stderr: bytes, check: AccountStatusCheckV2,
+498 +         self,
+499 +         row: dict[str, object],
+500 +         stdout: bytes,
+501 +         stderr: bytes,
+502 +         check: AccountStatusCheckV2,
+503 |     ) -> AccountStatusReportV2:
+--------------------------------------------------------------------------------
+508 |         if (
+    -             type(terminal) is dict and terminal["reason"] == "EXITED"
+    -             and terminal["wait_status"] == 0 and row["output_stop"] is None
+509 +             type(terminal) is dict
+510 +             and terminal["reason"] == "EXITED"
+511 +             and terminal["wait_status"] == 0
+512 +             and row["output_stop"] is None
+513 |         ):
+    -             output = stderr if self._spec.status_parser is StatusParser.CODEX_LOGIN_STATUS else stdout
+514 +             output = (
+515 +                 stderr if self._spec.status_parser is StatusParser.CODEX_LOGIN_STATUS else stdout
+516 +             )
+517 |             try:
+--------------------------------------------------------------------------------
+523 |         return AccountStatusReportV2(
+    -             operation_version=2, operation_id=check.operation_id,
+    -             context_sha256=check.context_sha256, provider_id=self._hello.provider_id,
+    -             account_id=check.account_id, installed=True, cli_version=self._hello.cli_version,
+524 +             operation_version=2,
+525 +             operation_id=check.operation_id,
+526 +             context_sha256=check.context_sha256,
+527 +             provider_id=self._hello.provider_id,
+528 +             account_id=check.account_id,
+529 +             installed=True,
+530 +             cli_version=self._hello.cli_version,
+531 |             tree_sha256=self._hello.tree_sha256,
+532 |             version_ok=True if row["type"] == "account.status.output" else None,
+    -             signed_in=signed_in, auth_method=method, reason=reason,
+533 +             signed_in=signed_in,
+534 +             auth_method=method,
+535 +             reason=reason,
+536 |             observed_utc_ns=self._clock.now_utc_ns(),
+    |
+
+4 files would be reformatted

@@ -1,0 +1,471 @@
+1820:         view = self._open_signin(provider, session_id)
+1821:         frame = LinkFrame(LinkVerb.SIGNIN_CODE, SignInCode(session_id=session_id, code=code))
+1822:         view.state, view.needs_paste = SignInState.CODE_SUBMITTED, False
+1823:         self._relay(view.runner, frame)
+1824: 
+1825:     def signin_account(self, provider: ProviderId, session_id: str) -> str:
+1826:         return self._open_signin(provider, session_id, cleanup=True).account_id
+1827: 
+1828:     def signin_cancel(self, provider: ProviderId, session_id: str) -> None:
+1829:         view = self._open_signin(provider, session_id, cleanup=True)
+1830:         self._finish_signin(view, SignInState.CANCELLED)
+1831:         self._relay(
+1832:             view.runner, LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=session_id))
+1833:         )
+1834: 
+1835:     def signout(self, provider: ProviderId, account: str) -> None:
+1836:         session = self.runner_session(provider)
+1837:         self._drop_status_receipts(provider, account)
+1838:         for session_id, (_runner, intent) in tuple(self._status_pending.items()):
+1839:             if intent.provider_id is provider and intent.account_id == account:
+1840:                 view = self._signins.get(session_id)
+1841:                 if view is not None and view.state not in SIGNIN_FINAL_STATES:
+1842:                     self._finish_signin(view, SignInState.CANCELLED)
+1843:                 else:
+1844:                     self._retire_status(session_id)
+1845:         self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
+1846:         self._set_state(provider, account, ProviderBookState.SIGN_IN_NEEDED)
+1847:         self._relay(session, LinkFrame(LinkVerb.SIGNOUT, SignOut(account_id=account)))
+1848: 
+1849:     def signin_view(self, session_id: str) -> SignInView | None:
+1850:         view = self._signins.get(session_id)
+1851:         if view is None:
+1852:             return None
+1853:         return SignInView(
+1854:             view.session_id,
+1855:             view.provider_id,
+1856:             view.account_id,
+1857:             view.state,
+1858:             view.url,
+1859:             view.user_code,
+1860:             view.needs_paste,
+1861:             view.expires_utc_ns,
+1862:         )
+1863: 
+1864:     def _finish_signin(self, view: _SignIn, state: SignInState) -> None:
+1865:         receipt = self._status_completion(view) if state is SignInState.DONE_OK else None
+1866:         self._retire_signin(view)
+1867:         if receipt is not None:
+1868:             self.check_context_retirement()
+1869:         self._set_state(
+1870:             view.provider_id,
+1871:             view.account_id,
+1872:             ProviderBookState.CHECKING if receipt is not None else ProviderBookState.SIGN_IN_NEEDED,
+1873:         )
+1874:         view.state, view.url, view.user_code, view.needs_paste = state, None, None, False
+1875:         if receipt is not None:
+1876:             self._status_completed[(view.provider_id, view.account_id)] = receipt
+1877:             self._reports[view.provider_id] = ProviderStatusReport.model_validate(
+1878:                 {name: getattr(receipt.report, name) for name in ProviderStatusReport.model_fields},
+1879:                 strict=True,
+1880:             )
+1881:             if self._canary_event is not None:
+1882:                 self._canary_event.set()
+1883: 
+1884:     def signin_event(self, session: Session, event: SignInEvent) -> None:
+1885:         """Called only by the native listener for its kernel-checked current runner."""
+1886:         if self._sessions.get(session.provider_id) is not session or type(event) is not SignInEvent:
+1887:             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+1888:         native = SignInEvent.model_validate(
+1889:             {name: getattr(event, name) for name in SignInEvent.model_fields}, strict=True
+1890:         )
+1891:         if self._status_cancelled_ack(session, native):
+1892:             return
+1893:         view = self._signins.get(native.session_id)
+1894:         if (
+1895:             view is None
+1896:             or view.runner is not session
+1897:             or (view.provider_id, view.account_id) != (native.provider_id, native.account_id)
+1898:             or view.state in SIGNIN_FINAL_STATES
+1899:         ):
+1900:             raise RuntimeRefusedError("SIGNIN_EVENT_REFUSED")
+1901:         if native.state is SignInState.DONE_OK:
+1902:             self._finish_signin(view, native.state)
+1903:             return
+1904:         if native.state is SignInState.VERIFYING and (
+1905:             native.url is not None
+1906:             or native.user_code is not None
+1907:             or native.needs_paste
+1908:             or native.reason is not None
+1909:         ):
+1910:             raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+1911:         if view.state is SignInState.VERIFYING and native.state not in {
+1912:             SignInState.VERIFYING,
+1913:             *SIGNIN_FINAL_STATES,
+1914:         }:
+1915:             raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+1916:         spec = self._specs.get(session.provider_id)
+1917:         if native.url is not None and (
+1918:             spec is None or urlsplit(native.url).hostname not in spec.login_url_hosts
+1919:         ):
+1920:             # The portal never sees a URL outside the provider spec's exact host allow-list.
+1921:             self.security(
+1922:                 SecurityEventKind.SIGNIN_URL_REFUSED,
+1923:                 uid=session.peer_uid,
+1924:                 provider=session.provider_id,
+1925:             )
+1926:             self._finish_signin(view, SignInState.FAILED)
+1927:             self._relay(
+1928:                 session,
+1929:                 LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=view.session_id)),
+1930:             )
+1931:             return
+1932:         if native.state in SIGNIN_FINAL_STATES:
+1933:             self._finish_signin(view, native.state)
+1934:             return
+1935:         view.state, view.url, view.user_code = native.state, native.url, native.user_code
+1936:         view.needs_paste, view.expires_utc_ns = native.needs_paste, native.expires_utc_ns
+1937:         if native.state is SignInState.VERIFYING:
+1938:             self._begin_status(view)
+1939: 
+1940:     async def _flush(self) -> None:
+1941:         self._expire_statuses()
+1942:         for _index in range(len(self._outbox)):
+1943:             if not self._outbox:
+1944:                 break
+1945:             owner, head = self._outbox[0]
+1946:             if head.verb is LinkVerb.ACCOUNT_CHECK and not self._status_capacity(owner.provider_id):
+1947:                 self._outbox.rotate(-1)  # Still queued, never popped for send.
+1948:                 continue
+1949:             session, frame = self._outbox.popleft()
+1950:             if self._sessions.get(session.provider_id) is not session:
+1951:                 continue
+1952:             if frame.verb is LinkVerb.ACCOUNT_CHECK:
+1953:                 await self._flush_status(session, frame)
+1954:                 continue
+1955:             await self._flush_relay(session, frame)
+1956: 
+1957:     async def _flush_relay(self, session: Session, frame: LinkFrame) -> None:
+1958:         if frame.verb is LinkVerb.SIGNIN_CANCEL:
+1959:             row = self._status_exchanges.get(getattr(frame.body, "session_id", ""))
+1960:             if row is not None and row.session is session:
+1961:                 row.cancel_sent = True
+1962:         if frame.verb is LinkVerb.SIGNIN_START:
+1963:             if type(frame.body) is not SignInStart:
+1964:                 raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+1965:             view = self._signins.get(frame.body.session_id)
+1966:             if view is None or view.state in SIGNIN_FINAL_STATES:
+1967:                 return
+1968:             try:
+1969:                 self._installation_check(session.provider_id)
+1970:             except InstallationHeldError:
+1971:                 self._outbox.append((session, frame))
+1972:                 return
+1973:             self._signin_delivery.add(view.session_id)
+1974:         try:
+1975:             if type(frame.body) is AccountOperationLookupControlV1:
+1976:                 remaining = getattr(
+1977:                     self._account_operation_retirement, "lookup_control_remaining", None
+1978:                 )
+1979:                 if not callable(remaining):
+1980:                     raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+1981:                 duration = remaining(session, frame.body)
+1982:                 if type(duration) is not int or duration <= 0:
+1983:                     return
+1984:                 async with asyncio.timeout(duration / NS_PER_S):
+1985:                     await self._send(session, frame)
+1986:             else:
+1987:                 await self._send(session, frame)
+1988:         except (OSError, RuntimeError, TimeoutError):
+1989:             target = getattr(frame.body, "session_id", None)
+1990:             view = None if target is None else self._signins.get(target)
+1991:             if view is not None and view.state not in SIGNIN_FINAL_STATES:
+1992:                 self._finish_signin(view, SignInState.FAILED)
+1993: 
+1994:     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
+1995:         if not self.available or type(job) is not BrainJob:
+1996:             raise RuntimeRefusedError("CORE_UNAVAILABLE")
+1997:         request = _request(job.request)
+1998:         if request.request_id in self._queued or request.request_id in self._pending:
+1999:             raise RuntimeRefusedError("REQUEST_ALREADY_OPEN")
+2000:         held = BrainJob(
+2001:             job.provider_id,
+2002:             request,
+2003:             job.episode_id,
+2004:             job.symbol,
+2005:             job.round_no,
+2006:             job.attempt,
+2007:             job.pack,
+2008:             job.probe_echo,
+2009:             job.invocation,
+2010:         )
+2011:         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
+2012:         queued = _Queued(held, future)
+2013:         priority = 0 if request.role is Role.FORECASTER else 1
+2014:         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
+2015:         self._queued.add(request.request_id)
+2016:         self._wake.set()
+2017:         return future
+2018: 
+2019:     @staticmethod
+2020:     def submit_v2(graph: WorkGraphV1, binding: DispatchBindingV2) -> None:
+2021:         validate_dispatch_binding(graph, binding)
+2022:         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
+2023: 
+2024:     def _prepare(self, queued: _Queued) -> tuple[Session, AiDispatchRecord, OutputCheck | None]:
+2025:         job, request = queued.job, queued.job.request
+2026:         provider = job.provider_id
+2027:         self._installation_check(provider)
+2028:         session = self._sessions.get(provider)
+2029:         if session is None:
+2030:             raise RuntimeRefusedError("RUNNER_CONTEXT_UNAVAILABLE")
+2031:         self._completed_status(session, request.account_id)
+2032:         active_status = self._status_active_count()
+2033:         if active_status and len(self._pending) + active_status >= min(
+2034:             _STATUS_HOST_CAP, self.settings.max_concurrent_calls
+2035:         ):
+2036:             raise _StatusCapacityError
+2037:         self._eligible_state(provider, request.account_id)
+2038:         activation, generation = (
+2039:             self._probe_context(provider, request.account_id)
+2040:             if request.purpose is CallPurpose.PROBE
+2041:             else self._activation(provider, request.account_id)
+2042:         )
+2043:         group = (
+2044:             "forecaster"
+2045:             if request.role in {Role.FORECASTER, Role.SCREENER}
+2046:             else "final"
+2047:             if request.role is Role.FINAL
+2048:             else "advisor"
+2049:         )
+2050:         if self._models.get((provider, group)) != request.model_id or not model_accepted(
+2051:             self._specs[provider], request.model_id
+2052:         ):
+2053:             raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+2054:         if provider is ProviderId.OLLAMA and request.role not in LOCAL_ROLES:
+2055:             raise RuntimeRefusedError("LOCAL_ROLE_REFUSED")
+2056:         if any(
+2057:             self._prompt_guard(text) is not False
+2058:             for text in (request.system_text, request.user_text)
+2059:         ):
+2060:             self.security(
+2061:                 SecurityEventKind.SECRET_IN_PROMPT, provider=provider, request_id=request.request_id
+2062:             )
+2063:             raise RuntimeRefusedError("PROMPT_REFUSED")
+2064:         charter, check = None, None
+2065:         if request.purpose is CallPurpose.DECISION:
+2066:             if self._charter is None:
+2067:                 raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
+2068:             if (provider, request.account_id, request.model_id) not in self._canaries:
+2069:                 raise RuntimeRefusedError("CURRENT_CANARY_REQUIRED")
+2070:             if job.pack is None:
+2071:                 raise RuntimeRefusedError("EVIDENCE_PACK_REQUIRED")
+2072:             charter = self._charter()
+2073:             check = OutputCheck(request, job.pack, self.clock, provider=provider, symbol=job.symbol)
+2074:         elif type(job.probe_echo) is not str or not job.probe_echo:
+2075:             raise RuntimeRefusedError("CORE_CANARY_ECHO_REQUIRED")
+2076:         context = canonical_sha256(
+2077:             (
+2078:                 provider,
+2079:                 request.account_id,
+2080:                 activation,
+2081:                 generation,
+2082:                 session.hello.start_nonce,
+2083:                 session.hello.tree_sha256,
+2084:                 request.model_id,
+2085:             )
+2086:         )
+2087:         debit = AiDispatchRecord(
+2088:             at_utc_ns=self.clock.now_utc_ns(),
+2089:             request_id=request.request_id,
+2090:             cycle_id=request.cycle_id,
+2091:             episode_id=job.episode_id,
+2092:             symbol=job.symbol,
+2093:             provider_id=provider,
+2094:             account_id=request.account_id,
+2095:             model_id=request.model_id,
+2096:             role=request.role,
+2097:             purpose=request.purpose,
+2098:             round_no=job.round_no,
+2099:             attempt=job.attempt,
+2100:             output_schema_id=request.output_schema_id,
+2101:             pack_sha256=request.pack_sha256,
+2102:             pack_ref=request.pack_ref,
+2103:             prompt_sha256=canonical_sha256((request.system_text, request.user_text)),
+2104:             charter_sha256=charter,
+2105:             context_ref="core:" + activation[:59],
+2106:             context_generation=generation,
+2107:             context_sha256=context,
+2108:             deadline_utc_ns=request.deadline_utc_ns,
+2109:         )
+2110:         if self._invocations is not None:
+2111:             self._invocations.check(job)
+2112:         return session, debit, check
+2113: 
+2114:     def _eligible_state(self, provider: ProviderId, account_id: str) -> None:
+2115:         self.check_account_operation_idle(provider)
+2116:         self.book.rebuild()
+2117:         now = self.clock.now_utc_ns()
+2118:         for account in (None, account_id):
+2119:             state = self.book.state_record(provider, account)
+2120:             if state is not None and state.state in {
+2121:                 ProviderBookState.DISABLED,
+2122:                 ProviderBookState.UNAVAILABLE,
+2123:                 ProviderBookState.NOT_INSTALLED,
+2124:             }:
+2125:                 raise RuntimeRefusedError("PROVIDER_DISABLED")
+2126:             if (
+2127:                 state is not None
+2128:                 and state.state is ProviderBookState.ERROR
+2129:                 and state.until_utc_ns is not None
+2130:                 and now < state.until_utc_ns
+2131:             ):
+2132:                 raise BudgetRefusedError(BrainReason.CLI_ERROR, state.until_utc_ns)
+2133: 
+2134:     async def start(self) -> None:
+2135:         if self._task is not None or self._closed:
+2136:             raise RuntimeRefusedError("RUNTIME_ALREADY_USED")
+2137:         self._task = asyncio.create_task(self._pump())
+2138: 
+2139:     @staticmethod
+2140:     def _refuse(queued: _Queued, code: str) -> None:
+2141:         if not queued.future.done():
+2142:             queued.future.set_exception(RuntimeRefusedError(code))
+2143: 
+2144:     async def _one(self, queued: _Queued) -> bool:
+2145:         request = queued.job.request
+2146:         try:
+2147:             session, debit, check = self._prepare(queued)
+2148:             self._installation_check(queued.job.provider_id)
+2149:             debit = self.budget.reserve(debit)
+2150:             self._installation_waiting.discard(queued.job.provider_id)
+2151:         except (InstallationHeldError, _StatusCapacityError):
+2152:             return False
+2153:         except BudgetRefusedError as error:
+2154:             if error.retry_utc_ns is not None and error.retry_utc_ns <= request.deadline_utc_ns:
+2155:                 queued.retry_utc_ns = error.retry_utc_ns
+2156:                 return False
+2157:             self._refuse(queued, error.reason.value)
+2158:             return True
+2159:         except (RuntimeRefusedError, ValueError) as error:
+2160:             if (
+2161:                 queued.job.provider_id in self._installation_waiting
+2162:                 and isinstance(error, RuntimeRefusedError)
+2163:                 and error.code
+2164:                 in {
+2165:                     "RUNNER_CONTEXT_UNAVAILABLE",
+2166:                     "SIGNED_IN_CONTEXT_REQUIRED",
+2167:                     "CURRENT_CANARY_REQUIRED",
+2168:                 }
+2169:             ):
+2170:                 return False
+2171:             self._refuse(
+2172:                 queued,
+2173:                 error.code if type(error) is RuntimeRefusedError else "DISPATCH_CONTEXT_REFUSED",
+2174:             )
+2175:             return True
+2176:         if request.purpose is CallPurpose.PROBE:
+2177:             self._canaries.discard((debit.provider_id, debit.account_id, debit.model_id))
+2178:             self.book.rebuild()
+2179:             previous = self.book.state_record(debit.provider_id, debit.account_id)
+2180:             if previous is None or previous.state is not ProviderBookState.CHECKING:
+2181:                 self.journal.append(
+2182:                     ProviderStateRecord(
+2183:                         at_utc_ns=self.clock.now_utc_ns(),
+2184:                         provider_id=debit.provider_id,
+2185:                         account_id=debit.account_id,
+2186:                         previous=None if previous is None else previous.state,
+2187:                         state=ProviderBookState.CHECKING,
+2188:                         until_utc_ns=None,
+2189:                         disabled_reason=None,
+2190:                         cause=None,
+2191:                         consecutive_faults=0,
+2192:                     )
+2193:                 )
+2194:                 self.book.rebuild()
+2195:         self._pending[request.request_id] = _Pending(
+2196:             queued,
+2197:             session,
+2198:             debit,
+2199:             check,
+2200:             self._status_completed.get((session.provider_id, request.account_id)),
+2201:         )
+2202:         try:
+2203:             verb = (
+2204:                 LinkVerb.PROBE_CANARY
+2205:                 if request.purpose is CallPurpose.PROBE
+2206:                 else LinkVerb.CALL_REQUEST
+2207:             )
+2208:             frame = (
+2209:                 LinkFrame(verb, request)
+2210:                 if self._invocations is None
+2211:                 else LinkFrame(
+2212:                     LinkVerb.CALL_INVOKE,
+2213:                     self._invocations.produce(queued.job, session, debit),
+2214:                 )
+2215:             )
+2216:             self._installation_check(queued.job.provider_id)
+2217:             await self._send(session, frame)
+2218:         except (OSError, RuntimeError, TimeoutError):
+2219:             # No fabricated result/refund: keep uncertain debit and slot through its deadline.
+2220:             self._refuse(queued, "DELIVERY_UNCERTAIN")
+2221:         return True
+2222: 
+2223:     async def _pump(self) -> None:
+2224:         try:
+2225:             while not self._closed:
+2226:                 self._wake.clear()
+2227:                 await self._flush()
+2228:                 now = self.clock.now_utc_ns()
+2229:                 self._expire(now)
+2230:                 retained = []
+2231:                 queue_retired = False
+2232:                 while self._queue:
+2233:                     row = heapq.heappop(self._queue)
+2234:                     queued = row[3]
+2235:                     if queued.future.done() or queued.job.request.deadline_utc_ns < now:
+2236:                         self._refuse(queued, "DEADLINE_ELAPSED")
+2237:                     elif queued.retry_utc_ns > now or not await self._one(queued):
+2238:                         retained.append(row)
+2239:                         continue
+2240:                     self._queued.discard(queued.job.request.request_id)
+2241:                     queue_retired = True
+2242:                 self._queue[:] = retained
+2243:                 heapq.heapify(self._queue)
+2244:                 if queue_retired and self._canary_event is not None:
+2245:                     self._canary_event.set()
+2246:                 deadlines = (
+2247:                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
+2248:                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
+2249:                     + [p.debit.deadline_utc_ns + 1 for p in self._pending.values()]
+2250:                     + [
+2251:                         now + max(0, row.intent.expires_mono_ns - self.clock.monotonic_ns())
+2252:                         for row in self._status_exchanges.values()
+2253:                         if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
+2254:                     ]
+2255:                 )
+2256:                 if deadlines:
+2257:                     try:
+2258:                         async with asyncio.timeout(max(0, min(deadlines) - now) / NS_PER_S):
+2259:                             await self._wake.wait()
+2260:                     except TimeoutError:
+2261:                         pass
+2262:                 else:
+2263:                     await self._wake.wait()
+2264:         except (JournalBrokenError, ValueError, RuntimeError):
+2265:             self._broken = True
+2266:             for row in self._queue:
+2267:                 self._refuse(row[3], "BRAIN_OWNER_FAILED")
+2268:             for pending in self._pending.values():
+2269:                 self._refuse(pending.queued, "BRAIN_OWNER_FAILED")
+2270: 
+2271:     def _expire(self, now: int) -> None:
+2272:         for key, pending in tuple(self._pending.items()):
+2273:             if now > pending.debit.deadline_utc_ns:
+2274:                 self._refuse(pending.queued, "DEADLINE_ELAPSED")
+2275:                 del self._pending[key]
+2276:                 if self._canary_event is not None:
+2277:                     self._canary_event.set()
+2278: 
+2279:     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
+2280:         if (
+2281:             self._sessions.get(session.provider_id) is not session
+2282:             or type(result) is not BrainCallResult
+2283:         ):
+2284:             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+2285:         native = BrainCallResult.model_validate(
+2286:             result.model_dump(mode="python", warnings="error"), strict=True
+2287:         )
+2288:         pending = self._pending.get(native.request_id)
+2289:         if (
+2290:             pending is None

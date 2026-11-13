@@ -1,0 +1,16 @@
+{
+  "utc": "2026-11-13T15:32:57.402235+00:00",
+  "MYPY1_result_sha256": "bfa7dc4a86d97bf689e39d227cdeda02bd2131232d10df7f2aa912661e1acb45",
+  "actual_failure": "6 test-only typing errors; source2 clean. Four legacy peer module imported domain types not names; two gather result tuple vs list equality/unreachable.",
+  "before": {
+    "tests/unit/execution/test_async_slice_lifecycle.py": "4003682df557fb8a972e70c54119c2fdd70d7b308e8d94942bc581e49b3f517f",
+    "tests/unit/execution/test_protection.py": "c6f6f44949ca7d80d4885af3c921117b6ab27895b0d4685f498c0668333a8985"
+  },
+  "after": {
+    "tests/unit/execution/test_async_slice_lifecycle.py": "f37f914ba72b2d6ce12120451532c6316bd115e8e5be7b6fd45b10329e7f474f",
+    "tests/unit/execution/test_protection.py": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82"
+  },
+  "repair": "Direct TYPE_CHECKING domain imports with quoted annotations; equivalent strict gather count1 and itemidentityNone. No cast/no ignore/newwaiver/oracle loss.",
+  "collaboration_preparation_failure": "followup_task to completed protection control author rejected agent thread limit; parent owns final handedcache4 and applies only agreed twoassert type repair. Agent informed, no concurrency.",
+  "runtime": "UNRUN"
+}

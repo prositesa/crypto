@@ -1,0 +1,54 @@
+{
+  "ruff": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_status_query.py",
+      "src/trader/sys/service/brain_current_status.py",
+      "src/trader_harness/supervisor/account_control.py",
+      "src/trader_harness/supervisor/control_worker.py"
+    ],
+    "exit": 1,
+    "stdout_sha256": "71bfd7ea87798f099b0390e48cd752785c73986e66526c8be687e78195bf9a9e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "format": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_status_query.py",
+      "src/trader/sys/service/brain_current_status.py",
+      "src/trader_harness/supervisor/account_control.py",
+      "src/trader_harness/supervisor/control_worker.py"
+    ],
+    "exit": 0,
+    "stdout_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mypy": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\static-006-owned7\\mypy",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_status_query.py",
+      "src/trader/sys/service/brain_current_status.py",
+      "src/trader_harness/supervisor/account_control.py",
+      "src/trader_harness/supervisor/control_worker.py"
+    ],
+    "exit": 1,
+    "stdout_sha256": "19d6bdb4c84eaec128fdb1332fd40176e253cdd3de240963eff589977f012a4e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "label": "PRE-P6-TIMERS-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T15:02:21.002914+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 546992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.8,
+   "tail": "{\"files\": 2505, \"directories\": 203, \"skipped\": 0}",
+   "files": 2505,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 996.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 7755
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

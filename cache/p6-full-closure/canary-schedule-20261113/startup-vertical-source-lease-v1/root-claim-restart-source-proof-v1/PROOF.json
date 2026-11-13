@@ -1,0 +1,15 @@
+{
+  "scope": "SOURCE_ONLY_NO_NEW_NATIVE_AUTHORITY_OR_RESTART_ACCEPTANCE",
+  "old_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+  "current_sha256": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+  "whole_old_classes_AST_exact": [
+    "AccountContext",
+    "AccountHomes",
+    "StatusHomeIdentity"
+  ],
+  "actual_key": "SHA256(STATUS:provider:context.operation_id ASCII) + .json",
+  "operation_identity": "Root independent golden2541; excludes raw context hash and issued/expiry/observed refresh",
+  "claim_bytes": "context_ref/context_sha256/account_id stored in bytes, not claim pathname key",
+  "durability": "Original _publish_new NOREPLACE before HOME side effects; StatusHomeIdentity.close closes FDs only and never deletes claim",
+  "evidence": "Original native NOREPLACE controls retained in test_brain_status_root.py and new62 DATA grammar controls; actual new native Root/cohort/default gate remains OPEN"
+}

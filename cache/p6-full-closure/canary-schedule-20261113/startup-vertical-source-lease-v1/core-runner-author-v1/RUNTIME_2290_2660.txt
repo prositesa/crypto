@@ -1,0 +1,351 @@
+2290:             pending is None
+2291:             or pending.session is not session
+2292:             or (native.provider_id, native.account_id, native.model)
+2293:             != (session.provider_id, pending.debit.account_id, pending.debit.model_id)
+2294:         ):
+2295:             self.security(
+2296:                 SecurityEventKind.UNSOLICITED_RESULT,
+2297:                 uid=session.peer_uid,
+2298:                 provider=session.provider_id,
+2299:                 request_id=native.request_id,
+2300:             )
+2301:             return None
+2302:         if (
+2303:             native.cli_version != session.hello.cli_version
+2304:             or (
+2305:                 native.model_reported is not None
+2306:                 and native.model_reported != pending.debit.model_id
+2307:             )
+2308:             or native.started_utc_ns < pending.debit.at_utc_ns
+2309:             or native.received_utc_ns > self.clock.now_utc_ns()
+2310:         ):
+2311:             self.security(
+2312:                 SecurityEventKind.FRAME_REFUSED,
+2313:                 uid=session.peer_uid,
+2314:                 provider=session.provider_id,
+2315:                 request_id=native.request_id,
+2316:             )
+2317:             self._canaries.discard((native.provider_id, native.account_id, native.model))
+2318:             return None
+2319:         parsed = None if pending.check is None else pending.check.check(native)
+2320:         answered = (
+2321:             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
+2322:         )
+2323:         check = (
+2324:             CheckStatus.NOT_CHECKED
+2325:             if not answered
+2326:             else CheckStatus.PARSED
+2327:             if type(parsed) is Parsed
+2328:             else CheckStatus.ABSTAIN
+2329:         )
+2330:         reason = parsed.reason if type(parsed) is Abstain and answered else None
+2331:         message = parsed.message if type(parsed) is Abstain and answered else None
+2332:         debit = pending.debit
+2333:         record = AiCallRecord(
+2334:             at_utc_ns=self.clock.now_utc_ns(),
+2335:             request_id=debit.request_id,
+2336:             cycle_id=debit.cycle_id,
+2337:             episode_id=debit.episode_id,
+2338:             symbol=debit.symbol,
+2339:             role=debit.role,
+2340:             purpose=debit.purpose,
+2341:             round_no=debit.round_no,
+2342:             attempt=debit.attempt,
+2343:             output_schema_id=debit.output_schema_id,
+2344:             pack_sha256=debit.pack_sha256,
+2345:             pack_ref=debit.pack_ref,
+2346:             prompt_sha256=debit.prompt_sha256,
+2347:             deadline_utc_ns=debit.deadline_utc_ns,
+2348:             result=native,
+2349:             check=check,
+2350:             check_reason=reason,
+2351:             check_message=message,
+2352:         )
+2353:         entry = self.journal.append(record)
+2354:         if debit.purpose is CallPurpose.PROBE:
+2355:             accepted = self._probe(pending, native)
+2356:             if debit.output_schema_id == CANARY_SCHEMA_ID:
+2357:                 self._record_canary_verdict(pending, entry, accepted=accepted)
+2358:         self._state(native)
+2359:         del self._pending[native.request_id]
+2360:         if self._canary_event is not None:
+2361:             self._canary_event.set()
+2362:         receipt = CallReceipt(native, parsed, entry.record_hash)
+2363:         if not pending.queued.future.done():
+2364:             pending.queued.future.set_result(receipt)
+2365:         self._wake.set()
+2366:         return receipt
+2367: 
+2368:     def _probe_current(self, pending: _Pending) -> bool:
+2369:         """A completed probe grants readiness only in its original still-current context."""
+2370:         debit, session, status = pending.debit, pending.session, pending.completed_status
+2371:         key = (debit.provider_id, debit.account_id)
+2372:         available = self.available
+2373:         if (
+2374:             not available
+2375:             or status is None
+2376:             or self._status_completed.get(key) is not status
+2377:             or self._sessions.get(debit.provider_id) is not session
+2378:         ):
+2379:             return False
+2380:         try:
+2381:             self._installation_check(debit.provider_id)
+2382:             self._completed_status(session, debit.account_id)
+2383:             self._eligible_state(debit.provider_id, debit.account_id)
+2384:             activation, generation = self._probe_context(debit.provider_id, debit.account_id)
+2385:         except BudgetRefusedError as error:
+2386:             if error.reason is not BrainReason.CLI_ERROR:
+2387:                 raise
+2388:             return False
+2389:         except RuntimeRefusedError as error:
+2390:             if error.code not in {
+2391:                 "INSTALLATION_UNAVAILABLE",
+2392:                 "STATUS_OPERATION_IN_PROGRESS",
+2393:                 "SIGNED_IN_CONTEXT_REQUIRED",
+2394:                 "ACTIVE_ACCOUNT_REQUIRED",
+2395:                 "PROVIDER_DISABLED",
+2396:             }:
+2397:                 raise
+2398:             return False
+2399:         group = (
+2400:             "forecaster"
+2401:             if debit.role in {Role.FORECASTER, Role.SCREENER}
+2402:             else "final"
+2403:             if debit.role is Role.FINAL
+2404:             else "advisor"
+2405:         )
+2406:         spec = self._specs.get(debit.provider_id)
+2407:         context = canonical_sha256(
+2408:             (
+2409:                 debit.provider_id,
+2410:                 debit.account_id,
+2411:                 activation,
+2412:                 generation,
+2413:                 session.hello.start_nonce,
+2414:                 session.hello.tree_sha256,
+2415:                 debit.model_id,
+2416:             )
+2417:         )
+2418:         return (
+2419:             self.available
+2420:             and self._sessions.get(debit.provider_id) is session
+2421:             and self._status_completed.get(key) is status
+2422:             and self._models.get((debit.provider_id, group)) == debit.model_id
+2423:             and spec is not None
+2424:             and model_accepted(spec, debit.model_id)
+2425:             and (debit.context_ref, debit.context_generation, debit.context_sha256)
+2426:             == ("core:" + activation[:59], generation, context)
+2427:             and self.clock.now_utc_ns() <= debit.deadline_utc_ns
+2428:         )
+2429: 
+2430:     def _probe(self, pending: _Pending, result: BrainCallResult) -> bool:
+2431:         good = False
+2432:         if (
+2433:             result.outcome is CallOutcome.OK
+2434:             and result.output_json is not None
+2435:             and result.received_utc_ns <= pending.debit.deadline_utc_ns
+2436:             and self.clock.now_utc_ns() <= pending.debit.deadline_utc_ns
+2437:         ):
+2438:             try:
+2439:                 answer = loads_strict(result.output_json.encode())
+2440:                 good = (
+2441:                     type(answer) is dict
+2442:                     and set(answer) == {"ok", "echo"}
+2443:                     and answer["ok"] is True
+2444:                     and answer["echo"] == pending.queued.job.probe_echo
+2445:                 )
+2446:             except ValueError:
+2447:                 good = False
+2448:         if good and self._probe_current(pending):
+2449:             if pending.debit.context_generation > 0:
+2450:                 # Only a canary in an activation's context admits DECISION calls.
+2451:                 self._canaries.add((result.provider_id, result.account_id, result.model))
+2452:             self._transition(result, ProviderBookState.OK)
+2453:             return True
+2454:         return False
+2455: 
+2456:     def _record_canary_verdict(
+2457:         self, pending: _Pending, call: JournalEntry, *, accepted: bool
+2458:     ) -> None:
+2459:         """Fsync the actual native branch outcome before downstream completion.
+2460: 
+2461:         The timestamp is the original actual Clock completion observation.
+2462:         Every new reference/serialization/IO failure latches admission and rethrows
+2463:         its primary error. Original financial/result/debt records stay intact.
+2464:         """
+2465:         try:
+2466:             entries = tuple(read_entry(row.line()) for row in BrainJournal.replay(self.journal))
+2467:             dispatches = [
+2468:                 row
+2469:                 for row in entries
+2470:                 if type(row.record) is AiDispatchRecord and row.record == pending.debit
+2471:             ]
+2472:             if (
+2473:                 len(dispatches) != 1
+2474:                 or type(call.record) is not AiCallRecord
+2475:                 or call not in entries
+2476:                 or call.record.request_id != pending.debit.request_id
+2477:                 or any(
+2478:                     type(row.record) is CanaryVerdictRecordV1
+2479:                     and row.record.request_id == pending.debit.request_id
+2480:                     for row in entries
+2481:                 )
+2482:             ):
+2483:                 raise JournalBrokenError  # noqa: TRY301 -- The enclosing guard must latch every new post-branch failure.
+2484:             self.journal.append(
+2485:                 CanaryVerdictRecordV1(
+2486:                     at_utc_ns=call.record.at_utc_ns,
+2487:                     request_id=pending.debit.request_id,
+2488:                     dispatch_record_hash=dispatches[0].record_hash,
+2489:                     call_record_hash=call.record_hash,
+2490:                     verdict=CanaryVerdict.ACCEPTED_CURRENT if accepted else CanaryVerdict.REJECTED,
+2491:                 )
+2492:             )
+2493:         except BaseException:
+2494:             # Fail closed even when the original accepted branch already ran.
+2495:             self._broken = True
+2496:             raise
+2497: 
+2498:     def _transition(
+2499:         self,
+2500:         result: BrainCallResult,
+2501:         state: ProviderBookState,
+2502:         *,
+2503:         until: int | None = None,
+2504:         disabled: DisabledReason | None = None,
+2505:         faults: int = 0,
+2506:     ) -> None:
+2507:         self._set_state(
+2508:             result.provider_id,
+2509:             result.account_id,
+2510:             state,
+2511:             until=until,
+2512:             disabled=disabled,
+2513:             cause=result.reason,
+2514:             faults=faults,
+2515:         )
+2516: 
+2517:     def _set_state(
+2518:         self,
+2519:         provider: ProviderId,
+2520:         account: str,
+2521:         state: ProviderBookState,
+2522:         *,
+2523:         until: int | None = None,
+2524:         disabled: DisabledReason | None = None,
+2525:         cause: BrainReason | None = None,
+2526:         faults: int = 0,
+2527:     ) -> None:
+2528:         """One PROVIDER_STATE record per TRANSITION, never one per failure or admin repeat."""
+2529:         self.book.rebuild()
+2530:         old = self.book.state_record(provider, account)
+2531:         if old is not None and old.state is state:
+2532:             return
+2533:         self.journal.append(
+2534:             ProviderStateRecord(
+2535:                 at_utc_ns=self.clock.now_utc_ns(),
+2536:                 provider_id=provider,
+2537:                 account_id=account,
+2538:                 previous=None if old is None else old.state,
+2539:                 state=state,
+2540:                 until_utc_ns=until,
+2541:                 disabled_reason=disabled,
+2542:                 cause=cause,
+2543:                 consecutive_faults=faults,
+2544:             )
+2545:         )
+2546:         self.book.rebuild()
+2547: 
+2548:     def _state(self, result: BrainCallResult) -> None:
+2549:         reason = result.reason
+2550:         if reason is None:
+2551:             return
+2552:         effect = reason.state_effect
+2553:         if effect is StateEffect.QUOTA:
+2554:             self._transition(result, ProviderBookState.QUOTA, until=result.quota_until_utc_ns)
+2555:         elif effect is StateEffect.SIGN_IN_NEEDED:
+2556:             self._transition(result, ProviderBookState.SIGN_IN_NEEDED)
+2557:         elif effect is StateEffect.DISABLE:
+2558:             disabled = {
+2559:                 BrainReason.ACCOUNT_BLOCKED: DisabledReason.BLOCKED,
+2560:                 BrainReason.LOCKDOWN_VIOLATION: DisabledReason.LOCKDOWN,
+2561:                 BrainReason.VERSION_MISMATCH: DisabledReason.VERSION,
+2562:                 BrainReason.AUTH_METHOD_REFUSED: DisabledReason.AUTH_METHOD,
+2563:             }.get(reason, DisabledReason.POLICY)
+2564:             self._transition(result, ProviderBookState.DISABLED, disabled=disabled)
+2565:         elif effect is StateEffect.FAULT:
+2566:             faults = 0
+2567:             for entry in reversed(self.journal.replay()):
+2568:                 row = entry.record
+2569:                 if isinstance(row, AiCallRecord) and (
+2570:                     row.result.provider_id,
+2571:                     row.result.account_id,
+2572:                 ) == (result.provider_id, result.account_id):
+2573:                     if (
+2574:                         row.result.reason is None
+2575:                         or row.result.reason.state_effect is not StateEffect.FAULT
+2576:                     ):
+2577:                         break
+2578:                     faults += 1
+2579:             if faults >= _FAULT_TRIP:
+2580:                 self._transition(
+2581:                     result,
+2582:                     ProviderBookState.ERROR,
+2583:                     until=self.clock.now_utc_ns()
+2584:                     + min(3600, 900 * 2 ** min(2, faults - _FAULT_TRIP)) * NS_PER_S,
+2585:                     faults=faults,
+2586:                 )
+2587:         if effect is not StateEffect.NONE:
+2588:             self._canaries.discard((result.provider_id, result.account_id, result.model))
+2589: 
+2590:     async def cancel(self, request_id: str) -> None:
+2591:         pending = self._pending.get(request_id)
+2592:         if pending is not None:
+2593:             await self._send(
+2594:                 pending.session, LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=request_id))
+2595:             )
+2596:             self._refuse(pending.queued, "CANCEL_REQUESTED")
+2597:         else:
+2598:             for row in self._queue:
+2599:                 if row[3].job.request.request_id == request_id:
+2600:                     self._refuse(row[3], "CANCEL_REQUESTED")
+2601:                     row[3].future.cancel()
+2602:         self._wake.set()
+2603: 
+2604:     async def close(self) -> None:
+2605:         retirement_errors: list[Exception] = []
+2606:         if self._account_operation_retirement is not None:
+2607:             for provider in tuple(self._sessions):
+2608:                 try:
+2609:                     self._account_operation_retirement.retire_provider(provider)
+2610:                 except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
+2611:                     retirement_errors.append(error)
+2612:         self._closed = True
+2613:         self._wake.set()
+2614:         task, self._task = self._task, None
+2615:         if task is not None:
+2616:             task.cancel()
+2617:             await asyncio.gather(task, return_exceptions=True)
+2618:         cancellations = [self.cancel(key) for key in self._pending]
+2619:         if cancellations:
+2620:             await asyncio.gather(*cancellations, return_exceptions=True)
+2621:         for row in self._queue:
+2622:             self._refuse(row[3], "CORE_STOPPED")
+2623:         for pending in self._pending.values():
+2624:             self._refuse(pending.queued, "CORE_STOPPED")
+2625:         self._queue.clear()
+2626:         self._pending.clear()
+2627:         for view in self._signins.values():
+2628:             self._retire_signin(view)
+2629:         await self._close_statuses()
+2630:         self._outbox.clear()
+2631:         self._status_completed.clear()
+2632:         self._signins.clear()
+2633:         self._sessions.clear()
+2634:         self._reports.clear()
+2635:         self._canaries.clear()
+2636:         self.check_context_retirement()
+2637:         if self._status_exchanges:
+2638:             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
+2639:         if retirement_errors:
+2640:             raise ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)

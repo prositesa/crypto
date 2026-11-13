@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-13T15:15:49.844294+00:00",
+  "source_head": "d9ade481805dd2781a887899dbc35640b51a6b3c",
+  "status": "ACTUAL_CLOCK_TRIPWIRE1_PASS_E2_COMMIT1_FAIL_ORIGINAL_FUNDING_AGE_MEASURED_CLEAN",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "clock_tripwire": "test_no_host_clock_read_outside_the_clock_module PASS; doesnotupgradewholearchitecture/gate",
+  "failed_literal": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "original_fault_capture": {
+    "observation_failed": false,
+    "overflow": false,
+    "retired": true,
+    "rows": [
+      {
+        "exception_type": [
+          "trader.sys.service.paper_funding",
+          "PaperFundingUnavailableError"
+        ],
+        "funding_pair_predicates": {
+          "event_in_current_interval": true,
+          "funding_interval_matches": true,
+          "history_ordered": true,
+          "next_funding_matches": true,
+          "original_body_page_point_order": true,
+          "original_event_age_in_limit": false,
+          "original_max_age_ns": 3000000000,
+          "original_pair_locals_complete": true,
+          "original_receipt_age_in_limit": false,
+          "original_signed_event_age_ns": 4203219596,
+          "original_signed_receipt_age_ns": 4038143887,
+          "regular_rates_only": true,
+          "request_symbol_matches": true,
+          "request_venue_matches": true,
+          "settlement_after_original_point": true,
+          "two_rows": true
+        },
+        "stage": "collection",
+        "trace_code_lines": [
+          [
+            "/work/src/trader/risk/engine.py",
+            "_decide",
+            1381
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "collect",
+            1556
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_collect",
+            1625
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_read",
+            2000
+          ],
+          [
+            "/work/src/trader/risk/inputs.py",
+            "_instrument",
+            2053
+          ],
+          [
+            "/work/tests/unit/service/test_native_paper_order_records.py",
+            "funding",
+            1670
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "capture",
+            669
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "<genexpr>",
+            669
+          ],
+          [
+            "/work/src/trader/sys/service/paper_funding.py",
+            "_forecast",
+            530
+          ]
+        ],
+        "trace_overflow": false
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+  },
+  "E2body": "NOT_REACHED beforeoriginalprimaryapproval; productlatencycause notmeasured",
+  "all2589metadata2588publicRAWexact": true,
+  "selected_commit_AST_and_3mode_schema": "LITERAL_PARAMETERS.json saved by7dbbc wrapper",
+  "exact_owned_Docker_label_filter": "label=trader.linux-gate.label=DIAG-E2-FIRSTFAULT-CLOCK-R8-A",
+  "owned_Docker_ids_after": 0,
+  "pins": {
+    "receipt.json": {
+      "sha256": "d2f86bb4f3e37d31438e31bb3d3cf9cac885ea7af2c750d0a016d827ab47af0d",
+      "bytes": 1522
+    },
+    "summary.json": {
+      "sha256": "69af846ceb7b6084500e3139713c0107b768f609374fedb2f10e317b466b19b0",
+      "bytes": 2636
+    },
+    "pytest-A.log": {
+      "sha256": "aa630108a39c677b4e0214abc853a0e76d12b1db94087b8a9efc1ca67f885149",
+      "bytes": 43204
+    }
+  },
+  "next": "Ownercache-only sameSource freshrealtestpeer at originalpre-intake/noWork boundary, keep original3s maxage/horizon/deadline. Recordclaim beforecandidate. Alloriginal6RED andsecondaries retained.",
+  "phase5": "OPEN"
+}

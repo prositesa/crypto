@@ -1,0 +1,118 @@
+{
+  "new_functions": [
+    {
+      "selector": "tests/unit/execution/test_async_slice_lifecycle.py::test_original_async_end_keeps_exact_primary_and_all_cleanup_causes",
+      "AST_exists": true,
+      "parametrize": [
+        {
+          "names": "primary_kind",
+          "values": [
+            "error",
+            "cancel"
+          ]
+        },
+        {
+          "names": "fault_kind",
+          "values": [
+            "error",
+            "cancel",
+            "system_exit",
+            "keyboard_interrupt",
+            "custom_crash",
+            "group",
+            "same_primary"
+          ]
+        }
+      ],
+      "literal_case_count": 14,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/execution/test_async_slice_lifecycle.py::test_original_async_end_success_preserves_the_run_failure_without_cleanup_cause",
+      "AST_exists": true,
+      "parametrize": [
+        {
+          "names": "primary_kind",
+          "values": [
+            "error",
+            "cancel"
+          ]
+        }
+      ],
+      "literal_case_count": 2,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/execution/test_async_slice_lifecycle.py::test_original_run_crash_keeps_restart_debt_without_broadening_end_cleanup",
+      "AST_exists": true,
+      "parametrize": [
+        {
+          "names": "fault_kind",
+          "values": [
+            "system_exit",
+            "keyboard_interrupt",
+            "custom_crash",
+            "group"
+          ]
+        }
+      ],
+      "literal_case_count": 4,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/execution/test_async_slice_lifecycle.py::test_original_repeated_task_cancellation_keeps_first_and_exact_end_interrupt",
+      "AST_exists": true,
+      "parametrize": [],
+      "literal_case_count": 1,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/execution/test_protection.py::test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt",
+      "AST_exists": true,
+      "parametrize": [
+        {
+          "names": "fault_kind",
+          "values": [
+            "error",
+            "cancel",
+            "exit",
+            "interrupt",
+            "crash",
+            "group"
+          ]
+        }
+      ],
+      "literal_case_count": 6,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt",
+      "AST_exists": true,
+      "parametrize": [
+        {
+          "names": "fault_kind",
+          "values": [
+            "error",
+            "cancel",
+            "exit",
+            "interrupt",
+            "crash",
+            "group"
+          ]
+        }
+      ],
+      "literal_case_count": 6,
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/execution/test_protection.py::test_successful_inflight_checkpoint_cannot_clear_another_model_failure",
+      "AST_exists": true,
+      "parametrize": [],
+      "literal_case_count": 1,
+      "runtime": "UNRUN"
+    }
+  ],
+  "new_literal_cases": 34,
+  "no_reserved_request": true,
+  "runtime": "UNRUN"
+}

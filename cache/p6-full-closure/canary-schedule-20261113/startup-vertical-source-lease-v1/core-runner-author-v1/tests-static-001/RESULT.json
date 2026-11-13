@@ -1,0 +1,39 @@
+{
+  "ruff": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/unit/service/test_brain_current_status.py",
+      "tests/unit/brain/test_current_status_control_worker.py"
+    ],
+    "exit": 1,
+    "stdout_sha256": "e2e5e7784b1a8dadbe03b8fd3f5091f20674de68b4952b2897373d499452b2b7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "format": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/service/test_brain_current_status.py",
+      "tests/unit/brain/test_current_status_control_worker.py"
+    ],
+    "exit": 0,
+    "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mypy": {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\core-runner-author-v1\\tests-static-001\\mypy",
+      "tests/unit/service/test_brain_current_status.py",
+      "tests/unit/brain/test_current_status_control_worker.py"
+    ],
+    "exit": 1,
+    "stdout_sha256": "1e0b914b3059b607876c69b9abdf06784fbfe00f383c92d0316ed7a0bb2c3e38",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

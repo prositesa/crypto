@@ -1,0 +1,85 @@
+{
+  "results": {
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_match.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "log_sha256": "cfe5c6461b42a90595a492aed11f2c8e6eb98b7c4caf2cc9f47e3333185e3f33",
+      "output": "12 files already formatted\n",
+      "returncode": 0
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_match.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "log_sha256": "8b88f6d12bd312c1b024b66d07a7f7619a68482ac4d64e475759b1823199faa5",
+      "output": "Success: no issues found in 12 source files\n",
+      "returncode": 0
+    },
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "src/trader_safebox/attestd/status_current_wire.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "src/trader_safebox/attestd/status_identity_match.py",
+        "src/trader_safebox/attestd/status_identity_rpc.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "tests/safebox/attestd/test_current_status_context.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "log_sha256": "8b383f7b3619b2c891fe5a01ab8a1dd61062181da45c0a3a1fb31f6074470731",
+      "output": "line-too-long: Line too long (103 > 100)\n   --> tests\\safebox\\attestd\\test_current_status_context.py:453:101\n    |\n451 |                         await loop.sock_sendall(peer, packet)\n452 |                     if fault == \"no-eof\":\n453 |                         # Retain actual stream through client deadline; finally cancels its owned task.\n    |                                                                                                     ^^^\n454 |                         await asyncio.Event().wait()\n    |\n\nFound 1 error.\n",
+      "returncode": 1
+    }
+  },
+  "sources": {
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/helper_client.py": "8ff2b41baa61665cc66f040421539e9939a478042ab54310689965f3fce84828",
+    "src/trader_safebox/attestd/protocol.py": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+    "src/trader_safebox/attestd/server.py": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+    "src/trader_safebox/attestd/status_core_rpc.py": "353f908a68a73d5f67f30cfa7a9570167bbfceb6e72a74a12708eca1046777f3",
+    "src/trader_safebox/attestd/status_current_wire.py": "0c5110443a16e0326ea435a43b91d168fdc3df6f037764df6be70e7c51590e2e",
+    "src/trader_safebox/attestd/status_execution.py": "eae0b7de028107fc2dae50e2507f6f69b060d68eaf6505ecd2e0e8af4d629c42",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "c4038c7628212e4dc85972772bf29b12fdac59fbee1b242130614d94f099d8c3",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "c71ea2cc50489cf42844a73519ae37248a3184a50b0547655fdcbd6530df8aa0"
+  },
+  "tests": "ALL_UNRUN"
+}

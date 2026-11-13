@@ -1,0 +1,6 @@
+{
+  "scope": "HOST_METADATA_PREPARATION_ONLY",
+  "failure": "KeyError sources; checkpoint002 actual schema source",
+  "effects": "Refused before evidence creation/project mutation/staging/commit/push; no native/gate",
+  "correction": "Inspect actual keys, require explicit event.source_key and exact frozen manifest"
+}

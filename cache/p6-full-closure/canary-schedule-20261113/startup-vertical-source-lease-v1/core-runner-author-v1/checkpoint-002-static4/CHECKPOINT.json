@@ -1,0 +1,105 @@
+{
+  "utc": "2026-11-13T15:04:11.211620+00:00",
+  "state": "COHERENT_SOURCE4_STATIC_PASS_WIP_ONLY_FULL_CORE_RUNNER_INCOMPLETE",
+  "source": {
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "0dde7dd9030482ae997ac6093889a510005e516a440fe18ac256705904a9e340",
+      "bytes": 111349,
+      "lines": 2640
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "sha256": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "bytes": 72358,
+      "lines": 1666
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "sha256": "151047c0b13a44e5b95d80287d685834f0cfe04a18c289f8e68c909bc028d092",
+      "bytes": 12091,
+      "lines": 277
+    },
+    "src/trader_harness/supervisor/account_control.py": {
+      "sha256": "b84201dfb7e8390dc8b2ac8a3cc05e7a9f98994ee3b607d979d4c177656f2491",
+      "bytes": 50150,
+      "lines": 1211
+    }
+  },
+  "inverse": {
+    "src/trader/agent/brain/runtime.py": {
+      "old_sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "inverse_sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "whole_byte_inverse_equal": true,
+      "literal_inverse_patch_sha256": "0c88551cd9684d4844361911016573731227b50180d1bd51c920f976adcb1368",
+      "changed_old_functions": [],
+      "other_old_AST_exact": true,
+      "new_functions": [
+        "CurrentStatusIntent.__post_init__",
+        "CurrentStatusIntent.account_id",
+        "CurrentStatusIntent.operation_id",
+        "CurrentStatusIntent.provider_id",
+        "CurrentStatusIntent.start_nonce"
+      ]
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "old_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "inverse_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "whole_byte_inverse_equal": true,
+      "literal_inverse_patch_sha256": "c5e895d9ebaabd56b158ed17357a36c22f3ba0fc5c0a284c054796e165733ff9",
+      "changed_old_functions": [
+        "AccountContextPublisher.recover_statuses"
+      ],
+      "other_old_AST_exact": true,
+      "new_functions": [
+        "AccountContextPublisher.check_current_status",
+        "AccountContextPublisher.publish_current_status",
+        "AccountContextPublisher.retire_current_status",
+        "_current_status_document",
+        "_current_status_operation",
+        "_current_status_provenance",
+        "_current_status_recovery_provenance",
+        "_recovery_status_provenance"
+      ]
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "old_sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "inverse_sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "whole_byte_inverse_equal": true,
+      "literal_inverse_patch_sha256": "4d8db86cbf90d968eaf46bf53b76ccae5dba731d4b85c6dc15bd6144c18dd82d",
+      "changed_old_functions": [
+        "CoreStatusCurrentProducer.__init__"
+      ],
+      "other_old_AST_exact": true,
+      "new_functions": [
+        "CoreStatusCurrentProducer._observe_startup",
+        "CoreStatusCurrentProducer._startup_selection",
+        "CoreStatusCurrentProducer.prepare_startup",
+        "CoreStatusCurrentProducer.revalidate_seed",
+        "StartupStatusSeed.installation_sha256"
+      ]
+    },
+    "src/trader_harness/supervisor/account_control.py": {
+      "old_sha256": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+      "inverse_sha256": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+      "whole_byte_inverse_equal": true,
+      "literal_inverse_patch_sha256": "18705c7558f40c7699135996709e2307a77b36ed1cd869d610d720ab87948c04",
+      "changed_old_functions": [],
+      "other_old_AST_exact": true,
+      "new_functions": [
+        "AccountStatusClient._current_report",
+        "AccountStatusClient.check_current",
+        "decode_current_status",
+        "encode_current_status"
+      ]
+    }
+  },
+  "static_receipt_sha256": "3a4587a37180ea25d9c8461a4dc4e3dae8afec66ad64a96c21c78d5e0cd1c8d7",
+  "first_WIP_preserved_commit": "d47906b17be59296237f79e10b9594be1d2814a4",
+  "prior_actual_failures": [
+    "static-001/RESULT.json SHA864237c7cf35eb79a0df38fd6a80405580c5b8b8cf8908200ab212631a948fdb Ruff7/format4/Mypy3",
+    "style-002/REFUSAL.json exact-one global replacement refused beforewrite; originaloldcast occurrence preserved"
+  ],
+  "changes": "Foundation3 exacttypedintent/nativeinitialproducer/currentpublisher +independent Runner V2 nativeclient/codec. All oldRuntime and oldRunner methods AST exact; original post-signin source preserved as specified.",
+  "hold": "Exact4 HOLD for Root ordinaryWIP source+HF/rules/ledger preservation; author may edit disjoint control_worker/newowner/query/test2 until release.",
+  "unimplemented": "Runtime current owner/maps/exchange/capacity/receipt lifecycle, CurrentStatusOwner module, CoreRPC2 query and actualWorker task +newtests2 notyetwritten. FamilyUNHOOKED; Root3/SafeBox10/MF/docs/Git notauthorowned. No runtime/current/native/production/wholePhase6 acceptance.",
+  "tests": "NONE_RUN_NO_PRODUCT_IMPORTS",
+  "next": "Root preserve exact4+docstatus; author continues remaining leasedsource and meaningful tests, then current fullsource static/inverse/selectors/freeze before Root actual Linux checks."
+}

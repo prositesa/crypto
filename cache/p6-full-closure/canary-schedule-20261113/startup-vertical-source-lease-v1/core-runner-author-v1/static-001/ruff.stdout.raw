@@ -1,0 +1,78 @@
+line-too-long: Line too long (108 > 100)
+   --> src\trader\agent\brain\runtime.py:197:101
+    |
+195 |         if self.operation.purpose != "STARTUP":
+196 |             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+197 |         if type(self.context_ref) is not str or self.context_ref != f"status/{self.provider_id.value}.json":
+    |                                                                                                     ^^^^^^^^
+198 |             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+199 |         for value in (self.context_sha256, self.observed_installation_sha256):
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\sys\service\brain_account_context.py:536:101
+    |
+534 |     book = AccountBook(entries)
+535 |     account = book.account(provider, operation.account_id)
+536 |     _require(condition=account is not None and account.added_hash == operation.account_add_record_hash)
+    |                                                                                                     ^^^
+537 |     _require(
+538 |         condition=any(
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\brain_account_context.py:540:101
+    |
+538 |         condition=any(
+539 |             (activation.account_id, activation.record_hash, activation.generation)
+540 |             == (operation.account_id, operation.activation_record_hash, operation.context_generation)
+    |                                                                                                     ^
+541 |             for activation in book.activations(provider)
+542 |         )
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\brain_account_context.py:826:101
+    |
+824 |         observed_installation_sha256: str, *, deadline_utc_ns: int | None = None,
+825 |     ) -> CurrentStatusIntent:
+826 |         """Publish current HUMAN metadata; the actual producer separately owns code/session proof."""
+    |                                                                                                     ^
+827 |         try:
+828 |             _require(condition=type(runner) is Session)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\sys\service\brain_account_context.py:897:101
+    |
+895 |             measured = self._measured()
+896 |             now = self.clock.monotonic_ns()
+897 |             _require(condition=type(now) is int and intent.issued_mono_ns <= now < intent.expires_mono_ns
+    |                                                                                                     ^^^^^
+898 |                      and (measured.boot_id, measured.time_namespace)
+899 |                      == (intent.operation.boot_id, intent.operation.time_namespace))
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\sys\service\brain_account_context.py:913:101
+    |
+911 |                 directories = _Directories("status")
+912 |                 stack.callback(directories.close)
+913 |                 candidate = _recovery_candidate(directories, f"{intent.provider_id.value}.json", stack)
+    |                                                                                                     ^^^
+914 |                 if candidate is None:
+915 |                     return
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_harness\supervisor\account_control.py:505:101
+    |
+503 |             and terminal["wait_status"] == 0 and row["output_stop"] is None
+504 |         ):
+505 |             output = stderr if self._spec.status_parser is StatusParser.CODEX_LOGIN_STATUS else stdout
+    |                                                                                                     ^^
+506 |             try:
+507 |                 auth = parse_status(self._hello.provider_id, output.decode("utf-8"))
+    |
+
+Found 7 errors.

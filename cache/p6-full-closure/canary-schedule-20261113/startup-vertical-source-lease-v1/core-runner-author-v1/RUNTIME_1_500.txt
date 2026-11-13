@@ -1,0 +1,500 @@
+1: """B7 actual Core-owned queue, durable admission and consume-once result pipeline.
+2: 
+3: Only the privileged native listener supplies sessions. Transport/charter/scanner
+4: ports are trusted composition seams, not authentication attestations. Production
+5: composition supplies no charter callback until its real SAFE BOX owner exists.
+6: No model/account selection by a runner, implicit retry, order or risk authority.
+7: The active account comes only from the journal's AccountBook (BrainAdmin writes).
+8: Admin relay frames (sign-in, sign-out) wait in memory for the CURRENT runner only;
+9: a pasted code is never journaled, logged or kept after its frame is sent.
+10: """
+11: 
+12: from __future__ import annotations
+13: 
+14: import asyncio
+15: import heapq
+16: import re
+17: from collections import deque
+18: from contextlib import suppress
+19: from dataclasses import dataclass, replace
+20: from enum import StrEnum
+21: from types import MappingProxyType
+22: from typing import TYPE_CHECKING, Final, Protocol, cast
+23: from urllib.parse import urlsplit
+24: 
+25: from trader.agent.brain.accounts import AccountBook
+26: from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+27: from trader.agent.brain.check import OutputCheck
+28: from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+29: from trader.agent.brain.providers_state import ProviderBook
+30: from trader.agent.brain.routing import ForecastRoute
+31: from trader.agent.brain.settings import BrainSettings
+32: from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+33: from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
+34: from trader_domain.brain_ensemble import RoleRouting, SeatState
+35: from trader_domain.brain_ids import (
+36:     MAX_INT64,
+37:     CurrentStatusOperationData,
+38:     current_status_operation_id_of,
+39: )
+40: from trader_domain.brain_invocation import (
+41:     INVOCATION_ROLES,
+42:     INVOCATION_SCHEMAS,
+43:     PROBE_INVOCATION_KINDS,
+44:     InvocationIntent,
+45:     InvocationKind,
+46:     invocation_id_of,
+47: )
+48: from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
+49: from trader_domain.brain_records import (
+50:     AiCallRecord,
+51:     AiDispatchRecord,
+52:     AiInvocationRecord,
+53:     CanaryVerdict,
+54:     CanaryVerdictRecordV1,
+55:     CandidateRecord,
+56:     CheckStatus,
+57:     CycleAbortedRecord,
+58:     CycleFinishedRecord,
+59:     CycleStartedRecord,
+60:     CycleStartedRecordV2,
+61:     DecisionRecord,
+62:     DisabledReason,
+63:     GateVerdict,
+64:     JournalEntry,
+65:     ProviderBookState,
+66:     ProviderStateRecord,
+67:     SecurityEventKind,
+68:     SecurityEventRecord,
+69:     read_entry,
+70: )
+71: from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
+72: from trader_domain.brain_wire import (
+73:     SIGNIN_FINAL_STATES,
+74:     AccountOperationLookupControlV1,
+75:     AccountOperationLookupReportV1,
+76:     AccountOperationReportV1,
+77:     AccountStatusCheckV1,
+78:     AccountStatusReportV1,
+79:     BrainCallRequest,
+80:     BrainCallResult,
+81:     BrainInvocationV1,
+82:     BrainReason,
+83:     CallCancel,
+84:     CallOutcome,
+85:     CallPurpose,
+86:     InvocationMetadataV1,
+87:     LinkFrame,
+88:     LinkVerb,
+89:     ProviderStatusReport,
+90:     RunnerHello,
+91:     SignInCancel,
+92:     SignInCode,
+93:     SignInEvent,
+94:     SignInStart,
+95:     SignInState,
+96:     SignOut,
+97:     StateEffect,
+98:     request_sha256,
+99: )
+100: from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
+101: from trader_domain.canonical_json import canonical_sha256, loads_strict
+102: from trader_domain.clock import NS_PER_S, Clock
+103: 
+104: if TYPE_CHECKING:
+105:     from collections.abc import Callable, Mapping
+106: 
+107:     from trader_domain.brain_pack import EvidencePack
+108: 
+109: _FAULT_TRIP = 3
+110: _MODEL_KEY_FIELDS = 2
+111: _TREE_SHA256_LENGTH: Final = 64
+112: _STATUS_HOST_CAP: Final = 3  # AMENDMENT6: shared actual attestd/helper host ceiling.
+113: _RELAY_VERBS: Final = frozenset(
+114:     {
+115:         LinkVerb.SIGNIN_START,
+116:         LinkVerb.SIGNIN_CODE,
+117:         LinkVerb.SIGNIN_CANCEL,
+118:         LinkVerb.SIGNOUT,
+119:         LinkVerb.ACCOUNT_CHECK,
+120:     }
+121: )
+122: 
+123: # AMENDMENT6 moves brn peers30 above the unchanged provider CLI uid table.
+124: RUNNER_UID_OF = MappingProxyType({provider: uid + 30 for provider, uid in UID_OF.items()})
+125: 
+126: 
+127: class RuntimeRefusedError(RuntimeError):
+128:     def __init__(self, code: str) -> None:
+129:         super().__init__(code)
+130:         self.code = code
+131: 
+132: 
+133: class _StatusCapacityError(RuntimeRefusedError):
+134:     def __init__(self) -> None:
+135:         super().__init__("STATUS_CAPACITY_UNAVAILABLE")
+136: 
+137: 
+138: class StatusContextIOError(RuntimeRefusedError):
+139:     """The concrete publisher cannot confirm its owned STATUS filesystem effect."""
+140: 
+141:     def __init__(self) -> None:
+142:         super().__init__("STATUS_CONTEXT_IO_UNCONFIRMED")
+143: 
+144: 
+145: @dataclass(frozen=True, slots=True)
+146: class StatusIntent:
+147:     """Actual publisher metadata; never execution, delivery or sign-in evidence."""
+148: 
+149:     provider_id: ProviderId
+150:     account_id: str
+151:     session_id: str
+152:     operation_id: str
+153:     context_ref: str
+154:     context_sha256: str
+155:     start_nonce: str
+156:     issued_mono_ns: int
+157:     expires_mono_ns: int
+158: 
+159:     def __post_init__(self) -> None:
+160:         if type(self.provider_id) is not ProviderId:
+161:             raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+162:         for value, pattern in (
+163:             (self.account_id, r"acc_[0-9A-HJKMNP-TV-Z]{26}"),
+164:             (self.session_id, r"sgn_[0-9A-HJKMNP-TV-Z]{26}"),
+165:             (self.operation_id, r"[0-9a-f]{64}"),
+166:             (self.context_sha256, r"[0-9a-f]{64}"),
+167:             (self.start_nonce, r"[0-9a-f]{32}"),
+168:         ):
+169:             if type(value) is not str or re.fullmatch(pattern, value) is None:
+170:                 raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+171:         if (
+172:             type(self.context_ref) is not str
+173:             or self.context_ref != f"status/{self.provider_id.value}.json"
+174:             or type(self.issued_mono_ns) is not int
+175:             or type(self.expires_mono_ns) is not int
+176:             or not 0 <= self.issued_mono_ns < self.expires_mono_ns <= 2**63 - 1
+177:             or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1_000_000
+178:         ):
+179:             raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+180: 
+181: 
+182: @dataclass(frozen=True, slots=True, repr=False)
+183: class CurrentStatusIntent:
+184:     """Closed STARTUP metadata; only its original native owner may consume it."""
+185: 
+186:     operation: CurrentStatusOperationData
+187:     context_ref: str
+188:     context_sha256: str
+189:     observed_installation_sha256: str
+190:     issued_mono_ns: int
+191:     expires_mono_ns: int
+192: 
+193:     def __post_init__(self) -> None:
+194:         current_status_operation_id_of(self.operation)
+195:         if self.operation.purpose != "STARTUP":
+196:             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+197:         if (
+198:             type(self.context_ref) is not str
+199:             or self.context_ref != f"status/{self.provider_id.value}.json"
+200:         ):
+201:             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+202:         for value in (self.context_sha256, self.observed_installation_sha256):
+203:             if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+204:                 raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+205:         if (
+206:             type(self.issued_mono_ns) is not int
+207:             or type(self.expires_mono_ns) is not int
+208:             or not 0 <= self.issued_mono_ns < self.expires_mono_ns <= MAX_INT64
+209:             or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1_000_000
+210:         ):
+211:             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+212: 
+213:     @property
+214:     def provider_id(self) -> ProviderId:
+215:         return self.operation.provider
+216: 
+217:     @property
+218:     def account_id(self) -> str:
+219:         return self.operation.account_id
+220: 
+221:     @property
+222:     def start_nonce(self) -> str:
+223:         return self.operation.start_nonce
+224: 
+225:     @property
+226:     def operation_id(self) -> str:
+227:         return current_status_operation_id_of(self.operation)
+228: 
+229: 
+230: class StatusContextOwner(Protocol):
+231:     """Core-only publication/retirement owner; no STATUS execution port yet."""
+232: 
+233:     @property
+234:     def clock(self) -> Clock: ...
+235: 
+236:     @property
+237:     def journal(self) -> BrainJournal: ...
+238: 
+239:     def publish_post_signin_status(
+240:         self, runner: Session, core_signin_session_id: str, *, deadline_utc_ns: int | None = None
+241:     ) -> StatusIntent: ...
+242: 
+243:     def check_status(self, intent: StatusIntent) -> None: ...
+244: 
+245:     def retire_status(
+246:         self, provider: ProviderId, session_id: str, operation_id: str, context_sha256: str
+247:     ) -> None: ...
+248: 
+249: 
+250: class InstallationHeldError(RuntimeRefusedError):
+251:     """Transient observed-installation admission hold; never runtime corruption."""
+252: 
+253:     def __init__(self) -> None:
+254:         super().__init__("INSTALLATION_UNAVAILABLE")
+255: 
+256: 
+257: class InstallationAdmissionOwner(Protocol):
+258:     """Bound Core service; its actual protected reader rechecks every admission."""
+259: 
+260:     @property
+261:     def clock(self) -> Clock: ...
+262: 
+263:     def check(self, provider: ProviderId) -> None: ...
+264: 
+265: 
+266: class RunnerChannel(Protocol):
+267:     async def send(self, frame: LinkFrame) -> None: ...
+268: 
+269: 
+270: class InvocationContextPublisher(Protocol):
+271:     """Trusted Core composition; a publication failure prevents delivery."""
+272: 
+273:     @property
+274:     def clock(self) -> Clock: ...
+275: 
+276:     def publish_invocation(
+277:         self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry
+278:     ) -> None: ...
+279: 
+280: 
+281: class LoginContextRetirer(Protocol):
+282:     """Same Core owner; retiring a permit does not certify helper cleanup."""
+283: 
+284:     @property
+285:     def clock(self) -> Clock: ...
+286: 
+287:     def retire_login(self, provider: ProviderId, core_signin_session_id: str) -> None: ...
+288: 
+289: 
+290: @dataclass(frozen=True, slots=True, repr=False)
+291: class Session:
+292:     provider_id: ProviderId
+293:     peer_uid: int
+294:     hello: RunnerHello
+295:     channel: RunnerChannel
+296:     attached_utc_ns: int
+297: 
+298: 
+299: @dataclass(frozen=True, slots=True, repr=False)
+300: class BrainJob:
+301:     provider_id: ProviderId
+302:     request: BrainCallRequest
+303:     episode_id: str | None
+304:     symbol: str | None
+305:     round_no: int
+306:     attempt: int
+307:     pack: EvidencePack | None
+308:     probe_echo: str | None
+309:     invocation: InvocationIntent | None = None
+310: 
+311: 
+312: @dataclass(frozen=True, slots=True, repr=False)
+313: class CallReceipt:
+314:     result: BrainCallResult
+315:     parsed: Parsed | Abstain | None
+316:     journal_hash: str
+317: 
+318: 
+319: @dataclass(slots=True, repr=False)
+320: class _Queued:
+321:     job: BrainJob
+322:     future: asyncio.Future[CallReceipt]
+323:     retry_utc_ns: int = 0
+324: 
+325: 
+326: @dataclass(slots=True, repr=False)
+327: class _Pending:
+328:     queued: _Queued
+329:     session: Session
+330:     debit: AiDispatchRecord
+331:     check: OutputCheck | None
+332:     completed_status: _CompletedStatus | None = None
+333: 
+334: 
+335: class _StatusPhase(StrEnum):
+336:     QUEUED = "QUEUED"
+337:     SENDING = "SENDING"
+338:     SENT = "SENT"
+339:     REPORTED = "REPORTED"
+340:     CANCELLING = "CANCELLING"
+341:     UNKNOWN = "UNKNOWN"
+342: 
+343: 
+344: @dataclass(slots=True, repr=False)
+345: class _StatusExchange:
+346:     session: Session
+347:     intent: StatusIntent
+348:     issued_utc_ns: int
+349:     phase: _StatusPhase = _StatusPhase.QUEUED
+350:     report: AccountStatusReportV1 | None = None
+351:     cancel_sent: bool = False
+352: 
+353: 
+354: @dataclass(frozen=True, slots=True, repr=False)
+355: class _CompletedStatus:
+356:     session: Session
+357:     intent: StatusIntent
+358:     report: AccountStatusReportV1
+359: 
+360: 
+361: @dataclass(slots=True, repr=False)
+362: class _SignIn:
+363:     session_id: str
+364:     provider_id: ProviderId
+365:     account_id: str
+366:     runner: Session
+367:     state: SignInState
+368:     url: str | None = None
+369:     user_code: str | None = None
+370:     needs_paste: bool = False
+371:     expires_utc_ns: int | None = None
+372:     status_intent: StatusIntent | None = None
+373: 
+374: 
+375: @dataclass(frozen=True, slots=True)
+376: class SignInView:
+377:     """What the portal may see of one sign-in: never the code, the PTY or a token."""
+378: 
+379:     session_id: str
+380:     provider_id: ProviderId
+381:     account_id: str
+382:     state: SignInState
+383:     url: str | None
+384:     user_code: str | None
+385:     needs_paste: bool
+386:     expires_utc_ns: int | None
+387: 
+388: 
+389: def _request(value: object) -> BrainCallRequest:
+390:     if type(value) is not BrainCallRequest:
+391:         raise RuntimeRefusedError("NATIVE_V1_REQUEST_REQUIRED")
+392:     return BrainCallRequest.model_validate(
+393:         {name: getattr(value, name) for name in BrainCallRequest.model_fields}, strict=True
+394:     )
+395: 
+396: 
+397: class CoreInvocationProducer:
+398:     """Core-owned durable invocation producer over the existing native journal.
+399: 
+400:     Production composition supplies this concrete owner, not a readiness flag.
+401:     It adds no account/retry/budget authority and cannot manufacture a candidate,
+402:     cycle or completed call. Its journal context is not proof of transport auth.
+403:     """
+404: 
+405:     def __init__(
+406:         self,
+407:         journal: BrainJournal,
+408:         clock: Clock,
+409:         *,
+410:         publisher: InvocationContextPublisher | None = None,
+411:     ) -> None:
+412:         if type(journal) is not BrainJournal or (
+413:             publisher is not None and publisher.clock is not clock
+414:         ):
+415:             raise RuntimeRefusedError("CORE_INVOCATION_OWNER_REQUIRED")
+416:         self.journal, self.clock = journal, clock
+417:         self._publisher = publisher
+418: 
+419:     def _entries(self) -> tuple[JournalEntry, ...]:
+420:         return tuple(read_entry(entry.line()) for entry in self.journal.replay())
+421: 
+422:     @staticmethod
+423:     def _intent(job: BrainJob) -> InvocationIntent:
+424:         intent = job.invocation
+425:         if type(intent) is not InvocationIntent:
+426:             raise RuntimeRefusedError("EXPLICIT_INVOCATION_REQUIRED")
+427:         intent.__post_init__()
+428:         request = _request(job.request)
+429:         if (
+430:             request.role not in INVOCATION_ROLES[intent.kind]
+431:             or request.output_schema_id != INVOCATION_SCHEMAS[intent.kind]
+432:             or (request.purpose is CallPurpose.PROBE) != intent.probe_only
+433:         ):
+434:             raise RuntimeRefusedError("INVOCATION_INTENT_REFUSED")
+435:         # STATUS/VERSION are local startup probes, never budgeted canary jobs.
+436:         # Their actual producer belongs to the runner's startup owner.
+437:         if intent.kind in {InvocationKind.STATUS, InvocationKind.VERSION}:
+438:             raise RuntimeRefusedError("STARTUP_PROBE_OWNER_REQUIRED")
+439:         return intent
+440: 
+441:     def _scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str | None:
+442:         intent, request = self._intent(job), job.request
+443:         if intent.kind in PROBE_INVOCATION_KINDS:
+444:             if job.episode_id is not None or job.symbol is not None or job.round_no:
+445:                 raise RuntimeRefusedError("PROBE_SCOPE_REFUSED")
+446:             return None
+447:         if any(
+448:             type(entry.record) is CycleAbortedRecord and entry.record.cycle_id == request.cycle_id
+449:             for entry in entries
+450:         ):
+451:             raise RuntimeRefusedError("INVOCATION_SCOPE_CLOSED")
+452:         if intent.kind is InvocationKind.FORECASTER:
+453:             return self._cycle_scope(job, entries)
+454:         candidates = [
+455:             entry
+456:             for entry in entries
+457:             if type(entry.record) is CandidateRecord
+458:             and entry.record.episode_id == job.episode_id
+459:             and entry.record.verdict is GateVerdict.CANDIDATE
+460:         ]
+461:         if job.episode_id is None or len(candidates) != 1:
+462:             raise RuntimeRefusedError("DURABLE_CANDIDATE_REQUIRED")
+463:         candidate = candidates[0].record
+464:         if type(candidate) is not CandidateRecord:
+465:             raise RuntimeRefusedError("DURABLE_CANDIDATE_REQUIRED")
+466:         if (
+467:             (candidate.cycle_id, candidate.symbol, candidate.pack_ref)
+468:             != (request.cycle_id, job.symbol, request.pack_ref)
+469:             or candidate.at_utc_ns > self.clock.now_utc_ns()
+470:             or any(
+471:                 type(entry.record) is DecisionRecord and entry.record.episode_id == job.episode_id
+472:                 for entry in entries
+473:             )
+474:         ):
+475:             raise RuntimeRefusedError("INVOCATION_EPISODE_REFUSED")
+476:         return candidates[0].record_hash
+477: 
+478:     def _cycle_scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str:
+479:         request = job.request
+480:         starts = [
+481:             entry
+482:             for entry in entries
+483:             if type(entry.record) in {CycleStartedRecord, CycleStartedRecordV2}
+484:             and getattr(entry.record, "cycle_id", None) == request.cycle_id
+485:         ]
+486:         if len(starts) != 1:
+487:             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
+488:         start = starts[0].record
+489:         if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2)):
+490:             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
+491:         if (
+492:             job.episode_id is not None
+493:             or job.symbol is not None
+494:             or job.round_no
+495:             or start.pack_sha256 != request.pack_sha256
+496:             or job.provider_id not in start.providers
+497:             or start.at_utc_ns > self.clock.now_utc_ns()
+498:             or any(
+499:                 type(entry.record) is CycleFinishedRecord
+500:                 and entry.record.cycle_id == request.cycle_id

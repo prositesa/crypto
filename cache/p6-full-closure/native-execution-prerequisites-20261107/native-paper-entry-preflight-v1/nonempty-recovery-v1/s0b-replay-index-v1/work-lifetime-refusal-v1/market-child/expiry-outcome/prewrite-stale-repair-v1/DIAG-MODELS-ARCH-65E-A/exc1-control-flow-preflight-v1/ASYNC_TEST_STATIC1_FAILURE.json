@@ -1,0 +1,47 @@
+[
+  {
+    "path": "tests/unit/execution/test_async_slice_lifecycle.py",
+    "sha256": "aefa10d576eba6db1bc67e4aa914fbf4ccccfe6630a8eadcd447ea7d6ff03b49",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "format",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/execution/test_async_slice_lifecycle.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "formatted_bytes_unchanged": false,
+    "formatted_sha256": "9f7b0c7494406fecc54944aa3e9eeee91c1363e67d9f2dfd3c0d2264b6cc2143"
+  },
+  {
+    "path": "tests/unit/execution/test_async_slice_lifecycle.py",
+    "sha256": "9f7b0c7494406fecc54944aa3e9eeee91c1363e67d9f2dfd3c0d2264b6cc2143",
+    "AST_compile": "PASS_NO_EXECUTION",
+    "action": "check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/execution/test_async_slice_lifecycle.py",
+      "-"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "stdout": "too-many-return-statements: Too many return statements (7 > 6)\n   --> tests\\unit\\execution\\test_async_slice_lifecycle.py:293:5\n    |\n293 | def _model_end_error(kind: str, primary: BaseException) -> BaseException:\n    |     ^^^^^^^^^^^^^^^^\n294 |     if kind == \"error\":\n295 |         return RuntimeError(\"MODEL_END_FAILURE\")\n    |\n\nline-too-long: Line too long (110 > 100)\n   --> tests\\unit\\execution\\test_async_slice_lifecycle.py:314:101\n    |\n312 | def _original_end_fault_case(\n313 |     primary: BaseException | None, cleanup: BaseException | None\n314 | ) -> \"tuple[cases.ToolRig, ExecEngine, AsyncLedger, cases.TradeIntent, _ControlledRunGate, _ObservedEndWait]\":\n    |                                                                                                     ^^^^^^^^^^\n315 |     current = cases.rig()\n316 |     gate = _ControlledRunGate(primary)\n    |\n\npytest-raises-too-broad: `pytest.raises(BaseException)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\execution\\test_async_slice_lifecycle.py:384:28\n    |\n382 |         own_task = asyncio.current_task()\n383 |         # Catch all fault DATA before a SystemExit/KeyboardInterrupt can reach Task.__step__.\n384 |         with pytest.raises(BaseException) as caught:\n    |                            ^^^^^^^^^^^^^\n385 |             await engine.submit(intent, deadline_ns=deadline)\n386 |         assert caught.value is primary\n    |\n\npytest-raises-too-broad: `pytest.raises(BaseException)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\execution\\test_async_slice_lifecycle.py:415:28\n    |\n413 |     async def run() -> None:\n414 |         own_task = asyncio.current_task()\n415 |         with pytest.raises(BaseException) as caught:\n    |                            ^^^^^^^^^^^^^\n416 |             await engine.submit(intent, deadline_ns=deadline)\n417 |         assert caught.value is primary\n    |\n\npytest-raises-too-broad: `pytest.raises(BaseException)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\execution\\test_async_slice_lifecycle.py:439:28\n    |\n438 |     async def run() -> None:\n439 |         with pytest.raises(BaseException) as caught:\n    |                            ^^^^^^^^^^^^^\n440 |             await engine.submit(intent, deadline_ns=deadline)\n441 |         assert caught.value is primary\n    |\n\npytest-raises-too-broad: `pytest.raises(BaseException)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\execution\\test_async_slice_lifecycle.py:457:28\n    |\n456 |     async def subject() -> None:\n457 |         with pytest.raises(BaseException) as caught:\n    |                            ^^^^^^^^^^^^^\n458 |             await engine.submit(intent, deadline_ns=deadline)\n459 |         assert gate.cancelled is not None\n    |\n\nFound 6 errors.\n"
+  }
+]

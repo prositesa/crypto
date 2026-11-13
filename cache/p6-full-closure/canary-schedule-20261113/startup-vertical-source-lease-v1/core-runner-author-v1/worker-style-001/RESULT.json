@@ -1,0 +1,14 @@
+{
+  "utc": "2026-11-13T15:15:46.788582+00:00",
+  "state": "SOURCE_DIAGNOSED_PRIMARY_PRESERVATION_BEFORE_STATIC",
+  "old_sha256": "ad2981cc22001bed9f0120a93242869cfc9932deaec571fe2d1d15a731f0fb21",
+  "current_sha256": "c9b1a6b573223a03c9e3f455322e1c57c4a48af6016c4ba1119e8bba72b262dd",
+  "cause": "New current aclose could mask original run primary through existing run finally. Preserve actual primary identity and type-only secondary notes; all owned cleanup still attempted, no BaseException normalized into success/hold. Source-only diagnosis, no executed oldRED.",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "format",
+    "src/trader_harness/supervisor/control_worker.py"
+  ],
+  "stdout_sha256": "413a709001976657cb743636fd34e48fc41d8d302d665460d3f874b3313da127",
+  "tests": "UNRUN"
+}

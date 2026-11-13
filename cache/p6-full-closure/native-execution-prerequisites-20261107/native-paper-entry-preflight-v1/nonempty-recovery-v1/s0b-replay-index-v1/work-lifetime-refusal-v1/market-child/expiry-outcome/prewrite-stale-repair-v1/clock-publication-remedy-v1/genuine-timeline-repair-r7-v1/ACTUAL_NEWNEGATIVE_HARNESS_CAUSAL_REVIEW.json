@@ -1,0 +1,140 @@
+{
+  "status": "READONLY_ACTUAL_R7_HARNESS_CAUSAL_REVIEW_NO_CANDIDATE_RUNTIME_UNRUN",
+  "at": "2026-11-13T15:39:17.290905+00:00",
+  "actual": {
+    "pytest_log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-genuine-timeline6-r7-a\\.cache\\linux-gate\\DIAG-GENUINE-TIMELINE6-R7-A\\run-0001\\pytest-A.log",
+    "log_sha256": "18dfd0241bcca810c93356dd971c99b79ef8760b119430c7384a55e2a506d9ed",
+    "summary_sha256": "bf203191e3af4d43c009b290d5b972d7430534af858c860cd315618fd4174053",
+    "outcome": "6FAILED_0PASSED_CLEAN_Root_reported",
+    "Root_source": "D9",
+    "runtime_executed_by": "Root only"
+  },
+  "source_pins": {
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "frozen_actual": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+      "current": "227e9346e476a5df78ae7617752897dadaaea170455904b066f98d5017dcfeba",
+      "same": true
+    },
+    "src/trader/risk/engine.py": {
+      "frozen_actual": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "current": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+      "same": true
+    },
+    "src/trader/risk/native_paper.py": {
+      "frozen_actual": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "current": "7c375bf3e71f9e284ad1956f929ee20c748d299031a25ea65ee800ac0503d1ed",
+      "same": true
+    },
+    "src/trader/risk/inputs.py": {
+      "frozen_actual": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "current": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "same": true
+    },
+    "src/trader/execution/intake.py": {
+      "frozen_actual": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+      "current": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+      "same": true
+    },
+    "src/trader/sys/service/paper_funding.py": {
+      "frozen_actual": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "current": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "same": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "frozen_actual": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+      "current": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+      "same": true
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "frozen_actual": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "current": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "same": true
+    }
+  },
+  "new_negative_3": {
+    "actual_failures": {
+      "quality": "_Unit but answer.approval is None",
+      "probe": "Step not exact _Unit; actual other variant unobserved",
+      "invalidate": "_Unit but answer.approval is None"
+    },
+    "observer": "All three original _evaluate_fault rows empty, observation_failed false, overflow false; not approval or cause evidence.",
+    "phase": "Each fails in original direct driver before _commit; its planned DECISION publication/noFULL/matrix/retirement oracles were not reached.",
+    "source_defect": {
+      "driver_lines": "2329-2335",
+      "claim": "First-attempt-approved-_Unit is a new setup assumption not guaranteed by original evaluate/increase semantics.",
+      "original_race_path": "_decide1364-1395 returns original _RETRY on actual root movement; original _increase1302-1315 consumes original bounded4 attempts.",
+      "original_normal_refusal_path": "_judge1430 passes actual L0 answer to _unit; _unit1485-1502 produces genuine _Unit for ordinary rejected/no-approval decisions too.",
+      "no_hidden_preparation_found": "Intake99-177 supplies serialization/ownership/restrictive fences/answer verification. Risk.evaluate1017-1033 supplies model/lookup/optional reduction then _increase. Native.lookup4155-4158 is root pointer lookup/receipt copy, no replay/grant/publication. Native.read4098-4110 copies coherent root."
+    },
+    "not_established": [
+      "Actual quality/invalidate L0 reason codes",
+      "Actual probe step class (_Retry versus _Plain)",
+      "Any cure by copying evaluate prelude alone"
+    ],
+    "minimal_next_observation": {
+      "at": "Already selected original _decide return before setup rejection",
+      "fields": [
+        "Exact step type module/qualname",
+        "If actual answer exists: exact enum decision + bounded enum reason-code values",
+        "Approval/protection_approval presence booleans"
+      ],
+      "excluded": [
+        "No financial/Unit/answer repr",
+        "No new Clock/read/capture/current-root call",
+        "No fake Unit/approval/retry/seal/registry"
+      ]
+    }
+  },
+  "fast_original_3": {
+    "phase_receipt": "ACTUAL_FAST3_PHASE_TRACE.json",
+    "phase_receipt_sha256": "97e6228187d054304d4bd8e853506441c6d6173256ffb891a111fbefdfdda2c0",
+    "measured": "All passed no-effect Stale/census/invalidation restore and new actual FULL/receipt/old-work-retirement helper, then failed final approval assertion; FULL of a refusal is not trading approval.",
+    "funding_cause": "Original collection PaperFundingUnavailableError at _forecast530; event/receipt age > actual3s in all3, other11 predicates true.",
+    "signed_event_receipt_ns": {
+      "quality": [
+        4369309845,
+        4368539154
+      ],
+      "probe": [
+        4413907107,
+        4414910341
+      ],
+      "invalidate": [
+        3127992356,
+        3063362006
+      ]
+    },
+    "max_age_ns": 3000000000,
+    "unexecuted": [
+      "approval.verify",
+      "Final owner/runtime/job/Writer assertions after final approval assertion"
+    ],
+    "not_established": [
+      "Per-operation elapsed cost attribution",
+      "First-versus-retry numbering beyond observed gate order"
+    ]
+  },
+  "optional_observer_input": {
+    "active": "Both R7 contexts omit observe_cost, defaultTrue.",
+    "forwarding": "system_journal518-526 -> order_records1799-1831 -> _observe_original_http1553-1607",
+    "optional_cost_callbacks": [
+      "COST_QUALITY_PASS",
+      "COST_RISK_PUBLISH",
+      "COST_TYPED_COPY"
+    ],
+    "events": "PY_START/PY_RETURN on optional cost codes in addition to HTTP roles",
+    "R7_cost_assertions": "None; R7 asserts no cost totals/performance. Existing observer still validates own masks/retirement.",
+    "proposal_only": "After a new formal claim, an explicit observe_cost=False fixture choice can omit optional cost observation while preserving HTTP diagnostics and all product/approval/noFULL/FULL/receipt/custody oracles. No measured overhead/cure claim."
+  },
+  "guardrails": [
+    "No source candidate authored",
+    "No approval/retry/age/horizon/Root/Clock/product-mask relaxation",
+    "No product/wrapper import/execution",
+    "R7 RED6 and R6 RED3 retained; old source-static readiness not runtime acceptance"
+  ],
+  "remaining": [
+    "Root next formal diagnostic/repair claim",
+    "Actual semantic reason/step evidence before harness change",
+    "Linux run for later candidate; phase remains OPEN"
+  ]
+}

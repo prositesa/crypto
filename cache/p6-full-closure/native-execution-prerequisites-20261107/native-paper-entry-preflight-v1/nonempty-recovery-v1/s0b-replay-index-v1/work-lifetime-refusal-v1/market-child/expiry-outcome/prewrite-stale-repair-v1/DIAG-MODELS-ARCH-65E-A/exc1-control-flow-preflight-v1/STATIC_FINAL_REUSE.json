@@ -1,0 +1,73 @@
+{
+  "source4": {
+    "src/trader/execution/engine.py": {
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "receipt": "SOURCE_STATIC2_FAILURE.json",
+      "receipt_sha256": "98791d21989709186072cc37c6fc5fbdb8f130ce7e8ad488a92ca3f5cd5c3a7d",
+      "checks": [
+        [
+          "format_check",
+          0
+        ],
+        [
+          "check",
+          0
+        ]
+      ],
+      "AST_compile": "PASS_NO_EXECUTION",
+      "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    "src/trader/execution/protection.py": {
+      "sha256": "adba0821d16e073ad18a1496ea164fe1bf2961c0b9b98960d369ba2ca7c2c9b1",
+      "receipt": "STATIC3_PASS.json",
+      "receipt_sha256": "d5213b26c7a49695a7d4f675ab0e1d2684755a17908780edda2116b35d6f848a",
+      "checks": [
+        [
+          "format_check",
+          0
+        ],
+        [
+          "check",
+          0
+        ]
+      ],
+      "AST_compile": "PASS_NO_EXECUTION",
+      "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    "tests/unit/execution/test_async_slice_lifecycle.py": {
+      "sha256": "eaa26b1bb98fa1047c04c5b9b28ebb3de67ae1b8428ced2c42d47f90cdc1dfa6",
+      "receipt": "STATIC5_PASS.json",
+      "receipt_sha256": "b815960caf99358dc2931bc0ea8fdf1d85577e52141c25c3a02cbd3a5225e23f",
+      "checks": [
+        [
+          "format_check",
+          0
+        ],
+        [
+          "check",
+          0
+        ]
+      ],
+      "AST_compile": "PASS_NO_EXECUTION",
+      "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    "tests/unit/execution/test_protection.py": {
+      "sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+      "receipt": "STATIC5_PASS.json",
+      "receipt_sha256": "b815960caf99358dc2931bc0ea8fdf1d85577e52141c25c3a02cbd3a5225e23f",
+      "checks": [
+        [
+          "format_check",
+          0
+        ],
+        [
+          "check",
+          0
+        ]
+      ],
+      "AST_compile": "PASS_NO_EXECUTION",
+      "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    }
+  },
+  "principle": "Reuse exact existing successful checks, including successful engine entries in retained failure receipt; no broad repeat of unchanged GREEN. Mypy2 current full context qualifies type dependencies only; runtime remains unrun."
+}

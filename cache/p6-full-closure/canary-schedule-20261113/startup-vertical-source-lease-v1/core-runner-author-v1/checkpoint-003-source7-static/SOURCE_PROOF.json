@@ -1,0 +1,563 @@
+{
+  "sources": {
+    "src/trader/sys/service/brain_current_status.py": {
+      "before_sha256": null,
+      "whole_byte_inverse": true,
+      "old_functions": 0,
+      "exact_old_function_AST": 0,
+      "changed_old_functions": [],
+      "inverse": [
+        {
+          "current_start": 0,
+          "current_end": 302,
+          "before_lines": []
+        }
+      ]
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "before_sha256": "b7351c390ac226d15cc52d25c999f09bb4f45815f49c4bed28acc4f640fc3f16",
+      "whole_byte_inverse": true,
+      "old_functions": 123,
+      "exact_old_function_AST": 104,
+      "changed_old_functions": [
+        "BrainRuntime.__init__",
+        "BrainRuntime._installation_hold",
+        "BrainRuntime._installation_quiescent",
+        "BrainRuntime._status_busy",
+        "BrainRuntime._status_active_count",
+        "BrainRuntime._positive_status",
+        "BrainRuntime._completed_status",
+        "BrainRuntime._expire_statuses",
+        "BrainRuntime._flush_status",
+        "BrainRuntime.configure",
+        "BrainRuntime.refuse_configuration",
+        "BrainRuntime.detach",
+        "BrainRuntime.revoke_account_controls",
+        "BrainRuntime.account_switched",
+        "BrainRuntime._relay",
+        "BrainRuntime.signout",
+        "BrainRuntime._flush",
+        "BrainRuntime._pump",
+        "BrainRuntime.close"
+      ],
+      "inverse": [
+        {
+          "current_start": 20,
+          "current_end": 22,
+          "before_lines": [
+            "from types import MappingProxyType\n"
+          ]
+        },
+        {
+          "current_start": 35,
+          "current_end": 40,
+          "before_lines": []
+        },
+        {
+          "current_start": 78,
+          "current_end": 79,
+          "before_lines": []
+        },
+        {
+          "current_start": 80,
+          "current_end": 81,
+          "before_lines": []
+        },
+        {
+          "current_start": 184,
+          "current_end": 232,
+          "before_lines": []
+        },
+        {
+          "current_start": 250,
+          "current_end": 270,
+          "before_lines": []
+        },
+        {
+          "current_start": 354,
+          "current_end": 355,
+          "before_lines": [
+            "    completed_status: _CompletedStatus | None = None\n"
+          ]
+        },
+        {
+          "current_start": 381,
+          "current_end": 396,
+          "before_lines": []
+        },
+        {
+          "current_start": 703,
+          "current_end": 710,
+          "before_lines": [
+            "        self._status_completed: dict[tuple[ProviderId, str], _CompletedStatus] = {}\n"
+          ]
+        },
+        {
+          "current_start": 754,
+          "current_end": 756,
+          "before_lines": []
+        },
+        {
+          "current_start": 831,
+          "current_end": 832,
+          "before_lines": [
+            "            or any(row.session.provider_id in providers for row in self._status_exchanges.values())\n"
+          ]
+        },
+        {
+          "current_start": 923,
+          "current_end": 1211,
+          "before_lines": []
+        },
+        {
+          "current_start": 1212,
+          "current_end": 1213,
+          "before_lines": [
+            "        return any(row.session.provider_id is provider for row in self._status_exchanges.values())\n"
+          ]
+        },
+        {
+          "current_start": 1217,
+          "current_end": 1218,
+          "before_lines": [
+            "            for row in self._status_exchanges.values()\n"
+          ]
+        },
+        {
+          "current_start": 1235,
+          "current_end": 1236,
+          "before_lines": [
+            "    def _positive_status(report: AccountStatusReportV1) -> bool:\n"
+          ]
+        },
+        {
+          "current_start": 1245,
+          "current_end": 1248,
+          "before_lines": [
+            "    def _completed_status(self, session: Session, account: str) -> AccountStatusReportV1:\n"
+          ]
+        },
+        {
+          "current_start": 1256,
+          "current_end": 1260,
+          "before_lines": []
+        },
+        {
+          "current_start": 1451,
+          "current_end": 1457,
+          "before_lines": []
+        },
+        {
+          "current_start": 1471,
+          "current_end": 1474,
+          "before_lines": []
+        },
+        {
+          "current_start": 1821,
+          "current_end": 1822,
+          "before_lines": []
+        },
+        {
+          "current_start": 1831,
+          "current_end": 1833,
+          "before_lines": []
+        },
+        {
+          "current_start": 1898,
+          "current_end": 1902,
+          "before_lines": []
+        },
+        {
+          "current_start": 2041,
+          "current_end": 2042,
+          "before_lines": []
+        },
+        {
+          "current_start": 2082,
+          "current_end": 2084,
+          "before_lines": []
+        },
+        {
+          "current_start": 2098,
+          "current_end": 2108,
+          "before_lines": [
+            "        if frame.verb is LinkVerb.ACCOUNT_CHECK:\n"
+          ]
+        },
+        {
+          "current_start": 2204,
+          "current_end": 2205,
+          "before_lines": []
+        },
+        {
+          "current_start": 2310,
+          "current_end": 2312,
+          "before_lines": []
+        },
+        {
+          "current_start": 2622,
+          "current_end": 2623,
+          "before_lines": [
+            "                        for row in self._status_exchanges.values()\n"
+          ]
+        },
+        {
+          "current_start": 2982,
+          "current_end": 2983,
+          "before_lines": []
+        },
+        {
+          "current_start": 3001,
+          "current_end": 3003,
+          "before_lines": []
+        },
+        {
+          "current_start": 3010,
+          "current_end": 3011,
+          "before_lines": [
+            "        if self._status_exchanges:\n"
+          ]
+        }
+      ]
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "before_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "whole_byte_inverse": true,
+      "old_functions": 47,
+      "exact_old_function_AST": 46,
+      "changed_old_functions": [
+        "AccountContextPublisher.recover_statuses"
+      ],
+      "inverse": [
+        {
+          "current_start": 27,
+          "current_end": 28,
+          "before_lines": []
+        },
+        {
+          "current_start": 34,
+          "current_end": 35,
+          "before_lines": []
+        },
+        {
+          "current_start": 475,
+          "current_end": 592,
+          "before_lines": []
+        },
+        {
+          "current_start": 841,
+          "current_end": 960,
+          "before_lines": []
+        },
+        {
+          "current_start": 973,
+          "current_end": 974,
+          "before_lines": [
+            "                        _recovery_provenance(entries, provider, _status_document(candidate.data))\n"
+          ]
+        }
+      ]
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "before_sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "whole_byte_inverse": true,
+      "old_functions": 7,
+      "exact_old_function_AST": 6,
+      "changed_old_functions": [
+        "CoreStatusCurrentProducer.__init__"
+      ],
+      "inverse": [
+        {
+          "current_start": 12,
+          "current_end": 14,
+          "before_lines": [
+            "from trader.agent.brain.runtime import BrainRuntime, Session, StatusIntent\n"
+          ]
+        },
+        {
+          "current_start": 17,
+          "current_end": 22,
+          "before_lines": []
+        },
+        {
+          "current_start": 23,
+          "current_end": 24,
+          "before_lines": [
+            "from trader_domain.canonical_json import canonical_bytes, loads_strict\n"
+          ]
+        },
+        {
+          "current_start": 62,
+          "current_end": 111,
+          "before_lines": []
+        },
+        {
+          "current_start": 119,
+          "current_end": 121,
+          "before_lines": []
+        },
+        {
+          "current_start": 213,
+          "current_end": 413,
+          "before_lines": []
+        }
+      ]
+    },
+    "src/trader/sys/service/brain_status_query.py": {
+      "before_sha256": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+      "whole_byte_inverse": true,
+      "old_functions": 4,
+      "exact_old_function_AST": 3,
+      "changed_old_functions": [
+        "StatusCurrentQuery._query"
+      ],
+      "inverse": [
+        {
+          "current_start": 11,
+          "current_end": 12,
+          "before_lines": [
+            "from trader_domain.brain_wire import AccountStatusCheckV1\n"
+          ]
+        },
+        {
+          "current_start": 19,
+          "current_end": 23,
+          "before_lines": []
+        },
+        {
+          "current_start": 42,
+          "current_end": 51,
+          "before_lines": []
+        },
+        {
+          "current_start": 75,
+          "current_end": 77,
+          "before_lines": []
+        },
+        {
+          "current_start": 107,
+          "current_end": 141,
+          "before_lines": []
+        }
+      ]
+    },
+    "src/trader_harness/supervisor/account_control.py": {
+      "before_sha256": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+      "whole_byte_inverse": true,
+      "old_functions": 45,
+      "exact_old_function_AST": 45,
+      "changed_old_functions": [],
+      "inverse": [
+        {
+          "current_start": 32,
+          "current_end": 33,
+          "before_lines": []
+        },
+        {
+          "current_start": 34,
+          "current_end": 35,
+          "before_lines": []
+        },
+        {
+          "current_start": 164,
+          "current_end": 224,
+          "before_lines": []
+        },
+        {
+          "current_start": 429,
+          "current_end": 524,
+          "before_lines": []
+        }
+      ]
+    },
+    "src/trader_harness/supervisor/control_worker.py": {
+      "before_sha256": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+      "whole_byte_inverse": true,
+      "old_functions": 63,
+      "exact_old_function_AST": 56,
+      "changed_old_functions": [
+        "ControlWorker.__init__",
+        "ControlWorker.run",
+        "ControlWorker._dispatch",
+        "ControlWorker._lookup_control",
+        "ControlWorker._operation_cleanup_held",
+        "ControlWorker._account_control",
+        "ControlWorker.aclose"
+      ],
+      "inverse": [
+        {
+          "current_start": 19,
+          "current_end": 20,
+          "before_lines": [
+            "from typing import TYPE_CHECKING, Final, Protocol, cast\n"
+          ]
+        },
+        {
+          "current_start": 35,
+          "current_end": 36,
+          "before_lines": []
+        },
+        {
+          "current_start": 37,
+          "current_end": 38,
+          "before_lines": []
+        },
+        {
+          "current_start": 255,
+          "current_end": 262,
+          "before_lines": []
+        },
+        {
+          "current_start": 466,
+          "current_end": 474,
+          "before_lines": []
+        },
+        {
+          "current_start": 535,
+          "current_end": 540,
+          "before_lines": []
+        },
+        {
+          "current_start": 554,
+          "current_end": 555,
+          "before_lines": [
+            "    async def run(self) -> None:  # noqa: PLR0912 - Single existing pump arbitrates received controls before all outcomes.\n"
+          ]
+        },
+        {
+          "current_start": 561,
+          "current_end": 562,
+          "before_lines": []
+        },
+        {
+          "current_start": 563,
+          "current_end": 564,
+          "before_lines": [
+            "            while True:\n",
+            "                tasks: set[asyncio.Task[object]] = {self._next, stop}\n",
+            "                pair = self._pair\n",
+            "                if pair is not None:\n",
+            "                    if pair.stream is None:\n",
+            "                        tasks.add(pair.opening)\n",
+            "                    elif pair.event is not None:\n",
+            "                        tasks.add(pair.event)\n",
+            "                if pair is not None and pair.status is not None:\n",
+            "                    tasks.add(pair.status)\n",
+            "                if self._operation is not None and not self._operation.task.done():\n",
+            "                    tasks.add(self._operation.task)\n",
+            "                elif self._operation is not None and not self._control_ready():\n",
+            "                    await self._advance_operation()\n",
+            "                await self._lookup_wait(tasks)\n",
+            "                done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)\n",
+            "                if stop in done:\n",
+            "                    return\n",
+            "                if self._next in done:\n",
+            "                    frame = self._next.result()\n",
+            "                    self._next = None\n",
+            "                    try:\n",
+            "                        await self._dispatch(frame)\n",
+            "                    finally:\n",
+            "                        del frame\n",
+            "                        done.clear()  # Do not retain a completed task carrying a pasted code.\n",
+            "                        tasks.clear()\n",
+            "                    self._next = asyncio.create_task(self._session.next_control())\n",
+            "                await self._advance_operation()\n",
+            "                await self._advance_lookup()\n",
+            "                await self._advance()\n",
+            "                done.clear()\n",
+            "                tasks.clear()\n"
+          ]
+        },
+        {
+          "current_start": 565,
+          "current_end": 570,
+          "before_lines": [
+            "            raise ControlWorkerError(\"core_control_session_closed\") from None\n"
+          ]
+        },
+        {
+          "current_start": 575,
+          "current_end": 624,
+          "before_lines": [
+            "                await self.aclose()\n"
+          ]
+        },
+        {
+          "current_start": 731,
+          "current_end": 736,
+          "before_lines": [
+            "            if self._operation is not None or self._operation_debt:\n"
+          ]
+        },
+        {
+          "current_start": 796,
+          "current_end": 797,
+          "before_lines": []
+        },
+        {
+          "current_start": 857,
+          "current_end": 858,
+          "before_lines": [
+            "        return self._operation_debt or self._status_debt\n"
+          ]
+        },
+        {
+          "current_start": 959,
+          "current_end": 962,
+          "before_lines": [
+            "        if verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountStatusCheckV1:\n"
+          ]
+        },
+        {
+          "current_start": 984,
+          "current_end": 989,
+          "before_lines": []
+        },
+        {
+          "current_start": 1210,
+          "current_end": 1211,
+          "before_lines": [
+            "        if self._closed:\n",
+            "            return\n"
+          ]
+        },
+        {
+          "current_start": 1212,
+          "current_end": 1232,
+          "before_lines": [
+            "            await self._retire_lookup()\n",
+            "            await self._retire_operation()\n"
+          ]
+        },
+        {
+          "current_start": 1234,
+          "current_end": 1239,
+          "before_lines": [
+            "                if self._pair is not None:\n",
+            "                    await self._retire_status(self._pair)\n",
+            "                await self._close_pair()\n",
+            "                if self._next is not None:\n",
+            "                    self._next.cancel()\n",
+            "                    await asyncio.gather(self._next, return_exceptions=True)\n",
+            "                    self._next = None\n",
+            "                self._closed = self._lookup is None\n"
+          ]
+        },
+        {
+          "current_start": 1240,
+          "current_end": 1337,
+          "before_lines": [
+            "                await self._session.aclose()\n"
+          ]
+        }
+      ]
+    }
+  },
+  "fixed_DATA_Root": {
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "deploy/router/brain_root_policy.py": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+  },
+  "other_author_status_protocol": "Other-author SafeBox lease owns additive changes; frozen12 f0da7396. Original completed codec prefix held by its source proof, not independently claimed here."
+}

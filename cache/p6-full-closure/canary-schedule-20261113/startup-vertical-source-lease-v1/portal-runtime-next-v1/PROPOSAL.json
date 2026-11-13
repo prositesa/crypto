@@ -1,0 +1,213 @@
+{
+  "schema": "p6-portal-runtime-next-prerequisite-proposal-v1",
+  "status": "PROPOSAL_ONLY_NO_SOURCE_CLAIM_NO_IMPLEMENTATION_NO_ACCEPTANCE",
+  "timing": "EXACT_NEXT_PRIVATE_PORTAL8_ONLY_AFTER_CURRENT20_COHERENT_FREEZE_AND_ROOT_RELEASE",
+  "reviewer": "Codex /root/p6_acceptance_audit",
+  "phase": "ExistingPhase6 L12/B11 generic HUMAN private caller underB6/B7 AM6; no newfeatures or P17 migration",
+  "plan_pins_verified_unchanged": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "3a4328dfd8e6f21398abd31b7feab3b4fcef4f33a93082c020573ee95d899b7a",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+  },
+  "basis": {
+    "retained_early_preflight": "a604a88835d80c17b0e04afb2eff38a398d85c6eed5abae09169d394b44c0740",
+    "retained_Core_preflight": "fbe75e44167432f377018cdd3a03d1d353a8413bc7ae740b60228bd72e27d7b2",
+    "current_selected_contract": "c70a61bc14fdc9fbd1c919654ff2da10137a3d6cfd32c91aeaccbb5a2e16039e",
+    "P78_refs": "design.md420-451, AM6PLAN1567-1581; portal talks toCore only, official SafeBox-owned signin relay, no home/token reader",
+    "boundary": "KnownP17 ownership retained; no extraP17 requirement assigned toPhase6"
+  },
+  "source_pins": {
+    "Core_domain": {
+      "path": ".claude/worktrees/p6-brain-private-view/src/trader_domain/brain_portal_view.py",
+      "sha256": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0"
+    },
+    "Core_producer": {
+      "path": ".claude/worktrees/p6-brain-private-view/src/trader/sys/service/brain_portal_view.py",
+      "sha256": "0fa9314c710d2bbfa1f23f6a40566c375446e46cd221444435a61a8008272adb"
+    },
+    "existing_admin_wire": {
+      "path": ".claude/worktrees/p6-current-status-startup/src/trader_domain/brain_adminwire.py",
+      "sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+    },
+    "existing_admin": {
+      "path": ".claude/worktrees/p6-current-status-startup/src/trader/sys/service/brain_admin.py",
+      "sha256": "0000d47f65af0609db32718895abf69165b57a7b020e368d971dcbbe25beeaac"
+    },
+    "HTTP_security": {
+      "path": ".claude/worktrees/p6-portal-request-admission/src/trader_dash/security.py",
+      "sha256": "91c2a44e4741d76dcdff75460bbe2ffa765055583f73f890cde51736f60640ab"
+    },
+    "device_custody": {
+      "path": ".claude/worktrees/p6-portal-request-admission/src/trader_dash/devices.py",
+      "sha256": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a"
+    },
+    "Pair_unix": {
+      "path": ".claude/worktrees/p6-portal-pairing/src/trader_dash/pairing.py",
+      "sha256": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf"
+    },
+    "existing_Core_hook": {
+      "path": "src/trader/sys/service/app.py",
+      "sha256": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36"
+    },
+    "native_Core_server": {
+      "path": ".claude/worktrees/p6-current-status-startup/src/trader/sys/service/server.py",
+      "sha256": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53"
+    },
+    "TLS_and_services": {
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf"
+    },
+    "entrypoint": {
+      "path": "deploy/router/entrypoint.sh",
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd"
+    },
+    "bootstrap_data": {
+      "path": "src/trader/config/bootstrap.py",
+      "sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8"
+    },
+    "dash_lock": {
+      "path": "deps/locks/dash.lock",
+      "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6"
+    }
+  },
+  "single_goal": "Make the already-built private account/signin/model projection reachable through the existing native brain.status IPC and one closed portal satellite client. HTTP/UI/default remains explicit next consumer, never simulated.",
+  "exact8_paths": [
+    {
+      "path": "src/trader_domain/brain_adminwire.py",
+      "owner": "source author afterRootclaim",
+      "change": "Add disjoint required explicit private-projection request/reply variant under existing brain.status/brain.reply; nested original PortalRead/BrainPortalView; all legacyv1/v2 goldens/semantics and PRIVATE_ADMIN_READER_REVISION2 held."
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "owner": "source author afterRootclaim",
+      "change": "Bind one exact BrainPortalProjection with same original runtime/files; source-current original defining read at consumption; private read dispatch only, no settings/account/canary/activity mutation."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "owner": "ROOT SERIALIZED factory hunk aftercurrent20freeze",
+      "change": "Construct/bind projection after original BrainAdmin config using actual same Runtime/SettingsFile/Journal/Clock; no new task/loop/credential reader."
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "owner": "NEW source author",
+      "change": "One closed private read client over actual selected protected Core socket; native CoreUID1001 and real portalUID1002 checks; exact bounded reply/request/scope validation and ownedFD cleanup."
+    },
+    {
+      "path": "tests/unit/brain/test_adminwire.py",
+      "owner": "same source goal",
+      "change": "Retain oldgoldens; new tagged variant/closed fields/mixed-old/new/strict-int/canonical/cap/refusal controls."
+    },
+    {
+      "path": "tests/unit/dash/test_core.py",
+      "owner": "NEW same source goal",
+      "change": "Actual CoreServer+BrainAdmin+projection/client source chain, meaningful healthy read and wrongpeer/path/scope/cancel/decode/primary-preservation controls; fixturemechanics clearlyDATA."
+    },
+    {
+      "path": "tests/architecture/rules/scope_portal.py",
+      "owner": "ROOT ONLY finite architecture delta",
+      "change": "Name only actual new client network findings after source freezes; preserve original Pair4/HTTP7 rows and scanner."
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "owner": "ROOT ONLY finite architecture delta",
+      "change": "Original identity/count/positive AST context and meaningful mutants for the exact new findings, no blanket grants or scanner waiver."
+    }
+  ],
+  "existing_hooks": [
+    {
+      "path": "src/trader/sys/service/server.py",
+      "lines": [
+        193,
+        225
+      ],
+      "finding": "Existing CoreServer UID1002 beforedecode and beforeprivate reply; no server.py change is necessary for an added existing-codec variant."
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "lines": [
+        381,
+        393
+      ],
+      "finding": "Existing production factory/start binds same actual BrainAdmin to CoreServer at390; no app.py change needed, preservingP5 owner."
+    },
+    {
+      "path": "src/trader_domain/brain_adminwire.py",
+      "lines": [
+        192,
+        202,
+        322,
+        397
+      ],
+      "finding": "Current AdminReadV2 has no query and adapter/native unions lack private view. This is exact missing ABI."
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "lines": [
+        1260,
+        1264
+      ],
+      "finding": "Existing brain.status returns settings-only; other read capabilities remain unavailable."
+    },
+    {
+      "path": "src/trader/sys/service/brain_portal_view.py",
+      "lines": [
+        243,
+        290,
+        363,
+        402
+      ],
+      "finding": "Use original concrete producer; same actual ownership and source operations before/after. No caller DTO authority."
+    }
+  ],
+  "minimal_closed_ABI": {
+    "proposed_tag": "Root must record one mandatory explicit projection tag (for example private-portal/v1) in the source claim; not an already-adopted verb",
+    "request": "Existingv2/request_id/verbbrain.status plus requiredtag and exact PortalRead query; legacy barebrain.status unchanged",
+    "reply": "Existingv2/request_id/verbbrain.reply plus same requiredtag and exact BrainPortalView",
+    "bounds": "Existing canonical4-byte frame/256KiB cap applies to WHOLE envelope too, not only nested payload. Exact request/provider/account/SID/cursor native journal tip/settings generation binding; unknown/mixed fields/native bool coercion fail closed.",
+    "privacy": "Private no-store only. No raw STATUS, home, metadata token, pastedcode, PTY, email/challenge log/generic SSE; original UNKNOWN/NO_OBSERVATION and UNVERIFIED remain truthful.",
+    "no_new_authority": "No new brainverb, model default/catalogue, account book, provider direct route, SafeBox import/auth cookie, credential reader, readiness DTO or read-side mutation."
+  },
+  "client_contract": {
+    "identity": "Use actual Root-qualified selected Core.sock path (not browser path/peer labels), protected ancestor/path+connectedFD identity, SO_PEERCRED UID1001 before sending/private consumption. Actual production portal processUID1002; source-group reach alone is not auth.",
+    "closed_operations": "Private brain read only; no generic admin/financial/runner transport or caller paired/authenticated flag. Existing current-cookie policy remains HTTP producer obligation.",
+    "lifecycle": "One bounded connection/request/reply, no replay/retry/adoption; validate canonical frame, response ID/tag/scope, EOF and native currentness. Close/await/retire actual owned resources on timeout/cancel/error and retain original primary through cleanup.",
+    "imports": "trader_dash imports trader_domain+stdlib/qualifiedthirdparty only; do not import trader/trader_ctl/SafeBox. Existingctl client is only a transport-pattern reference, not an admissible satellite dependency."
+  },
+  "first_meaningful_control": {
+    "healthy": "Original real HUMAN account/settings journal +actual Runtime/SettingsFile/BrainPortalProjection/BrainAdmin/CoreServer/client; native1001server and1002client when actual qualifier permits. Match exact account/models/settings/tip/request scope and UNKNOWNidentity/UNVERIFIED; prove no extra journal/debit/invocation/CLI call.",
+    "refusal": "Wrong native peer, changed/symlink endpoint, cross-account/SID/cursor/settings identity, mixed oroversizedframe, cancelled/failed delivery and original-primary+cleanup. Keep original codec/owner controls unchanged.",
+    "limits": "OrdinaryUID/fakeCore mechanics are DATA, not successful1001\u21921002 admission. Required Linux authoritative affected gate and genuine target-native/nativeUID proof remain. No paid CLI required for this read-path control.",
+    "reuse": "Prior Core7699/HTTP3253/Device3162/Pair3224+separate1 andsource reviews remain scoped to original inputs. New integrated inputs require qualification, not transferred whole GREEN."
+  },
+  "remaining_runtime_debt": [
+    {
+      "goal": "Authenticated GET and HTTP ASGI factory",
+      "finding": "PortalSecurity91c2 currently exposes paired_write326 but no paired_read. Later add original retained read policy and actual current DeviceCustody.lookup before call/private delivery; no READ-for-WRITE or seen-on-GET. Actual app.py/__main__.py runtime missing in inspected current component worktrees."
+    },
+    {
+      "goal": "One portal lifetime",
+      "finding": "PairUnixab9b start385 must share SAME native DeviceCustody as PortalSecurity; one original1002/SystemClock/urandom owner. Nativepeer1003 only for operator pairing. Close listeners/owned clients then original inherited DeviceCustody.close; no secondportalserver."
+    },
+    {
+      "goal": "TLS/default/release",
+      "finding": "Existing supervisor_image.ensure_tls554 uses /data/portal/tls and fingerprint; release_services2002 declaresSSH+Core only, entrypoint707 portalHELD. Root/P5 owns explicit image/release/pair-client/default integration. Use pinned existing FastAPI0.142.2/Starlette1.7/Uvicorn0.54 from dash.lock; no newCA, cryptography import, verifyFalse, public/wildcard bind or laptop runtime."
+    },
+    {
+      "goal": "SSE",
+      "finding": "Actual Core market.subscribe583-636 exists but supplies no initial snapshot; brain.stream remains CAPABILITY_UNAVAILABLE. Pure retainedP17 stream code is DATA, not a running relay. Separate real source/snapshot/sequence/currentdevice expiry/revocation/cleanup consumer remains, without private challenge/email broadcast."
+    },
+    {
+      "goal": "Health/Rootstatus",
+      "finding": "Supervisor status publication is root0600; portal cannot directly read it or borrow control authority. Needs bounded reviewed read publication/consumer or truthfulUNAVAILABLE. No chmod/control-peer expansion."
+    },
+    {
+      "goal": "User-visible/native acceptance",
+      "finding": "Later genuineHTTPS8443 fromanothernetns, actual1002/1001 and1003 peer matrix, fingerprint verification, original oneuse600s pair/revoke and existing Arabic light localassets are required. Installed reader/cohort/default/release/finaltrain/verifiedmerge/deploy/full6 remainOPEN."
+    }
+  ],
+  "unavoidable_overlap": "Only brain.py factory hunk overlaps Rootcurrent20. CoreServer server.py/app.py need no change for proposed existing-codec path. Root architecture2 serialized separate from sourceauthor. No work started/claim inferred.",
+  "timestamp_utc": "2026-11-13T15:26:47.436440+00:00"
+}

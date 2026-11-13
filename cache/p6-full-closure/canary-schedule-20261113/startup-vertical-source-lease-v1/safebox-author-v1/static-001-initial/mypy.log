@@ -1,0 +1,8 @@
+src\trader_safebox\attestd\status_execution.py:359: error: Argument 3 to "StatusRefused" has incompatible type "AccountStatusRequestV1 | AccountStatusRequestV2"; expected "AccountStatusRequestV1"  [arg-type]
+src\trader_safebox\attestd\status_execution.py:381: error: Argument 2 to "_preflight" of "HelperStatusExecution" has incompatible type "AccountStatusRequestV1 | AccountStatusRequestV2"; expected "AccountStatusRequestV1"  [arg-type]
+src\trader_safebox\attestd\status_execution.py:395: error: Argument 2 to "start_status" of "HelperClient" has incompatible type "AccountStatusRequestV1 | AccountStatusRequestV2"; expected "AccountStatusRequestV1"  [arg-type]
+src\trader_safebox\attestd\status_execution.py:431: error: Argument 2 to "_StatusInputs" has incompatible type "AccountStatusRequestV1 | AccountStatusRequestV2"; expected "AccountStatusRequestV1"  [arg-type]
+src\trader_safebox\attestd\status_identity_match.py:127: error: Argument 4 to "StatusCodeIdentity" has incompatible type "str | None"; expected "str"  [arg-type]
+tests\safebox\attestd\test_current_status_context.py:34: error: Module "trader_safebox.attestd.status_current_wire" does not explicitly export attribute "_object"  [attr-defined]
+tests\safebox\attestd\test_current_status_native_execution.py:199: error: Statement is unreachable  [unreachable]
+Found 7 errors in 4 files (checked 12 source files)

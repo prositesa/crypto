@@ -1,0 +1,4 @@
+tests\unit\brain\test_current_status_control_worker.py:309: error: Module "tests.unit.brain.test_control_worker" does not explicitly export attribute "SESSION"  [attr-defined]
+src\trader\sys\service\brain_canary_schedule.py:287: error: Item "CurrentStatusIntent" of "StatusIntent | CurrentStatusIntent" has no attribute "session_id"  [union-attr]
+src\trader\sys\service\brain_canary_schedule.py:289: error: Argument 4 to "_consider" of "AutomaticCanaryOwner" has incompatible type "_CompletedStatus | _CurrentCompletedStatus"; expected "_CompletedStatus"  [arg-type]
+Found 3 errors in 2 files (checked 2 source files)

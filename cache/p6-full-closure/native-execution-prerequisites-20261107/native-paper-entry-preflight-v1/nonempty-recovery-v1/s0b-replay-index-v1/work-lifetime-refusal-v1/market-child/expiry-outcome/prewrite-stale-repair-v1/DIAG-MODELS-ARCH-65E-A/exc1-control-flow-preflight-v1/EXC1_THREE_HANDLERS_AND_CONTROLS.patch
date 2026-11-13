@@ -1,0 +1,548 @@
+--- a/src/trader/execution/engine.py
++++ b/src/trader/execution/engine.py
+@@ -846,13 +846,24 @@
+             if isinstance(reservation, AsyncSliceAdmission):
+                 # The actual owner retains physical cleanup even if observation
+                 # is cancelled again. Preserve the original caller exception.
+-                try:
++                primary = original
++
++                class _EndObservation:
++                    def __enter__(self) -> None:
++                        return None
++
++                    def __exit__(
++                        self, _kind: object, cleanup: BaseException | None, _traceback: object
++                    ) -> None:
++                        if cleanup is not None:
++                            primary.add_note(
++                                "Native TWAP END observation remains unresolved: "
++                                + type(cleanup).__name__
++                            )
++                            raise primary from cleanup
++
++                with _EndObservation():
+                     await reservation.end_async()
+-                except BaseException as cleanup:
+-                    original.add_note(
+-                        "Native TWAP END observation remains unresolved: " + type(cleanup).__name__
+-                    )
+-                    raise original from cleanup
+             else:
+                 reservation.end()
+             raise
+--- a/src/trader/execution/protection.py
++++ b/src/trader/execution/protection.py
+@@ -664,13 +664,15 @@
+             return  # Preserve the original memory/simulation path.
+         if self._checkpoint_failed:
+             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
++        completed = False
+         try:
+             await owner.checkpoint_protection(self, cover.trade.trade_id)
+-        except BaseException:
++            completed = True
++        finally:
+             # A cancelled/failed observer cannot turn uncertain work into a
+             # durable restoration. Keep the debt; never auto-clear or retry it.
+-            self._checkpoint_failed = True
+-            raise
++            if not completed:
++                self._checkpoint_failed = True
+ 
+     async def _checkpoint_adjustment(
+         self,
+@@ -685,16 +687,18 @@
+             return  # Preserve the original memory/simulation path.
+         if self._checkpoint_failed:
+             raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
++        completed = False
+         try:
+             if not isinstance(owner, _AdjustmentCheckpointOwner):
+-                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")  # noqa: TRY301 -- Retain the same failed native owner debt.
++                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")
+             await owner.checkpoint_adjustment(
+                 self, before, evidence, moved, deadline_ns=deadline_ns
+             )
+-        except BaseException:
++            completed = True
++        finally:
+             # A persisted preparation is not a placed or verified replacement.
+-            self._checkpoint_failed = True
+-            raise
++            if not completed:
++                self._checkpoint_failed = True
+ 
+     # --- views -----------------------------------------------------------------------------
+     def cover(self, trade_id: str) -> Cover:
+--- a/tests/unit/execution/test_async_slice_lifecycle.py
++++ b/tests/unit/execution/test_async_slice_lifecycle.py
+@@ -7,7 +7,7 @@
+ import asyncio
+ from dataclasses import replace
+ from decimal import Decimal
+-from typing import TYPE_CHECKING, cast
++from typing import TYPE_CHECKING, Literal, cast
+ 
+ import pytest
+ 
+@@ -23,7 +23,13 @@
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from trader.execution.engine import ExecEngine
+     from trader_domain.exec_ids import DispatchKey
++    from trader_domain.risk_intent import TradeIntent
++    from trader_domain.risk_reservations import ScheduleView
++    from trader_domain.risk_verdict import ApprovedOrderIntent
+ 
+ 
+ class AsyncLedger(LedgerSlices):
+@@ -228,3 +234,255 @@
+         assert rejected[0].client_id not in sent
+ 
+     asyncio.run(run())
++
++
++class _EndControlCrash(BaseException):
++    """MODEL process interrupt; it is consumed inside the test coroutine."""
++
++
++class _ControlledRunGate(cases.Gate):
++    """Original TWAP recheck reaches this DATA fault only after real slice 0."""
++
++    def __init__(self, failure: BaseException | None) -> None:
++        super().__init__()
++        self.failure = failure
++        self.entered = asyncio.Event()
++        self.allow = asyncio.Event()
++        self.tasks: list[asyncio.Task[object] | None] = []
++        self.cancelled: asyncio.CancelledError | None = None
++
++    async def recheck(self, approved: "ApprovedOrderIntent") -> "ApprovedOrderIntent | RiskCode":
++        answer = await super().recheck(approved)
++        self.tasks.append(asyncio.current_task())
++        if self.failure is not None:
++            raise self.failure
++        self.entered.set()
++        try:
++            await self.allow.wait()
++        except asyncio.CancelledError as error:
++            self.cancelled = error
++            raise
++        return answer
++
++
++class _ObservedEndWait(asyncio.Event):
++    """The ORIGINAL AsyncLedger END awaits this DATA gate on its caller Task."""
++
++    def __init__(
++        self, failure: BaseException | None, capture: "Callable[[], ScheduleView | None]"
++    ) -> None:
++        super().__init__()
++        self.failure = failure
++        self.capture = capture
++        self.tasks: list[asyncio.Task[object] | None] = []
++        self.cancelled: asyncio.CancelledError | None = None
++        self.before: ScheduleView | None = None
++
++    async def wait(self) -> Literal[True]:
++        self.tasks.append(asyncio.current_task())
++        self.before = self.capture()
++        if self.failure is not None:
++            raise self.failure
++        try:
++            return await super().wait()
++        except asyncio.CancelledError as error:
++            self.cancelled = error
++            raise
++
++
++def _model_end_error(kind: str, primary: BaseException) -> BaseException:
++    if kind == "error":
++        return RuntimeError("MODEL_END_FAILURE")
++    if kind == "cancel":
++        return asyncio.CancelledError("MODEL_END_CANCELLATION")
++    if kind == "system_exit":
++        return SystemExit(23)
++    if kind == "keyboard_interrupt":
++        return KeyboardInterrupt("MODEL_END_INTERRUPT")
++    if kind == "custom_crash":
++        return _EndControlCrash("MODEL_END_CRASH")
++    if kind == "same_primary":
++        failure = primary
++    else:
++        assert kind == "group"
++        failure = BaseExceptionGroup(
++            "MODEL_END_GROUP", [RuntimeError("MODEL_CHILD"), _EndControlCrash("MODEL_CRASH_CHILD")]
++        )
++    return failure
++
++
++type _OriginalEndCase = tuple[
++    cases.ToolRig, ExecEngine, AsyncLedger, TradeIntent, _ControlledRunGate, _ObservedEndWait
++]
++
++
++def _original_end_fault_case(
++    primary: BaseException | None, cleanup: BaseException | None
++) -> _OriginalEndCase:
++    current = cases.rig()
++    gate = _ControlledRunGate(primary)
++    twap = AsyncTwap(gate=gate)
++    intent, answer = cases.answered(1741)
++    engine = current.engine(intent, answer, twap=twap)
++    assert isinstance(twap.ledger, AsyncLedger)
++    ledger = twap.ledger
++    ending = _ObservedEndWait(cleanup, lambda: ledger.schedule(intent.book, intent.intent_id))
++    ledger.allow_end = ending
++    ledger.allow_open.set()
++    return current, engine, ledger, intent, gate, ending
++
++
++def _assert_original_fault_hold(
++    current: cases.ToolRig,
++    engine: "ExecEngine",
++    ledger: AsyncLedger,
++    intent: "TradeIntent",
++    ending: _ObservedEndWait,
++    *,
++    ended: bool,
++    end_calls: int,
++) -> None:
++    submitted = current.submits()
++    assert len(submitted) == 1
++    assert type(submitted[0]) is str
++    assert engine._reservations == {}
++    assert sum(row[0] == "open" for row in ledger.calls) == 1
++    assert [row for row in ledger.calls if row[0] == "end"] == [
++        ("end", intent.intent_id, None)
++    ] * end_calls
++    schedule = ledger.schedule(intent.book, intent.intent_id)
++    assert schedule is not None
++    assert schedule.ended is ended
++    if not ended:
++        assert schedule.held > 0
++        if end_calls:
++            assert schedule == ending.before
++
++
++@pytest.mark.parametrize("primary_kind", ["error", "cancel"])
++@pytest.mark.parametrize(
++    "fault_kind",
++    [
++        "error",
++        "cancel",
++        "system_exit",
++        "keyboard_interrupt",
++        "custom_crash",
++        "group",
++        "same_primary",
++    ],
++)
++def test_original_async_end_keeps_exact_primary_and_all_cleanup_causes(
++    primary_kind: str, fault_kind: str
++) -> None:
++    """MODEL faults on genuine SIM delegation, never native PAPER receipt authority."""
++    primary = (
++        RuntimeError("MODEL_RUN_FAILURE")
++        if primary_kind == "error"
++        else asyncio.CancelledError("MODEL_RUN_CANCELLATION")
++    )
++    cleanup = _model_end_error(fault_kind, primary)
++    current, engine, ledger, intent, gate, ending = _original_end_fault_case(primary, cleanup)
++    deadline = current.clock.monotonic_ns() + cases.HANDOFF
++
++    async def run() -> None:
++        own_task = asyncio.current_task()
++        # Catch all fault DATA before a SystemExit/KeyboardInterrupt can reach Task.__step__.
++        with pytest.raises(BaseException, match="MODEL_RUN") as caught:
++            await engine.submit(intent, deadline_ns=deadline)
++        assert caught.value is primary
++        assert caught.value.__cause__ is cleanup
++        assert caught.value.__notes__ == [
++            "Native TWAP END observation remains unresolved: " + type(cleanup).__name__
++        ]
++        assert gate.tasks == [own_task]
++        assert ending.tasks == [own_task]
++        assert own_task is not None
++
++    asyncio.run(run())
++    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=False, end_calls=1)
++
++
++@pytest.mark.parametrize("primary_kind", ["error", "cancel"])
++def test_original_async_end_success_preserves_the_run_failure_without_cleanup_cause(
++    primary_kind: str,
++) -> None:
++    """An actual successful original END releases the unsent MODEL remainder exactly once."""
++    primary = (
++        RuntimeError("MODEL_RUN_FAILURE")
++        if primary_kind == "error"
++        else asyncio.CancelledError("MODEL_RUN_CANCELLATION")
++    )
++    current, engine, ledger, intent, gate, ending = _original_end_fault_case(primary, None)
++    ending.set()
++    deadline = current.clock.monotonic_ns() + cases.HANDOFF
++
++    async def run() -> None:
++        own_task = asyncio.current_task()
++        with pytest.raises(BaseException, match="MODEL_RUN") as caught:
++            await engine.submit(intent, deadline_ns=deadline)
++        assert caught.value is primary
++        assert caught.value.__cause__ is None
++        assert getattr(caught.value, "__notes__", []) == []
++        assert gate.tasks == [own_task]
++        assert ending.tasks == [own_task]
++
++    asyncio.run(run())
++    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=True, end_calls=1)
++
++
++@pytest.mark.parametrize(
++    "fault_kind", ["system_exit", "keyboard_interrupt", "custom_crash", "group"]
++)
++def test_original_run_crash_keeps_restart_debt_without_broadening_end_cleanup(
++    fault_kind: str,
++) -> None:
++    """The existing outer class set excludes process crashes: restart owns their END."""
++    primary = _model_end_error(fault_kind, RuntimeError("UNUSED_MODEL_PRIMARY"))
++    current, engine, ledger, intent, gate, ending = _original_end_fault_case(primary, None)
++    deadline = current.clock.monotonic_ns() + cases.HANDOFF
++
++    async def run() -> None:
++        with pytest.raises(BaseException, match=r"(?:MODEL|^23$)") as caught:
++            await engine.submit(intent, deadline_ns=deadline)
++        assert caught.value is primary
++        assert caught.value.__cause__ is None
++        assert gate.tasks == [asyncio.current_task()]
++        assert ending.tasks == []
++        assert not ledger.ending.is_set()
++
++    asyncio.run(run())
++    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=False, end_calls=0)
++
++
++def test_original_repeated_task_cancellation_keeps_first_and_exact_end_interrupt() -> None:
++    """Both cancellations hit original awaited boundaries; fatal DATA stay inside worker."""
++    current, engine, ledger, intent, gate, ending = _original_end_fault_case(None, None)
++    deadline = current.clock.monotonic_ns() + cases.HANDOFF
++
++    async def subject() -> None:
++        with pytest.raises(BaseException, match="MODEL_FIRST_CANCELLATION") as caught:
++            await engine.submit(intent, deadline_ns=deadline)
++        assert gate.cancelled is not None
++        assert ending.cancelled is not None
++        assert caught.value is gate.cancelled
++        assert caught.value.__cause__ is ending.cancelled
++        assert caught.value is not ending.cancelled
++        assert caught.value.__notes__ == [
++            "Native TWAP END observation remains unresolved: CancelledError"
++        ]
++        assert gate.tasks == [asyncio.current_task()]
++        assert ending.tasks == [asyncio.current_task()]
++
++    async def run() -> None:
++        task = asyncio.create_task(subject())
++        await reached(gate.entered)
++        assert task.cancel("MODEL_FIRST_CANCELLATION")
++        await reached(ledger.ending)
++        assert task.cancel("MODEL_SECOND_CANCELLATION")
++        await task
++        assert task.cancelling() == 2
++        assert not task.cancelled()
++
++    asyncio.run(run())
++    _assert_original_fault_hold(current, engine, ledger, intent, ending, ended=False, end_calls=1)
+--- a/tests/unit/execution/test_protection.py
++++ b/tests/unit/execution/test_protection.py
+@@ -697,3 +697,187 @@
+     assert retained == [started + rig.keys.replace_max_gap_ms * 1_000_000]
+     assert rig.desk.cover(TRADE_ID).deadline_mono_ns == retained[0]
+     assert rig.clock.monotonic_ns() > retained[0]
++
++
++class _CheckpointDataCrash(BaseException):
++    """Declared MODEL crash; never a native Store/Source custody witness."""
++
++
++def _checkpoint_data_failure(fault_kind: str) -> BaseException:
++    failures: dict[str, BaseException] = {
++        "error": RuntimeError("MODEL_CHECKPOINT_ERROR"),
++        "cancel": asyncio.CancelledError("MODEL_CHECKPOINT_CANCEL"),
++        "exit": SystemExit("MODEL_CHECKPOINT_EXIT"),
++        "interrupt": KeyboardInterrupt("MODEL_CHECKPOINT_INTERRUPT"),
++        "crash": _CheckpointDataCrash("MODEL_CHECKPOINT_CRASH"),
++        "group": BaseExceptionGroup(
++            "MODEL_CHECKPOINT_GROUP",
++            [
++                _CheckpointDataCrash("MODEL_GROUP_CRASH"),
++                asyncio.CancelledError("MODEL_GROUP_CANCEL"),
++            ],
++        ),
++    }
++    return failures[fault_kind]
++
++
++@pytest.mark.parametrize("fault_kind", ["error", "cancel", "exit", "interrupt", "crash", "group"])
++def test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt(fault_kind: str) -> None:
++    """The original public protection path; these DATA faults grant no native custody."""
++    rig = filled_rig()
++    before_orders = tuple(rig.executed("submit_order"))
++    failure = _checkpoint_data_failure(fault_kind)
++    tasks: list[asyncio.Task[Any] | None] = []
++
++    class Recorder:
++        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
++            assert desk is rig.desk
++            assert trade_id == TRADE_ID
++            tasks.append(asyncio.current_task())
++            raise failure
++
++    rig.desk._bind_native_checkpoint(Recorder())
++
++    async def run() -> None:
++        caller = asyncio.current_task()
++        assert caller is not None
++        # Fatal subclasses are consumed inside this coroutine, before asyncio sees them.
++        with pytest.raises(type(failure)) as caught:
++            await rig.desk.protect(rig.binding, rig.fills)
++        assert caught.value is failure
++        assert tasks == [caller]
++        assert rig.desk._checkpoint_failed
++        assert rig.executed("submit_algo") == []
++        assert tuple(rig.executed("submit_order")) == before_orders
++        assert rig.executed("cancel_algo") == []
++        cover = rig.desk.cover(TRADE_ID)
++        assert cover.status is ProtectionStatus.PENDING
++        assert cover.algo is None
++        with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_UNCONFIRMED"):
++            await rig.desk._checkpoint(cover)
++        assert tasks == [caller]
++        assert rig.executed("submit_algo") == []
++        assert tuple(rig.executed("submit_order")) == before_orders
++        assert rig.executed("cancel_algo") == []
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("fault_kind", ["error", "cancel", "exit", "interrupt", "crash", "group"])
++def test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt(
++    fault_kind: str,
++) -> None:
++    """Original successful protection then ADJUST; MODEL port failures precede venue changes."""
++    rig = filled_rig()
++    before_orders = tuple(rig.executed("submit_order"))
++    failure = _checkpoint_data_failure(fault_kind)
++    calls: list[tuple[asyncio.Task[Any] | None, TradeCommandEvidence]] = []
++
++    class Recorder:
++        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
++            assert desk is rig.desk
++            assert trade_id == TRADE_ID
++
++        async def checkpoint_adjustment(
++            self,
++            desk: ProtectionDesk,
++            before: TradeRecord,
++            evidence: TradeCommandEvidence,
++            moved: TradeRecord,
++            *,
++            deadline_ns: int,
++        ) -> None:
++            assert desk is rig.desk
++            assert before is desk.cover(TRADE_ID).trade
++            assert moved.stop != before.stop
++            assert deadline_ns == rig.clock.monotonic_ns() + rig.keys.replace_max_gap_ms * 1_000_000
++            calls.append((asyncio.current_task(), evidence))
++            raise failure
++
++    rig.desk._bind_native_checkpoint(Recorder())
++
++    async def run() -> None:
++        caller = asyncio.current_task()
++        assert caller is not None
++        assert await rig.desk.protect(rig.binding, rig.fills) is ProtectionStatus.VERIFIED
++        cover = rig.desk.cover(TRADE_ID)
++        before = cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo
++        with pytest.raises(type(failure)) as caught:
++            await rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True)
++        assert caught.value is failure
++        assert len(calls) == 1
++        assert calls[0][0] is caller
++        assert calls[0][1].action is TradeAction.ADJUST
++        assert rig.desk._checkpoint_failed
++        assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
++        assert len(rig.executed("submit_algo")) == 1
++        assert rig.executed("cancel_algo") == []
++        assert tuple(rig.executed("submit_order")) == before_orders
++        with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_UNCONFIRMED"):
++            await rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True)
++        assert len(calls) == 1
++        assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
++        assert len(rig.executed("submit_algo")) == 1
++        assert rig.executed("cancel_algo") == []
++        assert tuple(rig.executed("submit_order")) == before_orders
++
++    asyncio.run(run())
++
++
++def test_successful_inflight_checkpoint_cannot_clear_another_model_failure() -> None:
++    """Concurrent original checkpoint calls retain shared debt; this is DATA flow only."""
++    rig = filled_rig()
++    before_orders = tuple(rig.executed("submit_order"))
++    failure = RuntimeError("MODEL_CONCURRENT_CHECKPOINT_FAILURE")
++    enabled = False
++    entered, release = asyncio.Event(), asyncio.Event()
++    tasks: list[asyncio.Task[Any] | None] = []
++
++    class Recorder:
++        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
++            assert desk is rig.desk
++            assert trade_id == TRADE_ID
++            if not enabled:
++                return
++            tasks.append(asyncio.current_task())
++            if len(tasks) == 1:
++                entered.set()
++                await release.wait()
++                return
++            assert len(tasks) == 2
++            raise failure
++
++    rig.desk._bind_native_checkpoint(Recorder())
++
++    async def run() -> None:
++        nonlocal enabled
++        caller = asyncio.current_task()
++        assert caller is not None
++        assert await rig.desk.protect(rig.binding, rig.fills) is ProtectionStatus.VERIFIED
++        cover = rig.desk.cover(TRADE_ID)
++        before = cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo
++        enabled = True
++        successful = asyncio.create_task(rig.desk._checkpoint(cover))
++        try:
++            await asyncio.wait_for(entered.wait(), timeout=1)
++            with pytest.raises(RuntimeError) as caught:
++                await rig.desk._checkpoint(cover)
++            assert caught.value is failure
++            assert rig.desk._checkpoint_failed
++        finally:
++            release.set()
++            completed = await asyncio.gather(successful, return_exceptions=True)
++        assert len(completed) == 1
++        assert completed[0] is None
++        assert successful.done()
++        assert tasks == [successful, caller]
++        assert rig.desk._checkpoint_failed
++        with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_UNCONFIRMED"):
++            await rig.desk._checkpoint(cover)
++        assert tasks == [successful, caller]
++        assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
++        assert len(rig.executed("submit_algo")) == 1
++        assert rig.executed("cancel_algo") == []
++        assert tuple(rig.executed("submit_order")) == before_orders
++
++    asyncio.run(run())

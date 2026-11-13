@@ -1,0 +1,51 @@
+{
+  "scope": "HOST_STATIC_SOURCE_ONLY_NO_PRODUCT_IMPORT_EXECUTION_OR_ACCEPTANCE",
+  "paths": {
+    "src/trader/sys/service/server.py": {
+      "before_sha256": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "after_sha256": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "format_only_AST_exact": true
+    },
+    "src/trader/sys/service/brain.py": {
+      "before_sha256": "880951763fbe46288fd16cc478b5790ddeb568e95106331639147be01a3e8118",
+      "after_sha256": "a1fc639e8d68d5ff6ac2fd49e168087a0b346fdc671137ecd98fe047046fc037",
+      "format_only_AST_exact": true
+    },
+    "deploy/router/brain_account_homes.py": {
+      "before_sha256": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "after_sha256": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "format_only_AST_exact": true
+    },
+    "tests/unit/deploy/test_brain_current_status_root.py": {
+      "before_sha256": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+      "after_sha256": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+      "format_only_AST_exact": true
+    }
+  },
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_current_status_root.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_current_status_root.py"
+      ],
+      "exit": 1
+    }
+  ],
+  "exit": 1
+}

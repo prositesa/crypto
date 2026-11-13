@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_POLICY_ADVISORY_NOT_GATE_OR_RUNTIME_EVIDENCE",
+  "owner": "Root7 delegated peer exc1_policy_trace via postcommit_controls",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+  "source_head_parent_declared": "d9ade (not independently queried; Git forbidden for this bounded task)",
+  "scope": "Read effective policy/scanner and finite existing cleanup examples; no product/test/document/Git/ops mutations. This JSON is the only written artifact.",
+  "verification": "Source text and stdlib AST inspection only. No project/test imports, scanner invocation, runtime execution, tests, Docker, native run, SSH, sync or Git.",
+  "policy": [
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        450,
+        454
+      ],
+      "exact_rule": "`except BaseException` and bare `except` are banned in trader.execution, trader.recon and trader.sys.control (static rule), so a simulated crash cannot be swallowed.",
+      "notes": "Adjacent line453 concerns ordinary fault containment; it does not waive line454. Repeated in564 and1022; removing the ban is mutation1034. Bounded amendment-term review found no later exception-policy cancellation in this plan."
+    },
+    {
+      "path": "docs/spec/dev-error-protection.md",
+      "lines": [
+        31,
+        31
+      ],
+      "exact_rule": "عدم ابتلاع الاستثناءات أو إخفاء الأعطال."
+    },
+    {
+      "path": "AGENTS.md",
+      "lines": [
+        479,
+        479
+      ],
+      "exact_rule": "A separately retained asyncio Task transports SystemExit/KeyboardInterrupt as an explicit error outcome after its original finally; its observer rethrows the SAME error after truthful owned cleanup. Task.exception() alone cannot prevent process interrupts escaping the event loop. Isolate actual interrupt controls in bounded process sessions and preserve unconfirmed resource debt. Retain the actual first process interrupt before an original finally can replace it, and retain distinct secondary close failures without reporting a failed close as retirement."
+    },
+    {
+      "path": "AGENTS.md",
+      "lines": [
+        767,
+        767
+      ],
+      "exact_rule": "A retained protection receiver returns its loan only after the SAME child has physically finished its finally and Writer work. Shielding the first await alone does not establish this boundary: on caller cancellation or failure, revoke original ownership, drain the same child despite repeated cancellation, and preserve the original exception plus pending/failure debt. Join completion never grants financial success or ACK; exercise real task cancellation, cleanup and failure identities."
+    },
+    {
+      "path": "AGENTS.md",
+      "lines": [
+        1581,
+        1581
+      ],
+      "notes": "Diagnostic output must preserve exact active subject error even if fallback output raises; without active subject error output failure must propagate. Observer failures are not product-cause evidence."
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "lines": [
+        3,
+        5,
+        24,
+        26,
+        33,
+        41
+      ],
+      "notes": "Master prompt is sole product specification, later explicit amendments take precedence. This advisory proposes no new product permission or exception."
+    }
+  ],
+  "scanner": {
+    "file": "tests/architecture/rules/exec_static.py",
+    "broad_names_line": 77,
+    "exception_logic_lines": [
+      237,
+      248
+    ],
+    "logic": "Bare handler node.type=None immediately emits EXC-1. Otherwise every ast.Name/ast.Attribute anywhere in handler.type is resolved; BaseException or builtins.BaseException emits EXC-1. Handler body is not inspected.",
+    "alias_logic_lines": [
+      204,
+      234
+    ],
+    "resolver_file": "tests/architecture/rules/sources.py",
+    "resolver_lines": [
+      95,
+      124
+    ],
+    "scope_lines": [
+      20,
+      43,
+      189,
+      197
+    ],
+    "scope": "EXECUTION_ROOTS and exact EXECUTION_L0; engine.py/protection.py are covered. Service examples are outside that scope, not exemptions or permission to relocate code.",
+    "dispatch_lines": [
+      292,
+      312
+    ],
+    "consequence": "Re-raise, explicit cause, BaseExceptionGroup, comment/noqa or a handler that never swallows still fails syntactically. Tuples, builtins aliases and simple assignment aliases are not legal escape mechanisms.",
+    "tests": [
+      {
+        "path": "tests/architecture/test_exec_static.py",
+        "lines": [
+          37,
+          50
+        ],
+        "mechanism": "Reject bare/BaseException/builtins alias/tuple variants."
+      },
+      {
+        "path": "tests/architecture/test_exec_static.py",
+        "lines": [
+          88,
+          99
+        ],
+        "mechanism": "Allows narrow ValueError handler and injected sources."
+      },
+      {
+        "path": "tests/architecture/test_exec_static.py",
+        "lines": [
+          491,
+          499
+        ],
+        "mechanism": "Applies control scan to every current covered source."
+      }
+    ]
+  },
+  "current_examples": [
+    {
+      "path": "src/trader/execution/guard.py",
+      "lines": [
+        293,
+        317
+      ],
+      "legal_shape": "Remaining-work sentinel updated after completed jobs; finally removes active owner and retains incomplete work. Comment316 says BaseException propagates unchanged. Ordinary Exception faults alone are caught300. No crash catch needed to preserve debt."
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "lines": [
+        794,
+        799
+      ],
+      "legal_shape": "try/finally decrements depth around exact original await; no BaseException handler."
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "lines": [
+        664,
+        673,
+        878,
+        886,
+        1127,
+        1148
+      ],
+      "legal_shape": "Same-task settlement enter/leave and recovery end are paired by finally."
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "lines": [
+        756,
+        779
+      ],
+      "legal_shape": "_SettingsReadScope.__aexit__ receives active BaseException|None as protocol DATA, records secondary custody failure on original-error path, returns None so original body error propagates. Not a drop-in execution helper; preceding __aenter__ has its own broad handler and is outside covered scope."
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "lines": [
+        133,
+        143,
+        569,
+        603
+      ],
+      "first_cause_example": "Pins SAME first SystemExit/KeyboardInterrupt before original close finally; owned service transports original error as outcome and retains secondary close failure. This existing service is not reusable as scanner bypass and does not qualify moved execution handlers."
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "lines": [
+        109,
+        131
+      ],
+      "ownership_example": "Retains exact reap Task under shield; original finally joins executor and only then marks physical_reaped. Generic completion/task.done is not physical retirement."
+    }
+  ],
+  "legal_repair_constraints": [
+    "Keep scanner/policy and complete crash/cancel cleanup coverage unchanged. No noqa, broad type alias, package move or blanket exception.",
+    "Protection _checkpoint and _checkpoint_adjustment: source-reasoned legal shape is completion sentinel + finally setting existing debt only when original protected body did not return successfully; preserve owner-None return and preexisting-debt refusal. Adjustment interface validation currently INSIDE the debt boundary must remain inside it. This catches no exception and preserves custom BaseException, cancellation and first identity.",
+    "Engine _schedule: retain outer (Exception, asyncio.CancelledError) boundary and one original end_async call. Simply replacing inner broad catch with same narrow tuple loses first-cause preservation for cleanup SystemExit/KeyboardInterrupt/custom crash. Simply awaiting cleanup in finally can replace original with cleanup.",
+    "The sys.exception-in-finally idea is UNPROVEN and NOT recommended as a drop-in; see preserved correction_history. Do not implement it on the strength of this advisory.",
+    "No existing drop-in general execution helper for all-BaseException first-cause cleanup was found in the bounded covered-package searches. Existing finally patterns and error-as-protocol-DATA scope are mechanisms, not a permission to import a new layer or move code.",
+    "Physical debt/retained cleanup must stay with actual existing owner. Join/cleanup completion is not financial success or ACK; do not reset cancellation counts, synthesize success or clear original debt."
+  ],
+  "limitations": [
+    "No independent source-head/tree cleanliness or source-before/after run proof because Git and runs are excluded. Hashes bind read bytes only.",
+    "No runtime semantics, static gate, acceptance or target-hardware status is asserted.",
+    "Parent owns original three-handler causal trace and all source, test, HANDOFF, claim and operational decisions."
+  ],
+  "identities": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\docs\\spec\\RULES-PRECEDENCE.md",
+      "relative_path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\docs\\spec\\master-prompt.md",
+      "relative_path": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "bytes": 31215
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\docs\\spec\\readme-answers.md",
+      "relative_path": "docs/spec/readme-answers.md",
+      "sha256": "79e86749aa03541b7d03147396471dbe9a23c4611077845f31774bb3718b1525",
+      "bytes": 317693
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\docs\\spec\\dev-error-protection.md",
+      "relative_path": "docs/spec/dev-error-protection.md",
+      "sha256": "4493740819ec85760590314121ca5664f2fe961ed77b29478993416776c5b6c4",
+      "bytes": 11347
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\AGENTS.md",
+      "relative_path": "AGENTS.md",
+      "sha256": "df06dff5ed18f52b5c82f0fc8650064f0a306597df1798f547d1e57568ca3c9b",
+      "bytes": 218206
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "relative_path": ".cache/p5-design/PLAN.md",
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "bytes": 208390
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\architecture\\rules\\exec_static.py",
+      "relative_path": "tests/architecture/rules/exec_static.py",
+      "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa",
+      "bytes": 25747,
+      "stdlib_ast_sha256": "b7838a9ac1fa151d63840df50c6fcd2276156bae3af2acfeaf05c12417103143"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\architecture\\rules\\sources.py",
+      "relative_path": "tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "bytes": 5656,
+      "stdlib_ast_sha256": "7333f6c6503c734d99e287cfcb845afcc2898c3efaea5f02b225793568e959f6"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\architecture\\test_exec_static.py",
+      "relative_path": "tests/architecture/test_exec_static.py",
+      "sha256": "da923719c41cb54e265709dcef2531d077bab4096df24c408165887dc4972dfd",
+      "bytes": 38638,
+      "stdlib_ast_sha256": "c5cca75022becb557fd79e40c64c939d448e0566264067048109e2602c3cda9c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\guard.py",
+      "relative_path": "src/trader/execution/guard.py",
+      "sha256": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02",
+      "bytes": 17714,
+      "stdlib_ast_sha256": "360b0cba2acc692d4b2ad53f4281346cd39f049c4a82b8d94e6537cc157ad791"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\engine.py",
+      "relative_path": "src/trader/execution/engine.py",
+      "sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05",
+      "bytes": 67266,
+      "stdlib_ast_sha256": "064e564be58b92c7f855fa215a2b33c7729a2bbc3e16b4a4b71eb2b2b9ddb971"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\protection.py",
+      "relative_path": "src/trader/execution/protection.py",
+      "sha256": "3edf3dbb5ca4ee31ea70ff9be2f788b159c55a5373836af0cc4b95e74f64d0ec",
+      "bytes": 80670,
+      "stdlib_ast_sha256": "e5f65ea97c36b9ba92364f1355e2b51fcafb60203f0b44b13705d6fc0d77f43b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "relative_path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "bytes": 311681,
+      "stdlib_ast_sha256": "991b9a93423aba42e2f6db07ad7d95bd891a9fadcb3135dc0163db94a4b426c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\retained_job.py",
+      "relative_path": "src/trader/sys/service/retained_job.py",
+      "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+      "bytes": 5935,
+      "stdlib_ast_sha256": "da33a742bfb2e61a368282208b7fec76e1910d272168d2537caede48d842030d"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_clock.py",
+      "relative_path": "src/trader/sys/service/paper_clock.py",
+      "sha256": "a021fdd97e683cdf430d2446f83aafdc8f2866d408673468a0c0cb1e71ef39b7",
+      "bytes": 38788,
+      "stdlib_ast_sha256": "464848b3e96ef12362e4ab84b8a79b41927aabf82500484c83ba5e059dd2e694"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "relative_path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "bytes": 41197
+    }
+  ],
+  "correction_history": [
+    {
+      "previous_artifact_sha256": "9a1d044e0448e8191c83acde23d8dd8a7de849810b09fcb649051d28c49a6d3d",
+      "superseded_unproven_proposal": "Engine all-class source-reasoned candidate: cleanup_completed=False; try await same end_async then cleanup_completed=True; finally if not cleanup_completed read exact active cleanup with stdlib sys.exception(), keep original note, raise original from cleanup. This uses no handler, preserves exact original primary and explicit secondary cause, introduces no task/retry/timeout/readiness. It is a candidate for Root proof/review, not tested/qualified work.",
+      "disposition": "UNPROVEN_NOT_RECOMMENDED_AS_DROP_IN",
+      "reason": "Parent reviewed official Python3.14 finally/sys.exception documentation and reports that finally prose explicitly says exception information is unavailable there. This peer performed no runtime probe and makes no source/runtime claim that sys.exception in finally yields the exact cleanup exception."
+    }
+  ],
+  "language_protocol_candidate": {
+    "status": "SOURCE_REASONING_ONLY_NEW_CODE_UNPROVEN",
+    "shape": "A narrowly owned small private synchronous __exit__ cleanup scope can receive the exact cleanup BaseException as language-supplied protocol DATA, preserve the same original note and raise exact original from exact cleanup. Normal cleanup must return without suppression. No extra Task, await, generic stack, broad catch or cross-layer import is implied.",
+    "precedent": "Existing _SettingsReadScope.__aexit__ at paper_financial_source.py756-779 demonstrates BaseException|None received as protocol DATA, not a drop-in helper or import grant.",
+    "required_preservation": "Retain outer engine Exception/CancelledError boundary, original same end_async invocation, first primary identity, cleanup cause identity, debt and actual physical-owner semantics. Root owns exact implementation, AST proof, review and checks."
+  }
+}

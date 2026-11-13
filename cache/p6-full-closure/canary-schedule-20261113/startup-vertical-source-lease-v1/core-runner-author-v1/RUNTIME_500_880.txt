@@ -1,0 +1,381 @@
+500:                 and entry.record.cycle_id == request.cycle_id
+501:                 for entry in entries
+502:             )
+503:         ):
+504:             raise RuntimeRefusedError("INVOCATION_CYCLE_REFUSED")
+505:         return starts[0].record_hash
+506: 
+507:     def check(self, job: BrainJob) -> None:
+508:         """Validate explicit intent and real lifecycle BEFORE the unchanged debit."""
+509:         self._scope(job, self._entries())
+510: 
+511:     @staticmethod
+512:     def _debit_holds(job: BrainJob, session: Session, debit: AiDispatchRecord) -> None:
+513:         request = _request(job.request)
+514:         expected = (
+515:             request.request_id,
+516:             request.cycle_id,
+517:             job.episode_id,
+518:             job.symbol,
+519:             job.provider_id,
+520:             request.account_id,
+521:             request.model_id,
+522:             request.role,
+523:             request.purpose,
+524:             job.round_no,
+525:             job.attempt,
+526:             request.output_schema_id,
+527:             request.pack_sha256,
+528:             request.pack_ref,
+529:             canonical_sha256((request.system_text, request.user_text)),
+530:             request.deadline_utc_ns,
+531:         )
+532:         actual = (
+533:             debit.request_id,
+534:             debit.cycle_id,
+535:             debit.episode_id,
+536:             debit.symbol,
+537:             debit.provider_id,
+538:             debit.account_id,
+539:             debit.model_id,
+540:             debit.role,
+541:             debit.purpose,
+542:             debit.round_no,
+543:             debit.attempt,
+544:             debit.output_schema_id,
+545:             debit.pack_sha256,
+546:             debit.pack_ref,
+547:             debit.prompt_sha256,
+548:             debit.deadline_utc_ns,
+549:         )
+550:         if (
+551:             type(session) is not Session
+552:             or session.provider_id is not job.provider_id
+553:             or session.peer_uid != RUNNER_UID_OF[job.provider_id]
+554:             or session.hello.provider_id is not job.provider_id
+555:             or actual != expected
+556:         ):
+557:             raise RuntimeRefusedError("INVOCATION_DEBIT_BINDING_REFUSED")
+558: 
+559:     def produce(
+560:         self, job: BrainJob, session: Session, debit: AiDispatchRecord
+561:     ) -> BrainInvocationV1:
+562:         """Fsync context after its debit; an uncertain delivery never mints a second id."""
+563:         self._debit_holds(job, session, debit)
+564:         entries = self._entries()
+565:         scope = self._scope(job, entries)
+566:         matches = [
+567:             entry
+568:             for entry in entries
+569:             if type(entry.record) is AiDispatchRecord and entry.record == debit
+570:         ]
+571:         if len(matches) != 1 or any(
+572:             type(entry.record) is AiInvocationRecord and entry.record.request_id == debit.request_id
+573:             for entry in entries
+574:         ):
+575:             raise RuntimeRefusedError("DURABLE_INVOCATION_DEBIT_REQUIRED")
+576:         intent = self._intent(job)
+577:         request = _request(job.request)
+578:         digest, debit_hash = request_sha256(request), matches[0].record_hash
+579:         schema = (
+580:             canary_schema_bytes()
+581:             if intent.kind is InvocationKind.PROBE
+582:             else schema_bytes(request.output_schema_id)
+583:         )
+584:         context = InvocationMetadataV1(
+585:             v=1,
+586:             provider_id=job.provider_id,
+587:             runner_uid=session.peer_uid,
+588:             start_nonce=session.hello.start_nonce,
+589:             call_id=invocation_id_of(debit_hash, digest, intent.kind),
+590:             episode_id=job.episode_id,
+591:             kind=intent.kind,
+592:             probe_only=intent.probe_only,
+593:             request_sha256=digest,
+594:             dispatch_record_hash=debit_hash,
+595:             scope_record_hash=scope,
+596:             issued_utc_ns=self.clock.now_utc_ns(),
+597:             deadline_utc_ns=request.deadline_utc_ns,
+598:             output_schema_id=request.output_schema_id,
+599:             schema_sha256=canonical_sha256(loads_strict(schema)),
+600:         )
+601:         frame = BrainInvocationV1(
+602:             context=context, request=request, output_schema_json=schema.decode("ascii")
+603:         )
+604:         invocation = self.journal.append(
+605:             AiInvocationRecord(
+606:                 at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context
+607:             )
+608:         )
+609:         if self._publisher is not None:
+610:             self._publisher.publish_invocation(frame, matches[0], invocation)
+611:         return frame
+612: 
+613: 
+614: class AccountOperationRetirement(Protocol):
+615:     """Risk-reducing retirement only; this port grants no operation or result authority."""
+616: 
+617:     def retire_provider(self, provider: ProviderId) -> None: ...
+618: 
+619:     def observe_runner_report(self, session: Session, report: AccountOperationReportV1) -> None: ...
+620: 
+621: 
+622: class BrainRuntime:
+623:     def __init__(
+624:         self,
+625:         journal: BrainJournal,
+626:         clock: Clock,
+627:         settings: BrainSettings,
+628:         specs: Mapping[ProviderId, ProviderSpec],
+629:         models: Mapping[tuple[ProviderId, str], str],
+630:         *,
+631:         prompt_guard: Callable[[str], bool],
+632:         charter_hash: Callable[[], str] | None,
+633:     ) -> None:
+634:         if (
+635:             type(journal) is not BrainJournal
+636:             or type(settings) is not BrainSettings
+637:             or not callable(prompt_guard)
+638:         ):
+639:             raise RuntimeRefusedError("CORE_OWNER_REQUIRED")
+640:         self.journal, self.clock, self.settings = journal, clock, settings
+641:         self._invocations: CoreInvocationProducer | None = None
+642:         self.book = ProviderBook(journal)
+643:         self.budget = CallBudget(journal, clock, settings)
+644:         self._specs, self._models = dict(specs), dict(models)
+645:         self._prompt_guard, self._charter = prompt_guard, charter_hash
+646:         self._sessions: dict[ProviderId, Session] = {}
+647:         self._reports: dict[ProviderId, ProviderStatusReport] = {}
+648:         self._canaries: set[tuple[ProviderId, str, str]] = set()
+649:         self._queue: list[tuple[int, int, str, _Queued]] = []
+650:         self._queued: set[str] = set()
+651:         self._pending: dict[str, _Pending] = {}
+652:         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
+653:         self._signins: dict[str, _SignIn] = {}
+654:         self._wake = asyncio.Event()
+655:         self._canary_event: asyncio.Event | None = None
+656:         self._task: asyncio.Task[None] | None = None
+657:         self._closed = False
+658:         self._account_operation_retirement: AccountOperationRetirement | None = None
+659:         self._broken = False
+660:         self._login_contexts: LoginContextRetirer | None = None
+661:         self._login_context_failed = False
+662:         self._status_contexts: StatusContextOwner | None = None
+663:         self._status_pending: dict[str, tuple[Session, StatusIntent]] = {}
+664:         self._status_context_failed = False
+665:         self._status_exchanges: dict[str, _StatusExchange] = {}
+666:         self._status_completed: dict[tuple[ProviderId, str], _CompletedStatus] = {}
+667:         self._installation_owner: InstallationAdmissionOwner | None = None
+668:         self._installation_holds: set[ProviderId] = set()
+669:         self._installation_waiting: set[ProviderId] = set()
+670:         self._sending: dict[ProviderId, int] = {}
+671:         # A transport delivery attempt is conservative activity, not helper-start proof.
+672:         self._signin_delivery: set[str] = set()
+673: 
+674:     def _bind_installation(self, owner: InstallationAdmissionOwner) -> None:
+675:         if (
+676:             owner.clock is not self.clock
+677:             or self._installation_owner is not None
+678:             or self._task is not None
+679:             or self._sessions
+680:             or self._queue
+681:             or self._pending
+682:             or self._closed
+683:         ):
+684:             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+685:         self._installation_owner = owner
+686:         self._installation_holds.update(
+687:             provider for provider, spec in self._specs.items() if spec.tree_sha256 is None
+688:         )
+689: 
+690:     def _installation_owned(self, owner: InstallationAdmissionOwner) -> None:
+691:         if (
+692:             self._installation_owner is None
+693:             or owner is not self._installation_owner
+694:             or self._closed
+695:         ):
+696:             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+697: 
+698:     def _installation_hold(
+699:         self, owner: InstallationAdmissionOwner, providers: frozenset[ProviderId]
+700:     ) -> None:
+701:         self._installation_owned(owner)
+702:         if not providers <= self._specs.keys():
+703:             raise RuntimeRefusedError("CORE_INSTALLATION_PROVIDER_REFUSED")
+704:         changed = bool(providers - self._installation_holds)
+705:         self._installation_holds.update(providers)
+706:         # A prior IO failure may have latched the hold without retiring its native
+707:         # permit. Every repeated hold retries the risk-reducing operation.
+708:         if self._account_operation_retirement is not None:
+709:             for provider in providers:
+710:                 self._account_operation_retirement.retire_provider(provider)
+711:         if changed:
+712:             self._wake.set()
+713: 
+714:     def _installation_stage(
+715:         self, owner: InstallationAdmissionOwner, specs: Mapping[ProviderId, ProviderSpec]
+716:     ) -> frozenset[ProviderId]:
+717:         self._installation_owned(owner)
+718:         if set(specs) != set(self._specs):
+719:             raise RuntimeRefusedError("CORE_INSTALLATION_CATALOG_REFUSED")
+720:         for provider, spec in specs.items():
+721:             if (
+722:                 type(provider) is not ProviderId
+723:                 or type(spec) is not ProviderSpec
+724:                 or replace(self._specs[provider], tree_sha256=spec.tree_sha256) != spec
+725:                 or (
+726:                     spec.tree_sha256 is not None
+727:                     and (
+728:                         type(spec.tree_sha256) is not str
+729:                         or len(spec.tree_sha256) != _TREE_SHA256_LENGTH
+730:                         or any(char not in "0123456789abcdef" for char in spec.tree_sha256)
+731:                     )
+732:                 )
+733:             ):
+734:                 raise RuntimeRefusedError("CORE_INSTALLATION_CATALOG_REFUSED")
+735:         changed = frozenset(
+736:             provider for provider in specs if specs[provider] != self._specs[provider]
+737:         )
+738:         missing = frozenset(
+739:             provider for provider, spec in specs.items() if spec.tree_sha256 is None
+740:         )
+741:         self._installation_hold(owner, changed | missing)
+742:         return changed
+743: 
+744:     def _installation_resume(
+745:         self,
+746:         owner: InstallationAdmissionOwner,
+747:         specs: Mapping[ProviderId, ProviderSpec],
+748:         providers: frozenset[ProviderId],
+749:     ) -> None:
+750:         changed = self._installation_stage(owner, specs)
+751:         if (
+752:             not providers <= specs.keys()
+753:             or providers & changed
+754:             or any(specs[provider].tree_sha256 is None for provider in providers)
+755:         ):
+756:             raise InstallationHeldError
+757:         resumed = self._installation_holds & providers
+758:         self._installation_holds.difference_update(providers)
+759:         if resumed:
+760:             self._wake.set()
+761: 
+762:     def _installation_relay_busy(self, session: Session, frame: LinkFrame) -> bool:
+763:         if (
+764:             session.provider_id not in self._installation_holds
+765:             or frame.verb is not LinkVerb.SIGNIN_START
+766:             or type(frame.body) is not SignInStart
+767:         ):
+768:             return True
+769:         view = self._signins.get(frame.body.session_id)
+770:         # Only the exact never-delivered START may be revoked by actual detach.
+771:         return not (
+772:             view is not None
+773:             and view.runner is session
+774:             and view.account_id == frame.body.account_id
+775:             and view.state is SignInState.STARTING
+776:             and view.session_id not in self._signin_delivery
+777:         )
+778: 
+779:     def _installation_quiescent(
+780:         self, owner: InstallationAdmissionOwner, providers: frozenset[ProviderId]
+781:     ) -> bool:
+782:         self._installation_owned(owner)
+783:         return not (
+784:             any(row.session.provider_id in providers for row in self._pending.values())
+785:             or any(self._sending.get(provider, 0) for provider in providers)
+786:             or any(row.session.provider_id in providers for row in self._status_exchanges.values())
+787:             or any(
+788:                 session.provider_id in providers and self._installation_relay_busy(session, frame)
+789:                 for session, frame in self._outbox
+790:             )
+791:             or any(
+792:                 view.provider_id in providers
+793:                 and view.session_id in self._signin_delivery
+794:                 and view.state not in SIGNIN_FINAL_STATES | {SignInState.VERIFYING}
+795:                 for view in self._signins.values()
+796:             )
+797:         )
+798: 
+799:     def _installation_sessions(
+800:         self, owner: InstallationAdmissionOwner, providers: frozenset[ProviderId]
+801:     ) -> tuple[Session, ...]:
+802:         self._installation_owned(owner)
+803:         return tuple(
+804:             session for provider, session in self._sessions.items() if provider in providers
+805:         )
+806: 
+807:     def _installation_commit(
+808:         self,
+809:         owner: InstallationAdmissionOwner,
+810:         specs: Mapping[ProviderId, ProviderSpec],
+811:         providers: frozenset[ProviderId],
+812:     ) -> None:
+813:         self._installation_stage(owner, specs)
+814:         if not self._installation_quiescent(owner, providers) or any(
+815:             provider in self._sessions for provider in providers
+816:         ):
+817:             raise InstallationHeldError
+818:         for provider in providers:
+819:             self._specs[provider] = specs[provider]
+820:             if specs[provider].tree_sha256 is not None:
+821:                 self._installation_holds.discard(provider)
+822:             self._installation_waiting.add(provider)
+823:         self._wake.set()
+824: 
+825:     def _installation_check(self, provider: ProviderId) -> None:
+826:         if self._installation_owner is not None:
+827:             self._installation_owner.check(provider)
+828:             if provider in self._installation_holds:
+829:                 raise InstallationHeldError
+830: 
+831:     async def _send(self, session: Session, frame: LinkFrame) -> None:
+832:         provider = session.provider_id
+833:         self._sending[provider] = self._sending.get(provider, 0) + 1
+834:         try:
+835:             await session.channel.send(frame)
+836:         finally:
+837:             remaining = self._sending[provider] - 1
+838:             if remaining:
+839:                 self._sending[provider] = remaining
+840:             else:
+841:                 del self._sending[provider]
+842:             self._wake.set()
+843: 
+844:     def bind_login_contexts(self, owner: LoginContextRetirer) -> None:
+845:         """Bind before startup; publication remains the actual admin owner's effect."""
+846:         if (
+847:             owner.clock is not self.clock
+848:             or self._login_contexts is not None
+849:             or self._sessions
+850:             or self._queue
+851:             or self._task is not None
+852:             or self._closed
+853:         ):
+854:             raise RuntimeRefusedError("CORE_LOGIN_CONTEXT_OWNER_REQUIRED")
+855:         self._login_contexts = owner
+856: 
+857:     def check_context_retirement(self) -> None:
+858:         """Admin checks AFTER its cleanup effect and BEFORE acknowledging success."""
+859:         if self._login_context_failed:
+860:             raise RuntimeRefusedError("LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED")
+861:         if self._status_context_failed:
+862:             raise RuntimeRefusedError("STATUS_CONTEXT_RETIREMENT_UNCONFIRMED")
+863: 
+864:     def bind_status_contexts(self, owner: StatusContextOwner) -> None:
+865:         """Bind one genuine same-journal/Clock owner before any native session."""
+866:         if (
+867:             owner.clock is not self.clock
+868:             or owner.journal is not self.journal
+869:             or self._status_contexts is not None
+870:             or self._sessions
+871:             or self._queue
+872:             or self._task is not None
+873:             or self._closed
+874:         ):
+875:             raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+876:         self._status_contexts = owner
+877: 
+878:     def _status_busy(self, provider: ProviderId) -> bool:
+879:         return any(row.session.provider_id is provider for row in self._status_exchanges.values())
+880: 

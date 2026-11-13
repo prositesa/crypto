@@ -1,0 +1,34 @@
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> src\trader_harness\supervisor\control_worker.py:477:9
+    |
+475 |     """One session's sign-in consumer; the existing session remains the sole pump."""
+476 |
+477 |     def __init__(
+    |         ^^^^^^^^
+478 |         self,
+479 |         session: InvocationSession,
+    |
+
+complex-structure: `run` is too complex (16 > 12)
+   --> src\trader_harness\supervisor\control_worker.py:555:15
+    |
+553 |         self.last_refusal: str | None = None
+554 |
+555 |     async def run(self) -> None:  # noqa: PLR0912 - Single existing pump arbitrates received controls before all outcomes.
+    |               ^^^
+556 |         if self._started or self._closed:
+557 |             raise ControlWorkerError("control_worker_already_used")
+    |
+
+too-many-statements: Too many statements (65 > 50)
+   --> src\trader_harness\supervisor\control_worker.py:555:15
+    |
+553 |         self.last_refusal: str | None = None
+554 |
+555 |     async def run(self) -> None:  # noqa: PLR0912 - Single existing pump arbitrates received controls before all outcomes.
+    |               ^^^
+556 |         if self._started or self._closed:
+557 |             raise ControlWorkerError("control_worker_already_used")
+    |
+
+Found 3 errors.

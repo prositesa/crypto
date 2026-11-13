@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-timers-signin-oracle-pg",
+ "label": "PRE-P6-TIMERS-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P6-TIMERS-A",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-13T15:02:07Z",
+  "head": "c9908b53cea08396bf32df270b0de806faaf7c25",
+  "tree": "5356616a4d22654d0a4f57acb80e9859efb660ba",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "84d1a03f82be1d7ecd3d6a644b027dcaf5d5170da055dace48fbafb22a8a6676"
+ },
+ "after": {
+  "utc": "2026-11-13T15:19:33Z",
+  "head": "c9908b53cea08396bf32df270b0de806faaf7c25",
+  "tree": "5356616a4d22654d0a4f57acb80e9859efb660ba",
+  "status_porcelain": [],
+  "tracked_files": 2504,
+  "tracked_index_sha256": "84d1a03f82be1d7ecd3d6a644b027dcaf5d5170da055dace48fbafb22a8a6676"
+ },
+ "scope": {
+  "base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/integration/brain/test_core_runner_loopback.py",
+   "tests/unit/brain",
+   "tests/unit/service"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P6-TIMERS-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

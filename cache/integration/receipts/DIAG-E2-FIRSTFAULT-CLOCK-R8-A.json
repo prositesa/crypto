@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-e2-firstfault-clock-r8-a",
+ "label": "DIAG-E2-FIRSTFAULT-CLOCK-R8-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-E2-FIRSTFAULT-CLOCK-R8-A",
+  "--",
+  "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "before": {
+  "utc": "2026-11-13T15:12:59Z",
+  "head": "d9ade481805dd2781a887899dbc35640b51a6b3c",
+  "tree": "a8c5cd825e9d15ff13e6e07541da9aa67f8a8624",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "4c701839263cbe88cc60e6f5ce5706f5e6398cc5576fef1d8821b7601769bba0"
+ },
+ "after": {
+  "utc": "2026-11-13T15:14:11Z",
+  "head": "d9ade481805dd2781a887899dbc35640b51a6b3c",
+  "tree": "a8c5cd825e9d15ff13e6e07541da9aa67f8a8624",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "4c701839263cbe88cc60e6f5ce5706f5e6398cc5576fef1d8821b7601769bba0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "RED DIAG-E2-FIRSTFAULT-CLOCK-R8-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

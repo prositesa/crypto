@@ -1,0 +1,32 @@
+{
+  "status": "PASS_STDLIB_AST_COMPILE_AND_EXACT_BYTE_INVERSE_ONLY",
+  "original_sha256": "1b79d3842fbecb99485deb47ac005df8f03c1cbac969e1de6fcadfe902a50388",
+  "candidate_sha256": "7dbbc4bc0c66b7bc470bc2d74d3231cb5a5a3410d77af72ee0892ab7a9f17e1e",
+  "only_additive_lines": 12,
+  "whole_original_byte_inverse_exact": true,
+  "whole_original_AST_inverse_exact": true,
+  "retained_schedule_validation_bytes_exact": true,
+  "new_selector_exact": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "selected_id": "commit",
+  "independent_decorator_check": {
+    "function_type": "FunctionDef",
+    "sole_decorator": "pytest.mark.parametrize",
+    "parameter": "mode",
+    "values": [
+      "commit",
+      "body_rollback",
+      "budget_cut"
+    ],
+    "kwargs": []
+  },
+  "actual_target_metadata_observed": {
+    "logical_path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "source_sha256": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+    "function_AST_sha256": "07c15fb19c46533f35682c59351239a237a80b276b759a534218c85908d7131e",
+    "line": 397
+  },
+  "all_other_original_bytes": "EXACT including reserved-request/fullRAW/index/count/protectedNAME-beforepath/sourceidentity/defaultPG/canonical845/DIAGNOSTIC/process flags",
+  "compile": "PASS_NOT_EXECUTED",
+  "wrapper_product_import_or_execution": "UNRUN",
+  "runtime": "UNRUN"
+}

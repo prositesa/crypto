@@ -290,3 +290,13 @@ arguments/assertions/subsequent completion/return and other functions remain exa
 Ruff/Mypy2 with full2090 input identity passed. Current pre-gate then actual CLK
 tripwire and ONE literal E2 commit case are NEXT. Underlying first exception remains
 UNKNOWN; the original six failures and protection/recovery/full acceptance stay OPEN.
+
+Actual d9ade default pre-gate passed0/207/all2589meta+2588publicRAW. Diagnostic
+CLOCK+ONEcommit ended1PASS1FAIL/CLEAN39.3s, Rootf30d0c6b. Clock tripwire passed;
+E2 commit failed before approval. Original fixed observer captured
+PaperFundingUnavailableError/_forecast530: signed event age4.203219596s and receipt
+age4.038143887s exceed original3s; other11 predicates true, no observer failure or
+overflow, retired. No E2 target body ran. Root fresh-fixture claim3502e2e6b4ac
+reuses the genuine existing collector/hub/new-MARK helper before any Work, without
+changing product3s age/horizon/deadline or original assertions. Other5 prior failures
+are not assigned this cause without measurement; original6RED and secondaries remain.

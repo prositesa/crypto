@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-fixture-failed23-a",
+ "label": "DIAG-P6-STARTUP-FIXTURE-FAILED23-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-FIXTURE-FAILED23-A",
+  "--",
+  "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+  "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+  "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+  "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+  "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+  "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+  "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+  "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+  "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+  "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+  "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+  "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation",
+  "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit",
+  "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+  "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit"
+ ],
+ "before": {
+  "utc": "2026-11-13T22:19:05Z",
+  "head": "8e5724b430cd221eed8c7db43f830cd283858dfd",
+  "tree": "72c2069c12d402828d654561d4201af02d5da94f",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "2de923c7a2b03264f7cb0d837b3134c79dfd7e9e8a9afbd485a07c95f59ddb1f"
+ },
+ "after": {
+  "utc": "2026-11-13T22:20:13Z",
+  "head": "8e5724b430cd221eed8c7db43f830cd283858dfd",
+  "tree": "72c2069c12d402828d654561d4201af02d5da94f",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "2de923c7a2b03264f7cb0d837b3134c79dfd7e9e8a9afbd485a07c95f59ddb1f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-STARTUP-FIXTURE-FAILED23-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

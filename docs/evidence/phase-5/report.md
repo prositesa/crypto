@@ -10,8 +10,9 @@ QUERY producer/pure V2 DATA remain integrated. Actual same-FULL completion Sourc
 Native catalogue7c and two affected consumer tests are now physically integrated as
 exact seven-file delivery: freeze90bd24d5/444ebd04, Root proof703abd9f3834.
 Source review9dca08ff and affected-test review02a909a4 have no open findings.
-Ruff/Mypy7 with full2089 input identity passed; current pre-gate and new3 plus affected
-old3 actual Linux cases are NEXT. Runtime Q completion/replay is not accepted yet.
+Ruff/Mypy7 with full2089 input identity passed. Source3f default pre-gate passed0/207
+with all2589 metadata/2588 public RAW identities held. New3 plus affected old3 actual
+Linux cases are RUNNING94129; runtime Q completion/replay is not accepted yet.
 PROTECT_FILL executor/checkpoint, UNKNOWN-held recovery and full acceptance remain OPEN.
 
 Original MODEL/QUERY/architecture run c34e7052 remains RED1480PASS8FAIL/CLEAN.
@@ -27,9 +28,12 @@ ReadClient argument REDe1b7, genuine late-funding-age RED8683 and fixture22 R6 R
 are preserved. R6 genuine3 passed original fresh capture/3s validation before subject,
 then final collection failed2 age predicates while other11 were true. Invalid-local-
 monitoring/runtime-lifetime secondary failures were absent from that later failure list.
-R7 fixture timing repair is CACHE-only: separate full negative matrices from fast3,
-retain all no-FULL/census/recollected-FULL/receipt/retirement/finalapproval oracles.
-Product Clock/age/horizon/deadline guards remain strict; R7 runtime is UNRUN.
+R7 fixture timing repair227e is integrated, source manifest07cd/Root review0cd529fe1ad0
+and bounded advisorydd602. All16 negative helpers and their three-mode cross-product
+are retained in three fresh genuine one-decision/one-commit contexts; all fast3
+no-FULL/census/recollected-FULL/receipt/retirement/finalapproval oracles remain.
+Ruff/Mypy1 passed with full2084 context identity. Product Clock/age/horizon/deadline
+guards remain strict; current R7 pre-gate and actual six cases are NEXT/UNRUN.
 
 HTTP/AnyIO uses bounded draft [PR188](https://github.com/prositesa/crypto/pull/188).
 Native resolver223e/raw3301 and x86 R3 9b44 agree on all8 closures/versions; only

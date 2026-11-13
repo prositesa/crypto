@@ -404,11 +404,9 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("donated_role", ["supplier", "item_class", "phase_class", "globals", "type", "vars", "any", "dict", "zip", "list", "sys", "RepositoryError"])
 def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
-    donated_role: str,
 ) -> None:
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
@@ -440,29 +438,56 @@ def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unk
             )
             assert not unknown.faults
             assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
-            calls: list[bool] = []
+            for donated_role in (
+                "supplier",
+                "item_class",
+                "phase_class",
+                "globals",
+                "type",
+                "vars",
+                "any",
+                "dict",
+                "zip",
+                "list",
+                "sys",
+                "RepositoryError",
+                "native_tuple",
+                "native_len",
+                "native_InvalidCommit",
+                "native_Fraction",
+                "native_RiskBook",
+                "native__primary_reservation",
+            ):
+                calls: list[bool] = []
 
-            def donated(*_args: object, **_kwargs: object) -> object:
-                calls.append(True)
-                return item
+                def donated(
+                    *_args: object, _calls: list[bool] = calls, **_kwargs: object
+                ) -> object:
+                    _calls.append(True)
+                    return item
 
-            name = {
-                "supplier": "_primary_reservation",
-                "item_class": "ReservationItem",
-                "phase_class": "ReservationPhase",
-            }.get(donated_role, donated_role)
-            with monkeypatch.context() as changed:
-                changed.setattr(paper_module, name, donated, raising=False)
-                with pytest.raises(
-                    RepositoryError,
-                    match="PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED",
-                ):
-                    await case.paper.owner.run(
-                        lambda writer: case.paper._native_primary_stage_debts(
-                            writer, deadline_ns=query.deadline_ns
+                if donated_role.startswith("native_"):
+                    target, name = native_paper, donated_role.removeprefix("native_")
+                else:
+                    target = paper_module
+                    name = {
+                        "supplier": "_primary_reservation",
+                        "item_class": "ReservationItem",
+                        "phase_class": "ReservationPhase",
+                    }.get(donated_role, donated_role)
+                with monkeypatch.context() as changed:
+                    changed.setattr(target, name, donated, raising=False)
+                    with pytest.raises(
+                        RepositoryError,
+                        match="PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED",
+                    ):
+                        await case.paper.owner.run(
+                            lambda writer: case.paper._native_primary_stage_debts(
+                                writer, deadline_ns=query.deadline_ns
+                            )
                         )
-                    )
-            assert calls == []
+                assert calls == [], donated_role
+                assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
             debts, unknown_keys = await case.paper.owner.run(
                 lambda writer: case.paper._native_primary_stage_debts(
                     writer, deadline_ns=query.deadline_ns

@@ -1,4 +1,6 @@
-def _make_primary_unknown_reservation() -> tuple[Callable[[], None], Callable[[ReservationLedger, DispatchRecord, OrderRecord], bool]]:
+def _make_primary_unknown_reservation() -> tuple[  # noqa: C901 -- One finite original supplier/schema/primitive closure, never caller registration.
+    Callable[[], None], Callable[[ReservationLedger, DispatchRecord, OrderRecord], bool]
+]:
     """Close the exact H1 supplier and phase schema before any final-census getter."""
     paper_scope = globals()
     kind_of, fields_of, any_true, dict_of, paired = type, vars, any, dict, zip
@@ -21,8 +23,15 @@ def _make_primary_unknown_reservation() -> tuple[Callable[[], None], Callable[[R
     lookup_aliases = tuple((name, mapping_get(paper_scope, name, absent)) for name in (
         "globals", "type", "vars", "any", "dict", "zip", "list", "sys", "RepositoryError",
     ))
-    native_operands = tuple((name, native_scope[name]) for name in (
-        "_primary_reservation", "Fraction", "RiskBook",
+    native_builtins = native_scope["__builtins__"]
+    if kind_of(native_builtins) is dict_of:
+        builtin_scope = native_builtins
+    elif kind_of(native_builtins) is module_kind:
+        builtin_scope = fields_of(native_builtins)
+    else:
+        raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+    native_operands = tuple((name, mapping_get(native_scope, name, absent), mapping_get(builtin_scope, name, absent)) for name in (
+        "_primary_reservation", "Fraction", "RiskBook", "tuple", "len", "InvalidCommit",
     ))
     bindings = tuple((name, value) for name, value in scope.items() if not name.startswith("__"))
     classes = tuple((kind, kind.__mro__, tuple(fields_of(kind).items())) for kind in (item_kind, phase_kind))
@@ -42,7 +51,8 @@ def _make_primary_unknown_reservation() -> tuple[Callable[[], None], Callable[[R
             or mapping_get(modules, "trader_domain.risk_reservations") is not module
             or kind_of(module) is not module_kind
             or fields_of(module) is not scope
-            or any_true(mapping_get(native_scope, name) is not value for name, value in native_operands)
+            or mapping_get(native_scope, "__builtins__") is not native_builtins
+            or any_true(mapping_get(native_scope, name, absent) is not value or mapping_get(builtin_scope, name, absent) is not builtin for name, value, builtin in native_operands)
             or any_true(mapping_get(scope, name) is not value for name, value in bindings)
         ):
             raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")

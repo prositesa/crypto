@@ -1,0 +1,66 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p13",
+ "label": "PRE-lane-p13-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-lane-p13-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/domain/test_fill_calibration.py",
+  "tests/unit/domain/test_latency_measurement.py",
+  "tests/unit/domain/test_live_ladder.py",
+  "tests/unit/domain/test_paper_evidence.py",
+  "tests/unit/domain/test_paper_feed_plan.py",
+  "tests/unit/domain/test_paper_gate.py",
+  "tests/unit/domain/test_paper_readiness.py",
+  "tests/unit/domain/test_paper_twin.py",
+  "tests/unit/domain/test_phase13_exit.py",
+  "tests/unit/domain/test_phase13_exit_facts.py",
+  "tests/unit/domain/test_shadow_admission.py",
+  "tests/unit/domain/test_shadow_thinning.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T07:24:51Z",
+  "head": "cae1880dc88d8364bbc3d939c8c3229db458ed32",
+  "tree": "966040fcfbbf920a21bdb6883925caa0b74166ee",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "e61ea9b07e8e2b8e02885202071bd05724b7f9f8786805ca9b0ba734c9c477b7"
+ },
+ "after": {
+  "utc": "2026-11-13T07:32:12Z",
+  "head": "cae1880dc88d8364bbc3d939c8c3229db458ed32",
+  "tree": "966040fcfbbf920a21bdb6883925caa0b74166ee",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "e61ea9b07e8e2b8e02885202071bd05724b7f9f8786805ca9b0ba734c9c477b7"
+ },
+ "scope": {
+  "base": "a98aaf3d6cede39e3219c00a5f4e577632540a85",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/domain/test_fill_calibration.py",
+   "tests/unit/domain/test_latency_measurement.py",
+   "tests/unit/domain/test_live_ladder.py",
+   "tests/unit/domain/test_paper_evidence.py",
+   "tests/unit/domain/test_paper_feed_plan.py",
+   "tests/unit/domain/test_paper_gate.py",
+   "tests/unit/domain/test_paper_readiness.py",
+   "tests/unit/domain/test_paper_twin.py",
+   "tests/unit/domain/test_phase13_exit.py",
+   "tests/unit/domain/test_phase13_exit_facts.py",
+   "tests/unit/domain/test_shadow_admission.py",
+   "tests/unit/domain/test_shadow_thinning.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-lane-p13-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

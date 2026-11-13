@@ -1,0 +1,57 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_protection_source.py",
+    "sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": []
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+    "sha256": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": [
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_receiver_reads_refuses_foreign_source_before_getters",
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_actual_receiver_reads_refuses_unissued_loan_before_getters_or_native_read",
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_query_journal.py",
+    "sha256": "d3612d5dcf4cb9d464f461d5f7e2f42f9f1720bd36593cd515028620727598dd",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": [
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_has_exact_accepted_thirteen_fields",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_every_missing_field",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_changed_shape_or_identity",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_noncanonical_outer_and_inner_json",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_duplicate_original_fill_identity",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_input_refuses_unissued_shell_before_fields",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_input_refuses_donated_class_and_restores_original",
+      "tests/unit/service/test_native_paper_query_journal.py::test_model_query_disposition_does_not_guess_commit_or_rollback",
+      "tests/unit/service/test_native_paper_query_journal.py::test_model_unknown_working_reservation_prevents_ready_even_with_no_effect_debt"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+    "sha256": "d31f786e3d3bab5bce3224696e7455964a686032934f54adb1dc67dbfc8215e6",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": [
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation"
+    ]
+  }
+]

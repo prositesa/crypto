@@ -2125,6 +2125,7 @@ class PaperRepository:
     def _native_primary_stage_debts(
         self, writer: WriterConnection, *, deadline_ns: int
     ) -> tuple[tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]]:
+        _primary_reservation_originals()
         if writer.transaction_active:
             raise RepositoryConflictError("PAPER_PRIMARY_STAGE_ORIGINAL_COMMITTED_READER_REQUIRED")
         with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
@@ -4620,36 +4621,66 @@ _protection_store_operation = cast(
 )
 
 
-def _make_primary_unknown_reservation() -> Callable[
-    [ReservationLedger, DispatchRecord, OrderRecord], bool
+def _make_primary_unknown_reservation() -> tuple[  # noqa: C901 -- One finite original supplier/schema/primitive closure, never caller registration.
+    Callable[[], None], Callable[[ReservationLedger, DispatchRecord, OrderRecord], bool]
 ]:
     """Close the exact H1 supplier and phase schema before any final-census getter."""
+    paper_scope = globals()
+    kind_of, fields_of, any_true, dict_of, paired = type, vars, any, dict, zip
+    list_kind, module_kind, error_kind = list, ModuleType, RepositoryError
+    mapping_get = dict.get
+    absent = object()
+    system, modules = sys, sys.modules
     original, item_kind, phase_kind = _primary_reservation, ReservationItem, ReservationPhase
     native_scope = original.__globals__
-    module = sys.modules.get("trader_domain.risk_reservations")
-    if type(module) is not ModuleType:
-        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
-    scope = vars(module)
+    module = mapping_get(modules, "trader_domain.risk_reservations")
+    if kind_of(module) is not module_kind:
+        raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+    scope = fields_of(module)
     if (
-        scope.get("ReservationItem") is not item_kind
-        or scope.get("ReservationPhase") is not phase_kind
+        mapping_get(scope, "ReservationItem") is not item_kind
+        or mapping_get(scope, "ReservationPhase") is not phase_kind
     ):
-        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
-    phase = vars(item_kind)["phase"]
-    if type(phase) is not property or type(phase.fget) is not FunctionType:
-        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+        raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+    phase = fields_of(item_kind)["phase"]
+    if kind_of(phase) is not property or kind_of(phase.fget) is not FunctionType:
+        raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
     getter, unknown = phase.fget, phase_kind.UNKNOWN
+    lookup_aliases = tuple(
+        (name, mapping_get(paper_scope, name, absent))
+        for name in (
+            "globals",
+            "type",
+            "vars",
+            "any",
+            "dict",
+            "zip",
+            "list",
+            "sys",
+            "RepositoryError",
+        )
+    )
+    native_builtins = native_scope["__builtins__"]
+    if kind_of(native_builtins) is dict_of:
+        builtin_scope = native_builtins
+    elif kind_of(native_builtins) is module_kind:
+        builtin_scope = fields_of(native_builtins)
+    else:
+        raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
     native_operands = tuple(
-        (name, native_scope[name])
+        (name, mapping_get(native_scope, name, absent), mapping_get(builtin_scope, name, absent))
         for name in (
             "_primary_reservation",
             "Fraction",
             "RiskBook",
+            "tuple",
+            "len",
+            "InvalidCommit",
         )
     )
     bindings = tuple((name, value) for name, value in scope.items() if not name.startswith("__"))
     classes = tuple(
-        (kind, kind.__mro__, tuple(vars(kind).items())) for kind in (item_kind, phase_kind)
+        (kind, kind.__mro__, tuple(fields_of(kind).items())) for kind in (item_kind, phase_kind)
     )
     functions = tuple(
         (
@@ -4664,33 +4695,48 @@ def _make_primary_unknown_reservation() -> Callable[
         for fn in (
             original,
             getter,
-            *(fn for fn in scope.values() if type(fn) is FunctionType and fn.__globals__ is scope),
+            *(
+                fn
+                for fn in scope.values()
+                if kind_of(fn) is FunctionType and fn.__globals__ is scope
+            ),
         )
     )
 
-    def supplied(ledger: ReservationLedger, record: DispatchRecord, order: OrderRecord) -> bool:
+    def authenticate() -> None:
         if (
-            globals().get("_primary_reservation") is not original
-            or globals().get("ReservationItem") is not item_kind
-            or globals().get("ReservationPhase") is not phase_kind
-            or sys.modules.get("trader_domain.risk_reservations") is not module
-            or vars(module) is not scope
-            or any(native_scope.get(name) is not value for name, value in native_operands)
-            or any(scope.get(name) is not value for name, value in bindings)
+            mapping_get(paper_scope, "_primary_reservation") is not original
+            or mapping_get(paper_scope, "ReservationItem") is not item_kind
+            or mapping_get(paper_scope, "ReservationPhase") is not phase_kind
+            or any_true(
+                mapping_get(paper_scope, name, absent) is not value
+                for name, value in lookup_aliases
+            )
+            or mapping_get(fields_of(system), "modules") is not modules
+            or mapping_get(modules, "trader_domain.risk_reservations") is not module
+            or kind_of(module) is not module_kind
+            or fields_of(module) is not scope
+            or mapping_get(native_scope, "__builtins__") is not native_builtins
+            or any_true(
+                mapping_get(native_scope, name, absent) is not value
+                or mapping_get(builtin_scope, name, absent) is not builtin
+                for name, value, builtin in native_operands
+            )
+            or any_true(mapping_get(scope, name) is not value for name, value in bindings)
         ):
-            raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+            raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
         for kind, mro, layout in classes:
-            actual, expected = vars(kind), dict(layout)
+            actual, expected = fields_of(kind), dict_of(layout)
             if (
                 kind.__mro__ != mro
-                or any(actual.get(name) is not value for name, value in layout)
-                or any(
+                or any_true(actual.get(name) is not value for name, value in layout)
+                or any_true(
                     name not in expected
-                    and not (name == "__slotnames__" and type(value) is list and not value)
+                    and not (name == "__slotnames__" and kind_of(value) is list_kind and not value)
                     for name, value in actual.items()
                 )
             ):
-                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
         for fn, code, namespace, closure, cells, defaults, keywords in functions:
             if (
                 fn.__code__ is not code
@@ -4698,21 +4744,24 @@ def _make_primary_unknown_reservation() -> Callable[
                 or fn.__closure__ is not closure
                 or fn.__defaults__ is not defaults
                 or fn.__kwdefaults__ is not keywords
-                or any(
+                or any_true(
                     cell.cell_contents is not value
-                    for cell, value in zip(closure or (), cells, strict=True)
+                    for cell, value in paired(closure or (), cells, strict=True)
                 )
             ):
-                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+                raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+
+    def supplied(ledger: ReservationLedger, record: DispatchRecord, order: OrderRecord) -> bool:
+        authenticate()
         item = original(ledger, record, order)
-        if type(item) is not item_kind:
-            raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
+        if kind_of(item) is not item_kind:
+            raise error_kind("PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED")
         return getter(item) is unknown
 
-    return supplied
+    return authenticate, supplied
 
 
-_primary_unknown_reservation = _make_primary_unknown_reservation()
+_primary_reservation_originals, _primary_unknown_reservation = _make_primary_unknown_reservation()
 
 
 def _make_native_query_disposition_writer() -> Callable[

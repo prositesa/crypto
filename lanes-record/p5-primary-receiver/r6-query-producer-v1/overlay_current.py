@@ -13,6 +13,14 @@ E=Path(__file__).parent
 W=Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1')
 out=E/(sys.argv[1] if len(sys.argv)>1 else 'current-integration')
 out.mkdir(exist_ok=False)
+expected = {
+    'src/trader/risk/native_paper.py':'c3280f8cd6734b7be7cb06a9c55f17fcc258d45c1dfa14f947557c9f0ad8d983',
+    'src/trader/store/repos/paper.py':'1b203c2f7d3c0dafd93e8a3696968e401d8d6c129593d28c1d04606bb795e698',
+    'src/trader/sys/service/paper_runtime.py':'4d31286e5667a1153a0865d9b177cc2279e41854e9e2e8de85af8245728f5446',
+}
+for name,pin in expected.items():
+    if hashlib.sha256((W/name).read_bytes()).hexdigest()!=pin:
+        raise SystemExit('REFUSE current Root source changed: '+name)
 proposed={p.relative_to(E/'candidate').as_posix():p for p in (E/'candidate').rglob('*.py')}
 proposed['src/trader/sys/service/paper_protection_source.py']=E/'pps-receiver-candidate/src/trader/sys/service/paper_protection_source.py'
 manifest=[]
@@ -89,6 +97,6 @@ for name,candidate in proposed.items():
                 changed_current.append({'sha256':digest(piece.encode('utf-8')),'bytes':len(piece.encode('utf-8')),'exact_preserved':piece in target})
         manifest.append({'path':name,'base_sha256':digest(base_blob),'current_sha256':digest(current_blob),'proposal_sha256':digest(candidate.read_bytes()),'overlay_sha256':digest(output.read_bytes()),'hunks':hunks,'current_change_blocks':changed_current})
 
-(out/'OVERLAY.json').write_text(json.dumps({'status':'REFUSED' if refusals else 'CACHE_STATIC_PENDING','source_head':'ab579 code, doc-only fc8cefb1 per Root freeze','paths':manifest,'refusals':refusals,'no_physical_source_mutation':True},indent=2)+'\n',encoding='utf-8')
+(out/'OVERLAY.json').write_text(json.dumps({'status':'REFUSED' if refusals else 'CACHE_STATIC_PENDING','source_head':'6c8f72aba09a31599db24141aa701f6645e18515','source_tree':'8a2834b617d63ce92b0aa96733579ea2d14c76fd','required_current_pins':expected,'paths':manifest,'refusals':refusals,'no_physical_source_mutation':True},indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'paths':len(manifest),'refusals':refusals,'unpreserved_current_blocks':[(r['path'],b) for r in manifest for b in r['current_change_blocks'] if not b['exact_preserved']]}))
 raise SystemExit(int(bool(refusals)))

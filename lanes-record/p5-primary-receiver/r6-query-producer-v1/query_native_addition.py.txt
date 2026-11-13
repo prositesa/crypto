@@ -224,7 +224,7 @@ def prepare_native_paper_query(
         raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_EFFECTS_CHANGED")
     after, step = None, None
     if transition is not None:
-        stamp = MemoryRiskRepository._current(base, RiskBook.PAPER)
+        stamp = MemoryRiskRepository._current(base, RiskBook.PAPER)  # noqa: SLF001 -- Original same-book lifecycle unit, matching the observed producer.
         after, _applied = _lifecycle_unit(base, stamp, transition)
         step = encode_paper_step(base, after, parent)
     return PaperObservedCalculation(

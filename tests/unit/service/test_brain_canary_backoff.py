@@ -1,0 +1,421 @@
+"""Real Core owners, native STATUS/journal/publisher; Codex/UID/clock inputs are DATA.
+
+The deterministic waiter controls time only. It supplies no native currentness,
+receipt, Ready flag, verdict, process retirement or budget permission.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING, cast
+
+import pytest
+
+from tests.unit.service import canary_status_fixture as data
+from tests.unit.service import test_brain_canary_schedule as original
+from tests.unit.service.brain_status_fixture import (
+    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file DATA; no global defaults changed.
+)
+from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.canary_history import CanaryHistory
+from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory
+from trader.agent.brain.runtime import RuntimeRefusedError
+from trader.config.brain_keys import MIN_GAP_KEYS
+from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+from trader_domain import brain_adminwire as aw
+from trader_domain.brain_canary_schedule import IDLE_NS, CanaryTrigger, backoff_ns
+from trader_domain.brain_records import (
+    AdminVerb,
+    AiCallRecord,
+    AiDispatchRecord,
+    AiInvocationRecord,
+    CanaryVerdict,
+    CanaryVerdictRecordV1,
+    CheckStatus,
+)
+from trader_domain.brain_wire import BrainInvocationV1, BrainReason, CallOutcome, LinkFrame, ProviderStatusReport
+from trader_domain.clock import NS_PER_S, ManualClock
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+    from pathlib import Path
+
+
+class TimeDataWaiter:
+    """One deterministic timeout gate. Actual native notifications still enter the owner.
+
+    A timed wait is released explicitly by the test's ManualClock advancement;
+    this does not set the automatic Event or impersonate native retirement.
+    """
+
+    def __init__(self, clock: ManualClock) -> None:
+        self.clock = clock
+        self.delays: list[int] = []
+        self.gate = asyncio.Event()
+
+    async def __call__(self, event: asyncio.Event, delay: int | None) -> None:
+        if event.is_set():
+            return
+        if delay is None:
+            await event.wait()
+        else:
+            self.delays.append(delay)
+            await self.gate.wait()
+            self.gate.clear()
+
+    def advance(self, duration: int) -> None:
+        self.clock.advance_ns(duration)
+        self.gate.set()
+
+
+async def settled() -> None:
+    for _ in range(8):
+        await asyncio.sleep(0)
+
+
+@asynccontextmanager
+async def automatic(rig: data.CodexRig) -> AsyncIterator[tuple[AutomaticCanaryOwner, TimeDataWaiter]]:
+    waiter = TimeDataWaiter(rig.clock)
+    owner = AutomaticCanaryOwner(rig.owner, waiter=waiter)
+    rig.admin.bind_canary_event(owner.event)
+    owner.start()
+    try:
+        yield owner, waiter
+    finally:
+        owner.begin_close()
+        waiter.gate.set()
+        await owner.close()
+
+
+async def frame(rig: data.CodexRig) -> LinkFrame:
+    async with asyncio.timeout(2):
+        result = await rig.channel.sent.get()
+    assert type(result.body) is BrainInvocationV1
+    assert result.body.context.runner_uid == 1133
+    return result
+
+
+async def complete(
+    rig: data.CodexRig,
+    owner: AutomaticCanaryOwner,
+    sent: LinkFrame,
+    *,
+    correct: bool = True,
+    reason: BrainReason | None = None,
+    quota_until: int | None = None,
+) -> None:
+    answer = original._answer(rig, owner, sent, correct=correct)
+    if reason is not None:
+        answer = type(answer).model_validate(
+            {
+                **answer.model_dump(mode="python"),
+                "outcome": CallOutcome.ABSTAIN,
+                "reason": reason,
+                "quota_until_utc_ns": quota_until,
+                "output_json": None,
+                "output_sha256": None,
+            },
+            strict=True,
+        )
+    issued = owner._calls[data.P]
+    receipt = rig.runtime.receive(rig.session, answer)
+    assert receipt is await issued.future
+    assert receipt is not None
+    assert receipt.result == answer
+    assert receipt.parsed is None
+    assert issued.job.request.request_id not in rig.runtime._pending
+    assert rig.runtime.budget.view(data.P).in_flight == 0
+    await settled()
+
+
+def accounting(rig: data.CodexRig, count: int) -> None:
+    entries = rig.journal.replay()
+    assert len([e for e in entries if type(e.record) is AiDispatchRecord]) == count
+    assert len([e for e in entries if type(e.record) is AiInvocationRecord]) == count
+    assert len([e for e in entries if type(e.record) is AiCallRecord]) == count
+    assert len([e for e in entries if type(e.record) is CanaryVerdictRecordV1]) == count
+    assert all(e.record.check is CheckStatus.NOT_CHECKED for e in entries if type(e.record) is AiCallRecord)
+    assert not rig.runtime._pending
+    assert not rig.runtime._queued
+
+
+def test_actual_wrong_echo_uses_each_backoff_step_and_current_native_success_resets(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig, automatic(rig) as (owner, waiter):
+            first = await frame(rig)
+            await complete(rig, owner, first, correct=False)
+            for failures in range(1, 8):
+                due = CanaryScheduleHistory(rig.journal).backoff(data.P)
+                assert due is not None
+                assert due.trigger is CanaryTrigger.BACKOFF
+                assert due.due_utc_ns - rig.clock.now_utc_ns() == backoff_ns(failures)
+                waiter.advance(backoff_ns(failures) - 1)
+                await settled()
+                assert rig.channel.sent.empty()
+                waiter.advance(1)
+                sent = await frame(rig)
+                assert type(sent.body) is BrainInvocationV1
+                assert sent.body.request.cycle_id == due.scope_id
+                assert sent.body.request.account_id == rig.account
+                await complete(rig, owner, sent, correct=failures == 7)
+            accounting(rig, 8)
+            assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
+            assert rig.channel.sent.empty()
+            assert waiter.delays
+            assert (data.P, rig.account, data.MODEL) in rig.runtime._canaries
+            waiter.advance(IDLE_NS)
+            await complete(rig, owner, await frame(rig), correct=False)
+            after_reset = CanaryScheduleHistory(rig.journal).backoff(data.P)
+            assert after_reset is not None
+            assert after_reset.due_utc_ns - rig.clock.now_utc_ns() == backoff_ns(1)
+            # A genuine accepted HUMAN result may reset this extant chain.
+            applied = rig.admin.handle(data.canary_request(rig))
+            assert type(applied) is aw.AdminStateV2
+            human = await frame(rig)
+            answer = data.answer(rig, human)
+            assert rig.runtime.receive(rig.session, answer) is await rig.owner._calls[data.P].future
+            await settled()
+            # The fixture's timer gate releases time only, never a native event.
+            waiter.advance(0)
+            await settled()
+            assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
+            assert rig.runtime.budget.view(data.P).in_flight == 0
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("known", [False, True])
+def test_original_quota_parking_never_calls_early_and_known_expiry_coalesces_with_backoff(
+    tmp_path: Path, owned_status_files: Path, known: bool
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig, automatic(rig) as (owner, waiter):
+            first = await frame(rig)
+            until = rig.clock.now_utc_ns() + 3600 * NS_PER_S if known else None
+            await complete(rig, owner, first, reason=BrainReason.QUOTA_EXHAUSTED, quota_until=until)
+            waiter.advance(15 * 60 * NS_PER_S)
+            await settled()
+            assert rig.channel.sent.empty()
+            assert rig.runtime.budget.view(data.P).in_flight == 0
+            if known:
+                assert until is not None
+                waiter.advance(until - rig.clock.now_utc_ns() - 1)
+                await settled()
+                assert rig.channel.sent.empty()
+                waiter.advance(1)
+                second = await frame(rig)
+                await complete(rig, owner, second)
+                accounting(rig, 2)
+                assert CanaryScheduleHistory(rig.journal).quota(data.P, rig.account) is None
+            else:
+                for _ in range(24):
+                    waiter.advance(3600 * NS_PER_S)
+                    await settled()
+                accounting(rig, 1)
+            assert rig.channel.sent.empty()
+            current = AccountBook.of(rig.journal).current(data.P, rig.clock.now_utc_ns())
+            assert current is not None
+            assert current.account_id == rig.account
+
+    asyncio.run(run())
+
+
+def test_actual_idle_24h_boundary_runs_once_without_catchup_or_cached_status_restore(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig, automatic(rig) as (owner, waiter):
+            await complete(rig, owner, await frame(rig))
+            waiter.advance(IDLE_NS - 1)
+            await settled()
+            assert rig.channel.sent.empty()
+            waiter.advance(1)
+            await complete(rig, owner, await frame(rig))
+            accounting(rig, 2)
+            waiter.advance(5 * IDLE_NS)
+            await complete(rig, owner, await frame(rig))
+            accounting(rig, 3)
+            assert rig.channel.sent.empty()
+            assert len(CanaryHistory(rig.journal).snapshot()) == 3
+            assert CanaryHistory(rig.journal).snapshot()[-1].source is None
+            rig.runtime.status(
+                rig.session,
+                ProviderStatusReport(
+                    provider_id=data.P,
+                    account_id=rig.account,
+                    installed=True,
+                    cli_version=rig.session.hello.cli_version,
+                    tree_sha256=rig.session.hello.tree_sha256,
+                    version_ok=True,
+                    signed_in=False,
+                    auth_method=None,
+                    reason=BrainReason.NOT_SIGNED_IN,
+                    observed_utc_ns=rig.clock.now_utc_ns(),
+                ),
+            )
+            waiter.advance(IDLE_NS)
+            await settled()
+            accounting(rig, 3)
+            assert rig.channel.sent.empty()
+            assert not rig.runtime._canaries
+
+    asyncio.run(run())
+
+
+def test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_without_refund(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            rig.channel.fail = True
+            async with automatic(rig) as (owner, waiter):
+                await settled()
+                issued = owner._calls[data.P]
+                with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN") as original_error:
+                    await asyncio.shield(issued.future)
+                request = issued.job.request
+                assert request.request_id in rig.runtime._pending
+                assert rig.runtime.budget.view(data.P).hour == 1
+                assert rig.runtime.budget.view(data.P).in_flight == 1
+                assert not CanaryHistory(rig.journal).snapshot()
+                rig.channel.fail = False
+                rig.clock.advance_ns(request.deadline_utc_ns - rig.clock.now_utc_ns() + 1)
+                rig.runtime.wake()
+                await settled()
+                assert request.request_id not in rig.runtime._pending
+                assert issued.future.exception() is original_error.value
+                assert rig.channel.sent.empty()
+                source = CanaryScheduleHistory(rig.journal).backoff(data.P)
+                assert source is not None
+                waiter.advance(source.due_utc_ns - rig.clock.now_utc_ns())
+                await complete(rig, owner, await frame(rig))
+                assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 2
+                assert len([e for e in rig.journal.replay() if type(e.record) is AiCallRecord]) == 1
+                assert len(CanaryHistory(rig.journal).snapshot()) == 1
+                assert rig.runtime.budget.view(data.P).hour == 2
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                assert issued.future.exception() is original_error.value
+
+    asyncio.run(run())
+
+
+def test_actual_budget_due_beyond_request_lifetime_preserves_unpaid_original_source(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            # Actual HUMAN setting, durable before its original configure effect.
+            applied = rig.admin.handle(
+                aw.AdminWriteV2(
+                    v=2, request_id="paced-canary-HUMAN-DATA", verb=AdminVerb.ROLES_SET,
+                    device_id="synthetic-human-device", provider_id=data.P,
+                    if_settings_sha256=rig.files.current_digest,
+                    changes=(aw.SettingChangeV2(key=MIN_GAP_KEYS[data.P].name, value=3600),),
+                )
+            )
+            assert type(applied) is aw.AdminStateV2
+            human = rig.admin.handle(data.canary_request(rig))
+            assert type(human) is aw.AdminStateV2
+            sent = await frame(rig)
+            assert rig.runtime.receive(rig.session, data.answer(rig, sent)) is await rig.owner._calls[data.P].future
+            async with automatic(rig) as (owner, waiter):
+                await settled()
+                assert not owner._calls
+                assert rig.channel.sent.empty()
+                assert rig.runtime.budget.view(data.P).hour == 1
+                waiter.advance(3600 * NS_PER_S)
+                await complete(rig, owner, await frame(rig))
+                accounting(rig, 2)
+                assert owner._calls[data.P].job.request.deadline_utc_ns > rig.clock.now_utc_ns()
+
+    asyncio.run(run())
+
+
+def test_unknown_future_receipt_family_is_data_rejected_before_legacy_sid_access(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            key = data.P, rig.account
+            saved = rig.runtime._status_completed[key]
+            rig.runtime._status_completed[key] = cast("object", object())  # type: ignore[assignment]
+            async with automatic(rig) as (owner, _waiter):
+                try:
+                    await settled()
+                    assert owner._task is not None
+                    assert not owner._task.done()
+                    assert not owner._calls
+                    assert rig.channel.sent.empty()
+                finally:
+                    rig.runtime._status_completed[key] = saved
+                # Actual durable HUMAN settings publication wakes the same owner.
+                reply = rig.admin.handle(
+                    aw.AdminWriteV2(
+                        v=2, request_id="restored-old-status-settings-DATA", verb=AdminVerb.ROLES_SET,
+                        device_id="synthetic-human-device", provider_id=data.P,
+                        if_settings_sha256=rig.files.current_digest,
+                        changes=(aw.SettingChangeV2(key=MIN_GAP_KEYS[data.P].name, value=1),),
+                    )
+                )
+                assert type(reply) is aw.AdminStateV2
+                await complete(rig, owner, await frame(rig))
+                accounting(rig, 1)
+                assert (data.P, rig.account, data.MODEL) in rig.runtime._canaries
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("storm", ["cli_error", "unknown_quota", "signin_needed", "flapping"])
+def test_one_provider_24h_failure_storm_has_bounded_steps_and_native_accounting(
+    tmp_path: Path, owned_status_files: Path, storm: str
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig, automatic(rig) as (owner, waiter):
+            started = rig.clock.now_utc_ns()
+            count = 0
+            delays = []
+            while rig.clock.now_utc_ns() - started < IDLE_NS:
+                sent = await frame(rig)
+                reason = {
+                    "cli_error": BrainReason.CLI_ERROR,
+                    "unknown_quota": BrainReason.QUOTA_EXHAUSTED,
+                    "signin_needed": BrainReason.NOT_SIGNED_IN,
+                    "flapping": BrainReason.CLI_ERROR if count % 2 == 0 else None,
+                }[storm]
+                await complete(rig, owner, sent, reason=reason)
+                count += 1
+                candidate = CanaryScheduleHistory(rig.journal).backoff(data.P)
+                if storm == "unknown_quota":
+                    waiter.advance(IDLE_NS)
+                    await settled()
+                    break
+                if candidate is None:
+                    waiter.advance(started + IDLE_NS - rig.clock.now_utc_ns())
+                    await settled()
+                    break
+                duration = candidate.due_utc_ns - rig.clock.now_utc_ns()
+                delays.append(duration)
+                if rig.clock.now_utc_ns() + duration >= started + IDLE_NS:
+                    waiter.advance(started + IDLE_NS - rig.clock.now_utc_ns())
+                    await settled()
+                    break
+                waiter.advance(duration)
+            accounting(rig, count)
+            assert count <= 10
+            assert delays == sorted(delays)
+            assert rig.runtime.budget.view(data.P).in_flight == 0
+            assert len(rig.runtime._signins) == 1
+            current = AccountBook.of(rig.journal).current(data.P, rig.clock.now_utc_ns())
+            assert current is not None
+            assert current.account_id == rig.account
+            assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == count
+            assert len([e for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1]) == count
+            assert all(
+                e.record.verdict in {CanaryVerdict.ACCEPTED_CURRENT, CanaryVerdict.REJECTED}
+                for e in rig.journal.replay() if type(e.record) is CanaryVerdictRecordV1
+            )
+
+    asyncio.run(run())

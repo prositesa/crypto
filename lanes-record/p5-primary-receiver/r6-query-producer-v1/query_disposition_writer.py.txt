@@ -1,0 +1,42 @@
+def _make_native_query_disposition_writer() -> Callable[[NativePaperWork, _NativePaperQueryInput], _QueryDisposition]:
+    """Pin the one defining marker cell getter before a physical Writer callback."""
+    original = native_paper_query_disposition_writer
+    namespace = original.__globals__
+    module = sys.modules.get("trader.risk.native_paper")
+    if type(module) is not ModuleType or vars(module) is not namespace:
+        raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED")
+    operations = tuple(
+        (name, fn, fn.__code__, fn.__globals__, fn.__closure__,
+         tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
+        for name in ("native_paper_query_disposition_writer", "_query_disposition_cell")
+        for fn in (cast("FunctionType", namespace[name]),)
+    )
+    fixed = tuple((name, namespace[name]) for name in (
+        "_QUERY_DISPOSITIONS", "_QueryDisposition", "_QUERY_DISPOSITION_FUNCTIONS",
+        "_QUERY_DISPOSITION_REGISTRY_ORIGINAL",
+    ))
+
+    def require(work: NativePaperWork, captured: _NativePaperQueryInput) -> _QueryDisposition:
+        if (
+            globals().get("native_paper_query_disposition_writer") is not original
+            or sys.modules.get("trader.risk.native_paper") is not module
+            or vars(module) is not namespace
+            or any(namespace.get(name) is not value for name, value in fixed)
+        ):
+            raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED")
+        for name, fn, code, scope, closure, cells, defaults, keywords in operations:
+            if (
+                namespace.get(name) is not fn or fn.__code__ is not code or fn.__globals__ is not scope
+                or fn.__closure__ is not closure or fn.__defaults__ is not defaults or fn.__kwdefaults__ is not keywords
+                or any(cell.cell_contents is not value for cell, value in zip(closure or (), cells, strict=True))
+            ):
+                raise RepositoryError("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED")
+        result: _QueryDisposition = original(work, captured)
+        return result
+
+    return require
+
+
+_native_query_disposition_writer = _make_native_query_disposition_writer()
+
+

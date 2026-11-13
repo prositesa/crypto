@@ -3,9 +3,8 @@
         cell = _query_disposition_cell(self, handle)
         if cell is None:
             return None
-        if any(work is cell.work for work in self._works):
-            raise InvalidCommit("PAPER_PRIMARY_QUERY_PHYSICAL_REAP_REQUIRED")
-        return PaperPrimaryQueryDisposition(cell.markers, cell.body_error, cell.work is not None)
+        with cell.lock:
+            return PaperPrimaryQueryDisposition(cell.markers, cell.body_error, cell.work is not None)
 
     def release_primary_query_disposition(self, handle: object) -> None:
         _journal_repository_definition(self)

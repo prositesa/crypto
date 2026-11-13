@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-r2-model20-a",
+ "label": "DIAG-R2-MODEL20-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-R2-MODEL20-A",
+  "--",
+  "tests/unit/scaffold/test_anyio_native_transport_controls.py::test_original_transport_preparation_case"
+ ],
+ "before": {
+  "utc": "2026-11-13T06:50:38Z",
+  "head": "0a485fd3803159d32dad0554acf92a1c4c39776c",
+  "tree": "dd56c082941378621a13ae8fd89fad3c22474722",
+  "status_porcelain": [],
+  "tracked_files": 2497,
+  "tracked_index_sha256": "76cf54999d31a991ac5fd58265da2d75c4489a795f01fd30879d17ccb6c00eb2"
+ },
+ "after": {
+  "utc": "2026-11-13T06:51:09Z",
+  "head": "0a485fd3803159d32dad0554acf92a1c4c39776c",
+  "tree": "dd56c082941378621a13ae8fd89fad3c22474722",
+  "status_porcelain": [],
+  "tracked_files": 2497,
+  "tracked_index_sha256": "76cf54999d31a991ac5fd58265da2d75c4489a795f01fd30879d17ccb6c00eb2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-R2-MODEL20-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

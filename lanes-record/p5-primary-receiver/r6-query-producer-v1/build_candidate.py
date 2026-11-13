@@ -90,8 +90,13 @@ risk = once(risk, '        self._check_risk(checked)\n', '        self._check_ri
 risk = once(risk, '    def _check_journal_binding(self, value: PaperRiskEvent) -> None:\n', '    def _check_journal_binding(self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None) -> None:\n')
 query_arm = '''        if (
             type(evidence) is OrderEvidence
-            and _is_primary_query(value.plan_origin_json)
+            and dispatch.key.purpose is DispatchPurpose.PRIMARY
+            and dispatch.scope.book is RiskBook.PAPER
+            and evidence.source is EvidenceSource.QUERY
         ):
+            if value.plan_origin_json is None or not _is_primary_query(value.plan_origin_json):
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_ORIGINAL_ORIGIN_REQUIRED")
+            _native_primary_query_origin(value, loads_strict(value.plan_origin_json.encode("ascii")))
             publication, graph = self._publication, self._risk_graph
             old = None if publication is None else dict(publication.machine.orders).get(dispatch.key)
             if graph is None or old is None or query_served is None or value.plan_origin_json is None:

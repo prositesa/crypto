@@ -1,0 +1,9 @@
+def _primary_query_failure_kind(markers: tuple[str, ...], *, reaped: bool) -> Literal["COMMITTED_THEN_REFUSED", "NOT_SENT", "UNKNOWN"]:
+    """Pure classification DATA; only the original registry supplies product markers."""
+    if "RECEIPT" in markers or "COMMITTED" in markers:
+        return "COMMITTED_THEN_REFUSED"
+    if reaped and (not markers or markers == ("ENTERED", "ROLLED_BACK")):
+        return "NOT_SENT"
+    return "UNKNOWN"
+
+

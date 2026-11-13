@@ -18,6 +18,7 @@ query_input = np_original[input_start:input_end]
 query_input = query_input.replace("_NativePaperObservedInput", "_NativePaperQueryInput").replace("_OBSERVED_INPUT", "_QUERY_INPUT")
 query_input = query_input.replace("native_paper_observed_input_type", "native_paper_query_input_type").replace("_check_native_paper_observed", "_check_native_paper_query")
 query_input = query_input.replace("    reception: object\n", "    served: PaperSaved\n    source_before: NativePaperSourceV2\n")
+query_input = query_input.replace("_QUERY_INPUT_CLASS = _NativePaperQueryInput\n", 'vars(copyreg)["_slotnames"](_NativePaperQueryInput)\n\n_QUERY_INPUT_CLASS = _NativePaperQueryInput\n')
 # Reuse the existing defining Store/source access function; no second owner resolver.
 query_input = query_input[:query_input.index("\n\ndef _observed_source")] + query_input[query_input.index("\n\ndef _check_native_paper_query"):]
 query_input = query_input.replace('operations["check_primary_observed_capture"]', 'operations["check_primary_query_capture"]')
@@ -94,7 +95,7 @@ runtime = once(runtime, "    def _retain(self) -> None:\n", runtime_methods + " 
 source_name = "src/trader/sys/service/paper_financial_source.py"
 source = load(source_name)
 source = once(source, "from hashlib import sha256\n", "from hashlib import sha256\nfrom threading import Lock\n")
-source = once(source, "from trader.risk.paper_prepared import (\n", "from trader.risk.native_paper import NativePaperPrimaryQueryPreQueueDeadlineError\nfrom trader.risk.paper_prepared import (\n")
+source = once(source, "from trader.risk.native_paper import (\n    _JOURNAL_ISSUER_CHECK,\n", "from trader.risk.native_paper import (\n    NativePaperPrimaryQueryPreQueueDeadlineError,\n    _JOURNAL_ISSUER_CHECK,\n")
 source = once(source, "from trader.store.repos.paper_risk import PaperRiskPublication\n", "from trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError, PaperRiskPublication\n")
 source = once(source, "from trader_domain.venues import InstrumentKey, VenueId\n", "from trader_domain.outcomes import OutcomeClass\nfrom trader_domain.venues import InstrumentKey, VenueId\n")
 source = once(source, "_PRIMARY_CAPTURE_FIELDS = (\n", "_PRIMARY_ORDER_NOT_FOUND_CODE = -2013\n\n_PRIMARY_CAPTURE_FIELDS = (\n")
@@ -106,6 +107,7 @@ source = once(source, "    EvidenceSource,\n", "    EffectKind,\n    EvidenceSou
 source = once(source, "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n", "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n    primary: _PrimaryLifecycle | None = None\n    s9_started: PaperPrimaryStageTerminal | None = None\n")
 source = once(source, "@dataclass(slots=True)\nclass _OperatingRecoveryPending:", (E / "query_source_types.py.txt").read_text(encoding="utf-8") + "@dataclass(slots=True)\nclass _OperatingRecoveryPending:")
 source = once(source, "_ECONOMIC_HOLDERS = tuple(\n", (E / "query_order_original.py.txt").read_text(encoding="utf-8") + "_ECONOMIC_HOLDERS = tuple(\n")
+source = once(source, "_ECONOMIC_HOLDERS = tuple(\n", (E / "query_disposition_kind.py.txt").read_text(encoding="utf-8") + "_ECONOMIC_HOLDERS = tuple(\n")
 source = once(source, '                "_READS_SURFACE",\n', '                "_READS_SURFACE",\n                "_RECEIVER_QUERIES",\n')
 source = once(source, "    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n", (E / "query_source_methods.py.txt").read_text(encoding="utf-8") + "\n    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n")
 source = once(source, "            binding.economic is not None\n            or binding.task is not None\n", "            binding.economic is not None\n            or binding.task is not None\n            or (binding.primary is not None and binding.primary.state in {\"OPENING\", \"OPEN\", \"HELD\", \"FAULTED\"})\n")
@@ -146,5 +148,10 @@ records = once(records, "def _engine(actor: object, owner: _ActorOwner) -> ExecE
 def _engine(actor: object, owner: _ActorOwner) -> ExecEngine:
 ''')
 outputs[records_name] = records
+effects_name = "src/trader/sys/service/paper_primary_effects.py"
+effects = load(effects_name)
+effects = once(effects, "from trader.store.repos.base import RepositoryError\n", "from trader.sys.service.paper_financial_source import NativePaperPrimaryReceiver\nfrom trader.store.repos.base import RepositoryError\n")
+effects = once(effects, "@dataclass(frozen=True, slots=True)\nclass PaperPrimaryEffectRefusal:", '__all__ = ["NativePaperPrimaryReceiver", "PaperPrimaryEffectReceipt", "PaperPrimaryEffectRefusal", "complete_primary_effects_pending"]\n\n\n@dataclass(frozen=True, slots=True)\nclass PaperPrimaryEffectRefusal:')
+outputs[effects_name] = effects
 exec(compile((E / "assemble_query_disposition.py").read_text(encoding="utf-8"), str(E / "assemble_query_disposition.py"), "exec"))
 exec(compile((E / "assemble_boot_custody.py").read_text(encoding="utf-8"), str(E / "assemble_boot_custody.py"), "exec"))

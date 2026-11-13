@@ -1156,6 +1156,29 @@ NativePaperPublicationCalculation = (
 )
 
 
+class NativePaperPrimaryQueryPreQueueDeadlineError(InvalidCommit):
+    """The original QUERY method refused H before creating any NativeWork."""
+
+
+@dataclass(frozen=True, slots=True)
+class PaperPrimaryQueryDisposition:
+    """Original physical markers observed after reap; never publication authority."""
+
+    markers: tuple[str, ...]
+    body_error: BaseException | None
+    work_created: bool
+
+
+@dataclass(slots=True, eq=False)
+class _QueryDisposition:
+    captured: _NativePaperQueryInput
+    members: tuple[object, ...]
+    lock: Lock
+    markers: tuple[str, ...] = ()
+    body_error: BaseException | None = None
+    work: NativePaperWork | None = None
+
+
 _JOURNAL_DATA_ORIGINALS = tuple(
     (
         kind.__name__,
@@ -1173,6 +1196,8 @@ _JOURNAL_DATA_ORIGINALS = tuple(
         PaperJournalCalculation,
         PaperObservedCalculation,
         PaperPrimaryEffectDebt,
+        _QueryDisposition,
+        PaperPrimaryQueryDisposition,
     )
 )
 
@@ -2922,6 +2947,7 @@ def _operating_preparation_data(
         "store",
         "store_origin",
         "system_worker",
+        "query_boot",
     )
     surface_fields = ("cls", "mro", "slots", "functions")
     # These are actual native dataclass storage roles, never arbitrary getters.
@@ -2951,6 +2977,24 @@ def _operating_preparation_data(
     ).get("system_snapshot")
     if type(nested) is not FunctionType:
         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    query_current = dict(
+        zip(
+            contained.__code__.co_freevars,
+            (cell.cell_contents for cell in contained.__closure__ or ()),
+            strict=True,
+        )
+    ).get("query_current")
+    if type(query_current) is not FunctionType:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    query_snapshot = dict(
+        zip(
+            query_current.__code__.co_freevars,
+            (cell.cell_contents for cell in query_current.__closure__ or ()),
+            strict=True,
+        )
+    ).get("query_snapshot")
+    if type(query_snapshot) is not FunctionType:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
     functions = tuple(
         (
             name,
@@ -2965,6 +3009,8 @@ def _operating_preparation_data(
         for name, fn in (
             *((name, namespace[name]) for name in names),
             (None, nested),
+            (None, query_current),
+            (None, query_snapshot),
             *(
                 (None, fn)
                 for kind in kinds
@@ -3001,7 +3047,12 @@ def _operating_runtime_baseline(row: tuple[Any, ...], namespace: dict[str, Any])
     if type(metadata) is not row[4] or not row[1]["_runtime_metadata_issued"](metadata):
         raise InvalidCommit("PAPER_OPERATING_ISSUED_RUNTIME_METADATA_REQUIRED")
     values = tuple(slot.__get__(metadata, row[4]) for slot in row[5])
-    surfaces = (values[0], values[1], *(values[-1] or ()))
+    workers = tuple(
+        slot.__get__(metadata, row[4]) for slot in row[5] if slot.__name__ == "system_worker"
+    )
+    if len(workers) != 1:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_STORAGE_REQUIRED")
+    surfaces = (values[0], values[1], *(workers[0] or ()))
     if any(type(surface) is not row[6] for surface in surfaces):
         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_SURFACE_REQUIRED")
     nested = tuple(
@@ -4438,6 +4489,10 @@ class NativePaperRiskRepository:
         captured = kind(*members)
         _QUERY_INPUTS[captured] = tuple(getattr(captured, name) for name in kind.__annotations__)
         _check_native_paper_query(captured, caller=True)
+        if handle in _QUERY_DISPOSITIONS:
+            raise InvalidCommit("PAPER_PRIMARY_QUERY_ONCE_DISPOSITION_REQUIRED")
+        disposition = _QueryDisposition(captured, _QUERY_INPUTS[captured], Lock())
+        _QUERY_DISPOSITIONS[handle] = disposition
         journal = captured
         publisher = self._publisher
         if (
@@ -4451,7 +4506,9 @@ class NativePaperRiskRepository:
         if (
             self._clock_controller._clock.monotonic_ns() >= captured.deadline_ns  # noqa: SLF001 -- Original captured owner Clock, never a renewed operation window.
         ):
-            raise InvalidCommit("PAPER_PRIMARY_QUERY_HORIZON_EXPIRED_BEFORE_QUEUE")
+            raise NativePaperPrimaryQueryPreQueueDeadlineError(
+                "PAPER_PRIMARY_QUERY_HORIZON_EXPIRED_BEFORE_QUEUE"
+            )
         backend = self._store
         work = NativePaperWork(
             self,
@@ -4461,6 +4518,7 @@ class NativePaperRiskRepository:
             journal=journal,
         )
         self._works[work] = work._capture  # noqa: SLF001 -- Actual owner-issued work before native queue.
+        disposition.work = work
         try:
             result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.
             work._issued()  # noqa: SLF001
@@ -4492,6 +4550,37 @@ class NativePaperRiskRepository:
             raise
         else:
             return result.applied
+
+    def primary_query_disposition(self, handle: object) -> PaperPrimaryQueryDisposition | None:
+        _journal_repository_definition(self)
+        cell = _query_disposition_cell(self, handle)
+        if cell is None:
+            return None
+        with cell.lock:
+            return PaperPrimaryQueryDisposition(
+                cell.markers, cell.body_error, cell.work is not None
+            )
+
+    def release_primary_query_disposition(self, handle: object) -> None:
+        _journal_repository_definition(self)
+        cell = _query_disposition_cell(self, handle)
+        if cell is None:
+            return
+        if any(work is cell.work for work in self._works):
+            raise InvalidCommit("PAPER_PRIMARY_QUERY_PHYSICAL_REAP_REQUIRED")
+        captured = cell.captured
+        source, methods = _observed_source(self)
+        methods["check_primary_query_capture"](
+            source,
+            self,
+            handle,
+            cell.members,
+            caller=True,
+            current=False,
+        )
+        if captured in _QUERY_INPUTS:
+            _finish_native_paper_journal(captured)
+        del _QUERY_DISPOSITIONS[handle]
 
     async def commit_system_async(self, system: object) -> bool:
         """Retain the actual no-order SYSTEM FULL through the existing publisher."""
@@ -4903,6 +4992,7 @@ class _NativePaperIssuer:
                 actual = actual.__func__
             elif name in {
                 "_native_system_context",
+                "_native_query_disposition_writer",
                 "_protection_store_operation",
                 "_NATIVE_OPERATING_RECOVERY_CANONICAL",
                 "_DECLARE_NATIVE_OPERATING_RECOVERY",
@@ -5012,12 +5102,14 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_native_event_window_bytes", False),
         ("_native_primary_observed_value", False),
         ("_native_primary_query_value", False),
+        ("_native_query_disposition_writer", False),
         ("_publish_native_primary_query", True),
         ("_primary_read_check", True),
         ("_read_native_primary_stage", True),
         ("_native_primary_query_plan", True),
         ("_primary_query_source", True),
         ("_native_primary_stage_debts", True),
+        ("_native_primary_query_readback", True),
         ("_primary_query_saved", True),
         ("_native_primary_effects", True),
         ("_native_system_context", False),
@@ -5044,6 +5136,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
             code = (code, descriptor)
         elif name in {
             "_native_system_context",
+            "_native_query_disposition_writer",
             "_protection_store_operation",
             "_NATIVE_OPERATING_RECOVERY_CANONICAL",
             "_DECLARE_NATIVE_OPERATING_RECOVERY",
@@ -5454,6 +5547,7 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_corrected_sample",
         "_retiring_owned",
         "_cleanup_owned",
+        "native_query_boot",
         "_snapshot",
         "_system_ledger_owner",
         "_setting_plan_methods",
@@ -5589,6 +5683,8 @@ class _NativePaperQueryInput:
     origin_json: str
 
 
+vars(copyreg)["_slotnames"](_NativePaperQueryInput)
+
 _QUERY_INPUT_CLASS = _NativePaperQueryInput
 _QUERY_INPUT_MRO = _NativePaperQueryInput.__mro__
 _QUERY_INPUT_LAYOUT = tuple(vars(_NativePaperQueryInput).items())
@@ -5630,6 +5726,52 @@ def _check_native_paper_query(
         source, captured.repository, captured.lease, fields, caller=caller, current=current
     )
     return captured
+
+
+_QUERY_DISPOSITIONS: dict[object, _QueryDisposition] = {}
+
+
+def _query_disposition_cell(
+    repository: NativePaperRiskRepository, handle: object
+) -> _QueryDisposition | None:
+    _journal_data_originals()
+    cell = _QUERY_DISPOSITIONS.get(handle)
+    if cell is None:
+        return None
+    if type(cell) is not _QueryDisposition or type(cell.lock) is not Lock:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REQUIRED")
+    captured = cell.captured
+    kind = native_paper_query_input_type()
+    if type(captured) is not kind:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REQUIRED")
+    actual = tuple(getattr(captured, name) for name in kind.__annotations__)
+    if (
+        captured.repository is not repository
+        or captured.lease is not handle
+        or len(actual) != len(cell.members)
+        or any(left is not right for left, right in zip(actual, cell.members, strict=True))
+    ):
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REQUIRED")
+    source, methods = _observed_source(repository)
+    methods["check_primary_query_capture"](
+        source,
+        repository,
+        handle,
+        actual,
+        caller=False,
+        current=False,
+    )
+    return cell
+
+
+def native_paper_query_disposition_writer(
+    work: NativePaperWork, captured: _NativePaperQueryInput
+) -> _QueryDisposition:
+    work.check(caller=False)
+    cell = _query_disposition_cell(captured.repository, captured.lease)
+    if cell is None or cell.captured is not captured or cell.work is not work:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_WORK_REQUIRED")
+    return cell
 
 
 _JOURNAL_INPUT_CLASS = _NativePaperJournalInput
@@ -5831,11 +5973,32 @@ _NATIVE_PAPER_JOURNAL_ORIGINALS = tuple(
         "commit_journal_async",
         "commit_primary_observed_async",
         "commit_primary_query_async",
+        "primary_query_disposition",
+        "release_primary_query_disposition",
         "commit_system_async",
         "_account_journal_physical",
         "_retire_journal_physical",
     )
     if type(operation := vars(NativePaperRiskRepository).get(name)) is FunctionType
+)
+
+
+_QUERY_DISPOSITION_REGISTRY_ORIGINAL = _QUERY_DISPOSITIONS
+_QUERY_DISPOSITION_FUNCTIONS = tuple(
+    (
+        name,
+        fn,
+        fn.__code__,
+        fn.__globals__,
+        fn.__closure__,
+        tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+        fn.__defaults__,
+        fn.__kwdefaults__,
+    )
+    for name, fn in (
+        ("_query_disposition_cell", _query_disposition_cell),
+        ("native_paper_query_disposition_writer", native_paper_query_disposition_writer),
+    )
 )
 
 
@@ -5862,6 +6025,31 @@ def _journal_repository_definition(repository: NativePaperRiskRepository) -> Non
             for name, value in actual.items()
         ):
             raise InvalidCommit("PAPER_JOURNAL_ORIGINAL_REPOSITORY_LAYOUT_CHANGED")
+    if _QUERY_DISPOSITIONS is not _QUERY_DISPOSITION_REGISTRY_ORIGINAL:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REGISTRY_REQUIRED")
+    for (
+        name,
+        fn,
+        code,
+        namespace,
+        closure,
+        cells,
+        defaults,
+        keywords,
+    ) in _QUERY_DISPOSITION_FUNCTIONS:
+        if (
+            globals().get(name) is not fn
+            or fn.__code__ is not code
+            or fn.__globals__ is not namespace
+            or fn.__closure__ is not closure
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), cells, strict=True)
+            )
+        ):
+            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_OPERATION_REQUIRED")
     own = object.__getattribute__(repository, "__dict__")
     for name, operation, code, globals_ in (
         *_NATIVE_PAPER_READ_ORIGINALS,

@@ -7,6 +7,7 @@ remain failures; this module does not assert stage READY or full recovery.
 from __future__ import annotations
 
 import asyncio
+import copy
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -25,8 +26,9 @@ from trader.adapters.paper.venue import PaperVenue
 from trader.execution.engine import ExecStatus
 from trader.risk import native_paper
 from trader.risk.memory_store import InvalidCommit
+from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos.paper import PaperRepository
-from trader.store.repos.paper_risk import PaperRiskEvent
+from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
 from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service import paper_protection_source as defining_reads
 from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
@@ -119,6 +121,34 @@ class _ReceiverObservation:
     scopes: list[object] = field(default_factory=list)
     budgets: list[bool] = field(default_factory=list)
     results: list[object] = field(default_factory=list)
+    captures: list[object] = field(default_factory=list)
+    dispositions: list[native_paper.PaperPrimaryQueryDisposition] = field(default_factory=list)
+
+    def capture(self, frame: FrameType) -> None:
+        captured = frame.f_locals["captured"]
+        if native_paper._QUERY_INPUTS.get(captured) is None or self.captures:
+            return
+        original = native_paper.native_paper_query_input_type()
+        cloned = copy.copy(captured)
+        with pytest.raises(InvalidCommit, match="PAPER_PRIMARY_UNISSUED_OR_RETIRED_CAPTURE"):
+            native_paper._check_native_paper_query(cloned, caller=frame.f_locals["caller"])
+        assert native_paper.native_paper_query_input_type() is original
+        assert (
+            native_paper._check_native_paper_query(
+                captured, caller=frame.f_locals["caller"], current=frame.f_locals["current"]
+            )
+            is captured
+        )
+        self.captures.append(captured)
+
+    def disposition(self, frame: FrameType) -> None:
+        key = frame.f_locals["key"]
+        observed = key.lifecycle.repository.primary_query_disposition(key)
+        assert observed is not None
+        assert observed.work_created
+        assert observed.body_error is None
+        assert observed.markers == ("ENTERED", "BODY_DONE", "COMMITTED", "RECEIPT")
+        self.dispositions.append(observed)
 
     def start(self, code: CodeType, frame: FrameType) -> None:
         venue = frame.f_locals["self"]
@@ -146,6 +176,7 @@ class _ReceiverObservation:
             self.source, scope.loan
         )
         paper = frame.f_locals["self"]
+        assert type(paper) is PaperRepository
         assert paper is loan.paper()
         writer = paper.owner._writer
         assert writer is not None
@@ -167,6 +198,8 @@ class _ReceiverObservation:
 @contextmanager
 def _observe_receiver_read(source: NativePaperFinancialSource) -> Iterator[_ReceiverObservation]:
     order, latest = PaperVenue.order_by_client_id, PaperRepository.latest
+    query_check = native_paper._check_native_paper_query
+    verified = source_module.NativePaperFinancialSource._primary_key_current_after_verified
     before = tuple(sys.monitoring.get_tool(index) for index in range(6))
     tool = next(index for index, owner in enumerate(before) if owner is None)
     seen = _ReceiverObservation(source)
@@ -175,6 +208,10 @@ def _observe_receiver_read(source: NativePaperFinancialSource) -> Iterator[_Rece
         frame = sys._getframe(1)
         if code is order.__code__:
             seen.start(code, frame)
+        elif code is query_check.__code__:
+            seen.capture(frame)
+        elif code is verified.__code__:
+            seen.disposition(frame)
         else:
             assert code is latest.__code__
             seen.latest(code, frame)
@@ -187,16 +224,21 @@ def _observe_receiver_read(source: NativePaperFinancialSource) -> Iterator[_Rece
             tool, order.__code__, sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
         )
         sys.monitoring.set_local_events(tool, latest.__code__, sys.monitoring.events.PY_START)
+        sys.monitoring.set_local_events(tool, query_check.__code__, sys.monitoring.events.PY_START)
+        sys.monitoring.set_local_events(tool, verified.__code__, sys.monitoring.events.PY_START)
         yield seen
     finally:
         sys.monitoring.set_local_events(tool, order.__code__, 0)
         sys.monitoring.set_local_events(tool, latest.__code__, 0)
+        sys.monitoring.set_local_events(tool, query_check.__code__, 0)
+        sys.monitoring.set_local_events(tool, verified.__code__, 0)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
         sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
         sys.monitoring.free_tool_id(tool)
         assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
         assert PaperVenue.order_by_client_id is order
         assert PaperRepository.latest is latest
+        assert native_paper._check_native_paper_query is query_check
 
 
 def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
@@ -235,6 +277,7 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
             assert len(seen.loans) == len(seen.results) == len(seen.scopes) == 1
             assert seen.budgets
             assert all(seen.budgets)
+            assert len(seen.captures) == len(seen.dispositions) == 1
             assert not defining_reads._RECEIVER_QUERIES
             assert not active.case.owner._works
             assert not active.case.paper._native_journal_sources
@@ -293,5 +336,21 @@ async def _assert_actual_query_publication(
             assert value.order_json == dict(current.orders)[key]
             assert current.dispatches == before.dispatches
             assert current.dispatch_states == before.dispatch_states
+            entry_rows = writer.query(
+                "SELECT payload_json FROM event_outbox WHERE kind=? "
+                "AND json_extract(payload_json,'$.operation')='ENTRY' "
+                "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
+                (PAPER_RISK_EVENT_KIND, value.dispatch_json),
+            )
+            assert len(entry_rows) == 1
+            assert type(entry_rows[0][0]) is str
+            entry = PaperRiskEvent.from_bytes(entry_rows[0][0].encode("ascii"))
+            assert entry.plan_origin_json is not None
+            for absent_or_alternate in (None, entry.plan_origin_json):
+                changed = value.model_copy(update={"plan_origin_json": absent_or_alternate})
+                with pytest.raises(
+                    AuditIntegrityError, match="PAPER_PRIMARY_QUERY_ORIGINAL_ORIGIN_REQUIRED"
+                ):
+                    journal._check_journal_binding(changed, query_served=served)
 
     await case.paper.owner.run(read)

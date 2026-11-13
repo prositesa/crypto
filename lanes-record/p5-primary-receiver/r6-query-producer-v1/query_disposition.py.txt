@@ -14,6 +14,7 @@ class PaperPrimaryQueryDisposition:
 class _QueryDisposition:
     captured: _NativePaperQueryInput
     members: tuple[object, ...]
+    lock: Lock
     markers: tuple[str, ...] = ()
     body_error: BaseException | None = None
     work: NativePaperWork | None = None
@@ -27,7 +28,7 @@ def _query_disposition_cell(repository: NativePaperRiskRepository, handle: objec
     cell = _QUERY_DISPOSITIONS.get(handle)
     if cell is None:
         return None
-    if type(cell) is not _QueryDisposition:
+    if type(cell) is not _QueryDisposition or type(cell.lock) is not Lock:
         raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REQUIRED")
     captured = cell.captured
     kind = native_paper_query_input_type()

@@ -9,7 +9,7 @@ E=Path(__file__).parent
 W=Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1')
 label=sys.argv[1]
 paths={p.relative_to(E/'candidate').as_posix():p for p in (E/'candidate').rglob('*.py')}
-if len(sys.argv)>2 and sys.argv[2]=='with-pps':
+if len(sys.argv)>2 and sys.argv[2] in {'with-pps','with-tests'}:
     name='src/trader/sys/service/paper_protection_source.py'
     paths[name]=E/'pps-receiver-candidate'/name
 pins={name:hashlib.sha256(p.read_bytes()).hexdigest() for name,p in paths.items()}
@@ -17,6 +17,11 @@ argv=['C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe','-I','-B','-m','mypy','--
 for name,p in paths.items():
     argv.extend(('--shadow-file',name,str(p)))
 argv.extend(paths)
+if len(sys.argv)>2 and sys.argv[2]=='with-tests':
+    tests=[E/'pps-receiver-candidate/tests/unit/service/test_native_paper_receiver_reads.py',E/'tests-candidate/tests/unit/service/test_native_paper_query_journal.py']
+    argv.extend(str(p) for p in tests)
+    paths.update({str(p.relative_to(E)):p for p in tests})
+    pins={name:hashlib.sha256(p.read_bytes()).hexdigest() for name,p in paths.items()}
 (E/(label+'_START.json')).write_text(json.dumps({'argv':argv,'cwd':str(W),'sha256':pins},indent=2)+'\n',encoding='utf-8')
 result=subprocess.run(argv,cwd=W,capture_output=True,check=False)
 after={name:hashlib.sha256(p.read_bytes()).hexdigest() for name,p in paths.items()}

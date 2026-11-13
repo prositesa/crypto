@@ -1554,6 +1554,15 @@ class PaperRepository:
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
         _PAPER_SYSTEM_RETURN(_native_system_return_owner(self), work, result)
         if (
+            type(result) is PaperDecisionCalculation
+            and result.after is None
+            and (
+                work._publication is not self._risk_publication  # noqa: SLF001 -- Actual original no-FULL return publication.
+                or work._cut is not self._financial_cut  # noqa: SLF001 -- Actual original no-FULL return financial cut.
+            )
+        ):
+            raise RepositoryError("PAPER_NATIVE_NO_EFFECT_RETURN_PUBLICATION_CHANGED")
+        if (
             type(result) is PaperJournalCalculation or type(result) is PaperObservedCalculation
         ) and result.applied:
             journal_receipt = self._native_commits.get(work)
@@ -2270,7 +2279,7 @@ class PaperRepository:
             or work._backend is not self._native_backend  # noqa: SLF001 -- Exact original native owner/work custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
-        work.check(caller=False)
+        prewrite_stale = NativePaperWork.check_prewrite(work)
         self._verify_native_owner()
         if work._kind is NativePaperWorkKind.SYSTEM:  # noqa: SLF001 -- Distinct issued no-order SYSTEM work.
             if (
@@ -2321,7 +2330,7 @@ class PaperRepository:
                     unit.answer.approval is not None or unit.answer.protection_approval is not None
                 )
             )
-        if executable:
+        if executable and not prewrite_stale:
             if type(configured) is not NativePaperConfigurationOwner:
                 raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
             deadline = work._deadline_ns  # noqa: SLF001
@@ -2347,6 +2356,12 @@ class PaperRepository:
                 or source.reservation_ledger != work._before.books[RiskBook.PAPER].ledger  # noqa: SLF001 -- Exact original native owner/work custody.
             ):
                 raise RepositoryConflictError("PAPER_NATIVE_CURRENT_ROOT_CHANGED")
+            if prewrite_stale or NativePaperWork.check_prewrite(work):
+                stale = NativePaperWork.stale_decision(work)
+                if self._fingerprint(writer) != before:
+                    raise RepositoryConflictError("PAPER_NATIVE_NO_EFFECT_STALE_WRITER_CHANGED")
+                work._publication, work._cut = current, cut  # noqa: SLF001 -- Same actual Writer return, with no transaction/FULL/receipt.
+                return stale
             if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001 -- Actual immutable issued kind.
                 work._issued()  # noqa: SLF001 -- Validate original registered clock cut before calculation.
                 expiry = work._capture.expiry  # noqa: SLF001
@@ -2554,7 +2569,7 @@ class PaperRepository:
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
-        if executable:
+        if executable and not NativePaperWork.check_returned(work, result, caller=False):
             if type(configured) is not NativePaperConfigurationOwner:
                 raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
             deadline = work._deadline_ns  # noqa: SLF001

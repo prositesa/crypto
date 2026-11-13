@@ -2021,6 +2021,9 @@ class NativePaperBackend:
     def check_metadata(self) -> None:
         if type(self) is not NativePaperBackend:
             raise InvalidCommit("actual original native PAPER backend required")
+        _require_native_paper_system_execution(
+            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_system_execution_current"
+        )
         self._issuer.canonical()
         self._issuer._authenticate(self._source, self, _OriginCheck.CURRENT)  # noqa: SLF001 -- Actual closed native issuance registry.
         if (
@@ -2114,8 +2117,11 @@ class NativePaperBackend:
             raise InvalidCommit("issued native PAPER work required before Writer observation")
         if work._backend is not self or work._owner._store is not self:  # noqa: SLF001 -- Exact registered work/backend joins before any native callback.
             raise InvalidCommit("native PAPER work belongs to another backend")
-        work.check(caller=False)
         self.check_metadata()
+        if type(work) is NativePaperWork:
+            NativePaperWork.check_prewrite(work)
+        else:
+            work.check(caller=False)
         self._verify()
         result = self._publish(work)
         self._verify()
@@ -2465,7 +2471,15 @@ def _make_system_execution_originals() -> tuple[
             "_protection_risk_operation",
         }
     )
-    for kind in (NativePaperWork, _WorkCapture):
+    for kind in (
+        NativePaperWork,
+        _WorkCapture,
+        _NativePaperMetadataStale,
+        PaperDecisionCalculation,
+        Stale,
+        _Root,
+        NativePaperRiskRepository,
+    ):
         vars(copyreg)["_slotnames"](kind)
     classes = tuple(
         (
@@ -2478,8 +2492,36 @@ def _make_system_execution_originals() -> tuple[
                 if type(fn) is FunctionType
             ),
         )
-        for kind in (NativePaperWork, _WorkCapture)
+        for kind in (
+            NativePaperWork,
+            _WorkCapture,
+            _NativePaperMetadataStale,
+            PaperDecisionCalculation,
+            Stale,
+            _Root,
+            NativePaperRiskRepository,
+        )
     )
+    metadata_aliases = tuple(
+        (name, namespace[name])
+        for name in (
+            "_Root",
+            "InvalidCommit",
+            "NativePaperWorkKind",
+            "RiskBook",
+            "MemoryRiskRepository",
+            "_NATIVE_PAPER_WORK_SEAL",
+        )
+    )
+    native_current = NativePaperRiskRepository.__dict__["_current"]
+    native_current_function = native_current.__func__
+    native_current_code = native_current_function.__code__
+    native_current_globals = native_current_function.__globals__
+    metadata_current = MemoryRiskRepository.__dict__["_current"]
+    metadata_current_function = metadata_current.__func__
+    metadata_current_code = metadata_current_function.__code__
+    metadata_current_globals = metadata_current_function.__globals__
+    metadata_stamp = metadata_current_globals["AdmissionStamp"]
     native_ident = _SYSTEM_NATIVE_IDENT
     thread = _SYSTEM_CURRENT_THREAD
     thread_active = thread.__globals__.get("_active")
@@ -2498,6 +2540,14 @@ def _make_system_execution_originals() -> tuple[
                 )
                 for kind, mro, slots, functions in classes
             )
+            or any(namespace.get(name) is not value for name, value in metadata_aliases)
+            or NativePaperRiskRepository.__dict__.get("_current") is not native_current
+            or native_current_function.__code__ is not native_current_code
+            or native_current_function.__globals__ is not native_current_globals
+            or MemoryRiskRepository.__dict__.get("_current") is not metadata_current
+            or metadata_current_globals.get("AdmissionStamp") is not metadata_stamp
+            or metadata_current_function.__code__ is not metadata_current_code
+            or metadata_current_function.__globals__ is not metadata_current_globals
             or namespace.get("_SYSTEM_WORK") is not context
             or type(context) is not ContextVar
             or namespace.get("_SYSTEM_CONTEXT_GET") is not ContextVar.get
@@ -2887,6 +2937,16 @@ def _make_operating_runtime_declaration() -> tuple[
 del _make_operating_runtime_declaration
 
 
+class _NativePaperMetadataStale(InvalidCommit):
+    """The original pre-write guard refused only a metadata successor; no write grant."""
+
+    __slots__ = ("capture", "current", "work")
+
+    def __init__(self, work: NativePaperWork, current: _Root) -> None:
+        super().__init__("native PAPER original decision metadata changed before write")
+        self.work, self.capture, self.current = work, work._capture, current  # noqa: SLF001 -- Original guard binds exact issued Work/capture.
+
+
 class NativePaperWork:
     """One actual caller Task/root operation, strongly retained by its native job."""
 
@@ -3090,6 +3150,13 @@ class NativePaperWork:
     def _issued(self) -> None:
         if type(self) is not NativePaperWork:
             raise InvalidCommit("issued native PAPER exact work required")
+        own = object.__getattribute__(self, "__dict__")
+        if any(
+            name in own
+            for name, operation in vars(NativePaperWork).items()
+            if type(operation) is FunctionType
+        ):
+            raise InvalidCommit("native PAPER original work operation shadowed")
         captured = self._capture
         if type(captured) is not _WorkCapture:
             raise InvalidCommit("issued native PAPER immutable capture required")
@@ -3355,8 +3422,9 @@ class NativePaperWork:
             raise InvalidCommit("native PAPER source read is not a decision")
         return TypeAdapter(PreparedDecision).validate_json(self._unit_json, strict=True)
 
-    def check(self, *, caller: bool) -> None:
-        self._issued()
+    def _check_lifetime(self, *, caller: bool) -> _Root:
+        _system_execution_originals()
+        NativePaperWork._issued(self)
         if self._kind is NativePaperWorkKind.ENTRY:
             self.entry(caller=caller)
         if self._kind is NativePaperWorkKind.JOURNAL:
@@ -3379,22 +3447,6 @@ class NativePaperWork:
             or owner._clock_controller is not self._controller  # noqa: SLF001 -- Exact original native owner/work custody.
             or self._controller._clock is not self._clock  # noqa: SLF001 -- Exact original native owner/work custody.
             or (self._kind is NativePaperWorkKind.READ and self._accounted_root is not None)
-            or (
-                (current := owner._capture_root())  # noqa: SLF001 -- One original root lookup, after the original lifetime checks.
-                is not (self._before if self._accounted_root is None else self._accounted_root)
-                and (
-                    self._kind is not NativePaperWorkKind.READ
-                    or type(current) is not _Root
-                    or type(self._before) is not _Root
-                    or type(current.head) is not str
-                    or type(self._before.head) is not str
-                    or current.head != self._before.head
-                    or current.books is not self._before.books
-                    or current.receipts is not self._before.receipts
-                    or current.contexts is not self._before.contexts
-                    or current.records is not self._before.records
-                )
-            )
             or (caller and asyncio.current_task() is not self._task)
         ):
             raise InvalidCommit("native PAPER operation lifetime/root/task changed")
@@ -3419,6 +3471,123 @@ class NativePaperWork:
             and self._controller._clock.monotonic_ns() >= self._deadline_ns  # noqa: SLF001 -- Original retained owner/Clock.
         ):
             raise InvalidCommit("native PAPER original observation horizon expired")
+
+        return owner._capture_root()  # noqa: SLF001 -- Read the current Root only after full lifetime/horizon checks.
+
+    def _metadata_stale(self, current: _Root) -> bool:
+        before = self._capture.before
+        return (
+            self._capture.kind is NativePaperWorkKind.DECISION
+            and self._capture.deadline_ns is not None
+            and self._accounted_root is None
+            and self._physical_commit is None
+            and type(current) is _Root
+            and type(before) is _Root
+            and current is not before
+            and type(current.head) is str
+            and type(before.head) is str
+            and current.head == before.head
+            and current.books is before.books
+            and current.receipts is before.receipts
+            and current.contexts is before.contexts
+            and current.records is before.records
+            and current.clock is before.clock
+        )
+
+    def check(self, *, caller: bool) -> None:
+        _system_execution_originals()
+        NativePaperWork._issued(self)
+        current = NativePaperWork._check_lifetime(self, caller=caller)
+        if current is not (
+            self._before if self._accounted_root is None else self._accounted_root
+        ) and (
+            self._kind is not NativePaperWorkKind.READ
+            or type(current) is not _Root
+            or type(self._before) is not _Root
+            or type(current.head) is not str
+            or type(self._before.head) is not str
+            or current.head != self._before.head
+            or current.books is not self._before.books
+            or current.receipts is not self._before.receipts
+            or current.contexts is not self._before.contexts
+            or current.records is not self._before.records
+        ):
+            if NativePaperWork._metadata_stale(self, current):
+                raise _NativePaperMetadataStale(self, current)
+            raise InvalidCommit("native PAPER operation lifetime/root/task changed")
+
+    def check_prewrite(self) -> bool:
+        """Select only a no-effect Writer return after an actual strict guard refusal."""
+        _system_execution_originals()
+        NativePaperWork._issued(self)
+        try:
+            NativePaperWork.check(self, caller=False)
+        except _NativePaperMetadataStale as refusal:
+            if (
+                type(refusal) is not _NativePaperMetadataStale
+                or refusal.work is not self
+                or refusal.capture is not self._capture
+                or not NativePaperWork._metadata_stale(self, refusal.current)
+                or not NativePaperWork._metadata_stale(
+                    self, NativePaperWork._check_lifetime(self, caller=False)
+                )
+                or self._physical_result is not None
+                or self._publication is not None
+                or self._cut is not None
+            ):
+                raise InvalidCommit(
+                    "native PAPER original pre-write metadata refusal required"
+                ) from refusal
+            return True
+        return False
+
+    def stale_decision(self) -> PaperDecisionCalculation:
+        """Construct DATA only inside the original owned Writer's no-effect branch."""
+        _system_execution_originals()
+        NativePaperWork._issued(self)
+        current = NativePaperWork._check_lifetime(self, caller=False)
+        if (
+            not NativePaperWork._metadata_stale(self, current)
+            or self._physical_result is not None
+            or self._publication is not None
+            or self._cut is not None
+        ):
+            raise InvalidCommit("native PAPER unchanged pre-write metadata refusal required")
+        return PaperDecisionCalculation(
+            self._capture.before,
+            None,
+            Stale(self._owner._current(current, RiskBook.PAPER)),  # noqa: SLF001 -- Original current-stamp supplier authenticated in the same census.
+            None,
+        )
+
+    def check_returned(
+        self, result: NativePaperPublicationResult | NativePaperSourceV2, *, caller: bool
+    ) -> bool:
+        """Authenticate an actual Store return; never grants permission to write."""
+        _system_execution_originals()
+        NativePaperWork._issued(self)
+        self._backend.check_metadata()
+        self._backend._returned(self, result)  # noqa: SLF001 -- Authenticate actual Store return before accepting result DATA.
+        try:
+            NativePaperWork.check(self, caller=caller)
+        except _NativePaperMetadataStale:
+            if (
+                self._capture.kind is not NativePaperWorkKind.DECISION
+                or type(result) is not PaperDecisionCalculation
+                or self._physical_result is not result
+                or result.before is not self._capture.before
+                or result.after is not None
+                or result.step is not None
+                or type(result.result) is not Stale
+                or self._physical_commit is not None
+                or self._accounted_root is not None
+                or not NativePaperWork._metadata_stale(
+                    self, NativePaperWork._check_lifetime(self, caller=caller)
+                )
+            ):
+                raise InvalidCommit("native PAPER actual no-effect Stale return required") from None
+            return True
+        return False
 
 
 class NativePaperRiskRepository:
@@ -3966,9 +4135,10 @@ class NativePaperRiskRepository:
             result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
             work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
             backend._returned(work, result)  # noqa: SLF001 -- Original registered work/physical Store proof.
-            work.check(caller=True)
+            metadata_stale = NativePaperWork.check_returned(work, result, caller=True)
             publisher.check(self)
-            self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+            if not metadata_stale:
+                self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
             if (
                 type(result) is not PaperDecisionCalculation
                 or result.before is not work._capture.before  # noqa: SLF001 -- Same immutable issued predecessor.

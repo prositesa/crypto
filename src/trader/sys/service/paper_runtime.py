@@ -773,7 +773,6 @@ class NativePaperRuntime:
                 ),
                 work=work,
             )
-            work.check(caller=True)
             if not isinstance(
                 result,
                 PaperDecisionCalculation
@@ -785,6 +784,7 @@ class NativePaperRuntime:
                 | PaperSystemCalculation,
             ):
                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
+            NativePaperWork.check_returned(work, result, caller=True)
         except BaseException:
             self._revoke_exposure()
             self._begin_retirement()

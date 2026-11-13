@@ -42,6 +42,7 @@ from tests.unit.service.test_brain_current_status import (
     retire_current_from_native,
     startup_data,
 )
+from trader_domain.brain_wire import BrainReason
 from trader_domain.clock import ManualClock
 from trader_safebox.attestd import accounts as context_owner
 from trader_safebox.attestd import helper_client as transport
@@ -939,7 +940,7 @@ def test_actual_core_denial_after_native_cleanup_retires_only_original_current_d
                     report = retire_current_from_native(value, check, encoded, stdout, stderr)
                     assert report.signed_in is None
                     assert report.reason is not None
-                    assert report.reason.value == "CLI_ERROR"
+                    assert report.reason is BrainReason.CLI_ERROR
                     assert not value.runtime._current_status_pending
                     assert not value.runtime._current_status_exchanges
                     assert not value.path.exists()
@@ -1005,6 +1006,9 @@ def test_actual_core_preflight_denial_cancels_eligibility_without_root_launch(
                         value, check, encode_status_reply_v2(result.metadata), b"", b""
                     )
                     assert report.signed_in is None
+                    assert report.version_ok is None
+                    assert report.auth_method is None
+                    assert report.reason is BrainReason.CLI_ERROR
                     assert not value.runtime._current_status_pending
                     assert not value.runtime._current_status_exchanges
                     assert not value.runtime._status_completed

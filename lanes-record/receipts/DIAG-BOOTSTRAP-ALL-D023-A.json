@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-bootstrap-all-d023-a",
+ "label": "DIAG-BOOTSTRAP-ALL-D023-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-BOOTSTRAP-ALL-D023-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T04:32:06Z",
+  "head": "d023d7e6f12d96c3966f1dff2d2d135d27e69cc2",
+  "tree": "b5a28ceda027eb1fb95d32e5e35241813bb14c70",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "7ad47a26b337832ed03c59493ceb0028fdacc44c56ef2b92f93214d87c915659"
+ },
+ "after": {
+  "utc": "2026-11-13T04:33:09Z",
+  "head": "d023d7e6f12d96c3966f1dff2d2d135d27e69cc2",
+  "tree": "b5a28ceda027eb1fb95d32e5e35241813bb14c70",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "7ad47a26b337832ed03c59493ceb0028fdacc44c56ef2b92f93214d87c915659"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-BOOTSTRAP-ALL-D023-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

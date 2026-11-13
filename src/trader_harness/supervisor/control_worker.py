@@ -33,7 +33,9 @@ from trader_domain.brain_wire import (
     AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountStatusCheckV1,
+    AccountStatusCheckV2,
     AccountStatusReportV1,
+    AccountStatusReportV2,
     DeviceCode,
     LinkFrame,
     LinkVerb,
@@ -251,6 +253,12 @@ class StatusTransport(Protocol):
     async def check(self, check: AccountStatusCheckV1) -> AccountStatusReportV1: ...
 
 
+class CurrentStatusTransport(Protocol):
+    """Composition/test transport seam, never kernel or native cleanup authority."""
+
+    async def check_current(self, check: AccountStatusCheckV2) -> AccountStatusReportV2: ...
+
+
 class AccountOperationTransport(Protocol):
     async def execute(self, request: AccountOperationRequestV1) -> AccountOperationReportV1: ...
     async def cancel(self, operation_id: str) -> None: ...
@@ -455,6 +463,14 @@ class _AccountLookup:
     report: AccountOperationLookupReportV1 | None = None
 
 
+@dataclass(slots=True)
+class _CurrentStatus:
+    check: AccountStatusCheckV2
+    task: asyncio.Task[AccountStatusReportV2]
+    report: AccountStatusReportV2 | None = None
+    sent: bool = False
+
+
 class ControlWorker:
     """One session's sign-in consumer; the existing session remains the sole pump."""
 
@@ -468,6 +484,7 @@ class ControlWorker:
         transport: SignInTransport | None = None,
         status_transport: StatusTransport | None = None,
         operation_transport: AccountOperationTransport | None = None,
+        current_status_transport: CurrentStatusTransport | None = None,
     ) -> None:
         if type(session) is not InvocationSession or type(spec) is not ProviderSpec:
             raise ControlWorkerError("native_control_session_required")
@@ -516,6 +533,11 @@ class ControlWorker:
                 cancel_timeout_ms=cancel_timeout_ms,
             )
         )
+        self._current_status_transport: CurrentStatusTransport | None = current_status_transport
+        if current_status_transport is None and type(self._status_transport) is AccountStatusClient:
+            self._current_status_transport = self._status_transport
+        self._current_status: _CurrentStatus | None = None
+        self._current_seen: set[str] = set()
         self._operation_start_nonce = hello.start_nonce
         self._operation: _AccountOperation | None = None
         self._operation_debt = False
@@ -548,6 +570,9 @@ class ControlWorker:
                         tasks.add(pair.event)
                 if pair is not None and pair.status is not None:
                     tasks.add(pair.status)
+                current = self._current_status
+                if current is not None and not current.task.done():
+                    tasks.add(current.task)
                 if self._operation is not None and not self._operation.task.done():
                     tasks.add(self._operation.task)
                 elif self._operation is not None and not self._control_ready():
@@ -568,6 +593,7 @@ class ControlWorker:
                     self._next = asyncio.create_task(self._session.next_control())
                 await self._advance_operation()
                 await self._advance_lookup()
+                await self._advance_current_status()
                 await self._advance()
                 done.clear()
                 tasks.clear()
@@ -686,7 +712,10 @@ class ControlWorker:
         except (ValueError, TypeError):
             raise ControlWorkerError("core_control_refused") from None
         if frame.verb is LinkVerb.SIGNIN_START and type(body) is SignInStart:
-            if self._operation is not None or self._operation_debt:
+            if (
+                self._operation is not None or self._operation_debt
+                or self._current_status is not None
+            ):
                 self.last_refusal = "account_operation_busy_or_unconfirmed"
                 return
             if self._status_debt:
@@ -747,6 +776,7 @@ class ControlWorker:
             control.provider_id != self._spec.provider
             or control.session_start_nonce != self._operation_start_nonce
             or self._lookup is not None
+            or self._current_status is not None
             or self._stop.is_set()
         ):
             self.last_refusal = "account_metadata_session_or_busy_refused"
@@ -807,7 +837,7 @@ class ControlWorker:
             self._lookup = None
 
     def _operation_cleanup_held(self) -> bool:
-        return self._operation_debt or self._status_debt
+        return self._operation_debt or self._status_debt or self._current_status is not None
 
     async def _operation_control(
         self, body: AccountOperationRequestV1 | AccountOperationCancelV1
@@ -909,7 +939,9 @@ class ControlWorker:
             self._operation = None
 
     async def _account_control(self, verb: LinkVerb, body: object) -> None:
-        if verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountStatusCheckV1:
+        if verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountStatusCheckV2:
+            self._begin_current_status(body)
+        elif verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountStatusCheckV1:
             pair = self._pair
             if (
                 pair is None
@@ -932,6 +964,8 @@ class ControlWorker:
             # Core already revoked its local status/canary admission. Root has no
             # genuine LOGOUT context yet: no credential success/ack is invented.
             self.last_refusal = "logout_producer_held"
+            if self._current_status is not None and self._current_status.check.account_id == body.account_id:
+                await self._retire_current_status()
             if self._pair is not None and self._pair.account_id == body.account_id:
                 await self._retire_status(self._pair)
                 try:
@@ -1153,20 +1187,120 @@ class ControlWorker:
         self._pair = None
 
     async def aclose(self) -> None:
-        if self._closed:
-            return
+        primary: BaseException | None = None
         try:
-            await self._retire_lookup()
-            await self._retire_operation()
+            if self._closed:
+                return
+            try:
+                await self._retire_lookup()
+                await self._retire_operation()
+            finally:
+                try:
+                    if self._pair is not None:
+                        await self._retire_status(self._pair)
+                    await self._close_pair()
+                    if self._next is not None:
+                        self._next.cancel()
+                        await asyncio.gather(self._next, return_exceptions=True)
+                        self._next = None
+                    self._closed = self._lookup is None
+                finally:
+                    await self._session.aclose()
+        except BaseException as error:
+            primary = error
+            raise
         finally:
             try:
-                if self._pair is not None:
-                    await self._retire_status(self._pair)
-                await self._close_pair()
-                if self._next is not None:
-                    self._next.cancel()
-                    await asyncio.gather(self._next, return_exceptions=True)
-                    self._next = None
-                self._closed = self._lookup is None
+                await self._retire_current_status()
+            except BaseException as secondary:
+                if primary is None:
+                    raise
+                primary.add_note("CURRENT_STATUS_CLOSE_SECONDARY:" + type(secondary).__name__)
             finally:
-                await self._session.aclose()
+                if self._current_status is not None:
+                    self._closed = False
+
+
+    def _begin_current_status(self, check: AccountStatusCheckV2) -> None:
+        if (
+            self._stop.is_set() or self._closed or self._pair is not None
+            or self._operation is not None or self._lookup is not None
+            or self._operation_debt or self._status_debt or self._current_status is not None
+            or check.operation_id in self._current_seen
+            or self._current_status_transport is None
+        ):
+            self.last_refusal = "current_status_busy_or_unconfirmed"
+            return
+        native = AccountStatusCheckV2.model_validate(
+            {name: getattr(check, name) for name in AccountStatusCheckV2.model_fields}, strict=True
+        )
+        # Reserve this actual operation before the owned task can run/await.
+        self._current_seen.add(native.operation_id)
+        self._current_status = _CurrentStatus(
+            native, asyncio.create_task(self._current_status_transport.check_current(native))
+        )
+
+    def _current_report(self, row: _CurrentStatus) -> AccountStatusReportV2 | None:
+        if row.report is None:
+            if not row.task.done():
+                return None
+            try:
+                report = row.task.result()
+            except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
+                self._status_debt = True
+                self.last_refusal = "current_status_cleanup_unconfirmed"
+                return None
+            if type(report) is not AccountStatusReportV2:
+                self._status_debt = True
+                raise ControlWorkerError("current_status_result_refused")
+            row.report = AccountStatusReportV2.model_validate(
+                {name: getattr(report, name) for name in AccountStatusReportV2.model_fields}, strict=True
+            )
+        report = row.report
+        hello = self._session._hello  # noqa: SLF001 -- Original captured native session, not IPC-selected identity.
+        if (
+            (report.provider_id, report.account_id, report.operation_id, report.context_sha256)
+            != (self._spec.provider, row.check.account_id, row.check.operation_id, row.check.context_sha256)
+            or (report.cli_version, report.tree_sha256)
+            != (self._spec.version_pin, self._spec.tree_sha256)
+            or hello.start_nonce != self._operation_start_nonce
+        ):
+            self._status_debt = True
+            raise ControlWorkerError("current_status_result_correlation_refused")
+        return report
+
+    async def _advance_current_status(self) -> None:
+        row = self._current_status
+        if row is None or self._status_debt or self._stop.is_set() or self._control_ready():
+            return
+        report = self._current_report(row)
+        if report is None:
+            return
+        if self._current_status is not row or self._control_ready() or self._stop.is_set():
+            return
+        if not row.sent:
+            await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
+            row.sent = True
+        if self._current_status is not row or self._control_ready() or self._stop.is_set():
+            return
+        # The native transport returns only after its actual terminal+EOF/cleanup.
+        # Core independently accepts/denies this original operation's live receipt.
+        self._current_status = None
+
+    async def _retire_current_status(self) -> None:
+        row = self._current_status
+        if row is None:
+            return
+        if not row.task.done():
+            self._status_debt = True
+            row.task.cancel()
+        if not await self._retire_task(row.task, self._cancel_s):
+            self._status_debt = True
+        if row.task.cancelled() or (row.task.done() and row.task.exception() is not None):
+            self._status_debt = True
+        if self._status_debt:
+            self.last_refusal = "current_status_cleanup_unconfirmed"
+            raise ControlWorkerError("current_status_cleanup_unconfirmed")
+        self._current_report(row)
+        if self._current_status is row:
+            self._current_status = None

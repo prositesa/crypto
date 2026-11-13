@@ -6,21 +6,36 @@ work board. No Phase5 acceptance, runtime readiness or deployment is claimed by 
 pass or merge. Every exit item below remains OPEN until its actual required evidence is joined.
 
 Current source carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181),
-`claude/p5-primary-receiver`. The QUERY nine-source/three-new-test WIP is integrated from
-manifest `4053ccb508b66faab23ca27e211a2c84176733bd1373159dba6bf1d68c7f4801`;
-static/Mypy12 passed and bounded source review closed9/open0 (`2c7d77aa`). Current integrated source23c pre-gate passed0/207, with all2587 metadata/2586 public raw files held; runtime architecture/new controls and final dependency acceptance remain pending.
-V2/E2/protection completion is not delivered and VERIFY debts remain pending. The original
-prewrite diagnostic used source6c8f72aba09a31599db24141aa701f6645e18515. The actual
-ab579 Linux diagnostic ended RED1/PASS1/CLEAN: the genuine no-op expiry control passed;
-the original receiver still failed before Writer/FULL on a metadata-only DECISION Root change.
-The four-file prewrite no-effect Stale repair has independent source review CLOSED1/OPEN0
-and static checks PASS; current frozen pre-gate passed (0,207 affected paths). Actual Linux diagnostic then failed both cases (0 passed, clean source); the new control used an unsupported native-quality producer on candles/session DATA, and the original receiver still returned CALC_FAILURE with cause not yet established. Test-only correction and bounded original-exception diagnosis are next. Result SHA256 `c58abfa8fb00190601882eccb6dab41f3d748967505ea25b660927f331125f96`. Strict stale-write
-refusal, actual-return authority and original bounded recollection remain required. QUERY source review is closed; runtime, V2 completion and full acceptance remain OPEN. These are bounded source/results, not phase acceptance.
-Evidence: `.cache/p6-full-closure/native-execution-prerequisites-20261107/`
+`claude/p5-primary-receiver`. QUERY nine-source/three-test delivery is integrated
+(manifest `4053ccb5`, source review closed9/open0 `2c7d77aa`). Pure V2 E2/H1 DATA
+codec/derive/check is integrated with source review closed2/open0 `d544044a`;
+original V1 remains held. Actual V2 same-FULL completion/replay and PROTECT completion
+are not delivered. Source `65e6ae90` pre-gate passed0/207 with all2588 metadata and
+2587 public raw files held (`9256752c`). Its first V2 MODEL, QUERY DATA and affected
+architecture Linux measurement is active without a terminal result.
+
+Actual `DIAG-FUNDING-65E-A` ended RED2/0PASS/CLEAN (`17d28d88`). The original
+DECISION refused before Writer after a clock snapshot publication, with the financial
+graph, executable Clock and controller unchanged. A closed original-controller
+publication provenance repair is being implemented; no equality, deadline or strict
+write guard is waived. The genuine Stale control reached actual no-FULL/census and a
+recollected FULL receipt, then failed collection; its collection cause remains unknown.
+Earlier genuine no-op expiry and harness-only first-error passes are retained without
+repetition. All earlier RED results and setup repairs remain in the existing evidence.
+
+The actual ten-input native test-container prerequisite completed (`628e1138`, joined
+`7addbbae`, handover `284e5571`). The original resolver caller has Root source review
+closed (`19c28a51`), exact installed bytes `f3a0f927`, binding `a18c024c` and ACK
+`53c6378a`. A fresh process census and one original resolver attempt are next; no
+resolver intent or native request has been created. Joined runner IDs remain retained
+DATA until the original resolver reopens/flocks/fstats them. Native resolution,
+dependency adoption, HTTP cleanup and full phase acceptance remain OPEN. Original
+C186 interrupted outcome remains UNKNOWN and must never be replayed.
+
+Evidence remains under `.cache/p6-full-closure/native-execution-prerequisites-20261107/`
 `native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/`
-`work-lifetime-refusal-v1/market-child/expiry-outcome/`; actual result SHA256
-`1f993dd58b8408ab03fa3f5c0433f205e6683bc5f2c46d0b50bd84ceb96b682d`,
-review `c567a9aefe3c8a92c5b5275bc94de0cb64557821539313bce48770ef1d33f5b7`.
+`work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/`.
+HANDOFF records the exact current owner and next step.
 
 Sources: `docs/ARCHITECTURE.md` AR-P-05 (owner of the exit names), AR-DEMO-02 (the SIM cases),
 the Phase 5 plan `.cache/p5-design/PLAN.md` (tasks E0-E19, hardening H1-H5, verifier V,
@@ -130,7 +145,7 @@ The actual GitHub state receipt is `expiry-outcome/prewrite-stale-repair-v1/CURR
 
 ## 4. Remaining implementation and acceptance
 
-Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics pass; integrated review and model runtime are pending. Original V1 bytes remain held around one insertion. Actual same-FULL writer/replay routing/uniqueness and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
+Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics and bounded integrated source review pass; first model runtime is active without a terminal result. Original V1 bytes remain held around one insertion. Actual same-FULL writer/replay routing/uniqueness and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
 
 Sources and bounded checks now exist for recovery, admin/runtime composition, PAPER intake,
 protection and campaigns. The former "Not started" paragraph is historical, not current.

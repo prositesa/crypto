@@ -18,6 +18,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_primary_effect_receiver as receiver_cases
+from tests.unit.service import test_native_paper_primary_observed as observed_cases
 from tests.unit.store.test_paper_primary_effect_completion import synthetic_verify_order_discharge
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import paper_database_settings
@@ -33,7 +34,7 @@ from trader.store.repos.paper_risk import (
     primary_effect_debt,
 )
 from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import SystemClock
 from trader_domain.paper_financial import decode_financial
 from trader_domain.paper_ports import PaperTransition
@@ -477,5 +478,98 @@ def test_rebuild_budget_covers_original_ram_only_paths(
         assert caught.value is error
         assert paper._rebuild(writer, chain, start, stop) == expected
         assert len(chain.revisions) == count
+
+    paper.owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+@pytest.mark.parametrize("target", ["first", "middle", "last", "absent"])
+def test_observed_ancestry_budget_scans_past_earlier_candidate_and_retries(
+    original_paper: PaperRepository, target: str
+) -> None:
+    """Audited PUBLIC history plus MODEL selector DATA; no native reception/READY grant.
+
+    Removing the per-revision check cannot stop at the second revision. Returning
+    the first match early also misses that cut in the first-target case.
+    """
+    paper = original_paper
+    cut = decode_financial(native_source().cut_json.encode("ascii"))
+    state = cut.states[0]
+    _root, machine, record, order = observed_cases._model_sent_prefix()
+    assert record.scope == state.scope
+    _evidence, origin_text = observed_cases._model_received_scalar(
+        machine, record, order, order.quantity, order.quantity, 0
+    )
+    origin = loads_strict(origin_text.encode("ascii"))
+    assert isinstance(origin, dict)
+    genesis = PaperTransition(
+        format_version=1,
+        scope=state.scope,
+        operation_id="PUBLIC-SELECTOR-GENESIS",
+        operation="GENESIS",
+        input_digest="0" * 64,
+        expected_revision=0,
+        utc_ns=cut.inputs.utc_ns,
+        state=state,
+        orders=(),
+        fills=(),
+        events=(),
+        wire_fault="NONE",
+        reply_kind="NONE",
+        reply_json="null",
+    )
+
+    def exercise(writer: WriterConnection) -> None:
+        for revision in range(3):
+            transition = (
+                genesis
+                if revision == 0
+                else PaperTransition.model_validate(
+                    {
+                        **{name: getattr(genesis, name) for name in PaperTransition.model_fields},
+                        "operation": "MARKET",
+                        "operation_id": f"PUBLIC-SELECTOR-{revision}",
+                        "expected_revision": revision,
+                        "utc_ns": genesis.utc_ns + revision,
+                    },
+                    strict=True,
+                )
+            )
+            with writer.transaction():
+                paper._commit_pending(writer, transition)
+        paper._sync(writer, (state.scope,))
+        chain = next(iter(paper._chains.values()))
+        assert len(chain.revisions) == 3
+        index = {"first": 0, "middle": 1, "last": 2}.get(target)
+        selected = None if index is None else paper._saved_at(writer, chain, index)
+        event_id = "0" * 64 if selected is None else selected.event_id
+        payload = {
+            "plan_origin_json": canonical_bytes(origin | {"transition_event_id": event_id}).decode(
+                "ascii"
+            )
+        }
+        before = read_events(writer, after=0, limit=MAX_EVENT_BATCH)
+        error = _BudgetCutError("second ancestry revision")
+        fired = False
+
+        def budget() -> None:
+            nonlocal fired
+            frame = _frame(PaperRepository._primary_observed_saved.__code__)
+            if frame is not None and frame.f_locals.get("index") == 1:
+                fired = True
+                raise error
+
+        with pytest.raises(_BudgetCutError) as caught, writer.read_budget(budget):
+            paper._primary_observed_saved(writer, payload)
+        assert fired
+        assert caught.value is error
+        if selected is None:
+            with pytest.raises(
+                AuditIntegrityError, match="PAPER_PRIMARY_OBSERVED_TRANSITION_ANCESTRY_REQUIRED"
+            ):
+                paper._primary_observed_saved(writer, payload)
+        else:
+            assert paper._primary_observed_saved(writer, payload) == selected
+        assert read_events(writer, after=0, limit=MAX_EVENT_BATCH) == before
+        assert len(chain.revisions) == 3
 
     paper.owner.call(exercise, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)

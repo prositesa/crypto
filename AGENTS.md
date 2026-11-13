@@ -1640,3 +1640,6 @@ failed patches and do not claim incomplete producer wiring is runnable.
 
 
 2026-11-13 strict nested fixture identity: When copying a strict validated Pydantic fact with nested exact dataclass fields, carry the existing typed field objects into model_validate(strict=True), not model_dump() dictionaries. Check the nested field contract before a fixture is submitted. Preserve the first real validation failure and rerun only the previously unexecuted cases; never weaken strictness or replace original product facts.
+
+
+2026-11-13 R6 ancestry selection: A replay selector over an in-memory revision history must check the original Writer read budget on every revision, including after an earlier match. Preserve the complete scan and exact-one-match refusal; a first-match shortcut is not equivalent. Causal cancellation controls must cover early, middle, last and absent targets using actual audited PUBLIC history and the original Writer, without upgrading MODEL selector data into native reception authority.

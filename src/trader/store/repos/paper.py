@@ -2790,11 +2790,11 @@ class PaperRepository:
         chain = self._chains.get(_scope(record.scope))
         if chain is None:
             raise AuditIntegrityError("PAPER_PRIMARY_OBSERVED_SCOPE_HISTORY_REQUIRED")
-        matches = tuple(
-            index
-            for index, revision in enumerate(chain.revisions)
-            if revision.event_id == origin["transition_event_id"]
-        )
+        matches: list[int] = []
+        for index, revision in enumerate(chain.revisions):
+            writer.check_read_budget()
+            if revision.event_id == origin["transition_event_id"]:
+                matches.append(index)
         if len(matches) != 1:
             raise AuditIntegrityError("PAPER_PRIMARY_OBSERVED_TRANSITION_ANCESTRY_REQUIRED")
         return self._saved_at(writer, chain, matches[0])

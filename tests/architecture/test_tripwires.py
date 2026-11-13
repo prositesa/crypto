@@ -3604,6 +3604,45 @@ def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> Non
         _assert_si7_local_sql_context(changed)
 
 
+def _assert_l12_closed_vocabulary_bindings(
+    prelude: ast.Module, security: ast.Module, owner: ast.ClassDef
+) -> None:
+    closed_names = {"StrEnum", "WriteMethod"}
+    for tree, expected_imports in (
+        (prelude, [(0, "enum", "StrEnum", None)]),
+        (
+            security,
+            [
+                (0, "enum", "StrEnum", None),
+                (0, "trader_domain.portal_http_prelude", "WriteMethod", None),
+            ],
+        ),
+    ):
+        import_bindings: list[tuple[int, str | None, str, str | None]] = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                assert all(alias.name != "*" for alias in node.names)
+                import_bindings.extend(
+                    (node.level, node.module, alias.name, alias.asname)
+                    for alias in node.names
+                    if (alias.asname or alias.name) in closed_names
+                )
+            elif isinstance(node, ast.Import):
+                assert not any(
+                    (alias.asname or alias.name.split(".")[0]) in closed_names
+                    for alias in node.names
+                )
+            elif isinstance(node, ast.arg):
+                assert node.arg not in closed_names
+            elif isinstance(node, (ast.Global, ast.Nonlocal)):
+                assert closed_names.isdisjoint(node.names)
+            elif not isinstance(node, ast.alias):
+                if getattr(node, "name", None) in closed_names:
+                    assert node is owner
+                assert getattr(node, "rest", None) not in closed_names
+        assert import_bindings == expected_imports
+
+
 def _assert_l12_http_policy_data_context(prelude_source: str, security_source: str) -> None:
     """The exact browser vocabulary cannot grant another occurrence or HTTP use."""
     prelude, security = ast.parse(prelude_source), ast.parse(security_source)
@@ -3624,6 +3663,10 @@ def _assert_l12_http_policy_data_context(prelude_source: str, security_source: s
     owners = [n for n in prelude.body if isinstance(n, ast.ClassDef) and n.name == "WriteMethod"]
     assert len(owners) == 1
     owner = owners[0]
+    assert owner.decorator_list == []
+    assert owner.keywords == []
+    assert owner.type_params == []
+    _assert_l12_closed_vocabulary_bindings(prelude, security, owner)
     assert [ast.dump(base) for base in owner.bases] == [
         ast.dump(ast.parse("StrEnum", mode="eval").body)
     ]
@@ -3766,5 +3809,47 @@ def test_l12_http_policy_rows_reject_context_or_capability_expansion(fault: str)
             "from trader_domain.portal_http_prelude import", "from foreign.policy import", 1
         )
     assert (prelude, security) != original
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_l12_http_policy_data_context(prelude, security)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "decorated-enum",
+        "enum-metaclass",
+        "enum-type-parameter",
+        "import-shadow",
+        "relative-import",
+        "wildcard-import",
+    ],
+)
+def test_l12_closed_declaration_rejects_binding_expansion(fault: str) -> None:
+    prelude = (SRC_ROOT / "trader_domain/portal_http_prelude.py").read_text(encoding="utf-8")
+    security = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    original = prelude
+    if fault == "decorated-enum":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):", "@foreign_decorator\nclass WriteMethod(StrEnum):", 1
+        )
+    elif fault == "enum-metaclass":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):", "class WriteMethod(StrEnum, metaclass=foreign_class):", 1
+        )
+    elif fault == "enum-type-parameter":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):", "class WriteMethod[T = foreign_call()](StrEnum):", 1
+        )
+    elif fault == "import-shadow":
+        prelude = prelude.replace(
+            "class WriteMethod(StrEnum):",
+            "from enum import Enum as StrEnum\n\nclass WriteMethod(StrEnum):",
+            1,
+        )
+    elif fault == "relative-import":
+        prelude = prelude.replace("from enum import StrEnum", "from .enum import StrEnum", 1)
+    else:
+        prelude += "\nfrom trader_domain.foreign_policy import *\n"
+    assert prelude != original
     with pytest.raises((AssertionError, StopIteration)):
         _assert_l12_http_policy_data_context(prelude, security)

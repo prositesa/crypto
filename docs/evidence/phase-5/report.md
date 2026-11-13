@@ -6,66 +6,65 @@ work board. No Phase5 acceptance, runtime readiness or deployment is claimed by 
 pass or merge. Every exit item below remains OPEN until its actual required evidence is joined.
 
 Current carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181).
-QUERY producer/pure V2 DATA remain integrated. Actual same-FULL completion Source4R2,
-Native catalogue7c and two affected consumer tests are now physically integrated as
-exact seven-file delivery: freeze90bd24d5/444ebd04, Root proof703abd9f3834.
-Source review9dca08ff and affected-test review02a909a4 have no open findings.
-Ruff/Mypy7 with full2089 input identity passed. Source3f default pre-gate passed0/207
-with all2589 metadata/2588 public RAW identities held. New3 plus affected old3 actual
-Linux cases ended RED0PASS6FAIL/98.2s on3f, RootV3 80e163d95255. All6 fail original
-shared primary_observed._prepare_original_primary_for_source_error752
-BEFORE_PRIMARY_APPROVAL/EVALUATE_FAULTcollection, before new
-E2 body. The original caught exception is not printed; funding/age/auth cause is
-UNKNOWN. Secondary RuntimeLifetimeChanged is preserved. Root claimR2 13484edde2fb leases ONLY that existing prepare helper for a
-runtime-local existing bounded fault-observer context around original intake.evaluate;
-the unused new-V2-file wrapper claim is superseded without source changes.
-Runtime Q completion/replay is not accepted yet.
-PROTECT_FILL executor/checkpoint, UNKNOWN-held recovery and full acceptance remain OPEN.
+QUERY producer/pure V2 DATA and the paired seven-file same-FULL completion delivery
+are source-integrated (freeze90bd/444e, Root703a; source reviews9dca/02a909 closed).
+Ruff/Mypy7 passed. Runtime completion/replay remains unaccepted: original3f actual6
+ended0PASS6FAIL/CLEAN80e1 before primary approval, so no E2 body ran.
 
-Original MODEL/QUERY/architecture run c34e7052 remains RED1480PASS8FAIL/CLEAN.
-The exact wrong error-family negative repair passed1/CLEAN c3bcbf10. Later c56 passed38:
-ENC3 new36 plus original import-contract/encoding checks. Five architecture causes
-remain: cold dry-run mapping, exception handlers, diagnostic host-clock reads, import
-hygiene and venue branch registrations. The two observer files now use one original
-SystemClock callable each (a186/c3b6, freeze5ee0, Root source review4cdaefaa7051).
-Ruff/Mypy2 with full2085 input identity passed; actual CLK tripwire is NEXT. No
-clock scanner exemption or product time-limit change was introduced. No whole RED is upgraded by narrow passes.
+Latest d9ade default pre-gate passed0/207 with all2589 metadata/2588 public RAW held.
+Its CLOCK+ONEcommit run ended1PASS1FAIL/CLEAN39.3s, Rootf30d0c6b. Clock tripwire
+passed. In the one E2 case, the original fixed observer captured
+PaperFundingUnavailableError/_forecast530: past event age4.203219596s and receipt
+age4.038143887s exceed original3s; other11 predicates were true and observation
+retired without error/overflow. Other5 prior failures do not inherit this cause.
 
-Clock5 Memoryb0/adminf86/Sourcea021 are integrated; Native06c now has additive7c
-catalogue only. Source batch0bd4/sessiona79/native-callable review84a149 remain valid
-on unchanged portions. Original native-current-task collection RED3fda, extra static
-ReadClient argument REDe1b7, genuine late-funding-age RED8683 and fixture22 R6 RED80a0
-are preserved. R6 genuine3 passed original fresh capture/3s validation before subject,
-then final collection failed2 age predicates while other11 were true. Invalid-local-
-monitoring/runtime-lifetime secondary failures were absent from that later failure list.
-R7 fixture timing repair227e is integrated, source manifest07cd/Root review0cd529fe1ad0
-and bounded advisorydd602. All16 negative helpers and their three-mode cross-product
-are retained in three fresh genuine one-decision/one-commit contexts; all fast3
-no-FULL/census/recollected-FULL/receipt/retirement/finalapproval oracles remain.
-Ruff/Mypy1 passed with full2084 context identity. Product Clock/age/horizon/deadline
-guards remain strict; current R7 pre-gate on ea195 passed0/207 with all2589 metadata/2588 public RAW
-identities held. Its actual six cases are
-HELD until the newly measured shared primary setup failure is diagnosed/repaired.
+Fresh fixture f721dacb is now integrated, freezec61e/Root review95918df818ee.
+Only original primary_observed._prepare_original_primary_for_source_error changed:
+its first3 statements and deadline sample remain before observation/refresh; the
+existing227e helper authenticates this collector/hub/Source/controller, receives a
+new real MARK, refreshes original funding and restores quiescence before any Work.
+NoWork/Writer-idle/physical-census/financial5-fields assertions prove no financial
+change. All old arguments/oracles/approval/completion/return remain. Ruff/Mypy2 with
+full2090 context identity passed. Current pre-gate and ONEcommit FIRST are NEXT;
+product3s age/horizon/deadline/budget remain unchanged and no cure is claimed yet.
+
+Clock5 Memoryb0/adminf86/Sourcea021 and additive Native7c are source-integrated.
+Original native-callable/static-dispatch and no-effect Stale failures are retained.
+R7 fixture227e partitions all16 negative helpers and their three-mode cross-product
+into fresh genuine Work contexts; fast3 still require original no-FULL/census,
+recollected FULL, receipt, retirement and final approval. Mypy1/full2084 and source
+review0cd5 passed. Actual first R7 six cases are RUNNING40125 on qualified d9ade.
+Root dependency proofb38e corrects the earlier hold: R7 owns a pre-decision refresh
+and does not call the E2-specific failing prepare helper. The helper's dependency
+was traced through actual system_journal._actual_setting_chain; no E2 failure or
+pass is transferred to R7.
+
+Original MODEL/QUERY/architecture resultc34e remains RED1480PASS8FAIL/CLEAN. The
+exact error-family negative repair passed1/CLEANc3b; later c56 passed ENC3new36 and
+original import-contract/encoding checks. Clock observer repaira186/c3b6 passed
+its actual CLK tripwire above. Four architecture causes remain: cold dry-run
+mapping, EXC1 cleanup handlers, import hygiene and venue branch registrations.
+EXC1 exactsource2+existingtest2 cacheclaim064ec is active with no physical change;
+original allclass cleanup/first-error/sticky-debt semantics and scanner stay strict.
 
 HTTP/AnyIO uses bounded draft [PR188](https://github.com/prositesa/crypto/pull/188).
 Native resolver223e/raw3301 and x86 R3 9b44 agree on all8 closures/versions; only
 approved AnyIO4.15.1->4.16.0 changes. Offline merge/verify8040, all72 wheel age/hash
-records and other56 versions are retained. Formal9 affected x86 run9d93 remains
-RED2151PASS2FAIL+1authorized router-only skip/CLEAN. Tests-only repairs a131 passed
-actual failed2 839e; defaultPG0/9 and integrated sourceIR76463 are valid.
-Original one-use native cleanup completed0: resultd234/raw4c48/Rootcbf, exactly10
-ownedfiles+6dirs removed with original data identity/absence/FDclosure and all47
-inputs held. Root released .3 ONLY to governed HTTP3 lifecycle selectors/six native
-cases on unchanged sourcea131: actual6PASS/CLEAN7.6s a852a1b6, all2487 sources
-held and native run removed. The exclusive HTTP window has ended; the resource is
-idle for the next coordinated5/6 prerequisite, without blanket role/RouterOS/product
-grant. C186 stays UNKNOWN and is never replayed. Offline extra proof assertion5997
-expected a pip-tail line that was not retained; original6PASS was untouched. Actual
-pinned lock and original install0 qualify its dependency context without runtime replay.
+records and other56 versions remain qualified. Formal9 affected x86 run9d93 stays
+RED2151PASS2FAIL+1authorized router-only skip/CLEAN. Exact tests-only repairsa131
+passed the failed2/839e; defaultPG0/9 and integrated sourceIR76463 are valid.
+Native aarch64/Python3.14.8 ran all6 lifecycle cases PASS/CLEAN7.6s/a852 with all2487
+sources held and run removed. Original one-use cleanup0d234/Rootcbf removed exactly
+10 owned files+6 directories with identities/absence/FD retirement held. The native
+window is idle for the next coordinated5/6 prerequisite. C186 remains UNKNOWN and
+must never be replayed. PR188 descriptionce5c is verified draft; no whole-gate or
+merge readiness is inferred from these bounded results.
 
-Final carrier, full gates/mutations/native qualification, integrated acceptance review,
-verified merges, required release/deploy and user acceptance remain OPEN. Unchanged
-passing evidence is reused. Preparation errors and original failures remain archived.
+PROTECT_FILL executor/checkpoint, UNKNOWN-held and nonflat recovery, default wiring,
+performance limits, H1-H5/V, full native/container gates, final integrated acceptance
+review, verified dependency merges, release/deployment and user acceptance remain
+OPEN. Retained reference-component evidence below is reused. Passing unchanged
+checks are not replayed; original failures are preserved, not upgraded by narrow passes.
 
 Evidence remains under `.cache/p6-full-closure/native-execution-prerequisites-20261107/`
 `native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/`
@@ -235,11 +234,11 @@ new gate is required merely to repeat this checklist.
 - Actual container/role/isolation/lifecycle acceptance remains OPEN. The earlier no-root
   setup limitation is historical; current native peer/control evidence must be joined by its
   exact source and actual receipt. It does not prove deployed Root-owned roles.
-- The trader-test maintenance envelope is reserved for the separately governed transport.
-  An original C186 intent has UNKNOWN interrupted outcome. A later read-only observation
-  confirmed the original empty task/data/runner identities (SHA256 `96d525d6a3cb3ca55121dc0e05be3a164ec885823a36e604514bd6a6b371989b`),
-  not the missing deployment result. No normal router runner may truncate its held lock;
-  resume native gates only after coordinated maintenance release.
+- Original native maintenance is terminal: R2 ten-input deployment628e, resolver223e,
+  exact cleanup0d234 and native HTTP6PASSa852 are separately qualified. The exclusive
+  maintenance/HTTP hold ended; coordinate the next native5/6 prerequisite. C186 remains
+  UNKNOWN; historical observation96d5 never supplies its missing terminal result or replay
+  permission. Never truncate an owned runner lock.
 - PR #41 review major: full-state persistence grows with history (`paper.py`, `venue.py`);
   tracked debt before long PAPER runs. **OPEN**.
 - Unverified facts carried to the GO LIVE package (plan section 17, AR-DEMO-02): proven only
@@ -277,26 +276,17 @@ Target-hardware legs run natively in trader-test172.31.0.3; never emulate arm64 
 and never test in the product container172.31.0.2. Hardening uses existing P5-H<n> labels.
 No example above is an executed result or a Phase5 exit pass.
 
-Offline evidence qualification correction: Root2f39 initially probed the base Docker
-label with the run-name value. Frozen producer _labels stores the run name under
-trader.linux-gate.label; corrected exact probe113f found0 IDs. Original wrong probe
-is historical/unqualified for cleanup; V2 result10e4 retains the actual RED, source
-identity and corrected cleanup evidence without replaying tests.
+## 8. Historical qualification notes
 
-Original-intake diagnostic c4e6934c is now integrated, freeze159b5d4a/Root source
-review9d82766bdb6f. Only the existing fixed-Code fault observer surrounds the
-original intake.evaluate call, after the unchanged original deadline sample; all
-arguments/assertions/subsequent completion/return and other functions remain exact.
-Ruff/Mypy2 with full2090 input identity passed. Current pre-gate then actual CLK
-tripwire and ONE literal E2 commit case are NEXT. Underlying first exception remains
-UNKNOWN; the original six failures and protection/recovery/full acceptance stay OPEN.
-
-Actual d9ade default pre-gate passed0/207/all2589meta+2588publicRAW. Diagnostic
-CLOCK+ONEcommit ended1PASS1FAIL/CLEAN39.3s, Rootf30d0c6b. Clock tripwire passed;
-E2 commit failed before approval. Original fixed observer captured
-PaperFundingUnavailableError/_forecast530: signed event age4.203219596s and receipt
-age4.038143887s exceed original3s; other11 predicates true, no observer failure or
-overflow, retired. No E2 target body ran. Root fresh-fixture claim3502e2e6b4ac
-reuses the genuine existing collector/hub/new-MARK helper before any Work, without
-changing product3s age/horizon/deadline or original assertions. Other5 prior failures
-are not assigned this cause without measurement; original6RED and secondaries remain.
+- Original23c/0e0c, funding65e/17d2, native-current-task3fda, static-dispatch e1b7,
+  originalStale/funding8683 and fixture22/R6 80a0 failures remain in their immutable
+  archives. They do not imply current success or require routine replay of passes.
+- Root2f39 used the base Docker marker with the run name, an unqualified cleanup
+  query. Corrected producer-defined .label probe113f found0 IDs without test replay.
+  RootV380e1 also corrects the first failure's location to primary_observed752; the
+  controlled_manual_chain frame was yield/teardown. Original raw receipts are untouched.
+- Offline native proof5997 assumed an omitted pip-tail line; actual frozen lock and
+  original governed install0 qualify the dependency context without inventing a direct
+  version-output line. Native6PASSa852 and its original report are unchanged.
+- R7 hold was based on the earlier imprecise shared-call location. Actual AST trace
+  b38e proves its independent own-fresh path; first6 runtime is reported only above.

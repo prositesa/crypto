@@ -139,11 +139,22 @@
   "preparation_refusals": [
     {
       "action": "Initial JSON print",
-      "result": "UnicodeEncodeError cp1256 on \u2208; source unchanged, retried explicit UTF8 stdout"
+      "result": "UnicodeEncodeError cp1256 on ∈; source unchanged, retried explicit UTF8 stdout"
     },
     {
       "action": "Initial broad nested JSON output",
       "result": "Truncated; read named revise6 fields/Rootdecisions/source nodes instead, no source or test execution"
     }
-  ]
+  ],
+  "root_engineering_resolution": {
+    "at": "2026-11-13T08:06:26.724783+00:00",
+    "authority": "Existing accepted R6section3.7 chronology and Q-A; implementation input repair only, no policy/codec/user scope amendment",
+    "new_derive_required_keyword": "debt: OutboxEvent",
+    "required_joins": "Original actual debt event_id/audit_sequence/canonical payload == given value, then actual debt.sequence; saved/audit coordinates never substitute",
+    "original_v1": "ABI and complete original AST unchanged",
+    "bounded_scope": "Pure E2/H1 grammar/derivation/checker in Risk only; codec may retain closed PROTECT shapes, but PROTECT derivation/checker explicit typedEXECUTOR_UNAVAILABLE until original same-FULL checkpoint closure/hook",
+    "debt_status": "No actual Store completion/READY/S9 grant; fullV2/phase remainsOPEN",
+    "source_owner": "recovery_source / Rootsession01a1d35d / win-naji, claim23c7354e9/mainaee17",
+    "prior_preflight_sha256": "87561847fd382f0dc94572db1065d5a77ea576e5a01122f5aac1e7524000b34a"
+  }
 }

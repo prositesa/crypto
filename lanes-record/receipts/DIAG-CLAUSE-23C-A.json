@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-clause-23c-a",
+ "label": "DIAG-CLAUSE-23C-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CLAUSE-23C-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_stale_control_preserves_original_error_through_subject_and_fixture_cleanup",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T08:10:48Z",
+  "head": "23c7354e9aed8547376d2cb6bc307b1b10efb934",
+  "tree": "d7bd37f076887f326744b23dad4a077286202648",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "1feadf354ed77cbc745e9bdf2ece7658b311358f9066f61a73f9df1e241f61b3"
+ },
+ "after": {
+  "utc": "2026-11-13T08:12:08Z",
+  "head": "23c7354e9aed8547376d2cb6bc307b1b10efb934",
+  "tree": "d7bd37f076887f326744b23dad4a077286202648",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "1feadf354ed77cbc745e9bdf2ece7658b311358f9066f61a73f9df1e241f61b3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-CLAUSE-23C-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

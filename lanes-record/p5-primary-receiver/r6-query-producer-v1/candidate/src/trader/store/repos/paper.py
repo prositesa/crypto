@@ -2152,11 +2152,15 @@ class PaperRepository:
                 raise AuditIntegrityError("PAPER_PRIMARY_QUERY_VERIFIED_READBACK_REQUIRED")
             found = queries[-1]
             value = PaperRiskEvent.from_bytes(found.payload_json)
+            machine = repository.machine_snapshot()
             writer.check_read_budget()
             if (
                 value.plan_origin_json != origin_json
                 or found.event.event_id != current.event_id
-                or current.machine != repository.machine_snapshot()
+                or machine.publication_id != current.event_id
+                or current.machine.dispatches != machine.dispatches
+                or current.machine.orders != machine.orders
+                or current.machine.dispatch_states != machine.dispatch_states
             ):
                 raise AuditIntegrityError("PAPER_PRIMARY_QUERY_READBACK_CHANGED")
             writer.check_read_budget()
@@ -2274,7 +2278,7 @@ class PaperRepository:
             ) as full_error:  # Distinguish actual body rollback from unproved COMMIT outcome.
                 if (
                     full_error is disposition.body_error
-                    and not writer.transaction_active
+                    and not writer.transaction_active  # type: ignore[redundant-expr] -- The original transaction context changes this property after the pre-FULL check.
                     and disposition.markers == ("ENTERED",)
                 ):
                     with disposition.lock:

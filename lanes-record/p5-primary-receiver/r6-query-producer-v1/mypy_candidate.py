@@ -8,10 +8,12 @@ import sys
 E=Path(__file__).parent
 W=Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1')
 label=sys.argv[1]
-paths={p.relative_to(E/'candidate').as_posix():p for p in (E/'candidate').rglob('*.py')}
+candidate=E/(sys.argv[3] if len(sys.argv)>3 else '')/'candidate'
+paths={p.relative_to(candidate).as_posix():p for p in candidate.rglob('*.py')}
 if len(sys.argv)>2 and sys.argv[2] in {'with-pps','with-tests'}:
     name='src/trader/sys/service/paper_protection_source.py'
-    paths[name]=E/'pps-receiver-candidate'/name
+    if name not in paths:
+        paths[name]=E/'pps-receiver-candidate'/name
 pins={name:hashlib.sha256(p.read_bytes()).hexdigest() for name,p in paths.items()}
 argv=['C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe','-I','-B','-m','mypy','--cache-dir',str(E/'mypy-cache')]
 for name,p in paths.items():

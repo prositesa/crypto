@@ -10,11 +10,12 @@ E = Path(__file__).parent
 W = Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1')
 ruff = Path('C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe')
 label = sys.argv[1]
+candidate = E/(sys.argv[2] if len(sys.argv)>2 else 'candidate')
 snapshot = E / label
 snapshot.mkdir(exist_ok=False)
 rows = []
-for source in sorted((E / 'candidate').rglob('*.py')):
-    name = source.relative_to(E / 'candidate')
+for source in sorted(candidate.rglob('*.py')):
+    name = source.relative_to(candidate)
     original = source.read_bytes()
     saved = snapshot / name
     saved.parent.mkdir(parents=True, exist_ok=True)

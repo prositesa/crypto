@@ -6,17 +6,27 @@ execution. Actual production client keeps those guards; these test arbitration.
 
 from __future__ import annotations
 
+import array
 import asyncio
+import errno
+import hashlib
+import json
 import os
+import socket
+import sys
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.unit.brain import test_control_worker as data
+from tests.unit.brain.cli_fixtures import load
+from tests.unit.brain.fakecli import fixture_path
+from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Existing bounded Unix-path fixture; no production endpoint ownership.
 from tests.unit.brain.test_invocation_session import hello, session
 from tests.unit.brain.test_runner import PINNED
 from tests.unit.brain.test_wire import ACCOUNT, SESSION, TREE
+from trader_domain.brain_specs import StatusParser
 from trader_domain.brain_wire import (
     AccountStatusCheckV1,
     AccountStatusCheckV2,
@@ -31,9 +41,20 @@ from trader_domain.clock import ManualClock
 from trader_harness.supervisor import account_control as client
 from trader_harness.supervisor import attest_client
 from trader_harness.supervisor import control_worker as worker_module
+from trader_safebox.attestd.helper_client import TerminalReceipt
+from trader_safebox.attestd.output import seal_output
+from trader_safebox.attestd.status_protocol import (
+    AccountStatusRequestV2,
+    StatusOutputV2,
+    decode_status_request_v2,
+    encode_status_reply_v2,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable
+    from pathlib import Path
+
+    from trader_harness.supervisor.invocation import InvocationSession
 
 
 class StatusData:
@@ -394,3 +415,262 @@ def test_actual_v2_exchange_keeps_primary_and_joins_original_cleanup_before_seco
         assert raised.value.__cause__ is (secondary if cleanup_failure else None)
 
     run_unit(run())
+
+
+@pytest.mark.parametrize("clock_fault", [False, True])
+def test_known_unsupported_v2_status_is_no_start_before_transport_and_never_masks_clock_fault(
+    monkeypatch: pytest.MonkeyPatch,
+    clock_fault: bool,
+) -> None:
+    async def run() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        unsupported = replace(
+            PINNED, tree_sha256=TREE, status_argv=None, status_parser=StatusParser.NONE
+        )
+        native = client.AccountStatusClient(
+            hello(), unsupported, clock, frame_timeout_ms=1000, cancel_timeout_ms=1000
+        )
+        primary = LookupError("synthetic original report Clock failure")
+        connections: list[str] = []
+
+        async def connection(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+            connections.append(path)
+            raise AssertionError("unsupported capability cannot connect")
+
+        def failed() -> int:
+            raise primary
+
+        with monkeypatch.context() as changed:
+            changed.setattr(
+                os, "geteuid", lambda: 1131
+            )  # Labelled role DATA, no native UID acceptance.
+            changed.setattr(asyncio, "open_unix_connection", connection)
+            if clock_fault:
+                changed.setattr(clock, "now_utc_ns", failed)
+                with pytest.raises(LookupError) as raised:
+                    await native.check_current(check())
+                assert raised.value is primary
+            else:
+                report = await native.check_current(check())
+                assert type(report) is AccountStatusReportV2
+                assert report.operation_id == check().operation_id
+                assert report.context_sha256 == check().context_sha256
+                assert report.signed_in is None
+                assert report.auth_method is None
+                assert report.reason is BrainReason.CLI_ERROR
+            assert connections == []
+
+    run_unit(run())
+
+
+async def _native_status_fixture_output() -> tuple[bytes, bytes, TerminalReceipt]:
+    """Real synthetic child/pipe EOF/exit; captured corpus is not real sign-in."""
+    output = load(fixture_path(hello().provider_id, "K01")).stdout.encode("utf-8")
+    script = (
+        "import os,sys,resource,json;"
+        "os.write(1,bytes.fromhex(sys.argv[1]));"
+        "os.write(2,json.dumps({'rss':"
+        "resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024}).encode())"
+    )
+    process = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-I",
+        "-c",
+        script,
+        output.hex(),
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        async with asyncio.timeout(2):
+            stdout, stderr = await process.communicate()
+        assert process.returncode == 0
+        assert process.stdout is not None
+        assert process.stderr is not None
+        assert process.stdout.at_eof()
+        assert process.stderr.at_eof()
+        peak = json.loads(stderr)["rss"]
+        assert type(peak) is int
+        return stdout, stderr, TerminalReceipt("EXITED", 0, peak, 0, None)
+    finally:
+        if process.returncode is None:
+            process.kill()
+            await process.wait()
+
+
+async def _status_socket_exact(peer: socket.socket, count: int) -> bytes:
+    result = bytearray()
+    while len(result) < count:
+        part = await asyncio.get_running_loop().sock_recv(peer, count - len(result))
+        assert part
+        result.extend(part)
+    return bytes(result)
+
+
+async def _native_current_status_peer(
+    listener: socket.socket,
+    observed: list[AccountStatusRequestV2],
+) -> None:
+    loop = asyncio.get_running_loop()
+    peer, _address = await loop.sock_accept(listener)
+    try:
+        async with asyncio.timeout(3):
+            size = int.from_bytes(await _status_socket_exact(peer, 4), "big")
+            assert 0 < size <= 8192
+            raw = await _status_socket_exact(peer, size)
+            request = decode_status_request_v2(raw)
+            assert b"session_id" not in raw
+            observed.append(request)
+            stdout, stderr, terminal = await _native_status_fixture_output()
+            body = encode_status_reply_v2(
+                StatusOutputV2(
+                    hello().provider_id.value,
+                    1131,
+                    request,
+                    hello().cli_version,
+                    TREE,
+                    terminal,
+                    None,
+                    len(stdout),
+                    len(stderr),
+                    hashlib.sha256(stdout).hexdigest(),
+                    hashlib.sha256(stderr).hexdigest(),
+                )
+            )
+            descriptor = seal_output(stdout, stderr)
+            try:
+                encoded = len(body).to_bytes(4, "big") + body
+                sent = peer.sendmsg(
+                    [encoded],
+                    [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [descriptor]))],
+                )
+                await loop.sock_sendall(peer, encoded[sent:])
+                peer.shutdown(socket.SHUT_WR)
+                assert await loop.sock_recv(peer, 1) == b""
+            finally:
+                os.close(descriptor)
+    finally:
+        peer.close()
+
+
+async def _native_v2_client_case(
+    tmp_path: Path,
+    patch: pytest.MonkeyPatch,
+    *,
+    failed_cleanup: bool,
+) -> None:
+    path = tmp_path / "current-native.sock"
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    listener.bind(str(path))
+    listener.listen(1)
+    listener.setblocking(False)  # noqa: FBT003 -- Real bounded native Unix fixture.
+    observed: list[AccountStatusRequestV2] = []
+    peer = asyncio.create_task(_native_current_status_peer(listener, observed))
+    native_session, core = session(), data.SyntheticCore()
+    native = client.AccountStatusClient(
+        hello(),
+        replace(PINNED, tree_sha256=TREE),
+        native_session._clock,
+        frame_timeout_ms=1000,
+        cancel_timeout_ms=1000,
+    )
+    original_open, original_close = asyncio.open_unix_connection, attest_client._close_exchange
+    actual_uid = os.geteuid()
+    closed: list[int] = []
+    failure = OSError("synthetic failure after actual native V2 cleanup")
+
+    async def connect(endpoint: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        assert endpoint == "/run/brain/attestd.sock"
+        return await original_open(str(path))
+
+    async def close(
+        writer: asyncio.StreamWriter | None, descriptors: list[int], seconds: float
+    ) -> None:
+        retained = tuple(descriptors)
+        await original_close(writer, descriptors, seconds)
+        closed.extend(retained)
+        assert writer is not None
+        assert writer.is_closing()
+        if failed_cleanup:
+            raise failure
+
+    try:
+        with patch.context() as role_data:
+            # Native credentials/address/FDs are really measured. Only expected
+            # role/path and the Runner UID leaf are declared tester DATA; this
+            # is not UID1120/1131, approved release or real sign-in acceptance.
+            role_data.setattr(os, "geteuid", lambda: 1131)
+            role_data.setattr(attest_client, "_ATTESTD_UID", actual_uid)
+            role_data.setattr(attest_client, "_ATTESTD_PATH", path)
+            role_data.setattr(asyncio, "open_unix_connection", connect)
+            role_data.setattr(attest_client, "_close_exchange", close)
+            if failed_cleanup:
+                with pytest.raises(OSError, match="after actual native V2 cleanup") as raised:
+                    await native.check_current(check())
+                assert raised.value is failure
+            else:
+                await _native_current_worker(native_session, core, native, role_data)
+            await peer
+        assert observed == [
+            AccountStatusRequestV2(ACCOUNT, check().operation_id, check().context_sha256)
+        ]
+        assert len(closed) == 1
+        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
+            os.fstat(closed[0])
+        assert retired.value.errno == errno.EBADF
+    finally:
+        listener.close()
+        peer.cancel()
+        await asyncio.gather(peer, return_exceptions=True)
+
+
+async def _native_current_worker(
+    native_session: InvocationSession,
+    core: data.SyntheticCore,
+    native: client.AccountStatusClient,
+    patch: pytest.MonkeyPatch,
+) -> None:
+    patch.setattr(native_session, "next_control", core.next_control)
+    patch.setattr(native_session, "send_control", core.send_control)
+    patch.setattr(native_session, "aclose", core.aclose)
+    signin = data.SyntheticTransport()
+    worker = worker_module.ControlWorker(
+        native_session,
+        replace(PINNED, tree_sha256=TREE),
+        frame_timeout_ms=1000,
+        cancel_timeout_ms=1000,
+        transport=signin,
+        status_transport=native,
+    )
+    task = asyncio.create_task(worker.run())
+    try:
+        core.incoming.put_nowait(frame())
+        result = await core.next()
+        assert type(result.body) is AccountStatusReportV2
+        assert result.body.signed_in is True
+        assert result.body.auth_method == "claude.ai"
+        assert result.body.reason is None
+        assert "session_id" not in AccountStatusReportV2.model_fields
+        assert worker._pair is None
+        assert worker._current_status is None
+        assert not worker._status_debt
+        assert signin.accounts == []
+        assert len(core.sent) == 1
+    finally:
+        worker.request_stop()
+        await task
+
+
+def test_original_native_unix_v2_client_returns_positive_after_sealed_output_eof_and_cleanup(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_unit(_native_v2_client_case(tmp_path, monkeypatch, failed_cleanup=False))
+
+
+def test_original_native_unix_v2_client_cleanup_failure_cannot_return_its_positive_parse(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_unit(_native_v2_client_case(tmp_path, monkeypatch, failed_cleanup=True))

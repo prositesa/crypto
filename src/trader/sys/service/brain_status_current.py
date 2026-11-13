@@ -20,7 +20,8 @@ from trader_domain.brain_ids import (
     CurrentStatusOperationData,
     current_status_operation_id_of,
 )
-from trader_domain.brain_wire import RunnerHello
+from trader_domain.brain_specs import StatusParser
+from trader_domain.brain_wire import AccountStatusCheckV2, RunnerHello
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 
 _MAX_AGE_MS = 300_000
@@ -223,6 +224,15 @@ class CoreStatusCurrentProducer:
         ):
             raise StatusCurrentUnavailableError
         self._runtime._installation_check(session.provider_id)  # noqa: SLF001 -- Original defining installation admission owner.
+        spec = self._runtime._specs.get(session.provider_id)  # noqa: SLF001 -- Actual current installation-owned spec, no fallback catalog.
+        if (
+            spec is None
+            or (spec.version_pin, spec.tree_sha256)
+            != (session.hello.cli_version, session.hello.tree_sha256)
+            or spec.status_argv is None
+            or spec.status_parser is StatusParser.NONE
+        ):
+            raise StatusCurrentUnavailableError
         now = self._runtime.clock.now_utc_ns()
         if type(now) is not int or not 0 <= now <= MAX_INT64:
             raise StatusCurrentUnavailableError
@@ -411,3 +421,29 @@ class CoreStatusCurrentProducer:
         current = self._observe_startup(session)
         if current.operation != row.seed.operation:
             raise StatusCurrentUnavailableError
+
+    def denied_startup(
+        self, provider: ProviderId, start_nonce: str, check: AccountStatusCheckV2
+    ) -> CurrentStatusIntent | None:
+        """Same original Core owner classifies only its actual retained operation."""
+        self._owner()
+        return BrainRuntime.current_status_denied(self._runtime, provider, start_nonce, check)
+
+    def prune_retired(self) -> None:
+        """Forget proven obsolete private facts; pending/UNKNOWN/current receipts stay."""
+        self._owner()
+        for operation_id, row in tuple(self._startup_bound.items()):
+            if (
+                type(row) is not _StartupOwned
+                or type(row.intent) is not CurrentStatusIntent
+                or type(row.seed) is not StartupStatusSeed
+            ):
+                raise StatusCurrentUnavailableError
+            if not BrainRuntime.current_status_proof_retained(self._runtime, row.intent):
+                del self._startup_bound[operation_id]
+        for provider, seed in tuple(self._startup_prepared.items()):
+            if (
+                not any(row.seed is seed for row in self._startup_bound.values())
+                and self._runtime._sessions.get(provider) is not seed.session  # noqa: SLF001 -- Same native ownership census only, never admission from copied DATA.
+            ):
+                del self._startup_prepared[provider]

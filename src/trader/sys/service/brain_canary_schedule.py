@@ -1,9 +1,9 @@
-"""One Core probe after genuine sign-in completion, with no automatic retry.
+"""Core's budgeted canary sources and one owned deadline/Event wait.
 
 Notifications only wake the consumer. Native current STATUS, HUMAN journal
 lineage, settings, installation and the original runtime/budget decide whether
-the single original probe may run. Startup STATUS and durable result-driven
-backoff remain separate capabilities; outcome OK is never a canary verdict.
+each counted probe may run. Native accepted verdicts alone reset backoff.
+Startup/current STATUS remains separate; historical facts restore no readiness.
 """
 
 from __future__ import annotations
@@ -15,8 +15,15 @@ from typing import TYPE_CHECKING
 
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
 from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory, ScheduledCanary
 from trader.agent.brain.journal import BrainJournal
-from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
+from trader.agent.brain.runtime import (
+    BrainJob,
+    BrainRuntime,
+    RuntimeRefusedError,
+    StatusIntent,
+    _CompletedStatus,
+)
 from trader.config.brain_keys import AI_EARLY_FORECAST_DEADLINE_S
 from trader.sys.service.brain_admin import SettingsFile
 from trader.sys.service.brain_canary import (
@@ -26,6 +33,7 @@ from trader.sys.service.brain_canary import (
     _native_method,
 )
 from trader_domain.brain_canary import CANARY_SCHEMA_ID
+from trader_domain.brain_canary_schedule import due_after
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ids import MAX_INT64, request_id_of, signin_canary_scope_id_of
 from trader_domain.brain_invocation import InvocationIntent
@@ -46,7 +54,9 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
-    from trader.agent.brain.runtime import CallReceipt, _CompletedStatus
+    from collections.abc import Awaitable, Callable
+
+    from trader.agent.brain.runtime import CallReceipt
 
 _HUMAN_BINDING = HumanCanaryOwner.check_binding
 _RUNTIME_OPERATIONS = {
@@ -56,6 +66,8 @@ _RUNTIME_OPERATIONS = {
     "_eligible_state": BrainRuntime._eligible_state,  # noqa: SLF001 -- Defining native account/cooldown operation.
 }
 _PARKED = CallBudget._parked  # noqa: SLF001 -- Retain the defining original pure budget guard.
+_BUDGET_AVAILABLE = CallBudget.check_probe_availability
+_BUDGET_VIEW = CallBudget.view
 _ROLLOVER = {DayAnchorRecord, CheckpointRecord, CheckpointRecordV2}
 _HELD = frozenset(
     {
@@ -105,8 +117,25 @@ def _notify_done(
     event.set()
 
 
+async def _wait(event: asyncio.Event, delay_ns: int | None) -> None:
+    """Only a notification/time wait; no availability or admission callback."""
+    if delay_ns is None:
+        await event.wait()
+        return
+    try:
+        async with asyncio.timeout(delay_ns / NS_PER_S):
+            await event.wait()
+    except TimeoutError:
+        pass
+
+
 class AutomaticCanaryOwner:
-    def __init__(self, human: HumanCanaryOwner) -> None:
+    def __init__(
+        self,
+        human: HumanCanaryOwner,
+        *,
+        waiter: Callable[[asyncio.Event, int | None], Awaitable[None]] = _wait,
+    ) -> None:
         if type(human) is not HumanCanaryOwner:
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
         self.human = self._original_human = human
@@ -117,6 +146,8 @@ class AutomaticCanaryOwner:
         self._seen: dict[ProviderId, str] = {}
         self._calls: dict[ProviderId, _Issued] = {}
         self._watching: set[asyncio.Future[CallReceipt]] = set()
+        self._waiter = waiter
+        self._next_due: int | None = None
         BrainRuntime.bind_canary_event(human.runtime, self.event)
         AutomaticCanaryOwner.check_binding(self)
 
@@ -135,6 +166,13 @@ class AutomaticCanaryOwner:
                 for name, operation in _RUNTIME_OPERATIONS.items()
             )
             or CallBudget._parked is not _PARKED  # noqa: SLF001 -- A substituted availability guard cannot qualify consumption.
+            or type(human.runtime.budget) is not CallBudget
+            or not _native_method(
+                human.runtime.budget, "check_probe_availability", _BUDGET_AVAILABLE
+            )
+            or not _native_method(human.runtime.budget, "view", _BUDGET_VIEW)
+            or human.runtime.budget._journal is not human.runtime.journal  # noqa: SLF001 -- Advisory projection must read the original financial owner.
+            or human.runtime.budget._clock is not human.runtime.clock  # noqa: SLF001
         ):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
         _HUMAN_BINDING(human, human.runtime, human.files, human.contexts)
@@ -168,7 +206,9 @@ class AutomaticCanaryOwner:
 
     async def _pump(self) -> None:
         while not self._closed:
-            await self.event.wait()
+            now = self.human.runtime.clock.now_utc_ns()
+            delay = None if self._next_due is None else max(0, self._next_due - now)
+            await self._waiter(self.event, delay)
             self.event.clear()
             if not self._closed:
                 AutomaticCanaryOwner.consume(self)
@@ -213,17 +253,95 @@ class AutomaticCanaryOwner:
         policy, models = SettingsFile.preview(human.files, human.files.values)
         if runtime.settings != policy or runtime._models != models:  # noqa: SLF001 -- Exact current HUMAN projection, no model default.
             raise RuntimeRefusedError("CANARY_SETTINGS_UNAVAILABLE")
-        for (provider, account), completed in tuple(runtime._status_completed.items()):  # noqa: SLF001 -- These are native original receipts, never supplied DATA/DTO authority.
-            if provider in policy.enabled:
-                model = models.get((provider, "forecaster"))
-                spec = runtime._specs.get(provider)  # noqa: SLF001 -- Existing current installation-owned catalog only.
-                if type(model) is str and spec is not None and model_accepted(spec, model):
-                    AutomaticCanaryOwner._consider(self, provider, account, completed, model)
+        self._next_due = None
+        now = due_after(runtime.clock.now_utc_ns(), 0)
+        history = CanaryScheduleHistory(runtime.journal)
+        for provider in sorted(policy.enabled, key=lambda value: value.value):
+            # Validate original clock progress/ledger even while a source is due
+            # in the future. The returned accounting view grants nothing.
+            _BUDGET_VIEW(runtime.budget, provider)
+            if AutomaticCanaryOwner._busy(self, provider):
+                continue
+            model = models.get((provider, "forecaster"))
+            spec = runtime._specs.get(provider)  # noqa: SLF001 -- Original installation-owned catalog only.
+            if type(model) is not str or spec is None or not model_accepted(spec, model):
+                continue
+            AutomaticCanaryOwner._consume_provider(self, provider, model, history, now)
+
+    def _consume_provider(
+        self, provider: ProviderId, model: str, history: CanaryScheduleHistory, now: int
+    ) -> None:
+        runtime = self.human.runtime
+        retry = history.backoff(provider)
+        if retry is not None:
+            AutomaticCanaryOwner._scheduled(self, retry, provider, model, history, now)
+            return
+        # Original unattempted sign-in sources retain their identity through
+        # no-debit deferral. No in-memory seen flag substitutes for admission.
+        submitted = False
+        for (owner, account), completed in tuple(runtime._status_completed.items()):  # noqa: SLF001 -- Native original receipts only; unknown future families are held.
+            if owner is not provider or not AutomaticCanaryOwner._old_receipt(
+                self, provider, account, completed
+            ):
+                continue
+            source = _signin_source(history.entries, provider, account, completed.intent.session_id)
+            if not history.signin_consumed(provider, account, source):
+                AutomaticCanaryOwner._consider(self, provider, account, completed, model)
+                submitted = True
+                break
+        if submitted:
+            return
+        active = AccountBook.of(runtime.journal).current(provider, now)
+        if active is None:
+            return
+        candidate = history.quota(provider, active.account_id) or history.idle(
+            provider, active.account_id
+        )
+        if candidate is not None:
+            AutomaticCanaryOwner._scheduled(self, candidate, provider, model, history, now)
+
+    def _arm(self, due: int) -> None:
+        due_after(due, 0)
+        self._next_due = due if self._next_due is None else min(due, self._next_due)
+
+    def _old_receipt(self, provider: ProviderId, account: str, row: object) -> bool:
+        """Unsupported current-STATUS families never reach legacy session_id access."""
+        return (
+            type(row) is _CompletedStatus
+            and type(row.intent) is StatusIntent
+            and (row.intent.provider_id, row.intent.account_id) == (provider, account)
+            and self.human.runtime._status_completed.get((provider, account)) is row  # noqa: SLF001 -- Exact original receipt pointer, never reconstructed history.
+        )
+
+    def _scheduled(
+        self,
+        source: ScheduledCanary,
+        provider: ProviderId,
+        model: str,
+        history: CanaryScheduleHistory,
+        now: int,
+    ) -> None:
+        if history.consumed(provider, source.scope_id):
+            return
+        account = source.account_id
+        completed = self.human.runtime._status_completed.get((provider, account))  # noqa: SLF001 -- Only the actual old native receipt can qualify this producer.
+        if not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
+            return
+        if source.due_utc_ns > now:
+            AutomaticCanaryOwner._arm(self, source.due_utc_ns)
+            return
+        if not AutomaticCanaryOwner._available(self, provider, account, history.entries):
+            return
+        AutomaticCanaryOwner._submit(
+            self, source.source, provider, account, model, history.entries, scope=source.scope_id
+        )
 
     def _consider(
         self, provider: ProviderId, account: str, completed: _CompletedStatus, model: str
     ) -> None:
         runtime = self.human.runtime
+        if not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
+            return
         view = BrainRuntime.signin_view(runtime, completed.intent.session_id)
         if (
             view is None
@@ -233,9 +351,7 @@ class AutomaticCanaryOwner:
             return
         entries = BrainJournal.replay(runtime.journal)
         source = _signin_source(entries, provider, account, view.session_id)
-        if self._seen.get(provider) == source.record_hash or AutomaticCanaryOwner._busy(
-            self, provider
-        ):
+        if AutomaticCanaryOwner._busy(self, provider):
             return
         if not AutomaticCanaryOwner._available(self, provider, account, entries):
             return
@@ -258,9 +374,18 @@ class AutomaticCanaryOwner:
             BrainRuntime._completed_status(runtime, session, account)  # noqa: SLF001 -- No general positive report substitutes for this native receipt.
             BrainRuntime._eligible_state(runtime, provider, account)  # noqa: SLF001 -- Original account-operation/cooldown restrictions.
             _PARKED(entries, provider, account, runtime.clock.now_utc_ns())
+            _BUDGET_AVAILABLE(runtime.budget, provider, account)
         except BudgetRefusedError as error:
-            if error.reason not in {BrainReason.CLI_ERROR, BrainReason.QUOTA_EXHAUSTED}:
+            if error.reason not in {
+                BrainReason.CLI_ERROR,
+                BrainReason.QUOTA_EXHAUSTED,
+                BrainReason.PACING_DEFERRED,
+                BrainReason.SLOT_BUSY,
+                BrainReason.DISABLED,
+            }:
                 raise
+            if error.retry_utc_ns is not None and error.retry_utc_ns > runtime.clock.now_utc_ns():
+                AutomaticCanaryOwner._arm(self, error.retry_utc_ns)
             return False
         except RuntimeRefusedError as error:
             if error.code not in _HELD:
@@ -275,8 +400,15 @@ class AutomaticCanaryOwner:
         account: str,
         model: str,
         entries: tuple[JournalEntry, ...],
+        *,
+        scope: str | None = None,
     ) -> None:
         human, runtime = self.human, self.human.runtime
+        completed = runtime._status_completed.get((provider, account))  # noqa: SLF001 -- Recheck exact old family again at actual source consumption.
+        if not AutomaticCanaryOwner._old_receipt(self, provider, account, completed):
+            return
+        session = BrainRuntime.runner_session(runtime, provider)
+        BrainRuntime._completed_status(runtime, session, account)  # noqa: SLF001 -- Original native STATUS owner remains final before enqueue too.
         values = SettingsFile.effective_values(human.files, human.files.values)
         lifetime = values[AI_EARLY_FORECAST_DEADLINE_S.name]
         now = runtime.clock.now_utc_ns()
@@ -285,7 +417,7 @@ class AutomaticCanaryOwner:
         duration = min(lifetime, 300) * NS_PER_S
         if type(now) is not int or not 0 <= now <= MAX_INT64 - duration:
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
-        scope = signin_canary_scope_id_of(source.record_hash)
+        scope = signin_canary_scope_id_of(source.record_hash) if scope is None else scope
         request_id = request_id_of(scope, Role.FORECASTER, provider, 0)
         if any(
             isinstance(e.record, (AiDispatchRecord, AiCallRecord))

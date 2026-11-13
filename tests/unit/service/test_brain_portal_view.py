@@ -473,3 +473,125 @@ def test_missing_actual_settings_directory_is_data_free_refusal_after_real_renam
         assert type(refusal) is PrivateProjectionRefusedError
         assert str(refusal) == "PRIVATE_BRAIN_PROJECTION_REFUSED"
         assert str(tmp_path) not in str(refusal)
+
+
+@pytest.mark.parametrize("delegate", ["signin_view", "check"])
+def test_constructor_refuses_returned_boundmethod_properties_before_getter_call(
+    tmp_path: Path, delegate: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with _signin(tmp_path) as data:
+        owner = data.runtime if delegate == "signin_view" else data.files
+        kind = type(owner)
+        definition = kind.__dict__[delegate]
+        assert isinstance(definition, FunctionType)
+        calls: list[str] = []
+
+        def substituted(received: object) -> MethodType:
+            assert received is owner
+            calls.append("SUBSTITUTED_CONSTRUCTOR_GETTER_DATA")
+            return MethodType(definition, received)
+
+        before = (_disk(tmp_path), data.journal.tip)
+        with monkeypatch.context() as changed:
+            changed.setattr(kind, delegate, property(substituted))
+            try:
+                BrainPortalProjection(data.runtime, data.files)
+            except PrivateProjectionRefusedError as caught:
+                refusal: PrivateProjectionRefusedError | None = caught
+            else:
+                refusal = None
+        healthy = BrainPortalProjection(data.runtime, data.files).read(data.query())
+        assert healthy.signin is not None
+        assert kind.__dict__[delegate] is definition
+        assert before == (_disk(tmp_path), data.journal.tip)
+        assert (type(refusal), calls) == (PrivateProjectionRefusedError, [])
+
+
+def test_original_account_book_constructor_is_checked_before_actual_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with _signin(tmp_path) as data:
+        definition = AccountBook.__dict__["__init__"]
+        assert isinstance(definition, FunctionType)
+        calls: list[str] = []
+
+        def substituted(*arguments: object) -> object:
+            calls.append("SUBSTITUTED_ACCOUNT_CONSTRUCTOR_DATA")
+            return definition(*arguments)
+
+        before = (_disk(tmp_path), data.journal.tip)
+        with monkeypatch.context() as changed:
+            changed.setattr(AccountBook, "__init__", substituted)
+            try:
+                data.projection.read(data.query())
+            except PrivateProjectionRefusedError as caught:
+                refusal: PrivateProjectionRefusedError | None = caught
+            else:
+                refusal = None
+        healthy = data.projection.read(data.query())
+        assert healthy.signin is not None
+        assert AccountBook.__dict__["__init__"] is definition
+        assert before == (_disk(tmp_path), data.journal.tip)
+        assert (type(refusal), calls) == (PrivateProjectionRefusedError, [])
+
+
+@pytest.mark.parametrize("rename_settings", [False, True])
+def test_original_signin_primary_survives_actual_postcheck_path_failure(
+    tmp_path: Path, rename_settings: bool
+) -> None:
+    with _signin(tmp_path) as data:
+        operation = data.runtime.signin_view
+        assert type(operation) is MethodType
+        assert operation.__self__ is data.runtime
+        definition = operation.__func__
+        assert isinstance(definition, FunctionType)
+        assert definition is BrainRuntime.__dict__["signin_view"]
+        original_code = definition.__code__
+        primary = RuntimeError("ORIGINAL_SIGNIN_PRIMARY_DATA")
+        primary.add_note("ORIGINAL_PRIMARY_NOTE_DATA")
+        retained = tmp_path.with_name(tmp_path.name + "-primary-retained-DATA")
+        before = (_disk(tmp_path), data.journal.tip)
+        fired: list[str] = []
+        moved: list[bool] = []
+        previous = sys.getprofile()
+
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if (
+                event == "call"
+                and frame.f_code is original_code
+                and frame.f_locals.get("self") is data.runtime
+                and not fired
+            ):
+                fired.append("ORIGINAL_SIGNIN_CALL_DATA")
+                if rename_settings:
+                    tmp_path.rename(retained)
+                    moved.append(True)
+                raise primary
+
+        sys.setprofile(observe)
+        try:
+            try:
+                data.projection.read(data.query())
+            except (RuntimeError, PrivateProjectionRefusedError) as caught:
+                observed: RuntimeError | PrivateProjectionRefusedError | None = caught
+            else:
+                observed = None
+            notes = tuple(getattr(primary, "__notes__", ()))
+        finally:
+            sys.setprofile(previous)
+            if moved:
+                retained.rename(tmp_path)
+        healthy = data.projection.read(data.query())
+        assert healthy.signin is not None
+        assert sys.getprofile() is previous
+        assert definition.__code__ is original_code
+        assert before == (_disk(tmp_path), data.journal.tip)
+        assert fired == ["ORIGINAL_SIGNIN_CALL_DATA"]
+        assert bool(moved) is rename_settings
+        assert observed is primary
+        assert notes == (
+            ("ORIGINAL_PRIMARY_NOTE_DATA", "PRIVATE_SOURCE_POSTCHECK_REFUSED")
+            if rename_settings
+            else ("ORIGINAL_PRIMARY_NOTE_DATA",)
+        )
+        assert str(tmp_path) not in repr(notes)

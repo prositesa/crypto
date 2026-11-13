@@ -83,6 +83,8 @@ class StatusCoreRpc:
                 _close(_rights(rights))
                 require(condition=not tail and not rights and not flags & ~CMSG_CLOEXEC)
                 require(condition=custody.peer() == peer and started <= now(self.clock) < deadline)
-                if denied_reply_v2(payload, provider, start_nonce, nonce, check):
-                    raise CurrentStatusDeniedError("current STATUS eligibility denied")
-                return decode_reply_v2(payload, nonce)
+                if not denied_reply_v2(payload, provider, start_nonce, nonce, check):
+                    return decode_reply_v2(payload, nonce)
+        # A denial still needs the original context manager's final native
+        # path/FD custody check. Raising inside its yield would skip that check.
+        raise CurrentStatusDeniedError("current STATUS eligibility denied")

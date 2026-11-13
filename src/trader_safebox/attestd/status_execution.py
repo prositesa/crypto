@@ -218,7 +218,7 @@ class HelperStatusExecution:
         else:
             self._abandoned.add(work)
 
-    async def _operate(  # noqa: PLR0912 -- Recheck late cancellation without changing existing cleanup/debt branches.
+    async def _operate(  # noqa: C901, PLR0911, PLR0912 -- Exact typed preflight denial preserves original native cleanup/debt branches.
         self,
         profile: LaunchProfile,
         request: AccountStatusRequestV1 | AccountStatusRequestV2,

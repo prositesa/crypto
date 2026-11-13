@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 import socket
+from contextlib import contextmanager
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
@@ -28,11 +29,27 @@ from tests.safebox.attestd.test_execution import Pipes
 from tests.safebox.attestd.test_helper_client import frame, terminal
 from tests.safebox.attestd.test_helper_terminal_eof import _seen_terminal
 from tests.safebox.attestd.test_slots import profiles
+from tests.safebox.attestd.test_status_core_custody import custody_data
+from tests.safebox.attestd.test_status_current_release import release_data
+from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Genuine publisher files, native UID/mount leaves explicitly DATA.
+from tests.unit.service.test_brain_current_status import (
+    current_denial_query,
+    install_forward_then_raise,
+    observe_forward_failure,
+    retire_current_from_native,
+    startup_data,
+)
+from trader_safebox.attestd import accounts as context_owner
 from trader_safebox.attestd import helper_client as transport
+from trader_safebox.attestd.identity import ContextIdentity
 from trader_safebox.attestd.output import read_sealed
 from trader_safebox.attestd.server import AttestServer
 from trader_safebox.attestd.slots import SlotPool
+from trader_safebox.attestd.status_core_rpc import StatusCoreRpc
+from trader_safebox.attestd.status_current_release import StatusCurrentRelease
+from trader_safebox.attestd.status_current_wire import CurrentStatusDeniedError
 from trader_safebox.attestd.status_execution import HelperStatusExecution, StatusCodeIdentity
+from trader_safebox.attestd.status_identity_rpc import StatusIdentityRpc
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV2,
     StatusBindingV2,
@@ -40,15 +57,20 @@ from trader_safebox.attestd.status_protocol import (
     StatusOutputV2,
     StatusRefused,
     StatusRefusedV2,
+    _object,
     decode_status_reply_v2,
+    encode_status_reply_v2,
     validate_status_binding_v2,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import Awaitable, Callable, Iterator
     from pathlib import Path
 
+    from tests.unit.service.test_brain_current_status import StartupData
+    from trader_safebox.attestd.runtime import ReleaseIdentity
     from trader_safebox.attestd.spawn_profile import LaunchProfile
+    from trader_safebox.vault.clock import Clock
 
 
 class CurrentAccountsData(AccountsData):
@@ -545,5 +567,448 @@ def test_current_server_uses_exact_v2_output_and_original_owned_control_cleanup(
         finally:
             await asyncio.gather(native, return_exceptions=True)
             rig.close()
+
+    asyncio.run(run())
+
+
+def align_startup_release_data(value: StartupData, patch: pytest.MonkeyPatch) -> ReleaseIdentity:
+    """Align explicit public release/Profile DATA before genuine owner selection.
+
+    This is no approval, mount or native identity proof. Both original guarded
+    codecs still consume the same retained bytes; no defining owner is replaced.
+    """
+    release, selected, _approval, _row = release_data(patch)
+    table = replace(
+        release.profiles,
+        profiles=tuple(
+            replace(profile, tree_sha256=value.session.hello.tree_sha256)
+            if profile.provider == value.session.provider_id.value
+            else profile
+            for profile in release.profiles.profiles
+        ),
+    )
+    old_release = cast("dict[str, object]", value.installation.value["release"])
+    release = replace(release, profiles=table, sequence=cast("int", old_release["seq"]))
+    selected[0] = release
+    profile = table.for_peer(1133)
+    assert profile.version == value.session.hello.cli_version
+    actual = _object(StatusCurrentRelease(release.path).current(profile))
+    value.installation.value["release"] = actual
+    for row in cast("list[dict[str, object]]", value.installation.value["observations"]):
+        row.update(actual)
+    value.installation.refresh()
+    return release
+
+
+class StartupNativePipes:
+    """Actual single-owner descriptors on the SAME declared fixture Clock."""
+
+    def __init__(self, clock: Clock) -> None:
+        descriptors = (*os.pipe2(os.O_CLOEXEC), *os.pipe2(os.O_CLOEXEC), *os.pipe2(os.O_CLOEXEC))
+        self.input, self.stdout, self.stderr = descriptors[0], descriptors[3], descriptors[5]
+        self._fixture_fds = {self.input, self.stdout, self.stderr}
+        self.left, self.right = socket.socketpair()
+        self.left.setblocking(False)  # noqa: FBT003 -- Real tester stream.
+        self.right.setblocking(False)  # noqa: FBT003 -- Real tester stream.
+        self.helper = transport.HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        self._handoff: tuple[int, ...] = (descriptors[1], descriptors[2], descriptors[4])
+        self.native: transport.HelperSession | None = None
+
+    def grant_session(self, duration: int) -> transport.HelperSession:
+        assert self.native is None
+        self.native = transport.HelperSession(self.helper, self.left, self._handoff, duration)
+        self._handoff = ()
+        return self.native
+
+    @property
+    def session(self) -> transport.HelperSession:
+        assert self.native is not None
+        return self.native
+
+    def read_input(self) -> bytes:
+        chunks = []
+        try:
+            while data := os.read(self.input, 65536):
+                chunks.append(data)
+            return b"".join(chunks)
+        finally:
+            os.close(self.input)
+            self._fixture_fds.remove(self.input)
+
+    def close_writers(self) -> None:
+        for descriptor in (self.stdout, self.stderr):
+            os.close(descriptor)
+            self._fixture_fds.remove(descriptor)
+
+    def close(self) -> None:
+        transport._close(tuple(self._fixture_fds))
+        self._fixture_fds.clear()
+        transport._close(self._handoff)
+        self._handoff = ()
+        if self.native is not None and self.native._owned:
+            transport._close(self.native.take_descriptors())
+        self.left.close()
+        self.right.close()
+        self.helper.close_identity()
+
+
+class StartupNativeStatus:
+    """Actual SafeBox owners; only native ancestry/approval/Root grant are DATA."""
+
+    def __init__(
+        self,
+        value: StartupData,
+        release: ReleaseIdentity,
+        selected: AccountStatusRequestV2,
+        patch: pytest.MonkeyPatch,
+    ) -> None:
+        self.value, self.check = value, selected
+        self.pipes = StartupNativePipes(value.clock)
+        self.table = release.profiles
+        self.profile = self.table.for_peer(1133)
+        self.slots = SlotPool(self.table)
+        self.accounts = context_owner.AccountBindings(
+            value.clock, self.table, identity=self.pipes.helper
+        )
+        self.channel = StatusCoreRpc(value.clock, timeout_ms=1000)
+        self.identity = StatusIdentityRpc(release.path, self.accounts, self.channel)
+        self.service = HelperStatusExecution(
+            self.table,
+            self.slots,
+            self.pipes.helper,
+            value.clock,
+            accounts=self.accounts,
+            identity=self.identity,
+        )
+        self.granted = asyncio.Event()
+        self.requests: list[dict[str, object]] = []
+        self.replies: list[str] = []
+        patch.setattr(self.accounts, "for_current_status", self.permit_data)
+        patch.setattr(self.accounts, "revalidate_current_status", self.cached_data)
+        patch.setattr(self.pipes.helper, "_start", self.grant_data)
+
+    async def permit_data(
+        self, profile: LaunchProfile, selected: AccountStatusRequestV2
+    ) -> StatusBindingV2:
+        assert profile == self.profile
+        assert selected == self.check
+        # Genuine published public fixture bytes; native custody leaf is DATA.
+        raw = self.value.path.read_bytes()
+        row = _object(raw[:-1])
+        stamp = self.value.clock.monotonic_ns()
+        return context_owner._decode_current_status(
+            raw,
+            profile,
+            selected,
+            ContextIdentity(cast("str", row["boot_id"]), cast("str", row["time_namespace"]), stamp),
+            stamp,
+        )
+
+    async def cached_data(
+        self, binding: StatusBindingV2, profile: LaunchProfile
+    ) -> StatusBindingV2:
+        current = await self.permit_data(profile, binding.request)
+        assert current == binding
+        return current
+
+    async def grant_data(
+        self,
+        data: bytes,
+        kind: transport.HandoffKind,
+        duration: int,
+        revalidate: Callable[[], Awaitable[None]] | None = None,
+    ) -> transport.HelperSession:
+        assert kind is transport.HandoffKind.CALL
+        assert 0 < duration <= transport._MAX_TIMEOUT_MS
+        assert revalidate is not None
+        await revalidate()  # Only authenticated Root grant is DATA; original helper fences run.
+        packet = json.loads(data)
+        assert packet == {
+            "helper_version": 2,
+            "helper_mode": "CALL",
+            "kind": "STATUS",
+            "provider": self.profile.provider,
+            "account_id": self.check.account_id,
+            "context_ref": "status/codex_cli.json",
+            "context_sha256": self.check.context_sha256,
+            "timeout_ms": duration,
+            "system": "",
+            "prompt": "",
+            "schema_id": "",
+            "schema": "",
+        }
+        session = self.pipes.grant_session(duration)
+        self.requests.append(packet)
+        self.granted.set()
+        return session
+
+    async def serve(self, listener: socket.socket, query: Callable[[bytes], bytes]) -> None:
+        loop = asyncio.get_running_loop()
+        while True:
+            peer, _ = await loop.sock_accept(listener)
+            with peer:
+                deadline = self.value.clock.monotonic_ns() + 1_000_000_000
+                size = int.from_bytes(
+                    await transport._read_exact(peer, 4, deadline, self.value.clock), "big"
+                )
+                body = await transport._read_exact(peer, size, deadline, self.value.clock)
+                assert await loop.sock_recv(peer, 1) == b""
+                reply = query(
+                    body
+                )  # Actual original Core query/owned classifier, never a forged denial.
+                self.replies.append(cast("str", _object(reply[4:])["format"]))
+                if self.replies[-1] == "brain.status-current.denied.v2" and self.requests:
+                    assert self.pipes.session._complete
+                    assert self.pipes.session.connection.fileno() == -1
+                await loop.sock_sendall(peer, reply)
+
+    def close(self) -> None:
+        self.pipes.close()
+
+
+@contextmanager
+def startup_native_listener(path: Path, patch: pytest.MonkeyPatch) -> Iterator[socket.socket]:
+    custody_data(path, patch)  # Expected roles/RO ancestry DATA; native path/peer/FD remain real.
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(f"/proc/self/fd/{descriptor}/status-current.sock")
+            (path / "status-current.sock").chmod(0o660)
+            listener.listen(5)
+            listener.setblocking(False)  # noqa: FBT003 -- Actual nonblocking owned listener.
+            yield listener
+    finally:
+        os.close(descriptor)
+
+
+@pytest.mark.parametrize("cause", ["revoke", "forward-then-raise"])
+def test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt(  # noqa: PLR0915 -- One causal owner/pipe/RPC lifetime records original accounting before all readiness oracles.
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, cause: str
+) -> None:
+    async def run() -> None:  # noqa: PLR0915 -- Preserve actual ordering and cleanup of the same admitted work.
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            release = align_startup_release_data(value, monkeypatch)
+            started, eof = asyncio.Event(), asyncio.Event()
+            primary = (
+                install_forward_then_raise(value, monkeypatch, started)
+                if cause == "forward-then-raise"
+                else None
+            )
+            check = await value.check()
+            rig = StartupNativeStatus(
+                value,
+                release,
+                AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                monkeypatch,
+            )
+            cancel, seen = asyncio.Event(), _seen_terminal(monkeypatch)
+            with startup_native_listener(tmp_path, monkeypatch) as listener:
+                rpc = asyncio.create_task(
+                    rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                )
+
+                async def peer() -> None:
+                    assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                    # Observe the original admitted helper's actual stdin EOF.
+                    started.set()
+                    if primary is not None:
+                        await observe_forward_failure(value, primary)
+                    else:
+                        value.runtime.revoke_current_statuses(
+                            value.session.provider_id, value.account
+                        )
+                    os.write(rig.pipes.stderr, b"Logged in using ChatGPT\n")
+                    rig.pipes.close_writers()
+                    await asyncio.get_running_loop().sock_sendall(
+                        rig.pipes.right, frame(terminal())
+                    )
+                    await eof.wait()
+                    rig.pipes.right.shutdown(socket.SHUT_WR)
+
+                native = asyncio.create_task(peer())
+                work = asyncio.create_task(rig.service.execute(rig.profile, rig.check, cancel))
+                result = None
+                try:
+                    async with asyncio.timeout(2):
+                        await seen.wait()
+                    row = value.runtime._current_status_exchanges[check.operation_id]
+                    assert row.phase.value == ("UNKNOWN" if primary is not None else "CANCELLING")
+                    assert check.operation_id in value.runtime._current_status_pending
+                    assert value.path.is_file()
+                    assert rig.slots.snapshot().total == 1
+                    assert not bool(rig.pipes.session._complete)
+                    assert not work.done()
+                    assert not cancel.is_set()
+                    assert len(rig.requests) == 1
+                    assert len(rig.replies) == 2
+                    eof.set()
+                    async with asyncio.timeout(2):
+                        result = await work
+                    assert type(result.metadata) is StatusOutputV2
+                    assert result.metadata.terminal.reason == "EXITED"
+                    assert result.metadata.terminal.wait_status == 0
+                    assert result.metadata.output_stop == "CANCELLED"
+                    assert result.metadata.request == rig.check
+                    assert cancel.is_set()
+                    assert bool(rig.pipes.session._complete)
+                    assert rig.pipes.session.connection.fileno() == -1
+                    assert rig.slots.snapshot().total == 0
+                    assert not rig.service._debts
+                    assert result.descriptor is not None
+                    stdout, stderr = read_sealed(
+                        result.descriptor,
+                        result.metadata.stdout_bytes,
+                        result.metadata.stderr_bytes,
+                    )
+                    assert stdout == b""
+                    assert stderr == b"Logged in using ChatGPT\n"
+                    encoded = encode_status_reply_v2(result.metadata)
+                    report = retire_current_from_native(value, check, encoded, stdout, stderr)
+                    assert report.signed_in is None
+                    assert report.reason is not None
+                    assert report.reason.value == "CLI_ERROR"
+                    assert not value.runtime._current_status_pending
+                    assert not value.runtime._current_status_exchanges
+                    assert not value.path.exists()
+                    assert not value.runtime._status_completed
+                    assert not value.runtime._canaries
+                    assert not value.runtime._signins
+                    assert not any(
+                        type(entry.record).__name__ in {"AiCallRecord", "AiDispatchRecord"}
+                        for entry in value.journal.replay()
+                    )
+                    assert rig.replies == [
+                        "brain.status-current.reply.v2",
+                        "brain.status-current.reply.v2",
+                        "brain.status-current.denied.v2",
+                    ]
+                    assert len(rig.requests) == 1
+                finally:
+                    eof.set()
+                    await asyncio.gather(native, work, return_exceptions=True)
+                    rpc.cancel()
+                    await asyncio.gather(rpc, return_exceptions=True)
+                    if result is not None:
+                        result.close()
+                    rig.close()
+
+    asyncio.run(run())
+
+
+def test_actual_core_preflight_denial_cancels_eligibility_without_root_launch(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            release = align_startup_release_data(value, monkeypatch)
+            check = await value.check()
+            value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+            rig = StartupNativeStatus(
+                value,
+                release,
+                AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                monkeypatch,
+            )
+            cancel = asyncio.Event()
+            with startup_native_listener(tmp_path, monkeypatch) as listener:
+                rpc = asyncio.create_task(
+                    rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                )
+                result = None
+                try:
+                    result = await rig.service.execute(rig.profile, rig.check, cancel)
+                    assert type(result.metadata) is StatusRefusedV2
+                    assert result.metadata.code == "CANCELLED"
+                    assert result.descriptor is None
+                    assert cancel.is_set()
+                    assert not rig.requests
+                    assert rig.pipes.native is None
+                    assert rig.slots.snapshot().total == 0
+                    assert not rig.service._debts
+                    report = retire_current_from_native(
+                        value, check, encode_status_reply_v2(result.metadata), b"", b""
+                    )
+                    assert report.signed_in is None
+                    assert not value.runtime._current_status_pending
+                    assert not value.runtime._current_status_exchanges
+                    assert not value.runtime._status_completed
+                    assert not value.runtime._canaries
+                    assert rig.replies == ["brain.status-current.denied.v2"]
+                finally:
+                    rpc.cancel()
+                    await asyncio.gather(rpc, return_exceptions=True)
+                    if result is not None:
+                        result.close()
+                    rig.close()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("native_failure", ["open-eof", "failed-cleanup"])
+def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, native_failure: str
+) -> None:
+    async def run() -> None:
+        async with startup_data(
+            tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+        ) as value:
+            release = align_startup_release_data(value, monkeypatch)
+            check = await value.check()
+            rig = StartupNativeStatus(
+                value,
+                release,
+                AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                monkeypatch,
+            )
+            rig.pipes.helper.frame_timeout_ms = 50
+            rig.pipes.helper.cleanup_timeout_ms = 50
+            cancel = asyncio.Event()
+            with startup_native_listener(tmp_path, monkeypatch) as listener:
+                rpc = asyncio.create_task(
+                    rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                )
+
+                async def peer() -> None:
+                    assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                    value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+                    rig.pipes.close_writers()
+                    packet = (
+                        terminal()
+                        if native_failure == "open-eof"
+                        else {
+                            "type": "helper.failure",
+                            "version": 1,
+                            "code": "CLEANUP_FAILED",
+                            "cleanup": "FAILED",
+                            "wait_status": 0,
+                            "peak_rss_bytes": 1,
+                        }
+                    )
+                    await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(packet))
+                    if native_failure != "open-eof":
+                        rig.pipes.right.shutdown(socket.SHUT_WR)
+
+                native = asyncio.create_task(peer())
+                try:
+                    with pytest.raises(transport.HelperError) as caught:
+                        await rig.service.execute(rig.profile, rig.check, cancel)
+                    assert type(caught.value) is not CurrentStatusDeniedError
+                    assert not cancel.is_set()
+                    assert rig.slots.snapshot().total == 1
+                    assert rig.service._debts[rig.profile.provider].provider == rig.profile.provider
+                    assert rig.pipes.helper._held
+                    assert check.operation_id in value.runtime._current_status_pending
+                    assert check.operation_id in value.runtime._current_status_exchanges
+                    assert not value.runtime._status_completed
+                    assert not value.runtime._canaries
+                    assert rig.replies == [
+                        "brain.status-current.reply.v2",
+                        "brain.status-current.reply.v2",
+                    ]
+                finally:
+                    await asyncio.gather(native, return_exceptions=True)
+                    rpc.cancel()
+                    await asyncio.gather(rpc, return_exceptions=True)
+                    rig.close()
 
     asyncio.run(run())

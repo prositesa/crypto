@@ -31,7 +31,12 @@ from trader_safebox.attestd.helper_client import HelperClient, HelperHeldError, 
 from trader_safebox.attestd.identity import ContextIdentity
 from trader_safebox.attestd.protocol import ProtocolError, decode_request
 from trader_safebox.attestd.status_core_rpc import StatusCoreRpc
-from trader_safebox.attestd.status_current_wire import encode_request_v2
+from trader_safebox.attestd.status_current_wire import (
+    CurrentStatusDeniedError,
+    decode_reply_v2,
+    denied_reply_v2,
+    encode_request_v2,
+)
 from trader_safebox.attestd.status_identity_match import CurrentMatchInputs, match_status_v2
 from trader_safebox.attestd.status_identity_rpc import StatusIdentityRpc
 from trader_safebox.attestd.status_protocol import (
@@ -469,5 +474,175 @@ def test_rpc2_actual_stream_retains_cap_peer_frame_eof_and_descriptor_cleanup(  
             assert len(tuple(Path("/proc/self/fd").iterdir())) == before  # noqa: ASYNC240 -- Native lifetime before/after.
         assert peers
         assert all(peer.fileno() == -1 for peer in peers)
+
+    asyncio.run(run())
+
+
+def test_exact_denial_data_is_separate_from_positive_identity_and_native_exception() -> None:
+    check = check_data(context_data(1000))
+    payload = canonical(
+        {
+            "format": "brain.status-current.denied.v2",
+            "nonce": "f" * 32,
+            "provider_id": "codex_cli",
+            "start_nonce": "c" * 32,
+            "check": {"operation_version": 2, **asdict(check)},
+        }
+    )
+    assert denied_reply_v2(payload, "codex_cli", "c" * 32, "f" * 32, check)
+    assert set(_object(payload)) == {"format", "nonce", "provider_id", "start_nonce", "check"}
+    with pytest.raises(HelperHeldError) as caught:
+        decode_reply_v2(payload, "f" * 32)
+    assert type(caught.value) is not CurrentStatusDeniedError
+
+
+def denial_reply_data(
+    body: dict[str, object], check: AccountStatusRequestV2, fault: str
+) -> dict[str, object]:
+    reply: dict[str, object] = {
+        "format": "brain.status-current.denied.v2",
+        "nonce": body["nonce"],
+        "provider_id": body["provider_id"],
+        "start_nonce": body["start_nonce"],
+        "check": body["check"],
+    }
+    if fault in {"nonce", "provider", "start"}:
+        key = {"nonce": "nonce", "provider": "provider_id", "start": "start_nonce"}[fault]
+        reply[key] = "different"
+    elif fault in {"account", "operation", "context", "string-version", "bool-version", "sid"}:
+        changed = {"operation_version": 2, **asdict(check)}
+        if fault in {"account", "operation", "context"}:
+            changed[
+                {"account": "account_id", "operation": "operation_id", "context": "context_sha256"}[
+                    fault
+                ]
+            ] = "different"
+        elif fault == "sid":
+            changed["session_id"] = "sgn_" + "1" * 26
+        else:
+            changed["operation_version"] = "2" if fault == "string-version" else True
+        reply["check"] = changed
+    elif fault == "extra":
+        reply["cleanup"] = "COMPLETE"
+    return reply
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "valid",
+        "nonce",
+        "provider",
+        "start",
+        "account",
+        "operation",
+        "context",
+        "string-version",
+        "bool-version",
+        "sid",
+        "extra",
+        "trailing",
+        "rights",
+        "no-eof",
+        "oversize",
+        "peer",
+        "early-eof",
+        "late-path-swap",
+    ],
+)
+def test_actual_denial_transport_requires_all_original_correlation_and_native_fences(  # noqa: C901, PLR0915 -- One native socket lifetime covers closed denial schedules and final custody mutation.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    clock = SystemClock()
+    custody_data(tmp_path, monkeypatch)
+    if fault == "peer":
+        actual_peer = custody._peer
+
+        def foreign_peer(raw: socket.socket) -> bytes:
+            # Change only expected peer-role DATA while the actual SO_PEERCRED
+            # check runs. The socket-path ownership precondition stays genuine.
+            with monkeypatch.context() as role:
+                role.setattr(custody, "_CORE_UID", os.geteuid() + 1)
+                return actual_peer(raw)
+
+        monkeypatch.setattr(custody, "_peer", foreign_peer)
+    check = check_data(context_data(clock.monotonic_ns()))
+    actual_check = custody.CoreCustody.check
+    checks: list[custody.CoreCustody] = []
+
+    def custody_check(held: custody.CoreCustody) -> None:
+        actual_check(held)
+        checks.append(held)
+        if fault == "late-path-swap" and len(checks) == 2:
+            # Mutate real entry only after the second original peer/path check;
+            # normal context exit must still reject this native replacement.
+            path = tmp_path / "status-current.sock"
+            path.unlink()
+            path.write_bytes(b"FOREIGN-REPLACEMENT")
+
+    monkeypatch.setattr(custody.CoreCustody, "check", custody_check)
+
+    async def run() -> None:
+        loop = asyncio.get_running_loop()
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            path = tmp_path / "status-current.sock"
+            listener.bind(str(path))
+            path.chmod(0o660)
+            listener.listen(1)
+            listener.setblocking(False)  # noqa: FBT003 -- Real nonblocking owned listener.
+
+            async def serve() -> None:
+                peer, _ = await loop.sock_accept(listener)
+                with peer:
+                    if fault == "peer":
+                        assert await loop.sock_recv(peer, 1) == b""
+                        return
+                    size = int.from_bytes(
+                        await _read_exact(peer, 4, now(clock) + 1_000_000_000, clock), "big"
+                    )
+                    body = _object(await _read_exact(peer, size, now(clock) + 1_000_000_000, clock))
+                    assert await loop.sock_recv(peer, 1) == b""
+                    if fault == "early-eof":
+                        return
+                    reply = denial_reply_data(body, check, fault)
+                    payload = canonical(reply)
+                    packet = len(payload).to_bytes(4, "big") + payload
+                    if fault == "oversize":
+                        packet = (4097).to_bytes(4, "big")
+                    elif fault == "trailing":
+                        packet += b"!"
+                    if fault == "rights":
+                        descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+                        try:
+                            peer.sendmsg(
+                                [packet],
+                                [
+                                    (
+                                        socket.SOL_SOCKET,
+                                        socket.SCM_RIGHTS,
+                                        struct.pack("i", descriptor),
+                                    )
+                                ],
+                            )
+                        finally:
+                            os.close(descriptor)
+                    else:
+                        await loop.sock_sendall(peer, packet)
+                    if fault == "no-eof":
+                        # Actual EOF absent until the owned task is cancelled.
+                        await asyncio.Event().wait()
+
+            before = len(tuple(Path("/proc/self/fd").iterdir()))  # noqa: ASYNC240 -- Immediate native FD fence.
+            server = asyncio.create_task(serve())
+            try:
+                client = StatusCoreRpc(clock, timeout_ms=100)
+                with pytest.raises((ValueError, OSError, RuntimeError, TimeoutError)) as caught:
+                    await client.query_v2("codex_cli", "c" * 32, check)
+                assert (type(caught.value) is CurrentStatusDeniedError) == (fault == "valid")
+            finally:
+                if fault == "no-eof":
+                    server.cancel()
+                await asyncio.gather(server, return_exceptions=fault == "no-eof")
+            assert len(tuple(Path("/proc/self/fd").iterdir())) == before  # noqa: ASYNC240 -- Same actual descriptor lifetime.
 
     asyncio.run(run())

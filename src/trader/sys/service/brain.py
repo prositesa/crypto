@@ -638,6 +638,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         )
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
         contexts.recover_logins()
+        contexts.recover_statuses()
         runtime.bind_login_contexts(contexts)
         runtime.bind_status_contexts(contexts)
         invocations = CoreInvocationProducer(journal, clock, publisher=contexts)

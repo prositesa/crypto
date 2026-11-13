@@ -8,11 +8,14 @@ untouched; no native Root/CLI/SIGNEDIN or phase acceptance is claimed.
 from __future__ import annotations
 
 import asyncio
+import errno
 import json
 import os
 import socket
+import sys
 from contextlib import contextmanager
 from dataclasses import replace
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -39,6 +42,7 @@ from tests.unit.service.test_brain_current_status import (
     retire_current_from_native,
     startup_data,
 )
+from trader_domain.clock import ManualClock
 from trader_safebox.attestd import accounts as context_owner
 from trader_safebox.attestd import helper_client as transport
 from trader_safebox.attestd.identity import ContextIdentity
@@ -65,7 +69,6 @@ from trader_safebox.attestd.status_protocol import (
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Iterator
-    from pathlib import Path
 
     from tests.unit.service.test_brain_current_status import StartupData
     from trader_safebox.attestd.runtime import ReleaseIdentity
@@ -613,9 +616,12 @@ class StartupNativePipes:
         self.helper = transport.HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
         self._handoff: tuple[int, ...] = (descriptors[1], descriptors[2], descriptors[4])
         self.native: transport.HelperSession | None = None
+        self._input_retired = False
 
     def grant_session(self, duration: int) -> transport.HelperSession:
         assert self.native is None
+        assert not self._input_retired
+        assert len(self._handoff) == 3
         self.native = transport.HelperSession(self.helper, self.left, self._handoff, duration)
         self._handoff = ()
         return self.native
@@ -630,10 +636,36 @@ class StartupNativePipes:
         try:
             while data := os.read(self.input, 65536):
                 chunks.append(data)
+            # Fixture-only EOF cannot impersonate an admitted Root child.
+            assert self.native is not None
             return b"".join(chunks)
         finally:
             os.close(self.input)
             self._fixture_fds.remove(self.input)
+
+    async def finish_peer(self, peer: asyncio.Task[None], *, primary: BaseException | None) -> None:
+        """Retire the fixture writer and join its reader; prove no native cleanup."""
+        try:
+            if self.native is None and not self._input_retired:
+                assert len(self._handoff) == 3
+                descriptor = self._handoff[0]
+                self._handoff = self._handoff[1:]
+                self._input_retired = True
+                os.close(descriptor)
+        except BaseException:
+            if primary is None:
+                raise
+            primary.add_note("native fixture peer cleanup failed")
+            raise primary from None
+        finally:
+            pending = primary if primary is not None else sys.exception()
+            try:
+                await asyncio.gather(peer, return_exceptions=True)
+            except BaseException:
+                if pending is None:
+                    raise
+                pending.add_note("native fixture peer join failed")
+                raise pending from None
 
     def close_writers(self) -> None:
         for descriptor in (self.stdout, self.stderr):
@@ -762,6 +794,47 @@ class StartupNativeStatus:
                     assert self.pipes.session.connection.fileno() == -1
                 await loop.sock_sendall(peer, reply)
 
+    def observe_rpc_failure(self, rpc: asyncio.Task[None], primary: BaseException) -> None:
+        """Attach only bounded fixture state to the exact original failure."""
+        try:
+            done, cancelled = rpc.done(), rpc.cancelled()
+            error = rpc.exception() if done and not cancelled else None
+            frames = [
+                {
+                    "file": frame.f_code.co_filename,
+                    "function": frame.f_code.co_name,
+                    "line": frame.f_lineno,
+                }
+                for frame in rpc.get_stack(limit=8)
+            ]
+            formats = {"brain.status-current.reply.v2", "brain.status-current.denied.v2"}
+            observation = {
+                "rpc_done": done,
+                "rpc_cancelled": cancelled,
+                "rpc_frames_kind": "traceback" if error is not None else "stack",
+                "rpc_frames": frames,
+                "rpc_exception_type": (
+                    f"{type(error).__module__}.{type(error).__qualname__}"
+                    if error is not None
+                    else None
+                ),
+                "requests_count": len(self.requests),
+                "root_granted": self.granted.is_set(),
+                "native_present": self.pipes.native is not None,
+                "reply_formats": [
+                    value if value in formats else "unrecognized-format"
+                    for value in self.replies[-8:]
+                ],
+            }
+            primary.add_note(
+                "native fixture RPC observation: " + json.dumps(observation, sort_keys=True)
+            )
+        except BaseException as secondary:
+            primary.add_note("native fixture RPC observation failed")
+            if secondary is primary:
+                raise
+            raise primary from None
+
     def close(self) -> None:
         self.pipes.close()
 
@@ -885,12 +958,15 @@ def test_actual_core_denial_after_native_cleanup_retires_only_original_current_d
                     assert len(rig.requests) == 1
                 finally:
                     eof.set()
-                    await asyncio.gather(native, work, return_exceptions=True)
-                    rpc.cancel()
-                    await asyncio.gather(rpc, return_exceptions=True)
-                    if result is not None:
-                        result.close()
-                    rig.close()
+                    try:
+                        await rig.pipes.finish_peer(native, primary=sys.exception())
+                    finally:
+                        await asyncio.gather(work, return_exceptions=True)
+                        rpc.cancel()
+                        await asyncio.gather(rpc, return_exceptions=True)
+                        if result is not None:
+                            result.close()
+                        rig.close()
 
     asyncio.run(run())
 
@@ -960,7 +1036,6 @@ def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
                 AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
                 monkeypatch,
             )
-            rig.pipes.helper.frame_timeout_ms = 50
             rig.pipes.helper.cleanup_timeout_ms = 50
             cancel = asyncio.Event()
             with startup_native_listener(tmp_path, monkeypatch) as listener:
@@ -992,6 +1067,9 @@ def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
                 try:
                     with pytest.raises(transport.HelperError) as caught:
                         await rig.service.execute(rig.profile, rig.check, cancel)
+                    assert rig.granted.is_set()
+                    assert type(rig.pipes.native) is transport.HelperSession
+                    assert len(rig.requests) == 1
                     assert type(caught.value) is not CurrentStatusDeniedError
                     assert not cancel.is_set()
                     assert rig.slots.snapshot().total == 1
@@ -1005,10 +1083,117 @@ def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
                         "brain.status-current.reply.v2",
                         "brain.status-current.reply.v2",
                     ]
+                except BaseException as primary:
+                    rig.observe_rpc_failure(rpc, primary)
+                    raise
                 finally:
-                    await asyncio.gather(native, return_exceptions=True)
-                    rpc.cancel()
-                    await asyncio.gather(rpc, return_exceptions=True)
-                    rig.close()
+                    try:
+                        await rig.pipes.finish_peer(native, primary=sys.exception())
+                    finally:
+                        rpc.cancel()
+                        await asyncio.gather(rpc, return_exceptions=True)
+                        rig.close()
+
+    asyncio.run(run())
+
+
+class PregrantPipeFailure:
+    """One real-pipe control's resources; it supplies no Root session or cleanup."""
+
+    def __init__(self, pipes: StartupNativePipes) -> None:
+        self.pipes = pipes
+        self.writer = pipes._handoff[0]
+        self.writer_identity = os.fstat(self.writer)
+        self.original_close = os.close
+        self.loop = asyncio.get_running_loop()
+        self.started = asyncio.Event()
+        self.advanced = False
+        self.close_failed = False
+        self.primary = RuntimeError("original pregrant fixture failure")
+        self.cleanup = RuntimeError("owned fixture close failure")
+        self.reader = asyncio.create_task(asyncio.to_thread(self.read_actual_input))
+        self.native = asyncio.create_task(self.peer())
+
+    def close_then_fail(self, descriptor: int) -> None:
+        self.original_close(descriptor)
+        if descriptor == self.writer and not self.close_failed:
+            self.close_failed = True
+            raise self.cleanup
+
+    def read_actual_input(self) -> bytes:
+        self.loop.call_soon_threadsafe(self.started.set)
+        return self.pipes.read_input()
+
+    async def peer(self) -> None:
+        await asyncio.shield(self.reader)
+        self.advanced = True
+
+    def retire_original_writer(self) -> None:
+        """Independent bounded safety cleanup, even when the control fails."""
+        try:
+            current = os.fstat(self.writer)
+        except OSError as error:
+            if error.errno != errno.EBADF:
+                raise
+        else:
+            assert (current.st_dev, current.st_ino, current.st_mode) == (
+                self.writer_identity.st_dev,
+                self.writer_identity.st_ino,
+                self.writer_identity.st_mode,
+            )
+            self.original_close(self.writer)
+            self.pipes._handoff = tuple(fd for fd in self.pipes._handoff if fd != self.writer)
+            self.pipes._input_retired = True
+
+    @staticmethod
+    def descriptor_count() -> int:
+        return len(tuple(Path("/proc/self/fd").iterdir()))
+
+    async def fail_before_grant(self) -> None:
+        try:
+            raise self.primary
+        finally:
+            await self.pipes.finish_peer(self.native, primary=sys.exception())
+
+    async def close(self) -> None:
+        try:
+            self.retire_original_writer()
+        finally:
+            try:
+                await asyncio.gather(self.reader, self.native, return_exceptions=True)
+            finally:
+                self.pipes.close()
+
+
+def test_pregrant_fixture_failure_preserves_primary_and_joins_actual_pipe_reader(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        before_fds = await asyncio.to_thread(PregrantPipeFailure.descriptor_count)
+        pipes = StartupNativePipes(ManualClock(0))
+        rig = PregrantPipeFailure(pipes)
+        monkeypatch.setattr(os, "close", rig.close_then_fail)
+        try:
+            async with asyncio.timeout(2):
+                await rig.started.wait()
+                with pytest.raises(RuntimeError) as caught:
+                    await rig.fail_before_grant()
+            assert caught.value is rig.primary
+            assert rig.primary.__notes__ == ["native fixture peer cleanup failed"]
+            assert rig.close_failed
+            assert rig.reader.done()
+            assert not rig.reader.cancelled()
+            assert type(rig.reader.exception()) is AssertionError
+            assert rig.native.done()
+            assert not rig.native.cancelled()
+            assert type(rig.native.exception()) is AssertionError
+            assert not rig.advanced
+            assert pipes.native is None
+            assert pipes._input_retired
+            with pytest.raises(AssertionError):
+                pipes.grant_session(1000)
+        finally:
+            await rig.close()
+        assert await asyncio.to_thread(PregrantPipeFailure.descriptor_count) == before_fds
 
     asyncio.run(run())

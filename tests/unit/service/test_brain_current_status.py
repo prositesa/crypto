@@ -173,6 +173,32 @@ class StartupData:
         return AccountStatusReportV2.model_validate({**fields, **changed}, strict=True)
 
 
+def _enable_startup_provider(
+    admin: BrainAdmin, runtime: BrainRuntime, files: SettingsFile, *, activated: bool
+) -> None:
+    enabled = admin.handle(
+        aw.AdminWriteV2(
+            v=2,
+            request_id="startup-HUMAN-enable-DATA",
+            verb=AdminVerb.PROVIDER_ENABLE,
+            device_id="synthetic-human-device",
+            provider_id=P,
+            if_settings_sha256=files.current_digest,
+            changes=(),
+        )
+    )
+    if activated:
+        assert type(enabled) is aw.AdminStateV2
+        assert enabled.state == "APPLIED"
+    else:
+        # Genuine HUMAN enable refuses without an active account. These
+        # controls measure joint absent prerequisites, not activation alone.
+        assert type(enabled) is aw.AdminRefusedV2
+        assert enabled.code == "TERMS_RECORD_REQUIRED"
+        assert P not in runtime.settings.enabled
+        assert AccountBook.of(runtime.journal).current(P, runtime.clock.now_utc_ns()) is None
+
+
 @asynccontextmanager
 async def startup_data(
     tmp_path: Path,
@@ -208,19 +234,7 @@ async def startup_data(
         assert account is not None
         if activated:
             applied(admin.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
-        enabled = admin.handle(
-            aw.AdminWriteV2(
-                v=2,
-                request_id="startup-HUMAN-enable-DATA",
-                verb=AdminVerb.PROVIDER_ENABLE,
-                device_id="synthetic-human-device",
-                provider_id=P,
-                if_settings_sha256=files.current_digest,
-                changes=(),
-            )
-        )
-        assert type(enabled) is aw.AdminStateV2
-        assert enabled.state == "APPLIED"
+        _enable_startup_provider(admin, runtime, files, activated=activated)
         invocation = CoreInvocationProducer(journal, clock, publisher=contexts)
         runtime.bind_invocations(invocation)
         listener = BrainStatusListener(runtime, contexts, timeout_ms=1000)
@@ -526,8 +540,10 @@ def test_changed_actual_owner_refuses_before_substituted_operation_then_restores
                 if target == "runtime_method":
                     changed.setattr(BrainRuntime, "runner_session", property(substituted))
                 elif target == "producer_method":
-                    changed.setattr(
-                        value.producer, "prepare_startup", lambda _session: calls.append("producer")
+                    changed.setitem(
+                        vars(value.producer),
+                        "prepare_startup",
+                        lambda _session: calls.append("producer"),
                     )
                 else:
                     changed.setattr(value.runtime, "_current_status_owner", object())
@@ -882,7 +898,7 @@ def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_
                 assert not any(
                     type(row.record) is AiDispatchRecord for row in value.journal.replay()
                 )
-                await _old_signin_probe(value, human, observed)
+                await _old_signin_probe(value, schedule, observed)
             finally:
                 sys.setprofile(previous_profile)
                 schedule.begin_close()
@@ -893,7 +909,7 @@ def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_
 
 
 async def _old_signin_probe(
-    value: StartupData, human: HumanCanaryOwner, observed: asyncio.Event
+    value: StartupData, schedule: AutomaticCanaryOwner, observed: asyncio.Event
 ) -> None:
     # No relabelled current receipt: actual HUMAN SIGNIN produces
     # the original SID family, whose original budgeted path remains.
@@ -946,7 +962,7 @@ async def _old_signin_probe(
         call = await value.channel.sent.get()
     assert call.verb is LinkVerb.CALL_INVOKE
     assert type(call.body) is BrainInvocationV1
-    job = human._calls[P].job
+    job = schedule._calls[P].job
     output = canonical_bytes({"ok": True, "echo": job.probe_echo}).decode("ascii")
     result = old.call_result(
         request_id=call.body.request.request_id,

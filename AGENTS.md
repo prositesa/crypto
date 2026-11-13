@@ -811,6 +811,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - A native Unix listener owns separate socket-FD and pathname identities. Own every accepted descriptor before awaiting, check the actual kernel peer before decoding, mutation and private replies, and retire only exact owned endpoints/descriptors. Cleanup preserves the original primary; a committed lost reply never authorizes internal replay.
 
+- Local network grants name each actual static finding and pin its real method ownership, endpoint, address family and kernel identity source. Check the positive AST predicate against current source before native tests, then reject altered authority/transport contexts; preserve all previous tests and original scanner/restricted grants.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

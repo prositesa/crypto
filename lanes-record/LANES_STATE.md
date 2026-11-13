@@ -1,6 +1,6 @@
 # Claude 85437152 agent lanes: state record
 
-Refreshed 2026-11-13 08:09 UTC. 889 agents finished, 38 running or cut off, 255 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `23c7354e9aed8547376d2cb6bc307b1b10efb934`.
+Refreshed 2026-11-13 08:17 UTC. 889 agents finished, 38 running or cut off, 255 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `af521c4d7d6f97c46e97d7c05c3643225fa5d8bf`.
 
 This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How to read it and how to continue a lane from its exact stopping point: README.md in this folder. Evidence level of every lane: the pre-gate static part only. Any Windows host test run an agent made before the 18:10 UTC restart is UNQUALIFIED and never cited (AGENTS lesson 82, readme-answers NO-WINDOWS-TESTS-20261112); since the restart lane tests are UNRUN-PENDING-LINUX. Nothing merged to main, no Docker leg, no native run.
 

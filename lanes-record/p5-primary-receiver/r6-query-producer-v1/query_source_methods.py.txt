@@ -299,6 +299,7 @@
             or life.repository.machine_snapshot() is not loan.machine_before
             or key.served is not loan.served_before
             or key.state != "READING"
+            or key.result_received
         ):
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_READ_LOAN_CHANGED")
 

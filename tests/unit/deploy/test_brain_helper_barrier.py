@@ -9,6 +9,7 @@ The separate closed Root driver contains hardening inside a real child process.
 
 from __future__ import annotations
 
+import array
 import fcntl
 import io
 import json
@@ -19,6 +20,8 @@ import signal
 import socket
 import stat
 import sys
+import termios
+import time
 from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
@@ -36,7 +39,7 @@ from tests.unit.deploy.test_supervisor import Clock
 from trader_domain.clock import SystemClock
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
 _RESULT_CAP = 8192
 
@@ -284,6 +287,15 @@ def _kill_child(child: sup.Child) -> None:
 
 def _retire_fixture_children(owner: sup.Supervisor) -> None:
     """Native own-child signals; the real Kernel remains the only consuming waiter."""
+    _marker_emit(
+        {
+            "kind": "FIXTURE_CLEANUP_ENTER",
+            "group_present": owner._helper_group is not None,
+            "owned_child_pids": [
+                row.child.pid for row in owner.services.values() if row.child is not None
+            ],
+        }
+    )
     group = owner._helper_group
     if group is not None:
         if group.pidfd is None:
@@ -317,6 +329,14 @@ def _retire_fixture_children(owner: sup.Supervisor) -> None:
             raise RuntimeError("fixture native central cleanup not confirmed")
         select.select([], [], [], min(0.001, remaining / 1_000_000_000))
     owner._helper_tick(owner.clock.mono_ns())
+    _marker_emit(
+        {
+            "kind": "FIXTURE_CLEANUP_RETURNED",
+            "group_absent": owner._helper_group is None,
+            "all_rows_without_children": all(row.child is None for row in owner.services.values()),
+            "wall_ns": _MARKER_DIAG_CLOCK.monotonic_ns(),
+        }
+    )
 
 
 @pytest.fixture
@@ -425,15 +445,169 @@ def _barrier_snapshot(owner: sup.Supervisor) -> sup._HelperBarrier | None:
     return owner._helper_barrier
 
 
+_MARKER_DIAG_CLOCK = SystemClock()
+_MARKER_DIAG_SINK: Callable[[dict[str, object]], None] | None = None
+
+
+def _marker_fd_data(descriptor: int | None) -> dict[str, object]:
+    if descriptor is None or descriptor < 0:
+        return {"fd": descriptor, "available": False}
+    try:
+        info = os.fstat(descriptor)
+        row: dict[str, object] = {
+            "fd": descriptor,
+            "available": True,
+            "dev": info.st_dev,
+            "ino": info.st_ino,
+            "mode": info.st_mode,
+            "flags": fcntl.fcntl(descriptor, fcntl.F_GETFL),
+        }
+        if stat.S_ISFIFO(info.st_mode):
+            # FIONREAD counts bytes without stealing a byte or the EOF from the owner.
+            count = array.array("i", [0])
+            fcntl.ioctl(descriptor, termios.FIONREAD, count)
+            row["unread_bytes"] = count[0]
+    except OSError as exc:
+        return {"fd": descriptor, "errno": exc.errno}
+    else:
+        return row
+
+
+def _marker_proc_bytes(pid: int, leaf: str) -> bytes:
+    assert leaf in {"status", "schedstat"}
+    descriptor = os.open(
+        f"/proc/{pid}/{leaf}", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
+    )
+    try:
+        raw = os.read(descriptor, 8193)
+        if len(raw) > 8192:
+            raise ValueError("owned proc observation over cap")
+        return raw
+    finally:
+        os.close(descriptor)
+
+
+def _marker_owned_proc(child: sup.Child, start: int) -> dict[str, object]:
+    # start is from the original group's retained birth, not a newly adopted PID.
+    before = sup._proc_group_record(child.pid)
+    if before[0] != os.getpid() or before[3] != start:
+        raise ValueError("owned child birth changed before observation")
+    selected: dict[str, str] = {}
+    allowed = {
+        b"State",
+        b"SigPnd",
+        b"ShdPnd",
+        b"SigBlk",
+        b"SigIgn",
+        b"SigCgt",
+        b"voluntary_ctxt_switches",
+        b"nonvoluntary_ctxt_switches",
+    }
+    for line in _marker_proc_bytes(child.pid, "status").splitlines():
+        key, sep, value = line.partition(b":")
+        if sep and key in allowed:
+            selected[key.decode("utf-8")] = value.strip().decode("utf-8")
+    proc: dict[str, object] = {
+        "birth": list(before),
+        "selected_status": selected,
+        "schedstat": [int(x) for x in _marker_proc_bytes(child.pid, "schedstat").split()],
+    }
+    try:
+        writer = Path(f"/proc/{child.pid}/fd/4").stat()
+        proc["writer_fd4"] = {"dev": writer.st_dev, "ino": writer.st_ino, "mode": writer.st_mode}
+    except OSError as exc:
+        proc["writer_fd4"] = {"errno": exc.errno}
+    if sup._proc_group_record(child.pid) != before:
+        raise ValueError("owned child birth changed during observation")
+    return proc
+
+
+def _marker_observation(owner: sup.Supervisor, child: sup.Child, phase: str) -> dict[str, object]:
+    begin = _MARKER_DIAG_CLOCK.monotonic_ns()
+    row: dict[str, object] = {
+        "phase": phase,
+        "wall_ns": begin,
+        "thread_cpu_ns": time.thread_time_ns(),
+        "pid": child.pid,
+        "ready": _marker_fd_data(child.ready_fd),
+        "log": _marker_fd_data(child.log_fd),
+        "pidfd": _marker_fd_data(child.pid_fd),
+    }
+    barrier = owner._helper_barrier
+    if barrier is not None and barrier.child is child:
+        pending = bytes(barrier.pending)
+        row["barrier"] = {
+            "deadline": barrier.deadline,
+            "pending_size": len(pending),
+            "pending_is_marker_prefix": _BARRIER_MARKER.startswith(pending),
+            "pending_hex": pending.hex() if _BARRIER_MARKER.startswith(pending) else None,
+            "endpoint_held": barrier.endpoint_fd is not None,
+            "ready_mono_ns": barrier.ready_mono_ns,
+        }
+    group = owner._helper_group
+    row["owned_birth"] = group is not None and group.pid == child.pid and group.start is not None
+    if (
+        group is not None
+        and group.pid == child.pid
+        and group.start is not None
+        and child.pid_fd is not None
+    ):
+        try:
+            waited = os.waitid(os.P_PIDFD, child.pid_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            row["wait_nonconsuming"] = (
+                None
+                if waited is None
+                else {
+                    "pid": waited.si_pid,
+                    "code": waited.si_code,
+                    "status": waited.si_status,
+                }
+            )
+            row["proc"] = _marker_owned_proc(child, group.start)
+        except (OSError, ValueError, sup.SupervisorError) as exc:
+            row["proc_observation_error"] = {
+                "type": type(exc).__name__,
+                "errno": getattr(exc, "errno", None),
+            }
+    row["observation_wall_ns"] = _MARKER_DIAG_CLOCK.monotonic_ns() - begin
+    return row
+
+
+def _marker_emit(row: dict[str, object]) -> None:
+    if _MARKER_DIAG_SINK is not None:
+        _MARKER_DIAG_SINK(row)
+
+
 def _acknowledge(owner: sup.Supervisor, child: sup.Child) -> None:
     assert _ready_descriptor(child) is not None
-    os.kill(child.pid, signal.SIGUSR1)
-    for _ in range(3):
-        descriptor = _ready_descriptor(child)
-        if descriptor is None:
-            break
-        assert select.select([descriptor], [], [], 5)[0], "owned marker/EOF deadline"
-        owner._helper_tick(owner.clock.mono_ns())
+    observations = [_marker_observation(owner, child, "before_signal")]
+    try:
+        signal_at = _MARKER_DIAG_CLOCK.monotonic_ns()
+        os.kill(child.pid, signal.SIGUSR1)
+        for attempt in range(3):
+            descriptor = _ready_descriptor(child)
+            if descriptor is None:
+                break
+            begin = _MARKER_DIAG_CLOCK.monotonic_ns()
+            readable = select.select([descriptor], [], [], 5)[0]
+            end = _MARKER_DIAG_CLOCK.monotonic_ns()
+            sample = _marker_observation(owner, child, "after_select")
+            sample.update(
+                {
+                    "attempt": attempt,
+                    "signal_at_ns": signal_at,
+                    "select_begin_ns": begin,
+                    "select_end_ns": end,
+                    "selected_fd": descriptor,
+                    "readable": readable,
+                }
+            )
+            observations.append(sample)
+            assert readable, "owned marker/EOF deadline"
+            owner._helper_tick(owner.clock.mono_ns())
+            observations.append(_marker_observation(owner, child, "after_owner_tick"))
+    finally:
+        _marker_emit({"kind": "MARKER_EOF_OBSERVATION_ONLY", "samples": observations})
 
 
 def test_supervisor_holds_consumers_until_owned_helper_generation_ready(

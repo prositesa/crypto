@@ -3,12 +3,15 @@ incremental decoder (si-design 4.4; PC2-04, PC2-08, PC2-12, PC2-13; task SI5).""
 
 import datetime
 import gc
+import hashlib
 import ipaddress
+import json
 import os
 import socket
 import stat
 import sys
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -465,8 +468,87 @@ class RunQueueWait:
             os.close(self._fd)
 
 
+class _DecoderObservation:
+    def __init__(self, data: bytes, waits: RunQueueWait) -> None:
+        self.original_raw = decoder._DECODER.raw_decode
+        self.raw_spans: list[tuple[int, int | None, int, int, int, int]] = []
+        self.spans_at_pause: list[int] = []
+        self.cpu_at_pause: list[int] = []
+        self.overhead = 0
+        self.fixture_bytes = len(data)
+        self.fixture_sha256 = hashlib.sha256(data).hexdigest()
+        self.schedstat_available = waits._fd >= 0
+
+    def raw_decode(self, document: str, at: int = 0) -> tuple[object, int]:
+        wall_before = CLOCK.monotonic_ns()
+        cpu_before = time.thread_time_ns()
+        end: int | None = None
+        try:
+            result = self.original_raw(document, at)
+            end = result[1]
+            return result
+        finally:
+            cpu_after = time.thread_time_ns()
+            wall_after = CLOCK.monotonic_ns()
+            if len(self.raw_spans) >= decoder.MAX_ELEMENTS + 64:
+                raise RuntimeError("decoder diagnostic DATA cap reached")
+            self.raw_spans.append((at, end, wall_before, wall_after, cpu_before, cpu_after))
+            self.overhead += CLOCK.monotonic_ns() - wall_after
+
+    def pause_ended(self) -> None:
+        begin = CLOCK.monotonic_ns()
+        self.spans_at_pause.append(len(self.raw_spans))
+        self.cpu_at_pause.append(time.thread_time_ns())
+        self.overhead += CLOCK.monotonic_ns() - begin
+
+    def worst(self, held: list[int], queued: list[int], index: int) -> dict[str, object]:
+        # The original oracle excludes interval zero; CPU endpoints use that same selection.
+        assert index >= 1
+        left, right = self.spans_at_pause[index - 1], self.spans_at_pause[index]
+        interval = self.raw_spans[left:right]
+        raw_worst = max(interval, key=lambda item: item[3] - item[2]) if interval else None
+        return {
+            "held_ns": held[index],
+            "queued_ns": queued[index],
+            "interval_cpu_ns": self.cpu_at_pause[index] - self.cpu_at_pause[index - 1],
+            "raw_call_range": [left, right],
+            "raw_count": len(interval),
+            "raw_sum_wall_ns": sum(item[3] - item[2] for item in interval),
+            "raw_sum_cpu_ns": sum(item[5] - item[4] for item in interval),
+            "cursor_span": [interval[0][0], interval[-1][1]] if interval else None,
+            "worst_raw_span": raw_worst,
+        }
+
+    def report(
+        self, held: list[int], queued: list[int], capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        longest = max(range(1, len(held)), key=held.__getitem__) if len(held) > 1 else None
+        detail: dict[str, object] = {
+            "kind": "DECODER_OBSERVATION_ONLY_NOT_ACCEPTANCE",
+            "base_source": "87f50ba019a0009a2b7a22f5ccf69b3fd6954cc9",
+            "fixture_bytes": self.fixture_bytes,
+            "fixture_sha256": self.fixture_sha256,
+            "schedstat_fd_available": self.schedstat_available,
+            "pauses": len(held),
+            "raw_calls": len(self.raw_spans),
+            "worst_interval": longest,
+            "measured_append_overhead_ns": self.overhead,
+            "overhead_note": (
+                "Clock calls, wrapper dispatch and instrumentation scheduling "
+                "effects are additional, not subtracted."
+            ),
+        }
+        if longest is not None:
+            detail.update(self.worst(held, queued, longest))
+        with capsys.disabled():
+            sys.stdout.write("IMAGE67_DECODER_DIAG " + json.dumps(detail, sort_keys=True) + "\n")
+            sys.stdout.flush()
+
+
 @pytest.mark.usefixtures("earlier_garbage_collected")
-def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:
+def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     """A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D
     leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait
     signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for
@@ -476,6 +558,7 @@ def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() ->
     waits = RunQueueWait()
     held: list[int] = []
     queued: list[int] = []
+    observation = _DecoderObservation(data, waits)
     last = [waits.stamp()]
 
     def pause() -> None:
@@ -483,11 +566,17 @@ def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() ->
         queued.append(waited - last[0][1])
         held.append(now - last[0][0] - queued[-1])
         last[0] = (now, waited)
+        observation.pause_ended()
 
     try:
-        decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
+        with monkeypatch.context() as observed:
+            observed.setattr(decoder._DECODER, "raw_decode", observation.raw_decode)
+            decoder.decode_array(
+                data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True
+            )
     finally:
         waits.close()
+        observation.report(held, queued, capsys)
     assert len(held) > 10, "the decoder never yielded"
     # The first interval holds the plan's gc.collect before a reload; every later one is
     # pure decoding between two yields: each GIL hold stays bounded (PC2-12).

@@ -13,6 +13,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
@@ -22,6 +23,7 @@ from deploy.router import brain_release as release_owner
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
 from scripts import container_checks as checks
+from tests.unit.deploy import test_brain_helper_barrier as marker_observer
 
 if TYPE_CHECKING:
     import selectors
@@ -228,6 +230,19 @@ def _accept_listener_installation_data(instance: kernel.Supervisor, source: obje
     return child
 
 
+@pytest.fixture
+def marker_diagnostic_output(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def report_marker(row: dict[str, object]) -> None:
+        with capsys.disabled():
+            sys.stdout.write("IMAGE67_MARKER_DIAG " + json.dumps(row, sort_keys=True) + "\n")
+            sys.stdout.flush()
+
+    monkeypatch.setattr(marker_observer, "_MARKER_DIAG_SINK", report_marker)
+
+
+@pytest.mark.usefixtures("marker_diagnostic_output")
 def test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

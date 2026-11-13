@@ -1,0 +1,649 @@
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -10,7 +10,7 @@
+ # ruff: noqa: SLF001 -- Concrete same-Source retained operation composition.
+ import asyncio
+ import weakref
+-from contextlib import AsyncExitStack
++from contextlib import AsyncExitStack, nullcontext
+ from dataclasses import dataclass, field
+ from types import FunctionType
+ from typing import TYPE_CHECKING, Any, cast
+@@ -57,6 +57,8 @@
+ from trader_domain.venue_write_binding import WriteOperation
+ 
+ if TYPE_CHECKING:
++    from contextlib import AbstractContextManager
++
+     from trader.admin.ctl.market_source import BinanceMarketSource
+     from trader.execution.engine import ExecEngine
+     from trader.execution.protection import Cover, ProtectionDesk
+@@ -69,6 +71,7 @@
+         _EconomicBinding,
+         _EconomicOperation,
+         _EconomicOutcome,
++        _PrimaryReadLoan,
+         _RuntimeBinding,
+     )
+     from trader.sys.service.paper_protection import NativePaperProtection
+@@ -914,6 +917,7 @@
+         or desk._checkpoint_owner is not binding.records
+     ):
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OBSERVED_ORIGIN_REQUIRED")
++    _require_receiver_idle(binding.source)
+     stage = _ProtectionStage(binding, caller, origin, deadline_ns, None, desk)
+     _STAGES[id(stage)] = stage, binding, caller, origin, deadline_ns, desk, None
+     binding.stages[caller] = stage
+@@ -1433,16 +1437,174 @@
+     return has_pending(source)
+ 
+ 
++@dataclass(slots=True, weakref_slot=True, eq=False)
++class _ReceiverQuery:
++    source: NativePaperFinancialSource
++    loan: object
++    reads: int = 0
++    used: bool = False
++
++
++# Operational read scope only: Source's issued immutable loan remains the authority.
++# Entries exist only across the ONE actual VenueReads invocation and its finally.
++_RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}
++
++
++def _receiver_loan(scope: _ReceiverQuery) -> _PrimaryReadLoan:
++    _originals()
++    if type(scope) is not _ReceiverQuery:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++    source_module._CHECK_SOURCE(scope.source, allow_closed=True)
++    loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
++        scope.source, scope.loan
++    )
++    return loan
++
++
++def _receiver_current(scope: _ReceiverQuery) -> _PrimaryReadLoan:
++    loan = _receiver_loan(scope)
++    source_module.NativePaperFinancialSource.primary_read_loan_current(scope.source, loan)
++    return loan
++
++
++def _require_receiver_idle(source: NativePaperFinancialSource) -> None:
++    _originals()
++    source_module._CHECK_SOURCE(source)
++    if source_module.NativePaperFinancialSource.primary_stage_active(source):
++        raise InvalidCommit("PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE")
++
++
++def receiver_reads(source: NativePaperFinancialSource, captured: object) -> ProtectionReads:
++    """Only the existing Source's genuine task-bound one-query loan opens this role."""
++    _originals()
++    source_module._CHECK_SOURCE(source)
++    loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
++        source, captured
++    )
++    source_module.NativePaperFinancialSource.primary_read_loan_current(source, loan)
++    return ProtectionReads(_ReceiverQuery(source, loan))
++
++
++def _query_scope_current(scope: _ProtectionStage | _ReceiverQuery) -> None:
++    if type(scope) is _ReceiverQuery:
++        _receiver_current(scope)
++    elif type(scope) is _ProtectionStage:
++        _stage_current(scope)
++    else:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++
++
++def _query_read_budget(
++    source: NativePaperFinancialSource,
++    scope: _ProtectionStage | _ReceiverQuery,
++    writer: WriterConnection,
++) -> AbstractContextManager[None]:
++    if type(scope) is not _ReceiverQuery:
++        return nullcontext()
++    loan = _receiver_loan(scope)
++    if scope.source is not source:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++    check = source_module.NativePaperFinancialSource.primary_read_loan_writer_check(
++        source, loan, writer
++    )
++    return writer.read_budget(check)
++
++
++def _query_saved(scope: _ProtectionStage | _ReceiverQuery, saved: object) -> None:
++    if type(scope) is _ReceiverQuery:
++        loan = _receiver_loan(scope)
++        if type(saved) is not type(loan.served_before) or saved != loan.served_before:
++            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_SERVED_REQUIRED")
++
++
++def _query_scope_retire(scope: _ReceiverQuery) -> None:
++    _originals()
++    if _RECEIVER_QUERIES.get(scope.loan) is not scope or scope.reads != 1:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
++    del _RECEIVER_QUERIES[scope.loan]
++    scope.reads -= 1
++
++
++def _query_scope_closed(scope: _ReceiverQuery, error: BaseException | None) -> None:
++    try:
++        _query_scope_retire(scope)
++    except BaseException as cleanup:
++        if error is None:
++            raise
++        error.add_note("PAPER_PRIMARY_QUERY_ACTIVE_SCOPE_RETIREMENT: " + type(cleanup).__name__)
++
++
++def _query_enter(scope: _ProtectionStage | _ReceiverQuery) -> None:
++    if type(scope) is not _ReceiverQuery:
++        scope.reads += 1
++        return
++    loan = _receiver_current(scope)
++    if scope.used or scope.reads or loan in _RECEIVER_QUERIES:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED")
++    scope.used = True
++    scope.reads += 1
++    _RECEIVER_QUERIES[loan] = scope
++
++
++def _query_exit(scope: _ProtectionStage | _ReceiverQuery, error: BaseException | None) -> None:
++    if type(scope) is _ReceiverQuery:
++        _query_scope_closed(scope, error)
++    else:
++        scope.reads -= 1
++
++
++def _query_result(
++    source: NativePaperFinancialSource, scope: _ProtectionStage | _ReceiverQuery, result: object
++) -> None:
++    _query_scope_current(scope)
++    if type(result) is not VenueResult:
++        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_QUERY_RESULT_REQUIRED")
++    if type(scope) is _ReceiverQuery:
++        loan = _receiver_current(scope)
++        # No caller/source-current check follows consumption of this actual native result.
++        source_module.NativePaperFinancialSource.primary_read_loan_result(source, loan, result)
++
++
++def _read_scope(
++    binding: _ProtectionBinding | _ReceiverQuery,
++    name: str,
++    args: tuple[object, ...],
++    deadline_ns: int,
++    kwargs: dict[str, int | None],
++) -> tuple[_ProtectionStage | _ReceiverQuery, NativePaperFinancialSource, PaperVenue, int]:
++    if type(binding) is _ReceiverQuery:
++        loan = _receiver_current(binding)
++        if (
++            name != loan.method
++            or args != (loan.instrument, loan.client_id)
++            or kwargs
++            or type(deadline_ns) is not int
++        ):
++            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_METHOD_REQUIRED")
++        return binding, binding.source, loan.venue, min(deadline_ns, loan.deadline_ns)
++    if type(binding) is not _ProtectionBinding:
++        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_METHOD_REQUIRED")
++    stage = protection_stage(binding.records)
++    venue = binding.economic.venue
++    source_module._economic_venue_binding(binding.source, venue)
++    return stage, binding.source, venue, min(deadline_ns, stage.deadline_ns)
++
++
+ class ProtectionReads:
+     """Original VenueReads under an actual task-bound debt/Source query loan."""
+ 
+-    def __init__(self, binding: _ProtectionBinding) -> None:
++    def __init__(self, binding: _ProtectionBinding | _ReceiverQuery) -> None:
+         self._binding = binding
+ 
+     @property
+     def scope(self) -> VenueScope:
+         _READS_SURFACE.check()
+-        return self._binding.economic.venue.scope
++        binding = self._binding
++        if type(binding) is _ReceiverQuery:
++            return _receiver_current(binding).venue.scope
++        if type(binding) is not _ProtectionBinding:
++            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_METHOD_REQUIRED")
++        return binding.economic.venue.scope
+ 
+     async def positions(
+         self, key: InstrumentKey | None, *, deadline_ns: int
+@@ -1563,29 +1725,41 @@
+     ) -> object:
+         _originals()
+         _READS_SURFACE.check()
+-        stage = protection_stage(self._binding.records)
+-        venue = self._binding.economic.venue
+-        source_module._economic_venue_binding(self._binding.source, venue)
++        stage, source, venue, deadline = _read_scope(self._binding, name, args, deadline_ns, kwargs)
+         source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
+         methods = dict(_NATIVE_FLAT_VENUE_DECLARATION[1])
+         operation = methods.get(name)
+         if type(operation) is not FunctionType or stage.reads:
+             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_METHOD_REQUIRED")
+-        stage.reads += 1
++        _query_enter(stage)
++        failure: BaseException | None = None
+         try:
+-            result = await operation(
+-                venue, *args, deadline_ns=min(deadline_ns, stage.deadline_ns), **kwargs
+-            )
+-            _stage_current(stage)
+-            if type(result) is not VenueResult:
+-                raise InvalidCommit("PAPER_PROTECTION_ACTUAL_QUERY_RESULT_REQUIRED")
++            result = await operation(venue, *args, deadline_ns=deadline, **kwargs)
++            _query_result(source, stage, result)
++        except BaseException as error:
++            failure = error
++            raise
++        else:
+             return result
+         finally:
+-            stage.reads -= 1
+-
+-
+-def query_current(source: NativePaperFinancialSource, venue: PaperVenue) -> _ProtectionStage | None:
+-    _originals()
++            _query_exit(stage, failure)
++
++
++def query_current(
++    source: NativePaperFinancialSource, venue: PaperVenue
++) -> _ProtectionStage | _ReceiverQuery | None:
++    _originals()
++    source_module._CHECK_SOURCE(source)
++    loan = source_module.NativePaperFinancialSource.primary_read_loan(source, venue)
++    if loan is not None:
++        scope = _RECEIVER_QUERIES.get(loan)
++        if scope is not None:
++            if type(scope) is not _ReceiverQuery or scope.reads != 1:
++                raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
++            if scope.source is not source or scope.loan is not loan:
++                raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
++            _receiver_current(scope)
++            return scope
+     task = asyncio.current_task()
+     for binding in _BINDINGS.get(source, {}).values():
+         stage = None if task is None else binding.stages.get(task)
+@@ -1599,19 +1773,33 @@
+     stage = query_current(source, venue)
+     if stage is None:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_LOAN_REQUIRED")
+-    owner = records_module._owned(stage.binding.records)
++    if type(stage) is _ReceiverQuery:
++        repository = _receiver_current(stage).repository()
++        if repository is None:
++            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++    elif type(stage) is _ProtectionStage:
++        repository = records_module._owned(stage.binding.records).repository
++    else:
++        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_LOAN_REQUIRED")
+     paper = source_module._paper(source_module._CHECK_SOURCE(source).bound[0])
+-    before, machine = owner.repository._capture_root(), owner.repository.machine_snapshot()
++    before, machine = repository._capture_root(), repository.machine_snapshot()
+     method = source_module._economic_store_method(paper, "latest")
+-    result = await paper.owner.run(lambda _writer: method(paper, venue.scope))
+-    _stage_current(stage)
++
++    def read(writer: WriterConnection) -> PaperSaved | None:
++        with _query_read_budget(source, stage, writer):
++            current = method(paper, venue.scope)
++            _query_saved(stage, current)
++            return cast("PaperSaved | None", current)
++
++    result = await paper.owner.run(read)
++    _query_scope_current(stage)
+     if (
+         result is None
+-        or owner.repository._capture_root() is not before
+-        or owner.repository.machine_snapshot() is not machine
++        or repository._capture_root() is not before
++        or repository.machine_snapshot() is not machine
+     ):
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_SAVED_REQUIRED")
+-    return cast("PaperSaved", result)
++    return result
+ 
+ 
+ async def query_install(
+@@ -1624,13 +1812,18 @@
+     method = source_module._economic_store_method(paper, "latest")
+ 
+     def install(writer: WriterConnection) -> None:
+-        if not paper.owner.audit_connection_is_owned(writer) or method(paper, venue.scope) != saved:
+-            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_INSTALL_REQUIRED")
+-        source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
+-        venue._install(saved)
++        with _query_read_budget(source, stage, writer):
++            if (
++                not paper.owner.audit_connection_is_owned(writer)
++                or method(paper, venue.scope) != saved
++            ):
++                raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_QUERY_INSTALL_REQUIRED")
++            _query_saved(stage, saved)
++            source_module._declaration(venue, _NATIVE_FLAT_VENUE_DECLARATION)
++            venue._install(saved)
+ 
+     await paper.owner.run(install)
+-    _stage_current(stage)
++    _query_scope_current(stage)
+ 
+ 
+ def _originals() -> None:
+@@ -1663,11 +1856,13 @@
+         _ProtectionPlanOwners,
+         _ProtectionBinding,
+         _ProtectionStage,
++        _ReceiverQuery,
+         _Checkpoint,
+         _ProtectionOutcome,
+         ProtectionReads,
+         ProtectionCheckpointDeliveryData,
+         TypeAdapter,
++        nullcontext,
+         AlgoEvent,
+         OrderEvent,
+         Ownership,
+--- /dev/null
++++ b/tests/unit/service/test_native_paper_receiver_reads.py
+@@ -0,0 +1,297 @@
++"""Original Receiver query scope; no seeded loan, borrowed Task or completed debt.
++
++The genuine path qualifies one read and its physical budget only. Setup failures
++remain failures; this module does not assert stage READY or full recovery.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import sys
++from contextlib import contextmanager
++from dataclasses import dataclass, field
++from hashlib import sha256
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.service import test_native_paper_primary_observed as primary_cases
++from tests.unit.service import test_native_paper_read_data as read_cases
++from tests.unit.service import test_native_paper_system_journal as system_cases
++from tests.unit.service.test_native_paper_fresh_bootstrap import BTC
++from tests.unit.service.test_native_paper_initial_state import physical_census
++from trader.adapters.paper.venue import PaperVenue
++from trader.execution.engine import ExecStatus
++from trader.risk import native_paper
++from trader.risk.memory_store import InvalidCommit
++from trader.store.repos.paper import PaperRepository
++from trader.store.repos.paper_risk import PaperRiskEvent
++from trader.sys.service import paper_financial_source as source_module
++from trader.sys.service import paper_protection_source as defining_reads
++from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose
++from trader_domain.exec_machine import EffectKind, OrderState
++from trader_domain.paper_ports import encode_transition
++from trader_domain.venue_models import VenueResult
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++    from types import CodeType, FrameType
++
++    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
++    from trader.risk.native_paper import NativePaperMachineSnapshot
++    from trader.store.connection import WriterConnection
++    from trader.sys.service.paper_financial_source import NativePaperFinancialSource
++    from trader_domain.paper_ports import PaperSaved
++
++initial_inputs = system_cases.initial_inputs
++__all__ = ["initial_inputs"]
++
++
++def test_receiver_reads_refuses_foreign_source_before_getters() -> None:
++    calls: list[str] = []
++
++    class ForeignSource:
++        def __getattr__(self, _name: str) -> object:
++            calls.append("source")
++            raise AssertionError("foreign Source getter ran")
++
++    source = cast("NativePaperFinancialSource", ForeignSource())
++    with pytest.raises(
++        NativePaperFinancialUnavailableError,
++        match=r"^PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED$",
++    ):
++        defining_reads.receiver_reads(source, object())
++    assert calls == []
++    assert not defining_reads._RECEIVER_QUERIES
++
++
++@pytest.mark.parametrize("loan_shape", ["foreign", "unissued_shell"])
++def test_actual_receiver_reads_refuses_unissued_loan_before_getters_or_native_read(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, loan_shape: str
++) -> None:
++    async def scenario() -> None:
++        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
++            case = active.case
++            calls: list[str] = []
++
++            class ForeignLoan:
++                def __getattr__(self, _name: str) -> object:
++                    calls.append("loan")
++                    raise AssertionError("unissued loan getter ran")
++
++            loan = (
++                ForeignLoan()
++                if loan_shape == "foreign"
++                else object.__new__(source_module._PrimaryReadLoan)
++            )
++            source = case.financial
++            before = await physical_census(case)
++            with pytest.raises(
++                NativePaperFinancialUnavailableError, match=r"^PAPER_PRIMARY_QUERY_UNISSUED_LOAN$"
++            ):
++                defining_reads.receiver_reads(source, loan)
++            reads = defining_reads.ProtectionReads(defining_reads._ReceiverQuery(source, loan))
++            with pytest.raises(
++                NativePaperFinancialUnavailableError, match=r"^PAPER_PRIMARY_QUERY_UNISSUED_LOAN$"
++            ):
++                _ = reads.scope
++            deadline = (
++                case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++            )
++            with pytest.raises(
++                NativePaperFinancialUnavailableError, match=r"^PAPER_PRIMARY_QUERY_UNISSUED_LOAN$"
++            ):
++                await reads.order_by_client_id(BTC, "unissued-data", deadline_ns=deadline)
++            assert calls == []
++            assert not defining_reads._RECEIVER_QUERIES
++            assert await physical_census(case) == before
++
++    asyncio.run(scenario())
++
++
++@dataclass
++class _ReceiverObservation:
++    source: NativePaperFinancialSource
++    loans: list[object] = field(default_factory=list)
++    scopes: list[object] = field(default_factory=list)
++    budgets: list[bool] = field(default_factory=list)
++    results: list[object] = field(default_factory=list)
++
++    def start(self, code: CodeType, frame: FrameType) -> None:
++        venue = frame.f_locals["self"]
++        assert code is PaperVenue.order_by_client_id.__code__
++        scope = defining_reads.query_current(self.source, venue)
++        assert type(scope) is defining_reads._ReceiverQuery
++        loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
++            self.source, scope.loan
++        )
++        assert scope.source is self.source
++        assert scope.reads == 1
++        assert loan.venue is venue
++        assert loan.method == "order_by_client_id"
++        self.loans.append(loan)
++        self.scopes.append(scope)
++
++    def latest(self, code: CodeType, frame: FrameType) -> None:
++        assert code is PaperRepository.latest.__code__
++        if not self.loans:
++            return
++        scope = defining_reads._RECEIVER_QUERIES.get(self.loans[-1])
++        if scope is None:
++            return
++        loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
++            self.source, scope.loan
++        )
++        paper = frame.f_locals["self"]
++        assert paper is loan.paper()
++        writer = paper.owner._writer
++        assert writer is not None
++        assert paper.owner.audit_connection_is_owned(writer)
++        self.budgets.append(writer._read_budget_token is not None)
++        assert self.budgets[-1]
++
++    def returned(self, code: CodeType, _offset: int, value: object) -> None:
++        assert code is PaperVenue.order_by_client_id.__code__
++        assert len(self.loans) == 1
++        loan, _key = source_module.NativePaperFinancialSource._require_primary_read_loan(
++            self.source, self.loans[0]
++        )
++        assert defining_reads.query_current(self.source, loan.venue) is self.scopes[0]
++        assert type(value) is VenueResult
++        self.results.append(value)
++
++
++@contextmanager
++def _observe_receiver_read(source: NativePaperFinancialSource) -> Iterator[_ReceiverObservation]:
++    order, latest = PaperVenue.order_by_client_id, PaperRepository.latest
++    before = tuple(sys.monitoring.get_tool(index) for index in range(6))
++    tool = next(index for index, owner in enumerate(before) if owner is None)
++    seen = _ReceiverObservation(source)
++
++    def started(code: CodeType, _offset: int) -> None:
++        frame = sys._getframe(1)
++        if code is order.__code__:
++            seen.start(code, frame)
++        else:
++            assert code is latest.__code__
++            seen.latest(code, frame)
++
++    sys.monitoring.use_tool_id(tool, "genuine-receiver-query-read-scope")
++    try:
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, started)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, seen.returned)
++        sys.monitoring.set_local_events(
++            tool, order.__code__, sys.monitoring.events.PY_START | sys.monitoring.events.PY_RETURN
++        )
++        sys.monitoring.set_local_events(tool, latest.__code__, sys.monitoring.events.PY_START)
++        yield seen
++    finally:
++        sys.monitoring.set_local_events(tool, order.__code__, 0)
++        sys.monitoring.set_local_events(tool, latest.__code__, 0)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_START, None)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
++        sys.monitoring.free_tool_id(tool)
++        assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
++        assert PaperVenue.order_by_client_id is order
++        assert PaperRepository.latest is latest
++
++
++def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with (
++            read_cases._active_case(initial_inputs, monkeypatch) as active,
++            system_cases._actual_setting_chain(active, initial_inputs) as actual,
++        ):
++            deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
++            report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
++            assert report.status is ExecStatus.RECORDED, (report.status, report.code)
++            assert report.order_state is OrderState.ACKED
++            key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
++            source = active.case.financial
++            machine = active.case.owner.machine_snapshot()
++            record = actual.records.record(key)
++            assert record is not None
++            saved = await active.case.paper.owner.run(
++                lambda _writer: active.case.paper.latest(record.scope)
++            )
++            assert saved is not None
++            debts = await actual.records.pending_primary_effects(deadline_ns=deadline)
++            assert any(
++                effect.kind is EffectKind.VERIFY_ORDER for debt in debts for effect in debt.effects
++            )
++            receiver = source_module.NativePaperPrimaryReceiver(active.case.runtime)
++            keys = await receiver.open(deadline_ns=deadline)
++            assert key in keys
++            assert not defining_reads._RECEIVER_QUERIES
++            with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"):
++                defining_reads._require_receiver_idle(source)
++            with _observe_receiver_read(source) as seen:
++                await receiver.verify(key)
++            assert len(seen.loans) == len(seen.results) == len(seen.scopes) == 1
++            assert seen.budgets
++            assert all(seen.budgets)
++            assert not defining_reads._RECEIVER_QUERIES
++            assert not active.case.owner._works
++            assert not active.case.paper._native_journal_sources
++            await _assert_actual_query_publication(
++                active.case, key, saved, machine, actual.engine._boot_id, deadline
++            )
++            assert await actual.records.pending_primary_effects(deadline_ns=deadline) == debts
++            terminal = await receiver.finish()
++            assert terminal.state == "HELD"
++            assert terminal.remaining == debts
++            defining_reads._require_receiver_idle(source)
++
++    asyncio.run(scenario())
++
++
++async def _assert_actual_query_publication(
++    case: InitialCase,
++    key: DispatchKey,
++    served: PaperSaved,
++    before: NativePaperMachineSnapshot,
++    boot_id: str,
++    deadline_ns: int,
++) -> None:
++    def read(writer: WriterConnection) -> None:
++        with writer.read_budget(case.paper._primary_read_check(writer, deadline_ns)):
++            case.paper._sync(writer, case.paper._financial_scopes)
++            journal = case.paper._risk
++            assert journal is not None
++            queries = journal.verified_queries(writer, key)
++            assert len(queries) == 1
++            query = queries[0]
++            assert query.dispatch_key == key
++            assert query.event.sequence > served.sequence
++            assert canonical_bytes(query.event.payload) == query.payload_json
++            value = PaperRiskEvent.from_bytes(query.payload_json)
++            assert value.plan_origin_json is not None
++            origin = native_paper._primary_query_data(value.plan_origin_json)
++            assert origin["head_publication_id"] == before.publication_id
++            assert origin["served_event_id"] == served.event_id
++            assert origin["served_audit_sequence"] == served.audit_sequence
++            assert origin["served_sequence"] == served.sequence
++            assert origin["served_revision"] == served.revision
++            assert (
++                origin["served_transition_sha256"]
++                == sha256(encode_transition(served.transition)).hexdigest()
++            )
++            assert origin["observed_boot_id"] == boot_id
++            assert origin["dispatch_json"] == dict(before.dispatches)[key]
++            current = case.owner.machine_snapshot()
++            assert current.publication_id == query.event.event_id
++            assert value.parent_publication_id == before.publication_id
++            assert (
++                value.order_previous_sha256
++                == sha256(dict(before.orders)[key].encode("ascii")).hexdigest()
++            )
++            assert value.order_json == dict(current.orders)[key]
++            assert current.dispatches == before.dispatches
++            assert current.dispatch_states == before.dispatch_states
++
++    await case.paper.owner.run(read)

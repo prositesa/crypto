@@ -268,7 +268,8 @@ async def _assert_actual_query_publication(
             query = queries[0]
             assert query.dispatch_key == key
             assert query.event.sequence > served.sequence
-            value = PaperRiskEvent.from_bytes(canonical_bytes(query.event.payload))
+            assert canonical_bytes(query.event.payload) == query.payload_json
+            value = PaperRiskEvent.from_bytes(query.payload_json)
             assert value.plan_origin_json is not None
             origin = native_paper._primary_query_data(value.plan_origin_json)
             assert origin["head_publication_id"] == before.publication_id

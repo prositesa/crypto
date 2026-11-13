@@ -96,6 +96,27 @@
                 raise AuditIntegrityError("PAPER_PRIMARY_STAGE_NATIVE_HISTORY_REQUIRED")
             return journal.primary_effects_pending(writer, current)
 
+    def _native_primary_query_readback(self, writer: WriterConnection, repository: NativePaperRiskRepository, key: DispatchKey, origin_json: str, *, deadline_ns: int) -> None:
+        if writer.transaction_active or repository is not self._native_owner:
+            raise RepositoryConflictError("PAPER_PRIMARY_QUERY_ORIGINAL_READBACK_REQUIRED")
+        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            journal, current = self._risk, self._risk_publication
+            if journal is None or current is None:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_VERIFIED_READBACK_REQUIRED")
+            queries = journal.verified_queries(writer, key)
+            if not queries:
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_VERIFIED_READBACK_REQUIRED")
+            found = queries[-1]
+            value = PaperRiskEvent.from_bytes(found.payload_json)
+            writer.check_read_budget()
+            if (
+                value.plan_origin_json != origin_json or found.event.event_id != current.event_id
+                or current.machine != repository.machine_snapshot()
+            ):
+                raise AuditIntegrityError("PAPER_PRIMARY_QUERY_READBACK_CHANGED")
+            writer.check_read_budget()
+
     def _publish_native_primary_query(  # noqa: C901, PLR0915 -- One original Writer FULL and physical-result accounting boundary.
         self, work: NativePaperWork, captured: _NativePaperQueryInput,
     ) -> PaperObservedCalculation:

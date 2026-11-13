@@ -1,0 +1,61 @@
+{
+  "status": "SOURCE_AST_READY_SHADOW_MYPY_PENDING_RUNTIME_UNRUN",
+  "original_pps": "0839cc80080779bd7bc54c6a4d16397d6387e4b8bb86ab2d9ce191b8122be602",
+  "candidate_pps": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+  "changed_original_nodes": [
+    "begin_stage",
+    "ProtectionReads",
+    "query_current",
+    "query_latest",
+    "query_install"
+  ],
+  "changed_original_reads_methods": [
+    "__init__",
+    "scope",
+    "_read"
+  ],
+  "new_nodes": [
+    "_ReceiverQuery",
+    "_receiver_loan",
+    "_receiver_current",
+    "_require_receiver_idle",
+    "receiver_reads",
+    "_query_scope_current",
+    "_query_read_budget",
+    "_query_saved",
+    "_query_scope_retire",
+    "_query_scope_closed",
+    "_query_enter",
+    "_query_exit",
+    "_query_result",
+    "_read_scope"
+  ],
+  "new_plain_helpers_captured_by_eof_FUNCTIONS": [
+    "_receiver_loan",
+    "_receiver_current",
+    "_require_receiver_idle",
+    "receiver_reads",
+    "_query_scope_current",
+    "_query_read_budget",
+    "_query_saved",
+    "_query_scope_retire",
+    "_query_scope_closed",
+    "_query_enter",
+    "_query_exit",
+    "_query_result",
+    "_read_scope"
+  ],
+  "single_original_latest_and_install": true,
+  "task_assignments_original_unchanged": [
+    "Attribute(value=Attribute(value=Name(id='operation', ctx=Load()), attr='phase', ctx=Load()), attr='task', ctx=Store())"
+  ],
+  "literal_parametrize_request_guard": true,
+  "notes": [
+    "Receiver only calls native order_by_client_id with authentic loan args and min original deadline",
+    "Original Protection path shares same read/result/finally and single latest/install callbacks",
+    "Receiver Source writer checker used under one budget per original callback; no loop APIs in PPS Writer helpers",
+    "Source EOF capsule must pin _RECEIVER_QUERIES, Source agent owns that accepted dependency",
+    "R-PPS-2 begin_stage reverse idle guard occurs after original origin witnesses and before registry effects",
+    "No physical edits or Windows/product/native tests"
+  ]
+}

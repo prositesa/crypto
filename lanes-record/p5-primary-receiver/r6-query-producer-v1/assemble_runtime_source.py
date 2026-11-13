@@ -33,7 +33,7 @@ native = once(native, ") -> _NativePaperJournalInput | _NativePaperObservedInput
 native = once(native, "def _finish_native_paper_journal(loan: object) -> None:\n", "def _finish_native_paper_journal(loan: object) -> None:\n    if type(loan) is _QUERY_INPUT_CLASS:\n        query_captured = _check_native_paper_query(loan, caller=False, current=False)\n        del _QUERY_INPUTS[query_captured]\n        return\n")
 native = once(native, '        "commit_primary_observed_async",\n', '        "commit_primary_observed_async",\n        "commit_primary_query_async",\n')
 native = once(native, '        "_cleanup_owned",\n', '        "_cleanup_owned",\n        "native_query_boot",\n')
-native = once(native, '        ("_native_primary_observed_value", False),\n', '        ("_native_primary_observed_value", False),\n        ("_native_primary_query_value", False),\n        ("_publish_native_primary_query", True),\n        ("_primary_read_check", True),\n        ("_read_native_primary_stage", True),\n        ("_native_primary_query_plan", True),\n        ("_primary_query_source", True),\n        ("_native_primary_stage_debts", True),\n        ("_primary_query_saved", True),\n')
+native = once(native, '        ("_native_primary_observed_value", False),\n', '        ("_native_primary_observed_value", False),\n        ("_native_primary_query_value", False),\n        ("_publish_native_primary_query", True),\n        ("_primary_read_check", True),\n        ("_read_native_primary_stage", True),\n        ("_native_primary_query_plan", True),\n        ("_primary_query_source", True),\n        ("_native_primary_stage_debts", True),\n        ("_native_primary_query_readback", True),\n        ("_primary_query_saved", True),\n')
 
 store = once(store, "from trader_domain.exec_ids import DispatchPurpose\n", "from trader_domain.exec_ids import DispatchKey, DispatchPurpose\n")
 store = once(store, "    from trader_domain.exec_ids import DispatchKey\n", "")
@@ -94,11 +94,13 @@ runtime = once(runtime, "    def _retain(self) -> None:\n", runtime_methods + " 
 source_name = "src/trader/sys/service/paper_financial_source.py"
 source = load(source_name)
 source = once(source, "from hashlib import sha256\n", "from hashlib import sha256\nfrom threading import Lock\n")
+source = once(source, "from trader.risk.paper_prepared import (\n", "from trader.risk.native_paper import NativePaperPrimaryQueryPreQueueDeadlineError\nfrom trader.risk.paper_prepared import (\n")
 source = once(source, "from trader.store.repos.paper_risk import PaperRiskPublication\n", "from trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError, PaperRiskPublication\n")
 source = once(source, "from trader_domain.venues import InstrumentKey, VenueId\n", "from trader_domain.outcomes import OutcomeClass\nfrom trader_domain.venues import InstrumentKey, VenueId\n")
 source = once(source, "_PRIMARY_CAPTURE_FIELDS = (\n", "_PRIMARY_ORDER_NOT_FOUND_CODE = -2013\n\n_PRIMARY_CAPTURE_FIELDS = (\n")
 source = once(source, "    from collections.abc import ", "    from collections.abc import Awaitable, ")
 source = once(source, "    from trader.risk.paper_prepared import _RuntimeMetadata\n", "    from trader.risk.paper_prepared import _RuntimeMetadata\n    from trader_domain.risk_inputs import NativePaperSourceV2\n")
+source = once(source, "        PaperPrimaryEffectDebt,\n", "        PaperPrimaryEffectDebt,\n        PaperPrimaryQueryDisposition,\n")
 source = once(source, "from trader.config.settings import Settings\nfrom trader.execution.dispatch import (\n", "from trader.config.settings import Settings\nfrom trader.execution.tools import query_order as _query_order\nfrom trader.execution.dispatch import (\n")
 source = once(source, "    EvidenceSource,\n", "    EffectKind,\n    EvidenceSource,\n")
 source = once(source, "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n", "    operating_cuts: dict[paper_recovery.NativePaperRecoveryCut, tuple[object, ...]] = field(\n        default_factory=dict\n    )\n    primary: _PrimaryLifecycle | None = None\n    s9_started: PaperPrimaryStageTerminal | None = None\n")
@@ -108,6 +110,7 @@ source = once(source, '                "_READS_SURFACE",\n', '                "_
 source = once(source, "    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n", (E / "query_source_methods.py.txt").read_text(encoding="utf-8") + "\n    def bind_entry(self, records: object, plans: object, prices: object) -> None:\n")
 source = once(source, "            binding.economic is not None\n            or binding.task is not None\n", "            binding.economic is not None\n            or binding.task is not None\n            or (binding.primary is not None and binding.primary.state in {\"OPENING\", \"OPEN\", \"HELD\", \"FAULTED\"})\n")
 source = once(source, '        ("_RuntimeBinding", _RuntimeBinding),\n', '        ("_RuntimeBinding", _RuntimeBinding),\n        ("_PrimaryReadLoan", _PrimaryReadLoan),\n        ("_PrimaryKey", _PrimaryKey),\n        ("_PrimaryLifecycle", _PrimaryLifecycle),\n        ("PaperPrimaryStageTerminal", PaperPrimaryStageTerminal),\n        ("NativePaperPrimaryReceiver", NativePaperPrimaryReceiver),\n')
+source = once(source, '        ("_PrimaryReadLoan", _PrimaryReadLoan),\n', '        ("NativePaperPrimaryHorizonNotSentError", NativePaperPrimaryHorizonNotSentError),\n        ("NativePaperPrimaryPublicationError", NativePaperPrimaryPublicationError),\n        ("NativePaperPrimaryCommittedThenRefusedError", NativePaperPrimaryCommittedThenRefusedError),\n        ("NativePaperPrimaryNotSentError", NativePaperPrimaryNotSentError),\n        ("NativePaperPrimaryOutcomeUnknownError", NativePaperPrimaryOutcomeUnknownError),\n        ("_PrimaryReadLoan", _PrimaryReadLoan),\n')
 store = once(store, 'for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation")\n', 'for name in ("_DECLARE_PROTECTION_SOURCE", "_protection_operation", "_primary_query_order", "_CHECK_SOURCE")\n')
 source = once(source, '    def check(source: NativePaperFinancialSource, *, allow_closed: bool = False) -> _SourceOrigin:\n', '''    primary_fixed = tuple((name, globals()[name]) for name in (
         "_PRIMARY_RECEIVERS", "_PRIMARY_READ_LOANS", "_PRIMARY_QUERY_CAPTURES",
@@ -143,4 +146,5 @@ records = once(records, "def _engine(actor: object, owner: _ActorOwner) -> ExecE
 def _engine(actor: object, owner: _ActorOwner) -> ExecEngine:
 ''')
 outputs[records_name] = records
+exec(compile((E / "assemble_query_disposition.py").read_text(encoding="utf-8"), str(E / "assemble_query_disposition.py"), "exec"))
 exec(compile((E / "assemble_boot_custody.py").read_text(encoding="utf-8"), str(E / "assemble_boot_custody.py"), "exec"))

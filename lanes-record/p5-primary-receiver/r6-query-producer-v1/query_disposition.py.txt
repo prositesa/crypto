@@ -1,0 +1,56 @@
+class NativePaperPrimaryQueryPreQueueDeadlineError(InvalidCommit):
+    """The original QUERY method refused H before creating any NativeWork."""
+
+
+@dataclass(frozen=True, slots=True)
+class PaperPrimaryQueryDisposition:
+    """Original physical markers observed after reap; never publication authority."""
+    markers: tuple[str, ...]
+    body_error: BaseException | None
+    work_created: bool
+
+
+@dataclass(slots=True, eq=False)
+class _QueryDisposition:
+    captured: _NativePaperQueryInput
+    members: tuple[object, ...]
+    markers: tuple[str, ...] = ()
+    body_error: BaseException | None = None
+    work: NativePaperWork | None = None
+
+
+_QUERY_DISPOSITIONS: dict[object, _QueryDisposition] = {}
+
+
+def _query_disposition_cell(repository: NativePaperRiskRepository, handle: object) -> _QueryDisposition | None:
+    _journal_data_originals()
+    cell = _QUERY_DISPOSITIONS.get(handle)
+    if cell is None:
+        return None
+    if type(cell) is not _QueryDisposition:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REQUIRED")
+    captured = cell.captured
+    kind = native_paper_query_input_type()
+    if type(captured) is not kind:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REQUIRED")
+    actual = tuple(getattr(captured, name) for name in kind.__annotations__)
+    if (
+        captured.repository is not repository or captured.lease is not handle
+        or len(actual) != len(cell.members)
+        or any(left is not right for left, right in zip(actual, cell.members, strict=True))
+    ):
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_REQUIRED")
+    source, methods = _observed_source(repository)
+    methods["check_primary_query_capture"](
+        source, repository, handle, actual, caller=False, current=False,
+    )
+    return cell
+
+
+def native_paper_query_disposition_writer(work: NativePaperWork, captured: _NativePaperQueryInput) -> _QueryDisposition:
+    work.check(caller=False)
+    cell = _query_disposition_cell(captured.repository, captured.lease)
+    if cell is None or cell.captured is not captured or cell.work is not work:
+        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_DISPOSITION_WORK_REQUIRED")
+    return cell
+

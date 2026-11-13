@@ -291,9 +291,20 @@
         _PRIMARY_QUERY_CAPTURES[id(key)] = members
         key.state = "WRITING"
         originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
+        key.query_attempted = True
         await originals["commit_primary_query_async"](life.repository, key)
         self._primary_key_current(key, caller=True, allow_expired=True)
         key.state = "VERIFIED"
+        readback = _economic_store_method(life.paper, "_native_primary_query_readback")
+        try:
+            await life.paper.owner.run(lambda writer: readback(
+                life.paper, writer, life.repository, key.key, encoded, deadline_ns=key.deadline_ns,
+            ))
+        except NativePaperPrimaryReadDeadlineError:
+            key.confirmation = "UNCONFIRMED"
+        else:
+            self._primary_key_current_after_verified(key)
+            key.confirmation = "CONFIRMED"
 
     async def _verify_primary_key_owned(self, key: _PrimaryKey, ready: asyncio.Event) -> _EconomicOutcome:
         await ready.wait()
@@ -321,16 +332,26 @@
                 self._fault_primary_key(key, outcome, failure)
             else:
                 key.state, key.reason = "HELD", "HORIZON_NOT_SENT"
+        except NativePaperPrimaryQueryPreQueueDeadlineError as failure:
+            if self._primary_original_prequeue(failure):
+                key.state, key.reason = "HELD", "HORIZON_NOT_SENT"
+            else:
+                self._fault_primary_key(key, outcome, failure)
         except BaseException as failure:  # noqa: BLE001 -- Retain original physical failure through owned barrier and retirement.
             self._fault_primary_key(key, outcome, failure)
         finally:
             try:
                 await life.paper.owner.run(lambda writer: _economic_barrier(life.paper, writer))
-                if life.repository._works:
+                failure = outcome.error
+                if life.repository._works or (failure is not None and key.query_attempted):
                     await life.runtime._retire_primary_failure()
                     if not life.runtime._primary_physical_reaped():
                         raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_QUERY_PHYSICAL_RETIREMENT_DEBT")
+                if failure is not None and key.query_attempted:
+                    outcome.error = self._primary_publication_failure(key, failure, reaped=True)
                 await key.resources.aclose()
+                originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
+                originals["release_primary_query_disposition"](life.repository, key)
                 _PRIMARY_QUERY_CAPTURES.pop(id(key), None)
                 key.capture = None
                 key.boot_witness = None
@@ -340,6 +361,16 @@
                 life.errors.append(failure)
                 if outcome.error is None:
                     outcome.error = failure
+                if key.query_attempted:
+                    original = outcome.error
+                    try:
+                        await life.runtime._retire_primary_failure()
+                        outcome.error = self._primary_publication_failure(
+                            key, original, reaped=life.runtime._primary_physical_reaped(),
+                        )
+                    except BaseException as retirement_error:  # noqa: BLE001 -- Keep unresolved physical custody and the original query error.
+                        life.errors.append(retirement_error)
+                        outcome.error = NativePaperPrimaryOutcomeUnknownError(original, None)
             if key.task is not None:
                 life.tasks.discard(key.task)
         return outcome
@@ -349,6 +380,37 @@
         key.lifecycle.state = "FAULTED"
         key.lifecycle.errors.append(failure)
         outcome.error = failure
+
+    def _primary_original_prequeue(self, failure: NativePaperPrimaryQueryPreQueueDeadlineError) -> bool:
+        originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
+        trace = failure.__traceback__
+        if trace is None:
+            return False
+        while trace.tb_next is not None:
+            trace = trace.tb_next
+        return (
+            type(failure) is NativePaperPrimaryQueryPreQueueDeadlineError
+            and str(failure) == "PAPER_PRIMARY_QUERY_HORIZON_EXPIRED_BEFORE_QUEUE"
+            and trace.tb_frame.f_code is originals["commit_primary_query_async"].__code__
+        )
+
+    def _primary_publication_failure(self, key: _PrimaryKey, failure: BaseException, *, reaped: bool) -> NativePaperPrimaryPublicationError:
+        if not reaped:
+            return NativePaperPrimaryOutcomeUnknownError(failure, None)
+        originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
+        observed: PaperPrimaryQueryDisposition | None = originals["primary_query_disposition"](key.lifecycle.repository, key)
+        markers = () if observed is None else observed.markers
+        if "RECEIPT" in markers or "COMMITTED" in markers:
+            return NativePaperPrimaryCommittedThenRefusedError(failure, observed)
+        if not markers or markers == ("ENTERED", "ROLLED_BACK"):
+            return NativePaperPrimaryNotSentError(failure, observed)
+        return NativePaperPrimaryOutcomeUnknownError(failure, observed)
+
+    def _primary_key_current_after_verified(self, key: _PrimaryKey) -> None:
+        life = self._primary_lifecycle(key.lifecycle.receiver, caller=False)
+        if life.keys.get(key.key) is not key or key.task is not asyncio.current_task() or key.state != "VERIFIED":
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_QUERY_ORIGINAL_READBACK_REQUIRED")
+        self._primary_key_boot(key, bind=False)
 
     def _stop_primary_reads(self, life: _PrimaryLifecycle, reason: str) -> None:
         life.census_fresh = False

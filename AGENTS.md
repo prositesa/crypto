@@ -815,6 +815,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Owned cleanup must continue through every peer, path and parent descriptor after any earlier failure. Cancelled-before-entry Tasks cannot supply coroutine-finally cleanup; sweep the original owner map and guarantee original-primary notification even when secondary cleanup fails.
 
+- External-wire negative fixtures for forbidden scalars use independent input encoding. Build the frame before the expected protocol-error scope so only the actual decoder supplies refusal; keep the original scalar payload and oracle unchanged. A fixture serialization failure is not decoder rejection or a product fault. Preserve its original result and qualify only the previously unreached case.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

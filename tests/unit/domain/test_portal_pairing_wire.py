@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -29,7 +30,12 @@ CODE = "ABCDEFGH"
 
 
 def _frame(value: object) -> bytes:
-    body = canonical_bytes(value)
+    if type(value) is dict and type(value.get("v")) is float:
+        body = json.dumps(
+            value, allow_nan=False, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+    else:
+        body = canonical_bytes(value)
     return len(body).to_bytes(4, "big") + body
 
 
@@ -69,8 +75,9 @@ def test_exact_digest_revocation_reports_only_original_change(changed: bool) -> 
     ],
 )
 def test_foreign_authority_and_non_native_inputs_are_data_free_refusals(fields: object) -> None:
+    frame = _frame(fields)
     with pytest.raises(PairingWireError) as refused:
-        decode_request(_frame(fields))
+        decode_request(frame)
     assert str(refused.value) == "PORTAL_PAIRING_FRAME_REFUSED"
     assert CODE not in repr(refused.value)
 

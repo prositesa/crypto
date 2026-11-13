@@ -1434,7 +1434,7 @@ def _provider_build_client_get(values: tuple[Any, ...]) -> Callable[..., Any]:
         if endpoint.signed:
             request = read_signed(client, operation, request)
         budget = raw_get(client, "__dict__")["_budgets"][endpoint.host]
-        ticket = read_admit(client, operation, budget, endpoint, symbol_given=False)
+        ticket = read_admit(operation, budget, endpoint, symbol_given=False)
         response = await read_send(client, operation, budget, ticket, request, via)
         guard()
         bound(provider)

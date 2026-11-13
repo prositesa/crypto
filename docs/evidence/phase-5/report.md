@@ -66,7 +66,14 @@ source-only remedy a021fdd9 preserves native immutable alias identity and full
 Python-function witnesses, rejecting other callable kinds; exact inverse/static
 pass (`c90d232a`), narrow review/current pre-gate and uncollected3 remain NEXT.
 The initial source review applies to the unchanged portions; it is not runtime
-acceptance. The earlier genuine collection cause is not claimed cured. E2 actual same-FULL QUERY
+acceptance. The earlier genuine collection cause is not claimed cured.
+Current c56 run collected and executed41: 38 passed (ENC3new36 plus original
+import-contract/encoding failures); genuine3 failed clock setup before the subject
+because new retained ReadClient._admit static dispatch passed an extra instance.
+Root exact call-only correction f86e851b has byte inverse, actual supplier
+descriptor/arity AST proof and static passes (af545f45); current pre-gate and
+failed3 rerun remain NEXT. The prior REDs and38 passes are retained, with no whole
+gate upgrade or claimed Stale/session acceptance. E2 actual same-FULL QUERY
 completion remains in progress; PROTECT and full acceptance remain OPEN.
 
 Evidence remains under `.cache/p6-full-closure/native-execution-prerequisites-20261107/`

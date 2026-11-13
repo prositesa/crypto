@@ -18,6 +18,7 @@ User request 2026-11-13: run every lane's checks that need no quota and document
 | p19 | 88dd9bdbd | GREEN | 13 | GREEN passed 2380 (PROVEN_CLEAN_AND_UNCHANGED) | GREEN passed 2380 (PROVEN_CLEAN_AND_UNCHANGED) |
 | p8 | e3d88f4e0 | GREEN | 15 | GREEN passed 9621 (PROVEN_CLEAN_AND_UNCHANGED) | GREEN passed 9621 (PROVEN_CLEAN_AND_UNCHANGED) |
 | p7 | 0eb40fd6b | GREEN | 3 | GREEN passed 1521 (PROVEN_CLEAN_AND_UNCHANGED) | GREEN passed 1521 (PROVEN_CLEAN_AND_UNCHANGED) |
+| p14 | 3caaf9b6c | GREEN | 21 | GREEN passed 2883 (PROVEN_CLEAN_AND_UNCHANGED) | GREEN passed 2883 (PROVEN_CLEAN_AND_UNCHANGED) |
 
 ## p20 leg A failed tests (1 listed, max 60)
 - tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]

@@ -1,0 +1,82 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-fix2-p14",
+ "label": "PRE-lane-p14-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-lane-p14-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/learn/support",
+  "tests/unit/learn/test_adapt.py",
+  "tests/unit/learn/test_learn_admission.py",
+  "tests/unit/learn/test_learn_autopsy.py",
+  "tests/unit/learn/test_learn_gate.py",
+  "tests/unit/learn/test_learn_memory.py",
+  "tests/unit/learn/test_learn_pack.py",
+  "tests/unit/learn/test_learn_properties_adapt.py",
+  "tests/unit/learn/test_learn_properties_authority.py",
+  "tests/unit/learn/test_learn_properties_stats.py",
+  "tests/unit/learn/test_learn_report.py",
+  "tests/unit/learn/test_learn_rollback.py",
+  "tests/unit/learn/test_learn_stage.py",
+  "tests/unit/learn/test_learn_static.py",
+  "tests/unit/learn/test_record_base.py",
+  "tests/unit/learn/test_records.py",
+  "tests/unit/learn/test_seq.py",
+  "tests/unit/learn/test_stats.py",
+  "tests/unit/learn/test_vocab.py",
+  "tests/unit/learn/test_worlds.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T18:08:25Z",
+  "head": "3caaf9b6c8e40089de0aa5491f795ae11b8402ac",
+  "tree": "d0adcd27f0631ed856ad19ebc4108b5b35f29ff1",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "09ed337631bcc8209bde8cd052ddf581e91543f027f1c3fcdf9e8f747c3da940"
+ },
+ "after": {
+  "utc": "2026-11-13T18:15:26Z",
+  "head": "3caaf9b6c8e40089de0aa5491f795ae11b8402ac",
+  "tree": "d0adcd27f0631ed856ad19ebc4108b5b35f29ff1",
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "09ed337631bcc8209bde8cd052ddf581e91543f027f1c3fcdf9e8f747c3da940"
+ },
+ "scope": {
+  "base": "5fe717d3be9c5c62be34567bda18864e93de9161",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/learn/support",
+   "tests/unit/learn/test_adapt.py",
+   "tests/unit/learn/test_learn_admission.py",
+   "tests/unit/learn/test_learn_autopsy.py",
+   "tests/unit/learn/test_learn_gate.py",
+   "tests/unit/learn/test_learn_memory.py",
+   "tests/unit/learn/test_learn_pack.py",
+   "tests/unit/learn/test_learn_properties_adapt.py",
+   "tests/unit/learn/test_learn_properties_authority.py",
+   "tests/unit/learn/test_learn_properties_stats.py",
+   "tests/unit/learn/test_learn_report.py",
+   "tests/unit/learn/test_learn_rollback.py",
+   "tests/unit/learn/test_learn_stage.py",
+   "tests/unit/learn/test_learn_static.py",
+   "tests/unit/learn/test_record_base.py",
+   "tests/unit/learn/test_records.py",
+   "tests/unit/learn/test_seq.py",
+   "tests/unit/learn/test_stats.py",
+   "tests/unit/learn/test_vocab.py",
+   "tests/unit/learn/test_worlds.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-lane-p14-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

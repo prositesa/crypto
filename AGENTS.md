@@ -809,7 +809,7 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Resolve instance storage against the original instance during static introspection. Looking up __dict__ on its class can select the metaclass descriptor for a supported slotted collaborator. Treat genuine absent instance storage as absent, preserve owner/method/code guards, and test both ordinary and slotted original collaborators before interpreting a normalized open refusal.
 
-- A partial HTTP metadata prelude grants nothing. Ordinary writes consume the original current cookie and stored CSRF hash, then recheck currentness before private completion; initial pairing and token-only bootstrap remain explicit narrow routes, with one redacted refusal event and no replay after an uncertain committed response.
+- A partial HTTP metadata prelude grants nothing. Ordinary writes AND CSRF rotation require the original actual current cookie and old valid stored-hash CSRF, then recheck currentness before private completion. Lost raw CSRF uses genuine one-use operator re-pairing; only the required initial code exchange is bootstrap. Pin the actual authority-bearing method/helper definitions and code, reject instance delegate shadows before foreign calls, and keep one redacted refusal event with no replay after an uncertain committed response.
 
 ## 5. Before you stop (or when a usage limit is near)
 

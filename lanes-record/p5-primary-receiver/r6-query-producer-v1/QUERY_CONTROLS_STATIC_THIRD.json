@@ -1,0 +1,259 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_protection_source.py",
+    "sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": []
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+    "sha256": "da822759ef52923a55a35d615e7151de83ba9f37667c58795e9a09398e0e42a1",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": [
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_receiver_reads_refuses_foreign_source_before_getters",
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_actual_receiver_reads_refuses_unissued_loan_before_getters_or_native_read",
+      "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_query_journal.py",
+    "sha256": "767eeca75d2b327970d3fc235e3fedc141d7f0ed1829a17479fb68d363611c8a",
+    "ruff_exit": 0,
+    "format_exit": 0,
+    "findings": [],
+    "selectors": [
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_has_exact_accepted_thirteen_fields",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_every_missing_field",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_changed_shape_or_identity",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_noncanonical_outer_and_inner_json",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_origin_data_refuses_duplicate_original_fill_identity",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_input_refuses_unissued_shell_before_fields",
+      "tests/unit/service/test_native_paper_query_journal.py::test_query_input_refuses_donated_class_and_restores_original",
+      "tests/unit/service/test_native_paper_query_journal.py::test_model_query_disposition_does_not_guess_commit_or_rollback"
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+    "sha256": "6c69d3538855dd58f7f6cd488b052f94b81cc1dc210108643b493defadd2f437",
+    "ruff_exit": 1,
+    "format_exit": 0,
+    "findings": [
+      {
+        "cell": null,
+        "code": "TC003",
+        "end_location": {
+          "column": 42,
+          "row": 16
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 17
+              },
+              "location": {
+                "column": 1,
+                "row": 16
+              }
+            },
+            {
+              "content": "from typing import TYPE_CHECKING",
+              "end_location": {
+                "column": 33,
+                "row": 22
+              },
+              "location": {
+                "column": 1,
+                "row": 22
+              }
+            },
+            {
+              "content": "    from collections.abc import AsyncIterator, Iterator\n",
+              "end_location": {
+                "column": 1,
+                "row": 41
+              },
+              "location": {
+                "column": 1,
+                "row": 41
+              }
+            }
+          ],
+          "message": "Move into type-checking block"
+        },
+        "location": {
+          "column": 29,
+          "row": 16
+        },
+        "message": "Move standard library import `collections.abc.AsyncIterator` into a type-checking block",
+        "name": "typing-only-standard-library-import",
+        "noqa_row": 16,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+      },
+      {
+        "cell": null,
+        "code": "TC003",
+        "end_location": {
+          "column": 52,
+          "row": 16
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 17
+              },
+              "location": {
+                "column": 1,
+                "row": 16
+              }
+            },
+            {
+              "content": "from typing import TYPE_CHECKING",
+              "end_location": {
+                "column": 33,
+                "row": 22
+              },
+              "location": {
+                "column": 1,
+                "row": 22
+              }
+            },
+            {
+              "content": "    from collections.abc import AsyncIterator, Iterator\n",
+              "end_location": {
+                "column": 1,
+                "row": 41
+              },
+              "location": {
+                "column": 1,
+                "row": 41
+              }
+            }
+          ],
+          "message": "Move into type-checking block"
+        },
+        "location": {
+          "column": 44,
+          "row": 16
+        },
+        "message": "Move standard library import `collections.abc.Iterator` into a type-checking block",
+        "name": "typing-only-standard-library-import",
+        "noqa_row": 16,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+      },
+      {
+        "cell": null,
+        "code": "F401",
+        "end_location": {
+          "column": 78,
+          "row": 35
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 1,
+                "row": 36
+              },
+              "location": {
+                "column": 1,
+                "row": 35
+              }
+            }
+          ],
+          "message": "Remove unused import: `trader.store.repos.paper_risk.NativePaperPrimaryReadDeadlineError`"
+        },
+        "location": {
+          "column": 43,
+          "row": 35
+        },
+        "message": "`trader.store.repos.paper_risk.NativePaperPrimaryReadDeadlineError` imported but unused",
+        "name": "unused-import",
+        "noqa_row": 35,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-import"
+      },
+      {
+        "cell": null,
+        "code": "N818",
+        "end_location": {
+          "column": 24,
+          "row": 80
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "fix": null,
+        "location": {
+          "column": 7,
+          "row": 80
+        },
+        "message": "Exception name `_AbortActualQuery` should be named with an Error suffix",
+        "name": "error-suffix-on-exception-name",
+        "noqa_row": 80,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name"
+      },
+      {
+        "cell": null,
+        "code": "PT018",
+        "end_location": {
+          "column": 44,
+          "row": 383
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "            assert budgets\n            assert all(budgets)\n",
+              "end_location": {
+                "column": 1,
+                "row": 384
+              },
+              "location": {
+                "column": 1,
+                "row": 383
+              }
+            }
+          ],
+          "message": "Break down assertion into multiple parts"
+        },
+        "location": {
+          "column": 13,
+          "row": 383
+        },
+        "message": "Assertion should be broken down into multiple parts",
+        "name": "pytest-composite-assertion",
+        "noqa_row": 383,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+      }
+    ],
+    "selectors": [
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "tests/unit/service/test_native_paper_query_lifecycle.py::test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation"
+    ]
+  }
+]

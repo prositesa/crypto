@@ -16,6 +16,7 @@ from trader.risk import native_paper
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.service import paper_financial_source as source_module
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 
 _QUERY_FIELDS = (
     "format",
@@ -157,3 +158,17 @@ def test_model_query_disposition_does_not_guess_commit_or_rollback(
     expected: str,
 ) -> None:
     assert source_module._primary_query_failure_kind(markers, reaped=reaped) == expected
+
+
+def test_model_unknown_working_reservation_prevents_ready_even_with_no_effect_debt() -> None:
+    """Terminal DATA mutant only; no ROOT, Source or completion witness is issued."""
+    key = DispatchKey("ti_" + "0" * 26, DispatchPurpose.PRIMARY, 0, 0)
+    assert (
+        source_module._primary_query_terminal_state(
+            fresh=True,
+            verified=True,
+            remaining=(),
+            unknown_working=(key,),
+        )
+        == "HELD"
+    )

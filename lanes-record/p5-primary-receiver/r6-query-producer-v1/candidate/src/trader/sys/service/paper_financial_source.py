@@ -398,6 +398,8 @@ class _PrimaryKey:
     task: asyncio.Task[object] | None = None
     state: Literal["NEW", "READING", "WRITING", "VERIFIED", "HELD", "FAULTED"] = "NEW"
     resources: AsyncExitStack = field(default_factory=AsyncExitStack)
+    resources_started: bool = False
+    resources_closed: bool = False
     root: object | None = None
     machine: NativePaperMachineSnapshot | None = None
     served: PaperSaved | None = None
@@ -1177,6 +1179,10 @@ class NativePaperFinancialSource:
                     and not old.tasks
                     and not old.errors
                     and all(key.loan is None and key.capture is None for key in old.keys.values())
+                    and all(
+                        not key.resources_started or key.resources_closed
+                        for key in old.keys.values()
+                    )
                 )
             )
             or type(deadline_ns) is not int
@@ -1305,6 +1311,7 @@ class NativePaperFinancialSource:
     ) -> tuple[PaperVenue, OrderEvidence | None, tuple[OrderEffect, ...], NativePaperSourceV2]:
         life = key.lifecycle
         self._primary_key_current(key, caller=True)
+        key.resources_started = True
         await key.resources.enter_async_context(life.repository.admission(RiskBook.PAPER))
         self._primary_key_current(key, caller=True)
         method = _economic_store_method(life.paper, "_native_primary_query_plan")
@@ -1498,6 +1505,7 @@ class NativePaperFinancialSource:
             if failure is not None and key.query_attempted:
                 outcome.error = self._primary_publication_failure(key, failure, reaped=True)
             await key.resources.aclose()
+            key.resources_closed = True
             originals = {name: fn for name, fn, _code, _globals in _NATIVE_PAPER_JOURNAL_ORIGINALS}
             originals["release_primary_query_disposition"](life.repository, key)
             _PRIMARY_QUERY_CAPTURES.pop(id(key), None)
@@ -1786,10 +1794,11 @@ class NativePaperFinancialSource:
                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
             )
         fresh = life.census_fresh and life.clock.monotonic_ns() < life.deadline_ns
+        unknown_working: tuple[DispatchKey, ...] = ()
         if fresh:
             method = _economic_store_method(life.paper, "_native_primary_stage_debts")
             try:
-                remaining = await life.paper.owner.run(
+                remaining, unknown_working = await life.paper.owner.run(
                     lambda writer: method(life.paper, writer, deadline_ns=life.deadline_ns)
                 )
             except NativePaperPrimaryReadDeadlineError:
@@ -1803,14 +1812,15 @@ class NativePaperFinancialSource:
         verified = all(key.state == "VERIFIED" for key in life.keys.values())
         # An expired census is never empty authority: readiness always requires
         # a real fresh read, even when its unavailable DATA carries no rows.
-        state: Literal["READY", "HELD"] = (
-            "READY" if fresh and verified and not remaining else "HELD"
+        state = _primary_query_terminal_state(
+            fresh=fresh, verified=verified, remaining=remaining, unknown_working=unknown_working
         )
         terminal = PaperPrimaryStageTerminal(
             state,
             remaining,
             fresh,
-            tuple((key.key, key.reason) for key in life.keys.values() if key.reason is not None),
+            tuple((key.key, key.reason) for key in life.keys.values() if key.reason is not None)
+            + tuple((key, "QUERY_UNKNOWN_WORKING") for key in unknown_working),
             fresh
             and verified
             and bool(remaining)
@@ -1831,6 +1841,10 @@ class NativePaperFinancialSource:
             life.state in {"OPENING", "OPEN"}
             or bool(life.tasks)
             or any(key.loan is not None for key in life.keys.values())
+            or any(
+                key.capture is not None or (key.resources_started and not key.resources_closed)
+                for key in life.keys.values()
+            )
         )
 
     def primary_stage_protection_only(self) -> PaperPrimaryStageTerminal | None:
@@ -1847,6 +1861,7 @@ class NativePaperFinancialSource:
             or life.terminal is None
             or not life.terminal.protection_only
             or any(key.loan is not None or key.capture is not None for key in life.keys.values())
+            or any(key.resources_started and not key.resources_closed for key in life.keys.values())
         ):
             return None
         return life.terminal
@@ -1863,6 +1878,7 @@ class NativePaperFinancialSource:
             or life.errors
             or life.revoked
             or any(key.loan is not None or key.capture is not None for key in life.keys.values())
+            or any(key.resources_started and not key.resources_closed for key in life.keys.values())
         ):
             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
         if binding.s9_started is None:
@@ -1891,10 +1907,11 @@ class NativePaperFinancialSource:
             await asyncio.gather(
                 *(asyncio.shield(task) for task in tuple(life.tasks)), return_exceptions=True
             )
-        if (
-            life.tasks
-            or life.errors
-            or any(key.loan is not None or key.capture is not None for key in life.keys.values())
+        if life.tasks or any(
+            key.loan is not None
+            or key.capture is not None
+            or (key.resources_started and not key.resources_closed)
+            for key in life.keys.values()
         ):
             raise NativePaperFinancialUnavailableError(
                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
@@ -5557,9 +5574,10 @@ class NativePaperFinancialSource:
                         key.revoked = True
                 retained = retained or bool(
                     life.tasks
-                    or life.errors
                     or any(
-                        key.loan is not None or key.capture is not None
+                        key.loan is not None
+                        or key.capture is not None
+                        or (key.resources_started and not key.resources_closed)
                         for key in life.keys.values()
                     )
                 )
@@ -6859,6 +6877,17 @@ def _primary_query_failure_kind(
     if reaped and (not markers or markers == ("ENTERED", "ROLLED_BACK")):
         return "NOT_SENT"
     return "UNKNOWN"
+
+
+def _primary_query_terminal_state(
+    *,
+    fresh: bool,
+    verified: bool,
+    remaining: tuple[PaperPrimaryEffectDebt, ...],
+    unknown_working: tuple[DispatchKey, ...],
+) -> Literal["READY", "HELD"]:
+    """Pure terminal DATA; Source supplies the actual original final census."""
+    return "READY" if fresh and verified and not remaining and not unknown_working else "HELD"
 
 
 _ECONOMIC_HOLDERS = tuple(

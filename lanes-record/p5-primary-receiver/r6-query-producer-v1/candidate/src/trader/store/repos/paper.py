@@ -91,6 +91,7 @@ from trader.risk.native_paper import (
     _NativePaperQueryInput,
     _primary_observed_data,
     _primary_query_data,
+    _primary_reservation,
     _system_receipt_originals,
     decode_paper_root,
     encode_native_paper_genesis,
@@ -179,6 +180,7 @@ from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
+from trader_domain.risk_reservations import ReservationItem, ReservationPhase
 from trader_domain.venue_models import VenueOrder, VenueScope
 
 if TYPE_CHECKING:
@@ -2121,15 +2123,36 @@ class PaperRepository:
 
     def _native_primary_stage_debts(
         self, writer: WriterConnection, *, deadline_ns: int
-    ) -> tuple[PaperPrimaryEffectDebt, ...]:
+    ) -> tuple[tuple[PaperPrimaryEffectDebt, ...], tuple[DispatchKey, ...]]:
         if writer.transaction_active:
             raise RepositoryConflictError("PAPER_PRIMARY_STAGE_ORIGINAL_COMMITTED_READER_REQUIRED")
         with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
             self._sync(writer, self._financial_scopes)
             journal, current = self._risk, self._risk_publication
-            if journal is None or current is None:
+            repository = self._native_owner
+            if journal is None or current is None or repository is None:
                 raise AuditIntegrityError("PAPER_PRIMARY_STAGE_NATIVE_HISTORY_REQUIRED")
-            return journal.primary_effects_pending(writer, current)
+            machine = repository.machine_snapshot()
+            root = repository._capture_root()  # noqa: SLF001 -- Actual original final census root, never caller DATA.
+            if machine.publication_id != current.event_id:
+                raise RepositoryConflictError("PAPER_PRIMARY_STAGE_CURRENT_HISTORY_REQUIRED")
+            orders, states = dict(machine.orders), dict(machine.dispatch_states)
+            unknown = []
+            for key, raw in machine.dispatches:
+                writer.check_read_budget()
+                if key.purpose is not DispatchPurpose.PRIMARY or states.get(key) != "SENT":
+                    continue
+                record = DispatchRecord.from_body(loads_strict(raw.encode("ascii")))
+                order = TypeAdapter(OrderRecord).validate_json(orders[key], strict=True)
+                if order.state in TERMINAL:
+                    continue
+                item = _primary_reservation(root.books[RiskBook.PAPER].ledger, record, order)
+                if type(item) is not ReservationItem:
+                    raise AuditIntegrityError("PAPER_PRIMARY_STAGE_ORIGINAL_RESERVATION_REQUIRED")
+                if item.phase is ReservationPhase.UNKNOWN:
+                    unknown.append(key)
+            writer.check_read_budget()
+            return journal.primary_effects_pending(writer, current), tuple(unknown)
 
     def _native_primary_query_readback(
         self,

@@ -13,7 +13,6 @@ import inspect
 import subprocess
 import sys
 import textwrap
-from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,12 +31,13 @@ from trader.execution.engine import ExecStatus
 from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditLog
 from trader.store.repos.paper import PaperRepository
-from trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError
 from trader.sys.service import paper_financial_source as source_module
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderState
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
+
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.execution.engine import ExecEngine
     from trader_domain.clock import Clock
@@ -77,7 +77,7 @@ async def _genuine_query(
         yield _GenuineQuery(active.case, actual.engine, receiver, key, deadline)
 
 
-class _AbortActualQuery(Exception):
+class _AbortActualQueryError(Exception):
     """A control exception at an observed original physical statement."""
 
 
@@ -173,7 +173,7 @@ def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(
     async def scenario() -> None:
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             before = await physical_census(query.case)
-            failure = _AbortActualQuery(phase)
+            failure = _AbortActualQueryError(phase)
             expected = (
                 source_module.NativePaperPrimaryNotSentError
                 if phase == "in_body"
@@ -375,12 +375,15 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
         async with _genuine_query(initial_inputs, monkeypatch) as query:
             with (
                 _count_reads_and_full_replays() as (reads, budgets),
-                _original_line_cause("trust_fallback", _AbortActualQuery("unused")) as observed,
+                _original_line_cause(
+                    "trust_fallback", _AbortActualQueryError("unused")
+                ) as observed,
             ):
                 await query.receiver.verify(query.key)
             assert observed == [("ENTERED", "BODY_DONE", "COMMITTED")]
             assert reads == [True]
-            assert budgets and all(budgets)
+            assert budgets
+            assert all(budgets)
             assert not query.case.owner._works
             terminal = await query.receiver.finish()
             assert terminal.state == "HELD"

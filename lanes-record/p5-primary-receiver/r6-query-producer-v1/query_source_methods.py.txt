@@ -575,7 +575,7 @@
         verified = all(key.state == "VERIFIED" for key in life.keys.values())
         # An expired census is never empty authority: readiness always requires
         # a real fresh read, even when its unavailable DATA carries no rows.
-        state: Literal["READY", "HELD"] = "READY" if fresh and verified and not remaining and not unknown_working else "HELD"
+        state = _primary_query_terminal_state(fresh=fresh, verified=verified, remaining=remaining, unknown_working=unknown_working)
         terminal = PaperPrimaryStageTerminal(
             state, remaining, fresh,
             tuple((key.key, key.reason) for key in life.keys.values() if key.reason is not None)

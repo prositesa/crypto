@@ -200,6 +200,7 @@ store_method = '''    def _primary_query_saved(
 store = once(store, '    def _primary_observed_saved(\n', store_method + '    def _primary_observed_saved(\n')
 
 outputs = {np_name:native, risk_name:risk, store_name:store}
+exec(compile((E / "assemble_runtime_source.py").read_text(encoding="utf-8"), str(E / "assemble_runtime_source.py"), "exec"))
 manifest = {}
 patch = []
 for name, text in outputs.items():

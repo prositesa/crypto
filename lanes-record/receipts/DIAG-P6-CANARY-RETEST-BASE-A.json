@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-canary-retest-base-a",
+ "label": "DIAG-P6-CANARY-RETEST-BASE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-CANARY-RETEST-BASE-A",
+  "--",
+  "tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion"
+ ],
+ "before": {
+  "utc": "2026-11-13T06:00:02Z",
+  "head": "d47b2187252d2dda9e771e05cfe8f529d5666a2b",
+  "tree": "aa48ac081b258961eca969267f9b94492503c908",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "d3441276feec1def3248fdb23316585439fe601f3135bb17abc282c4c9d7875d"
+ },
+ "after": {
+  "utc": "2026-11-13T06:00:40Z",
+  "head": "d47b2187252d2dda9e771e05cfe8f529d5666a2b",
+  "tree": "aa48ac081b258961eca969267f9b94492503c908",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "d3441276feec1def3248fdb23316585439fe601f3135bb17abc282c4c9d7875d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[False]",
+  "  - failed: tests/unit/brain/test_canary_context_current.py::test_new_canary_withdraws_the_previous_grant_until_its_own_valid_completion[True]",
+  "RED DIAG-P6-CANARY-RETEST-BASE-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

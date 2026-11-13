@@ -1,0 +1,155 @@
+{
+  "status": "SOURCE_STATIC_READY_REVIEW_PENDING_RUNTIME_UNRUN_PENDING_LINUX",
+  "base": "7a9ad3427e9022087bdb3d647f34e64406b5d906",
+  "owner": "Root physical leases delegated /root/postcommit_controls; Root sole Git/docs/dispatch",
+  "finding": "S5-IR01 independent source trace; actual runtime reproduction UNRUN",
+  "files": {
+    "src/trader/store/repos/paper.py": {
+      "before_sha256": "0ddb1e57a3528f488fccf7b5f88b6ed0e922744a453929d7a3e890b4ff73ade3",
+      "after_sha256": "479b805d3d21e579022671ce3e187bf6e63598f13cd3a0df3fe4751785cbfabe",
+      "changed": true,
+      "only_changed_existing_methods": [
+        "_publish_native_journal",
+        "_publish_native_primary_observed",
+        "_publish_native_system"
+      ],
+      "static_compile_only_helper_and_generator_global_loads": [
+        {
+          "code": "capture",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        },
+        {
+          "code": "<genexpr>",
+          "global_loads": []
+        }
+      ],
+      "all_original_post_full_capture_sites_guarded": 4
+    },
+    "src/trader/risk/native_paper.py": {
+      "before_sha256": "a74bd9fdf65d6d041152712dfc59dcbf1be7f013bedfd59f5de429384b12eaba",
+      "after_sha256": "3b9e5320a20ebade229ae2a4b498caee4e448feec9ae4decf799a98e0d998689",
+      "changed": true,
+      "exact_inverse_only_three_additive_census_lines": true
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "before_sha256": "67bb0f97a1fdd7df601bd0d46e2b29e9bae64302b5fae64e46ccbe438ae147b1",
+      "after_sha256": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "changed": true
+    },
+    "tests/unit/service/test_native_paper_primary_observed.py": {
+      "before_sha256": "8a3d3963e5c795f8381dac3cd33e2ccdb67a6d429b3f6247384bbf30ee018755",
+      "after_sha256": "8a3d3963e5c795f8381dac3cd33e2ccdb67a6d429b3f6247384bbf30ee018755",
+      "changed": false
+    }
+  },
+  "patch_sha256": "2904b7e7ef8b6a584328142038f36572d517f447108cbca16538b5590b88f931",
+  "selectors_ast_checked": [
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+    "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt"
+  ],
+  "source_behavior": "Existing3 post-FULL publishers select helper from authenticated existing economic issuer and retain defining capture through closed class/module/namespace/Graph/head/owner/Writer fences before getter; supplier rejection stays original source/error accounting path. Physical accounting does not rerun supplier availability. No installer/expiry changes.",
+  "controls": "Existing genuine SYSTEM positive adds15 actual supplier/alias/graph/head refusal+healthy restoration controls. NEW2 parameter instances prove real committed FULL with supplier instance/class descriptor rejection before callback, exact error and original retirement. Previous3 source errors preserved through fixed helper-frame chain.",
+  "statics": [
+    "S5IR01-STATIC4.json includes native4 Ruff/Mypy PASS before source refinements",
+    "S5IR01-STATIC8.json final Ruff/format/Mypy3 PASS; native exact3inverse held"
+  ],
+  "failures_preserved": [
+    {
+      "file": "S5IR01-STATIC1.json",
+      "detail": "Original command/exit/stdout/stderr preserved; static-only errors corrected with no waiver/runtime dispatch"
+    },
+    {
+      "file": "S5IR01-STATIC2.json",
+      "detail": "Original command/exit/stdout/stderr preserved; static-only errors corrected with no waiver/runtime dispatch"
+    },
+    {
+      "file": "S5IR01-STATIC3.json",
+      "detail": "Original command/exit/stdout/stderr preserved; static-only errors corrected with no waiver/runtime dispatch"
+    },
+    {
+      "file": "S5IR01-STATIC6.json",
+      "detail": "Original command/exit/stdout/stderr preserved; static-only errors corrected with no waiver/runtime dispatch"
+    },
+    {
+      "file": "S5IR01-STATIC7.json",
+      "detail": "Original command/exit/stdout/stderr preserved; static-only errors corrected with no waiver/runtime dispatch"
+    }
+  ],
+  "review_refinements": [
+    "runtime paper.cast removed; helper and nested generators have zero LOAD_GLOBAL/LOAD_NAME (static compilation/disassembly only)",
+    "mutable next helper selection replaced with for/break from original economic tuple",
+    "defining actual Graph ledger/properties and FinancialHead slot descriptors fenced before getter",
+    "graph module lookup consumes closed original str; equal-text hash-donor str subclass control"
+  ],
+  "action_ledger": [
+    "Before bytes captured4files in S5IR01-BEFORE plus claim before source edit",
+    "Added precise3 native helper-census rows; no expiry/installer method edited",
+    "Implemented guarded4capture sites in3original publishers and one closed helper factory",
+    "Static failures1/2/3/6/7 recorded with actual outputs; corrected own type/format/complexity/slot preparation issues without runtime",
+    "Retained pre-cast/pre-next source candidates as evidence; no discarded failure",
+    "Final source AST/selector/request-param checks and three-line inverse proof; final static8 success",
+    "No Git/index/docs/push/Windows-product/Docker/native operation performed"
+  ],
+  "runtime": "UNRUN_PENDING_LINUX",
+  "next": "Independent source delta review, Root commit/HANDOFF/lesson + exact frozen pre-gate/selected Linux qualification; existing market-root prerequisites still owned by Root."
+}

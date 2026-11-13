@@ -1,0 +1,50 @@
+def _make_native_query_boot() -> tuple[Callable[[NativePaperRuntime], None], Callable[[NativePaperRuntime], str]]:
+    """One constructor-owned kernel observation, never a caller boot argument."""
+    reader, validator, module = read_boot_id, valid_boot_id, sys.modules[read_boot_id.__module__]
+    reader_code, reader_scope = reader.__code__, reader.__globals__
+    validator_code, validator_scope = validator.__code__, validator.__globals__
+    issued: weakref.WeakKeyDictionary[NativePaperRuntime, tuple[object, str]] = weakref.WeakKeyDictionary()
+    stack = sys._getframe
+
+    def original() -> None:
+        if (
+            sys.modules.get("trader.sys.power.boot") is not module
+            or vars(module).get("read_boot_id") is not reader
+            or vars(module).get("valid_boot_id") is not validator
+            or reader.__code__ is not reader_code or reader.__globals__ is not reader_scope
+            or validator.__code__ is not validator_code or validator.__globals__ is not validator_scope
+        ):
+            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_PRODUCER_REQUIRED")
+
+    def issue(runtime: NativePaperRuntime) -> None:
+        original()
+        kind = _NATIVE_FLAT_RUNTIME_DECLARATION[0]
+        constructor = dict(_NATIVE_FLAT_RUNTIME_DECLARATION[1])["__init__"]
+        frame = stack(1)
+        if (
+            type(runtime) is not kind or runtime in issued
+            or type(constructor) is not FunctionType
+            or frame.f_code is not constructor.__code__ or frame.f_globals is not constructor.__globals__
+            or frame.f_locals.get("self") is not runtime
+            or vars(kind).get("__init__") is not constructor
+        ):
+            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CONSTRUCTOR_REQUIRED")
+        boot = validator(reader())
+        issued[runtime] = (runtime._clock, boot)
+
+    def require(runtime: NativePaperRuntime) -> str:
+        original()
+        kind = _NATIVE_FLAT_RUNTIME_DECLARATION[0]
+        if type(runtime) is not kind or runtime not in issued:
+            raise RuntimeError("PAPER_PRIMARY_QUERY_UNISSUED_RUNTIME_BOOT")
+        witness = issued[runtime]
+        if runtime._clock is not witness[0]:
+            raise RuntimeError("PAPER_PRIMARY_QUERY_ORIGINAL_BOOT_CLOCK_CHANGED")
+        return validator(witness[1])
+
+    return issue, require
+
+
+_ISSUE_NATIVE_QUERY_BOOT, _REQUIRE_NATIVE_QUERY_BOOT = _make_native_query_boot()
+
+

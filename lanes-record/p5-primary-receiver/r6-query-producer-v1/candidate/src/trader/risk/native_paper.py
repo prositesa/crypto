@@ -4428,6 +4428,71 @@ class NativePaperRiskRepository:
         else:
             return result.applied
 
+    async def commit_primary_query_async(self, handle: object) -> bool:
+        _journal_repository_definition(self)
+        source, operations = _observed_source(self)
+        members = operations["primary_query_capture"](source, self, handle, caller=True)
+        kind = native_paper_query_input_type()
+        if type(members) is not tuple or len(members) != len(kind.__annotations__):
+            raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_SOURCE_CAPTURE_REQUIRED")
+        captured = kind(*members)
+        _QUERY_INPUTS[captured] = tuple(getattr(captured, name) for name in kind.__annotations__)
+        _check_native_paper_query(captured, caller=True)
+        journal = captured
+        publisher = self._publisher
+        if (
+            captured.repository is not self
+            or self._closed
+            or self._works
+            or type(publisher) is not NativePaperPublisher
+        ):
+            raise InvalidCommit("native PAPER actual JOURNAL publisher is unavailable")
+        publisher.check(self)
+        if (
+            self._clock_controller._clock.monotonic_ns() >= captured.deadline_ns  # noqa: SLF001 -- Original captured owner Clock, never a renewed operation window.
+        ):
+            raise InvalidCommit("PAPER_PRIMARY_QUERY_HORIZON_EXPIRED_BEFORE_QUEUE")
+        backend = self._store
+        work = NativePaperWork(
+            self,
+            self._current(captured.root, RiskBook.PAPER),
+            None,
+            seal=_NATIVE_PAPER_WORK_SEAL,
+            journal=journal,
+        )
+        self._works[work] = work._capture  # noqa: SLF001 -- Actual owner-issued work before native queue.
+        try:
+            result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.
+            work._issued()  # noqa: SLF001
+            backend._returned(work, result)  # noqa: SLF001 -- Real original Store return registry.
+            work.check(caller=True)
+            publisher.check(self)
+            backend._current(work)  # noqa: SLF001
+            if type(result) is not PaperObservedCalculation or result.before is not captured.root:
+                raise InvalidCommit("native PAPER original JOURNAL result required")  # noqa: TRY301 -- Preserve one actual physical-retirement failure boundary.
+            receipt = work._physical_commit  # noqa: SLF001
+            if result.applied:
+                _journal_receipt_originals()
+                if (
+                    type(receipt) is not NativePaperJournalPhysicalCommit
+                    or receipt.calculation is not result
+                    or work._accounted_root is None  # noqa: SLF001
+                    or self._digest != receipt.digest
+                ):
+                    raise InvalidCommit("native PAPER JOURNAL FULL is not accounted")  # noqa: TRY301 -- Preserve one actual physical-retirement failure boundary.
+                backend.verify_physical(work, receipt)
+            elif receipt is not None:
+                raise InvalidCommit("native PAPER JOURNAL no-effect cannot hide a FULL")  # noqa: TRY301 -- Preserve one actual physical-retirement failure boundary.
+            work._consumed = True  # noqa: SLF001 -- Same original observing Task consumes actual one-use return.
+            backend._retire(work, receipt)  # noqa: SLF001
+            _finish_native_paper_journal(journal)
+            del self._works[work]
+        except BaseException:
+            self._closed = True
+            raise
+        else:
+            return result.applied
+
     async def commit_system_async(self, system: object) -> bool:
         """Retain the actual no-order SYSTEM FULL through the existing publisher."""
         _journal_repository_definition(self)
@@ -4946,6 +5011,13 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
         ("_native_event_window_originals", False),
         ("_native_event_window_bytes", False),
         ("_native_primary_observed_value", False),
+        ("_native_primary_query_value", False),
+        ("_publish_native_primary_query", True),
+        ("_primary_read_check", True),
+        ("_read_native_primary_stage", True),
+        ("_native_primary_query_plan", True),
+        ("_native_primary_stage_debts", True),
+        ("_primary_query_saved", True),
         ("_native_primary_effects", True),
         ("_native_system_context", False),
         ("commit", True),
@@ -5499,6 +5571,66 @@ def _check_native_paper_observed(
     return captured
 
 
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _NativePaperQueryInput:
+    repository: NativePaperRiskRepository
+    actor: ReferenceType[object]
+    engine: ReferenceType[object]
+    task: ReferenceType[asyncio.Task[object]]
+    lease: object
+    root: _Root
+    machine: NativePaperMachineSnapshot
+    record: DispatchRecord
+    evidence: OrderEvidence
+    deadline_ns: int
+    served: PaperSaved
+    source_before: NativePaperSourceV2
+    origin_json: str
+
+
+_QUERY_INPUT_CLASS = _NativePaperQueryInput
+_QUERY_INPUT_MRO = _NativePaperQueryInput.__mro__
+_QUERY_INPUT_LAYOUT = tuple(vars(_NativePaperQueryInput).items())
+_QUERY_INPUT_INIT = _NativePaperQueryInput.__init__
+_QUERY_INPUT_CODE = _QUERY_INPUT_INIT.__code__
+_QUERY_INPUT_GLOBALS = _QUERY_INPUT_INIT.__globals__
+_QUERY_INPUTS: WeakKeyDictionary[_NativePaperQueryInput, tuple[object, ...]] = WeakKeyDictionary()
+
+
+def native_paper_query_input_type() -> type[_NativePaperQueryInput]:
+    if (
+        _NativePaperQueryInput is not _QUERY_INPUT_CLASS
+        or _QUERY_INPUT_CLASS.__mro__ != _QUERY_INPUT_MRO
+        or any(
+            vars(_QUERY_INPUT_CLASS).get(name) is not value for name, value in _QUERY_INPUT_LAYOUT
+        )
+        or any(name not in dict(_QUERY_INPUT_LAYOUT) for name in vars(_QUERY_INPUT_CLASS))
+        or _QUERY_INPUT_INIT.__code__ is not _QUERY_INPUT_CODE
+        or _QUERY_INPUT_INIT.__globals__ is not _QUERY_INPUT_GLOBALS
+    ):
+        raise InvalidCommit("PAPER_PRIMARY_ORIGINAL_CAPTURE_TYPE_REQUIRED")
+    return _QUERY_INPUT_CLASS
+
+
+def _check_native_paper_query(
+    captured: object, *, caller: bool, current: bool = True
+) -> _NativePaperQueryInput:
+    kind = native_paper_query_input_type()
+    if type(captured) is not kind:
+        raise InvalidCommit("PAPER_PRIMARY_UNISSUED_OBSERVED_CAPTURE")
+    witness = _QUERY_INPUTS.get(captured)
+    if witness is None:
+        raise InvalidCommit("PAPER_PRIMARY_UNISSUED_OR_RETIRED_CAPTURE")
+    fields = tuple(getattr(captured, name) for name in kind.__annotations__)
+    if any(left is not right for left, right in zip(fields, witness, strict=True)):
+        raise InvalidCommit("PAPER_PRIMARY_CAPTURE_IMMUTABLE_MEMBERS_CHANGED")
+    source, operations = _observed_source(captured.repository)
+    operations["check_primary_query_capture"](
+        source, captured.repository, captured.lease, fields, caller=caller, current=current
+    )
+    return captured
+
+
 _JOURNAL_INPUT_CLASS = _NativePaperJournalInput
 _JOURNAL_INPUT_LAYOUT = tuple(vars(_NativePaperJournalInput).items())
 _JOURNAL_INPUT_INIT = _NativePaperJournalInput.__init__
@@ -5597,7 +5729,9 @@ def _issue_native_paper_journal(
 
 def _check_native_paper_journal(
     loan: object, *, caller: bool, current: bool = True
-) -> _NativePaperJournalInput | _NativePaperObservedInput:
+) -> _NativePaperJournalInput | _NativePaperObservedInput | _NativePaperQueryInput:
+    if type(loan) is _QUERY_INPUT_CLASS:
+        return _check_native_paper_query(loan, caller=caller, current=current)
     if type(loan) is _OBSERVED_INPUT_CLASS:
         return _check_native_paper_observed(loan, caller=caller, current=current)
     loan_type = _journal_loan_type()
@@ -5652,6 +5786,10 @@ def _check_native_paper_journal(
 
 
 def _finish_native_paper_journal(loan: object) -> None:
+    if type(loan) is _QUERY_INPUT_CLASS:
+        captured = _check_native_paper_query(loan, caller=False, current=False)
+        del _QUERY_INPUTS[captured]
+        return
     if type(loan) is _OBSERVED_INPUT_CLASS:
         captured = _check_native_paper_observed(loan, caller=False, current=False)
         del _OBSERVED_INPUTS[captured]
@@ -5691,6 +5829,7 @@ _NATIVE_PAPER_JOURNAL_ORIGINALS = tuple(
         "_restore_operating_async",
         "commit_journal_async",
         "commit_primary_observed_async",
+        "commit_primary_query_async",
         "commit_system_async",
         "_account_journal_physical",
         "_retire_journal_physical",

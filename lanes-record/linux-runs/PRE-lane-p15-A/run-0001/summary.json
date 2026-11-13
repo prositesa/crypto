@@ -1,0 +1,40 @@
+{
+ "label": "PRE-lane-p15-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T05:58:36.970989+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 308840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.7,
+   "tail": "{\"files\": 2500, \"directories\": 203, \"skipped\": 0}",
+   "files": 2500,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 386.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1953
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

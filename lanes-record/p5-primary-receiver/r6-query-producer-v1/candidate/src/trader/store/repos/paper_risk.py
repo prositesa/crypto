@@ -8,7 +8,7 @@ No venue transition, approval or durability is inferred from a parsed payload.
 import re
 import sys
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from hashlib import sha256
@@ -518,9 +518,7 @@ def _is_primary_observed(text: str | None) -> bool:
     return type(value) is dict and value.get("format") == "trader.native-paper-primary-observed.v1"
 
 
-def _native_primary_query_origin(
-    value: PaperRiskEvent, origin: dict[str, object]
-) -> dict[str, Any]:
+def _native_primary_query_origin(value: PaperRiskEvent, origin: object) -> dict[str, Any]:
     checked = _primary_query_data(canonical_bytes(origin).decode("ascii"))
     if (
         value.operation != "JOURNAL"
@@ -1865,31 +1863,35 @@ class PaperRiskRepository:
         economic_saved: PaperSaved | None = None,
         observed_saved: PaperSaved | None = None,
         query_served: PaperSaved | None = None,
+        read_check: Callable[[], None] | None = None,
     ) -> str:
         """Append in the caller's original transaction; never install a runtime root."""
         self._home(writer)
         if not writer.transaction_active:
             raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
-        checked = PaperRiskEvent.from_bytes(value.to_bytes())
-        rows = writer.query(
-            "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
-            (PAPER_RISK_EVENT_KIND,),
-        )
-        parent = None if not rows else rows[0][0]
-        if checked.parent_publication_id != parent:
-            raise RepositoryConflictError("PAPER_RISK_PUBLICATION_CAS_CHANGED")
-        self._economic(writer, checked, cut)
-        self._check_setting_economic(writer, checked, cut, economic_saved)
-        self._check_primary_observed_economic(writer, checked, cut, economic_saved, observed_saved)
-        self._check_primary_query(writer, checked, query_served)
-        current = self._publication
-        if parent != (None if current is None else current.event_id):
-            raise RepositoryConflictError("PAPER_NATIVE_VERIFIED_HEAD_REQUIRED")
-        _next_machine(checked, _PaperMachineState() if current is None else current.machine)
-        self._check_risk(checked, query_served=query_served)
-        self._check_audited_records(writer, checked)
-        if _head(writer) != self._successor_audit_head(checked):
-            raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
+        with nullcontext() if read_check is None else writer.read_budget(read_check):
+            checked = PaperRiskEvent.from_bytes(value.to_bytes())
+            rows = writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
+                (PAPER_RISK_EVENT_KIND,),
+            )
+            parent = None if not rows else rows[0][0]
+            if checked.parent_publication_id != parent:
+                raise RepositoryConflictError("PAPER_RISK_PUBLICATION_CAS_CHANGED")
+            self._economic(writer, checked, cut)
+            self._check_setting_economic(writer, checked, cut, economic_saved)
+            self._check_primary_observed_economic(
+                writer, checked, cut, economic_saved, observed_saved
+            )
+            self._check_primary_query(writer, checked, query_served)
+            current = self._publication
+            if parent != (None if current is None else current.event_id):
+                raise RepositoryConflictError("PAPER_NATIVE_VERIFIED_HEAD_REQUIRED")
+            _next_machine(checked, _PaperMachineState() if current is None else current.machine)
+            self._check_risk(checked, query_served=query_served)
+            self._check_audited_records(writer, checked)
+            if _head(writer) != self._successor_audit_head(checked):
+                raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
         payload = loads_strict(checked.to_bytes())
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_RISK_PUBLICATION", payload, self.context
@@ -2184,8 +2186,11 @@ class PaperRiskRepository:
             ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read"), selected
         )
         evidence = TypeAdapter(OrderEvidence).validate_json(value.order_evidence_json, strict=True)
+        result = evidence.result
+        if result is None:
+            raise AuditIntegrityError("PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED")
         if canonical_bytes(
-            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(evidence.result))
+            loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(result))
         ) != canonical_bytes(
             loads_strict(TypeAdapter(VenueResult[VenueOrder]).dump_json(expected))
         ):

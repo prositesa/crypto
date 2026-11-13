@@ -1,0 +1,87 @@
+{
+  "checks": "Read-only source/diff/AST and exact original call-site census only. No Windows product tests, Docker, SSH or native calls.",
+  "controls_patch_sha256": "b3be384f3208f8cf09b84e7833967b06e58bfd397e00f2ecce5fff9898989457",
+  "controls_proof_sha256": "14a93a6fa3de6c88e85a2303d3761fc6c935997513b530b9328777b2ee0daea9",
+  "findings": [
+    {
+      "call_sites": [
+        {
+          "file": "src/trader/store/repos/paper.py",
+          "lines": [
+            1914,
+            2033,
+            2182,
+            2188
+          ]
+        }
+      ],
+      "capsule_census": {
+        "description": "_make_native_paper_issuer captures original PaperRepository operations/closed helpers; its current census does not authenticate the PaperRiskRepository.capture_source function used at the new post-FULL sites",
+        "file": "src/trader/risk/native_paper.py",
+        "lines": [
+          4584,
+          4600,
+          4610,
+          4678
+        ]
+      },
+      "consumer": {
+        "file": "src/trader/risk/native_paper.py",
+        "lines": [
+          3849,
+          3853,
+          3875,
+          3876
+        ]
+      },
+      "id": "S5-IR01",
+      "missing_fence": {
+        "description": "_verify_native_owner checks PaperRepository, WriterThread, financial owner and WriterThread.call; no independent original PaperRiskRepository.capture_source descriptor/function fence",
+        "file": "src/trader/store/repos/paper.py",
+        "lines": [
+          1314,
+          1329
+        ]
+      },
+      "repair": "Retain defining original class/descriptor/function/code/globals independently before runtime. Verify instance/class/namespace custody before getter, invoke retained original only, and enroll any new mutable helper alias in the existing original issuer census. Keep failure inside post-FULL source try so genuine FULL is still accounted then same refusal propagates/retirement stays truthful.",
+      "required_control": "Genuine post-FULL changed instance/class callback refuses BEFORE donor getter/body (donor0); healthy original restoration succeeds. Preserve original FULL machine/root/digest, no stale source installation, exact error object and all registry/owned retirement assertions.",
+      "runtime_qualification": "UNRUN; source cause verified by actual predicates/call census, no executed exploit or broader financial effect claimed",
+      "severity": "P1",
+      "source_trace": [
+        "Post-FULL publishers resolve journal.capture_source dynamically and register the returned exact NativePaperSourceV2 object with no error.",
+        "Receipt constructor checks source is None or exact NativePaperSourceV2 type; source value alone is explicitly DATA (risk_inputs.NativePaperSourceV2 docstring).",
+        "_verify_native_commit compares registry source identity to receipt.source, so the same donated object registered by the publisher satisfies it.",
+        "_account_journal_physical reads only source.risk_publication_id and compares it to the genuine machine publication id before assigning owner._source.",
+        "A replacement callback can therefore return exact-type DATA with the current id but substituted economic/audit/ledger fields; the new installer predicates do not distinguish it from original source capture."
+      ],
+      "status": "OPEN_REPAIR_ASSIGNED_SAME_AUTHOR",
+      "title": "Authenticate the actual defining source-capture callback before installing its returned DATA as current owner source"
+    }
+  ],
+  "format": "root.independent-s5-source-review.v1",
+  "next": "Same author implements S5-IR01 repair under Root physical leases; reviewer audits actual repair delta, Root records/dispatches required Linux controls on frozen source.",
+  "other_review_disposition": [
+    "Three publisher paths perform fallible replay/source capture after original transaction exit and retain post_error before registering physical receipt.",
+    "The one accounting installer still verifies original actual FULL/machine and predecessor, installs original financial fields plus latest clock/market, and publishes source only when present.",
+    "When capture fails and accounting succeeds, original exception is re-raised after machine accounting; runtime withdraws exposure, reaps retained job and retires receipt/source registries.",
+    "New controls reach original nested publish with actual Writer outside transaction and publication match before failure injection; original product methods are not replaced by these controls.",
+    "Registry refusal mutations restore exact original tuple in finally; monitoring local event masks/callbacks/tool are retired in finally.",
+    "PRIMARY observed control explicitly preserves original economic cursor/failure debt and requires its completed observation before accepting expected economic cleanup refusal.",
+    "No other actionable source defect found in this bounded batch; actual Linux/source-identity qualification is still required."
+  ],
+  "reviewed_test_bytes": {
+    "tests/unit/service/test_native_paper_primary_observed.py": "8a3d3963e5c795f8381dac3cd33e2ccdb67a6d429b3f6247384bbf30ee018755",
+    "tests/unit/service/test_native_paper_system_journal.py": "67bb0f97a1fdd7df601bd0d46e2b29e9bae64302b5fae64e46ccbe438ae147b1"
+  },
+  "reviewer": "/root/maintenance_recovery independent from postcommit_controls author",
+  "scope": "One bounded S5 post-FULL source/error/accounting/retirement batch only; not PR181/Phase5/whole-gate acceptance",
+  "source_base": "33691a1e6",
+  "source_files_sha256": {
+    "src/trader/risk/native_paper.py": "a74bd9fdf65d6d041152712dfc59dcbf1be7f013bedfd59f5de429384b12eaba",
+    "src/trader/store/repos/paper.py": "0ddb1e57a3528f488fccf7b5f88b6ed0e922744a453929d7a3e890b4ff73ade3",
+    "src/trader/store/repos/paper_risk.py": "58941d2291bafde02ae55eda7c6e351ef927a9556f31b75b2fdb38b211fe122b",
+    "src/trader/sys/service/paper_runtime.py": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b"
+  },
+  "status": "OPEN1_SOURCE_REVIEW_RUNTIME_UNRUN"
+}

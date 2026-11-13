@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-expiry-f4b-a",
+ "label": "DIAG-EXPIRY-F4B-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-EXPIRY-F4B-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T05:58:36Z",
+  "head": "f4b647b3b5215022fbad8f515790ae58f3bb5b25",
+  "tree": "84a8b1506eb911da31f8813d9909064c28737610",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "387b284924b6477dde2336412db1c4b0036f6f48314fe77718ad44d313e85f5e"
+ },
+ "after": {
+  "utc": "2026-11-13T05:59:44Z",
+  "head": "f4b647b3b5215022fbad8f515790ae58f3bb5b25",
+  "tree": "84a8b1506eb911da31f8813d9909064c28737610",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "387b284924b6477dde2336412db1c4b0036f6f48314fe77718ad44d313e85f5e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-EXPIRY-F4B-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

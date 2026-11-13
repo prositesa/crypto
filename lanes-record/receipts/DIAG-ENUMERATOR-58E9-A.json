@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-primary-enumerator-58e9-a",
+ "label": "DIAG-ENUMERATOR-58E9-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-ENUMERATOR-58E9-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T04:00:12Z",
+  "head": "58e9a0022e4a36aae1bbfa1e19a33e66e5df6a43",
+  "tree": "5fe94fcb78171ac907866e1c7e4c90ba8421bbaf",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "51a4ed16fdf17d0615c91de4380510f3d424b23f18f0dd935a2ad8318aa53b49"
+ },
+ "after": {
+  "utc": "2026-11-13T04:01:19Z",
+  "head": "58e9a0022e4a36aae1bbfa1e19a33e66e5df6a43",
+  "tree": "5fe94fcb78171ac907866e1c7e4c90ba8421bbaf",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "51a4ed16fdf17d0615c91de4380510f3d424b23f18f0dd935a2ad8318aa53b49"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-ENUMERATOR-58E9-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

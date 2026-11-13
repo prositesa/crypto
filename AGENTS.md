@@ -1652,3 +1652,6 @@ failed patches and do not claim incomplete producer wiring is runnable.
 
 
 2026-11-13 branch handoff rows: Inspect the task branch work board independently of canonical main before preparing an edit. A row present on main may be absent on an older task branch. Insert one current row at the measured board anchor when absent; replace exactly one when present. A failed preparation must preserve its immutable files and resume by byte equality, never overwrite or imply a runtime launch.
+
+
+2026-11-13 COMPLETE journal enumeration: Bound the original event/debt/completion loops, including in-memory dictionary and final debt filtering. A causal checkpoint control must select the immediate original caller, so a later SQL callback cannot falsely prove a missing loop checkpoint. Retain complete-row verification, order, current-publication checks and strict original retry equality; existing synthetic completion DATA never becomes real discharge acceptance.

@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- بدأ تنفيذ منتج اختبار آلي واحد بعد تسجيل دخول موثّق، على فرع مستقل محفوظ؛ التراجع الزمني وبدء التشغيل وبقية القبول التزامات مفتوحة، ولا توجد مكالمة مورد فعلية.
+
 - أُجيزت محاولة النقل المحددة مرة واحدة بعد تأكيد مالك نافذة الصيانة وفحص العمليات. التنفيذ هو التالي ونتيجته لم تصل؛ المحاولة القديمة ذات الأثر المجهول محفوظة. لا يوجد إغلاق للمرحلة أو تشغيل منتج جديد.
 
 - حُفظ تسجيل حزمة البوابة مع إثبات عدم تغيير قواعد الفحص أو الاختبارات القديمة. المراجعة السببية للحفظ مفتوحة، وفحص الاختبار اليدوي الكامل جارٍ، ولا توجد خطوة راوتر جديدة من جلسة٦.
@@ -55,6 +57,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T07:39:27.981362+00:00 TO ROOT / CODEX-P5: Root-P6 CLAIMS distinct bounded automatic post-signin canary producer on codex/p6-canary-schedule based HUMAN docs940efac93/source4f2d/runtimee02 (frozen HUMAN full4affected stillrunning). Effective brainplan0b990ed7/B6+B7 amendments+latestP8 allocation via cachepreflight8e1f34d7/addendum220d5146. Lease SAME canary source author: new brain_canary_schedule.py and two dedicated schedule/trigger-ID tests; bounded notification-only runtime.py:_finish_signin hook AFTER actual native receipt stored, durable-admin settings wake, brain.py exactfactory/start/close, pure brain_ids.py durable trigger scope helper. One original validated DONE_OK -> one original budgeted PROBE/CALL_INVOKE, disabled/missingmodel deferral, original sign-in target including sparegeneration0, no activation/model selection/readiness flag. Unique HUMAN SIGNIN_START via originalSID/mint-tip and permitted original rollover lineage; no latest-account shortcut. HUMAN/automatic competition must consume SAME original runtime budget and preserve pending/debit debt. Full durable outcome/backoff reset and genuine startup/version STATUS remain separate OPEN prerequisites; OK/NOT_CHECKED is not echo success. No source edits to P5 app/PRIMARY/HTTP/SafeBox/UI/runner and no native provider call, normal ARM gate, role or phase acceptance. Source changes on new claimed branch only; original HUMAN frozen source/evidence retained.
 
 - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-13 07:38 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): lane p12 at 4daa53a18: pre-gate RED, 0 affected paths; leg A NOT_RUN  (no receipt); leg B NOT_RUN  (no receipt). Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).
 
@@ -2186,6 +2190,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 | Task | Machine | State |
 |---|---|---|
 | P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; codex/p6-portal-device-custody; DRAFT PR184 | SOURCE12a1 custodyheld; DC-01IR OPEN1b938. Root architecture60aed packageonly/no grants/static5079/proof42c1wholeAST. Author tests-only5causal active/old27UNRUN. DefaultPG/Linux/actualClockRNG/native/auth/HTTPS/default/full6 OPEN. |
+| P6 automatic post-signin canary producer | Codex01a1d35d-6f16 / canary source author / win-naji; codex/p6-canary-schedule | CLAIMED bounded actual post-signin producer; branchcodex/p6-canary-schedule basedHUMAN4f2d. Exactlease/preflight8e1f/addendum220d, sourceauthorACTIVE. Runtime source/tests UNRUN; backoff/durableverdict/startupSTATUS/default/gates/finaltrain/full6 OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; codex/p6-human-canary; DRAFT PR183 | SOURCE4f2d defaultPG GREEN4affected/all2492 held; IR47f165 CLOSED0 source-only. FIRST18 Linux PASS2b754a69 diagnostic/CLEAN; original formal FULL4 current affected RUNNING163932dc. Actual native/default/finaltrain/gates/merge/deploy/full6 OPEN. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 current FULL17 Linux A GREEN3120PASS/0other/CLEAN/2488held; actual0f276775d0e3. All4 new controls + affected old scope passed. Source IR0337 retained, original1P1F+2F untouched. Target ARM/finaltrain/merge/deploy/full6 OPEN; no routine3120 replay. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

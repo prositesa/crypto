@@ -16,7 +16,7 @@ historical entries are removed, user 2026-10-31).
 
 - حاويات الخزنة الأربع مستخرجة وموقوفة. فحص الصورة انتهى بـ٧٬٧٨٥ نجاحًا وإخفاقين واختبار مخصص للراوتر؛ الإخفاقان قيد التشخيص. الصورة المعدلة والتشغيل بصلاحيات Root والعزل ودورة الحياة والنشر والقبول لم تكتمل.
 
-- الإغلاق الكامل يتطلب نجاح مسار الأمر التجريبي المحمي وحفظه واستعادته والتشغيل الافتراضي والإضافات، ثم الفحوص والمراجعة والدمج والنشر والقبول. لا يوجد قرار رأس مال أو أمر راوتر مطلوب من المستخدم الآن، ولا Windows إنتاجي أو UAC أو إطفاء للابتوب.
+- الإغلاق الكامل يتطلب نجاح مسار الأمر التجريبي المحمي وحفظه واستعادته والتشغيل الافتراضي والإضافات، ثم الفحوص والمراجعة والدمج والنشر والقبول. لا يوجد قرار رأس مال مطلوب؛ المطلوب الحالي قراءة image-id لحاوية الاختبار فقط، ولا Windows إنتاجي أو UAC أو إطفاء للابتوب.
 
 - أعمال٧إلى٢٠ محفوظة بتسليم كلاودي؛ لا تُعد منجزة ولا تُشغّل على الراوتر قبل متطلباتها.
 
@@ -45,6 +45,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T02:06:04.070603+00:00 TO ROOT: SoleRoot claims R6 S4 original replay CPU checkpoints on PRIMARY4241525/04ac: _consume per-event without assuming a bound Risk journal; _rebuild entry/latest shortcut, backward checkpoint search and per-Saved iteration. Original design89877738 section7 and decisions5e4ca reused; no mirror verifier duplication, census nesting or constructor deadline. Causal controls use actual original Writer/SystemClock and explicit public DATA transitions, not native financial/READY acceptance. Remaining S4 selector/census/cost and R6 stages OPEN. AnyIO actual identity complete; one user READ-ONLY current trader-test image-id requested, no package/deploy release pending that answer.
 
 ANSWER 2026-11-13T01:59:03.978186+00:00 TO ROOT: PRIMARY04ac native-history FIRST ENTRY diagnostic terminal Linux A PASS1/0others/CLEAN on actual SystemClock/Writer/GR1; expired read refused and invalidated trust/index, fresh bounded read rebuilt identical complete state. Actual eeb7812880ca8911222e62d5dfe2358c969976f7fcaf1e1f49b3833164a701a1; current original PG GREEN0/207 d385e340, exact source2584metadata/2583public, exact-label Docker absence observed. This is DIAGNOSTIC_NOT_QUALIFYING, not whole affected gate or S4 acceptance. Other S4 loops/census/cost, target ARM, integrated R6 producers/default, review/merge/deploy/full5/6 OPEN. Native21/H5 and previous passes reused.
 

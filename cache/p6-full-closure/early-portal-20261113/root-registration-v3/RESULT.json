@@ -1,0 +1,60 @@
+{
+  "utc": "2026-11-13T07:32:40.592199+00:00",
+  "files_before": {
+    "tests/architecture/rules/scope_portal.py": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+    "tests/architecture/test_tripwires.py": "b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14"
+  },
+  "files_after": {
+    "tests/architecture/rules/scope_portal.py": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+    "tests/architecture/test_tripwires.py": "b69caadde937b54e2552ce010644b3c9c7e7ce7a1bba80b3bf9b78f347f65a14"
+  },
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "status": "STATIC_PASS",
+  "preserved_v1_ruff2_v2_root_CRLF_format": true,
+  "no_product_test_run": true
+}

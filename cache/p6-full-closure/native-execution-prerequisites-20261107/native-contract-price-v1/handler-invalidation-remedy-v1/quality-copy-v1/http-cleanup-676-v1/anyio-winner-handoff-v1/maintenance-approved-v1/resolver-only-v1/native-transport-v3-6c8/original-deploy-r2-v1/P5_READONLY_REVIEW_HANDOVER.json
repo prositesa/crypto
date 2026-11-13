@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-13T07:29:59.320392+00:00",
+  "status": "READ_ONLY_REVIEW_COMPLETE_ROOT_P5_ACK_DECISION_PENDING",
+  "parent_report_sha256": "d80ffb8c0aac972a1a15a6e1e8d7ff05a86916f9190d2e8a334c67ea74721309",
+  "process_observation_sha256": "f0187e0043a3b9cabf63c85ae0b678e01ccf2d71df06e95ffb068741354c4c17",
+  "classification_followup_sha256": "c2e8b5d2851da2d0897dfa6e7c8f33bb0d0f1fc5771f680e9550eedca3e49dde",
+  "classification_correction": {
+    "pids": [
+      102628,
+      45968
+    ],
+    "original_label": "LINUX_GATE",
+    "corrected_interpretation": "The regex matched scripts/linux_gate.py among540 argv source paths, not an authenticated entrypoint. Parent95752 is the known original pregate helper. Static/typechecking is an inference from parentage and input list, not proof of their main module. Targeted later census07:28:51 found BOTH ABSENT; no code/process was changed. Retain original row/hashes and do not claim either executed linux_gate or any remote/native operation.",
+    "impact": "None on PID11876 absence/no C186/R2/stdin/inline/native-mode/SSH matches; interpretation label only."
+  },
+  "bounded_conclusion": [
+    "Packet36f8 bindings, exact ACK metadata, reviewed source and current20 Linux preparation evidence all pass read-only pin/schema/raw joins with exact before/after identities.",
+    "Original C186 outcome remains UNKNOWN and its consumed intent remains preserved. R2 release/intent/result absent.",
+    "PID11876 absent at07:26:51; earlier opaque PID cannot be retrospectively attributed. All observation timestamps are explicit.",
+    "Root may decide exact P5 ACK of this packet; no dispatch approval, release or intent was created by this reviewer. Immediate fresh process absence and original .3exclusive maintenance window remain required at actual release."
+  ],
+  "reporting_limit": "No product/native test, SSH, copy, install, source execution/import, release/intent creation, lock/process intervention, tracked write or repository scan beyond initial completed rg. All writes are bounded cache evidence in this same E."
+}

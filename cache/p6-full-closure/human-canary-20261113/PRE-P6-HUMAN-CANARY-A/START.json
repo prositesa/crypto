@@ -1,0 +1,28 @@
+{
+  "head": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "tree": "c2a227829bb98ac3dd85817d64b51fc20e5d5c4e",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-human-canary-pg",
+  "label": "PRE-P6-HUMAN-CANARY-A",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "PRE-P6-HUMAN-CANARY-A",
+    "--",
+    "tests/architecture",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain",
+    "tests/unit/service"
+  ],
+  "actual_affected_paths": [
+    "tests/architecture",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain",
+    "tests/unit/service"
+  ],
+  "scope": "CURRENT_FULL_AFFECTED_NO_DIAGNOSTIC_OR_BASE_OVERRIDE",
+  "pregate_result_sha256": "cfac2d2b9c9c56e73161721779718ff17772c8930140e98d58842b6dd5226417",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "no_reserved_literal_request": true
+}

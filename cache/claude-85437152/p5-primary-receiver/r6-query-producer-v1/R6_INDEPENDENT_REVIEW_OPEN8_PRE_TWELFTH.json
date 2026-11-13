@@ -1,0 +1,171 @@
+{
+  "author_corrections": "First5 corrections reported in templates but no final frozen hash handback accepted. Current report remains OPEN until actual source/control delta review. Original intermediate source snapshots/failures remain retained.",
+  "checks": "Read-only source/diff/contracts and cache-only preserved observation input; no physical source edit, runtime/product import, Windows tests, Docker or native operations.",
+  "findings": [
+    {
+      "cause": "Observed candidate only authenticates Runtime constructor kernel boot; it does not join original ORD records/registered engine/owner.state.boot. Equal UUID DATA is not the missing custody proof.",
+      "contract": "R6\u00a73.3/Q1b and ROOT_R6_IMPLEMENTATION_DECISIONS Q1_schema",
+      "control": "Genuine registered engine positive; donor/foreign records/engine/original-method/boot change before getter and between await/capture/commit refuse without renewed loan/write.",
+      "id": "R6-IR01",
+      "repair": "Original defining ORD native_query_boot or exact same original producer joins engine and owner-state boot; Runtime kernel witness must match it at issuance and before capture/commit. Absent genuine engine stays HELD0reads.",
+      "severity": "P1",
+      "source": "paper_financial_source.py::_primary_lifecycle/open_primary_stage; paper_runtime.py::_make_native_query_boot",
+      "state": "AUTHOR_REPORTS_TEMPLATE_CORRECTION_NOT_YET_FROZEN_REVIEWED",
+      "title": "Keep registered records/engine boot binding alongside Runtime kernel witness"
+    },
+    {
+      "cause": "Observed code labels every evidence=None QUERY_NO_NATIVE_FACTS and turns every read deadline/horizon exception into FAULTED. It does not consume actual handed-over result for NOT_SENT paper:deadline or STATE_CONFLICT not-found, nor return stage HELD READ_UNAVAILABLE/census_freshFalse after typed prewrite read cut.",
+      "contract": "R6\u00a73.4 and\u00a77",
+      "control": "Original typed budget cut before write; synchronous horizon; raw original deadline and -2013 outcomes; genuine post-FULL error remains accounted/nonzero-or-unknown, not pre-FULL refusal.",
+      "id": "R6-IR02",
+      "repair": "Classify only original typed producers/raw handed-over result. Stop remaining keys at READ_UNAVAILABLE0reads; preserve post-FULL or unknown-commit errors as physical debt rather than reporting0writes.",
+      "severity": "P2",
+      "source": "paper_financial_source.py::_read_primary_key_owned/_verify_primary_key_owned",
+      "state": "AUTHOR_REPORTS_TEMPLATE_CORRECTION_NOT_YET_FROZEN_REVIEWED",
+      "title": "Implement exact typed read/horizon/not-found classification and stop rule"
+    },
+    {
+      "cause": "Observed fresh is computed before awaiting Writer debt census, then reused after event-loop resume. A read that finishes before deadline but is delivered after deadline can produce READY/census_fresh=True from stale freshness.",
+      "contract": "R6\u00a73.4/\u00a77 fixed horizon and genuine fresh terminal census",
+      "control": "Actual Writer completes under original budget, delay only observing Task until original horizon passes; terminal cannot be READY/fresh.",
+      "id": "R6-IR03",
+      "repair": "Read SAME original clock after await before selecting terminal; expiry/typed census cut must produce HELD with census_freshFalse, without renewing bound or erasing debt.",
+      "severity": "P1",
+      "source": "paper_financial_source.py::finish_primary_stage",
+      "state": "AUTHOR_REPORTS_TEMPLATE_CORRECTION_NOT_YET_FROZEN_REVIEWED",
+      "title": "Revalidate terminal census freshness after its await"
+    },
+    {
+      "cause": "Observed intermediate unconditionally sets trust=None, forcing O(history) replay for every Q. Accepted T0/F0 same-Writer/unchanged-data_version extension still enters original _sync and its unconditional _consume; it does not skip Q replay/index.",
+      "contract": "R6\u00a73.10 step4 and\u00a73.12 growth bound",
+      "control": "Genuine Q tail incrementality and replay/index update; changed-T0/Writer/data_version fallback; read deadline retains untrusted state/error/accounting.",
+      "id": "R6-IR04",
+      "repair": "Capture actual F0/T0 pre-FULL, extend only exact same trusted Writer/reference and unchanged data_version; otherwise full replay under SAME budget. Always run original _sync.",
+      "severity": "P2",
+      "source": "paper.py::_publish_native_primary_query post-FULL",
+      "state": "AUTHOR_REPORTS_TEMPLATE_CORRECTION_NOT_YET_FROZEN_REVIEWED",
+      "title": "Retain mandatory measured T0/F0 trust extension before post-FULL replay"
+    },
+    {
+      "cause": "Observed initial Q source reused next(generator) helper selection and new _primary_query_source runtime cast around authentic capture result. These mutable new aliases can run after supplier authentication; they are not an authentic capture by themselves.",
+      "contract": "Existing S5-IR01 closed source evidence and rule59; R6\u00a73.11",
+      "control": "Source/helper/transform alias donation before getter rejected or no dispatch; healthy original restores; genuine committed Q still uses same source/error accounting installer.",
+      "id": "R6-IR05",
+      "repair": "Reuse current S5 tuple for/break selection and direct typed retained-call return; integrate current Root S5 hunks, never overwrite with original990 full file.",
+      "severity": "P2",
+      "source": "paper.py::_primary_query_source/_publish_native_primary_query",
+      "state": "AUTHOR_REPORTS_TEMPLATE_CORRECTION_NOT_YET_FROZEN_REVIEWED",
+      "title": "Reuse authenticated S5 helper without new mutable return or selector transforms"
+    },
+    {
+      "cause": "Observed candidate has no accepted physical outcome markers, so no exact marker/body-error basis to distinguish pre-FULL0write read refusal from committed-then-refused or COMMIT-unknown physical debt. Root confirms no scoped exception for these markers.",
+      "contract": "R6\u00a73.10 ENTERED/BODY_DONE/COMMITTED/RECEIPT and recorded body exception",
+      "control": "Causal boundaries before body, body failure+rollback, COMMIT failure, success-then-error, post-FULL source failure and receipt-before-propagation. Preserve exact error/retirement debt.",
+      "id": "R6-IR06",
+      "repair": "Preserve actual marker ordering and original body exception. ROLLED_BACK only when exact original predicate holds; no fresh read/guessed rollback/0write report after possible COMMIT.",
+      "severity": "P1",
+      "source": "paper.py::_publish_native_primary_query; Source key outcome classification",
+      "state": "OPEN_SOURCE_AUTHOR_NOTIFIED",
+      "title": "Implement original Q FULL outcome markers and exact body-error truth"
+    },
+    {
+      "cause": "Actual _operating_preparation_data has an explicit12-field metadata slot list and its nested helper census only captures system_snapshot. New query_boot slot/value and nested query_current/query_snapshot function Code/closures are not included in that bridge. Merely retaining their function references as closure cell values does not freeze their Code.",
+      "contract": "Existing shared sealed Runtime/operating metadata bridge and R6 Q1b original-function/slot custody",
+      "control": "Genuine original preparation/runtime positive and query_boot roles positive; changed slot, nested helper Code/closure and borrowed metadata refuse before donor. Existing operating/SYSTEM bridge behavior retained.",
+      "correction": "Reviewer initially inferred metadata slot order from appended annotations and claimed current values[-1] would deterministically become query functions; that inference was premature. Actual slot producer is explicit12, so current values[-1] remains system_worker. The measured issue is missing new slot/helper custody. Adding query_boot makes13 and then requires selecting named original system_worker descriptor, preserving original semantic role.",
+      "id": "R6-IR07",
+      "repair": "Add query_boot original descriptor/value identity and new nested helper code/default/closure/cell roles to SAME existing bridge; keep system_worker selected through its known descriptor/field, not dynamic last value. No parallel metadata authority.",
+      "severity": "P1",
+      "source": "native_paper.py::_operating_preparation_data/_operating_runtime_baseline and paper_prepared.py::_make_runtime_declaration",
+      "state": "AUTHOR_CONFIRMS_MEASURED_BRIDGE_GAP_REPAIR_IN_PROGRESS_NOT_FROZEN_REVIEWED",
+      "title": "Enroll new query metadata slot and nested authenticators in existing operating bridge"
+    },
+    {
+      "cause": "Observed origin validator requires an origin for NEW PRIMARY only. Existing-dispatch JOURNAL PRIMARY/PAPER OrderEvidence.QUERY can have plan_origin_json=None. _check_primary_query then returns, Q binding arm selects only by tag, and non-LocalEvidence fallthrough returns without Q lifecycle/STEP re-derivation.",
+      "contract": "R6\u00a73.5 every QUERY STEP rederived and\u00a73.6 closed-table absent-row control",
+      "control": "Use same genuine existing-dispatch QUERY evidence and original STEP, remove origin only, validate actual codec then assert original Q guard refuses. Keep original valid Q same-FULL/replay positive; no unrelated earlier schema refusal as proof.",
+      "id": "R6-IR08",
+      "repair": "Recognize the actual new QUERY evidence variant first and require exact Q13 origin before fallthrough; preserve legitimate non-PRIMARY and SYSTEM paths.",
+      "severity": "P1",
+      "source": "paper_risk.py::PaperRiskEvent.origin_bindings/_check_primary_query/_check_journal_binding",
+      "state": "OPEN_SOURCE_AUTHOR_NOTIFIED",
+      "title": "Require Q13 origin from actual QUERY evidence variant before generic binding fallthrough"
+    }
+  ],
+  "format": "root.independent-r6-query-review.v1",
+  "next": "Authors implement exact accepted fixes including markers, freeze final source/PPS/control hashes. Reviewer rechecks actual frozen delta and source controls; Root alone integrates onto current S5, pre-gates and runs meaningful Linux/native acceptance. No whole-phase or merge readiness.",
+  "observed_input": {
+    "contract": {
+      "decision_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\ROOT_R6_IMPLEMENTATION_DECISIONS.json",
+      "decision_sha256": "5e4caedd36640700e645d4c1baf717efc5b375d710dbbe974e17ad2865a12777",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\STAGE2_DESIGN_R6.md",
+      "sha256": "89877738b78d6f21d03f9fa2641919b2f33dd1ba049dc2804448564c28289abd"
+    },
+    "directory": "independent-review-observed-v1",
+    "files": {
+      "src/trader/risk/native_paper.py": {
+        "bytes": 265549,
+        "producer": "candidate",
+        "sha256": "c74557be93618aae85baf1b49bf8e287e770992bd2ac0c76dd527a5717e42f7d"
+      },
+      "src/trader/risk/paper_prepared.py": {
+        "bytes": 51490,
+        "producer": "candidate",
+        "sha256": "ac3b2dbed30b48b8779fb66f55107e4bca512e373f99a72245a491e8e33ed6d8"
+      },
+      "src/trader/store/repos/paper.py": {
+        "bytes": 223477,
+        "producer": "candidate",
+        "sha256": "d8d736240016d64da228bc5463f65502929faf253d37397883a95c7266bdd6fd"
+      },
+      "src/trader/store/repos/paper_risk.py": {
+        "bytes": 131468,
+        "producer": "candidate",
+        "sha256": "19e3a65866cf2a5ff91d829acbeed2b9035508432806ebc82acb8a7f21fe6b37"
+      },
+      "src/trader/sys/service/paper_financial_source.py": {
+        "bytes": 297127,
+        "producer": "candidate",
+        "sha256": "e7ada61b169b869a1268473efd168f6ee4755f54a7efc81f867b305ac2747bae"
+      },
+      "src/trader/sys/service/paper_protection_source.py": {
+        "bytes": 74400,
+        "producer": "pps-receiver-candidate",
+        "sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248"
+      },
+      "src/trader/sys/service/paper_runtime.py": {
+        "bytes": 51851,
+        "producer": "candidate",
+        "sha256": "e610d101d23a981c718f906aed477a1da0d37f775b4c032509dd39105e6722ac"
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py": {
+        "bytes": 13506,
+        "producer": "pps-receiver-candidate",
+        "sha256": "5e7b4d3c4c2b830f8a53550615edd851fc023616e21401707e24c8b5d213537a"
+      }
+    },
+    "identity_sha256": "318ece1f2f6a77fef8fd10b201017b20b77a746c863e6410de6c4096587c2b1e",
+    "stable_observation_window": true
+  },
+  "peer_boundary": "PPS peer reports original begin_stage reciprocal exclusion added and final candidate frozen8ddda218/test5e7b4d3c pending combined source typing; not yet final source reviewed.",
+  "prior_report": {
+    "path": "R6_INDEPENDENT_REVIEW_OPEN6_INITIAL.json",
+    "sha256": "61da568713a02c21dae88a0902aaa2aa22fbac5255ca6533e9ad2b53d7e79693"
+  },
+  "reused": "S5 bounded source review474934c8 CLOSED1_OPEN0/source-only retained; its tests/acceptance not repeated or promoted. Current Root-owned no-op expiry excluded.",
+  "review_trace_corrections": [
+    {
+      "actual": "Explicit12 source slots measured; current deterministic startup failure NOT established; actual missing query slot/nested-helper custody retained as finding.",
+      "entry": "R6-IR07",
+      "original_output": "Parent/source peer messages retain initial claim and explicit correction; no source fix/Runtime pass/acceptance claimed from that initial inference.",
+      "status": "PREMATURE_LAST_FIELD_INFERENCE_CORRECTED_BEFORE_ACCEPTANCE"
+    }
+  ],
+  "reviewer": "/root/maintenance_recovery independent from recovery_source/PPS authors",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "scope": "Original authentic R6 Q13 producer/receiver, original query_order read, original loan/boot/capture/NativeWork/FULL/replay/index/account/retire plus PPS named role/exclusion. READY terminal DATA only. No S9/ACTIVE acceptance; PROTECT_FILL HELD and original VERIFY debt remains pending absent V2.",
+  "source_repairs_reported": "First5 template corrections and bridge correction described by source owner, not final frozen source qualified. Markers and replay Q-origin enforcement also remain exact accepted-scope obligations.",
+  "source_review_open": 8,
+  "source_review_resolved": 0,
+  "status": "PRELIMINARY_OPEN8_FINAL_AUTHOR_FREEZE_PENDING"
+}

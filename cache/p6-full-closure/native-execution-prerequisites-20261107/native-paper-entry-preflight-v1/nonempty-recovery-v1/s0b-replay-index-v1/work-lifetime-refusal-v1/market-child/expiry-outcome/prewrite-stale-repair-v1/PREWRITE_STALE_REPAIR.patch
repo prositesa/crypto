@@ -1,0 +1,748 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -2021,6 +2021,9 @@
+     def check_metadata(self) -> None:
+         if type(self) is not NativePaperBackend:
+             raise InvalidCommit("actual original native PAPER backend required")
++        _require_native_paper_system_execution(
++            _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_system_execution_current"
++        )
+         self._issuer.canonical()
+         self._issuer._authenticate(self._source, self, _OriginCheck.CURRENT)  # noqa: SLF001 -- Actual closed native issuance registry.
+         if (
+@@ -2114,8 +2117,11 @@
+             raise InvalidCommit("issued native PAPER work required before Writer observation")
+         if work._backend is not self or work._owner._store is not self:  # noqa: SLF001 -- Exact registered work/backend joins before any native callback.
+             raise InvalidCommit("native PAPER work belongs to another backend")
+-        work.check(caller=False)
+         self.check_metadata()
++        if type(work) is NativePaperWork:
++            NativePaperWork.check_prewrite(work)
++        else:
++            work.check(caller=False)
+         self._verify()
+         result = self._publish(work)
+         self._verify()
+@@ -2465,7 +2471,15 @@
+             "_protection_risk_operation",
+         }
+     )
+-    for kind in (NativePaperWork, _WorkCapture):
++    for kind in (
++        NativePaperWork,
++        _WorkCapture,
++        _NativePaperMetadataStale,
++        PaperDecisionCalculation,
++        Stale,
++        _Root,
++        NativePaperRiskRepository,
++    ):
+         vars(copyreg)["_slotnames"](kind)
+     classes = tuple(
+         (
+@@ -2478,8 +2492,36 @@
+                 if type(fn) is FunctionType
+             ),
+         )
+-        for kind in (NativePaperWork, _WorkCapture)
+-    )
++        for kind in (
++            NativePaperWork,
++            _WorkCapture,
++            _NativePaperMetadataStale,
++            PaperDecisionCalculation,
++            Stale,
++            _Root,
++            NativePaperRiskRepository,
++        )
++    )
++    metadata_aliases = tuple(
++        (name, namespace[name])
++        for name in (
++            "_Root",
++            "InvalidCommit",
++            "NativePaperWorkKind",
++            "RiskBook",
++            "MemoryRiskRepository",
++            "_NATIVE_PAPER_WORK_SEAL",
++        )
++    )
++    native_current = NativePaperRiskRepository.__dict__["_current"]
++    native_current_function = native_current.__func__
++    native_current_code = native_current_function.__code__
++    native_current_globals = native_current_function.__globals__
++    metadata_current = MemoryRiskRepository.__dict__["_current"]
++    metadata_current_function = metadata_current.__func__
++    metadata_current_code = metadata_current_function.__code__
++    metadata_current_globals = metadata_current_function.__globals__
++    metadata_stamp = metadata_current_globals["AdmissionStamp"]
+     native_ident = _SYSTEM_NATIVE_IDENT
+     thread = _SYSTEM_CURRENT_THREAD
+     thread_active = thread.__globals__.get("_active")
+@@ -2498,6 +2540,14 @@
+                 )
+                 for kind, mro, slots, functions in classes
+             )
++            or any(namespace.get(name) is not value for name, value in metadata_aliases)
++            or NativePaperRiskRepository.__dict__.get("_current") is not native_current
++            or native_current_function.__code__ is not native_current_code
++            or native_current_function.__globals__ is not native_current_globals
++            or MemoryRiskRepository.__dict__.get("_current") is not metadata_current
++            or metadata_current_globals.get("AdmissionStamp") is not metadata_stamp
++            or metadata_current_function.__code__ is not metadata_current_code
++            or metadata_current_function.__globals__ is not metadata_current_globals
+             or namespace.get("_SYSTEM_WORK") is not context
+             or type(context) is not ContextVar
+             or namespace.get("_SYSTEM_CONTEXT_GET") is not ContextVar.get
+@@ -2885,6 +2935,16 @@
+     _operating_preparation_current,
+ ) = _make_operating_runtime_declaration()
+ del _make_operating_runtime_declaration
++
++
++class _NativePaperMetadataStale(InvalidCommit):
++    """The original pre-write guard refused only a metadata successor; no write grant."""
++
++    __slots__ = ("capture", "current", "work")
++
++    def __init__(self, work: NativePaperWork, current: _Root) -> None:
++        super().__init__("native PAPER original decision metadata changed before write")
++        self.work, self.capture, self.current = work, work._capture, current  # noqa: SLF001 -- Original guard binds exact issued Work/capture.
+ 
+ 
+ class NativePaperWork:
+@@ -3090,6 +3150,13 @@
+     def _issued(self) -> None:
+         if type(self) is not NativePaperWork:
+             raise InvalidCommit("issued native PAPER exact work required")
++        own = object.__getattribute__(self, "__dict__")
++        if any(
++            name in own
++            for name, operation in vars(NativePaperWork).items()
++            if type(operation) is FunctionType
++        ):
++            raise InvalidCommit("native PAPER original work operation shadowed")
+         captured = self._capture
+         if type(captured) is not _WorkCapture:
+             raise InvalidCommit("issued native PAPER immutable capture required")
+@@ -3355,8 +3422,9 @@
+             raise InvalidCommit("native PAPER source read is not a decision")
+         return TypeAdapter(PreparedDecision).validate_json(self._unit_json, strict=True)
+ 
+-    def check(self, *, caller: bool) -> None:
+-        self._issued()
++    def _check_lifetime(self, *, caller: bool) -> _Root:
++        _system_execution_originals()
++        NativePaperWork._issued(self)
+         if self._kind is NativePaperWorkKind.ENTRY:
+             self.entry(caller=caller)
+         if self._kind is NativePaperWorkKind.JOURNAL:
+@@ -3379,22 +3447,6 @@
+             or owner._clock_controller is not self._controller  # noqa: SLF001 -- Exact original native owner/work custody.
+             or self._controller._clock is not self._clock  # noqa: SLF001 -- Exact original native owner/work custody.
+             or (self._kind is NativePaperWorkKind.READ and self._accounted_root is not None)
+-            or (
+-                (current := owner._capture_root())  # noqa: SLF001 -- One original root lookup, after the original lifetime checks.
+-                is not (self._before if self._accounted_root is None else self._accounted_root)
+-                and (
+-                    self._kind is not NativePaperWorkKind.READ
+-                    or type(current) is not _Root
+-                    or type(self._before) is not _Root
+-                    or type(current.head) is not str
+-                    or type(self._before.head) is not str
+-                    or current.head != self._before.head
+-                    or current.books is not self._before.books
+-                    or current.receipts is not self._before.receipts
+-                    or current.contexts is not self._before.contexts
+-                    or current.records is not self._before.records
+-                )
+-            )
+             or (caller and asyncio.current_task() is not self._task)
+         ):
+             raise InvalidCommit("native PAPER operation lifetime/root/task changed")
+@@ -3419,6 +3471,123 @@
+             and self._controller._clock.monotonic_ns() >= self._deadline_ns  # noqa: SLF001 -- Original retained owner/Clock.
+         ):
+             raise InvalidCommit("native PAPER original observation horizon expired")
++
++        return owner._capture_root()  # noqa: SLF001 -- Read the current Root only after full lifetime/horizon checks.
++
++    def _metadata_stale(self, current: _Root) -> bool:
++        before = self._capture.before
++        return (
++            self._capture.kind is NativePaperWorkKind.DECISION
++            and self._capture.deadline_ns is not None
++            and self._accounted_root is None
++            and self._physical_commit is None
++            and type(current) is _Root
++            and type(before) is _Root
++            and current is not before
++            and type(current.head) is str
++            and type(before.head) is str
++            and current.head == before.head
++            and current.books is before.books
++            and current.receipts is before.receipts
++            and current.contexts is before.contexts
++            and current.records is before.records
++            and current.clock is before.clock
++        )
++
++    def check(self, *, caller: bool) -> None:
++        _system_execution_originals()
++        NativePaperWork._issued(self)
++        current = NativePaperWork._check_lifetime(self, caller=caller)
++        if current is not (
++            self._before if self._accounted_root is None else self._accounted_root
++        ) and (
++            self._kind is not NativePaperWorkKind.READ
++            or type(current) is not _Root
++            or type(self._before) is not _Root
++            or type(current.head) is not str
++            or type(self._before.head) is not str
++            or current.head != self._before.head
++            or current.books is not self._before.books
++            or current.receipts is not self._before.receipts
++            or current.contexts is not self._before.contexts
++            or current.records is not self._before.records
++        ):
++            if NativePaperWork._metadata_stale(self, current):
++                raise _NativePaperMetadataStale(self, current)
++            raise InvalidCommit("native PAPER operation lifetime/root/task changed")
++
++    def check_prewrite(self) -> bool:
++        """Select only a no-effect Writer return after an actual strict guard refusal."""
++        _system_execution_originals()
++        NativePaperWork._issued(self)
++        try:
++            NativePaperWork.check(self, caller=False)
++        except _NativePaperMetadataStale as refusal:
++            if (
++                type(refusal) is not _NativePaperMetadataStale
++                or refusal.work is not self
++                or refusal.capture is not self._capture
++                or not NativePaperWork._metadata_stale(self, refusal.current)
++                or not NativePaperWork._metadata_stale(
++                    self, NativePaperWork._check_lifetime(self, caller=False)
++                )
++                or self._physical_result is not None
++                or self._publication is not None
++                or self._cut is not None
++            ):
++                raise InvalidCommit(
++                    "native PAPER original pre-write metadata refusal required"
++                ) from refusal
++            return True
++        return False
++
++    def stale_decision(self) -> PaperDecisionCalculation:
++        """Construct DATA only inside the original owned Writer's no-effect branch."""
++        _system_execution_originals()
++        NativePaperWork._issued(self)
++        current = NativePaperWork._check_lifetime(self, caller=False)
++        if (
++            not NativePaperWork._metadata_stale(self, current)
++            or self._physical_result is not None
++            or self._publication is not None
++            or self._cut is not None
++        ):
++            raise InvalidCommit("native PAPER unchanged pre-write metadata refusal required")
++        return PaperDecisionCalculation(
++            self._capture.before,
++            None,
++            Stale(self._owner._current(current, RiskBook.PAPER)),  # noqa: SLF001 -- Original current-stamp supplier authenticated in the same census.
++            None,
++        )
++
++    def check_returned(
++        self, result: NativePaperPublicationResult | NativePaperSourceV2, *, caller: bool
++    ) -> bool:
++        """Authenticate an actual Store return; never grants permission to write."""
++        _system_execution_originals()
++        NativePaperWork._issued(self)
++        self._backend.check_metadata()
++        self._backend._returned(self, result)  # noqa: SLF001 -- Authenticate actual Store return before accepting result DATA.
++        try:
++            NativePaperWork.check(self, caller=caller)
++        except _NativePaperMetadataStale:
++            if (
++                self._capture.kind is not NativePaperWorkKind.DECISION
++                or type(result) is not PaperDecisionCalculation
++                or self._physical_result is not result
++                or result.before is not self._capture.before
++                or result.after is not None
++                or result.step is not None
++                or type(result.result) is not Stale
++                or self._physical_commit is not None
++                or self._accounted_root is not None
++                or not NativePaperWork._metadata_stale(
++                    self, NativePaperWork._check_lifetime(self, caller=caller)
++                )
++            ):
++                raise InvalidCommit("native PAPER actual no-effect Stale return required") from None
++            return True
++        return False
+ 
+ 
+ class NativePaperRiskRepository:
+@@ -3966,9 +4135,10 @@
+             result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+             work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
+             backend._returned(work, result)  # noqa: SLF001 -- Original registered work/physical Store proof.
+-            work.check(caller=True)
++            metadata_stale = NativePaperWork.check_returned(work, result, caller=True)
+             publisher.check(self)
+-            self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
++            if not metadata_stale:
++                self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+             if (
+                 type(result) is not PaperDecisionCalculation
+                 or result.before is not work._capture.before  # noqa: SLF001 -- Same immutable issued predecessor.
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -1554,6 +1554,15 @@
+             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
+         _PAPER_SYSTEM_RETURN(_native_system_return_owner(self), work, result)
+         if (
++            type(result) is PaperDecisionCalculation
++            and result.after is None
++            and (
++                work._publication is not self._risk_publication  # noqa: SLF001 -- Actual original no-FULL return publication.
++                or work._cut is not self._financial_cut  # noqa: SLF001 -- Actual original no-FULL return financial cut.
++            )
++        ):
++            raise RepositoryError("PAPER_NATIVE_NO_EFFECT_RETURN_PUBLICATION_CHANGED")
++        if (
+             type(result) is PaperJournalCalculation or type(result) is PaperObservedCalculation
+         ) and result.applied:
+             journal_receipt = self._native_commits.get(work)
+@@ -2270,7 +2279,7 @@
+             or work._backend is not self._native_backend  # noqa: SLF001 -- Exact original native owner/work custody.
+         ):
+             raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
+-        work.check(caller=False)
++        prewrite_stale = NativePaperWork.check_prewrite(work)
+         self._verify_native_owner()
+         if work._kind is NativePaperWorkKind.SYSTEM:  # noqa: SLF001 -- Distinct issued no-order SYSTEM work.
+             if (
+@@ -2321,7 +2330,7 @@
+                     unit.answer.approval is not None or unit.answer.protection_approval is not None
+                 )
+             )
+-        if executable:
++        if executable and not prewrite_stale:
+             if type(configured) is not NativePaperConfigurationOwner:
+                 raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+             deadline = work._deadline_ns  # noqa: SLF001
+@@ -2347,6 +2356,12 @@
+                 or source.reservation_ledger != work._before.books[RiskBook.PAPER].ledger  # noqa: SLF001 -- Exact original native owner/work custody.
+             ):
+                 raise RepositoryConflictError("PAPER_NATIVE_CURRENT_ROOT_CHANGED")
++            if prewrite_stale or NativePaperWork.check_prewrite(work):
++                stale = NativePaperWork.stale_decision(work)
++                if self._fingerprint(writer) != before:
++                    raise RepositoryConflictError("PAPER_NATIVE_NO_EFFECT_STALE_WRITER_CHANGED")
++                work._publication, work._cut = current, cut  # noqa: SLF001 -- Same actual Writer return, with no transaction/FULL/receipt.
++                return stale
+             if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001 -- Actual immutable issued kind.
+                 work._issued()  # noqa: SLF001 -- Validate original registered clock cut before calculation.
+                 expiry = work._capture.expiry  # noqa: SLF001
+@@ -2554,7 +2569,7 @@
+         # Only return from the original Writer call establishes physical completion.
+         self._native_returns[work] = result
+         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
+-        if executable:
++        if executable and not NativePaperWork.check_returned(work, result, caller=False):
+             if type(configured) is not NativePaperConfigurationOwner:
+                 raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+             deadline = work._deadline_ns  # noqa: SLF001
+--- a/src/trader/sys/service/paper_runtime.py
++++ b/src/trader/sys/service/paper_runtime.py
+@@ -773,7 +773,6 @@
+                 ),
+                 work=work,
+             )
+-            work.check(caller=True)
+             if not isinstance(
+                 result,
+                 PaperDecisionCalculation
+@@ -785,6 +784,7 @@
+                 | PaperSystemCalculation,
+             ):
+                 raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
++            NativePaperWork.check_returned(work, result, caller=True)
+         except BaseException:
+             self._revoke_exposure()
+             self._begin_retirement()
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -44,7 +44,10 @@
+ import json
+ import sqlite3
+ import sys
++import threading
+ from contextlib import contextmanager
++from dataclasses import replace
++from types import MappingProxyType
+ from typing import TYPE_CHECKING, Any
+ 
+ import pytest
+@@ -59,15 +62,19 @@
+     synthetic_verify_order_discharge,
+ )
+ from trader.execution.engine import ExecStatus
++from trader.risk import native_paper as native_work
++from trader.risk.memory_store import InvalidCommit, Stale
+ from trader.risk.native_paper import (
+     NativePaperWork,
+     NativePaperWorkKind,
++    PaperDecisionCalculation,
+     PaperExpiryCalculation,
+     encode_paper_root,
+ )
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+ from trader.store.repos import risk as risk_repo
+ from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
++from trader.store.repos.paper import PaperRepository
+ from trader.store.repos.paper_risk import (
+     PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
+     PAPER_PRIMARY_EFFECT_COMPLETION_KIND,
+@@ -91,10 +98,9 @@
+     from types import CodeType
+     from typing import Literal
+ 
+-    from tests.unit.service.test_native_paper_initial_state import InitialInputs
++    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+     from trader.risk.native_paper import PaperPrimaryEffectDebt
+     from trader.store.connection import WriterConnection
+-    from trader.store.repos.paper import PaperRepository
+     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+ 
+ initial_inputs = system_cases.initial_inputs
+@@ -755,7 +761,7 @@
+             return
+         try:
+             local = sys._getframe(1).f_locals
+-            work, owner = local["self"], local["owner"]
++            work, owner = local["self"], local["self"]._owner
+             accounted = work._accounted_root
+             expected = work._before if accounted is None else accounted
+             current = local.get("current")
+@@ -935,3 +941,318 @@
+             assert await physical_census(case) == census
+ 
+     asyncio.run(scenario())
++
++
++def _retire_stale_monitor(
++    tool: int, code: CodeType, before: tuple[str | None, ...], original: Callable[..., object]
++) -> None:
++    monitor = sys.monitoring
++    monitor.set_local_events(tool, code, 0)
++    monitor.register_callback(tool, monitor.events.PY_START, None)
++    monitor.register_callback(tool, monitor.events.PY_RETURN, None)
++    monitor.free_tool_id(tool)
++    assert PaperRepository._publish_native_decision is original
++    assert tuple(monitor.get_tool(index) for index in range(6)) == before
++
++
++@contextmanager
++def _genuine_decision_stale_gates() -> Iterator[
++    tuple[
++        asyncio.Event,
++        threading.Event,
++        asyncio.Event,
++        threading.Event,
++        asyncio.Event,
++        threading.Event,
++        list[NativePaperWork],
++        list[tuple[NativePaperWork, object]],
++    ]
++]:
++    """Observe original first DECISION entry, its no-FULL return, then original FULL."""
++    original = PaperRepository._publish_native_decision
++    code, monitor = original.__code__, sys.monitoring
++    before = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, name in enumerate(before) if name is None)
++    loop = asyncio.get_running_loop()
++    entered, stale_returned, full_returned = asyncio.Event(), asyncio.Event(), asyncio.Event()
++    start, stale, full = threading.Event(), threading.Event(), threading.Event()
++    selected: list[NativePaperWork] = []
++    returns: list[tuple[NativePaperWork, object]] = []
++
++    def started(actual: CodeType, _offset: int) -> None:
++        assert actual is code
++        work = sys._getframe(1).f_locals["work"]
++        if (
++            type(work) is NativePaperWork
++            and work._kind is NativePaperWorkKind.DECISION
++            and not selected
++        ):
++            selected.append(work)
++            loop.call_soon_threadsafe(entered.set)
++            assert start.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
++                "bounded original entry gate expired"
++            )
++
++    def returned(actual: CodeType, _offset: int, value: object) -> None:
++        assert actual is code
++        work = sys._getframe(1).f_locals["work"]
++        if type(work) is not NativePaperWork or work._kind is not NativePaperWorkKind.DECISION:
++            return
++        assert len(returns) < 8, "bounded original decision return census exceeded"
++        returns.append((work, value))
++        if selected and work is selected[0]:
++            loop.call_soon_threadsafe(stale_returned.set)
++            assert stale.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
++                "bounded original Stale gate expired"
++            )
++        elif (
++            type(value) is PaperDecisionCalculation
++            and value.after is not None
++            and not full.is_set()
++        ):
++            loop.call_soon_threadsafe(full_returned.set)
++            assert full.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
++                "bounded original FULL gate expired"
++            )
++
++    monitor.use_tool_id(tool, "genuine-prewrite-stale-and-current-full")
++    try:
++        assert monitor.get_events(tool) == 0
++        assert monitor.get_local_events(tool, code) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_START, started) is None
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++        monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
++        yield entered, start, stale_returned, stale, full_returned, full, selected, returns
++    finally:
++        subject_error = sys.exception()
++        start.set()
++        stale.set()
++        full.set()
++        try:
++            _retire_stale_monitor(tool, code, before, original)
++        except Exception:
++            if subject_error is None:
++                raise
++
++
++def _actual_stale_financial_refusals(
++    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    owner, current = work._owner, work._owner._capture_root()
++    changes = (
++        replace(current, head="f" * 64 if current.head != "f" * 64 else "e" * 64),
++        replace(current, books=MappingProxyType(dict(current.books))),
++        replace(current, receipts=MappingProxyType(dict(current.receipts))),
++        replace(current, contexts=MappingProxyType(dict(current.contexts))),
++        replace(current, records=(*current.records, b"unissued-record")),
++        replace(current, clock=replace(current.clock)),
++    )
++    for changed in changes:
++        with monkeypatch.context() as patch:
++            patch.setattr(owner, "_root", changed)
++            with pytest.raises(InvalidCommit) as rejected:
++                work.check_prewrite()
++            assert type(rejected.value) is InvalidCommit
++        assert work.check_prewrite() is True
++
++
++def _actual_stale_signal_donor_controls(
++    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    current = work._owner._capture_root()
++    calls: list[str] = []
++
++    def donated_check(_work: NativePaperWork, *, caller: bool) -> None:
++        calls.append("caller" if caller else "worker")
++        raise native_work._NativePaperMetadataStale(_work, current)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(NativePaperWork, "check", donated_check)
++        with pytest.raises(InvalidCommit, match="ORIGINAL_EXECUTION_OPERATIONS_REQUIRED"):
++            work.check_prewrite()
++    assert calls == []
++    with monkeypatch.context() as patch:
++        patch.setattr(work, "check", donated_check)
++        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
++            native_work.NativePaperWork.check_prewrite(work)
++    assert calls == []
++    with monkeypatch.context() as patch:
++        patch.setattr(work, "_check_lifetime", donated_check)
++        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
++            NativePaperWork.check(work, caller=False)
++        with pytest.raises(InvalidCommit, match="original work operation shadowed"):
++            NativePaperWork.stale_decision(work)
++    assert calls == []
++    assert work.check_prewrite() is True
++
++
++def _actual_stale_work_refusal_controls(
++    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Transient DATA donors on the SAME issued work; no seeded return/receipt registry."""
++    owner, before = work._owner, work._before
++    current = owner._capture_root()
++    assert current is not before
++    with pytest.raises(InvalidCommit) as original:
++        work.check(caller=False)
++    assert type(original.value) is native_work._NativePaperMetadataStale
++    assert original.value.work is work
++    assert original.value.capture is work._capture
++    assert work.check_prewrite() is True
++    _actual_stale_signal_donor_controls(work, monkeypatch)
++    with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
++        work.check(caller=True)
++    fake = PaperDecisionCalculation(
++        before, None, Stale(owner._current(current, RiskBook.PAPER)), None
++    )
++    # Merely constructing the exact signal and Stale DATA grants no completed return.
++    donated = native_work._NativePaperMetadataStale(work, current)
++    assert donated is not original.value
++    with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
++        work.check_returned(fake, caller=False)
++    with monkeypatch.context() as patch:
++        patch.setattr(work, "_physical_result", fake)
++        with pytest.raises(InvalidCommit):
++            work.check(caller=False)
++        with pytest.raises(InvalidCommit, match="original pre-write metadata refusal required"):
++            work.check_prewrite()
++        with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
++            work.check_returned(fake, caller=False)
++    _actual_stale_financial_refusals(work, monkeypatch)
++    with monkeypatch.context() as patch:
++        patch.setattr(owner, "_closed", True)
++        with pytest.raises(InvalidCommit, match="lifetime/root/task changed"):
++            work.check_prewrite()
++    with monkeypatch.context() as patch:
++        patch.setattr(work, "_accounted_root", before)
++        with pytest.raises(InvalidCommit) as rejected:
++            work.check_prewrite()
++        assert type(rejected.value) is InvalidCommit
++    assert work._physical_result is None
++    assert work._physical_commit is None
++    assert work._accounted_root is None
++    assert work.check_prewrite() is True
++
++
++def _actual_no_effect_stale_return(
++    case: InitialCase, work: NativePaperWork, pair: tuple[NativePaperWork, object]
++) -> PaperDecisionCalculation:
++    paper, before = case.paper, work._before
++    returned_work, result = pair
++    assert returned_work is work
++    assert type(result) is PaperDecisionCalculation
++    assert type(result.result) is Stale
++    assert result.before is before
++    assert result.after is None
++    assert result.step is None
++    assert work._physical_result is result
++    assert paper._native_returns.get(work) is result
++    assert work._physical_commit is None
++    assert work._accounted_root is None
++    assert work not in paper._native_commits
++    # Even an authentic no-effect return does NOT authorize the old write guard.
++    with pytest.raises(InvalidCommit) as refused:
++        work.check(caller=False)
++    assert type(refused.value) is native_work._NativePaperMetadataStale
++    assert work.check_returned(result, caller=False) is True
++    assert not case.owner._closed
++    return result
++
++
++def _actual_recollected_full_return(
++    case: InitialCase,
++    work: NativePaperWork,
++    prior: PaperDecisionCalculation,
++    pair: tuple[NativePaperWork, object],
++) -> None:
++    paper = case.paper
++    current_work, current_result = pair
++    assert current_work is not work
++    assert type(current_result) is PaperDecisionCalculation
++    assert current_result.after is not None
++    assert current_result.step is not None
++    receipt = current_work._physical_commit
++    assert type(receipt) is native_work.NativePaperPhysicalCommit
++    assert receipt.calculation is current_result
++    assert current_work._accounted_root is not None
++    current_work._backend.verify_physical(current_work, receipt)
++    fake = PaperDecisionCalculation(current_work._before, None, prior.result, None)
++    with pytest.raises(RepositoryError, match="ACTUAL_WRITER_RETURN_REQUIRED"):
++        current_work.check_returned(fake, caller=False)
++    assert work._consumed
++    assert work not in case.owner._works
++    assert work not in paper._native_returns
++    assert work not in paper._native_commits
++
++
++def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Removing no-effect normalization closes the real owner at first stale root."""
++
++    async def scenario() -> None:
++        async with (
++            read_cases._active_case(initial_inputs, monkeypatch) as active,
++            system_cases._actual_setting_chain(active, initial_inputs) as actual,
++        ):
++            case, original = active.case, actual.original
++            paper = case.paper
++            census = await physical_census(case)
++            with _genuine_decision_stale_gates() as gates:
++                entered, start, stale_returned, stale, full_returned, full, selected, returns = (
++                    gates
++                )
++                subject = asyncio.create_task(
++                    original.intake.evaluate(
++                        original.intent,
++                        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
++                    )
++                )
++                try:
++                    await read_cases._stage(case, entered, subject)
++                    (work,) = selected
++                    assert case.owner._works[work] is work._capture
++                    assert work._task is subject
++                    assert work._physical_commit is None
++                    # The same genuine market producer moves only metadata; no root substitution.
++                    publication = case.public_source.produce_native_quality()
++                    assert publication is not None
++                    current, before = case.owner._capture_root(), work._before
++                    assert current is not before
++                    assert current.head == before.head
++                    assert current.clock is before.clock
++                    assert all(
++                        getattr(current, name) is getattr(before, name)
++                        for name in (
++                            "books",
++                            "receipts",
++                            "contexts",
++                            "records",
++                        )
++                    )
++                    _actual_stale_work_refusal_controls(work, monkeypatch)
++                    start.set()
++                    await read_cases._stage(case, stale_returned, subject)
++                    result = _actual_no_effect_stale_return(case, work, returns[0])
++                    assert await physical_census(case) == census
++                    stale.set()
++                    await read_cases._stage(case, full_returned, subject)
++                    _actual_recollected_full_return(case, work, result, returns[-1])
++                    full.set()
++                    intake = await subject
++                    assert intake.answer is not None
++                    assert intake.answer.approval is not None, intake.answer.verdict
++                    intake.answer.approval.verify()
++                    assert not case.owner._closed
++                    assert case.runtime.repository is case.owner
++                    assert not case.owner._works
++                    assert not case.runtime._job.uncollected
++                    assert await paper.owner.run(lambda writer: not writer.transaction_active)
++                finally:
++                    start.set()
++                    stale.set()
++                    full.set()
++                    if not subject.done():
++                        await subject
++
++    asyncio.run(scenario())

@@ -1,0 +1,351 @@
+{
+  "schema": "p6-portal-device-custody-independent-frozen-source-review-v1",
+  "utc": "2026-11-13T07:28:22.942288+00:00",
+  "reviewer": "Codex /root/p6_acceptance_audit; independent source author elsewhere",
+  "status": "OPEN_1_CURRENT_OWNER_OPERATION_QUALIFICATION_SOURCE_ONLY_NO_RUNTIME_FAILURE_CLAIM",
+  "phase6_closed": false,
+  "source": {
+    "root_reported_PR": 184,
+    "root_reported_preserved_source_commit": "12a1e29caab96c0ea601eeda90547c2b87a161a6",
+    "commit_limit": "No Git command/mutation by reviewer; Root reports commit/push. Review bound directly to exact checkpoint/six snapshot/live hashes before and after. Not merge acceptance.",
+    "checkpoint": {
+      "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\checkpoint-002\\CHECKPOINT.json",
+      "sha256": "59f26d71776dfaa443a3ba575e062a2eb4cecaff5fa670d43866b84d2620fe9b"
+    },
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-device-custody",
+    "six_files": {
+      "src/trader_dash/__init__.py": {
+        "lines": 8,
+        "sha256": "13cc3ceb4a9efa5a7932d468447b5cd8f5492816105ea0c2bc296b6a648f7fee"
+      },
+      "src/trader_dash/_device_files.py": {
+        "lines": 373,
+        "sha256": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5"
+      },
+      "src/trader_dash/_device_state.py": {
+        "lines": 174,
+        "sha256": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d"
+      },
+      "src/trader_dash/devices.py": {
+        "lines": 357,
+        "sha256": "689ead666f08ec9d1e7f00d096a4e574a2e6724f068664a80d236fac1bc27589"
+      },
+      "tests/unit/dash/__init__.py": {
+        "lines": 1,
+        "sha256": "6548449d5189c7024854d06d72825f604455557107a3cced067414bb37f8f1d6"
+      },
+      "tests/unit/dash/test_devices.py": {
+        "lines": 433,
+        "sha256": "be80a79842553b5c599c3e1a375c8265cc197685b6cb3c1c7b71b64be9432164"
+      }
+    },
+    "all_six_live_snapshot_bytes_before_after_equal": true,
+    "retained_four_kernels_byte_exact": {
+      "src/trader_domain/portal_devices.py": {
+        "exact_retained_9fbd": true,
+        "sha256": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b"
+      },
+      "src/trader_domain/portal_security.py": {
+        "exact_retained_9fbd": true,
+        "sha256": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+      },
+      "tests/unit/domain/test_portal_devices.py": {
+        "exact_retained_9fbd": true,
+        "sha256": "469bdc6e31fb476365984ba4b8b14be44b2c54a5fa5ce1b962d59f977b61127b"
+      },
+      "tests/unit/domain/test_portal_security.py": {
+        "exact_retained_9fbd": true,
+        "sha256": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130"
+      }
+    },
+    "retained_kernel_source_commit": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+    "plan_sha256": {
+      "linux": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "brain": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "p17": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c"
+    },
+    "original_preflight": {
+      "path": ".cache\\p6-full-closure\\early-portal-20261113\\P6_EARLY_PORTAL_PREREQUISITE_PREFLIGHT.json",
+      "sha256": "a604a88835d80c17b0e04afb2eff38a398d85c6eed5abae09169d394b44c0740"
+    },
+    "Clock_rule_source": {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "refs": [
+        "3-6 DI is required",
+        "60-73 Clock Protocol",
+        "96-122 actual composition-root SystemClock",
+        "125-163 ManualClock legitimate simulation/test DI"
+      ]
+    }
+  },
+  "review_scope": "All six authored files/all27 literal controls plus unchanged exact L0 device/security inputs; hash-only native file custody/current identity and lifecycle/atomicity/Clock-RNG source boundaries. No HTTP/operator/pair-socket/auth service/native proof or model/provider invocation.",
+  "performed": "Read source/snapshots/retained static evidence and AST test selectors only; no product import/execution, tests, static checker rerun, Git/source/docs/HANDOFF/architecture edit, browser/credential/provider/native/router operations.",
+  "findings": [
+    {
+      "id": "DC-01",
+      "status": "OPEN_SOURCE_CURRENTNESS_AND_NATIVE_FACTORY_QUALIFICATION_BASELINE_NOT_EXECUTED",
+      "refs": [
+        "src/trader_dash/_device_files.py:164-181",
+        "src/trader_dash/devices.py:172-183",
+        "src/trader_dash/devices.py:335-357",
+        "src/trader_domain/clock.py:3-6",
+        "src/trader_domain/clock.py:96-122"
+      ],
+      "precise_gap": "The store retains live _clock/_random_bytes fields but no original owner/defining-operation binding. _now and _random invoke whichever owner/operation is present at consumption. Replacing the clock object, now_utc_ns instance/defining operation, RNG callable or callable defining operation after opening is not refused solely for loss of the original source. A same-shaped integer/bytes result can still affect expiry or minted possession values. Existing _NATIVE_RANDOM capture protects its import-time default from simple later os.urandom symbol rebinding, but not replacement of the stored field/callable behavior.",
+      "qualification": "Clock DI itself is an established project requirement, and ManualClock/explicit RNG mechanics DATA is legitimate. Accepting a Clock Protocol at an uncomposed factory is not by itself a defect or proof of unauthorized input. No actual native production caller exists yet. The missing native factory qualification is actual composition-root SystemClock and native RNG origin/current defining operations, separate from ordinary test DI. No remote/cross-UID exploit, real device grant or actual baseline RED is claimed.",
+      "minimal_disposition": "Preserve checkpoint002 and the existing27 scope. Root may release additive original-owner/defining-operation substitution baselines with genuine unchanged positive controls, before repair. Then the same author may retain/recheck the original inputs at each consumption and qualify the actual native factory boundary, preserving Clock DI for mechanics tests. No new auth DTO, caller UID claim, host clock reads outside clock.py, provider operation or HTTP permission.",
+      "causal_controls_to_name_before_run": [
+        "Unchanged original ManualClock/native defining-operation DATA + unchanged deterministic RNG creates/opens/pairs/looks up exactly as before; this is a mechanics positive only.",
+        "After opening, replace original Clock owner or now_utc_ns defining operation with a valid-shaped controlled source; expected custody refusal before new credential/expiry effect, with raw source/result retained.",
+        "After opening, replace stored RNG or its defining callable operation with valid-length predictable bytes; expected refusal before new possession values/durable grant; no forced native UID or production path.",
+        "Native factory actual UID1002+SystemClock/native RNG positive requires governed Linux/native context; existing ordinary-UID negative factory test remains separate."
+      ]
+    }
+  ],
+  "conditional_race_and_semantics_notes": [
+    {
+      "id": "DC-RACE-01",
+      "status": "CONDITIONAL_UNMEASURED_SOURCE_SEQUENCE_NOT_AUTH_EXPLOIT",
+      "refs": [
+        "src/trader_dash/_device_files.py:230-245",
+        "src/trader_dash/_device_files.py:271-285",
+        "src/trader_dash/devices.py:246-264"
+      ],
+      "sequence": "lookup/check_csrf consume _load().state before calling live _now, then return a decision; _guard post-yield validates directory and lock only, not the consumed state snapshot. An uncooperative same-UID file replacement after _load with a well-formed revoked state could leave this call deciding from the former row. A changed Clock operation could supply a deterministic replacement seam, which is already covered by DC-01 currentness debt.",
+      "scope_limit": "Cooperating store instances are serialized by the actual flock, and a store using the legitimate lock cannot revoke concurrently inside this operation. No cross-UID mutation route or measured exploit is established. Any separate real-file post-load replacement baseline needs Root scope/release; a method substitution must not masquerade as native concurrency. No new registry/watcher/cleanup authority proposed."
+    },
+    {
+      "id": "DC-DURABILITY-01",
+      "status": "OBSERVED_SOURCE_FAILURE_BOUNDARY_NOT_SEPARATE_DEFECT_CLAIM",
+      "refs": [
+        "src/trader_dash/_device_files.py:298-332",
+        "src/trader_dash/_device_files.py:248-260",
+        "src/trader_dash/devices.py:158-170",
+        "tests/unit/dash/test_devices.py:353-379"
+      ],
+      "finding": "Before replace/fsync failure, devices.next remains and later open refuses interrupted custody. If directory fsync fails after successful replace, current owner latches _failed and returns no credentials; a valid replaced state may remain and a later new owner can open it (there is no separate persistent uncertainty marker after rename). The test checks same-owner hold/no raw code, not restart after this stage. This is not a claimed false credential acknowledgement: no raw credential was returned, and state is not rolled back or deleted. Do not claim persistent cross-restart uncertainty hold from this test."
+    },
+    {
+      "id": "DC-CLOCK-RESTART-01",
+      "status": "QUALIFICATION_LIMIT_NO_NEW_CLOCK_PROTOCOL_REQUEST",
+      "refs": [
+        "src/trader_dash/_device_files.py:180-181",
+        "src/trader_dash/devices.py:172-178",
+        "tests/unit/dash/test_devices.py:382-388"
+      ],
+      "finding": "Clock reversal guard is one owner in-memory _last_ms; existing reversal test covers that process only. Store does not persist a last-observed UTC watermark. Expiry/restart under a backward native wall-clock step is not qualified by these27 controls; retain this limit rather than claiming a monotonic/boot proof. Any broader persistent-time policy is an owner scope decision, not permission inferred by this review."
+    },
+    {
+      "id": "DC-DESCRIPTOR-01",
+      "status": "BOUNDED_CLOSE_PROOF",
+      "refs": [
+        "src/trader_dash/_device_files.py:129-136",
+        "src/trader_dash/_device_files.py:334-373",
+        "tests/unit/dash/test_devices.py:391-409"
+      ],
+      "finding": "close checks actual fstat dev/inode before closing each original descriptor and preserves the different-inode reused descriptor in the authored control. Error cleanup adds fixed hold notes instead of replacing an existing primary exception. This does not prove arbitrary same-process descriptor sabotage or an open-file-description identity beyond the observed dev/inode contract."
+    }
+  ],
+  "positive_source_findings": [
+    {
+      "refs": [
+        "src/trader_dash/_device_state.py:31-174",
+        "src/trader_dash/devices.py:93-108",
+        "src/trader_dash/devices.py:189-234"
+      ],
+      "finding": "Strict bounded canonical versioned JSON stores only pair/device/CSRF digests, timestamps and policy/revision; no raw codes/tokens/CSRF enter durable state or dataclass repr. Pair attempt/global lockout/single-use/device status/cap uses exact retained kernel, with code consumed on valid-but-device-limit refusal and no device eviction."
+    },
+    {
+      "refs": [
+        "src/trader_dash/_device_files.py:65-118",
+        "src/trader_dash/_device_files.py:164-228",
+        "src/trader_dash/_device_files.py:271-295"
+      ],
+      "finding": "Real Linux UID/GID tuples captured; all path components open nofollow directory descriptors and exact descriptor/lstat inode/mode/owner equality is checked at current consumption. Final directory is own uid/gid0700; state/lock are regular0600,single link,bounded; load verifies exact FD/path identity before and after bounded read and canonical decode. Symlinks/hardlinks/FIFO/missing state/interrupted next refuse."
+    },
+    {
+      "refs": [
+        "src/trader_dash/_device_files.py:230-262",
+        "src/trader_dash/_device_files.py:298-332"
+      ],
+      "finding": "Per-owner mutex plus actual independent flock LOCK_EX|LOCK_NB serializes cooperative actors; current root/lock verified before/after lock and operation. Commit uses exclusive nofollow temporary,full write,fsync/readback,current target check,atomic replace,FD/path check and directory fsync. Error returns no successful credentials, holds owner on native IO/schema/invariant failures and preserves interrupted bytes; no cleanup/reset recovery."
+    },
+    {
+      "refs": [
+        "src/trader_dash/devices.py:246-332",
+        "tests/unit/dash/test_devices.py:183-254"
+      ],
+      "finding": "Every lookup/CSRF/seen/revoke loads current disk state under lock, no cached paired/READY result. Lookup does not renew idle; explicit admitted seen is durable. Cross-device CSRF and revoked/expired/missing tokens refuse; current revision is a digest-only lifecycle signal, not SSE cancellation proof."
+    },
+    {
+      "refs": [
+        "src/trader_dash/devices.py:335-357",
+        "src/trader_dash/__init__.py:1-8",
+        "tests/unit/dash/test_devices.py:412-419"
+      ],
+      "finding": "Native fixed-path wrapper requires actual real/effective/saved uid/gid1002 before path IO; ordinary arbitrary owner/path constructor is explicitly mechanics DATA. Caller-supplied UID fields are absent. Existing test is actual ordinary-UID rejection only, not a mocked production-UID positive. Source admits no external operator, HTTP request, Core/SafeBox or trading authority."
+    }
+  ],
+  "controls": {
+    "source_files": {
+      "src/trader_dash/__init__.py": {
+        "lines": 8,
+        "sha256": "13cc3ceb4a9efa5a7932d468447b5cd8f5492816105ea0c2bc296b6a648f7fee"
+      },
+      "src/trader_dash/_device_files.py": {
+        "lines": 373,
+        "sha256": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5"
+      },
+      "src/trader_dash/_device_state.py": {
+        "lines": 174,
+        "sha256": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d"
+      },
+      "src/trader_dash/devices.py": {
+        "lines": 357,
+        "sha256": "689ead666f08ec9d1e7f00d096a4e574a2e6724f068664a80d236fac1bc27589"
+      },
+      "tests/unit/dash/__init__.py": {
+        "lines": 1,
+        "sha256": "6548449d5189c7024854d06d72825f604455557107a3cced067414bb37f8f1d6"
+      },
+      "tests/unit/dash/test_devices.py": {
+        "lines": 433,
+        "sha256": "be80a79842553b5c599c3e1a375c8265cc197685b6cb3c1c7b71b64be9432164"
+      }
+    },
+    "literal_functions": 20,
+    "literal_cases": 27,
+    "selectors": [
+      {
+        "function": "test_actual_private_hash_only_state_and_redacted_immediate_replies",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_restart_retains_device_csrf_and_consumed_original_code",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_real_code_expires_at_original_ten_minute_boundary",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_actual_global_failures_and_lockout_survive_restart_and_reissue",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_retained_active_device_cap_refuses_without_eviction_and_consumes_the_code",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_each_live_owner_observes_durable_revocation_and_lifecycle_revision",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_csrf_is_bound_to_current_device_and_rotation_survives_restart",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_lookup_does_not_refresh_idle_but_admitted_seen_is_durable",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_real_file_lifecycle_enforces_idle_and_maximum_even_after_activity",
+        "cases": 2,
+        "parametrize_names": [
+          "expiry"
+        ]
+      },
+      {
+        "function": "test_actual_file_lock_refuses_concurrent_consumption_then_recovers_without_reset",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_existing_state_refuses_real_unsafe_file_shapes_without_following_or_blocking",
+        "cases": 3,
+        "parametrize_names": [
+          "shape"
+        ]
+      },
+      {
+        "function": "test_a_symlink_directory_is_refused_before_creating_any_custody_file",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_restart_refuses_unsafe_or_incomplete_existing_custody_without_reinitializing",
+        "cases": 4,
+        "parametrize_names": [
+          "kind"
+        ]
+      },
+      {
+        "function": "test_renamed_root_or_replaced_lock_is_not_the_stores_original_authority",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_same_owner_lock_replacement_is_refused_at_later_consumption",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_actual_fsync_failure_returns_no_new_credentials_and_latches_hold",
+        "cases": 2,
+        "parametrize_names": [
+          "stage"
+        ]
+      },
+      {
+        "function": "test_clock_reversal_holds_without_refreshing_a_device",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_close_never_closes_a_foreign_descriptor_reused_at_its_old_number",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_production_factories_require_actual_portal_uid_before_real_device_path_io",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "function": "test_malformed_possession_is_refused_without_mutating_current_records",
+        "cases": 1,
+        "parametrize_names": []
+      }
+    ],
+    "reserved_request_parametrize_absent": true,
+    "state": "UNRUN in exact checkpoint; reviewer neither runs nor upgrades concurrent Root result",
+    "bounds": "Controls cover actual tempfile custody/FD/flock/restart/single use/lockout/caps/revoke/CSRF/idle/max/shape/permissions/fsync/reversal/foreign descriptor/current UID negative. No Clock/RNG operation-currentness, post-load uncooperative replacement, native UID1002 positive, HTTP/SSE/TLS/Core/default service proof."
+  },
+  "retained_static": {
+    "path": ".cache\\p6-full-closure\\early-portal-20261113\\device-author-v1\\source-static-003\\RESULT.json",
+    "sha256": "12813be10662646515f8870b4b92f8c4eb17536d2b46bfa46fe16b0deed91ac2",
+    "all_six_raw_stream_hashes_verified": true,
+    "result": "Reported Ruff/format/Mypy6 source static PASS only, not Windows runtime acceptance; no rerun by reviewer",
+    "historical_failures": [
+      "source-static-00124Ruff/2Mypy + format refusal before split, exact raw source snapshots kept",
+      "source-static-0026Ruff/1Mypy including missing _STATE_NAME import; fixed source-only, all raw logs/snapshots retained"
+    ],
+    "split_inverse_sha256_reported": "bd8a01169589b86ed5f1a13894a43886deafe13da172e49ba88961854df57d0e"
+  },
+  "next_exact_step": "Root preserves OPEN1 qualified finding and chooses/releases smallest original-operation substitution baselines on the unchanged checkpoint, with positive ordinary-DI control and literal AST selector preflight. Same author repairs only after genuine baseline evidence/release; then re-review exact changed source and affected controls. No repair or execution is released by this review.",
+  "remaining_acceptance": [
+    "DC-01 source/currentness baselines/disposition/repair + current exact source review, actual Linux custody controls and changed-input architecture/scope qualification",
+    "Actual production uid1002/SystemClock/native RNG/path/FD/default factory runtime acceptance",
+    "Portal-only pair socket/operator admission,HTTPS Host/Origin/CSRF/security event adapter,Core/brain private views,actual UI,SSE revocation/default portal/image/release/TLS wiring",
+    "Phase6 final gates/native/integrated review/verified merge/governed release/deploy/HANDOFF-memory completion"
+  ]
+}

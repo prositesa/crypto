@@ -1,0 +1,104 @@
+[
+  {
+    "file": "src/trader/risk/native_paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (142 > 100)\n    --> src\\trader\\risk\\native_paper.py:2474:101\n     |\n2472 | \u2026\n2473 | \u2026\n2474 | \u2026aperMetadataStale, PaperDecisionCalculation, Stale, _Root, NativePaperRiskRepository):\n     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2475 | \u2026\n2476 | \u2026\n     |\n\nline-too-long: Line too long (145 > 100)\n    --> src\\trader\\risk\\native_paper.py:2487:101\n     |\n2485 | \u2026\n2486 | \u2026\n2487 | \u2026vePaperMetadataStale, PaperDecisionCalculation, Stale, _Root, NativePaperRiskRepository)\n     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2488 | \u2026\n2489 | \u2026\n     |\n\nprivate-member-access: Private member accessed: `_capture`\n    --> src\\trader\\risk\\native_paper.py:2927:55\n     |\n2925 |     def __init__(self, work: NativePaperWork, current: _Root) -> None:\n2926 |         super().__init__(\"native PAPER original decision metadata changed before write\")\n2927 |         self.work, self.capture, self.current = work, work._capture, current\n     |                                                       ^^^^^^^^^^^^^\n\nline-too-long: Line too long (109 > 100)\n    --> src\\trader\\risk\\native_paper.py:3507:101\n     |\n3505 |                 or self._cut is not None\n3506 |             ):\n3507 |                 raise InvalidCommit(\"native PAPER original pre-write metadata refusal required\") from refusal\n     |                                                                                                     ^^^^^^^^^\n3508 |             return True\n3509 |         return False\n     |\n\nprivate-member-access: Private member accessed: `_current`\n    --> src\\trader\\risk\\native_paper.py:3520:19\n     |\n3518 |             self._capture.before,\n3519 |             None,\n3520 |             Stale(self._owner._current(current, RiskBook.PAPER)),\n     |                   ^^^^^^^^^^^^^^^^^^^^\n3521 |             None,\n3522 |         )\n     |\n\nline-too-long: Line too long (114 > 100)\n    --> src\\trader\\risk\\native_paper.py:3524:101\n     |\n3522 |         )\n3523 |\n3524 |     def check_returned(self, result: NativePaperPublicationResult | NativePaperSourceV2, *, caller: bool) -> bool:\n     |                                                                                                     ^^^^^^^^^^^^^^\n3525 |         \"\"\"Authenticate an actual Store return; never grants permission to write.\"\"\"\n3526 |         _system_execution_originals()\n     |\n\nprivate-member-access: Private member accessed: `_returned`\n    --> src\\trader\\risk\\native_paper.py:3529:9\n     |\n3527 |         self._issued()\n3528 |         self._backend.check_metadata()\n3529 |         self._backend._returned(self, result)\n     |         ^^^^^^^^^^^^^^^^^^^^^^^\n3530 |         try:\n3531 |             self.check(caller=caller)\n     |\n\nFound 7 errors.\n",
+    "stderr": "",
+    "sha256": "b245704a733782271ff443d7cd88eff7d0fb564f7392b219c264959a84492147"
+  },
+  {
+    "file": "src/trader/risk/native_paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "b245704a733782271ff443d7cd88eff7d0fb564f7392b219c264959a84492147"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "sha256": "0cc514047a667a570c50f063429cc2031c2a4194ab4232803c4da36bef03eff2"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "0cc514047a667a570c50f063429cc2031c2a4194ab4232803c4da36bef03eff2"
+  },
+  {
+    "file": "src/trader/sys/service/paper_runtime.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_runtime.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "sha256": "70b82e2002c828f33f4741163c5e974c498bb0917feefd580f6a1b437dc5ae98"
+  },
+  {
+    "file": "src/trader/sys/service/paper_runtime.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_runtime.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "70b82e2002c828f33f4741163c5e974c498bb0917feefd580f6a1b437dc5ae98"
+  }
+]

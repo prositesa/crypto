@@ -14,6 +14,7 @@ paths={
     'src/trader/sys/service/paper_protection_source.py':E/'pps-receiver-candidate/src/trader/sys/service/paper_protection_source.py',
     'tests/unit/service/test_native_paper_receiver_reads.py':E/'pps-receiver-candidate/tests/unit/service/test_native_paper_receiver_reads.py',
     'tests/unit/service/test_native_paper_query_journal.py':E/'tests-candidate/tests/unit/service/test_native_paper_query_journal.py',
+    'tests/unit/service/test_native_paper_query_lifecycle.py':E/'tests-candidate/tests/unit/service/test_native_paper_query_lifecycle.py',
 }
 snapshot=E/label
 snapshot.mkdir(exist_ok=False)

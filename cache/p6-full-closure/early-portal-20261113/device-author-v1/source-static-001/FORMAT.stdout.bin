@@ -1,0 +1,51 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\devices.py:231:19
+    |
+230 |     _require(len({device.record.token_digest for device in devices}) == len(devices))
+    -     return _State(_integer(row["revision"]), _policy(row["policy"]), _pairing(row["pairing"]), devices)
+231 +     return _State(
+232 +         _integer(row["revision"]), _policy(row["policy"]), _pairing(row["pairing"]), devices
+233 +     )
+234 |
+--------------------------------------------------------------------------------
+283 | def _anchors(directory: Path) -> tuple[_Anchor, ...]:
+    -     _require(isinstance(directory, Path) and directory.is_absolute() and ".." not in directory.parts)
+284 +     _require(
+285 +         isinstance(directory, Path) and directory.is_absolute() and ".." not in directory.parts
+286 +     )
+287 |     result: list[_Anchor] = []
+--------------------------------------------------------------------------------
+687 |             changed = replace(found, record=record)
+    -             devices = tuple(changed if device is found else device for device in snapshot.state.devices)
+688 +             devices = tuple(
+689 +                 changed if device is found else device for device in snapshot.state.devices
+690 +             )
+691 |             self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
+--------------------------------------------------------------------------------
+706 |             changed = replace(found, csrf_digest=_csrf_digest(csrf))
+    -             devices = tuple(changed if device is found else device for device in snapshot.state.devices)
+707 +             devices = tuple(
+708 +                 changed if device is found else device for device in snapshot.state.devices
+709 +             )
+710 |             self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_devices.py:366:20
+    |
+365 |         info = os.fstat(descriptor)
+    -         selected = stat.S_ISREG(info.st_mode) if stage == "temporary" else stat.S_ISDIR(info.st_mode)
+366 +         selected = (
+367 +             stat.S_ISREG(info.st_mode) if stage == "temporary" else stat.S_ISDIR(info.st_mode)
+368 +         )
+369 |         if selected:
+--------------------------------------------------------------------------------
+395 |     store = DeviceCustody.create_owned(custody_root, clock)
+    -     descriptor = os.open(tmp_path / "foreign-descriptor-DATA", os.O_RDWR | os.O_CREAT | os.O_EXCL, PRIVATE_FILE)
+396 +     descriptor = os.open(
+397 +         tmp_path / "foreign-descriptor-DATA", os.O_RDWR | os.O_CREAT | os.O_EXCL, PRIVATE_FILE
+398 +     )
+399 |     reused = store._lock
+    |
+
+2 files would be reformatted, 1 file already formatted

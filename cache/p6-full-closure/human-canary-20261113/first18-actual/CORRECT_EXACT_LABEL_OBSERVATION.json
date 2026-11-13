@@ -1,0 +1,16 @@
+{
+  "utc": "2026-11-13T07:26:19.697948+00:00",
+  "prior_filter": "trader.gate.label was wrong, retained and not used for absence acceptance",
+  "actual_source_LABEL_KEY": "trader.linux-gate",
+  "command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-HUMAN-FIRST18-A",
+    "--format",
+    "{{.ID}}"
+  ],
+  "stdout_hex": "",
+  "own_label_absent": true
+}

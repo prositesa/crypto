@@ -1,0 +1,81 @@
+{
+  "status": "RED1_FAILED_1_PASSED_DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "ab5796184ea3c63c5dd84f06255a48e1cc6b5fe2",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outcomes": {
+    "passed": 1,
+    "failed": 1
+  },
+  "passed_selector": "test_genuine_noop_expiry_keeps_ledger_without_issuing_native_work",
+  "failed_selector": "test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "observed": {
+    "observation_failed": false,
+    "overflow": false,
+    "retired": true,
+    "rows": [
+      {
+        "accounted": false,
+        "caller": false,
+        "caller_expiry_has_no_step": null,
+        "caller_expiry_has_no_successor": null,
+        "caller_result_is_expiry": false,
+        "consumed": false,
+        "current_was_read": true,
+        "exact_work": true,
+        "kind": "DECISION",
+        "owner_closed": false,
+        "physical_commit_present": false,
+        "same_backend": true,
+        "same_clock": true,
+        "same_configuration": true,
+        "same_controller": true,
+        "same_controller_clock": true,
+        "same_head": true,
+        "same_market_fields": {
+          "fences": false,
+          "governing": false,
+          "native_quality": true,
+          "observations": false
+        },
+        "same_market_observation_fields": {
+          "book_policy": true,
+          "books": true,
+          "connections": true,
+          "instruments": true,
+          "last_invalidation": true,
+          "legacy_global": false,
+          "legacy_verdicts": false,
+          "listings": true,
+          "quality": false,
+          "quality_policy": true,
+          "risk_listings": true,
+          "schedule": true,
+          "series": true,
+          "series_source": true,
+          "source": true,
+          "store_epoch": true,
+          "watched": true
+        },
+        "same_root": false,
+        "same_root_fields": {
+          "books": true,
+          "clock": true,
+          "contexts": true,
+          "market": false,
+          "receipts": true,
+          "records": true
+        },
+        "same_task": null
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+  },
+  "files": {
+    "ACTUAL_RECEIPT.json": "7bcaaf5ef52db0a717bb2cd9941b3b3366e76b0865d3afd38823e107e7165768",
+    "ACTUAL_PYTEST_A.log": "b38700c02e4cf8bbe6f9946b08e124c39edae3b00baa9cc763d06ef3154c5080",
+    "ACTUAL_SUMMARY.json": "2f4d1e596bf81146ccce64f3c9f7af1032ab7f79541a470a4a0a08716a39dd01"
+  },
+  "exact_owned_label_absent": true,
+  "next_failure": "Actual DECISION original outer preflight work.check at paper.py2273 before original owner.call/Writer/FULL: metadata-only market quality/legacy Root move, physical receipt absent. Old guard correctly refuses; retained runtime/owner closes rather than original Stale/recollection path.",
+  "limits": "No whole affected gate, no ARM/fullphase/protection acceptance; new no-op control only passed on this source"
+}

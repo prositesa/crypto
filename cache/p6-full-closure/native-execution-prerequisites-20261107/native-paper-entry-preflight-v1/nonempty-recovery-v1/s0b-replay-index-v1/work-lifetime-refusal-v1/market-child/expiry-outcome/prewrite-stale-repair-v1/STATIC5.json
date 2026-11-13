@@ -1,0 +1,138 @@
+[
+  {
+    "file": "src/trader/risk/native_paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "sha256": "4a545b374379faf5c4617fd85f65dcaf41841e3e14dad84769a1b8578e55aa2e"
+  },
+  {
+    "file": "src/trader/risk/native_paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "4a545b374379faf5c4617fd85f65dcaf41841e3e14dad84769a1b8578e55aa2e"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "sha256": "216a77673096025beb4ca40c29532a156e1d073b82121ea6a26217d15f288d4b"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "216a77673096025beb4ca40c29532a156e1d073b82121ea6a26217d15f288d4b"
+  },
+  {
+    "file": "src/trader/sys/service/paper_runtime.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_runtime.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "sha256": "4d31286e5667a1153a0865d9b177cc2279e41854e9e2e8de85af8245728f5446"
+  },
+  {
+    "file": "src/trader/sys/service/paper_runtime.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_runtime.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "4d31286e5667a1153a0865d9b177cc2279e41854e9e2e8de85af8245728f5446"
+  },
+  {
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:731:5\n    |\n730 | @contextmanager\n731 | def _observe_original_lifetime_refusal() -> Iterator[None]:\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n732 |     \"\"\"Finite DATA at the original failing branch; no changed guard, task or root.\n    |\n\ntoo-many-statements: Too many statements (54 > 50)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1060:5\n     |\n1060 | def _actual_stale_work_refusal_controls(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1061 |     work: NativePaperWork, monkeypatch: pytest.MonkeyPatch\n1062 | ) -> None:\n     |\n\nFound 2 errors.\n",
+    "stderr": "",
+    "sha256": "9fdf6f68786188cea7511da69c85b17e7b303e42d8f2c8a0e54bebdaaf647e16"
+  },
+  {
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "9fdf6f68786188cea7511da69c85b17e7b303e42d8f2c8a0e54bebdaaf647e16"
+  }
+]

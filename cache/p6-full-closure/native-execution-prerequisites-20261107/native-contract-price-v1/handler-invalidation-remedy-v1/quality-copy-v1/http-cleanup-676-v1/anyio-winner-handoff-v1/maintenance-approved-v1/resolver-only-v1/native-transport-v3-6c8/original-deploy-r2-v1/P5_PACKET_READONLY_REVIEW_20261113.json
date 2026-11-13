@@ -1,0 +1,233 @@
+{
+  "utc": "2026-11-13T07:28:20.575477+00:00",
+  "owner": "/root/postcommit_controls",
+  "scope": "READ_ONLY_P5_REVIEW_OF_EXACT_R2_PACKET_NO_ACK_OR_DISPATCH",
+  "packet_sha256": "36f8cbeae1eec8363b033dcbcc7bad87cd44c977c0ca085a440a08b7af1bb0d0",
+  "status": "PINNED_PREPARATION_AND_CURRENT20_PROVEN_LOCAL_OBSERVATION_CLEAR_ROOT_DECISION_REQUIRED",
+  "packet_pin_checks": {
+    "ack_sha256": true,
+    "binding_sha256": true,
+    "current_model_result_sha256": true,
+    "default_manifest_sha256": true,
+    "driver_sha256": true,
+    "envelope_sha256": true,
+    "host_sha256": true,
+    "independent_source_review_sha256": true,
+    "local_controls_sha256": true,
+    "native_sha256": true,
+    "recovery_result_sha256": true,
+    "selected_manifest_sha256": true
+  },
+  "binding_schema_and_exact_ACK_metadata": "PASS_STATIC_ONLY_ACK_FILE_IS_NOT_P5_OPERATIONAL_ACK",
+  "host_four_literal_whole_inverse": "EXACT",
+  "live_driver_matches_reviewed_cache_bytes": true,
+  "independent_source_review_sha256": "8f19606f4e9eadef2297da8d49fcca687b7c1f243b8e4bd4aae0a6a2a2d9f96a",
+  "independent_review_scope": "CLOSED0 SOURCE PREPARATION ONLY; manual fresh process/P5 ACK/Root release remain operational prerequisites",
+  "current20": {
+    "head": "0a485fd3803159d32dad0554acf92a1c4c39776c",
+    "result_sha256": "6587ada05c8760c22d56f5b70097bfc710fc6a27c5f1fdf9fbfe88d845374da6",
+    "passed": 20,
+    "other": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "platform": "Linux x86_64 Python3.14.8",
+    "default_pregate_affected_paths": 12,
+    "coverage_limit": "20 preparation cases do not execute bound_inputs or deploy_once; those original semantics are separately exact-inverse source-reviewed",
+    "native_or_phase_acceptance": false
+  },
+  "original_ten_public_inputs": "ALL10 EXACT_BYTES_AND_LENGTHS",
+  "original_intent_sha256": "a2f7901082071c0a3ca84967c27255fd7e42558bfaf9d8bf2d5c38b461a57524",
+  "original_unknown_terminal_captures_absent": {
+    "ACTUAL_DEPLOY_RESULT_C186.json": true,
+    "ACTUAL_DEPLOY_AFTER_C186.json": true,
+    "ACTUAL_DEPLOY_PREFLIGHT_C186.stdout.bin": true,
+    "ACTUAL_DEPLOY_PREFLIGHT_C186.stderr.bin": true,
+    "JOINED_ENVELOPE_C186.json": true
+  },
+  "r2_release_intent_result_absent": {
+    "ROOT_DEPLOY_RELEASE.json": true,
+    "ACTUAL_DEPLOY_INTENT.json": true,
+    "ACTUAL_DEPLOY_RESULT.json": true,
+    "ACTUAL_DEPLOY_AFTER.json": true
+  },
+  "original_outcome": "UNKNOWN_INTERRUPTED_NO_TERMINAL_CAPTURE",
+  "recovery_scope": "Historical one actual read-only observation; same data/runs/full lock IDs; does not reconstruct original outcome or assert current remote state",
+  "local_process": {
+    "utc": "2026-11-13T07:26:51.5959979Z",
+    "target_pid11876": "ABSENT",
+    "opaque_original_r2_native_or_ssh_rows": [],
+    "rows": [
+      {
+        "pid": 4920,
+        "parent_pid": 3600,
+        "kind": "SYNC_STATE",
+        "script": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+        "source_tokens_count": 1,
+        "native_mode": false
+      },
+      {
+        "pid": 15144,
+        "parent_pid": 7432,
+        "kind": "SYNC_STATE",
+        "script": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+        "source_tokens_count": 1,
+        "native_mode": false
+      },
+      {
+        "pid": 89648,
+        "parent_pid": 1844,
+        "kind": "RUN_WITH_RECEIPT",
+        "script": "_wf/claude-85437152/run_with_receipt.py",
+        "source_tokens_count": 13,
+        "native_mode": false
+      },
+      {
+        "pid": 79200,
+        "parent_pid": 78788,
+        "kind": "RUN_WITH_RECEIPT",
+        "script": "_wf/claude-85437152/run_with_receipt.py",
+        "source_tokens_count": 13,
+        "native_mode": false
+      },
+      {
+        "pid": 78244,
+        "parent_pid": 89648,
+        "kind": "LINUX_GATE",
+        "script": "scripts/linux_gate.py",
+        "source_tokens_count": 13,
+        "native_mode": false
+      },
+      {
+        "pid": 81560,
+        "parent_pid": 79200,
+        "kind": "LINUX_GATE",
+        "script": "scripts/linux_gate.py",
+        "source_tokens_count": 13,
+        "native_mode": false
+      },
+      {
+        "pid": 20780,
+        "parent_pid": 101860,
+        "kind": "FILE_ARGUMENTS",
+        "script": "C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/run_current_source_pregate_2497_20261113.py",
+        "source_tokens_count": 1,
+        "native_mode": false
+      },
+      {
+        "pid": 81456,
+        "parent_pid": 64472,
+        "kind": "FILE_ARGUMENTS",
+        "script": "_wf/codex-01a187fc/run_human_current_affected_20261113.py",
+        "source_tokens_count": 1,
+        "native_mode": false
+      },
+      {
+        "pid": 96504,
+        "parent_pid": 81456,
+        "kind": "RUN_WITH_RECEIPT",
+        "script": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+        "source_tokens_count": 2,
+        "native_mode": false
+      },
+      {
+        "pid": 95752,
+        "parent_pid": 20780,
+        "kind": "FILE_ARGUMENTS",
+        "script": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+        "source_tokens_count": 1,
+        "native_mode": false
+      },
+      {
+        "pid": 102628,
+        "parent_pid": 95752,
+        "kind": "LINUX_GATE",
+        "script": "deploy/router/brain_account_homes.py",
+        "source_tokens_count": 540,
+        "native_mode": false
+      },
+      {
+        "pid": 45968,
+        "parent_pid": 102628,
+        "kind": "LINUX_GATE",
+        "script": "deploy/router/brain_account_homes.py",
+        "source_tokens_count": 540,
+        "native_mode": false
+      },
+      {
+        "pid": 100168,
+        "parent_pid": 96504,
+        "kind": "LINUX_GATE",
+        "script": "scripts/linux_gate.py",
+        "source_tokens_count": 2,
+        "native_mode": false
+      }
+    ],
+    "interpretation": "Current Python rows identify same-project sync, pregate/source preparation and Linux development receipt/gate jobs. No opaque stdin/inline Python and no matching C186/R2 or SSH/SCP client observed. Earlier PID11876 cannot be retrospectively attributed; now absent."
+  },
+  "metadata_caveats": [
+    "Review source receipt current_file_presence_snapshot uses true booleans despite its explicit unexecuted/source-only scope. Fresh actual path checks above establish R2 release/intent/result absent; no execution credit inferred from that historical snapshot label.",
+    "SOURCE_QUALIFICATION_INPUTS and STATIC_AUDIT older pending text are historical; current ROOT_SOURCE_QUALIFICATION/current20 bind exact actual accepted receipts.",
+    "This observation is a moment in time; Root must require immediate fresh absence at eventual release as independent review states. .3 hold remains; no operational ACK/release is created here."
+  ],
+  "source_and_receipts_before_after_identical": true,
+  "pins": {
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\ROOT_BOUND_PREPARATION.json": "36f8cbeae1eec8363b033dcbcc7bad87cd44c977c0ca085a440a08b7af1bb0d0",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\ROOT_DEPLOY_ACK.json": "96a39713316e0d8035ec35e2b576b1348cb445463721b5f6f0d9900399d39ce4",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\BOUND_TRANSPORT.json": "735c520b427ca0adc98f49edb6a690198f51f8a560a812e732f67d4f2f694681",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\ROOT_CURRENT_MODEL20_RESULT.json": "6587ada05c8760c22d56f5b70097bfc710fc6a27c5f1fdf9fbfe88d845374da6",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json": "31f9a1d26ad9aeceaab1f04351b2f213017d6e0ccbde8626328946f531bf8f9c",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_anyio_original_deploy_r2_once_20261113.py": "787734f5b04c0081e9d206552f29384d157991d262b78e5b7d392bee3ec5feb7",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\BOUND_ENVELOPE.json": "419d6e5266dd4eb152957acc3308e2f4a9e6fb7ad4849cff1968b61b95e0615a",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\transport_host_R2_DRAFT.py": "9283139c561a0264aaab680cdc1059e8161945799d25e1a6cdf4c346f64fc0fd",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\review\\R2_V2_INDEPENDENT_SOURCE_REVIEW.json": "8f19606f4e9eadef2297da8d49fcca687b7c1f243b8e4bd4aae0a6a2a2d9f96a",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\LOCAL_CONTROLS.json": "d95c4a806a6cfb74a7e3ad60cae88dc9e86ad3809a31bed16ea2d0823e9bf34c",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\native_maintenance_DRAFT.py": "c0e49f4afe71c9fd934b94be3419581da9a35eaf38dec7ff767d7e6ea1909084",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\continuation-recovery-v1\\ACTUAL_READONLY_RECOVERY_RESULT.json": "96d525d6a3cb3ca55121dc0e05be3a164ec885823a36e604514bd6a6b371989b",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\anyio-416-6c8fe9bc8-c186.json": "336832b325dd5c9f55c0ed467d5508ad7319c167ec39569dd9eed8406798fc1b",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\after_file_DRAFT.py": "0dbc954d13d7adcc9ff22530e01e67af3ab347b0ce66375a43be601b5cbdbd24",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\ACTUAL_BOOTSTRAP.json": "504871539f1f1b3bbf697ba6b5851036265bfb08f365e8c89f04953e233f4427",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\ACTUAL_IMAGE_JOIN.json": "5e8b14c0bdbe2ff947285b19de7cd1d894f448f2c0bc64da8d956cf30257b336",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\local_asset_check_c186.py": "412335ba39c3acc9832abeeb9e9bd5f5ea0d3816ea1ff92813432cee94676444",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\ROOT_SOURCE_QUALIFICATION.json": "fcafe83cb6e14c9cb3caee65d87a10904b25ec7a4e0a0d1377b83fd5132ce4fc",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\ORIGINAL_HOST_SOURCE.py": "46b4c5d4c5829b26dda19d8b02f92f875624a378c5bfdbac14ecebaf9c653f63",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\DEPLOY_DRIVER_SOURCE_DRAFT_V2.py": "787734f5b04c0081e9d206552f29384d157991d262b78e5b7d392bee3ec5feb7",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\ROOT_INTEGRATED_SOURCE_REVIEW.json": "dcb283acd88d8f86590d0e28222ab38fe8f27e9ecb08f815ebceecfde3adc31d",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\current-model-pregate\\RESULT.json": "6268b1a4deb808ccd9c3cc6dff9779c9b39e36a2a7cb0576aa0b6bd3478b3baa",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\current-model-actual\\receipt.json": "8cb5814a9623c76f186eb3c07c37dd2a698adb67d505665b9157bca32b0780b4",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\current-model-actual\\summary.json": "82ec4988418c284018fba26e224a967faa19b93063f9eefa57792b4eabacad0c",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\current-model-actual\\OUTER_RESULT.json": "bcc85452e304f8e75d26069abbbb095995c6a40639bd3ed2748862019b954744",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\current-model-actual\\pytest-A.log": "3c29407ade4a5744c202b4b410ea920878143858f83956e8bde5fe5e69f1d24d",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\current-model-pregate\\BEFORE.json": "0449cb752ce01b24290f596f3a119d62f108849064c2b67c5faa807a54db1b79",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\current-model-pregate\\AFTER.json": "0449cb752ce01b24290f596f3a119d62f108849064c2b67c5faa807a54db1b79",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\TEN_INPUTS_STATIC_IDENTITY.json": "053f249bc92b233bb4e67bbb1cfd440986dd37222e306bf7ec0f9cf76fa70c8a",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\deps\\locks\\core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\deps\\locks\\ctl.lock": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\deps\\locks\\dash.lock": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\deps\\locks\\harness.lock": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\deps\\locks\\lab.lock": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\deps\\locks\\shim.lock": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\inputs\\scripts\\lock.py": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\ACTUAL_DEPLOY_INTENT_C186.json": "a2f7901082071c0a3ca84967c27255fd7e42558bfaf9d8bf2d5c38b461a57524",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\continuation-recovery-v1\\ACTUAL_READONLY_RECOVERY.stdout.bin": "fbb65d8bcbfe56387699c7e06d992405aaa3f768f572d4dad3d686da649d13b6",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-contract-price-v1\\handler-invalidation-remedy-v1\\quality-copy-v1\\http-cleanup-676-v1\\anyio-winner-handoff-v1\\maintenance-approved-v1\\resolver-only-v1\\native-transport-v3-6c8\\original-deploy-r2-v1\\P5_LOCAL_PROCESS_READONLY_20261113.json": "f0187e0043a3b9cabf63c85ae0b678e01ccf2d71df06e95ffb068741354c4c17"
+  },
+  "actions": [
+    "Read current HANDOFF + exact packet/source review/current20 raw receipt/summary",
+    "Read original host/driver declaration and reproduce four-literal whole-byte inverse statically; no imports or executable probes",
+    "Hash original ten allowlisted public input bytes and receipt metadata; no copies",
+    "Observe Win32_Process only, no process intervention",
+    "Write this evidence and local process census only in same R2 evidence directory"
+  ],
+  "forbidden_actions_performed": {
+    "ssh": false,
+    "copies": false,
+    "tests": false,
+    "installs": false,
+    "release": false,
+    "intent": false,
+    "lock_change": false,
+    "tracked_write": false
+  }
+}

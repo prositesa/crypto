@@ -1,0 +1,25 @@
+{
+  "filter_used": "label=trader.gate.label=DIAG-HUMAN-FIRST18-A",
+  "stdout": "",
+  "source_label_lines": [
+    "    C:/Python314/python.exe -I scripts/linux_gate.py gate --label L2",
+    "* ``gate --label L``  the gate of a task. Three containers run in parallel (each takes one of the",
+    "* ``router-pytest --leg A|B [--label L] [-- args]``  one leg on the router with the same",
+    "* ``router-gate --label L``  both complete legs on the router, one after the other.",
+    "* ``arm64 --label L``  the arm64 spot check, now native on the router: pip check, the VP-08 import",
+    "LABEL_KEY: Final = \"trader.linux-gate\"",
+    "_LABEL_RE: Final = re.compile(r\"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$\")",
+    "        \"--label\", f\"{LABEL_KEY}.key={key}\",",
+    "        args += [\"--label\", f\"{key}={value}\"]",
+    "    if _LABEL_RE.fullmatch(label) is None:",
+    "        raise UsageError(f\"label {label!r} must match {_LABEL_RE.pattern}\")",
+    "    return ((LABEL_KEY, \"1\"), (f\"{LABEL_KEY}.label\", label), (f\"{LABEL_KEY}.step\", step))",
+    "    gate.add_argument(\"--label\", required=True)",
+    "    pytest_parser.add_argument(\"--label\", default=\"adhoc\")",
+    "    tool.add_argument(\"--label\", default=\"adhoc\")",
+    "    arm64.add_argument(\"--label\", required=True)",
+    "    router_pytest.add_argument(\"--label\", default=\"adhoc\")",
+    "    router_gate.add_argument(\"--label\", required=True)",
+    "    run.add_argument(\"--label\", default=\"run\")"
+  ]
+}

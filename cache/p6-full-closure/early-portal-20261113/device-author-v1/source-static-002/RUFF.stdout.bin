@@ -1,0 +1,157 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_dash\_device_files.py:3:1
+   |
+ 1 |   """Linux anchored device-file custody; no HTTP or external-operator authenticator."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import fcntl
+ 6 | | import os
+ 7 | | import stat
+ 8 | | import sys
+ 9 | | import threading
+10 | | from contextlib import contextmanager
+11 | | from dataclasses import asdict, dataclass
+12 | | from pathlib import Path
+13 | | from typing import TYPE_CHECKING, Final, Self
+14 | |
+15 | | from trader_dash._device_state import (
+16 | |     _STATE_BYTES,
+17 | |     _Snapshot,
+18 | |     _State,
+19 | |     _decode,
+20 | |     _encode,
+21 | |     _policy,
+22 | |     _require,
+23 | | )
+24 | | from trader_domain.portal_devices import DevicePolicy
+   | |_____________________________________________________^
+25 |
+26 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+16 |     _STATE_BYTES,
+   -     _Snapshot,
+   -     _State,
+17 |     _decode,
+18 |     _encode,
+19 |     _policy,
+20 |     _require,
+21 +     _Snapshot,
+22 +     _State,
+23 | )
+   |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+   --> src\trader_dash\_device_files.py:101:9
+    |
+ 99 | def _anchors(directory: object) -> tuple[_Anchor, ...]:
+100 |     if not isinstance(directory, Path):
+101 |         raise ValueError("CUSTODY_PATH_REQUIRED")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+102 |     _require(condition=directory.is_absolute() and ".." not in directory.parts)
+103 |     result: list[_Anchor] = []
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_dash\devices.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / from __future__ import annotations
+11 | |
+12 | | import hmac
+13 | | import os
+14 | | import sys
+15 | | from dataclasses import dataclass, field, replace
+16 | | from pathlib import Path
+17 | | from typing import TYPE_CHECKING, Final, Self
+18 | |
+19 | | from trader_dash._device_files import CustodyBusyError as CustodyBusyError
+20 | | from trader_dash._device_files import CustodyHeldError as CustodyHeldError
+21 | | from trader_dash._device_files import _DeviceFiles
+22 | | from trader_dash._device_state import (
+23 | |     _Device,
+24 | |     _Snapshot,
+25 | |     _State,
+26 | |     _csrf_digest,
+27 | |     _digest,
+28 | |     _integer,
+29 | |     _require,
+30 | | )
+31 | | from trader_domain.clock import NS_PER_MS
+32 | | from trader_domain.portal_devices import (
+33 | |     DEFAULT_DEVICE_POLICY,
+34 | |     DEVICE_TOKEN_BYTES,
+35 | |     MAX_MS,
+36 | |     PAIR_CODE_BYTES,
+37 | |     DevicePolicy,
+38 | |     DeviceRecord,
+39 | |     DeviceStatus,
+40 | |     PairOutcome,
+41 | |     admit_new_device,
+42 | |     attempt,
+43 | |     code_digest,
+44 | |     device_status,
+45 | |     device_token_from_bytes,
+46 | |     issue_pairing,
+47 | |     pair_code_from_bytes,
+48 | |     token_digest,
+49 | | )
+   | |_^
+50 |
+51 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+22 | from trader_dash._device_state import (
+23 +     _csrf_digest,
+24 |     _Device,
+   -     _Snapshot,
+   -     _State,
+   -     _csrf_digest,
+25 |     _digest,
+26 |     _integer,
+27 |     _require,
+28 +     _Snapshot,
+29 +     _State,
+30 | )
+   |
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader_dash\devices.py:19:39
+   |
+17 | from typing import TYPE_CHECKING, Final, Self
+18 |
+19 | from trader_dash._device_files import CustodyBusyError as CustodyBusyError
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 | from trader_dash._device_files import CustodyHeldError as CustodyHeldError
+21 | from trader_dash._device_files import _DeviceFiles
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader_dash\devices.py:20:39
+   |
+19 | from trader_dash._device_files import CustodyBusyError as CustodyBusyError
+20 | from trader_dash._device_files import CustodyHeldError as CustodyHeldError
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 | from trader_dash._device_files import _DeviceFiles
+22 | from trader_dash._device_state import (
+   |
+help: Remove import alias
+
+undefined-name: Undefined name `_STATE_NAME`
+   --> src\trader_dash\devices.py:146:34
+    |
+144 |             with self._guard():
+145 |                 if fresh:
+146 |                     self._absent(_STATE_NAME)
+    |                                  ^^^^^^^^^^^
+147 |                     self._commit(None, _State(0, self._policy, None, ()))
+148 |                 else:
+    |
+
+Found 6 errors.
+[*] 2 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

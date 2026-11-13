@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/devices.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_devices.py"
+      ],
+      "exit": 1,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1a0f6330782e79c1e62db6faddb17e6b5673fbcd7132a5cf775ba982440905d1",
+      "tool": "RUFF"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/devices.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_devices.py"
+      ],
+      "exit": 1,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "8eb6bb3293ca4976b4dc3649722c41b051a3af2a8728fe2d1650ce91daa7f149",
+      "tool": "FORMAT"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/devices.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_devices.py"
+      ],
+      "exit": 1,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9fde3ef58cdf066129cc79af5d6855a1f32129cafe3d19968f516ba47abb32a4",
+      "tool": "MYPY"
+    }
+  ],
+  "native_ssh_browser_docker_runs": 0,
+  "next": "Author fixes only measured source/static issues; preserve this first result; Root retains gates/Git/HANDOFF",
+  "source": {
+    "src/trader_dash/__init__.py": {
+      "lines": 8,
+      "sha256": "13cc3ceb4a9efa5a7932d468447b5cd8f5492816105ea0c2bc296b6a648f7fee"
+    },
+    "src/trader_dash/devices.py": {
+      "lines": 798,
+      "sha256": "477f13e515ce703a07700cef3681d819f8efc8a69dfff340cb8096e95d67e9fb"
+    },
+    "tests/unit/dash/test_devices.py": {
+      "lines": 430,
+      "sha256": "f1cad01b93ec0993d7c065ef3047c44fca002b9827a6df7e0bfeb3102296b87b"
+    }
+  },
+  "source_before_after_exact": true,
+  "status": "STATIC_RED_SOURCE_UNCHANGED_TESTS_UNRUN",
+  "tests_run": false,
+  "utc": "2026-11-13T07:06:44.004529+00:00"
+}

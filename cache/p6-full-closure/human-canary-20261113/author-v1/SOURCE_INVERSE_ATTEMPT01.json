@@ -1,0 +1,38 @@
+{
+  "format": "p6.human-canary-source-inverse.v1",
+  "proofs": {
+    "src/trader/sys/service/brain.py": {
+      "all_original_import_bindings_retained": true,
+      "all_original_named_functions_preserved_except": [
+        "BrainService.__init__",
+        "BrainService.close",
+        "BrainService.start",
+        "production_brain"
+      ],
+      "base_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+      "new_sha256": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+      "whole_byte_inverse_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "all_original_import_bindings_retained": true,
+      "all_original_named_functions_preserved_except": [
+        "BrainAdmin.__init__",
+        "BrainAdmin._dispatch"
+      ],
+      "base_sha256": "68b665e0b1be313de31f28fdd921e5970f3ed7a0cd577e3383ba9812eae3a93d",
+      "new_sha256": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+      "whole_byte_inverse_sha256": "68b665e0b1be313de31f28fdd921e5970f3ed7a0cd577e3383ba9812eae3a93d"
+    },
+    "src/trader_domain/brain_ids.py": {
+      "all_original_import_bindings_exact": true,
+      "all_original_named_functions_preserved": true,
+      "base_sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+      "new_sha256": "005cc14d493c913e81123c18c475363be844479ab03bbf79d9fcadb7808469a9",
+      "whole_byte_inverse_sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5"
+    }
+  },
+  "runtime_dependency_unchanged_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+  "scope": "Source proof only; runtime/native/full acceptance UNRUN",
+  "status": "PASS_EXACT_BYTE_AND_AST_INVERSE_SOURCE_ONLY",
+  "utc": "2026-11-13T06:58:10.890850+00:00"
+}

@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-human-canary-first18",
+ "label": "DIAG-HUMAN-FIRST18-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HUMAN-FIRST18-A",
+  "--",
+  "tests/unit/service/test_brain_human_canary.py",
+  "tests/unit/brain/test_canary_scope_ids.py"
+ ],
+ "before": {
+  "utc": "2026-11-13T07:23:07Z",
+  "head": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "tree": "c2a227829bb98ac3dd85817d64b51fc20e5d5c4e",
+  "status_porcelain": [],
+  "tracked_files": 2492,
+  "tracked_index_sha256": "914746d0ac9c149c175d59907bbf9b72c8072c0ffba74db82c88517245a395b3"
+ },
+ "after": {
+  "utc": "2026-11-13T07:24:11Z",
+  "head": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "tree": "c2a227829bb98ac3dd85817d64b51fc20e5d5c4e",
+  "status_porcelain": [],
+  "tracked_files": 2492,
+  "tracked_index_sha256": "914746d0ac9c149c175d59907bbf9b72c8072c0ffba74db82c88517245a395b3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HUMAN-FIRST18-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

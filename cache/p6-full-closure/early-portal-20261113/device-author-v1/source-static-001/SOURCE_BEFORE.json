@@ -1,0 +1,48 @@
+{
+  "compile_ast": "PASS_NO_MODULE_EXECUTION",
+  "literal_parameter_names": [
+    "expiry",
+    "shape",
+    "kind",
+    "stage"
+  ],
+  "literal_selectors": [
+    "tests/unit/dash/test_devices.py::test_actual_private_hash_only_state_and_redacted_immediate_replies",
+    "tests/unit/dash/test_devices.py::test_restart_retains_device_csrf_and_consumed_original_code",
+    "tests/unit/dash/test_devices.py::test_real_code_expires_at_original_ten_minute_boundary",
+    "tests/unit/dash/test_devices.py::test_actual_global_failures_and_lockout_survive_restart_and_reissue",
+    "tests/unit/dash/test_devices.py::test_retained_active_device_cap_refuses_without_eviction_and_consumes_the_code",
+    "tests/unit/dash/test_devices.py::test_each_live_owner_observes_durable_revocation_and_lifecycle_revision",
+    "tests/unit/dash/test_devices.py::test_csrf_is_bound_to_current_device_and_rotation_survives_restart",
+    "tests/unit/dash/test_devices.py::test_lookup_does_not_refresh_idle_but_admitted_seen_is_durable",
+    "tests/unit/dash/test_devices.py::test_real_file_lifecycle_enforces_idle_and_maximum_even_after_activity",
+    "tests/unit/dash/test_devices.py::test_actual_file_lock_refuses_concurrent_consumption_then_recovers_without_reset",
+    "tests/unit/dash/test_devices.py::test_existing_state_refuses_real_unsafe_file_shapes_without_following_or_blocking",
+    "tests/unit/dash/test_devices.py::test_a_symlink_directory_is_refused_before_creating_any_custody_file",
+    "tests/unit/dash/test_devices.py::test_restart_refuses_unsafe_or_incomplete_existing_custody_without_reinitializing",
+    "tests/unit/dash/test_devices.py::test_renamed_root_or_replaced_lock_is_not_the_stores_original_authority",
+    "tests/unit/dash/test_devices.py::test_same_owner_lock_replacement_is_refused_at_later_consumption",
+    "tests/unit/dash/test_devices.py::test_actual_fsync_failure_returns_no_new_credentials_and_latches_hold",
+    "tests/unit/dash/test_devices.py::test_clock_reversal_holds_without_refreshing_a_device",
+    "tests/unit/dash/test_devices.py::test_close_never_closes_a_foreign_descriptor_reused_at_its_old_number",
+    "tests/unit/dash/test_devices.py::test_production_factories_require_actual_portal_uid_before_real_device_path_io",
+    "tests/unit/dash/test_devices.py::test_malformed_possession_is_refused_without_mutating_current_records"
+  ],
+  "reserved_request_absent": true,
+  "runtime_tests": "UNRUN",
+  "source": {
+    "src/trader_dash/__init__.py": {
+      "lines": 8,
+      "sha256": "13cc3ceb4a9efa5a7932d468447b5cd8f5492816105ea0c2bc296b6a648f7fee"
+    },
+    "src/trader_dash/devices.py": {
+      "lines": 798,
+      "sha256": "477f13e515ce703a07700cef3681d819f8efc8a69dfff340cb8096e95d67e9fb"
+    },
+    "tests/unit/dash/test_devices.py": {
+      "lines": 430,
+      "sha256": "f1cad01b93ec0993d7c065ef3047c44fca002b9827a6df7e0bfeb3102296b87b"
+    }
+  },
+  "utc": "2026-11-13T07:06:37.846733+00:00"
+}

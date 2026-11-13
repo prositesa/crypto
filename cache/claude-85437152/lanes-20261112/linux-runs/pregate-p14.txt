@@ -1,0 +1,4 @@
+base origin/main merge-base 449b605f0, HEAD 97aad5dbe, 39 changed files (39 .py)
+PREGATE RED:
+ - guard (lesson 6): tests/unit/learn/test_seq.py:368 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - guard (lesson 6): tests/unit/learn/test_worlds.py:131 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner

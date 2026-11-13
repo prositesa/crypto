@@ -1,0 +1,76 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/devices.py",
+        "src/trader_dash/_device_state.py",
+        "src/trader_dash/_device_files.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_devices.py",
+        "tests/unit/dash/__init__.py"
+      ],
+      "exit": 1,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "770a9656872a7024961844245e35997d755a482b8c05a9c728d64be9571c2eab",
+      "tool": "RUFF"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/devices.py",
+        "src/trader_dash/_device_state.py",
+        "src/trader_dash/_device_files.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_devices.py",
+        "tests/unit/dash/__init__.py"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209",
+      "tool": "FORMAT"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/devices.py",
+        "src/trader_dash/_device_state.py",
+        "src/trader_dash/_device_files.py",
+        "src/trader_dash/__init__.py",
+        "tests/unit/dash/test_devices.py",
+        "tests/unit/dash/__init__.py"
+      ],
+      "exit": 1,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bbbff88b9de4f4e7473cbe00ae7a062e1c883cde7fa6500a9d80a05411822b4f",
+      "tool": "MYPY"
+    }
+  ],
+  "literal_cases": 27,
+  "literal_functions": 20,
+  "native_ssh_docker_runs": 0,
+  "reserved_request_absent": true,
+  "source": {
+    "src/trader_dash/__init__.py": "13cc3ceb4a9efa5a7932d468447b5cd8f5492816105ea0c2bc296b6a648f7fee",
+    "src/trader_dash/_device_files.py": "bb62754e1dc9969a88d2c1be61fbc951533231ee8f9951c95ffce3807d277468",
+    "src/trader_dash/_device_state.py": "0810902b1fe567e02dd64bf566f66c4d9601f098a6e3885e979aefe8aac46f9d",
+    "src/trader_dash/devices.py": "06187eac736c36e21f98f6d19c623885bb9b75e2e5e647d3a6223be5f1a9985a",
+    "tests/unit/dash/__init__.py": "6548449d5189c7024854d06d72825f604455557107a3cced067414bb37f8f1d6",
+    "tests/unit/dash/test_devices.py": "be80a79842553b5c599c3e1a375c8265cc197685b6cb3c1c7b71b64be9432164"
+  },
+  "source_before_after_exact": true,
+  "status": "STATIC_RED_TESTS_UNRUN",
+  "tests_run": false,
+  "utc": "2026-11-13T07:13:51.619949+00:00"
+}

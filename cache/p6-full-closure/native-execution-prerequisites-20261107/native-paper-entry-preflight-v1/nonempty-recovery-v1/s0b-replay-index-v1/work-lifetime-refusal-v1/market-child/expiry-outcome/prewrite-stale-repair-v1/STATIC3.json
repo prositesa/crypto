@@ -1,0 +1,70 @@
+[
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "sha256": "743cfdab4bd32dac50775527857a33320a82d41b0d32a6e35e12a6a2f591b19d"
+  },
+  {
+    "file": "src/trader/store/repos/paper.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "src/trader/store/repos/paper.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "743cfdab4bd32dac50775527857a33320a82d41b0d32a6e35e12a6a2f591b19d"
+  },
+  {
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (53 > 50)\n   --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:947:5\n    |\n946 | @contextmanager\n947 | def _genuine_decision_stale_gates() -> Iterator[\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n948 |     tuple[\n949 |         asyncio.Event,\n    |\n\ntoo-many-statements: Too many statements (55 > 50)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1031:5\n     |\n1031 | def _actual_stale_work_refusal_controls(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1032 |     work: NativePaperWork, monkeypatch: pytest.MonkeyPatch\n1033 | ) -> None:\n     |\n\nunused-function-argument: Unused function argument: `caller`\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1046:50\n     |\n1044 |     calls: list[str] = []\n1045 |\n1046 |     def donated_check(_work: NativePaperWork, *, caller: bool) -> None:\n     |                                                  ^^^^^^\n1047 |         calls.append(\"check\")\n1048 |         raise native_work._NativePaperMetadataStale(_work, current)\n     |\n\ntoo-many-statements: Too many statements (77 > 50)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1104:5\n     |\n1104 | def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1105 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch\n1106 | ) -> None:\n     |\n\ntoo-many-statements: Too many statements (74 > 50)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1109:15\n     |\n1107 |     \"\"\"Removing no-effect normalization closes the real owner at first stale root.\"\"\"\n1108 |\n1109 |     async def scenario() -> None:\n     |               ^^^^^^^^\n1110 |         async with (\n1111 |             read_cases._active_case(initial_inputs, monkeypatch) as active,\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1157:21\n     |\n1155 |                     assert type(result.result) is Stale\n1156 |                     assert result.before is before\n1157 |                     assert result.after is None and result.step is None\n     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1158 |                     assert work._physical_result is result\n1159 |                     assert paper._native_returns.get(work) is result\n     |\nhelp: Break down assertion into multiple parts\n     |\n1156 |                     assert result.before is before\n     -                     assert result.after is None and result.step is None\n1157 +                     assert result.after is None\n1158 +                     assert result.step is None\n1159 |                     assert work._physical_result is result\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1160:21\n     |\n1158 |                     assert work._physical_result is result\n1159 |                     assert paper._native_returns.get(work) is result\n1160 |                     assert work._physical_commit is None and work._accounted_root is None\n     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1161 |                     assert work not in paper._native_commits\n1162 |                     assert await physical_census(case) == census\n     |\nhelp: Break down assertion into multiple parts\n     |\n1159 |                     assert paper._native_returns.get(work) is result\n     -                     assert work._physical_commit is None and work._accounted_root is None\n1160 +                     assert work._physical_commit is None\n1161 +                     assert work._accounted_root is None\n1162 |                     assert work not in paper._native_commits\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:1174:21\n     |\n1172 |                     assert current_work is not work\n1173 |                     assert type(current_result) is PaperDecisionCalculation\n1174 |                     assert current_result.after is not None and current_result.step is not None\n     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1175 |                     receipt = current_work._physical_commit\n1176 |                     assert type(receipt) is native_work.NativePaperPhysicalCommit\n     |\nhelp: Break down assertion into multiple parts\n     |\n1173 |                     assert type(current_result) is PaperDecisionCalculation\n     -                     assert current_result.after is not None and current_result.step is not None\n1174 +                     assert current_result.after is not None\n1175 +                     assert current_result.step is not None\n1176 |                     receipt = current_work._physical_commit\n     |\n\nFound 8 errors.\n[*] 3 fixable with the `--fix` option.\n",
+    "stderr": "",
+    "sha256": "a06e6b83850d13cacd37e16ddb041259b28eda75bc1a23d02d777ef859907027"
+  },
+  {
+    "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sha256": "a06e6b83850d13cacd37e16ddb041259b28eda75bc1a23d02d777ef859907027"
+  }
+]

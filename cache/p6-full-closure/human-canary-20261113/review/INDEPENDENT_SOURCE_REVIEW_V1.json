@@ -1,0 +1,327 @@
+{
+  "schema": "p6-human-canary-independent-bounded-source-review-v1",
+  "reviewer": "Codex /root/p6_acceptance_audit independent of /root/canary_context_author",
+  "utc": "2026-11-13T07:20:16.232801+00:00",
+  "status": "CLOSED0_SOURCE_ONLY_RUNTIME_NATIVE_MERGE_PHASE_ACCEPTANCE_NOT_CLAIMED",
+  "blocking_source_findings": [],
+  "source_commit": "4f2d91de989486edbb0f37651e544666e2cc07c2",
+  "PR": 183,
+  "claim_limit": "One concrete HUMAN TEST producer through original accounted PROBE/CALL_INVOKE. No automatic triggers/backoff/portal or new wire/permission included.",
+  "review_method": "Read immutable seven snapshots and exact live files, actual unchanged source execution chain, effective plan and retained receipts. Independent AST/source hashing only; no product imports, tests, static tool rerun, Git mutation/command, docs/source edits, native/provider/browser/credential/router operation.",
+  "effective_plan": {
+    "path": ".cache/brain-design/PLAN.md",
+    "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "refs": [
+      "B6:878-904",
+      "B7:950-964",
+      "C3/C5/C8/C9/C13:110-120",
+      "B7 HUMAN verbs:451-466"
+    ],
+    "amendment_boundaries": "Current safe Core/runtime/status/installation owners retained. Codex1133/chatgpt fixture is explicit typed DATA; current P8 provider ownership does not manufacture native readiness. Automatic canary scheduling and minimal portal remain separate phase6 prerequisites."
+  },
+  "immutable_inputs": {
+    "author_checkpoint": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\author-v1\\CHECKPOINT_04_FINAL_SOURCE_STATIC.json",
+      "sha256": "f02805a3b6c7a307d16adfa7f92a14131e868deaddc1e22e9509039f0605bb18"
+    },
+    "root_freeze": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\author-v1\\ROOT_SOURCE_FREEZE.json",
+      "sha256": "af06a210798f0bbb3c0d7614b02e6ecdba7d487eb2d15e3d53277edefaa07486",
+      "tree": "c2a227829bb98ac3dd85817d64b51fc20e5d5c4e",
+      "tracked_count": 2492
+    },
+    "seven_sources": {
+      "src/trader/sys/service/brain.py": {
+        "bytes": 24975,
+        "sha256": "d576c84dbc44a7ba359cd568c9ca5bfc1b043a7ddcf0b7def9ab24d0cbb6f79d",
+        "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\FINAL01_brain.py"
+      },
+      "src/trader/sys/service/brain_admin.py": {
+        "bytes": 53346,
+        "sha256": "d6fbc0576d7d0b4bc90faa2f464faeef3e3a1b968da8ba7eb295921202f31d39",
+        "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\FINAL01_brain_admin.py"
+      },
+      "src/trader/sys/service/brain_canary.py": {
+        "bytes": 15351,
+        "sha256": "b74ba3e392b1178530455634aab70427bfa9b6b7c4af265cb04f1c177f712b86",
+        "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\FINAL01_brain_canary.py"
+      },
+      "src/trader_domain/brain_ids.py": {
+        "bytes": 11791,
+        "sha256": "005cc14d493c913e81123c18c475363be844479ab03bbf79d9fcadb7808469a9",
+        "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\FINAL01_brain_ids.py"
+      },
+      "tests/unit/brain/test_canary_scope_ids.py": {
+        "bytes": 1206,
+        "sha256": "3e112ec4e39e06ca7b6081dc034c0c9c822bb65ef71a0809b1de433c5cf905a8",
+        "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\FINAL01_test_canary_scope_ids.py"
+      },
+      "tests/unit/service/canary_status_fixture.py": {
+        "bytes": 10759,
+        "sha256": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+        "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\FINAL01_canary_status_fixture.py"
+      },
+      "tests/unit/service/test_brain_human_canary.py": {
+        "bytes": 11492,
+        "sha256": "59f9ef5f9c501c37774dba1f65d07c58295c10d199c2d6e5cfe43b0d3e4d58ee",
+        "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\human-canary-20261113\\author-v1\\FINAL01_test_brain_human_canary.py"
+      }
+    },
+    "all_seven_worktree_bytes_equal_snapshots_before_after": true,
+    "runtime_dependency_sha256": "e02e247c0523f56e28015b85969418329f2818d9c75091a5d166927d37f555ab",
+    "wire_dependency": {
+      "path": "src/trader_domain/brain_adminwire.py",
+      "sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+      "finding": "Existing AdminWriteV2 TEST, provider/current settings/empty changes; no codec/IPC source change."
+    }
+  },
+  "independent_AST_proof": {
+    "brain.py": {
+      "changed_old_functions": [
+        "BrainService.__init__",
+        "BrainService.start",
+        "BrainService.close",
+        "production_brain"
+      ],
+      "unchanged_old_count": 28,
+      "new_functions": [],
+      "deleted_old_functions": []
+    },
+    "brain_admin.py": {
+      "changed_old_functions": [
+        "BrainAdmin.__init__",
+        "BrainAdmin._dispatch"
+      ],
+      "unchanged_old_count": 54,
+      "new_functions": [
+        "BrainAdmin.bind_canary",
+        "BrainAdmin._test_request"
+      ],
+      "deleted_old_functions": []
+    },
+    "brain_ids.py": {
+      "changed_old_functions": [],
+      "unchanged_old_count": 13,
+      "new_functions": [
+        "canary_scope_id_of"
+      ],
+      "deleted_old_functions": []
+    },
+    "whole_SettingsFile_and_SUPPORTED_AST_exact": true
+  },
+  "author_inverse_proof": {
+    "path": ".cache\\p6-full-closure\\human-canary-20261113\\author-v1\\SOURCE_INVERSE_ATTEMPT01.json",
+    "sha256": "2c6930cc277e2124b3ff6581127124355e2c4c867a2ef12cf3e34722f9c1f4bb",
+    "disposition": "Read and matched reviewed bounded diffs; author whole-byte inverse restores all three BASE byte hashes. Independent old-function AST comparison recorded above. New owner/tests are the explicitly additive source."
+  },
+  "reviewed_execution_contract": [
+    {
+      "id": "HUMAN_AND_SETTINGS_ORDER",
+      "refs": [
+        "src/trader/sys/service/brain_admin.py:91-98",
+        "src/trader/sys/service/brain_admin.py:792-829",
+        "src/trader/sys/service/brain_admin.py:1250-1263",
+        "src/trader/agent/brain/journal.py:131-136"
+      ],
+      "result": "TEST remains outside _SUPPORTED and SettingsFile/materialization AST is unchanged. Existing fresh native codec admits only V2 TEST at new branch; owner/provider/empty changes/current settings digest and prepare all run before actual BRAIN_ADMIN(actor HUMAN,actual active account,shown terms,same before/after setting digest) append. Journal append acknowledgement means fsync. Only after that exact entry is submitted. APPLIED/UNVERIFIED acknowledges the HUMAN trigger, not provider success."
+    },
+    {
+      "id": "CONCRETE_CONSUMPTION_BINDING",
+      "refs": [
+        "src/trader/sys/service/brain_canary.py:52-67",
+        "src/trader/sys/service/brain_canary.py:98-177",
+        "src/trader/sys/service/brain_canary.py:241-279",
+        "src/trader/sys/service/brain_canary.py:281-295"
+      ],
+      "result": "Exact types and original same runtime/files/contexts/producer,journal/Clock,invocation publisher,status/login publishers are rechecked before first settings consumption. Bound defining replay/submit/completed_status/check/produce/publish_invocation/SettingsFile operations reject instance shadows or changed defining function; direct class calls avoid instance callbacks. Actual current installation,session,completed native STATUS and eligible state remain required; no ready boolean/DTO substitutes."
+    },
+    {
+      "id": "HUMAN_ACCOUNT_AND_MODEL",
+      "refs": [
+        "src/trader/sys/service/brain_canary.py:247-279",
+        "src/trader/agent/brain/accounts.py:490-518",
+        "src/trader/agent/brain/runtime.py:1960-1989"
+      ],
+      "result": "SettingsFile preview must equal actual runtime policy/models; disabled policy refuses before model/account dispatch. Target comes only from existing HUMAN AccountBook.current and configured forecaster model matching actual current spec. No account rotation/default model/spec fallback or catalog/tree approval is added. Re-prepare after HUMAN append keeps the original entry bound to current account and setting digest."
+    },
+    {
+      "id": "NONCE_ID_AND_DEADLINE",
+      "refs": [
+        "src/trader_domain/brain_ids.py:154-170",
+        "src/trader/sys/service/brain_canary.py:275-279",
+        "src/trader/sys/service/brain_canary.py:296-319"
+      ],
+      "result": "Scope derives lowercase actual durable HUMAN record hash and PROBE discriminator, preserving existing deterministic ID scheme; request ID derives scope/role/provider/attempt0. Existing cyc_ field has no exchange-boundary or fake CYCLE_STARTED claim. Echo16 random bytes=>32hex is independent of identity. Current HUMAN forecast deadline is positive, capped300s cloud ceiling; MAX_INT64 overflow is refused. Original native role/profile/remaining window limits still apply; no model request in development."
+    },
+    {
+      "id": "ORIGINAL_ACCOUNTING_AND_PACING",
+      "refs": [
+        "src/trader/sys/service/brain_canary.py:317-323",
+        "src/trader/agent/brain/runtime.py:1930-1953",
+        "src/trader/agent/brain/runtime.py:1960-2048",
+        "src/trader/agent/brain/runtime.py:2080-2157",
+        "src/trader/agent/brain/budget.py:340-419",
+        "src/trader/agent/brain/budget.py:423-445"
+      ],
+      "result": "Actual original BrainRuntime.submit queues original PROBE with explicit InvocationIntent.probe. Original _prepare/context/model/prompt checks and budget.reserve remain before AI_DISPATCH/AI_INVOCATION/native context publication and CALL_INVOKE. Enabled,QUOTA,provider windows,min_gap,slot limits,ramp ledger remain original. Human trigger can be accepted/queued before budget refusal/defer; it is not a debit/grant/provider result. No retry/refund/cap reset/alternate runner path exists in this new owner."
+    },
+    {
+      "id": "FUTURE_AND_NATIVE_DEBT",
+      "refs": [
+        "src/trader/sys/service/brain_canary.py:80-95",
+        "src/trader/sys/service/brain_canary.py:179-239",
+        "src/trader/agent/brain/runtime.py:2154-2157",
+        "src/trader/agent/brain/runtime.py:2203-2207",
+        "src/trader/agent/brain/runtime.py:2472-2518"
+      ],
+      "result": "One local issued index per provider. Pending/queued original IDs refuse before any local retirement, so Future done/cancel/error cannot erase uncertain delivery debit. Unique matching original dispatch/call provider/account/model/deadline is checked. Local index retires only after actual completion,undispatched terminal Future,or original deadline after runtime debt no longer pending/queued. It never removes a runtime debit,refunds,cancels a native process,declares a slot retired or substitutes cleanup proof. Callback only retains its exact Future outcome/error and captures no native owner/journal."
+    },
+    {
+      "id": "SERVICE_LIFECYCLE_AND_DEFAULT_FACTORY",
+      "refs": [
+        "src/trader/sys/service/brain.py:325-358",
+        "src/trader/sys/service/brain.py:428-495",
+        "src/trader/sys/service/brain.py:518-586"
+      ],
+      "result": "Actual production_brain constructs exactly one real producer,publisher,SettingsFile,Admin and HumanCanaryOwner; binds owner to Admin and service before listener start. Owner starts after runtime.start and before BrainServer.start. Service.close synchronously closes owner admission before first await,then original component shutdown persists. This is real default source wiring, but current production UID/installation/native factory/lifecycle acceptance is unmeasured here."
+    },
+    {
+      "id": "FAILURE_MASKS",
+      "refs": [
+        "src/trader/sys/service/brain_admin.py:133-145",
+        "src/trader/sys/service/brain_admin.py:802-814",
+        "src/trader/sys/service/brain_admin.py:1265-1287",
+        "src/trader/sys/service/brain_canary.py:269-274",
+        "src/trader/agent/brain/runtime.py:1421-1431"
+      ],
+      "result": "New mapping is explicit known RuntimeRefused reasons only; unknown codes re-raise into existing Admin handler. New owner catches only original CLI_ERROR cooldown as busy; other BudgetRefused reasons propagate. Existing Config/Value/Type/OSError/Settings/Journal handling is unchanged; source/IO uncertainty still returns existing refusal/latches runtime admission. _consume retains actual exception instead of inventing failure/success or cleanup. No new broad suppressor."
+    }
+  ],
+  "controls_source_review": {
+    "selectors_and_literal_cases": [
+      {
+        "file": "FINAL01_test_brain_human_canary.py",
+        "function": "test_human_test_reaches_one_original_accounted_codex_probe",
+        "cases": 2,
+        "parametrize_names": [
+          "correct"
+        ]
+      },
+      {
+        "file": "FINAL01_test_brain_human_canary.py",
+        "function": "test_missing_human_test_prerequisites_never_append_a_trigger_or_send_work",
+        "cases": 5,
+        "parametrize_names": [
+          "blocked"
+        ]
+      },
+      {
+        "file": "FINAL01_test_brain_human_canary.py",
+        "function": "test_busy_and_close_preserve_the_original_dispatched_debit_without_refund",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "file": "FINAL01_test_brain_human_canary.py",
+        "function": "test_failed_future_does_not_retire_original_uncertain_delivery_debt",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "file": "FINAL01_test_brain_human_canary.py",
+        "function": "test_changed_defining_producer_operation_is_refused_before_human_trigger",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "file": "FINAL01_test_canary_scope_ids.py",
+        "function": "test_same_durable_human_trigger_replays_the_same_nonmarket_scope_and_request",
+        "cases": 1,
+        "parametrize_names": []
+      },
+      {
+        "file": "FINAL01_test_canary_scope_ids.py",
+        "function": "test_canary_scope_requires_an_actual_lowercase_record_digest",
+        "cases": 7,
+        "parametrize_names": [
+          "bad"
+        ]
+      }
+    ],
+    "total_literal_cases": 18,
+    "reserved_request_parametrize_absent": true,
+    "runtime_status": "UNRUN at frozen author/root receipt; reviewer executes no tests or claims concurrent Root gate result",
+    "actual_causal_chain": "Fixture uses actual Journal/SettingsFile/Admin add/activate/enable/STATUS file publication/ACCOUNT_CHECK/report/DONE/current native metadata data/publisher/explicit invocation and original queue. It asserts HUMAN<DISPATCH<INVOCATION,original accounting/future consumed/no extra send, strict correct/wrong echo,unavailable/stale/status/closed,busy+close,uncertain delivery and producer-shadow refusal/restored positive. Fixture does not insert _canaries or fabricate completed STATUS receipt.",
+    "explicit_fixture_scope": "Codex UID1133,chatgpt signed-in report,synthetic hello/tree/channel/context identity are declared input DATA, not real kernel authentication/official CLI/native installation/Root approval. Test files override nothing in global production settings; min_gap0 and rampfalse are explicit fixture HUMAN rows only."
+  },
+  "nonblocking_qualification_notes": [
+    {
+      "id": "MODEL_PARAMETER_MASKED_BY_DISABLED_PROVIDER",
+      "refs": [
+        "tests/unit/service/canary_status_fixture.py:107-111",
+        "tests/unit/service/canary_status_fixture.py:198-215",
+        "tests/unit/service/test_brain_human_canary.py:113-154"
+      ],
+      "finding": "blocked=model omits configured model, then fixture enable correctly refuses MODEL_REQUIRED; owner sees provider still disabled and test expects ACCOUNT_REFUSED. This is a valid disabled-provider/no-trigger control, not measurement of CONFIGURED_MODEL_REQUIRED on an enabled coherent source. Keep this distinction in results; do not relabel the oracle as a dedicated model-guard failure."
+    },
+    {
+      "id": "PACING_AND_QUOTA_NOT_PROVEN_BY18_ALONE",
+      "refs": [
+        "tests/unit/service/canary_status_fixture.py:107-111",
+        "tests/unit/service/test_brain_human_canary.py:67-68",
+        "src/trader/agent/brain/budget.py:340-445"
+      ],
+      "finding": "Fixture min_gap0/rampfalse enables one deterministic accounted probe; these18 do not measure the production min-gap,window,QUOTA/ramp denial paths. Source chain preserves original reserve with no bypass. Reuse unchanged budget/runtime tests only after input qualification; current HUMAN integration and affected service scopes still require Root Linux receipts."
+    },
+    {
+      "id": "NATIVE_AND_DEFAULT_RUNTIME_NOT_SOURCE_PROOF",
+      "finding": "Production source actually wires owner;18 offline controls do not prove CoreUID1001,official provider UID1133 peer auth,current installation,protected process/context transport,lifecycle/default factory,image roles/RO/native release or phase6 E2E. No provider requests were executed."
+    }
+  ],
+  "retained_evidence": {
+    "author_static": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\author-v1\\STATIC_ROUND05.json",
+      "sha256": "2cb94abf7146d0ed70b8595c24f339354d13783876d5768f5dc187f49fa5bf4c",
+      "raw_stream_hashes_verified": true,
+      "result": "Reported static7 Ruff/format/Mypy PASS only; reviewer does not rerun or cite as runtime/native acceptance"
+    },
+    "author_failures": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\author-v1\\RETAINED_AUTHOR_FAILURES.json",
+      "sha256": "0f58685cd41aecd5c18bc3b22d3cc852de7d86b45ea60213cc8d1eba91d89151",
+      "meaning": "WIP wrong API/initial Ruff/Mypy/helper/API-name errors retained; no actual runtime RED was claimed. Original capture driver exit0 despite Ruff subject nonzero is honestly preserved and later fixed; no readiness/dependent effect inferred."
+    },
+    "root_freeze_preparation_refusal": {
+      "path": ".cache\\p6-full-closure\\human-canary-20261113\\author-v1\\ROOT_FREEZE_PREPARATION_REFUSAL.json",
+      "sha256": "0794f69548949072941d029f80041317e66ed672109e237a6aa15b383866d45d",
+      "meaning": "KeyError source vs sources before any source/doc/Git write retained."
+    },
+    "parent_current_affected": {
+      "path": ".cache\\p6-full-closure\\canary-context-current-20261113\\current-affected-actual\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "0f276775d0e3dfbeb2e5d083aba23ea2a00cc8d16a230d809ae621453eed400f",
+      "raw_sha256": {
+        "receipt.json": "4ae85650a728aeb8def7155c1db16a655a40af7826c03a2c138897c0f1cf5df4",
+        "summary.json": "ce306c339beef6c66c2ec25c6ee87eff2919ec6e116b19156c728ea1b62892d5",
+        "pytest-A.log": "1fd6cca8c7028458cef7e70e87ca8a3d977acb8903e751fb4f91501a17de494c",
+        "OUTER_RESULT.json": "d057d11e2a0ad66c644000b7905c163a6f9055ec9f270286f4d365ed3dcbce68"
+      },
+      "raw_four_hashes_verified": true,
+      "source_head": "39018634e7c2e29489bbeeec6dab952ed214f5ed",
+      "outcomes": {
+        "passed": 3120
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "meaning": "Actual original complete affected17 Linux A3120/0other,CLEAN,all2488 public+metadata source-held. This exact runtimee02 prerequisite evidence is consumed/reused; does not cover seven changed PR183 source/test inputs. No prior0337946d review rerun."
+    },
+    "parent_baselines": [
+      "1c2b0017d4208039b2bf270fa4e4d50b0b7efff6934827da069fc0d17c141986",
+      "7a186e052369169785798d5d6681530a85a7ce706bdd845967a05c7b276c2636"
+    ]
+  },
+  "remaining_acceptance": [
+    "Root current pre-gate/new18 and complete actual affected Linux scope on frozen PR183 source; no focused pass upgrades phase",
+    "Exact upstream dependency/input qualification and integrated final train gates,required native/current source/UID/roles/installation/process/default/lifecycle checks",
+    "Automatic STATUS/version/quota/idle canary triggers/backoff and actual minimal portal remain separate open capabilities",
+    "One final integrated batch review/verified merges and governed release/deployment/shared HANDOFF-memory completion before Phase6 closes"
+  ],
+  "phase6_closed": false
+}

@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-13T06:51:30.587961+00:00",
+  "owner": "/root/postcommit_controls",
+  "parent": "/root",
+  "status": "CACHE_ONLY_SOURCE_PREPARATION_RUNTIME_UNRUN",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+  "source_head": "024f49834fdba3cef085e270df658dd1f81f6265",
+  "scope": {
+    "native_paper": "src/trader/risk/native_paper.py",
+    "paper": "src/trader/store/repos/paper.py",
+    "paper_runtime": "src/trader/sys/service/paper_runtime.py",
+    "primary_effect_receiver": "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  },
+  "before": {
+    "src/trader/risk/native_paper.py": "ced90d0429681f88eb77c14fe7bc4a2ac07f7535c684bbb2ecae410f97449adc",
+    "src/trader/store/repos/paper.py": "479b805d3d21e579022671ce3e187bf6e63598f13cd3a0df3fe4751785cbfabe",
+    "src/trader/sys/service/paper_runtime.py": "fa5af41d0d9256d22bacf8e88e79293a3a33f004885265f551f886ebdc0a47b3",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "188e4155132fd08af1e4142719892f2b5dc62039a5ac14b9378a1d38724aac6b"
+  },
+  "failure": "../DIAG-NOOP-AB579-A/OUTER_RESULT.json",
+  "constraints": [
+    "strict write/root/custody/Task/deadline guards remain",
+    "actual original owned Writer no-effect return only",
+    "no FULL/receipt/accounted normalization",
+    "no new retries/deadlines",
+    "no physical/Git/docs/native/Windows-product execution"
+  ],
+  "actions": [
+    {
+      "action": "initial nested original snapshot",
+      "result": "REFUSED before source copy",
+      "error": "WinError206 at normal path >260 characters",
+      "correction": "same existing E, flattened names + extended path; no originals lost"
+    }
+  ]
+}

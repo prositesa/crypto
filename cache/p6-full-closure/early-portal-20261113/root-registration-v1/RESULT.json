@@ -1,0 +1,28 @@
+{
+  "utc": "2026-11-13T07:30:51.660316+00:00",
+  "files_before": {
+    "tests/architecture/rules/scope_portal.py": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+    "tests/architecture/test_tripwires.py": "0dc774a8ab9c4df4ce2cb1b56cb4c07485469bb1adc858a96e9cc5ae01d38aca"
+  },
+  "files_after": {
+    "tests/architecture/rules/scope_portal.py": "db66f5bc6a2ce2b909908d503013575ab5714e921f2968262b0f3f5dc12b00e4",
+    "tests/architecture/test_tripwires.py": "0dc774a8ab9c4df4ce2cb1b56cb4c07485469bb1adc858a96e9cc5ae01d38aca"
+  },
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 1,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "4f93c8db8ce5bfff6c1e57857124688137cf36fcdedc1e4b166347474b85fce1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "status": "STOPPED_ON_FIRST_STATIC_REFUSAL",
+  "no_product_test_run": true
+}

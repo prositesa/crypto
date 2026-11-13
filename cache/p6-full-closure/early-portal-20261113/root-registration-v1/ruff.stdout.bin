@@ -1,0 +1,37 @@
+yoda-conditions: [*] Yoda condition detected
+    --> tests\architecture\test_tripwires.py:1252:12
+     |
+1251 | def test_the_early_portal_opens_only_its_own_package_and_names_both_plans() -> None:
+1252 |     assert EARLY_PORTAL_PACKAGES == {"trader_dash"}
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1253 |     assert EARLY_PORTAL_PACKAGES.isdisjoint(BEFORE_EARLY_PORTAL_PACKAGES)
+1254 |     assert EARLY_PORTAL_PACKAGES <= set(_packages())
+     |
+help: Rewrite as `{"trader_dash"} == EARLY_PORTAL_PACKAGES`
+     |
+1251 | def test_the_early_portal_opens_only_its_own_package_and_names_both_plans() -> None:
+     -     assert EARLY_PORTAL_PACKAGES == {"trader_dash"}
+1252 +     assert {"trader_dash"} == EARLY_PORTAL_PACKAGES
+1253 |     assert EARLY_PORTAL_PACKAGES.isdisjoint(BEFORE_EARLY_PORTAL_PACKAGES)
+     |
+
+yoda-conditions: [*] Yoda condition detected
+    --> tests\architecture\test_tripwires.py:1254:12
+     |
+1252 |     assert EARLY_PORTAL_PACKAGES == {"trader_dash"}
+1253 |     assert EARLY_PORTAL_PACKAGES.isdisjoint(BEFORE_EARLY_PORTAL_PACKAGES)
+1254 |     assert EARLY_PORTAL_PACKAGES <= set(_packages())
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1255 |     assert all(_may_hold_code(name) for name in EARLY_PORTAL_PACKAGES)
+1256 |     text = (SRC_ROOT / "trader_dash" / "__init__.py").read_text(encoding="utf-8")
+     |
+help: Rewrite as `set(_packages()) >= EARLY_PORTAL_PACKAGES`
+     |
+1253 |     assert EARLY_PORTAL_PACKAGES.isdisjoint(BEFORE_EARLY_PORTAL_PACKAGES)
+     -     assert EARLY_PORTAL_PACKAGES <= set(_packages())
+1254 +     assert set(_packages()) >= EARLY_PORTAL_PACKAGES
+1255 |     assert all(_may_hold_code(name) for name in EARLY_PORTAL_PACKAGES)
+     |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

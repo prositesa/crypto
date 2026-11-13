@@ -1,0 +1,19 @@
+{
+  "status": "CACHE_ONLY_SOURCE_REPAIR_CLAIM_BEFORE_PHYSICAL_EDIT",
+  "owner": "Root01a1d35d / postcommit_controls",
+  "actual_failure_sha256": "1f993dd58b8408ab03fa3f5c0433f205e6683bc5f2c46d0b50bd84ceb96b682d",
+  "paths": [
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "contract": "Existing RiskEngine+native commit Stale/recollection protocol; no new retry/budget/policy. Correctly refuse outdated decision BEFORE any write without falsely claiming fatal physical debt; actual owned Writer no-FULL result and exact registered no-effect completion may retire. Preserve every owner/Task/custody failure, existing prewrite Root guard, all actual write paths and postFULL/unknown failure semantics.",
+  "prohibitions": [
+    "No exception-string catch or broad InvalidCommit normalization",
+    "No fake actual-Writer/physical receipt",
+    "No caller donated Stale DATA/flag can make prewrite check accept outdated work",
+    "No physical edits until Root review/release"
+  ],
+  "remaining": "Cache candidate+causal source/currentness controls, independent review, current frozen Linux/native/final qualification"
+}

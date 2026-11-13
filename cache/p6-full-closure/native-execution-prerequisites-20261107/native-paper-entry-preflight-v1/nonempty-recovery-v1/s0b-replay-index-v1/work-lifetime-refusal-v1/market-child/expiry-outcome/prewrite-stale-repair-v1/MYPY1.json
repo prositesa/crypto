@@ -1,0 +1,35 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--no-incremental",
+    "--shadow-file",
+    "src/trader/risk/native_paper.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\candidate_native_paper.py",
+    "--shadow-file",
+    "src/trader/store/repos/paper.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\candidate_paper.py",
+    "--shadow-file",
+    "src/trader/sys/service/paper_runtime.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\candidate_paper_runtime.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/sys/service/paper_runtime.py"
+  ],
+  "exit": 1,
+  "stdout": "src\\trader\\store\\repos\\paper.py:2370: error: Name \"calculated\" already defined on line 2360  [no-redef]\r\nsrc\\trader\\store\\repos\\paper.py:2410: error: Incompatible types in assignment (expression has type \"PaperStateCalculation\", variable has type \"PaperDecisionCalculation\")  [assignment]\r\nsrc\\trader\\store\\repos\\paper.py:2417: error: Incompatible types in assignment (expression has type \"PaperEntryCalculation\", variable has type \"PaperDecisionCalculation\")  [assignment]\r\nFound 3 errors in 1 file (checked 3 source files)\r\n",
+  "stderr": "",
+  "before": {
+    "native_paper": "377b4cb54cde17e2a392af2b7c35daa59a71dbab8790d4df71cfb492e804187e",
+    "paper": "0cc514047a667a570c50f063429cc2031c2a4194ab4232803c4da36bef03eff2",
+    "paper_runtime": "7a017bc9482e4c31e2db5db875dec358542e41ee07660277369c5c71ecbaa2b2"
+  },
+  "after": {
+    "native_paper": "377b4cb54cde17e2a392af2b7c35daa59a71dbab8790d4df71cfb492e804187e",
+    "paper": "0cc514047a667a570c50f063429cc2031c2a4194ab4232803c4da36bef03eff2",
+    "paper_runtime": "7a017bc9482e4c31e2db5db875dec358542e41ee07660277369c5c71ecbaa2b2"
+  },
+  "identity": true,
+  "runtime": "UNRUN"
+}

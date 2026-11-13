@@ -1,0 +1,244 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> src\trader_dash\devices.py:24:29
+   |
+22 | import sys
+23 | import threading
+24 | from collections.abc import Callable, Iterator
+   |                             ^^^^^^^^
+25 | from contextlib import contextmanager
+26 | from dataclasses import asdict, dataclass, field, replace
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> src\trader_dash\devices.py:24:39
+   |
+22 | import sys
+23 | import threading
+24 | from collections.abc import Callable, Iterator
+   |                                       ^^^^^^^^
+25 | from contextlib import contextmanager
+26 | from dataclasses import asdict, dataclass, field, replace
+   |
+help: Move into type-checking block
+
+error-suffix-on-exception-name: Exception name `CustodyHeld` should be named with an Error suffix
+  --> src\trader_dash\devices.py:90:7
+   |
+90 | class CustodyHeld(RuntimeError):
+   |       ^^^^^^^^^^^
+91 |     """No custody/authentication result may be used; error text has no raw material."""
+   |
+
+error-suffix-on-exception-name: Exception name `PairingRefused` should be named with an Error suffix
+  --> src\trader_dash\devices.py:98:7
+   |
+98 | class PairingRefused(RuntimeError):
+   |       ^^^^^^^^^^^^^^
+99 |     """A retained-kernel refusal, or no issued code; never the presented code."""
+   |
+
+error-suffix-on-exception-name: Exception name `DeviceLimitRefused` should be named with an Error suffix
+   --> src\trader_dash\devices.py:106:7
+    |
+106 | class DeviceLimitRefused(RuntimeError):
+    |       ^^^^^^^^^^^^^^^^^^
+107 |     """The retained admission cap refused a device; no existing device was evicted."""
+    |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src\trader_dash\devices.py:154:14
+    |
+154 | def _require(condition: bool) -> None:
+    |              ^^^^^^^^^
+155 |     if not condition:
+156 |         raise ValueError("CUSTODY_INVARIANT")
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_dash\devices.py:231:101
+    |
+229 |     devices = tuple(_device(value) for value in cast("list[object]", values))
+230 |     _require(len({device.record.token_digest for device in devices}) == len(devices))
+231 |     return _State(_integer(row["revision"]), _policy(row["policy"]), _pairing(row["pairing"]), devices)
+    |                                                                                                     ^^^
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_dash\devices.py:282:101
+    |
+281 | def _anchors(directory: Path) -> tuple[_Anchor, ...]:
+282 |     _require(isinstance(directory, Path) and directory.is_absolute() and ".." not in directory.parts)
+    |                                                                                                     ^
+283 |     result: list[_Anchor] = []
+284 |     descriptors: list[int] = []
+    |
+
+private-member-access: Private member accessed: `_guard`
+   --> src\trader_dash\devices.py:428:18
+    |
+426 |         store = cls._owned(directory, clock, policy, random_bytes, create_lock=True)
+427 |         try:
+428 |             with store._guard():
+    |                  ^^^^^^^^^^^^
+429 |                 store._absent(_STATE_NAME)
+430 |                 store._commit(None, _State(0, store._policy, None, ()))
+    |
+
+private-member-access: Private member accessed: `_absent`
+   --> src\trader_dash\devices.py:429:17
+    |
+427 |         try:
+428 |             with store._guard():
+429 |                 store._absent(_STATE_NAME)
+    |                 ^^^^^^^^^^^^^
+430 |                 store._commit(None, _State(0, store._policy, None, ()))
+431 |             return store
+    |
+
+private-member-access: Private member accessed: `_commit`
+   --> src\trader_dash\devices.py:430:17
+    |
+428 |             with store._guard():
+429 |                 store._absent(_STATE_NAME)
+430 |                 store._commit(None, _State(0, store._policy, None, ()))
+    |                 ^^^^^^^^^^^^^
+431 |             return store
+432 |         except BaseException as error:
+    |
+
+private-member-access: Private member accessed: `_policy`
+   --> src\trader_dash\devices.py:430:47
+    |
+428 |             with store._guard():
+429 |                 store._absent(_STATE_NAME)
+430 |                 store._commit(None, _State(0, store._policy, None, ()))
+    |                                               ^^^^^^^^^^^^^
+431 |             return store
+432 |         except BaseException as error:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader_dash\devices.py:431:13
+    |
+429 |                 store._absent(_STATE_NAME)
+430 |                 store._commit(None, _State(0, store._policy, None, ()))
+431 |             return store
+    |             ^^^^^^^^^^^^
+432 |         except BaseException as error:
+433 |             store._close_after_error(error)
+    |
+
+private-member-access: Private member accessed: `_close_after_error`
+   --> src\trader_dash\devices.py:433:13
+    |
+431 |             return store
+432 |         except BaseException as error:
+433 |             store._close_after_error(error)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^
+434 |             raise
+    |
+
+private-member-access: Private member accessed: `_guard`
+   --> src\trader_dash\devices.py:448:18
+    |
+446 |         store = cls._owned(directory, clock, policy, random_bytes, create_lock=False)
+447 |         try:
+448 |             with store._guard():
+    |                  ^^^^^^^^^^^^
+449 |                 store._load()
+450 |             return store
+    |
+
+private-member-access: Private member accessed: `_load`
+   --> src\trader_dash\devices.py:449:17
+    |
+447 |         try:
+448 |             with store._guard():
+449 |                 store._load()
+    |                 ^^^^^^^^^^^
+450 |             return store
+451 |         except BaseException as error:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader_dash\devices.py:450:13
+    |
+448 |             with store._guard():
+449 |                 store._load()
+450 |             return store
+    |             ^^^^^^^^^^^^
+451 |         except BaseException as error:
+452 |             store._close_after_error(error)
+    |
+
+private-member-access: Private member accessed: `_close_after_error`
+   --> src\trader_dash\devices.py:452:13
+    |
+450 |             return store
+451 |         except BaseException as error:
+452 |             store._close_after_error(error)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^
+453 |             raise
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_dash\devices.py:684:101
+    |
+682 |             record = replace(found.record, last_seen_ms=now)
+683 |             changed = replace(found, record=record)
+684 |             devices = tuple(changed if device is found else device for device in snapshot.state.devices)
+    |                                                                                                     ^^^^
+685 |             self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
+686 |             return record
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_dash\devices.py:701:101
+    |
+699 |             csrf = device_token_from_bytes(self._random(DEVICE_TOKEN_BYTES))
+700 |             changed = replace(found, csrf_digest=_csrf_digest(csrf))
+701 |             devices = tuple(changed if device is found else device for device in snapshot.state.devices)
+    |                                                                                                     ^^^^
+702 |             self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
+703 |             return csrf
+    |
+
+non-self-return-type: `__enter__` methods in classes like `DeviceCustody` usually return `self` at runtime
+   --> src\trader_dash\devices.py:760:9
+    |
+758 |             original.add_note("CUSTODY_CLOSE_HOLD")
+759 |
+760 |     def __enter__(self) -> DeviceCustody:
+    |         ^^^^^^^^^
+761 |         self._current()
+762 |         return self
+    |
+help: Use `Self` as return type
+
+implicit-namespace-package: File `tests\unit\dash\test_devices.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\dash\test_devices.py:1:1
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\dash\test_devices.py:366:101
+    |
+364 |     def fail_selected(descriptor: int) -> None:
+365 |         info = os.fstat(descriptor)
+366 |         selected = stat.S_ISREG(info.st_mode) if stage == "temporary" else stat.S_ISDIR(info.st_mode)
+    |                                                                                                     ^
+367 |         if selected:
+368 |             raise OSError("synthetic fsync failure DATA")
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\dash\test_devices.py:394:101
+    |
+392 | ) -> None:
+393 |     store = DeviceCustody.create_owned(custody_root, clock)
+394 |     descriptor = os.open(tmp_path / "foreign-descriptor-DATA", os.O_RDWR | os.O_CREAT | os.O_EXCL, PRIVATE_FILE)
+    |                                                                                                     ^^^^^^^^^^^^
+395 |     reused = store._lock
+396 |     try:
+    |
+
+Found 24 errors.
+No fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

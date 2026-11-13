@@ -1,0 +1,41 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--no-incremental",
+    "--shadow-file",
+    "src/trader/risk/native_paper.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\candidate_native_paper.py",
+    "--shadow-file",
+    "src/trader/store/repos/paper.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\candidate_paper.py",
+    "--shadow-file",
+    "src/trader/sys/service/paper_runtime.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\candidate_paper_runtime.py",
+    "--shadow-file",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\candidate_primary_effect_receiver.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "exit": 0,
+  "stdout": "Success: no issues found in 4 source files\r\n",
+  "stderr": "",
+  "before": {
+    "native_paper": "377b4cb54cde17e2a392af2b7c35daa59a71dbab8790d4df71cfb492e804187e",
+    "paper": "743cfdab4bd32dac50775527857a33320a82d41b0d32a6e35e12a6a2f591b19d",
+    "paper_runtime": "7a017bc9482e4c31e2db5db875dec358542e41ee07660277369c5c71ecbaa2b2",
+    "primary_effect_receiver": "44414d11cfe0a615f773b45133293d59d62a09ce1a0e0b7e1207dca73e5e0cdf"
+  },
+  "after": {
+    "native_paper": "377b4cb54cde17e2a392af2b7c35daa59a71dbab8790d4df71cfb492e804187e",
+    "paper": "743cfdab4bd32dac50775527857a33320a82d41b0d32a6e35e12a6a2f591b19d",
+    "paper_runtime": "7a017bc9482e4c31e2db5db875dec358542e41ee07660277369c5c71ecbaa2b2",
+    "primary_effect_receiver": "44414d11cfe0a615f773b45133293d59d62a09ce1a0e0b7e1207dca73e5e0cdf"
+  },
+  "identity": true,
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,46 @@
+{
+  "original_lifetime_Task_deadlines_and_postFULL_clock_market_checks_preserved": true,
+  "original_strict_Root_predicate_preserved": true,
+  "strict_check_has_no_Return": true,
+  "original_physical_and_calculation_nodes_unchanged": {
+    "prepare_native_paper_decision": true,
+    "prepare_native_paper_expiry": true,
+    "prepare_native_paper_states": true,
+    "prepare_native_paper_entry": true,
+    "NativePaperRiskRepository._account_physical": true,
+    "NativePaperRiskRepository._account_journal_physical": true,
+    "NativePaperRiskRepository._retire_accounted_work": true,
+    "NativePaperRiskRepository.expire_due_async": true
+  },
+  "original_Store_custody_receipt_retirement_nodes_unchanged": {
+    "_current_native_work": true,
+    "_verify_native_commit": true,
+    "_retire_native_commit": true,
+    "_publish_native_journal": true,
+    "_publish_native_system": true,
+    "_capture_native_work": true
+  },
+  "original_Writer_FULL_body_and_transaction_write_guard_unchanged": true,
+  "actual_return_registry_before_result_field_getters": true,
+  "pregetter_original_issued_before_new_helpers": {
+    "check": true,
+    "check_prewrite": true,
+    "stale_decision": true,
+    "check_returned": true
+  },
+  "old_test_nodes_preserved_except_exact_diagnostic_owner_operand": true,
+  "new_selectors": [
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision"
+  ],
+  "literal_parametrize_reserved_request_check": "PASS_AST_ONLY",
+  "physical_source_untouched": {
+    "src/trader/risk/native_paper.py": true,
+    "src/trader/store/repos/paper.py": true,
+    "src/trader/sys/service/paper_runtime.py": true,
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": true
+  },
+  "patch_sha256": "a06fc7056c67725eb8a68d0deb7402ea6593b5f20aff17b51d48a2076522a48a",
+  "source_freeze_sha256": "25a7df4476a640583d51f2e8e510a421e330bd22f52250099b3b3b57af68c55e",
+  "at": "2026-11-13T07:15:08.661269+00:00",
+  "status": "STATIC_SOURCE_PROOF_ONLY_RUNTIME_UNRUN"
+}

@@ -1,0 +1,11 @@
+--- paper_runtime
++++ paper_runtime
+@@ -773,7 +773,7 @@
+                 ),
+                 work=work,
+             )
+-            work.check(caller=True)
++            work.check_returned(result, caller=True)
+             if not isinstance(
+                 result,
+                 PaperDecisionCalculation

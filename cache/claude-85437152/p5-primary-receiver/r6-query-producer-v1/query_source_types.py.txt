@@ -54,6 +54,8 @@ class _PrimaryKey:
     task: asyncio.Task[object] | None = None
     state: Literal["NEW", "READING", "WRITING", "VERIFIED", "HELD", "FAULTED"] = "NEW"
     resources: AsyncExitStack = field(default_factory=AsyncExitStack)
+    resources_started: bool = False
+    resources_closed: bool = False
     root: object | None = None
     machine: NativePaperMachineSnapshot | None = None
     served: PaperSaved | None = None

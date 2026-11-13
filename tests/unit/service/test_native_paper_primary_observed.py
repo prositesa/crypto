@@ -744,10 +744,13 @@ async def _prepare_original_primary_for_source_error(
     original = actual.original
     case = original.active.case
     deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
-    intake = await original.intake.evaluate(
-        original.intent,
-        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-    )
+    from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics  # noqa: PLC0415 -- Runtime-only reverse test dependency; existing diagnostic only.
+
+    with diagnostics._observe_original_evaluate_fault():
+        intake = await original.intake.evaluate(
+            original.intent,
+            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+        )
     assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
     assert intake.answer.approval is not None, ("BEFORE_PRIMARY_APPROVAL", intake.answer.verdict)
     intake.answer.approval.verify()

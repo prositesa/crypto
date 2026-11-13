@@ -282,3 +282,11 @@ label with the run-name value. Frozen producer _labels stores the run name under
 trader.linux-gate.label; corrected exact probe113f found0 IDs. Original wrong probe
 is historical/unqualified for cleanup; V2 result10e4 retains the actual RED, source
 identity and corrected cleanup evidence without replaying tests.
+
+Original-intake diagnostic c4e6934c is now integrated, freeze159b5d4a/Root source
+review9d82766bdb6f. Only the existing fixed-Code fault observer surrounds the
+original intake.evaluate call, after the unchanged original deadline sample; all
+arguments/assertions/subsequent completion/return and other functions remain exact.
+Ruff/Mypy2 with full2090 input identity passed. Current pre-gate then actual CLK
+tripwire and ONE literal E2 commit case are NEXT. Underlying first exception remains
+UNKNOWN; the original six failures and protection/recovery/full acceptance stay OPEN.

@@ -1,0 +1,12 @@
+{
+  "owner": "SoleRoot01a187fc / win-naji / PR170 takeover",
+  "base": "3a8771be7fa963469f81c6db77ff1698cd00fc8e",
+  "scope": "Original deploy local IO only: apply existing io_path after unchanged src_path containment for hash, tests cwd and SCP cwd; keep selected/default manifest, lock, transport, after checks, rollback and all remote paths unchanged",
+  "files": [
+    "scripts/sync_state.py",
+    "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "evidence": "Actual deploy d56b1879 failed before any file, preflight0, entries0; all ten normal local paths287-296 chars return FileNotFoundError but extended readers return exact pinned bytes",
+  "status": "CLAIMED_BEFORE_EDIT",
+  "next": "Small original IO adaptation, local static and genuine Windows read-only ten-file proof, original bounded regression/Linux/native qualification before new one-attempt release. Preserve old release/no retry or deployment authority."
+}

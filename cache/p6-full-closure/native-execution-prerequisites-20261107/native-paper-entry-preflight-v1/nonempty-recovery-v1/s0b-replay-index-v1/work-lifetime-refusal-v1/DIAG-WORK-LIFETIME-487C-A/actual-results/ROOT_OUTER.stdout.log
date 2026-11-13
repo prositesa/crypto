@@ -1,0 +1,15 @@
+hip_stable":true,"state_reasons_stable":true,"before_usable":true,"after_usable":true,"before_offset_present":true,"offsets_equal":true,"before_sample_age_ns":2919195496,"after_sample_age_ns":2919195954},"actual_returned_root_delta":{"root_delta_complete":true,"same_root":false,"same_head":true,"same_books":true,"same_receipts":true,"same_contexts":true,"same_records":true,"same_clock":true,"same_market":false,"same_market_governing":false,"same_market_observations":false,"same_market_fences":false,"same_market_native_quality":true}},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+src/trader/sys/service/paper_funding.py:452: PaperFundingUnavailableError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_WORK_LIFETIME {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+1 failed in 10.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T04:21:42.604224+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 273192, "steps": {"snapshot": {"exit": 0, "seconds": 31.4, "tail": "{\"files\": 2584, \"directories\": 203, \"skipped\": 1}", "files": 2584, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 12.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified", "kind": "failed", "fingerprint": "b87fd9b8948d2b5efee4c233716bbe50953f82c8a714f7f6b0473df784451ca4", "lines": ["E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE", "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1259448034,\"events\":[[\"DRAIN\",\"START\",135272785613696,434505],[\"BOOTSTRAP\",\"START\",135272785613696,525360160],[\"FUNDING_REFRESH\",\"START\",135272785613696,539939854],[\"OWNED_POINT\",\"START\",135272785613696,540086448],[\"OWNED_POINT\",\"RETURN\",135272785613696,540576420],[\"HISTORY_IO\",\"ST"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+RED DIAG-WORK-LIFETIME-487C-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 487cc2df0 DIAG-WORK-LIFETIME-487C-A (DIAGNOSTIC, not qualifying)

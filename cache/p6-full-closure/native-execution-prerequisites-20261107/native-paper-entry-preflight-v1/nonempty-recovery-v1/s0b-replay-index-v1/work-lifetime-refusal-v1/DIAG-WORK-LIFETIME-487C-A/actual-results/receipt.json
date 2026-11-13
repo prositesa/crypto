@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-work-lifetime-487c-a",
+ "label": "DIAG-WORK-LIFETIME-487C-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-WORK-LIFETIME-487C-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-13T04:21:31Z",
+  "head": "487cc2df05271e5ee62dbb0034ef602a32ac430d",
+  "tree": "d4f4ae69c2e16c24edb682ed2bd0c49a82f06333",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "cec855cd3491e5e5348f6b0e875e1262a9d040c231aeef072381cc4201373f42"
+ },
+ "after": {
+  "utc": "2026-11-13T04:22:29Z",
+  "head": "487cc2df05271e5ee62dbb0034ef602a32ac430d",
+  "tree": "d4f4ae69c2e16c24edb682ed2bd0c49a82f06333",
+  "status_porcelain": [],
+  "tracked_files": 2584,
+  "tracked_index_sha256": "cec855cd3491e5e5348f6b0e875e1262a9d040c231aeef072381cc4201373f42"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "RED DIAG-WORK-LIFETIME-487C-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

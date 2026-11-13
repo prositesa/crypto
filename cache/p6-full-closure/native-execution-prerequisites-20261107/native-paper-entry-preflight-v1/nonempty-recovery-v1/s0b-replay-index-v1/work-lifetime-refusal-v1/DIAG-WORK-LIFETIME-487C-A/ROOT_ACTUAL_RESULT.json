@@ -1,0 +1,71 @@
+{
+  "head": "487cc2df05271e5ee62dbb0034ef602a32ac430d",
+  "tree": "d4f4ae69c2e16c24edb682ed2bd0c49a82f06333",
+  "label": "DIAG-WORK-LIFETIME-487C-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "kind": "failed",
+      "fingerprint": "b87fd9b8948d2b5efee4c233716bbe50953f82c8a714f7f6b0473df784451ca4",
+      "lines": [
+        "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1259448034,\"events\":[[\"DRAIN\",\"START\",135272785613696,434505],[\"BOOTSTRAP\",\"START\",135272785613696,525360160],[\"FUNDING_REFRESH\",\"START\",135272785613696,539939854],[\"OWNED_POINT\",\"START\",135272785613696,540086448],[\"OWNED_POINT\",\"RETURN\",135272785613696,540576420],[\"HISTORY_IO\",\"ST"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 12.8,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": "UNREAD_UNQUALIFIED_NO_HASH_CREDIT",
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 12001,
+      "sha256": "182da93d98a1008a18eb83fdc035d944133e9782b27857c57b2a089383dc3c10"
+    },
+    "summary.json": {
+      "bytes": 1947,
+      "sha256": "b76111a0ab7ff3818d0f5761aad53eb9846c10de1e3071c66aa5c586264b91f3"
+    },
+    "receipt.json": {
+      "bytes": 1525,
+      "sha256": "c8baff849556598311011163fe2f27cb27a6897cae1b7ee57d12be3fb31ce0ef"
+    },
+    "ROOT_START.json": {
+      "bytes": 969,
+      "sha256": "9a5af37a66227669af89450e05ed795a20174568ae7ad7746763117efcb6186e"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 784533,
+      "sha256": "0435e3493f2c316a2aad41f47a2222f7aaf6da3f06f64373cd2f0336b0d9dd70"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 784533,
+      "sha256": "0435e3493f2c316a2aad41f47a2222f7aaf6da3f06f64373cd2f0336b0d9dd70"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 457,
+      "sha256": "4eaaa97867d416653f8369aaf30b901022509fd5a8916cd4ac46bf24355eb284"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3115,
+      "sha256": "2a5ecf192dc9e2bd595f62aed2e465446ee4c700f785bcb23d3ab0f1a8ca6ddd"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

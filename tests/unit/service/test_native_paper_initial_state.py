@@ -428,7 +428,13 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
     quiet_public_data = [False]
 
     def period_frame(name: str, now_ms: int, counter: int) -> str | None:
-        raw = None if quiet_public_data[0] else original_frame(name, now_ms, counter)
+        # The original bootstrap pause must quiesce every fake public family:
+        # unchanged mark timestamps alone do not mean the native root is stable.
+        raw = (
+            None
+            if quiet_public_data[0] or not emitting[0]
+            else original_frame(name, now_ms, counter)
+        )
         if raw is None or name != "!markPrice@arr@1s":
             return raw
         if not emitting[0]:

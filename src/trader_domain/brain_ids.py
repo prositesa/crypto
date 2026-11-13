@@ -155,6 +155,19 @@ def cycle_id_of(boundary_exch_ms: int) -> str:
     return content_id(CYCLE_PREFIX, {"v": ID_SCHEME_VERSION, "boundary_exch_ms": boundary})
 
 
+def canary_scope_id_of(admin_record_hash: str) -> str:
+    """A PROBE scope from its durable HUMAN trigger, never a market-cycle boundary.
+
+    The existing cycle-shaped field is used without claiming a market cycle or
+    adding a CYCLE_STARTED record. Random echo bytes and host time are not IDs.
+    """
+    trigger = _matching(admin_record_hash, _SHA256, name="admin_record_hash")
+    return content_id(
+        CYCLE_PREFIX,
+        {"v": ID_SCHEME_VERSION, "purpose": "PROBE", "admin_record_hash": trigger},
+    )
+
+
 def prediction_id_of(
     cycle_id: str, symbol: str, provider: ProviderId, model_id: str, role: Role
 ) -> str:

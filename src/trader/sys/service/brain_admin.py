@@ -78,6 +78,7 @@ if TYPE_CHECKING:
 
     from trader.agent.brain.accounts import AccountRow
     from trader.config.registry import AnyKey, Key, Registry
+    from trader.sys.service.brain_canary import HumanCanaryOwner
     from trader_domain.brain_records import JournalEntry
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -127,6 +128,19 @@ _RUNTIME_CODES: MappingProxyType[str, aw.RefusalCodeV2] = MappingProxyType(
         "SIGNIN_REFUSED": "SIGNIN_REFUSED",
         "ACCOUNT_CONTEXT_UNAVAILABLE": "PENDING_OR_BROKEN",
         "LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED": "PENDING_OR_BROKEN",
+    }
+)
+_CANARY_CODES: MappingProxyType[str, aw.RefusalCodeV2] = MappingProxyType(
+    {
+        "CANARY_OWNER_UNAVAILABLE": "CAPABILITY_UNAVAILABLE",
+        "CANARY_SETTINGS_UNAVAILABLE": "SETTINGS_REFUSED",
+        "CANARY_CALLS_BUSY": "CALLS_BUSY",
+        "PROVIDER_DISABLED": "ACCOUNT_REFUSED",
+        "ACTIVE_ACCOUNT_REQUIRED": "ACCOUNT_REFUSED",
+        "CONFIGURED_MODEL_REQUIRED": "MODEL_REQUIRED",
+        "SIGNED_IN_CONTEXT_REQUIRED": "SIGNIN_REFUSED",
+        "STATUS_OPERATION_IN_PROGRESS": "CALLS_BUSY",
+        "INSTALLATION_UNAVAILABLE": "RUNNER_UNAVAILABLE",
     }
 )
 _LEGACY_CYCLE_KEYS = (
@@ -693,6 +707,7 @@ class BrainAdmin:
         self._contexts = contexts
         self._account_operations: AccountOperationOwner | None = None
         self._cycle_wake: Callable[[], None] | None = None
+        self._canary: HumanCanaryOwner | None = None
         files.validate_base(base)
         files.check()
         runtime.configure(*files.preview(files.values))
@@ -702,6 +717,14 @@ class BrainAdmin:
         if self._cycle_wake is not None or not callable(wake):
             raise SettingsRefusedError
         self._cycle_wake = wake
+
+    def bind_canary(self, owner: HumanCanaryOwner) -> None:
+        from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Concrete same-package binding after BrainAdmin/SettingsFile finish importing.
+
+        if self._canary is not None or type(owner) is not HumanCanaryOwner:
+            raise SettingsRefusedError
+        HumanCanaryOwner.check_binding(owner, self._runtime, self._files, self._contexts)
+        self._canary = owner
 
     def _state(self, request_id: str, *, version: int, applied: bool = False) -> aw.AdminReply:
         self._files.check()
@@ -771,7 +794,49 @@ class BrainAdmin:
             raise ValueError("SETTINGS_INPUT_REFUSED") from None
         return values
 
+    def _test_request(self, native: aw.AdminWriteV2) -> aw.AdminReply:
+        from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Same concrete service owner, not an IPC callback or permission DTO.
+
+        owner = self._canary
+        if owner is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        if native.provider_id is None or native.changes:
+            raise ActionRefusedError("SETTINGS_REFUSED")
+        self._files.check()
+        if native.if_settings_sha256 != self._files.current_digest:
+            raise ActionRefusedError("STALE_SETTINGS")
+        try:
+            target = HumanCanaryOwner.prepare(owner, native.provider_id)
+        except RuntimeRefusedError as error:
+            code = _CANARY_CODES.get(error.code)
+            if code is None:
+                raise
+            raise ActionRefusedError(code) from None
+        row = AccountBook.of(self._runtime.journal).account(native.provider_id, target.account_id)
+        if row is None or row.removed_utc_ns is not None:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        record = BrainAdminRecord(
+            at_utc_ns=self._runtime.clock.now_utc_ns(),
+            verb=AdminVerb.TEST,
+            actor="HUMAN",
+            device_id=native.device_id,
+            provider_id=native.provider_id,
+            account_id=target.account_id,
+            before_sha256=self._files.current_digest,
+            after_sha256=self._files.current_digest,
+            terms_status=_terms_for(row),
+            switch_reason=None,
+            code_chars=None,
+        )
+        entry = self._runtime.journal.append(record)
+        HumanCanaryOwner.submit(owner, entry)
+        return self._state(native.request_id, version=native.v, applied=True)
+
     def _write_request(self, native: aw.AdminWrite | aw.AdminWriteV2) -> aw.AdminReply:
+        if native.verb is AdminVerb.TEST:
+            if type(native) is not aw.AdminWriteV2:
+                return self._refused(native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v)
+            return self._test_request(native)
         if native.verb not in _SUPPORTED:
             return self._refused(native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v)
         self._files.check()

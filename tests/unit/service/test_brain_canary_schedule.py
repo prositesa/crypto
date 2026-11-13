@@ -24,7 +24,7 @@ from tests.unit.service.brain_status_fixture import (
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.pack import PackPolicy
 from trader.agent.brain.runtime import RuntimeRefusedError
-from trader.config.brain_keys import MODEL_KEYS
+from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS
 from trader.sys.service.brain import BrainService
 from trader.sys.service.brain_admin import SettingsRefusedError
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner, _signin_source
@@ -60,6 +60,8 @@ from trader_domain.clock import NS_PER_S
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
     from pathlib import Path
+
+    from trader.sys.service.brain_canary import _Issued
 
 
 @asynccontextmanager
@@ -540,5 +542,244 @@ def test_failed_automatic_task_still_retires_genuine_owned_market_task(
             assert owner._task is None
             assert rig.channel.sent.empty()
             assert log.events == []
+
+    asyncio.run(run())
+
+
+async def _observed_automatic_frame(rig: data.CodexRig) -> LinkFrame | None:
+    """Observe the actual channel; no consumer call or automatic wake is injected."""
+    try:
+        async with asyncio.timeout(2):
+            return await rig.channel.sent.get()
+    except TimeoutError:
+        return None
+
+
+def _original_human_result(rig: data.CodexRig) -> BrainCallResult:
+    """Delayed runner-result DATA for the exact original admitted HUMAN job."""
+    job = rig.owner._calls[data.P].job
+    text = canonical_bytes({"ok": True, "echo": job.probe_echo}).decode("ascii")
+    return old.call_result(
+        request_id=job.request.request_id,
+        provider_id=job.provider_id,
+        account_id=job.request.account_id,
+        model=job.request.model_id,
+        model_reported=job.request.model_id,
+        cli_version=rig.session.hello.cli_version,
+        output_json=text,
+        output_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        started_utc_ns=rig.clock.now_utc_ns(),
+        received_utc_ns=rig.clock.now_utc_ns(),
+        latency_ms=0,
+    )
+
+
+def _retired_call_accounting(rig: data.CodexRig, *, dispatches: int, calls: int) -> None:
+    entries = rig.journal.replay()
+    debits = [e for e in entries if type(e.record) is AiDispatchRecord]
+    invocations = [e for e in entries if type(e.record) is AiInvocationRecord]
+    results = [e for e in entries if type(e.record) is AiCallRecord]
+    assert len(debits) == dispatches
+    assert len(invocations) == dispatches
+    assert len(results) == calls
+    assert {
+        e.record.context.dispatch_record_hash
+        for e in invocations
+        if type(e.record) is AiInvocationRecord
+    } == {e.record_hash for e in debits}
+    assert rig.runtime.budget.view(data.P).hour == dispatches
+    assert rig.runtime.budget.view(data.P).in_flight == 0
+    assert not rig.runtime._pending
+    assert not rig.runtime._queued
+    assert not rig.runtime._queue
+    assert rig.channel.sent.empty()
+
+
+async def _paced_human_job(rig: data.CodexRig) -> _Issued:
+    first = rig.admin.handle(data.canary_request(rig))
+    assert type(first) is aw.AdminStateV2
+    async with asyncio.timeout(2):
+        warmup = await rig.channel.sent.get()
+    warmup_issued = rig.owner._calls[data.P]
+    receipt = rig.runtime.receive(rig.session, data.answer(rig, warmup))
+    assert receipt is warmup_issued.future.result()
+    pacing = rig.admin.handle(
+        aw.AdminWriteV2(
+            v=2,
+            request_id="human-real-pacing-before-automatic-DATA",
+            verb=AdminVerb.CYCLE_SET,
+            device_id="synthetic-human-device",
+            provider_id=None,
+            if_settings_sha256=rig.files.current_digest,
+            changes=(aw.SettingChangeV2(key=MIN_GAP_KEYS[data.P].name, value=1),),
+        )
+    )
+    assert type(pacing) is aw.AdminStateV2
+    assert pacing.state == "APPLIED"
+    second = rig.admin.handle(data.canary_request(rig))
+    assert type(second) is aw.AdminStateV2
+    issued = rig.owner._calls[data.P]
+    await asyncio.sleep(0)
+    queued = next(row[3] for row in rig.runtime._queue)
+    assert queued.future is issued.future
+    assert queued.retry_utc_ns > rig.clock.now_utc_ns()
+    assert issued.job.request.request_id in rig.runtime._queued
+    assert issued.job.request.request_id not in rig.runtime._pending
+    return issued
+
+
+def test_actual_paced_human_queue_retirement_resumes_unattempted_signin_source(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            issued = await _paced_human_job(rig)
+            async with _owner(rig) as owner:
+                await asyncio.sleep(0)
+                assert not owner._calls
+                assert not owner._seen
+                assert not issued.future.done()
+                assert rig.runtime.budget.view(data.P).hour == 1
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                gap = rig.runtime.settings.budget(data.P).min_gap_s * NS_PER_S + 1
+                rig.clock.advance_ns(gap)
+                rig.runtime.wake()  # Native clock notification; no automatic Event injection.
+                async with asyncio.timeout(2):
+                    human_frame = await rig.channel.sent.get()
+                assert type(human_frame.body) is BrainInvocationV1
+                assert human_frame.body.request.request_id == issued.job.request.request_id
+                assert (
+                    rig.runtime._pending[issued.job.request.request_id].queued.future
+                    is issued.future
+                )
+                rig.clock.advance_ns(gap)
+                original_result = data.answer(rig, human_frame)
+                completed = rig.runtime.receive(rig.session, original_result)
+                assert completed is not None
+                assert completed is issued.future.result()
+                assert completed.result == original_result
+                assert issued.job.request.request_id not in rig.runtime._pending
+                assert rig.runtime.budget.view(data.P).hour == 2
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                automatic = await _observed_automatic_frame(rig)
+                if automatic is not None:
+                    result = rig.runtime.receive(rig.session, _answer(rig, owner, automatic))
+                    assert result is owner._calls[data.P].future.result()
+                observed = int(automatic is not None)
+                _retired_call_accounting(rig, dispatches=2 + observed, calls=2 + observed)
+                assert owner._task is not None
+                assert not owner._task.done()
+                assert issued.future.result() is completed
+                # Both original HUMAN calls and any real automatic call are
+                # fully accounted before this final resumption oracle.
+                assert automatic is not None
+                assert owner._calls[data.P].job.request.request_id != issued.job.request.request_id
+
+    asyncio.run(run())
+
+
+def test_actual_uncertain_pending_expiry_resumes_unattempted_signin_source(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            rig.channel.fail = True
+            accepted = rig.admin.handle(data.canary_request(rig))
+            assert type(accepted) is aw.AdminStateV2
+            issued = rig.owner._calls[data.P]
+            with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN") as failed:
+                async with asyncio.timeout(2):
+                    await asyncio.shield(issued.future)
+            original_error = failed.value
+            rig.channel.fail = False
+            async with _owner(rig) as owner:
+                await asyncio.sleep(0)
+                assert not owner._calls
+                assert not owner._seen
+                assert issued.future.done()
+                assert not issued.future.cancelled()
+                assert issued.future.exception() is original_error
+                pending = rig.runtime._pending[issued.job.request.request_id]
+                assert pending.queued.future is issued.future
+                assert rig.runtime.budget.view(data.P).hour == 1
+                assert rig.runtime.budget.view(data.P).in_flight == 1
+                rig.clock.advance_ns(pending.debit.deadline_utc_ns - rig.clock.now_utc_ns() + 1)
+                rig.runtime.wake()  # The original runtime pump performs its actual _expire.
+                await asyncio.sleep(0)
+                assert issued.job.request.request_id not in rig.runtime._pending
+                assert issued.job.request.request_id not in rig.runtime._queued
+                assert issued.future.exception() is original_error
+                assert rig.runtime.budget.view(data.P).hour == 1
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
+                automatic = await _observed_automatic_frame(rig)
+                if automatic is not None:
+                    result = rig.runtime.receive(rig.session, _answer(rig, owner, automatic))
+                    assert result is owner._calls[data.P].future.result()
+                observed = int(automatic is not None)
+                _retired_call_accounting(rig, dispatches=1 + observed, calls=observed)
+                assert issued.future.exception() is original_error
+                assert owner._task is not None
+                assert not owner._task.done()
+                # Expiry retires original runtime ownership, without inventing
+                # an original result, refund or process/slot cleanup receipt.
+                assert automatic is not None
+                assert owner._calls[data.P].job.request.request_id != issued.job.request.request_id
+
+    asyncio.run(run())
+
+
+def test_actual_late_result_retires_uncertain_debt_and_resumes_unattempted_source(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with data.rig(tmp_path, owned_status_files) as rig:
+            rig.channel.fail = True
+            accepted = rig.admin.handle(data.canary_request(rig))
+            assert type(accepted) is aw.AdminStateV2
+            issued = rig.owner._calls[data.P]
+            with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN") as failed:
+                async with asyncio.timeout(2):
+                    await asyncio.shield(issued.future)
+            original_error = failed.value
+            rig.channel.fail = False
+            async with _owner(rig) as owner:
+                await asyncio.sleep(0)
+                assert not owner._calls
+                assert not owner._seen
+                assert (
+                    rig.runtime._pending[issued.job.request.request_id].queued.future
+                    is issued.future
+                )
+                assert rig.runtime.budget.view(data.P).hour == 1
+                assert rig.runtime.budget.view(data.P).in_flight == 1
+                original_result = _original_human_result(rig)
+                completed = rig.runtime.receive(rig.session, original_result)
+                assert completed is not None
+                assert completed.result == original_result
+                assert issued.future.done()
+                assert not issued.future.cancelled()
+                assert issued.future.exception() is original_error
+                assert issued.job.request.request_id not in rig.runtime._pending
+                assert rig.runtime.budget.view(data.P).hour == 1
+                assert rig.runtime.budget.view(data.P).in_flight == 0
+                original_calls = [
+                    e.record for e in rig.journal.replay() if type(e.record) is AiCallRecord
+                ]
+                assert len(original_calls) == 1
+                assert original_calls[0].result == original_result
+                automatic = await _observed_automatic_frame(rig)
+                if automatic is not None:
+                    result = rig.runtime.receive(rig.session, _answer(rig, owner, automatic))
+                    assert result is owner._calls[data.P].future.result()
+                observed = int(automatic is not None)
+                _retired_call_accounting(rig, dispatches=1 + observed, calls=1 + observed)
+                assert issued.future.exception() is original_error
+                assert owner._task is not None
+                assert not owner._task.done()
+                # The actual late original result/debit and unchanged failed
+                # Future are retained before checking the preserved source.
+                assert automatic is not None
+                assert owner._calls[data.P].job.request.request_id != issued.job.request.request_id
 
     asyncio.run(run())

@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-startup-pin-healthy6",
+ "label": "DIAG-P6-STARTUP-HEALTHY6-PIN-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-STARTUP-HEALTHY6-PIN-A",
+  "--",
+  "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+  "tests/unit/brain/test_current_status_control_worker.py::test_original_pump_delivers_current_family_once_without_a_signin_pair",
+  "tests/safebox/attestd/test_current_status_native_execution.py::test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot",
+  "tests/unit/deploy/test_brain_current_status_root.py::test_current_status_exact_golden_returns_original_context_without_signin_or_home",
+  "tests/unit/brain/test_current_status_control_worker.py::test_original_native_unix_v2_client_returns_positive_after_sealed_output_eof_and_cleanup"
+ ],
+ "before": {
+  "utc": "2026-11-13T17:45:33Z",
+  "head": "681dfb780f9d00994b13190ab4839d449fe3df7f",
+  "tree": "d5f9657f3a3b90cf7142f263a5fea5c7a88b0f59",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "1fe483d21124254685efbf9ac370629216cf6f2df8b4cdaba474cce9bb3f0931"
+ },
+ "after": {
+  "utc": "2026-11-13T17:46:27Z",
+  "head": "681dfb780f9d00994b13190ab4839d449fe3df7f",
+  "tree": "d5f9657f3a3b90cf7142f263a5fea5c7a88b0f59",
+  "status_porcelain": [],
+  "tracked_files": 2513,
+  "tracked_index_sha256": "1fe483d21124254685efbf9ac370629216cf6f2df8b4cdaba474cce9bb3f0931"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+  "RED DIAG-P6-STARTUP-HEALTHY6-PIN-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

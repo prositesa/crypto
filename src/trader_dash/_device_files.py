@@ -230,6 +230,16 @@ class _DeviceFiles:
             == self._lock_identity
         )
 
+    def _after_source_call(self, sources: _Sources, primary: BaseException | None) -> None:
+        try:
+            _require(condition=self._sources is sources)
+            sources.check(self._clock, self._random_bytes)
+        except ValueError:
+            self._failed = True
+            if primary is None:
+                raise
+            BaseException.add_note(primary, "CUSTODY_SOURCE_POSTCHECK_HOLD")
+
     @contextmanager
     def _guard(self) -> Iterator[None]:
         if not self._mutex.acquire(blocking=False):

@@ -68,7 +68,7 @@ class _Operation:
             is object.__getattribute__
             and inspect.getattr_static(type(owner), "__getattr__", _ABSENT) is _ABSENT
         )
-        definition: object = inspect.getattr_static(type(owner), name)
+        definition: object = inspect.getattr_static(type(owner), name, _ABSENT)
         if type(definition) is not FunctionType:
             raise _SourceChangedError("CUSTODY_SOURCE_CHANGED")
         return cls._capture(owner, name, storage, definition, MethodType(definition, owner))
@@ -106,7 +106,7 @@ class _Operation:
             _same(
                 condition=_storage(self.owner) is self.storage
                 and (self.storage is None or self.name not in self.storage)
-                and inspect.getattr_static(self.owner_kind, self.name) is self.definition
+                and inspect.getattr_static(self.owner_kind, self.name, _ABSENT) is self.definition
                 and inspect.getattr_static(self.owner_kind, "__getattribute__")
                 is object.__getattribute__
                 and inspect.getattr_static(self.owner_kind, "__getattr__", _ABSENT) is _ABSENT
@@ -124,7 +124,7 @@ def _native_clock(clock: object) -> None:
     _same(
         condition=type(clock) is _SYSTEM_CLOCK
         and clock_module.SystemClock is _SYSTEM_CLOCK
-        and inspect.getattr_static(_SYSTEM_CLOCK, "now_utc_ns") is _SYSTEM_OPERATION
+        and inspect.getattr_static(_SYSTEM_CLOCK, "now_utc_ns", _ABSENT) is _SYSTEM_OPERATION
         and _SYSTEM_OPERATION.__code__ is _SYSTEM_CODE
         and _SYSTEM_OPERATION.__globals__.get("time") is _SYSTEM_TIME_NAMESPACE
     )

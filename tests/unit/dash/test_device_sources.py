@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from types import FunctionType, MethodType
 from typing import TYPE_CHECKING
@@ -193,3 +194,212 @@ def test_native_source_predicate_is_current_without_reading_clock_or_claiming_ui
     assert type(refusal) is source._SourceChangedError
     assert observed == ()
     assert random_data.counter == 0
+
+
+@dataclass
+class _FailureData:
+    error: RuntimeError | AttributeError
+    change_source: bool
+    store: DeviceCustody | None = None
+    armed: bool = False
+    calls: int = 0
+
+    def consume(self, changing: str) -> None:
+        if self.armed:
+            self.calls += 1
+            assert self.store is not None
+            if self.change_source:
+                name = "_clock" if changing == "clock" else "_random_bytes"
+                replacement = ManualClock(0) if changing == "clock" else original.RandomData()
+                vars(self.store)[name] = replacement
+            raise self.error
+
+
+class _FailureClock(ManualClock):
+    def __init__(self, failure: _FailureData) -> None:
+        super().__init__(original.START_MS * NS_PER_MS)
+        self.failure = failure
+
+    def now_utc_ns(self) -> int:
+        self.failure.consume("clock")
+        return super().now_utc_ns()
+
+
+@pytest.mark.parametrize("changing", ["clock", "random"])
+@pytest.mark.parametrize("change_source", [False, True])
+@pytest.mark.parametrize("error_kind", ["runtime", "attribute"])
+def test_callback_primary_error_survives_postcheck_and_only_source_change_latches_hold(
+    source_root: Path, changing: str, change_source: bool, error_kind: str
+) -> None:
+    error = (
+        RuntimeError("ORIGINAL_CALLBACK_DATA")
+        if error_kind == "runtime"
+        else AttributeError("ORIGINAL_CALLBACK_DATA")
+    )
+    error.add_note("ORIGINAL_NOTE_DATA")
+    failure = _FailureData(error, change_source)
+    clock = (
+        _FailureClock(failure)
+        if changing == "clock"
+        else ManualClock(original.START_MS * NS_PER_MS)
+    )
+    random_data = original.RandomData()
+
+    def random_bytes(length: int) -> bytes:
+        if changing == "random":
+            failure.consume("random")
+        return random_data(length)
+
+    assert isinstance(random_bytes, FunctionType)
+    assert Path(random_bytes.__code__.co_filename).resolve() == Path(__file__).resolve()
+    with DeviceCustody.create_owned(source_root, clock, random_bytes=random_bytes) as store:
+        failure.store = store
+        initial = store.issue_pairing()
+        before = original._dc_files(source_root)
+        failure.armed = True
+        try:
+            store.issue_pairing()
+        except (RuntimeError, AttributeError) as caught:
+            primary: RuntimeError | AttributeError | None = caught
+        else:
+            primary = None
+        after = original._dc_files(source_root)
+        notes = tuple(getattr(primary, "__notes__", ()))
+        calls = failure.calls
+        failure.armed = False
+        vars(store)["_clock"] = clock
+        vars(store)["_random_bytes"] = random_bytes
+        try:
+            store.records()
+        except CustodyHeldError as caught_hold:
+            future: CustodyHeldError | None = caught_hold
+        else:
+            future = None
+    with DeviceCustody.open_owned(source_root, clock, random_bytes=random_bytes) as healthy:
+        resumed = healthy.issue_pairing()
+    assert resumed.issued_ms == initial.issued_ms
+    assert primary is error
+    assert before == after
+    assert calls == 1
+    assert notes == (
+        ("ORIGINAL_NOTE_DATA", "CUSTODY_SOURCE_POSTCHECK_HOLD")
+        if change_source
+        else ("ORIGINAL_NOTE_DATA",)
+    )
+    assert (type(future) if future is not None else None) is (
+        CustodyHeldError if change_source else None
+    )
+
+
+@pytest.mark.parametrize("changing", ["clock", "random"])
+def test_deleted_defining_operation_is_typed_refusal_and_stays_held_after_restoration(
+    source_root: Path, changing: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = ManualClock(original.START_MS * NS_PER_MS)
+    random_data = original.RandomData()
+    owner, definition, _replacement = _original_operation(clock, random_data, changing)
+    original_code = definition.__code__
+    name = "now_utc_ns" if changing == "clock" else "__call__"
+    calls: list[str] = []
+    previous_profile = sys.getprofile()
+
+    def observe(frame: FrameType, event: str, _argument: object) -> None:
+        if (
+            event == "call"
+            and frame.f_code is original_code
+            and frame.f_locals.get("self") is owner
+        ):
+            calls.append("DELETED_OPERATION_CALLED_DATA")
+
+    with DeviceCustody.create_owned(source_root, clock, random_bytes=random_data) as store:
+        initial = store.issue_pairing()
+        before = original._dc_files(source_root)
+        with monkeypatch.context() as changed:
+            changed.delattr(type(owner), name)
+            sys.setprofile(observe)
+            try:
+                try:
+                    store.issue_pairing()
+                except (CustodyHeldError, AttributeError) as caught:
+                    refusal: CustodyHeldError | AttributeError | None = caught
+                else:
+                    refusal = None
+                after = original._dc_files(source_root)
+                observed = tuple(calls)
+            finally:
+                sys.setprofile(previous_profile)
+        restored = getattr(type(owner), name) is definition
+        try:
+            store.records()
+        except CustodyHeldError as caught_hold:
+            future: CustodyHeldError | None = caught_hold
+        else:
+            future = None
+    healthy, healthy_before, healthy_after = original._dc_healthy_reopen(
+        source_root, clock, random_data
+    )
+    assert healthy.issued_ms == initial.issued_ms
+    assert healthy_after == healthy_before + 1
+    assert restored
+    assert sys.getprofile() is previous_profile
+    assert (type(refusal), type(future), observed, before == after) == (
+        CustodyHeldError,
+        CustodyHeldError,
+        (),
+        True,
+    )
+
+
+def test_normal_callback_source_refusal_does_not_annotate_callers_handled_error(
+    source_root: Path,
+) -> None:
+    clock = ManualClock(original.START_MS * NS_PER_MS)
+    random_data = original.RandomData()
+    owner, definition, _replacement = _original_operation(clock, random_data, "clock")
+    original_code = definition.__code__
+    ambient = RuntimeError("OUTER_HANDLER_DATA")
+    calls: list[str] = []
+    previous_profile = sys.getprofile()
+    with DeviceCustody.create_owned(source_root, clock, random_bytes=random_data) as store:
+        initial = store.issue_pairing()
+        before = original._dc_files(source_root)
+
+        def observe(frame: FrameType, event: str, _argument: object) -> None:
+            if (
+                event == "call"
+                and frame.f_code is original_code
+                and frame.f_locals.get("self") is owner
+            ):
+                calls.append("ORIGINAL_CLOCK_DATA")
+                vars(store)["_clock"] = ManualClock(0)
+
+        try:
+            raise ambient
+        except RuntimeError:
+            sys.setprofile(observe)
+            try:
+                refusal = _refused(store)
+                after = original._dc_files(source_root)
+            finally:
+                sys.setprofile(previous_profile)
+                vars(store)["_clock"] = clock
+        notes = tuple(getattr(ambient, "__notes__", ()))
+        try:
+            store.records()
+        except CustodyHeldError as caught:
+            future: CustodyHeldError | None = caught
+        else:
+            future = None
+    healthy, healthy_before, healthy_after = original._dc_healthy_reopen(
+        source_root, clock, random_data
+    )
+    assert healthy.issued_ms == initial.issued_ms
+    assert healthy_after == healthy_before + 1
+    assert sys.getprofile() is previous_profile
+    assert (type(refusal), type(future), tuple(calls), before == after, notes) == (
+        CustodyHeldError,
+        CustodyHeldError,
+        ("ORIGINAL_CLOCK_DATA",),
+        True,
+        (),
+    )

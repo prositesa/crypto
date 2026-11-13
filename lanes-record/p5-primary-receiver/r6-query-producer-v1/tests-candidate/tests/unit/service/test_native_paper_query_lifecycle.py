@@ -21,6 +21,7 @@ from types import CodeType
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.unit.service import test_native_paper_primary_observed as primary_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
@@ -28,12 +29,24 @@ from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.service.test_native_paper_initial_state import physical_census
 from trader.adapters.paper.venue import PaperVenue
 from trader.execution.engine import ExecStatus
+from trader.risk import native_paper
 from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditLog
+from trader.store.repos import paper as paper_module
+from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as source_module
+from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_machine import OrderState
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import OrderRecord, OrderState
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import (
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationItem,
+    mark_unknown,
+)
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -387,6 +400,80 @@ def test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay(
             assert not query.case.owner._works
             terminal = await query.receiver.finish()
             assert terminal.state == "HELD"
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("donated_role", ["supplier", "item_class", "phase_class"])
+def test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    donated_role: str,
+) -> None:
+    async def scenario() -> None:
+        async with _genuine_query(initial_inputs, monkeypatch) as query:
+            case = query.case
+            before = await physical_census(case)
+            machine = case.owner.machine_snapshot()
+            root = case.owner._capture_root()
+            ledger = root.books[RiskBook.PAPER].ledger
+            record = DispatchRecord.from_body(
+                loads_strict(dict(machine.dispatches)[query.key].encode("ascii"))
+            )
+            order = TypeAdapter(OrderRecord).validate_json(
+                dict(machine.orders)[query.key], strict=True
+            )
+            item = native_paper._primary_reservation(ledger, record, order)
+            assert type(item) is ReservationItem
+            assert item.binding is not None
+            # Pure MODEL UNKNOWN data is never assigned to the native ROOT or SQL.
+            unknown = mark_unknown(
+                ledger,
+                item.spec.original.reservation_id,
+                ReservationEvent(
+                    ReservationEventKind.UNKNOWN,
+                    "d" * 64,
+                    item.binding,
+                    None,
+                    "e" * 64,
+                ),
+            )
+            assert not unknown.faults
+            assert paper_module._primary_unknown_reservation(unknown.ledger, record, order)
+            calls: list[bool] = []
+
+            def donated(*_args: object, **_kwargs: object) -> object:
+                calls.append(True)
+                return item
+
+            name = {
+                "supplier": "_primary_reservation",
+                "item_class": "ReservationItem",
+                "phase_class": "ReservationPhase",
+            }[donated_role]
+            with monkeypatch.context() as changed:
+                changed.setattr(paper_module, name, donated)
+                with pytest.raises(
+                    RepositoryError,
+                    match="PAPER_PRIMARY_QUERY_ORIGINAL_RESERVATION_SUPPLIER_REQUIRED",
+                ):
+                    await case.paper.owner.run(
+                        lambda writer: case.paper._native_primary_stage_debts(
+                            writer, deadline_ns=query.deadline_ns
+                        )
+                    )
+            assert calls == []
+            debts, unknown_keys = await case.paper.owner.run(
+                lambda writer: case.paper._native_primary_stage_debts(
+                    writer, deadline_ns=query.deadline_ns
+                )
+            )
+            assert debts
+            assert unknown_keys == ()
+            assert case.owner._capture_root() is root
+            assert root.books[RiskBook.PAPER].ledger is ledger
+            assert await physical_census(case) == before
+            assert (await query.receiver.finish()).state == "HELD"
 
     asyncio.run(scenario())
 

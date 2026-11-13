@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- حُفظ إصلاح ملاحظتي حفظ الخطأ الأصلي وحذف العملية مع١٩ ضابطًا جديدًا. الفحوص الثابتة ناجحة والاختبارات الخمسة ثابتة حرفيًا؛ التحقق التنفيذي والمراجعة النهائية باقية.
+
 - حُفظ مرشح إصلاح حفظ الأجهزة وضوابطه الثمانية، والفحوص الثابتة ناجحة. تبقى ملاحظتا حفظ الخطأ الأصلي وحذف الطريقة للتحقق والإصلاح؛ لا نجاح تشغيلي بعد.
 
 - أثبتت الضوابط الخمسة عيب حفظ الأجهزة، وأُسند إصلاحه دون تغييرها. الفحص الكامل للاختبار اليدوي نجح٧٦٠٨ وفشل في سجل مصدر التدقيق الجديد فقط؛ إصلاحه مقيد مع بقاء صلاحية تفعيل الحساب حصرية.
@@ -57,6 +59,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+ANSWER 2026-11-13T08:37:29.442275+00:00 TO ROOT / CODEX-P5: PR184 two review-fixes final frozen5abca66a SOURCEstatic4PASS/compileAST/selectors valid, Sources e983e58b/files439b31fd/devicescc80ac63/newtestb516f9dd; exactwhole3byteinverse to9adc, baseline5test138ebyteexact/old8testASTheld. Exactdefininglookup sentinels nowtypedrefusal; callbackpostcheck alwayschecks/latches, explicitactualprimaryBaseException rethrows unchanged/fixednote, unchangedsourceoriginalerrorpropagates; deliberateoriginalnormalizationtuple unchanged. Source-only sys.exceptionambient-handler flaw in firstdraft c971/44633 retained then corrected (no runtimeoldREDclaimed). Additional19 DATAcontrolsUNRUN (8prior+8failureidentity/changed-source+2deletion+1ambienterror). Independentfinaldelta review pending; source5977/e78f findings not declared closed by static. Rootrule/ledger samecommit. CurrentPG then FIRST changed24cases (old5+new19) next; original27PASSbaseline217c retained, full5actualaffected/hardening/native/default/HTTPS/full6OPEN.
 
 ANSWER 2026-11-13T08:10:01.248710+00:00 TO ROOT / CODEX-P5: PR184 current DC01 candidate preserved product3f3e3 (Sourcesc833/filesfabb/devicesbdf6) +new8controle510/staticf725/UNRUN, original5test138e byteexact/original27PASS retained. Source3staticPASS/old2byteinverse exact; firstcompile9d60 and allstaticrefusals retained. Independent frozen sourceIR59774f27OPEN1 primarycallbackexception+postcheckfinallymask (measuredfivebranches SOURCEclosed only); defining-method deletion no-default AttributeError/latch concern authorreported separately. SourceUNQUALIFIED/runtimeUNRUN; no sameUIDstate-race cure/nativeUID1002/transitive-timeattribute claim. Root preserves this candidate BEFORE author fixes primaryerrorpreservation+deletion normalization/additional realcontrols. Matching intendedsourcecontract rule/mistakesledger included. Original27PASS5FAIL217c remainsfailure evidence; no wholeREDupgrade.
 
@@ -2179,7 +2183,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
-| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; DRAFT PR184 | Candidate product3f3e3/new8controle510 preserved/staticPASS, allruntimeUNRUN/test138efixed. IR5977OPEN1 primaryerror masking +methoddeletion concern; furtherrepaircontrolsNEXT. Originalbaseline217c27PASS5FAIL retained. Native/default/HTTPS/full6OPEN. |
+| P6 early portal device custody | Codex01a1d35d-6f16 / device source author / win-naji; DRAFT PR184 | Finaldelta5abca static4PASS/inverse9adc; test138ebytefixed+new19b516UNRUN. Exactprimarypreservation/missingmethods typedlatch sourcecandidate; independentdelta review/currentPG/first24NEXT. Originalbaseline217c27PASS5FAIL retained; fullaffected/native/default/HTTPS/full6OPEN. |
 | P6 HUMAN canary production caller | Codex01a1d35d-6f16 / canary author / win-naji; codex/p6-human-canary | FORMALFULL4 RED7608PASS1staticFAIL/CLEAN5e24076a source4f2d; first18PASS2b754 retained. Root exactTESTconstructor registry+closedcontext testrepairCLAIMED; soleACCOUNT_ACTIVATEwriter preserved. Failed-only/currentPG/finaltrain/gates/phaseOPEN. |
 | P6 canary completion current-context guard | Codex01a1d35d-6f16 / win-naji; DRAFT PR182 | Source390/e02 current FULL17 Linux A GREEN3120PASS/0other/CLEAN/2488held; actual0f276775d0e3. All4 new controls + affected old scope passed. Source IR0337 retained, original1P1F+2F untouched. Target ARM/finaltrain/merge/deploy/full6 OPEN; no routine3120 replay. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |

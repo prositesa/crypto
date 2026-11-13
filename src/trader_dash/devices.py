@@ -175,9 +175,10 @@ class DeviceCustody(_DeviceFiles):
         sources.check(self._clock, self._random_bytes)
         try:
             value = sources.read_clock()
-        finally:
-            _require(condition=self._sources is sources)
-            sources.check(self._clock, self._random_bytes)
+        except BaseException as error:
+            self._after_source_call(sources, error)
+            raise
+        self._after_source_call(sources, None)
         _require(condition=type(value) is int and value >= 0)
         now = _integer(value // NS_PER_MS)
         _require(condition=self._last_ms is None or now >= self._last_ms)
@@ -189,9 +190,10 @@ class DeviceCustody(_DeviceFiles):
         sources.check(self._clock, self._random_bytes)
         try:
             raw = sources.read_random(count)
-        finally:
-            _require(condition=self._sources is sources)
-            sources.check(self._clock, self._random_bytes)
+        except BaseException as error:
+            self._after_source_call(sources, error)
+            raise
+        self._after_source_call(sources, None)
         _require(condition=type(raw) is bytes and len(raw) == count)
         return raw
 

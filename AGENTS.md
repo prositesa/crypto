@@ -805,6 +805,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Retain the original Clock and entropy owners, defining operations, code and source namespace on open; check them before and after each captured consumption. A substituted owner or operation must be refused before its value affects custody. Native factories separately require the original SystemClock and os.urandom; initial test dependency injection remains DATA, never production authority.
 
+- Source postchecks run on success and failure; latch a changed source independently while preserving the actual caught primary error identity. Pass that actual error explicitly, never infer it from an ambient sys.exception() handler; record a secondary source failure with a fixed nonsecret note. Missing required defining operations use an exact lookup sentinel and typed refusal, not broad AttributeError suppression.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

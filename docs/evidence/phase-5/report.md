@@ -12,7 +12,12 @@ exact seven-file delivery: freeze90bd24d5/444ebd04, Root proof703abd9f3834.
 Source review9dca08ff and affected-test review02a909a4 have no open findings.
 Ruff/Mypy7 with full2089 input identity passed. Source3f default pre-gate passed0/207
 with all2589 metadata/2588 public RAW identities held. New3 plus affected old3 actual
-Linux cases are RUNNING94129; runtime Q completion/replay is not accepted yet.
+Linux cases ended RED0PASS6FAIL/98.2s on3f, RootV2 10e4e508. All6 fail original
+shared manual-chain BEFORE_PRIMARY_APPROVAL/EVALUATE_FAULTcollection, before new
+E2 body. The original caught exception is not printed; funding/age/auth cause is
+UNKNOWN. Secondary RuntimeLifetimeChanged is preserved. Root claimed the existing
+new V2 test only for a bounded original fault-observer context before fixture entry.
+Runtime Q completion/replay is not accepted yet.
 PROTECT_FILL executor/checkpoint, UNKNOWN-held recovery and full acceptance remain OPEN.
 
 Original MODEL/QUERY/architecture run c34e7052 remains RED1480PASS8FAIL/CLEAN.
@@ -33,7 +38,8 @@ and bounded advisorydd602. All16 negative helpers and their three-mode cross-pro
 are retained in three fresh genuine one-decision/one-commit contexts; all fast3
 no-FULL/census/recollected-FULL/receipt/retirement/finalapproval oracles remain.
 Ruff/Mypy1 passed with full2084 context identity. Product Clock/age/horizon/deadline
-guards remain strict; current R7 pre-gate and actual six cases are NEXT/UNRUN.
+guards remain strict; current R7 pre-gate is RUNNING35873. Its actual six cases are
+HELD until the newly measured shared primary setup failure is diagnosed/repaired.
 
 HTTP/AnyIO uses bounded draft [PR188](https://github.com/prositesa/crypto/pull/188).
 Native resolver223e/raw3301 and x86 R3 9b44 agree on all8 closures/versions; only
@@ -264,3 +270,9 @@ C:/Python314/python.exe -I scripts/linux_gate.py gate --label P5-V
 Target-hardware legs run natively in trader-test172.31.0.3; never emulate arm64 on the laptop
 and never test in the product container172.31.0.2. Hardening uses existing P5-H<n> labels.
 No example above is an executed result or a Phase5 exit pass.
+
+Offline evidence qualification correction: Root2f39 initially probed the base Docker
+label with the run-name value. Frozen producer _labels stores the run name under
+trader.linux-gate.label; corrected exact probe113f found0 IDs. Original wrong probe
+is historical/unqualified for cleanup; V2 result10e4 retains the actual RED, source
+identity and corrected cleanup evidence without replaying tests.

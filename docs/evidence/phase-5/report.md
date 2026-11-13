@@ -147,7 +147,7 @@ The actual GitHub state receipt is `expiry-outcome/prewrite-stale-repair-v1/CURR
 
 ## 4. Remaining implementation and acceptance
 
-Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics and bounded integrated source review pass; first model runtime is active without a terminal result. Original V1 bytes remain held around one insertion. Actual same-FULL writer/replay routing/uniqueness and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
+Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics and bounded integrated source review pass; first model runtime is active without a terminal result. Original V1 bytes remain held around one insertion. V2 Store/replay source work is now claimed as a disjoint cache-only slice under accepted preflight `0bd1dcb9`; the current model/architecture measurement remains active without a pass. Actual same-FULL producer acceptance and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
 
 Sources and bounded checks now exist for recovery, admin/runtime composition, PAPER intake,
 protection and campaigns. The former "Not started" paragraph is historical, not current.
@@ -159,14 +159,42 @@ verified merges, required release/deployment and user acceptance. Consult curren
 for exact source owners, blockers and next steps; do not replay passed evidence without a
 changed input, failed scope or concrete concern.
 
-All Phase5 external-component obligations from the current plan amendments must also be
-closed with their useful comparison/control, upstream/license disposition and required
-review. Retained CCXT comparison evidence is reused; a plan allocation or library name is
-not acceptance. The final report still needs the complete per-Phase5 component checklist.
+### External-component exit evidence
+
+The effective Phase5 plan is `.cache/p5-design/PLAN.md`, SHA256
+`d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2`.
+Its EXTERNAL-COMPONENTS, HUMMINGBOT, AGENT-ENGINE-REFERENCES and COMPONENT-PHASE-EXIT
+amendments allocate three direct P5 reference obligations, plus Cryptofeed's consumed
+MV/KR/FV market prerequisite. Root owns final reconciliation and integrated acceptance;
+original OMS/Recon/MV/KR/FV source owners retain their contracts.
+
+| Component; frozen upstream and license | Useful completed delivery and disposition | Required remaining acceptance |
+|---|---|---|
+| CCXT 4.5.92, `4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082`; MIT | Root's 60 product/operation rows. Preserve native OKX `ctVal*ctMult`, exact Decimal and typed UNKNOWN/no-duplicate rules; unified fields, configurable numbers and optional retries do not replace those controls. **REFERENCE_ONLY**; private signer/executor not selected. | Final integrated review and current original consumer/capability/drill/recovery/gate/release evidence. The five recorded debt categories are existing owner work, not five new CCXT features. Evidence [C]. |
+| Hummingbot 2.17.0, `9af100d6822da7d2d0291a906c730ef172284ee2`; Apache-2.0 | E11 authored 14 useful source/control comparisons; Root independently reviewed them. ACK/fill separation, durable fill idempotence, late-fill liability, weighted pools and precise contract/fee provenance are retained. Five policy/architecture alternatives rejected; later five-module assessment selected no direct P5 code. **REFERENCE_ONLY**. | Existing native/default/STREAM/QUERY/Clock/ARM/deploy consumer acceptance; no missing feature inferred from zero installed packages. Root reference review is closed for its bounded scope. Evidence [H]. |
+| NautilusTrader v1.231.0, `27a8e54e7ac3c57d6cbf8891f0283dfbaee97317`; LGPL-3.0-or-later declarations with retained LGPLv3 text | Claude's 39 comparisons, E11 review and Root final disposition: 30 reference-only, 9 not selected, 0 adopted. Existing client-ID uniqueness, cancel/fill races, late-fill protection and failed-read/absence UNKNOWN controls linked. Timeout/retry-only terminal inference rejected. **REFERENCE_ONLY**. | Actual original native/default/recovery/STREAM/absence/cursor/ARM/gates/release work. The 15 historical possible-gap rows have a current-owner overlay; they are not 15 new defects. Evidence [N]. |
+| Cryptofeed 3.0.4, `f3e9096d4606656474f9dce6cf730e6ba7bf680e`; AGPL-3.0-or-later metadata | Existing MV/KR/FV prerequisite: 16 primary files, 20 channel rows and 12 cases consumed for product identity, book sequence/reset/gap, event/receipt time and native units. **REFERENCE_ONLY**; current runtime adoption not selected. | Original consumed market/venue/Clock and same-capture acceptance remains with MV/KR/FV owners. Optional cross-decoder runtime work is unrun and requires separate selection; later BT/replay remains later. Evidence [F]. |
+
+Evidence is retained under `.cache/external-components-20261107/`:
+
+- [C] `current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/NATIVE_PRODUCT_OPERATION_MATRIX.json` (`184bee82`); source checks `19148296` and measured differences `77e6c2aa`.
+- [H] `hummingbot-20261108/current-p5/INDEPENDENT_ROOT_REFERENCE_REVIEW.json` (`83b2289b`), report `917ce5e9`, and `reuse-assessment-v1/CONCRETE_REUSE_DISPOSITION.json` (`9a6e29fe`).
+- [N] `nautilus-20261108/current-p5/ROOT_FINAL_REFERENCE_DISPOSITION.json` (`f9485c98`), consuming E11 review `70949e60` and current-owner overlay `3bb64fff`.
+- [F] `current-phase56/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/PHASE56_CONSUMED_IMPACT.json` (`af85e9bb`).
+
+All four bounded reference deliveries are retained; adopted runtimes: **0**. The three direct
+P5 projects and the consumed prerequisite have explicit remaining consumer/acceptance debt;
+none is a whole-phase exit pass. Root's final integrated reviewer must join this checklist to
+current source and acceptance evidence. Older source anchors retain their historical identities;
+this documentation adds no fresh native/test credit. Root licenses and dependency metadata
+were frozen for references; no incorporation, transitive/SBOM or Python3.14/ARM compatibility
+clearance is claimed. Twelve later allocations and P6 OpenMausBot remain in their owning
+phases. Existing qualified comparisons are reused; no install, code copy, source change or
+new gate is required merely to repeat this checklist.
 
 ## 5. Retained results and known debts
 
-- Current23c diagnostic is RED2/PASS1/CLEAN (`0e0cfa0c`): only the harness error-preservation control passed. Instance donor restoration was a test setup defect, now source-repaired without changing the production guard. The original receiver failed earlier at the funding-pair conjunction; its prior stale-Writer refusal remains unresolved. Captured original funding predicate diagnosis and corrected failed-only controls are next; no freshness limit changed.
+- Historical23c diagnostic is RED2/PASS1/CLEAN (`0e0cfa0c`): only the harness error-preservation control passed. Instance donor restoration was a test setup defect, now source-repaired without changing the production guard. The original receiver failed earlier at the funding-pair conjunction; its prior stale-Writer refusal remains unresolved. Captured original funding predicate diagnosis and corrected failed-only controls are next; no freshness limit changed.
 
 - The emulated arm64 results stay RED as recorded (the ARM56 timeout and the 180 s attempt);
   per readme-answers 2026-10-29 the laptop never runs emulated arm64 again, and every arm64 leg

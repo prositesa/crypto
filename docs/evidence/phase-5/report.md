@@ -5,76 +5,47 @@ Root01a187fc and Claude85437152 on the same source and evidence. HANDOFF is the 
 work board. No Phase5 acceptance, runtime readiness or deployment is claimed by a component
 pass or merge. Every exit item below remains OPEN until its actual required evidence is joined.
 
-Current source carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181),
-`claude/p5-primary-receiver`. QUERY nine-source/three-test delivery is integrated
-(manifest `4053ccb5`, source review closed9/open0 `2c7d77aa`). Pure V2 E2/H1 DATA
-codec/derive/check is integrated with source review closed2/open0 `d544044a`;
-original V1 remains held. Actual V2 same-FULL completion/replay and PROTECT completion
-are not delivered. Source `65e6ae90` pre-gate passed0/207 with all2588 metadata and
-2587 public raw files held (`9256752c`). Its first V2 MODEL, QUERY DATA and affected
-architecture Linux measurement ended RED: 1480passed/8failed/CLEAN (`c34e7052`).
-The final V1-on-QUERY negative expected the wrong error family; original H1/Q/STEP/V2
-positive assertions succeeded and the original strict InvalidCommit refusal is correct.
-The exact-type/message test repair `0c2bfc3b` is source-integrated with complete original
-byte inverse and production held. Literal failed1 rerun on b94 passed1/CLEAN
-(`c3bcbf10`), retaining original1480PASS8FAIL. The type-only Store/adapter import
-cycle repair245c is integrated with runtime bodies held; its actual architecture
-qualification and six other architecture causes remain open under Root. No whole
-RED gate is upgraded by a bounded pass; passing unchanged evidence is not replayed.
+Current carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181).
+QUERY producer/pure V2 DATA remain integrated. Actual same-FULL completion Source4R2,
+Native catalogue7c and two affected consumer tests are now physically integrated as
+exact seven-file delivery: freeze90bd24d5/444ebd04, Root proof703abd9f3834.
+Source review9dca08ff and affected-test review02a909a4 have no open findings.
+Ruff/Mypy7 with full2089 input identity passed; current pre-gate and new3 plus affected
+old3 actual Linux cases are NEXT. Runtime Q completion/replay is not accepted yet.
+PROTECT_FILL executor/checkpoint, UNKNOWN-held recovery and full acceptance remain OPEN.
 
-Actual `DIAG-FUNDING-65E-A` ended RED2/0PASS/CLEAN (`17d28d88`). The original
-DECISION refused before Writer after a clock snapshot publication, with the financial
-graph, executable Clock and controller unchanged. A closed original-controller
-publication provenance repair is being implemented; no equality, deadline or strict
-write guard is waived. The genuine Stale control reached actual no-FULL/census and a
-recollected FULL receipt, then failed collection; its collection cause remains unknown.
-Earlier genuine no-op expiry and harness-only first-error passes are retained without
-repetition. All earlier RED results and setup repairs remain in the existing evidence.
+Original MODEL/QUERY/architecture run c34e7052 remains RED1480PASS8FAIL/CLEAN.
+The exact wrong error-family negative repair passed1/CLEAN c3bcbf10. Later c56 passed38:
+ENC3 new36 plus original import-contract/encoding checks. Five architecture causes
+remain: cold dry-run mapping, exception handlers, diagnostic host-clock reads, import
+hygiene and venue branch registrations. No whole RED is upgraded by narrow passes.
 
-The actual ten-input native test-container prerequisite completed (`628e1138`, joined
-`7addbbae`, handover `284e5571`). The original resolver caller has Root source review
-closed (`19c28a51`), exact installed bytes `f3a0f927`, binding `a18c024c` and ACK
-`53c6378a`. The ONE original resolver attempt completed with exit0: actual result `223e84a8`,
-raw report `3301b7e7`, Root verification `3f691796`. It ran on trader-test, aarch64,
-Python3.14.8/glibc2.41; its original child was bounded, reaped, group-empty with EOF.
-No files were created/removed or package installed. Actual native plan `e3efd186`
-and retained x86 R3 `9b44d6fc` agree on all eight closures/package versions and the
-approved AnyIO4.15.1 -> 4.16.0 pin. All47 frozen inputs remain exact. The next step
-has completed offline original merge0/verification0 (`8040fada`) and bounded
-source-pin integration (`c6fcc224`), preserving the other56 package versions and
-ctl/lab/safebox. Bounded draft PR188 at dfa328819 excludes inherited unrelated
-source; its current default pre-gate passed0/9/all2487exact. Formal complete9
-affected Linux scope PRE-HTTP-ANYIO-DFA-A is RUNNING; actual native HTTP, review,
-final carrier and acceptance remain OPEN. Original C186 remains UNKNOWN and must
-never be replayed.
+Clock5 Memoryb0/adminf86/Sourcea021 are integrated; Native06c now has additive7c
+catalogue only. Source batch0bd4/sessiona79/native-callable review84a149 remain valid
+on unchanged portions. Original native-current-task collection RED3fda, extra static
+ReadClient argument REDe1b7, genuine late-funding-age RED8683 and fixture22 R6 RED80a0
+are preserved. R6 genuine3 passed original fresh capture/3s validation before subject,
+then final collection failed2 age predicates while other11 were true. Invalid-local-
+monitoring/runtime-lifetime secondary failures were absent from that later failure list.
+R7 fixture timing repair is CACHE-only: separate full negative matrices from fast3,
+retain all no-FULL/census/recollected-FULL/receipt/retirement/finalapproval oracles.
+Product Clock/age/horizon/deadline guards remain strict; R7 runtime is UNRUN.
 
-Clock5 source is integrated exactly from immutable delivery-r3 pin `028ba59c`:
-Memory b0d73, Native06c024, admin8fcae7, Source732de5, primarytest449d47.
-Full batch `0bd4ac13` and final narrow independent session review `a79e579f`
-close the source findings; actual final Mypy15 passed5 with full input identity
-(`764c486a`). Root physical integration proof `3f7a3697` retains every original
-failure and records the CRLF diff-envelope preparation repair separately from the
-unchanged five candidate files. Only the original controller can publish successor
-Clock provenance; DECISION may select the original no-effect Stale without FULL.
-Strict writes, horizon, financial/head checks and exact session/close ownership
-remain. Source send/aclose retain their actual preawait links; the original read
-failure remains primary and custody refusal latches before any later publication.
-Source37 current pre-gate passed0/207/all2588metadata+2587publicRAWexact.
-Its actual genuine3 run failed collection before any test (`3fda63c8`):
-CPython3.14.8 asyncio.current_task is native and has no Python __code__. Root
-source-only remedy a021fdd9 preserves native immutable alias identity and full
-Python-function witnesses, rejecting other callable kinds; exact inverse/static
-pass (`c90d232a`), narrow review/current pre-gate and uncollected3 remain NEXT.
-The initial source review applies to the unchanged portions; it is not runtime
-acceptance. The earlier genuine collection cause is not claimed cured.
-Current c56 run collected and executed41: 38 passed (ENC3new36 plus original
-import-contract/encoding failures); genuine3 failed clock setup before the subject
-because new retained ReadClient._admit static dispatch passed an extra instance.
-Root exact call-only correction f86e851b has byte inverse, actual supplier
-descriptor/arity AST proof and static passes (af545f45); current pre-gate and
-failed3 rerun remain NEXT. The prior REDs and38 passes are retained, with no whole
-gate upgrade or claimed Stale/session acceptance. E2 actual same-FULL QUERY
-completion remains in progress; PROTECT and full acceptance remain OPEN.
+HTTP/AnyIO uses bounded draft [PR188](https://github.com/prositesa/crypto/pull/188).
+Native resolver223e/raw3301 and x86 R3 9b44 agree on all8 closures/versions; only
+approved AnyIO4.15.1->4.16.0 changes. Offline merge/verify8040, all72 wheel age/hash
+records and other56 versions are retained. Formal9 affected x86 run9d93 remains
+RED2151PASS2FAIL+1authorized router-only skip/CLEAN. Tests-only repairs a131 passed
+actual failed2 839e; defaultPG0/9 and integrated sourceIR76463 are valid.
+Original one-use native cleanup completed0: resultd234/raw4c48/Rootcbf, exactly10
+ownedfiles+6dirs removed with original data identity/absence/FDclosure and all47
+inputs held. Root released .3 ONLY to governed HTTP3 lifecycle selectors/six native
+cases on unchanged sourcea131; dispatch37511 is in progress. No Phase6 ordinary
+role/ARM admission; C186 stays UNKNOWN and is never replayed.
+
+Final carrier, full gates/mutations/native qualification, integrated acceptance review,
+verified merges, required release/deploy and user acceptance remain OPEN. Unchanged
+passing evidence is reused. Preparation errors and original failures remain archived.
 
 Evidence remains under `.cache/p6-full-closure/native-execution-prerequisites-20261107/`
 `native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/`

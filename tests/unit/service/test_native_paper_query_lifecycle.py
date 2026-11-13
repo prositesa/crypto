@@ -180,13 +180,130 @@ def _original_line_cause(phase: str, failure: BaseException) -> Iterator[list[tu
 
 
 @pytest.mark.parametrize("phase", ["in_body", "post_commit"])
-def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(
+def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(  # noqa: PLR0915 -- Exact leased genuine Source/FULL/accounting lifecycle.
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     phase: str,
 ) -> None:
-    async def scenario() -> None:
+    from pydantic import TypeAdapter  # noqa: PLC0415 -- Imports confined to the two leased test functions.
+
+    from trader.store.repos.events import OutboxEvent  # noqa: PLC0415 -- Exact two-function lease.
+    from trader.store.repos.paper_risk import (  # noqa: PLC0415 -- Exact two-function lease.
+        PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND,
+        PaperPrimaryEffectCompletionV2,
+        PaperPrimaryEffectRefusedError,
+        PaperRiskEvent,
+        VerifiedPrimaryQuery,
+        derive_primary_effect_completion_v2,
+    )
+    from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415 -- Exact two-function lease.
+    from trader_domain.exec_machine import (  # noqa: PLC0415 -- Exact two-function lease.
+        EffectKind,
+    )
+    from trader_domain.paper_financial import encode_financial  # noqa: PLC0415 -- Exact two-function lease.
+
+    if TYPE_CHECKING:
+        from trader.store.connection import WriterConnection  # noqa: PLC0415 -- Exact two-function lease.
+
+    type DebtRows = tuple[tuple[native_paper.PaperPrimaryEffectDebt, OutboxEvent], ...]
+
+    async def scenario() -> None:  # noqa: PLR0915 -- Keep original cause/receipt/census and one real lifecycle together.
         async with _genuine_query(initial_inputs, monkeypatch) as query:
+            case, key, deadline = query.case, query.key, query.deadline_ns
+
+            def read_pre_query(writer: WriterConnection) -> tuple[DebtRows, bytes, int]:
+                with writer.read_budget(case.paper._primary_read_check(writer, deadline)):
+                    case.paper._sync(writer, case.paper._financial_scopes)
+                    journal, cut = case.paper._risk, case.paper._financial_cut
+                    assert journal is not None
+                    assert cut is not None
+                    current = journal._publication
+                    assert current is not None
+                    assert journal.verified_queries(writer, key) == ()
+                    pending = journal.primary_effects_pending(writer, current)
+                    tail = writer.query("SELECT max(seq) FROM event_outbox")[0][0]
+                    assert type(tail) is int
+                    rows = tuple(
+                        (debt, journal._event(writer, debt.publication_id)) for debt in pending
+                    )
+                    return rows, encode_financial(cut), tail
+
+            def check_committed_effects(writer: WriterConnection) -> frozenset[str]:
+                with writer.read_budget(case.paper._primary_read_check(writer, deadline)):
+                    case.paper._sync(writer, case.paper._financial_scopes)
+                    journal, cut = case.paper._risk, case.paper._financial_cut
+                    assert journal is not None
+                    assert cut is not None
+                    assert encode_financial(cut) == pre_financial
+                    queries = journal.verified_queries(writer, key)
+                    assert len(queries) == 1
+                    actual_query = queries[0]
+                    value = PaperRiskEvent.from_bytes(actual_query.payload_json)
+                    assert value.plan_origin_json is not None
+                    origin = native_paper._primary_query_data(value.plan_origin_json)
+                    assert (
+                        origin["effects_json"] == "[]"
+                    )  # This original ACKED read creates no new debt.
+                    assert value.order_json is not None
+                    order = TypeAdapter(OrderRecord).validate_json(value.order_json, strict=True)
+                    assert order.state is OrderState.ACKED
+                    expected = expected_completions(queries)
+                    added: list[OutboxEvent] = []
+                    for raw in writer.query(
+                        "SELECT event_id FROM event_outbox WHERE seq>? ORDER BY seq", (pre_tail,)
+                    ):
+                        assert type(raw[0]) is str
+                        added.append(journal._event(writer, raw[0]))
+                    assert len(added) == 1 + len(expected)
+                    assert added[0] == actual_query.event
+                    observed: dict[str, PaperPrimaryEffectCompletionV2] = {}
+                    for row in added[1:]:
+                        assert row.kind == PAPER_PRIMARY_EFFECT_COMPLETION_V2_KIND
+                        completion = PaperPrimaryEffectCompletionV2.from_bytes(
+                            canonical_bytes(row.payload)
+                        )
+                        assert completion.publication_id not in observed
+                        observed[completion.publication_id] = completion
+                    assert observed == expected
+                    return frozenset(expected)
+
+            def expected_completions(
+                queries: tuple[VerifiedPrimaryQuery, ...],
+            ) -> dict[str, PaperPrimaryEffectCompletionV2]:
+                # Expected IDs come from BEFORE the write, with original own-H1 STEP/Q math.
+                # No completion count, completed-index verdict or after-pending set feeds it.
+                supported = {
+                    EffectKind.RELEASE_RESERVATION,
+                    EffectKind.RELEASE_UNFILLED,
+                    EffectKind.KEEP_RESERVATION,
+                    EffectKind.VERIFY_ORDER,
+                    EffectKind.FREEZE_ENTRY,
+                }
+                expected: dict[str, PaperPrimaryEffectCompletionV2] = {}
+                for debt, event in pre_rows:
+                    if debt.dispatch_key != key or any(
+                        effect.kind not in supported for effect in debt.effects
+                    ):
+                        continue
+                    try:
+                        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+                        completion = derive_primary_effect_completion_v2(
+                            event.event_id,
+                            event.audit_sequence,
+                            value,
+                            debt=event,
+                            queries=queries,
+                            protection=None,
+                        )
+                    except PaperPrimaryEffectRefusedError:
+                        continue  # Unsupported own H1 facts retain the WHOLE original debt.
+                    expected[debt.publication_id] = completion
+                assert (
+                    expected
+                )  # Genuine eligible predebt must not silently become an empty oracle.
+                return expected
+
+            pre_rows, pre_financial, pre_tail = await case.paper.owner.run(read_pre_query)
             before = await physical_census(query.case)
             failure = _AbortActualQueryError(phase)
             expected = (
@@ -212,7 +329,9 @@ def test_genuine_query_failure_uses_actual_rollback_or_committed_receipt(
                 assert disposition.body_error is None
                 after = await physical_census(query.case)
                 assert after[2:] == before[2:]
-                assert len(after[1]) == len(before[1]) + 1
+                completed = await case.paper.owner.run(check_committed_effects)
+                assert after[1][: len(before[1])] == before[1]
+                assert len(after[1]) == len(before[1]) + 1 + len(completed)
             assert query.case.runtime._primary_physical_reaped()
             assert not query.case.owner._works
             assert query.case.runtime._failure is failure

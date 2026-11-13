@@ -56,6 +56,7 @@ class PaperPrimaryEffectReceipt:
 
     completed: tuple[tuple[str, str], ...]
     refusals: tuple[PaperPrimaryEffectRefusal, ...]
+    deferred: int = 0
 
 
 def complete_primary_effects_pending(
@@ -73,7 +74,16 @@ def complete_primary_effects_pending(
         raise RepositoryError("PAPER_PRIMARY_EFFECT_COMPLETION_CALLER_FULL_REQUIRED")
     completed: list[tuple[str, str]] = []
     refusals: list[PaperPrimaryEffectRefusal] = []
+    deferred = 0
     for debt in journal.primary_effects_pending(writer, current):
+        writer.check_read_budget()
+        if journal.primary_debt_format(writer, debt.publication_id) == (
+            "trader.native-paper-primary-query.v1"
+        ):
+            # QUERY debts belong to their original same-FULL V2 publisher. The
+            # stage-1 observed receiver never treats them as observed V1 DATA.
+            deferred += 1
+            continue
         try:
             completion_id = journal.complete_primary_effect_pending(
                 writer,
@@ -97,4 +107,5 @@ def complete_primary_effects_pending(
             )
         else:
             completed.append((debt.publication_id, completion_id))
-    return PaperPrimaryEffectReceipt(tuple(completed), tuple(refusals))
+    writer.check_read_budget()
+    return PaperPrimaryEffectReceipt(tuple(completed), tuple(refusals), deferred)

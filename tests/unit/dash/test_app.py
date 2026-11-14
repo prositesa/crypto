@@ -631,3 +631,99 @@ def assert_retained_safe_response(
     assert bodies[0]["body"] == expected_body
     assert b"x-foreign-data" not in dict(starts[0]["headers"])
     assert bodies[0]["body"] != substituted_body
+
+
+def test_owner_initialization_refuses_changed_header_donor_before_foreign_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+    native: list[str] = []
+    owners: list[app._Runtime] = []
+    constructor = app._Runtime.__init__.__code__
+    effects = (_DeviceFiles.__init__.__code__, core._Endpoint.open.__code__)
+    previous = sys.getprofile()
+
+    def foreign(_kind: object) -> tuple[tuple[str, str], ...]:
+        calls.append("FOREIGN_HEADER_DATA")
+        return (("X-Foreign-Data", "PUBLIC-DATA"),)
+
+    def observe(frame: FrameType, event: str, _result: object) -> None:
+        if event == "call" and frame.f_code in effects:
+            native.append("NATIVE_OWNER_EFFECT")
+        if event == "call" and frame.f_code is constructor:
+            owner = frame.f_locals["self"]
+            assert type(owner) is app._Runtime
+            owners.append(owner)
+
+    with monkeypatch.context() as mutation:
+        mutation.setattr(original_policy, "response_headers", foreign)
+        sys.setprofile(observe)
+        try:
+            with pytest.raises(CustodyHeldError, match="PORTAL_HTTP_DECLARATIONS_HELD"):
+                app.create_app(tmp_path / "core.sock")
+        finally:
+            sys.setprofile(previous)
+    restored = app.create_app(tmp_path / "core.sock")
+    mount = restored.router.routes[0]
+    assert isinstance(mount, Mount)
+    assert type(mount.app) is app._Runtime
+    assert mount.app._custody is None
+    assert calls == []
+    assert native == []
+    assert len(owners) == 1
+    assert vars(owners[0]) == {}
+    assert sys.getprofile() is previous
+
+
+@pytest.mark.parametrize("operand", ["headers", "body"])
+def test_owner_initialization_rejects_operand_drift_during_original_header_return(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operand: str
+) -> None:
+    retained = app._SAFE_RESPONSE
+    constructor = app._Runtime.__init__.__code__
+    original = original_policy.response_headers.__code__
+    effects = (_DeviceFiles.__init__.__code__, core._Endpoint.open.__code__)
+    previous = sys.getprofile()
+    observed: list[str] = []
+    native: list[str] = []
+    owners: list[app._Runtime] = []
+
+    with monkeypatch.context() as mutation:
+
+        def at_return(frame: FrameType, event: str, result: object) -> None:
+            if event == "call" and frame.f_code in effects:
+                native.append("NATIVE_OWNER_EFFECT")
+            if event == "call" and frame.f_code is constructor:
+                owner = frame.f_locals["self"]
+                assert type(owner) is app._Runtime
+                owners.append(owner)
+            if event != "return" or frame.f_code is not original or observed:
+                return
+            assert type(result) is tuple
+            observed.append("ORIGINAL_HEADER_RETURN")
+            function, code, headers, body = retained
+            changed_headers: tuple[tuple[bytes, bytes], ...] = headers
+            if operand == "headers":
+                changed_headers = ((b"x-foreign-data", b"PUBLIC-DATA"),)
+            else:
+                body = b"X" * len(body)
+            # Fault DATA only: no foreign function or current source is adopted.
+            mutation.setattr(app, "_SAFE_RESPONSE", (function, code, changed_headers, body))
+
+        sys.setprofile(at_return)
+        try:
+            with pytest.raises(app.PortalHTTPHeldError):
+                app.create_app(tmp_path / "core.sock")
+        finally:
+            sys.setprofile(previous)
+    restored = app.create_app(tmp_path / "core.sock")
+    mount = restored.router.routes[0]
+    assert isinstance(mount, Mount)
+    assert type(mount.app) is app._Runtime
+    assert mount.app._custody is None
+    assert app._SAFE_RESPONSE is retained
+    assert observed == ["ORIGINAL_HEADER_RETURN"]
+    assert native == []
+    assert len(owners) == 1
+    assert vars(owners[0]) == {}
+    assert sys.getprofile() is previous

@@ -855,6 +855,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Fixture DATA replacements must be checked against their actual declaring-source globals before the first healthy run. ASGI controls that intentionally change known ROLE_DATA use a finite companion derived from the original with every other binding fixed; this supplies no pristine production-closure or native-role credit. Actual UID1001/1002/1003 still require a separate positive cohort. This is the 2026-11-14 workflow follow-up to the 0e5f fixture repair, not a claim that its commit already contained this lesson or a general resealing permission.
 
+2026-11-14 portal import and declaring-property lessons: Keep package ownership plan literals when replacing __init__ documentation. Module import must not run a validation statement or a policy donor; qualify immutable fallback response bytes against the original declaring policy in the real owner constructor before fields/native effects, retain those original operands after drift, and preserve existing refusal/healthy controls. This records the HTTP72c repair after its original commit, not same-fix-commit credit; original NORMAL66 RED and the failed/new/affected8 receipt remain separate. A consumed property needs the original declaring descriptor, fget object and CodeType checked BEFORE getter execution; the same class or returned Clock identity cannot prove its producer. Clock repair source is currently under independent review; no runtime result is claimed by this rule.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

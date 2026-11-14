@@ -435,7 +435,10 @@ class PortalSecurity:
             or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
         ):
             raise held_error
-        guard(self, facts)
+        try:
+            guard(self, facts)
+        except _EXPECTED_SOURCE:
+            raise held_error from None
         try:
             yield None
         except BaseException as primary:
@@ -460,7 +463,10 @@ class PortalSecurity:
             or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
         ):
             raise held_error
-        guard(self, facts)
+        try:
+            guard(self, facts)
+        except _EXPECTED_SOURCE:
+            raise held_error from None
 
     def _read_current(self, facts: retained.RequestFacts, cookie: object) -> None:
         self._check()
@@ -623,7 +629,10 @@ def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> Non
         namespace = type.__getattribute__(error_class, "__dict__")
         if (
             len(actual_mro) != len(original_mro)
-            or any(actual is not original for actual, original in zip(actual_mro, original_mro, strict=True))
+            or any(
+                actual is not original
+                for actual, original in zip(actual_mro, original_mro, strict=True)
+            )
             or len(namespace) != len(bindings)
             or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
         ):
@@ -837,6 +846,8 @@ _HTTP_STATIC_PATH: Final = tuple(
         _Definition.of(SecurityEvent, "__init__"),
         _Definition.of(AdmissionRefusedError, "__init__"),
         _Definition.of(_SourceHeldError, "__init__"),
+        _Definition.of(PortalSecurity, "static"),
+        _Definition.of(PortalSecurity.static, "__wrapped__"),
     )
 )
 _HTTP_STATIC_GUARD: Final = (
@@ -916,19 +927,6 @@ def http_source_declarations() -> None:
             raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error
         if health_body is not _HTTP_HEALTH_BODY.function:
             raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
-        _HTTP_STATIC_BODY.check()
-        if (
-            PortalSecurity.static.__closure__ is not _HTTP_STATIC_CLOSURE
-            or _HTTP_STATIC_CLOSURE is None
-            or len(_HTTP_STATIC_CLOSURE) != 1
-        ):
-            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
-        try:
-            static_body = _HTTP_STATIC_CLOSURE[0].cell_contents
-        except ValueError as error:
-            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error
-        if static_body is not _HTTP_STATIC_BODY.function:
-            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
         for name, function, code, bindings in _HTTP_JSON_SOURCES:
             if (
                 function.__globals__.get(name, _ABSENT) is not function
@@ -947,6 +945,19 @@ def http_source_declarations() -> None:
 def http_source_check(security: PortalSecurity) -> None:
     """Same actual owner/delegates, not a cached paired or metadata verdict."""
     http_source_declarations()
+    _HTTP_STATIC_BODY.check()
+    if (
+        PortalSecurity.static.__closure__ is not _HTTP_STATIC_CLOSURE
+        or _HTTP_STATIC_CLOSURE is None
+        or len(_HTTP_STATIC_CLOSURE) != 1
+    ):
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
+    try:
+        static_body = _HTTP_STATIC_CLOSURE[0].cell_contents
+    except ValueError as error:
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error
+    if static_body is not _HTTP_STATIC_BODY.function:
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
     if type(security) is not PortalSecurity or any(
         inspect.getattr_static(security, definition.name, _ABSENT) is not definition.function
         for definition in _HTTP_METHOD_SOURCES

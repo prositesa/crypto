@@ -61,14 +61,15 @@ _ABSENT: Final = object()
 _BODY_TIMEOUT_S: Final = 5
 _STATIC_ROUTES: Final = frozenset(
     {
-        '/',
-        '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
-        '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
-        '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
-        '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
-        '/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json',
+        "/",
+        "/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css",
+        "/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js",
+        "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+        "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+        "/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json",
     }
 )
+_STATIC_OK: Final = 200
 _ASSET_NEW: Final = inspect.getattr_static(PortalAssets, "__new__")
 _INTEGER_CHARS: Final = len(str(MAX_INT64))
 _SETTINGS_SHA: Final = re.compile(SHA256_PATTERN)
@@ -351,8 +352,6 @@ class _HTTP:
         return _Reply(canonical_bytes({"csrf": reply.csrf}), pair=reply)
 
     async def _request(self, value: _Input, receive: Receive) -> _Reply:
-        if value.path in _STATIC_ROUTES:
-            return await self._static(value, receive)
         if value.path == "/healthz":
             return await self._health(value, receive)
         if value.path == PAIR_PATH:
@@ -361,30 +360,58 @@ class _HTTP:
             return await self._disable(value, receive)
         return await self._get(value, receive)
 
-    def _static_check(self, asset: PortalAsset | None = None) -> None:
+    def _static_check(
+        self, asset: PortalAsset | None = None, bundle: PortalAssets | None = None
+    ) -> None:
+        source, code, namespace, bindings = _STATIC_SOURCE
+        if (
+            source is not _sources
+            or source.__code__ is not code
+            or source.__globals__ is not namespace
+            or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        ):
+            raise PortalHTTPHeldError
+        source(self, self._security, self._client)
         self._check()
         _asset_sources()
+        _held(condition=bundle is None or self._assets is bundle)
         if asset is not None:
             _ASSET_CHECK.original()(self._assets, asset)
 
-    def _static_select(self, value: _Input) -> PortalAsset:
-        self._static_check()
-        _held(condition=value.path in _STATIC_ROUTES)
-        asset = _ASSET_SELECT.original()(self._assets, value.path)
-        _held(condition=type(asset) is PortalAsset)
-        selected = cast("PortalAsset", asset)
-        self._static_check(selected)
-        return selected
+    def _static_metadata(self, value: _Input) -> None:
+        if (
+            value.path not in _STATIC_ROUTES
+            or value.query
+            or value.headers.get("content-length", "0") != "0"
+            or "transfer-encoding" in value.headers
+        ):
+            self._refuse(policy.RequestRefusal.MALFORMED)
+
+    def _static_select(self, value: _Input, bundle: PortalAssets) -> PortalAsset:
+        _HTTP_STATIC_CHECK.original()(self, bundle=bundle)
+        with self._security.static(value.facts):
+            _HTTP_STATIC_METADATA.original()(self, value)
+            asset = _ASSET_SELECT.original()(bundle, value.path)
+            _held(condition=type(asset) is PortalAsset)
+            selected = cast("PortalAsset", asset)
+            _HTTP_STATIC_CHECK.original()(self, selected, bundle)
+            return selected
 
     async def _static(self, value: _Input, receive: Receive) -> _Reply:
+        bundle = self._assets
+        _HTTP_STATIC_CHECK.original()(self, bundle=bundle)
         with self._security.static(value.facts):
+            _HTTP_STATIC_METADATA.original()(self, value)
             await _body(receive, 0)
-            asset = self._static_select(value)
+            asset = _HTTP_STATIC_SELECT.original()(self, value, bundle)
             return _Reply(asset.body)
 
     async def _static_send(self, value: _Input, reply: _Reply, send: Send) -> None:
-        asset = self._static_select(value)
-        _held(condition=reply.body is asset.body and reply.status == 200 and reply.pair is None)
+        bundle = self._assets
+        asset = _HTTP_STATIC_SELECT.original()(self, value, bundle)
+        _held(
+            condition=reply.body is asset.body and reply.status == _STATIC_OK and reply.pair is None
+        )
         headers = [
             (key.lower().encode("ascii"), item.encode("ascii"))
             for key, item in policy.response_headers(asset.kind)
@@ -397,16 +424,18 @@ class _HTTP:
         )
         async with asyncio.timeout(_BODY_TIMEOUT_S):
             for message in (
-                {"type": "http.response.start", "status": 200, "headers": headers},
+                {"type": "http.response.start", "status": _STATIC_OK, "headers": headers},
                 {
                     "type": "http.response.body",
                     "body": b"" if value.facts.method == "HEAD" else asset.body,
                 },
             ):
-                self._static_check(asset)
+                _HTTP_STATIC_CHECK.original()(self, asset, bundle)
                 with self._security.static(value.facts):
+                    _HTTP_STATIC_METADATA.original()(self, value)
                     await send(cast("Message", message))
-                self._static_check(asset)
+                    _HTTP_STATIC_CHECK.original()(self, asset, bundle)
+                    _HTTP_STATIC_METADATA.original()(self, value)
 
     def _health_check(self) -> None:
         self._check()
@@ -497,9 +526,6 @@ class _HTTP:
         _security_operation("_private")(self._security, token, reply.csrf, include_cookie=True)
 
     async def _send(self, value: _Input, reply: _Reply, send: Send) -> None:
-        if value.path in _STATIC_ROUTES:
-            await self._static_send(value, reply, send)
-            return
         if value.path == "/healthz":
             await self._health_send(value, reply, send)
             return
@@ -547,12 +573,7 @@ class _HTTP:
                     self._refuse(policy.RequestRefusal.MALFORMED)
         elif value.path in _STATIC_ROUTES:
             with self._security.static(value.facts):
-                if (
-                    value.query
-                    or value.headers.get("content-length", "0") != "0"
-                    or "transfer-encoding" in value.headers
-                ):
-                    self._refuse(policy.RequestRefusal.MALFORMED)
+                _HTTP_STATIC_METADATA.original()(self, value)
         elif value.path == PAIR_PATH:
             _security_operation("_initial_metadata")(
                 self._security, value.facts, value.path, PAIR_PATH
@@ -597,8 +618,16 @@ class _HTTP:
             self._check()
             value = self._admit(scope)
             self._busy = acquired = True
-            reply = await self._request(value, receive)
-            await self._send(value, reply, actual_send)
+            if value.facts.kind is policy.RequestKind.STATIC:
+                reply = await cast(
+                    "Awaitable[_Reply]", _HTTP_STATIC_REQUEST.original()(self, value, receive)
+                )
+                await cast(
+                    "Awaitable[None]", _HTTP_STATIC_SEND.original()(self, value, reply, actual_send)
+                )
+            else:
+                reply = await self._request(value, receive)
+                await self._send(value, reply, actual_send)
         except AdmissionRefusedError as error:
             if started:
                 raise
@@ -606,7 +635,12 @@ class _HTTP:
                 "Awaitable[None]",
                 _HTTP_PUBLIC_REFUSED.original()(self, scope, send, error.event.status),
             )
-        except (PortalHTTPHeldError, PortalAssetsHeldError, CustodyHeldError, PortalCoreRefusedError):
+        except (
+            PortalHTTPHeldError,
+            PortalAssetsHeldError,
+            CustodyHeldError,
+            PortalCoreRefusedError,
+        ):
             if started:
                 raise
             await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, 503))
@@ -1093,6 +1127,21 @@ _HTTP_PUBLIC_REFUSED: Final = _Operation.of(_HTTP, "_public_refused")
 _HTTP_PUBLIC_FAILED: Final = _Operation.of(_HTTP, "_public_failed")
 _HTTP_ADMIT: Final = _Operation.of(_HTTP, "_admit")
 _HTTP_BEGIN_CLOSE: Final = _Operation.of(_HTTP, "begin_close")
+_STATIC_SOURCE: Final = (
+    _sources,
+    _sources.__code__,
+    _sources.__globals__,
+    tuple(
+        (key, _sources.__globals__.get(key, _ABSENT))
+        for key in _sources.__code__.co_names
+        if key not in ("_SOURCES", "_FUNCTIONS")
+    ),
+)
+_HTTP_STATIC_CHECK: Final = _Operation.of(_HTTP, "_static_check")
+_HTTP_STATIC_METADATA: Final = _Operation.of(_HTTP, "_static_metadata")
+_HTTP_STATIC_SELECT: Final = _Operation.of(_HTTP, "_static_select")
+_HTTP_STATIC_REQUEST: Final = _Operation.of(_HTTP, "_static")
+_HTTP_STATIC_SEND: Final = _Operation.of(_HTTP, "_static_send")
 _ASSET_ORIGIN: Final = _Operation.of(asset_source, "_origin")
 _ASSET_SELECT: Final = _Operation.of(PortalAssets, "select")
 _ASSET_CHECK: Final = _Operation.of(PortalAssets, "check")
@@ -1113,8 +1162,6 @@ _SOURCES: Final = tuple(
                 "paired_write",
                 "_health_current",
                 "healthz",
-                "_static_current",
-                "static",
                 "_ordinary",
                 "_cookie",
                 "_call",
@@ -1124,14 +1171,13 @@ _SOURCES: Final = tuple(
                 "_read_body",
                 "_private",
                 "_refuse",
+                "_static_current",
+                "static",
             ),
         ),
         (PortalSecurity.paired_read, ("__wrapped__",)),
         (PortalSecurity.paired_write, ("__wrapped__",)),
         (PortalSecurity.healthz, ("__wrapped__",)),
-        (PortalSecurity.static, ("__wrapped__",)),
-        (PortalAssets, ("__init__", "select", "check")),
-        (asset_source, ("_origin",)),
         (PortalCoreClient, ("__init__", "read", "disable", "health", "begin_close", "close")),
         (core_source, ("_disable_sources", "_health_sources")),
         (PortalPairingServer, ("__init__", "start", "wait", "close")),
@@ -1150,10 +1196,6 @@ _SOURCES: Final = tuple(
                 "_pair",
                 "_disable",
                 "_health",
-                "_static",
-                "_static_check",
-                "_static_select",
-                "_static_send",
                 "_health_check",
                 "_health_send",
                 "_health_refused",
@@ -1165,6 +1207,11 @@ _SOURCES: Final = tuple(
                 "_failed",
                 "_refuse",
                 "__call__",
+                "_static",
+                "_static_check",
+                "_static_metadata",
+                "_static_select",
+                "_static_send",
             ),
         ),
         (_Owned, ("__init__", "check")),
@@ -1188,6 +1235,9 @@ _SOURCES: Final = tuple(
         ),
         (_Runtime.lifespan, ("__wrapped__",)),
         (_Input, ("of",)),
+        (PortalSecurity.static, ("__wrapped__",)),
+        (PortalAssets, ("__init__", "select", "check")),
+        (asset_source, ("_origin",)),
     )
     for name in names
 )
@@ -1207,7 +1257,6 @@ _FUNCTIONS: Final = tuple(
         _held,
         _sources,
         _security_operation,
-        _asset_sources,
         _disable_route,
         _body,
         _query,
@@ -1219,6 +1268,7 @@ _FUNCTIONS: Final = tuple(
         _retain,
         _framework,
         _close_original,
+        _asset_sources,
     )
     for function in (cast("FunctionType", source),)
 )

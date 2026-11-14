@@ -1,0 +1,468 @@
+"""Original six-asset STATIC ASGI admission; Linux ordinary-role DATA only.
+
+The existing real custody/Core fixture owns every positive. No paired cookie,
+CSRF, Core response or cached liveness produces these immutable local bytes.
+The resource-only Runtime controls do not start or bypass native PairUnix.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import sys
+from contextlib import contextmanager
+from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import pytest
+from starlette.routing import Mount
+
+from tests.unit.dash import test_http_reads as reads
+from tests.unit.dash.test_app import resource_runtime
+from trader_dash import app, assets, core, security
+from trader_domain import portal_security as policy
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from types import FrameType
+
+    from fastapi import FastAPI
+    from starlette.types import Message, Receive, Scope, Send
+
+pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
+HOST = ((b"host", b"172.31.0.2:8443"),)
+
+
+@dataclass(frozen=True)
+class Probe:
+    target: str = "/"
+    method: str = "GET"
+    headers: tuple[tuple[bytes, bytes], ...] = HOST
+    body: bytes = b""
+    scheme: str = "https"
+    client: str | None = "192.168.0.100"
+
+
+async def probe(
+    application: FastAPI,
+    options: Probe | None = None,
+    *,
+    delivery: Send | None = None,
+    receiver: Receive | None = None,
+) -> reads.Result:
+    options = Probe() if options is None else options
+    path, _separator, query = options.target.partition("?")
+    messages: list[Message] = []
+    consumed = False
+
+    async def receive() -> Message:
+        nonlocal consumed
+        if receiver is not None:
+            return await receiver()
+        if consumed:
+            return {"type": "http.disconnect"}
+        consumed = True
+        return {"type": "http.request", "body": options.body, "more_body": False}
+
+    async def send(message: Message) -> None:
+        if delivery is not None:
+            await delivery(message)
+        messages.append(message)
+
+    scope: Scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": options.method,
+        "scheme": options.scheme,
+        "path": path,
+        "raw_path": path.encode("ascii"),
+        "root_path": "",
+        "query_string": query.encode("ascii"),
+        "headers": list(options.headers),
+        "client": None if options.client is None else (options.client, 53000),
+        "server": ("172.31.0.2", 8443),
+    }
+    await application(scope, receive, send)
+    return reads.Result(messages)
+
+
+def owner(value: reads.HTTPData) -> app._HTTP:
+    mount = value.application.router.routes[0]
+    assert isinstance(mount, Mount)
+    http = mount.app
+    assert type(http) is app._HTTP
+    return http
+
+
+def descriptors() -> dict[int, tuple[int, int, int, str]]:
+    rows: dict[int, tuple[int, int, int, str]] = {}
+    for name in os.listdir("/proc/self/fd"):
+        descriptor = int(name)
+        try:
+            info = os.fstat(descriptor)
+            target = os.readlink("/proc/self/fd/" + name)
+        except OSError:
+            continue  # The original directory iterator's temporary descriptor.
+        rows[descriptor] = info.st_dev, info.st_ino, info.st_mode, target
+    return rows
+
+
+@contextmanager
+def calls_to_original_io() -> Iterator[list[str]]:
+    previous = sys.getprofile()
+    codes = {
+        assets.PortalAssets.select.__code__: "asset_select",
+        core._Endpoint.open.__code__: "native_core_open",
+        core.PortalCoreClient.read.__code__: "paired_read",
+        core.PortalCoreClient.disable.__code__: "paired_write",
+        core.PortalCoreClient.health.__code__: "health",
+    }
+    observed: list[str] = []
+
+    def observe(frame: FrameType, event: str, _argument: object) -> None:
+        if event == "call" and frame.f_code in codes:
+            observed.append(codes[frame.f_code])
+
+    sys.setprofile(observe)
+    try:
+        yield observed
+    finally:
+        sys.setprofile(previous)
+    assert sys.getprofile() is previous
+
+
+def exact_asset(reply: reads.Result, route: str, method: str) -> None:
+    spec = next(spec for spec in assets._SPECS if spec.route == route)
+    raw = (Path(assets.__file__).parent / "static").joinpath(*spec.relative).read_bytes()
+    assert sha256(raw).hexdigest() == spec.sha256
+    assert len(raw) == spec.size
+    assert reply.status == 200
+    assert reply.body == (b"" if method == "HEAD" else raw)
+    expected = {
+        key.lower().encode("ascii"): value.encode("ascii")
+        for key, value in policy.response_headers(spec.kind)
+    }
+    expected[b"content-type"] = spec.media_type.encode("ascii")
+    expected[b"content-length"] = str(spec.size).encode("ascii")
+    assert reply.headers == expected
+    assert b"set-cookie" not in reply.headers
+    assert b"strict-transport-security" not in reply.headers
+    assert not any(key.startswith(b"access-control-") for key in reply.headers)
+    assert [row["type"] for row in reply.messages] == [
+        "http.response.start",
+        "http.response.body",
+    ]
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "/",
+        "/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css",
+        "/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js",
+        "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+        "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+        "/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json",
+    ],
+)
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_real_six_assets_use_exact_static_headers_and_original_package_bytes_without_pairing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, route: str, method: str
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            before, fds = value.observation(), descriptors()
+            with calls_to_original_io() as calls:
+                reply = await probe(value.application, Probe(target=route, method=method))
+            observed = value.observation(), descriptors(), tuple(value.security.events())
+            exact_asset(reply, route, method)
+            assert calls and set(calls) == {"asset_select"}
+            assert observed == (before, fds, ())
+            assert not owner(value)._busy
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("options", "status"),
+    [
+        (Probe(method="POST"), 405),
+        (Probe(client="172.31.0.1"), 403),
+        (Probe(client="192.168.0.101"), 403),
+        (Probe(client=None), 400),
+        (Probe(scheme="http"), 400),
+        (Probe(headers=((b"host", b"172.31.0.2:8444"),)), 400),
+        (Probe(headers=(*HOST, *HOST)), 400),
+        (Probe(headers=(*HOST, (b"cookie", b"a"), (b"cookie", b"b"))), 400),
+        (Probe(headers=(*HOST, (b"content-length", b"1")), body=b"x"), 400),
+        (Probe(headers=(*HOST, (b"transfer-encoding", b"chunked"))), 400),
+        (Probe(target="/?page=1"), 400),
+        (Probe(body=b"x"), 400),
+    ],
+)
+def test_original_metadata_and_zero_body_refuse_before_asset_lookup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, options: Probe, status: int
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            before, fds = value.observation(), descriptors()
+            with calls_to_original_io() as calls:
+                reply = await probe(value.application, options)
+            observed = value.observation(), descriptors()
+            assert reply.status == status
+            assert calls == []
+            assert observed == (before, fds)
+            assert reply.headers[b"cache-control"] == b"no-store"
+            assert b"set-cookie" not in reply.headers
+            assert len([row for row in reply.messages if row["type"] == "http.response.start"]) == 1
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "target", ["/static/app.css", "/static/../index.html", "/index.html", "/unknown"]
+)
+def test_unknown_and_traversal_paths_do_not_select_assets_or_escape_existing_route_policy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            cookie, _csrf = await value.pair()
+            before, fds = value.observation(), descriptors()
+            with calls_to_original_io() as calls:
+                reply = await probe(
+                    value.application,
+                    Probe(target=target, headers=(*HOST, (b"cookie", cookie.encode("ascii")))),
+                )
+            assert reply.status == 404
+            assert calls == []
+            assert value.observation() == before
+            assert descriptors() == fds
+
+    asyncio.run(run())
+
+
+def test_static_stays_local_after_original_core_client_is_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            await value.native.client.close()
+            assert value.native.client._closed
+            before, fds = value.observation(), descriptors()
+            with calls_to_original_io() as calls:
+                reply = await probe(value.application)
+            exact_asset(reply, "/", "GET")
+            assert calls and set(calls) == {"asset_select"}
+            assert value.observation() == before
+            assert descriptors() == fds
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "fault", ["policy", "bundle", "entry", "instance-current", "guard-code", "select-code"]
+)
+def test_actual_send_resumption_rejects_changed_selected_originals_without_second_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            http = owner(value)
+            original_bundle = http._assets
+            original_entry = original_bundle.select("/")
+            assert original_entry is not None
+            before, fds = value.observation(), descriptors()
+            attempted: list[str] = []
+            foreign: list[str] = []
+            absent = object()
+            namespace = vars(value.security)
+            prior = namespace.get("_static_current", absent)
+
+            def donor(*_arguments: object) -> None:
+                foreign.append("called")
+
+            def forbidden(self: object, path: str) -> None:
+                raise AssertionError("foreign selected code must never execute")
+
+            saved_policy = value.security._policy.allowed_clients
+            saved_entries = original_bundle._entries
+            saved_body = original_entry.body
+            saved_guard = security._static_scope.__code__
+            saved_select = assets.PortalAssets.select.__code__
+            try:
+
+                async def delivery(message: Message) -> None:
+                    attempted.append(message["type"])
+                    if message["type"] != "http.response.start":
+                        return
+                    if fault == "policy":
+                        object.__setattr__(
+                            value.security._policy, "allowed_clients", ("192.168.0.101",)
+                        )
+                    elif fault == "bundle":
+                        original_bundle._entries = ()
+                    elif fault == "entry":
+                        object.__setattr__(original_entry, "body", b"changed DATA")
+                    elif fault == "instance-current":
+                        namespace["_static_current"] = donor
+                    elif fault == "guard-code":
+                        security._static_scope.__code__ = forbidden.__code__
+                    else:
+                        assets.PortalAssets.select.__code__ = forbidden.__code__
+
+                with pytest.raises(
+                    (
+                        app.PortalHTTPHeldError,
+                        assets.PortalAssetsHeldError,
+                        security.CustodyHeldError,
+                    )
+                ):
+                    await probe(value.application, delivery=delivery)
+                observed = (
+                    tuple(attempted),
+                    tuple(foreign),
+                    value.observation(),
+                    descriptors(),
+                    http._busy,
+                )
+            finally:
+                object.__setattr__(value.security._policy, "allowed_clients", saved_policy)
+                original_bundle._entries = saved_entries
+                object.__setattr__(original_entry, "body", saved_body)
+                security._static_scope.__code__ = saved_guard
+                assets.PortalAssets.select.__code__ = saved_select
+                if prior is absent:
+                    namespace.pop("_static_current", None)
+                else:
+                    namespace["_static_current"] = prior
+            assert namespace.get("_static_current", absent) is prior
+            assert observed == (("http.response.start",), (), before, fds, False)
+            restored = await probe(value.application)
+            exact_asset(restored, "/", "GET")
+            assert http._assets is original_bundle
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("drift", [False, True])
+def test_actual_send_primary_is_preserved_under_static_postcheck_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, drift: bool
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            primary = LookupError("synthetic actual send DATA")
+            attempted: list[str] = []
+            before, fds = value.observation(), descriptors()
+            original = value.security._policy.allowed_clients
+
+            async def delivery(message: Message) -> None:
+                attempted.append(message["type"])
+                if drift:
+                    object.__setattr__(
+                        value.security._policy, "allowed_clients", ("192.168.0.101",)
+                    )
+                raise primary
+
+            try:
+                with pytest.raises(LookupError, match="synthetic actual send DATA") as caught:
+                    await probe(value.application, delivery=delivery)
+                observed = value.observation(), descriptors(), owner(value)._busy
+            finally:
+                object.__setattr__(value.security._policy, "allowed_clients", original)
+            assert caught.value is primary
+            assert attempted == ["http.response.start"]
+            assert observed == (before, fds, False)
+            if drift:
+                assert "PORTAL_STATIC_POSTCHECK_REFUSED_OR_HELD" in primary.__notes__
+            exact_asset(await probe(value.application), "/", "GET")
+
+    asyncio.run(run())
+
+
+def test_cancelled_actual_static_send_releases_the_same_owned_http_operation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            entered, release = asyncio.Event(), asyncio.Event()
+            attempted: list[str] = []
+            before, fds = value.observation(), descriptors()
+
+            async def delivery(message: Message) -> None:
+                attempted.append(message["type"])
+                entered.set()
+                await release.wait()
+
+            task = asyncio.create_task(probe(value.application, delivery=delivery))
+            try:
+                async with asyncio.timeout(3):
+                    await entered.wait()
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                observed = value.observation(), descriptors(), owner(value)._busy, task.done()
+            finally:
+                release.set()
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+            assert attempted == ["http.response.start"]
+            assert observed == (before, fds, False, True)
+            exact_asset(await probe(value.application), "/", "GET")
+
+    asyncio.run(run())
+
+
+def test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custody_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        before = descriptors()
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            runtime = resource_runtime(value)
+            application = app._framework(runtime)
+            entered, release = asyncio.Event(), asyncio.Event()
+            observations: list[tuple[bool, bool]] = []
+
+            async def receive() -> Message:
+                observations.append(
+                    (runtime._operation is asyncio.current_task(), value.custody._closed)
+                )
+                entered.set()
+                try:
+                    await release.wait()
+                finally:
+                    observations.append(
+                        (runtime._operation is asyncio.current_task(), value.custody._closed)
+                    )
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            task = asyncio.create_task(probe(application, receiver=receive))
+            try:
+                async with asyncio.timeout(3):
+                    await entered.wait()
+                await runtime.close()
+                result = await asyncio.gather(task, return_exceptions=True)
+                observed = (
+                    task.done(),
+                    runtime._operation,
+                    runtime._http is not None and runtime._http._closed,
+                    value.native.client._closed,
+                    runtime._pair is not None and runtime._pair._closed,
+                    value.custody._closed,
+                    runtime._cleanup is not None and runtime._cleanup.done(),
+                )
+            finally:
+                release.set()
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                await runtime.close()
+            assert observations == [(True, False), (True, False)]
+            assert len(result) == 1 and isinstance(result[0], asyncio.CancelledError)
+            assert observed == (True, None, True, True, True, True, True)
+        assert descriptors() == before
+
+    asyncio.run(run())

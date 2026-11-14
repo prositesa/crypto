@@ -13,15 +13,14 @@ from contextlib import asynccontextmanager, contextmanager
 from copy import copy
 from dataclasses import replace
 from datetime import datetime
+from inspect import CO_ASYNC_GENERATOR, CO_COROUTINE, CO_GENERATOR
 from types import CellType, CodeType, FunctionType, MethodType
 from weakref import ReferenceType, ref
 
 import pytest
 
-from tests.unit.binance_market.rest_support import loopback_market
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
-from tests.unit.binance_read.rig import loopback_rig
-from tests.unit.marketdata.hubrig import drive, make_hub
+from tests.unit.marketdata.support import RecordingMarketSourceWriter
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service.test_native_paper_initial_state import (
@@ -29,9 +28,11 @@ from tests.unit.service.test_native_paper_initial_state import (
     initial_inputs,
     physical_census,
 )
+from trader.adapters.base.transport import PatternScrubber, StreamSettings, create_stream_transport
+from trader.adapters.base.transport.ws_transport import WebSocketStreamTransport
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.marketdata import session as hub_module
-from trader.marketdata.session import MarketHub
+from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.risk.inputs import RiskCollector
 from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractRecord, ContractVenue
@@ -58,6 +59,34 @@ async def _actual_statistics(
         assert reads.statistics_source._hub_required() is reads.hub
         assert reads.statistics_source._controller is active.case.owner.market_source()
         yield (original, reads)
+
+
+def _stopped_genuine_hub_parts(hub: MarketHub) -> tuple[HubParts, HubConfig]:
+    """Borrow original ports without rebinding a Clock provider; no Source is issued."""
+    collaborators = hub._supervisor._parts
+    assert collaborators.clock is hub._clock
+    assert collaborators.waiter is hub._waiter
+    assert collaborators.catalog is hub._catalog
+    parts = HubParts(
+        transport=collaborators.transport,
+        catalog=collaborators.catalog,
+        decoder=collaborators.decoder,
+        rest=hub._rest,
+        clock_service=hub._clock_service,
+        source_writer=RecordingMarketSourceWriter(),
+        clock=hub._clock,
+        waiter=hub._waiter,
+        jitter=collaborators.jitter,
+        rate_sink=collaborators.rate_sink,
+        rest_pool=hub._rest_pool,
+        candles=hub._candles,
+    )
+    assert parts.stats is None
+    return parts, HubConfig(
+        settings=hub._settings,
+        policy=hub._policy,
+        origins=hub._supervisor._config.origins,
+    )
 
 
 def _healthy(reads: actor_cases._NativeHubReads, reading: HubQuoteStatistics24hRead) -> None:
@@ -111,10 +140,8 @@ def test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored(
             _healthy(reads, reading)
             with pytest.raises(MarketRestError):
                 reads.statistics_source._validate_quote_statistics_24h_read(copy(reading))
-            rig = make_hub()
-            foreign = MarketHub(
-                replace(rig.parts, stats=reads.statistics_source._risk_client), rig.config
-            )
+            foreign = original.active.case.public_source._hub_required()
+            assert foreign is not reads.hub
             with pytest.raises(MarketRestError, match="actual same-Hub"):
                 foreign._validate_quote_statistics_24h_read(reading)
             calls = 0
@@ -284,16 +311,22 @@ def test_completed_measurement_weak_witness_does_not_keep_discarded_read_alive(
     asyncio.run(scenario())
 
 
-def test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable() -> None:
-    rig = make_hub()
-    assert not hasattr(rig.rest, "fetch_usdm_quote_statistics_24h_observed")
-    assert rig.parts.stats is None
-
+def test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
     async def scenario() -> None:
-        with pytest.raises(MarketRestError) as caught:
-            await rig.hub.quote_statistics_24h_snapshot("BTCUSDT")
-        assert caught.value.fault is MarketRestFault.UNREADABLE
-        assert rig.rest.calls == []
+        async with _actual_statistics(initial_inputs, monkeypatch) as (_original, reads):
+            parts, config = _stopped_genuine_hub_parts(reads.hub)
+            assert not hasattr(parts.rest, "fetch_usdm_quote_statistics_24h_observed")
+            assert parts.stats is None
+            hub = MarketHub(parts, config)
+            before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
+            with pytest.raises(MarketRestError) as caught:
+                await hub.quote_statistics_24h_snapshot("BTCUSDT")
+            assert caught.value.fault is MarketRestFault.UNREADABLE
+            assert len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr")) == before
+            assert not hub.running
+            assert hub.live_tasks == 0
 
     asyncio.run(scenario())
 
@@ -330,6 +363,10 @@ def test_original_issued_origin_callback_change_refuses_before_dispatch(
 
 def _supplier_code_donor(*_args: object, **_kwargs: object) -> object:
     raise AssertionError("donated actual supplier Code must not execute")
+
+
+async def _supplier_coroutine_code_donor(*_args: object, **_kwargs: object) -> object:
+    raise AssertionError("donated actual coroutine supplier Code must not execute")
 
 
 @contextmanager
@@ -396,8 +433,19 @@ def test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence(
             try:
                 object.__setattr__(origin, "suppliers", replacement_value)
                 with monkeypatch.context() as change:
-                    change.setattr(operation, "__code__", _supplier_code_donor.__code__)
-                    with _code_entries(_supplier_code_donor.__code__) as hits:
+                    donor = (
+                        _supplier_coroutine_code_donor
+                        if field == "operation"
+                        else _supplier_code_donor
+                    )
+                    kind_mask = CO_COROUTINE | CO_GENERATOR | CO_ASYNC_GENERATOR
+                    assert (
+                        operation.__code__.co_flags & kind_mask
+                        == donor.__code__.co_flags & kind_mask
+                    )
+                    assert donor.__closure__ is None
+                    change.setattr(operation, "__code__", donor.__code__)
+                    with _code_entries(donor.__code__) as hits:
                         with pytest.raises(MarketRestError):
                             await reads.hub.quote_statistics_24h_snapshot(reading.symbol)
                         assert hits == []
@@ -650,50 +698,64 @@ def _original_clock_capture_count(clock: _HubClockData) -> Iterator[list[int]]:
 
 @asynccontextmanager
 async def _clock_protocol_hub(
-    mode: str,
+    initial: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> AsyncIterator[tuple[MarketHub, BinanceMarketClient, _SlotHubClock | _PropertyHubClock]]:
-    with loopback_rig() as peer:
-        market = loopback_market(peer)
+    async with _actual_statistics(initial, monkeypatch) as (_original, reads):
+        peer = initial[0]
+        actual = reads.statistics_source._risk_client
+        assert actual._clock is reads.hub._clock
+        clock = (
+            _SlotHubClock(reads.hub._clock, mode)
+            if mode == "slots"
+            else _PropertyHubClock(reads.hub._clock, mode)
+        )
+        client = BinanceMarketClient(
+            actual._client,
+            budgets=actual._budgets,
+            clock=clock,
+            exchange_now=actual._exchange_now,
+        )
+
+        def declared(message: Recorded) -> Reply:
+            assert message.method == "GET"
+            assert message.query == {"symbol": "BTCUSDT"}
+            closed = peer.futures.server_time_ms()
+            return json_reply(
+                {
+                    "symbol": "BTCUSDT",
+                    "quoteVolume": "123456.25",
+                    "lastPrice": "42.125",
+                    "openTime": closed - 86400000,
+                    "closeTime": closed,
+                }
+            )
+
+        peer.futures.route("/fapi/v1/ticker/24hr", declared)
+        parts, config = _stopped_genuine_hub_parts(reads.hub)
+        streams = create_stream_transport(
+            StreamSettings(
+                allowed_origins=frozenset(config.origins.values()),
+                allow_plaintext_loopback=True,
+                compression=config.settings.compression,
+            ),
+            clock,
+            PatternScrubber(),
+        )
+        assert type(streams) is WebSocketStreamTransport
         try:
-            clock = (
-                _SlotHubClock(peer.clock, mode)
-                if mode == "slots"
-                else _PropertyHubClock(peer.clock, mode)
-            )
-            client = BinanceMarketClient(
-                market.client._client,
-                budgets=market.budgets,
-                clock=clock,
-                exchange_now=market.client._exchange_now,
-            )
-
-            def declared(message: Recorded) -> Reply:
-                assert message.method == "GET"
-                assert message.query == {"symbol": "BTCUSDT"}
-                closed = peer.futures.server_time_ms()
-                return json_reply(
-                    {
-                        "symbol": "BTCUSDT",
-                        "quoteVolume": "123456.25",
-                        "lastPrice": "42.125",
-                        "openTime": closed - 86400000,
-                        "closeTime": closed,
-                    }
-                )
-
-            peer.futures.route("/fapi/v1/ticker/24hr", declared)
-            virtual = make_hub()
             with _original_clock_capture_count(clock) as counts:
-                hub = MarketHub(replace(virtual.parts, clock=clock, stats=client), virtual.config)
+                hub = MarketHub(
+                    replace(parts, clock=clock, stats=client, transport=streams), config
+                )
             assert counts == ([0] if mode == "slots" else [1])
-            assert await drive(virtual.driver, hub._universe.read_once(ContractVenue.USD_M), 2)
+            assert await hub._universe.read_once(ContractVenue.USD_M)
             yield (hub, client, clock)
             assert not hub.running
             assert hub.live_tasks == 0
-            assert virtual.transport.live_sessions == ()
+            assert streams.live_session_count == 0
         finally:
-            await market.transport.aclose()
-            await market.adapter.close()
+            await streams.aclose()
+            assert streams.live_session_count == 0
             gc.collect()
 
 
@@ -701,11 +763,13 @@ async def _clock_protocol_hub(
     "mode", ["slots", "property_method", "property_function", "property_functor_method"]
 )
 def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
     mode: str,
 ) -> None:
 
     async def scenario() -> None:
-        async with _clock_protocol_hub(mode) as (hub, client, clock):
+        async with _clock_protocol_hub(initial_inputs, monkeypatch, mode) as (hub, client, clock):
             at_return: list[int] = []
             operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
             assert type(operation) is FunctionType
@@ -741,11 +805,11 @@ def _one_cell_clock_donor() -> CodeType:
     "mode", ["slots", "property_method", "property_function", "property_functor_method"]
 )
 def test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use(
-    monkeypatch: pytest.MonkeyPatch, mode: str
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
 
     async def scenario() -> None:
-        async with _clock_protocol_hub(mode) as (hub, client, _clock):
+        async with _clock_protocol_hub(initial_inputs, monkeypatch, mode) as (hub, client, _clock):
             reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
             origin = object.__getattribute__(hub, "__dict__")["_statistics_origin"]
             selected = origin.monotonic
@@ -781,11 +845,11 @@ def test_retained_clock_callback_code_change_after_actual_port_is_refused_before
     "mode", ["property_method", "property_function", "property_functor_method"]
 )
 def test_clock_property_definition_change_is_refused_without_getter_redispatch(
-    monkeypatch: pytest.MonkeyPatch, mode: str
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
 
     async def scenario() -> None:
-        async with _clock_protocol_hub(mode) as (hub, _client, clock):
+        async with _clock_protocol_hub(initial_inputs, monkeypatch, mode) as (hub, _client, clock):
             reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
             descriptor = vars(_PropertyHubClock)["monotonic_ns"]
             assert type(descriptor) is property

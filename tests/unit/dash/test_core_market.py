@@ -15,6 +15,7 @@ import os
 import sys
 from contextlib import asynccontextmanager, contextmanager
 from itertools import pairwise
+from types import FunctionType
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -290,6 +291,178 @@ def test_genuine_market_updates_keep_original_values_and_scalar_read_independent
                 await _retired_service_clients(value)
                 assert subscriptions[0].closed
             assert _effects(value) == before
+
+    hubrig.run_hub(rig, scenario)
+
+
+@pytest.mark.parametrize(
+    "placement", ["open", "check", "bound_other_open", "bound_other_check", "raw_storage"]
+)
+def test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str
+) -> None:
+    rig = hubrig.make_hub()
+
+    async def scenario() -> None:
+        async with _market_case(rig, tmp_path, monkeypatch) as value:
+            await _healthy(value, rig)
+            before = _effects(value)
+            channel = value.client.subscribe(("BTCUSDT",))
+            endpoint = channel._endpoint
+            storage = vars(endpoint)
+            foreign = core._Endpoint(value.path)
+            calls: list[None] = []
+
+            def donor() -> None:
+                calls.append(None)
+                core._MARKET_ENDPOINT_FUNCTIONS[0](endpoint)
+
+            try:
+                with monkeypatch.context() as mutation, _subscriptions() as subscriptions:
+                    if placement == "raw_storage":
+                        mutation.setattr(endpoint, "__dict__", dict(storage))
+                    elif placement.startswith("bound_other_"):
+                        name = placement.removeprefix("bound_other_")
+                        mutation.setitem(storage, name, getattr(foreign, name))
+                    else:
+                        mutation.setitem(storage, placement, donor)
+                    with pytest.raises(ValueError, match="PORTAL_CORE_READ_REFUSED"):
+                        await channel.__aenter__()
+                    # Observe actual native state while the corrupt input remains.
+                    assert calls == []
+                    assert channel._writer is None
+                    assert channel._reader is None
+                    assert channel._operation is None
+                    assert channel._cleanup is None
+                    assert endpoint.directories == []
+                    assert foreign.directories == []
+                    assert subscriptions == []
+                    assert value.service.active_clients == 0
+                    assert rig.hub._broker.subscriptions == 0
+                    assert _effects(value) == before
+            finally:
+                assert vars(endpoint) is storage
+                await channel.close()
+            _closed(channel, ())
+            await _healthy(value, rig)
+
+    hubrig.run_hub(rig, scenario)
+
+
+@pytest.mark.parametrize("binding", ["next", "subscribe"])
+@pytest.mark.parametrize("exit_owner", ["parent", "context"])
+def test_unrelated_business_source_refusal_cannot_skip_original_native_retirement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, binding: str, exit_owner: str
+) -> None:
+    rig = hubrig.make_hub()
+
+    async def scenario() -> None:
+        async with _market_case(rig, tmp_path, monkeypatch) as value:
+            await _healthy(value, rig)
+            before = _effects(value)
+            extra = core.PortalCoreClient(value.path)
+            channel = extra.subscribe(("BTCUSDT",))
+            await channel.__aenter__()
+            descriptors = _descriptors(channel)
+            writer = channel._writer
+            assert writer is not None
+            pending = await _waiting_next(channel)
+            operation = channel._operation
+            assert operation is not None
+            assert not operation.done()
+            _STREAM_FOREIGN_CALLS.clear()
+            try:
+                with monkeypatch.context() as mutation:
+                    owner = core._MarketChannel if binding == "next" else core.PortalCoreClient
+                    mutation.setattr(owner, binding, _foreign_message)
+                    with pytest.raises(ValueError, match="PORTAL_CORE_READ_REFUSED"):
+                        core._market_sources()
+                    async with asyncio.timeout(3):
+                        if exit_owner == "parent":
+                            await extra.close()
+                        else:
+                            await channel.__aexit__(None, None, None)
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+                    # These are physical resource oracles BEFORE source restoration.
+                    assert operation.done()
+                    assert writer.is_closing()
+                    _closed(channel, descriptors)
+                    assert _STREAM_FOREIGN_CALLS == []
+                    assert _effects(value) == before
+                    await _retired_service_clients(value)
+                    assert rig.hub._broker.subscriptions == 0
+            finally:
+                pending.cancel()
+                await asyncio.gather(pending, return_exceptions=True)
+                await extra.close()
+            await _healthy(value, rig)
+
+    hubrig.run_hub(rig, scenario)
+
+
+def _cleanup_check_donor(
+    function: object, code: object, namespace: object, bindings: object, refused: object
+) -> FunctionType:
+    def changed() -> None:
+        _ = function, code, namespace, bindings, refused
+        _STREAM_FOREIGN_CALLS.append("cleanup check")
+
+    assert type(changed) is FunctionType
+    return changed
+
+
+@pytest.mark.parametrize("body_primary", [False, True])
+def test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, body_primary: bool
+) -> None:
+    rig = hubrig.make_hub()
+
+    async def scenario() -> None:
+        async with _market_case(rig, tmp_path, monkeypatch) as value:
+            await _healthy(value, rig)
+            channel = value.client.subscribe(("BTCUSDT",))
+            primary = LookupError("original stream consumer DATA")
+            await channel.__aenter__()
+            descriptors = _descriptors(channel)
+            writer = channel._writer
+            assert writer is not None
+            pending = await _waiting_next(channel)
+            close = channel._closer
+            assert type(close) is FunctionType
+            captured = dict(zip(close.__code__.co_freevars, close.__closure__ or (), strict=True))
+            check = captured["check_function"].cell_contents
+            assert type(check) is FunctionType
+            donor = _cleanup_check_donor(None, None, None, None, None)
+            assert len(check.__code__.co_freevars) == len(donor.__code__.co_freevars)
+            _STREAM_FOREIGN_CALLS.clear()
+            try:
+                with monkeypatch.context() as mutation:
+                    mutation.setitem(vars(core), "_STREAM_FOREIGN_CALLS", _STREAM_FOREIGN_CALLS)
+                    mutation.setattr(check, "__code__", donor.__code__)
+                    if body_primary:
+                        with pytest.raises(
+                            LookupError, match="original stream consumer DATA"
+                        ) as caught:
+                            await channel.__aexit__(type(primary), primary, None)
+                        assert caught.value is primary
+                        assert type(primary.__cause__) is ValueError
+                        assert str(primary.__cause__) == "PORTAL_CORE_READ_REFUSED"
+                    else:
+                        with pytest.raises(ValueError, match="PORTAL_CORE_READ_REFUSED"):
+                            await channel.__aexit__(None, None, None)
+                    with pytest.raises(asyncio.CancelledError):
+                        await pending
+                    assert writer.is_closing()
+                    _closed(channel, descriptors)
+                    assert _STREAM_FOREIGN_CALLS == []
+                    await _retired_service_clients(value)
+                    assert rig.hub._broker.subscriptions == 0
+            finally:
+                pending.cancel()
+                await asyncio.gather(pending, return_exceptions=True)
+                await channel.close()
+            await _healthy(value, rig)
 
     hubrig.run_hub(rig, scenario)
 
@@ -574,7 +747,7 @@ def test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuin
 
 
 @pytest.mark.parametrize("placement", ["instance", "class", "same_object_code"])
-def test_changed_current_delegate_during_idle_read_never_dispatches_and_retains_cleanup_debt(
+def test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str
 ) -> None:
     rig = hubrig.make_hub()
@@ -588,6 +761,10 @@ def test_changed_current_delegate_during_idle_read_never_dispatches_and_retains_
             original = core._MarketChannel._current
             _STREAM_FOREIGN_CALLS.clear()
             pending = await _waiting_next(channel)
+            operation = channel._operation
+            writer = channel._writer
+            assert operation is not None
+            assert writer is not None
             try:
                 assert not pending.done()
                 with monkeypatch.context() as mutation:
@@ -602,11 +779,11 @@ def test_changed_current_delegate_during_idle_read_never_dispatches_and_retains_
                     with pytest.raises(ValueError, match="PORTAL_CORE_READ_REFUSED"):
                         async with asyncio.timeout(3):
                             await pending
-                    # Class/code faults also poison cleanup provenance. Observe
-                    # the actual debt BEFORE restoration, never relabel it clean.
-                    if placement != "instance":
-                        assert channel._endpoint.directories
-                        assert channel._parent._market_channel is channel
+                    # Consumption is refused while the original native closer
+                    # retires its known resources BEFORE source restoration.
+                    assert operation.done()
+                    assert writer.is_closing()
+                    _closed(channel, descriptors)
                     assert _STREAM_FOREIGN_CALLS == []
             finally:
                 pending.cancel()

@@ -17,7 +17,7 @@ import struct
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from types import FunctionType
+from types import FunctionType, MethodType
 from typing import TYPE_CHECKING, Final, cast
 
 from trader_dash.security import PortalSecurity, http_source_check
@@ -570,14 +570,13 @@ def _market_sources() -> None:
 
 def _market_cleanup_check() -> None:
     """Only native cleanup roots; a changed market decoder cannot prevent safe closing."""
-    for owner, metaclass, mro, bindings in _MARKET_NATIVE_CLASSES:
+    for owner, metaclass, mro, bindings in _MARKET_CLEANUP_CLASSES:
         current = type.__getattribute__(owner, "__dict__")
         current_mro = type.__getattribute__(owner, "__mro__")
         if (
             type(owner) is not metaclass
             or len(current_mro) != len(mro)
             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
-            or len(current) != len(bindings)
             or any(current.get(key, _ABSENT) is not value for key, value in bindings)
         ):
             raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
@@ -632,13 +631,90 @@ def _market_closer(channel: _MarketChannel) -> Callable[[], Awaitable[None]]:
         raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
     guard()
     check = _market_cleanup_scope()
+    check_function = cast("FunctionType", check)
+    check_code = check_function.__code__
+    check_namespace = check_function.__globals__
+    check_bindings = tuple((key, check_namespace.get(key, _ABSENT)) for key in check_code.co_names)
+    check_closure = check_function.__closure__
+    check_contents = tuple(cell.cell_contents for cell in check_closure or ())
     function = _MARKET_CLOSE_FUNCTION
+    refused = _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
 
     async def close() -> None:
-        check()
+        # The selected runtime-created callback is part of this retained owner.
+        # A mutation revokes it; the known original physical closer still runs.
+        valid = (
+            check_function.__code__ is check_code
+            and check_function.__globals__ is check_namespace
+            and check_function.__closure__ is check_closure
+            and all(check_namespace.get(key, _ABSENT) is value for key, value in check_bindings)
+        )
+        try:
+            valid = valid and all(
+                cell.cell_contents is value
+                for cell, value in zip(check_closure or (), check_contents, strict=True)
+            )
+        except ValueError:
+            valid = False
+        if (
+            guard.__code__ is not code
+            or guard.__globals__ is not namespace
+            or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        ):
+            raise refused
+        guard()
+        if valid:
+            check()
         await function(channel)
+        if not valid:
+            raise refused
 
     return close
+
+
+def _market_endpoint_storage(channel: _MarketChannel) -> _Endpoint:
+    endpoint, storage, path, directories, _methods = channel._endpoint_origin  # noqa: SLF001 -- Original channel-owned native endpoint witness.
+    if (
+        type(endpoint) is not _Endpoint
+        or channel._endpoint is not endpoint  # noqa: SLF001 -- Same original channel owner.
+        or object.__getattribute__(endpoint, "__dict__") is not storage
+        or type(storage) is not dict
+        or storage.get("path") is not path
+        or path is not channel._path  # noqa: SLF001 -- Same original channel owner.
+        or type(storage.get("directories")) is not list
+        or type(directories) is not list
+        or "socket_identity" not in storage
+    ):
+        raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
+    return endpoint
+
+
+def _market_endpoint(channel: _MarketChannel) -> _Endpoint:
+    endpoint = _market_endpoint_storage(channel)
+    storage = object.__getattribute__(endpoint, "__dict__")
+    if (
+        set(storage) != {"path", "directories", "socket_identity"}
+        or storage["directories"] is not channel._endpoint_origin[3]  # noqa: SLF001 -- Still-open native ownership anchor.
+    ):
+        raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
+    retained_methods: tuple[object, ...] = channel._endpoint_origin[4]  # noqa: SLF001 -- Retained before channel exposure.
+    for name, original, selected in zip(
+        ("open", "check", "_open_directory", "close"),
+        _MARKET_ENDPOINT_FUNCTIONS,
+        retained_methods,
+        strict=True,
+    ):
+        bound = object.__getattribute__(endpoint, name)
+        if (
+            type(selected) is not MethodType
+            or selected.__self__ is not endpoint
+            or selected.__func__ is not original
+            or type(bound) is not MethodType
+            or bound.__self__ is not endpoint
+            or bound.__func__ is not original
+        ):
+            raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
+    return endpoint
 
 
 def _market_scope(
@@ -675,9 +751,6 @@ def _market_scope(
 async def _market_close_exchange(writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
     check = _market_cleanup_scope()
     close = _MARKET_ENDPOINT_CLOSE
-    storage = object.__getattribute__(endpoint, "__dict__")
-    if type(storage) is not dict or set(storage) != {"path", "directories", "socket_identity"}:
-        raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
     try:
         if writer is not None:
             writer.close()
@@ -707,6 +780,18 @@ class _MarketChannel:
         self._request_id = os.urandom(16).hex()
         self._frame = _MARKET_WIRE_ORIGINALS[1][0](symbols, self._request_id)
         self._endpoint = _Endpoint(self._path)
+        self._endpoint_origin = (
+            self._endpoint,
+            object.__getattribute__(self._endpoint, "__dict__"),
+            self._path,
+            self._endpoint.directories,
+            (
+                self._endpoint.open,
+                self._endpoint.check,
+                self._endpoint._open_directory,  # noqa: SLF001 -- Original same-file endpoint operation.
+                self._endpoint.close,
+            ),
+        )
         self._writer: asyncio.StreamWriter | None = None
         self._reader: asyncio.StreamReader | None = None
         self._peer_identity: tuple[object, ...] | None = None
@@ -731,6 +816,7 @@ class _MarketChannel:
         storage = object.__getattribute__(self, "__dict__")
         if type(storage) is not dict or set(storage) != _MARKET_CHANNEL_FIELDS:
             raise PortalCoreRefusedError
+        _market_endpoint(self)
         _require(
             condition=not self._closed
             and not self._parent._closed  # noqa: SLF001 -- Two fixed native owners and their declaring-source witness.
@@ -764,12 +850,14 @@ class _MarketChannel:
         check()
         storage = object.__getattribute__(self, "__dict__")
         async with asyncio.timeout(_TIMEOUT_S):
-            self._endpoint.open()
+            endpoint = _market_endpoint(self)
+            _MARKET_ENDPOINT_FUNCTIONS[0](endpoint)
             reader, writer = await asyncio.open_unix_connection(
                 self._path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES
             )
             storage["_reader"], storage["_writer"] = reader, writer
             sources()
+            _market_endpoint(self)
             self._peer_identity = _peer(writer, self._endpoint)
             check()
             writer.write(self._frame)
@@ -816,21 +904,9 @@ class _MarketChannel:
         primary: BaseException | None,
         _traceback: TracebackType | None,
     ) -> None:
-        for owner, metaclass, mro, bindings in _MARKET_NATIVE_CLASSES:
-            current = type.__getattribute__(owner, "__dict__")
-            current_mro = type.__getattribute__(owner, "__mro__")
-            if (
-                type(owner) is not metaclass
-                or len(current_mro) != len(mro)
-                or any(left is not right for left, right in zip(current_mro, mro, strict=True))
-                or len(current) != len(bindings)
-                or any(current.get(key, _ABSENT) is not value for key, value in bindings)
-            ):
-                refused = _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
-                if primary is not None:
-                    raise primary from refused
-                raise refused
         try:
+            check = _market_cleanup_scope()
+            check()
             close, code, namespace, closure, contents = self._closer_origin
             valid = (
                 self._closer is close
@@ -902,6 +978,7 @@ class _MarketChannel:
     async def close(self) -> None:
         check = _market_cleanup_scope()
         check()
+        endpoint = _market_endpoint_storage(self)
         if self._closed and self._cleanup is None and self._parent._market_channel is not self:  # noqa: SLF001 -- Same native channel owner.
             return
         self._closed = True
@@ -918,7 +995,7 @@ class _MarketChannel:
         cleanup = self._cleanup
         if cleanup is None:
             cleanup = self._cleanup = asyncio.create_task(
-                _market_close_exchange(self._writer, self._endpoint)
+                _market_close_exchange(self._writer, endpoint)
             )
         try:
             await asyncio.shield(cleanup)
@@ -950,6 +1027,7 @@ _MARKET_CHANNEL_FIELDS: Final = frozenset(
         "_request_id",
         "_frame",
         "_endpoint",
+        "_endpoint_origin",
         "_writer",
         "_reader",
         "_peer_identity",
@@ -967,6 +1045,12 @@ _MARKET_ERROR: Final = ValueError
 _MARKET_CURRENT_FUNCTION: Final = _MarketChannel._current  # noqa: SLF001 -- Original same-file channel delegate.
 _MARKET_CLOSE_FUNCTION: Final = _MarketChannel.close
 _MARKET_ENDPOINT_CLOSE: Final = _Endpoint.close
+_MARKET_ENDPOINT_FUNCTIONS: Final = (
+    _Endpoint.open,
+    _Endpoint.check,
+    _Endpoint._open_directory,  # noqa: SLF001 -- Original same-file endpoint operation.
+    _Endpoint.close,
+)
 
 _MARKET_NATIVE_CLASSES: Final = tuple(
     (
@@ -976,6 +1060,33 @@ _MARKET_NATIVE_CLASSES: Final = tuple(
         tuple(type.__getattribute__(owner, "__dict__").items()),
     )
     for owner in (PortalCoreClient, _MarketChannel, _Endpoint, PortalCoreRefusedError)
+)
+_MARKET_CLEANUP_CLASSES: Final = tuple(
+    (
+        owner,
+        metaclass,
+        mro,
+        tuple(
+            (key, dict(bindings).get(key, _ABSENT))
+            for key in (
+                "__dict__",
+                "__getattribute__",
+                "__setattr__",
+                "__delattr__",
+                *fields,
+            )
+        ),
+    )
+    for owner, metaclass, mro, bindings in _MARKET_NATIVE_CLASSES
+    for fields in (
+        ("_closed", "_market_channel", "_path")
+        if owner is PortalCoreClient
+        else tuple(_MARKET_CHANNEL_FIELDS)
+        if owner is _MarketChannel
+        else ("path", "directories", "socket_identity")
+        if owner is _Endpoint
+        else tuple(key for key, _value in bindings),
+    )
 )
 _MARKET_NATIVE_FUNCTIONS: Final = tuple(
     (
@@ -1005,6 +1116,8 @@ _MARKET_NATIVE_FUNCTIONS: Final = tuple(
         _market_cleanup_check,
         _market_cleanup_scope,
         _market_closer,
+        _market_endpoint_storage,
+        _market_endpoint,
         _market_close_exchange,
         _peer,
         _close_exchange,
@@ -1039,6 +1152,7 @@ _MARKET_CLEANUP_FUNCTIONS: Final = tuple(
         _market_cleanup_check,
         _market_cleanup_scope,
         _market_closer,
+        _market_endpoint_storage,
         _market_close_exchange,
         _require,
         _identity,

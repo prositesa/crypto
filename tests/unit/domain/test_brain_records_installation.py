@@ -148,7 +148,14 @@ def test_retained_source_rechecks_strict_native_structure_and_relations(
     target[field] = value
     if section == "release":
         row[field] = value
-    with pytest.raises(ValueError, match="installation"):
+    with pytest.raises(
+        ValueError,
+        match=(
+            "historical observation publication relation differs"
+            if (section, field, value) == ("row", "measured_mono_ns", 1001)
+            else "installation"
+        ),
+    ):
         installation_source_data(_encoded(source), ProviderId.CODEX_CLI)
 
 

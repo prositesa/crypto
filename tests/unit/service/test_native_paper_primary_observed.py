@@ -774,6 +774,7 @@ async def _prepare_original_primary_for_source_error(
             financial_before.records,
         )
         timeline.mark("conservation_return")
+        await _observe_original_first_flat_market(actual, deadline)
         with diagnostics._observe_original_evaluate_fault(
             timeline=timeline, expected=(original.risk, original.intent, case.owner)
         ):
@@ -883,3 +884,37 @@ def test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor
         )
     assert len(completed) == 1
     assert completed[0].accounted == completed[0].retired == 1
+
+
+async def _observe_original_first_flat_market(
+    actual: system_cases._ActualSettingChain, deadline_ns: int
+) -> None:
+    """A real financial MARKET publication, before the original first admission."""
+    case = actual.original.active.case
+    source = case.financial
+    venue = actual.original.plans._owned().venue
+    before = venue._saved
+    machine = case.owner.machine_snapshot()
+    assert before is not None
+    assert not machine.orders
+    assert not machine.dispatches
+    assert not machine.dispatch_states
+    saved = await source.observe_flat_market(case.runtime, deadline_ns=deadline_ns)
+    assert saved is venue._saved
+    assert saved.transition.operation == "MARKET"
+    assert saved.revision == before.revision + 1
+    assert saved.transition.expected_revision == before.revision
+    assert saved.transition.utc_ns >= before.transition.utc_ns
+    installed = case.owner.machine_snapshot()
+    assert installed.publication_id != machine.publication_id
+    assert installed.orders == machine.orders
+    assert installed.dispatches == machine.dispatches
+    assert installed.dispatch_states == machine.dispatch_states
+    assert not case.owner._works
+    assert not venue._lock.locked()
+    _origin, binding = defining_source._economic_bound(source)
+    assert binding.economic is not None
+    assert not binding.economic.market_pending
+    assert not binding.economic.operations
+    assert not binding.economic.issued
+    assert not binding.economic.failures

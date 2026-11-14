@@ -1048,14 +1048,18 @@ class NativePaperFinancialSource:
         # The existing Source Surface roots this exact readonly MethodType
         # pointer before payload reads. It is metadata, never a caller receipt.
         function = carrier.__func__
-        expected = carrier.__self__[0]
+        payload = carrier.__self__
+        tuple_constructor: type[tuple[object, ...]] = ().__class__
+        if payload.__class__ is not tuple:
+            raise NativePaperFinancialUnavailableError("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+        expected = payload[0]
         if (
             function is not expected[0]
             or function.__code__ is not expected[1]
             or function.__globals__ is not expected[2]
             or function.__closure__ is not expected[3]
             or True
-            in ().__class__(
+            in tuple_constructor(
                 cell.cell_contents is not values.__next__()
                 for values in (expected[4].__iter__(),)
                 for cell in function.__closure__ or ()
@@ -1063,7 +1067,7 @@ class NativePaperFinancialSource:
             or function.__defaults__ is not expected[5]
             or function.__kwdefaults__ is not expected[6]
         ):
-            raise carrier.__self__[1]("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+            raise payload[1]("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
         selected: FunctionType = carrier(self, repository, owner, name)
         return selected
 
@@ -2215,6 +2219,120 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_MARKET_ACTUAL_SAVED_REQUIRED")
         return outcome.value
 
+    async def observe_flat_market(
+        self, runtime: NativePaperRuntime, *, deadline_ns: int
+    ) -> PaperSaved:
+        """Publish one genuine never-traded flat observation before risk admission."""
+        _economic_originals()
+        origin, binding = _economic_bound(self)
+        economic, caller = binding.economic, asyncio.current_task()
+        if (
+            runtime is not binding.runtime()
+            or economic is None
+            or caller is None
+            or asyncio.get_running_loop() is not binding.loop
+            or type(deadline_ns) is not int
+            or economic.operations
+            or economic.issued
+            or economic.market_pending
+            or economic.failures
+            or economic.setting_results
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_BOUND_CALLER_REQUIRED")
+        owner, engine, methods = _economic_actor(economic, source=self)
+        repository = owner.repository
+        machine = methods["_snapshot"](economic.records)
+        if machine.orders or machine.dispatches or machine.dispatch_states:
+            raise NativePaperFinancialUnavailableError("PAPER_FLAT_MARKET_NEVER_TRADED_REQUIRED")
+        _economic_prices(economic)
+        now = origin.clock.monotonic_ns()
+        deadline = min(deadline_ns, now + origin.read_wait_ns)
+        if now >= deadline:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_HORIZON_REQUIRED")
+        resources = AsyncExitStack()
+        phase = _EconomicPhase(resources=resources)
+        pending = _MarketPending(
+            weakref.ref(self),
+            economic,
+            runtime,
+            caller,
+            economic.records,
+            engine,
+            economic.prices,
+            repository._capture_root(),
+            machine,
+            repository._store,
+            repository._configuration,
+            deadline,
+            resources,
+            phase,
+        )
+        ready = asyncio.Event()
+        task = binding.loop.create_task(self._run_market(pending, ready))
+        phase.task = task
+        witness = tuple(getattr(pending, name) for name in _MARKET_PENDING_FIELDS)
+        economic.market_pending[task] = pending
+        _MARKET_PENDING_ORIGINS[pending] = (*witness, task)
+        ready.set()
+        try:
+            remaining = (deadline - origin.clock.monotonic_ns()) / NS_PER_S
+            async with asyncio.timeout(remaining):
+                outcome = await asyncio.shield(task)
+        except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt):
+            _economic_originals()
+            phase.revoked = True
+            raise
+        _economic_originals()
+        _CHECK_SOURCE(self, allow_closed=True)
+        if outcome.error is not None:
+            raise outcome.error
+        if type(outcome.value) is not PaperSaved:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_ACTUAL_SAVED_REQUIRED")
+        return outcome.value
+
+    def _check_flat_market_source(
+        self, source: NativePaperSourceV2, machine: NativePaperMachineSnapshot
+    ) -> None:
+        """Refusal-only same-cut checks inside the original retained MARKET scope."""
+        _economic_originals()
+        projection = native_paper_projection(source)
+        cut = projection.cut
+        if (
+            machine.orders
+            or machine.dispatches
+            or machine.dispatch_states
+            or source.risk_publication_id != machine.publication_id
+            or projection.reservation_ledger.items
+            or cut.unpublished_scopes
+            or cut.inputs.flows
+            or cut.settlements
+            or any(account.positions or account.working_entries for account in projection.accounts)
+            or any(state.contexts for state in cut.states)
+            or any(
+                engine.quantity != 0 or engine.orders or engine.fills or engine.income
+                for state in cut.states
+                for engine in state.engines
+            )
+            or any(
+                pool.segment is not ContractVenue.USD_M
+                or pool.asset != "USDT"
+                or any(
+                    amount != 0
+                    for amount in (
+                        pool.posted_margin,
+                        pool.pending_margin,
+                        pool.undispatched_reservation_margin,
+                        pool.isolated_debt,
+                        pool.unrealized_pnl,
+                    )
+                )
+                for pool in cut.pools
+            )
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
+            )
+
     async def _new_market_operation(self, pending: _MarketPending) -> _MarketOperation:
         _market_pending_current(self, pending)
         origin, _binding = _economic_bound(self)
@@ -2249,6 +2367,8 @@ class NativePaperFinancialSource:
             repository._store,
             repository._configuration,
         )
+        if not pending.machine.orders:
+            self._check_flat_market_source(read_source, machine)
         for key in origin.keys:
             await _FUNDING["refresh"](
                 origin.funding, key, deadline_ns=deadline, max_age_ns=origin.max_age_ns
@@ -5139,6 +5259,7 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_COMPLETE_HISTORY_REQUIRED")
         if (
             history.risk.risk_revision == 0
+            and not _existing_economic_history(history)
             and not machine.orders
             and not machine.dispatches
             and not machine.dispatch_states
@@ -7169,6 +7290,8 @@ def _native_quote_actual_adapter(
             raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
         return source, hub, read, validate
 
+    if actual.__class__ is not FunctionType:
+        raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
     return actual
 
 
@@ -7203,6 +7326,8 @@ def _native_quote_refresh_adapter(
         validate(source, reading)
         return reading
 
+    if refresh.__class__ is not FunctionType:
+        raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
     return refresh
 
 
@@ -7303,6 +7428,8 @@ def _native_quote_quote_adapter(
             impact=None,
         )
 
+    if quote.__class__ is not FunctionType:
+        raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
     return quote
 
 

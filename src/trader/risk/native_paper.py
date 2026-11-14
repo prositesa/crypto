@@ -5958,6 +5958,7 @@ def _native_quote_segment_definition() -> tuple[FunctionType, FunctionType]:
         != size(("function", "code", "scope", "cells", "values", "defaults", "keywords"))
     ):
         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    held_original: FunctionType = original
     if (
         declaration[0] is not original
         or original.__code__ is not declaration[1]
@@ -5983,9 +5984,10 @@ def _native_quote_segment_definition() -> tuple[FunctionType, FunctionType]:
         or guard.__globals__ is not namespace
     ):
         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    held_guard: FunctionType = guard
     if namespace.get(guard.__name__) is not guard:
         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
-    return original, guard
+    return held_original, held_guard
 
 
 def _make_native_quote_segment_guard(

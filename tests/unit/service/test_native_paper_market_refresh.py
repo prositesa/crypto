@@ -16,25 +16,40 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.scaffold.test_hypothesis import run_bounded
+from tests.unit.service import test_native_paper_initial_state as initial_cases
+from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from tests.unit.service.test_native_paper_fresh_bootstrap import BTC
+from tests.unit.service.test_native_paper_initial_state import physical_census
+from tests.unit.service.test_paper_runtime import _started
+from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as defining_source
-from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError
+from trader.sys.service.paper_clock import NativePaperClockBundle
+from trader.sys.service.paper_financial_source import (
+    NativePaperFinancialUnavailableError,
+    load_native_flat_financial_source,
+)
+from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_machine import OrderState
+from trader_domain.paper_financial import encode_financial, native_paper_projection
 from trader_domain.paper_ports import encode_transition
+from trader_domain.risk_ceilings import native_paper_guard_facts
 from trader_domain.risk_intent import IntentOrigin, RiskBook
+from trader_domain.risk_state import StateStatus
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
     from types import CodeType
 
-    from tests.unit.service.test_native_paper_initial_state import InitialInputs
-    from trader.sys.service.paper_runtime import NativePaperRuntime
+    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.store.repos.paper import _NativeFlatHistory
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
 
@@ -744,3 +759,297 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
                 raise
             with suppress(Exception):
                 sys.stdout.write(f"PAPER-STACK-UNKNOWN output_error {type(error).__name__}\n")
+
+
+@asynccontextmanager
+async def _actual_never_primary_flat(
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[system_cases._ActualSettingChain]:
+    async with (
+        read_cases._active_case(inputs, monkeypatch) as active,
+        system_cases._actual_setting_chain(active, inputs, observe_cost=False) as actual,
+    ):
+        try:
+            await diagnostics._fresh_actual_manual_funding(actual, active.case)
+            assert not active.case.owner.machine_snapshot().orders
+            yield actual
+        finally:
+            await active.case.financial.quiesce_economic()
+
+
+async def _assert_flat_market_pair(
+    actual: system_cases._ActualSettingChain, saved: PaperSaved
+) -> PaperFinancialCut:
+    case = actual.original.active.case
+    venue = actual.original.plans._owned().venue
+    history = await case.paper.native_flat_history()
+    assert history.latest == (saved,)
+    assert venue._saved is saved
+    assert saved.transition.operation == "MARKET"
+    assert not saved.transition.fills
+    assert history.financial is not None
+    assert history.risk is not None
+    projection = native_paper_projection(history.risk)
+    assert encode_financial(projection.cut) == encode_financial(history.financial)
+    assert history.financial.inputs.utc_ns == saved.transition.utc_ns
+    assert projection.cut.account_graph.as_of_ns == saved.transition.utc_ns
+    facts = native_paper_guard_facts(history.risk, None)
+    assert facts.as_of_ns == saved.transition.utc_ns
+    machine = case.owner.machine_snapshot()
+    assert not machine.orders
+    assert not machine.dispatches
+    assert not machine.dispatch_states
+    assert history.risk.risk_publication_id == machine.publication_id
+    assert not projection.reservation_ledger.items
+    assert not case.owner._works
+    assert not venue._lock.locked()
+    _origin, binding = defining_source._economic_bound(case.financial)
+    assert binding.economic is not None
+    assert not binding.economic.market_pending
+    assert not binding.economic.operations
+    assert not binding.economic.issued
+    assert not binding.economic.failures
+    return history.financial
+
+
+def test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+            case = actual.original.active.case
+            venue = actual.original.plans._owned().venue
+            saved = venue._saved
+            assert saved is not None
+            census = await physical_census(case)
+            machine = case.owner.machine_snapshot()
+            with pytest.raises(
+                NativePaperFinancialUnavailableError, match="PAPER_MARKET_EXISTING_PRIMARY_REQUIRED"
+            ):
+                await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+            assert venue._saved is saved
+            assert await physical_census(case) == census
+            deadline = _deadline(actual)
+            with _original_market_horizon(actual, deadline) as seen:
+                observed = await case.financial.observe_flat_market(
+                    case.runtime, deadline_ns=deadline
+                )
+            assert seen
+            assert observed.revision == saved.revision + 1
+            assert observed.transition.expected_revision == saved.revision
+            installed = case.owner.machine_snapshot()
+            assert installed.publication_id != machine.publication_id
+            assert installed.orders == machine.orders
+            assert installed.dispatches == machine.dispatches
+            assert installed.dispatch_states == machine.dispatch_states
+            await _assert_flat_market_pair(actual, observed)
+
+    asyncio.run(scenario())
+
+
+class _FlatMarketRollbackError(Exception):
+    """One original-Writer transaction failure, never a replacement receipt."""
+
+
+@contextmanager
+def _rollback_original_flat_pair(error: _FlatMarketRollbackError) -> Iterator[list[bool]]:
+    original = PaperRepository._pair_native_economic
+    code = original.__code__
+    monitor = sys.monitoring
+    prior = tuple(monitor.get_tool(i) for i in range(6))
+    tool = next(i for i, value in enumerate(prior) if value is None)
+    seen: list[bool] = []
+
+    def returned(actual: CodeType, _offset: int, _value: object) -> None:
+        assert actual is code
+        frame = sys._getframe(1)
+        assert frame.f_code is code
+        writer = frame.f_locals["writer"]
+        assert writer.transaction_active
+        assert not seen
+        seen.append(True)
+        raise error
+
+    monitor.use_tool_id(tool, "never-primary-flat-original-pair-rollback")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield seen
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
+        monitor.free_tool_id(tool)
+        assert PaperRepository._pair_native_economic is original
+        assert original.__code__ is code
+        assert tuple(monitor.get_tool(i) for i in range(6)) == prior
+
+
+def test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+            case = actual.original.active.case
+            venue = actual.original.plans._owned().venue
+            saved, machine = venue._saved, case.owner.machine_snapshot()
+            financial = case.paper._financial_cut
+            root = case.owner._capture_root()
+            census = await physical_census(case)
+            error = _FlatMarketRollbackError("actual paired append must roll back")
+            with _rollback_original_flat_pair(error) as seen:
+                with pytest.raises(_FlatMarketRollbackError) as caught:
+                    await case.financial.observe_flat_market(
+                        case.runtime, deadline_ns=_deadline(actual)
+                    )
+                assert caught.value is error
+            assert seen == [True]
+            await case.financial.quiesce_economic()
+            assert venue._saved is saved
+            assert case.paper._financial_cut is financial
+            assert case.owner._capture_root() is root
+            assert case.owner.machine_snapshot() is machine
+            assert await physical_census(case) == census
+            healthy = await case.financial.observe_flat_market(
+                case.runtime, deadline_ns=_deadline(actual)
+            )
+            await _assert_flat_market_pair(actual, healthy)
+
+    asyncio.run(scenario())
+
+
+def test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+            case = actual.original.active.case
+            before = await physical_census(case)
+            with pytest.raises(
+                NativePaperFinancialUnavailableError, match="PAPER_MARKET_HORIZON_REQUIRED"
+            ):
+                await case.financial.observe_flat_market(case.runtime, deadline_ns=0)
+            assert not case.owner._works
+            assert await physical_census(case) == before
+            healthy = await case.financial.observe_flat_market(
+                case.runtime, deadline_ns=_deadline(actual)
+            )
+            await _assert_flat_market_pair(actual, healthy)
+
+    asyncio.run(scenario())
+
+
+async def _reopen_original_flat_market(
+    case: InitialCase, inputs: InitialInputs, expected: _NativeFlatHistory
+) -> None:
+    base = case.public_source
+    assert base._controller is not case.owner.market_source()
+    await case.financial.quiesce_economic()
+    await case.clock.quiesce()
+    await case.runtime.close()
+    assert case.runtime._job.physical_reaped
+    assert case.clock.release_ready
+    case.peer_quiet[0], case.peer_emitting[0] = False, True
+    with system_cases._same_actual_sqlite_store(inputs) as reopened:
+        rig, _streams, settings, store = reopened
+        deadline = rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        await case.public_funding.refresh(BTC, deadline_ns=deadline, max_age_ns=3_000_000_000)
+        financial = await asyncio.to_thread(
+            load_native_flat_financial_source,
+            settings,
+            store,
+            base,
+            (BTC,),
+            deadline_ns=deadline,
+        )
+        parts = BinanceNativeClockParts(
+            settings=base._bundle._settings,
+            transport=base._bundle._transport,
+            clock=rig.clock,
+            budgets=base._bundle._budgets,
+        )
+        runtime = NativePaperRuntime(
+            settings,
+            store,
+            parts.clock_config,
+            financial_policy=financial.policy,
+            financial_source=financial,
+        )
+        try:
+            owner = await _started(runtime)
+            clock = NativePaperClockBundle(parts=parts, runtime=runtime)
+            try:
+                assert (await clock.service.calibrate_adapter()).usable_for_signing
+                paper = runtime._paper
+                assert type(paper) is PaperRepository
+                cold = initial_cases.InitialCase(
+                    runtime,
+                    owner,
+                    paper,
+                    financial,
+                    clock,
+                    case.wiring,
+                    base,
+                    case.public_funding,
+                    case.peer_emitting,
+                    case.peer_quiet,
+                )
+                await _assert_original_flat_reopen(case, cold, expected)
+            finally:
+                await clock.quiesce()
+        finally:
+            await runtime.close()
+            assert runtime._job.physical_reaped
+
+
+async def _assert_original_flat_reopen(
+    before: InitialCase, cold: InitialCase, expected: _NativeFlatHistory
+) -> None:
+    assert cold.paper.owner is not before.paper.owner
+    assert cold.paper.owner._writer is not before.paper.owner._writer
+    history = await cold.paper.native_flat_history()
+    assert history.latest == expected.latest
+    assert history.financial == expected.financial
+    assert history.risk == expected.risk
+    assert any(
+        saved is not None and saved.transition.operation == "MARKET" for saved in history.latest
+    )
+    machine = cold.owner.machine_snapshot()
+    assert not machine.orders
+    assert not machine.dispatches
+    assert not machine.dispatch_states
+    with recovery_cases._observe_startup_route(cold) as routes:
+        states = await cold.runtime.restore_startup_risk(
+            deadline_ns=cold.paper.owner.clock.monotonic_ns()
+            + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        )
+    assert routes == ["OPERATING"]
+    assert states
+    assert all(row.status is StateStatus.RESTORED for row in states)
+    after = await cold.paper.native_flat_history()
+    assert after.latest == expected.latest
+    assert after.financial == expected.financial
+    assert not cold.owner.machine_snapshot().orders
+    assert not cold.owner._works
+    assert not cold.paper._native_commits
+
+
+def test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+            case = active.case
+            async with system_cases._actual_setting_chain(
+                active, initial_inputs, observe_cost=False
+            ) as actual:
+                await diagnostics._fresh_actual_manual_funding(actual, case)
+                saved = await case.financial.observe_flat_market(
+                    case.runtime, deadline_ns=_deadline(actual)
+                )
+                await _assert_flat_market_pair(actual, saved)
+                expected = await case.paper.native_flat_history()
+            # The manual Native hub is stopped before its old repository closes.
+            # The original public Memory-source remains alive for fresh startup.
+            await _reopen_original_flat_market(case, initial_inputs, expected)
+
+    asyncio.run(scenario())

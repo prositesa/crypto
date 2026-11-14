@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-health-instance-failed4-a",
+ "label": "DIAG-P6-HEALTH-INSTANCE-FAILED4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HEALTH-INSTANCE-FAILED4-A",
+  "--",
+  "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]",
+  "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]",
+  "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]",
+  "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]"
+ ],
+ "before": {
+  "utc": "2026-11-14T10:08:04Z",
+  "head": "06f6fdc0c025359c889179beb5523280d415c189",
+  "tree": "e56f269e17aaab2c953237d9e54e114785312ea0",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "5fa8d61d9146230360239f7e788c7705189ba99cf762f8da9e83f283bb5cb3d2"
+ },
+ "after": {
+  "utc": "2026-11-14T10:09:00Z",
+  "head": "06f6fdc0c025359c889179beb5523280d415c189",
+  "tree": "e56f269e17aaab2c953237d9e54e114785312ea0",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "5fa8d61d9146230360239f7e788c7705189ba99cf762f8da9e83f283bb5cb3d2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-HEALTH-INSTANCE-FAILED4-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

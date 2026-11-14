@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-14T17:51:30.214196+00:00",
+  "status": "RED_STATIC_ONLY",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 1,
+      "seconds": 0.9602934999857098,
+      "stdout": "line-too-long: Line too long (101 > 100)\n    --> tests\\architecture\\test_tripwires.py:6927:101\n     |\n6925 |     ]\n6926 |     with pytest.raises(AssertionError):\n6927 |         _portal_static_decorated_function(_portal_core_class(ast.parse(changed), owner_name), member)\n     |                                                                                                     ^\n\nline-too-long: Line too long (101 > 100)\n    --> tests\\architecture\\test_tripwires.py:6931:101\n     |\n6930 | @pytest.mark.parametrize(\"relative\", [\"src/trader_dash/app.py\", \"src/trader_dash/security.py\"])\n6931 | def test_static_source_rows_are_original_subject_grants_without_new_authority(relative: str) -> None:\n     |                                                                                                     ^\n6932 |     rows = _portal_static_source_grants(relative)\n6933 |     original = PORTAL_APP_GRANTS + PORTAL_DISABLE_GRANTS + PORTAL_HTTP_GRANTS\n     |\n\nFound 2 errors.\n",
+      "stderr": ""
+    }
+  ],
+  "before_sha256": "41ab3832c18c84b443ce30cbf7df3d978f4c6542778b4bda037cadd35dbe0cf3",
+  "after_sha256": "41ab3832c18c84b443ce30cbf7df3d978f4c6542778b4bda037cadd35dbe0cf3",
+  "all_static_inputs_index_held": true,
+  "runtime": "UNRUN_ARCH_REPAIR",
+  "product_imports": false
+}

@@ -1,0 +1,66 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:3697:5
+     |
+3695 |     assert "RELEASE_SCHEMAS = 'release.schemas'" in wire
+3696 |     assert "AdminVerb.RELEASE_SCHEMAS: _RELEASE_READ" in wire
+3697 |     assert "_RELEASE_READ" in wire and "frozenset({ROOT_UID})" in wire
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3698 |     tree = ast.parse(sources["wire"])
+3699 |     kind = next(
+     |
+help: Break down assertion into multiple parts
+     |
+3696 |     assert "AdminVerb.RELEASE_SCHEMAS: _RELEASE_READ" in wire
+     -     assert "_RELEASE_READ" in wire and "frozenset({ROOT_UID})" in wire
+3697 +     assert "_RELEASE_READ" in wire
+3698 +     assert "frozenset({ROOT_UID})" in wire
+3699 |     tree = ast.parse(sources["wire"])
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:3712:5
+     |
+3710 |     assert "await WriterThread.read_snapshot(owner, capture, timeout_ms=remaining_ms)" in core
+3711 |     assert "observe_schema(reader, clock)" in core
+3712 |     assert "core_schema_fact(" not in core and ".call(" not in core
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3713 |     assert "deadline_ns - started" in core and "_RELEASE_READER_CHECK_ORIGIN" in core
+     |
+help: Break down assertion into multiple parts
+     |
+3711 |     assert "observe_schema(reader, clock)" in core
+     -     assert "core_schema_fact(" not in core and ".call(" not in core
+3712 +     assert "core_schema_fact(" not in core
+3713 +     assert ".call(" not in core
+3714 |     assert "deadline_ns - started" in core and "_RELEASE_READER_CHECK_ORIGIN" in core
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:3713:5
+     |
+3711 |     assert "observe_schema(reader, clock)" in core
+3712 |     assert "core_schema_fact(" not in core and ".call(" not in core
+3713 |     assert "deadline_ns - started" in core and "_RELEASE_READER_CHECK_ORIGIN" in core
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+     |
+3712 |     assert "core_schema_fact(" not in core and ".call(" not in core
+     -     assert "deadline_ns - started" in core and "_RELEASE_READER_CHECK_ORIGIN" in core
+3713 +     assert "deadline_ns - started" in core
+3714 +     assert "_RELEASE_READER_CHECK_ORIGIN" in core
+3715 |
+     |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+    --> tests\architecture\test_tripwires.py:3819:5
+     |
+3817 |       assert before in sources[key]
+3818 |       sources[key] = sources[key].replace(before, after)
+3819 | /     with pytest.raises((AssertionError, ValueError)):
+3820 | |         _assert_release_schema_read_contract(sources)
+3821 | |         _assert_release_schema_retained_budget(sources)
+3822 | |         _assert_release_schema_native_retirement(sources)
+     | |_________________________________________________________^
+
+Found 4 errors.
+[*] 3 fixable with the `--fix` option.

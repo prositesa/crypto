@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-14T17:33:38.837214+00:00",
+  "status": "UNQUALIFIED_EXPLICIT_MINIMUM_META_ISLANDS_ON_P5_RUNTIME",
+  "runtime": {
+    "base_sha256": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+    "meta_sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "target_sha256": "294c5d68a29a25eb404abe306043dd8eeb8e42755d6b0e6c4fafa8d4298fe9fc",
+    "applied": "Only original Meta2imports/3lifetime fields/open_market_schema method/market_schema_fact getter/close debt method; currentP5 health/R17/provider declarations/constructor otherfields and every othermethod unchanged",
+    "not_wholefile_replacement": true
+  },
+  "unapplied_conflicts": [
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/store/test_execution_runtime.py"
+  ],
+  "reason": "Meta app old startup/primary/cleanup conflicts with currentP5 retained startup/ResourceClose/nativeRoot/R17. Do not overwrite or silently integrate. app/test_app/test_execution_runtime remain originalP5. New schema producer tests may explicitly provision originalMeta owner before read; default startup remains None/HOLD untilP5 integration lease.",
+  "remaining_goal": "P5 composes exact metadata startup into current retained native startup, qualifies constructor/health/provider graph and old tests. Existing ResourceClose→factory.reap→Storeclose remains original."
+}

@@ -1,0 +1,108 @@
+{
+  "at": "2026-11-14T17:25:02.767865+00:00",
+  "status": "PLANNED_DEPENDENCY_OVERLAY_UNQUALIFIED_CACHE_ONLY_NOT_A_GIT_MERGE",
+  "P5_base": "06eccff6bc09791d1f1712142549e46038514d6e",
+  "Meta_frozen": "e557f36fce496a8794a92ed7bc369de6d5edb917",
+  "public_ancestor": "3283c60561edc092c552e0882e00fbf5f9a6cbc0",
+  "paths": {
+    "docs/ARCHITECTURE.md": {
+      "kind": "EXPLICIT_CACHE_ONLY_TEXTUAL_3WAY_CANDIDATE_UNQUALIFIED",
+      "owner_sha256": "d028628e125ba23312207b5bdaed677231721f7040fe888d5f65d96cad71fe9d",
+      "ancestor_sha256": "9349ecdd3f4f602f65ed50cc7cfe044dd653a308dddfd0a1c9e3c13e774c010d",
+      "Meta_sha256": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+      "candidate_sha256": "a15a7833e68bd8750c4809fb0f4d59512fde8313c91cf367120a4af35054ebff",
+      "merge_exit": 0,
+      "merge_conflicts": false
+    },
+    "src/trader/store/market_schema.py": {
+      "kind": "NEW_META_MODULE_NO_OWNER_REPLACEMENT",
+      "owner_sha256": null,
+      "ancestor_sha256": null,
+      "Meta_sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+      "candidate_sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+      "merge_exit": 0,
+      "merge_conflicts": false
+    },
+    "src/trader/store/migrate.py": {
+      "kind": "EXPLICIT_CACHE_ONLY_TEXTUAL_3WAY_CANDIDATE_UNQUALIFIED",
+      "owner_sha256": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+      "ancestor_sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+      "Meta_sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+      "candidate_sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+      "merge_exit": 0,
+      "merge_conflicts": false
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "kind": "NEW_META_MODULE_NO_OWNER_REPLACEMENT",
+      "owner_sha256": null,
+      "ancestor_sha256": null,
+      "Meta_sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+      "candidate_sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+      "merge_exit": 0,
+      "merge_conflicts": false
+    },
+    "src/trader/store/runtime.py": {
+      "kind": "EXPLICIT_CACHE_ONLY_TEXTUAL_3WAY_CANDIDATE_UNQUALIFIED",
+      "owner_sha256": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+      "ancestor_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "Meta_sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+      "candidate_sha256": "8a51e037c064d34ca3188480c67d53e2e8cd7ace6a2b5491bec4f9db87d175e8",
+      "merge_exit": 3,
+      "merge_conflicts": true
+    },
+    "src/trader/sys/service/app.py": {
+      "kind": "EXPLICIT_CACHE_ONLY_TEXTUAL_3WAY_CANDIDATE_UNQUALIFIED",
+      "owner_sha256": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+      "ancestor_sha256": "f3f19147a287a78924d529698910cecc7e2637cdbe66b04e8cbb851bb22fb2db",
+      "Meta_sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+      "candidate_sha256": "dde3643dd6e748b9d20c824507f60d0b95b8b86983038cc533825cc285d070d7",
+      "merge_exit": 8,
+      "merge_conflicts": true
+    },
+    "tests/unit/service/test_app.py": {
+      "kind": "EXPLICIT_CACHE_ONLY_TEXTUAL_3WAY_CANDIDATE_UNQUALIFIED",
+      "owner_sha256": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+      "ancestor_sha256": "c34270c2967991c9e3e7c2b99ef325ed6200841609a30b803968a8b5c22c0686",
+      "Meta_sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+      "candidate_sha256": "c56afbb119db0a225f690f6354c15778f17febc126df92470ba4b58716da8367",
+      "merge_exit": 4,
+      "merge_conflicts": true
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "kind": "EXPLICIT_CACHE_ONLY_TEXTUAL_3WAY_CANDIDATE_UNQUALIFIED",
+      "owner_sha256": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+      "ancestor_sha256": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+      "Meta_sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+      "candidate_sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+      "merge_exit": 0,
+      "merge_conflicts": false
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "kind": "EXPLICIT_CACHE_ONLY_TEXTUAL_3WAY_CANDIDATE_UNQUALIFIED",
+      "owner_sha256": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+      "ancestor_sha256": "85d1e568ca499055eedf2f2946b485c9b275a76c984cd9c1f9cb582e1a2b1889",
+      "Meta_sha256": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+      "candidate_sha256": "8bd6e5ce9e8e45b9a7136d04c7a44dcdafc14ec8ee79ec2078e86c860f45511c",
+      "merge_exit": 2,
+      "merge_conflicts": true
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "kind": "NEW_META_MODULE_NO_OWNER_REPLACEMENT",
+      "owner_sha256": null,
+      "ancestor_sha256": null,
+      "Meta_sha256": "cefa50e6319f26e47e22bf4986f1e84d358bcadd403cdeb55c83e576d5161554",
+      "candidate_sha256": "cefa50e6319f26e47e22bf4986f1e84d358bcadd403cdeb55c83e576d5161554",
+      "merge_exit": 0,
+      "merge_conflicts": false
+    }
+  },
+  "conflicts": [
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/store/test_execution_runtime.py"
+  ],
+  "physical_source_or_index_writes": false,
+  "acceptance": false,
+  "limit": "Only exact declared Meta10 public files. Raw/ancestor/P5/Meta bytes preserved. A successful textual merge is not dependency qualification. Any conflict stays raw pending bounded manual disposition. CurrentP5 source9/R17/health/constructor/collector must be preserved explicitly; no whole-file Meta replacement."
+}

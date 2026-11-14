@@ -1,0 +1,136 @@
+{
+  "format": "p6.http.arch1.guard-correction.independent-delta-review.v1",
+  "at_utc": "2026-11-14T18:12:50.543620+00:00",
+  "reviewer": "/root/p6_disable_role_review, independent nonauthor",
+  "disposition": "C0_BOUNDED_SOURCE_ONLY; original finding closed on corrected frozen4788 only; no runtime/currentPG/gate/phase acceptance",
+  "source_identity": {
+    "base_source1_head": "6455d4020b3729c3641966dcb1b3e44a85c53680",
+    "before_sha256": "e7014d73cf1d4fb00a6164bf574ebec877e99b20fa7c87661273aa2ed453567c",
+    "after_sha256": "4788dc229084c4bb4fe7e4c2468300638c4d31f29bd1f157e1ac42e72d6df59b",
+    "before_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\arabic-http-actual16-architecture1-author-v1\\review-guard-correction-v1\\BEFORE_test_tripwires.py",
+    "after_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\arabic-http-actual16-architecture1-author-v1\\review-guard-correction-v1\\AFTER_test_tripwires.py",
+    "proof_sha256": "71ec992f3475bb5f389136fb0027b4b1e801bb140d6ae497fd7e5bfe29c24139",
+    "successor_commit_identity": "Not asserted by this review; exact immutable source hash is the qualification identity"
+  },
+  "original_review_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\arabic-http-actual16-architecture1-author-v1\\independent-review-v1\\RESULT.json",
+    "sha256": "a1e1441732fd34f75e9e5ece8f7bf9199564e186122b08cf6e2fc48fa7524ec0",
+    "status": "Original6455/e701 receipt remains OPEN1 historical; never rewritten or upgraded"
+  },
+  "finding_disposition": {
+    "id": "HTTP_ARCH1_DECORATED_SELECTOR01",
+    "status": "CLOSED_SOURCE_ONLY_ON4788",
+    "evidence": [
+      "Helper now enumerates BOTH ast.FunctionDef and ast.AsyncFunctionDef for the exact member name, then requires exactly one. A mixed sync+async duplicate is refused before any decorated member is returned.",
+      "The single selected declaration must explicitly be ast.FunctionDef; an async-only replacement is refused even when the original decorator syntax is retained.",
+      "The selected synchronous declaration must have an empty type_params list, restoring the original generic selector type-parameter fence.",
+      "Only the two original owner/member pairs and their one exact bare classmethod/contextmanager decorator remain accepted. No generic decorator or function-shape waiver was added."
+    ]
+  },
+  "causal_test_delta": {
+    "old_faults_held": [
+      "missing",
+      "wrong",
+      "extra"
+    ],
+    "added_faults": [
+      "type_parameters",
+      "async_duplicate",
+      "async_only"
+    ],
+    "original_contexts": [
+      [
+        "app",
+        "_Input",
+        "of"
+      ],
+      [
+        "security",
+        "PortalSecurity",
+        "static"
+      ]
+    ],
+    "new_six_shape_cases": 6,
+    "total_decorated_selector_cases": 12,
+    "qualification": [
+      "Healthy original source is selected through the genuine helper before mutation in every case. Existing missing/wrong/extra payloads remain exact; extra is now an explicit branch rather than an unconditional else.",
+      "type_parameters uses an actual parsed generic function TypeVar AST and changes only selected.type_params. async_duplicate/async_only unparse the actual selected original function, require exactly one literal signature, and parse the corresponding actual async declaration; no canned donor callback or production import is used.",
+      "The mixed duplicate appends that real AsyncFunctionDef while keeping the original sync method; async-only replaces the selected child. Both preserve the original selected decorator/body syntax.",
+      "Original same-RAW rule/detail equality and final genuine helper AssertionError oracle remain intact. Reviewer did not execute those predicates/scanners/tests; actual same-RAW behavior and pytest collection remain UNRUN."
+    ]
+  },
+  "bounded_inverse_qualification": {
+    "only_two_existing_declarations_changed": [
+      "_portal_static_decorated_function",
+      "test_static_decorated_selectors_reject_same_source_decorator_drift"
+    ],
+    "all_other_source1_declarations_AST_and_function_bytes_exact": 200,
+    "source1_to_correction_whole_AST_inverse_exact": true,
+    "pre_fix_to_corrected_whole_original_module_AST_inverse_exact": true,
+    "patches": {
+      "SOURCE.patch": {
+        "sha256": "d26b6924cd5929d9f84a85703d134a0457693dafde1a1d9e92404c93da8788f1",
+        "forward_and_reverse_byte_exact": true
+      },
+      "SOURCE_TOTAL.patch": {
+        "sha256": "4e29b9cf350fce7df8e55630daa25c3de69bbd95387e404de9787aea9511626d",
+        "forward_and_reverse_byte_exact": true
+      }
+    },
+    "generic_plain_selector_class_helper_and_grant_helper_whole_bytes_AST_held": true,
+    "all_other_existing_mutant_payloads_decorators_assertions_held": true
+  },
+  "unchanged_inputs": {
+    "prior_identity_qualified_source_review_reused": "a1e1441732fd34f75e9e5ece8f7bf9199564e186122b08cf6e2fc48fa7524ec0",
+    "all_cached_static_source_inputs_except_ARCH_identical_to_source1": true,
+    "current_static_manifest_sha256": "4922a9eb03f968e99c377bb9ce563aa466293440e07149dbb94ad82b594f6d88",
+    "source1_static_manifest_sha256": "4083ce87f481b38d245fe205b7dd9249f3fbe4ae8f3185d83a7982234b08ebc6",
+    "author_product_fixture20pins": {
+      "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+      "tests/unit/dash/test_http_static.py": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8",
+      "src/trader_dash/assets.py": "9b3bff643246e91eed1b4b0edb8a13b52e60cef8ff0179686ea4f923d2e5fb5c",
+      "src/trader_dash/static/index.html": "a5a462e4aae4357790eca7de8002e8e56741676e24d552565c8aee47318ad41e",
+      "src/trader_dash/static/app.css": "d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da",
+      "src/trader_dash/static/app.js": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642",
+      "src/trader_dash/static/fonts/ArabicSans.woff2": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "src/trader_dash/static/fonts/OFL.txt": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "src/trader_dash/static/PROVENANCE.json": "2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776",
+      "pyproject.toml": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+      "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+      "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+      "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+      "tests/unit/dash/test_http_reads.py": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+      "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+      "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+      "src/trader_dash/app.py": "5e0cd36332ffd7d2e51ee1ff8e2e639792bd8cc36d42f14d84f56d0879af4447"
+    },
+    "qualification": "20 pinned identities are retained as owner evidence; no unrelated product/asset/template re-read or new public blob query was performed. Prior independently qualified exact7.py source/rules/unit pins remain reusable by identical cached input identities. This delta inspects only frozen before/after ARCH copies and evidence."
+  },
+  "static_evidence_reused_only": {
+    "result_sha256": "a73e5931d54c5b2b08219476fa157df2161aeee170aeb3fafba08c8ada87a689",
+    "status": "Original configured Ruff check, format check, strict Mypy recorded PASS3 on the unchanged before/after input manifest containing corrected4788. No static rerun by reviewer."
+  },
+  "selectors": {
+    "sha256": "0483bf961a3c70204f599d221e2d3596517ed1f1b9ea996cd8ce27bc1f446e18",
+    "census_sha256": "b2c83cd77278088b1a0a3da453191050b30f18b6bcc75eac5dd01c492145ec84",
+    "functions": 8,
+    "cases": 41,
+    "breakdown": {
+      "source1_old_changed_contexts": 27,
+      "decorated_shape_cases": 12,
+      "identity_grant_cases": 2
+    },
+    "reserved_request": 0,
+    "status": "AST_LITERAL_QUALIFIED_ALL41_UNRUN"
+  },
+  "required_public_template_alias": "HOLD_UNCHANGED; no protected file/template/known007735OIDalias content was read/statted/hashed/copied/archived; no fullRAW/status/archive/pack/currentPG/runtime dispatch. Prior actual10892P16F and first1 remain historical with original snapshot limitations.",
+  "limits": [
+    "Pure source/AST/byte/evidence review; no project or test imports, no predicates/scanners/tests called, no pytest/collection/static reruns/Docker/SSH/native/Root/runtime/network or source/HF/Git mutation.",
+    "C0 applies only to the exact correction and joins the prior qualified remaining ARCH1/grant-selection delta on unchanged inputs. It is not runtime acceptance and does not close default/full-source/build/browser/native/phase gates or Phase6.",
+    "All prior failures, source1 OPEN1 receipt and required-template source-qualification blocker are preserved."
+  ],
+  "next": "Root may preserve the corrected source and this independent disposition with same-fix docs2/HF under its existing claim. Required-template/known-OID alias source-owner qualification remains prerequisite before any original currentPG/fullRAW/pack/runtime. Then qualify exact source and dispatch only the changed/failed/concretely affected8fn41 scope in a coordinated native window."
+}

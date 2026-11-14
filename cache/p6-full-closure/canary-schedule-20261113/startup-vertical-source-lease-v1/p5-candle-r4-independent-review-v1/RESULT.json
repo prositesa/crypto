@@ -1,0 +1,488 @@
+{
+  "format": "p5.candle-r4.independent-source-review.v1",
+  "at_utc": "2026-11-14T17:54:27.344820+00:00",
+  "reviewer": "/root/p6_disable_role_review; nonauthor Candle R4 frozen5; report delivered only to internal Root",
+  "disposition": "NO_NEW_PROVEN_LOCAL_R4_PRODUCTION_DEFECT; PARTIAL_SOURCE_QUALIFICATION_ONLY; IMPORTED_GENERATED_DONOR_CONTEXT_OPEN; STRICT_TYPES_RED_AND_ALL66_RUNTIME_UNRUN",
+  "input_freeze_sha256": "248d068e7ca0d9a8e028ff8560d59c4fae63e23d00d82d70159f5932ed3eb953",
+  "supplement_sha256": "5c7fc1b928bcd0c4c91d9395a002610d45d6ed7485956440ba40cf5ebbf548b0",
+  "exact_frozen5": {
+    "src/trader/marketdata/candle_store.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\delivery-joined-r4\\src\\trader\\marketdata\\candle_store.py",
+      "sha256": "b8ea8f466d9a362732c26fa9b235bc8a14f7033bc6ac7c257211850a9f0c4f70",
+      "bytes": 101428
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\delivery-joined-r4\\src\\trader\\admin\\ctl\\market_source.py",
+      "sha256": "3e279cf18a5f2d4fb2434815f0ac2e39177d18ef90af09816be08ad58e241b83",
+      "bytes": 198917
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\delivery-joined-r4\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "bytes": 28441
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\delivery-joined-r4\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "bytes": 80137
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\delivery-joined-r4\\tests\\unit\\service\\test_native_paper_order_records.py",
+      "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+      "bytes": 122460
+    }
+  },
+  "scope": "Read only the immutable delivery-joined-r4 five public Python sources and the referenced frozen evidence. Physical working-tree before pointers and active r5/type-repair candidates were not consumed.",
+  "local_production_source_qualification": [
+    {
+      "area": "CND02 actual configured Clock issuer/order",
+      "status": "LOCAL_SOURCE_ORDER_QUALIFIED_EXTERNAL_ISSUER_INTERNALS_NOT_REVIEWED",
+      "trace": [
+        "CandleStore._observation_reading741 first calls held original Store read guard743 before consuming cached _observation_clock744 or looking up Clock operations779/783.",
+        "Original read2199 -> current2104 checks sealed observation methods/helper image identities and native Store storage; a bound source context is required before the bracket.",
+        "Genuine Source context3971 checks fixed helper/binding/code/closure metadata before Source storage. It obtains original root/current context4153–55, calls _candle_clock_controller_original4158–60, then _candle_clock_binding4163. Binding2071–77 requires exact shared Clock identity among the already-issued Clock controller, Hub and Store.",
+        "Actual dispatch is derived from self._clock.monotonic_ns/now_utc_ns779/783, never cached retained[4]/[5]. Actual callbacks are locally held and compared to retained native metadata before mono792 / UTC796 / mono800. Original code/links/currentness are checked after each getter and each callback; final retained tuple identity and native int/chronology checks precede ClockBracketRead construction.",
+        "_series_clock_origin1789 captures defining property/lookup method images before constructor-time Clock property lookup1833/1835. Native MRO/class dict and native instance dict/slot storage are used to compare finite links. Cached layout/images/links are checked as exact native tuples before nested iteration.",
+        "The external weak-issuer implementation/registration contract is referenced by its original imported name, not fabricated or reinterpreted here; its exact frozen declaring source is absent from this five-file packet."
+      ]
+    },
+    {
+      "area": "CND03 genuine predecessor before snapshot",
+      "status": "QUALIFIED_LOCAL_SOURCE",
+      "trace": [
+        "_complete_observed_series1325–35 retains the source context and predecessor before the original consume/publication; only PUBLISHED enters mapping.",
+        "_candle_publication_predecessor2085–98 obtains original root context/currentness and original publication lock. Candidate invocation.expected_root IS actual governing Root at2090 before reading actual root.clock2092; exact original _CandleOwnedClock kind2093 precedes snapshot2095.",
+        "Mapper receives the held predecessor/snapshot, requires exact native terminal and invocation association, and repeatedly checks invocation.expected_root / predecessor.clock / snapshot identities before projection and write. A caller model exact _Root clone does not earn permission merely by carrying an expected clock.",
+        "Genuine stale/abort behavior remains source-owned; the new model-clone control expects a real market abort publication while preserving actual financial field and clock identities. It does not demand false whole Root identity."
+      ]
+    },
+    {
+      "area": "Original defining Context full8 / same holder / actual StageA path",
+      "status": "QUALIFIED_WITHIN_THREE_NEW_DATA_ENTRIES",
+      "trace": [
+        "Factory3449 creates one completed list and original_context checker; factory3518 calls that maker once, captures actual checker Code/globals/closure and cell_contents, and installs only series_completeness, _candle_read_context and global collect_native_stage_a3639–41.",
+        "Installation3646 precedes _make_contract_source_context declaration/call. The Context census methods3763–68 is honestly Code/G3. It does not claim full closure retention for every class method.",
+        "The actual installed StageA function is included in candle_observation_helpers3794 with complete function/code/globals/closure/cell_contents/defaults/kwdefaults/items3770–79. Default BinanceMarketSource.collect_stage_a463–65 dispatches that installed global function. Actual Source Context3971 checks those retained full8+keyword-items before consumption.",
+        "Context created4236, public Role3 created4237–41, then the genuine one-shot seal4243 stores that actual Context full8 into the SAME completed holder. The holder was captured before installation and is mutated by exactly one append; the checker/closure/cell object references are not rebound after capture.",
+        "Seal and both construction functions are deleted4244. Before callback, original_context3458 checks native holder/role shape, actual Context full8, and exact current global Context/Role3 identity3483–92. A proxy role is refused before iterating it; a coherently replaced public Context+Role3 pair is refused before invoking its donor.",
+        "New entry functions guard the retained checker before the call; candle_read_context returns another retained guard for later reads. No arbitrary entry-Code replacement, preimport tampering or fully coherent private closure/holder rewriting is claimed as an added DATA sandbox."
+      ]
+    },
+    {
+      "area": "Publication lifetime / stable history",
+      "status": "QUALIFIED_LOCAL_SOURCE_NO_RUNTIME_ACCEPTANCE",
+      "trace": [
+        "Clock sample remains a single genuine mono/UTC/mono bracket at verification/publication. Existing completeness getters do not sample or restamp Clock or provision history.",
+        "Mapping2170 onward and publication predecessor preserve the selected snapshot and original observed time across a later legitimate clock/scalar publication when actual series/history data remain unchanged.",
+        "The metadata holder contains defining functions/code/cells/metadata, not Runtime/Task/intent/financial-debt instances or a weakref GC callback; no new long-lived resource issuer/registry is introduced."
+      ]
+    }
+  ],
+  "proven_production_findings": [],
+  "qualification_debt": [
+    {
+      "id": "CND_R4_IMPORTED_GENERATED_DONOR_CODE_UNQUALIFIED",
+      "status": "OPEN_INPUT_QUALIFICATION_NOT_A_PROVEN_TEST_FAILURE",
+      "details": "Direct function.__code__ assignments to imported/generated targets cannot be qualified from class/function names or assumed freevars0. Frozen5 contain neither exact declaring implementations nor actual original native FunctionType/CodeType metadata for _market_blocked, inherited/generated SeriesCompleteness.__init__, SeriesCompleteness._consistent, SystemClock.monotonic_ns, and the rig ManualClock monotonic target. Their actual descriptor/function kind, closure arity and sync flags therefore remain unqualified. No actual TypeError/ValueError/test failure is asserted.",
+      "test_assignment_locations": [
+        {
+          "file": "tests/unit/marketdata/test_candle_store_stream.py",
+          "line": 568,
+          "branch": "clock target from actual rig clock; reader branch locally qualified"
+        },
+        {
+          "file": "tests/unit/ctl/test_stage_a_wiring.py",
+          "line": 1250,
+          "target": "SystemClock.monotonic_ns"
+        },
+        {
+          "file": "tests/unit/ctl/test_stage_a_wiring.py",
+          "line": 1465,
+          "branches": "blocked-code / constructor / validator; reader-code locally qualified"
+        },
+        {
+          "file": "tests/unit/ctl/test_stage_a_wiring.py",
+          "line": 1516,
+          "target": "SeriesCompleteness.__init__ after genuine getter"
+        }
+      ],
+      "required_input": "Exact frozen package-context manifest path+pin for public declaring code, verified before/after; generated/inherited function actual original native CodeType/closure metadata where source compilation alone does not define the runtime target. Root requested this from P5; this review does not wait or invent a donor callback."
+    }
+  ],
+  "bounded_unqualified_trace_not_a_new_proven_finding": {
+    "path": "CandleStore.series_observation551/series_observation_publication559 or _observation_reading741 -> held read2199 -> current2104 -> source_context2064",
+    "locally_visible_boundary": "source_context2069–76 calls imported Domain _CONTRACT_NATIVE_SOURCE_READ_ROLE/native_read before inspecting the live global Context+Role3 at2088–2102. The local check is Code/G3 and accepts a locally coherent pair if reached; it does not itself reference the new defining holder.",
+    "qualification": "The preceding native_read is an imported defining guard whose exact frozen source is outside this packet. Consequently this review does not prove that a coherent global donation reaches the later call in the whole bound Store path, and does not claim a production OPEN from an imagined bypass. The direct three new Source entries are independently shown to refuse that donation before callback. Retain this finite upstream trace for original package-context qualification; do not assert arbitrary private closure/entryCode attack coverage."
+  },
+  "donor_code_local_compile_only": [
+    {
+      "target_file": "src/trader/marketdata/candle_store.py",
+      "target_code": {
+        "qualname": "CandleStore._observation_reading",
+        "line": 741,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 134217731,
+        "generator_coroutine_async_generator": false,
+        "argcount": 1,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "donor_file": "tests/unit/marketdata/test_candle_store_stream.py",
+      "donor_code": {
+        "qualname": "test_original_series_producer_refuses_actual_same_function_code_donation.<locals>.donor",
+        "line": 564,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 19,
+        "generator_coroutine_async_generator": false,
+        "argcount": 1,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "code_assignment_line": 568,
+      "qualification": "AST_AND_COMPILE_ONLY_CLOSURE_ARITY_AND_SYNC_FLAGS_COMPATIBLE; no function object mutated or target executed"
+    },
+    {
+      "target_file": "src/trader/marketdata/candle_store.py",
+      "target_code": {
+        "qualname": "CandleStore.series_observation",
+        "line": 551,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 201326595,
+        "generator_coroutine_async_generator": false,
+        "argcount": 3,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "donor_file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "donor_code": {
+        "qualname": "test_native_candle_original_readers_refuse_alias_and_same_function_code_donation.<locals>.donor",
+        "line": 1301,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 19,
+        "generator_coroutine_async_generator": false,
+        "argcount": 3,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "code_assignment_line": 1308,
+      "qualification": "AST_AND_COMPILE_ONLY_CLOSURE_ARITY_AND_SYNC_FLAGS_COMPATIBLE; no function object mutated or target executed"
+    },
+    {
+      "target_file": "src/trader/marketdata/candle_store.py",
+      "target_code": {
+        "qualname": "CandleStore.series_observation_publication",
+        "line": 559,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 201326595,
+        "generator_coroutine_async_generator": false,
+        "argcount": 3,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "donor_file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "donor_code": {
+        "qualname": "test_native_candle_original_readers_refuse_alias_and_same_function_code_donation.<locals>.donor",
+        "line": 1301,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 19,
+        "generator_coroutine_async_generator": false,
+        "argcount": 3,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "code_assignment_line": 1308,
+      "qualification": "AST_AND_COMPILE_ONLY_CLOSURE_ARITY_AND_SYNC_FLAGS_COMPATIBLE; no function object mutated or target executed"
+    },
+    {
+      "target_file": "src/trader/marketdata/candle_store.py",
+      "target_code": {
+        "qualname": "CandleStore.series_observation_publication",
+        "line": 559,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 201326595,
+        "generator_coroutine_async_generator": false,
+        "argcount": 3,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "donor_file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "donor_code": {
+        "qualname": "test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch.<locals>.donor",
+        "line": 1448,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 31,
+        "generator_coroutine_async_generator": false,
+        "argcount": 0,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": true,
+        "varkwargs": true
+      },
+      "code_assignment_line": 1465,
+      "qualification": "AST_AND_COMPILE_ONLY_CLOSURE_ARITY_AND_SYNC_FLAGS_COMPATIBLE; no function object mutated or target executed"
+    },
+    {
+      "target_file": "src/trader/admin/ctl/market_source.py",
+      "target_code": {
+        "qualname": "_candle_observation_utc",
+        "line": 2050,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 67108867,
+        "generator_coroutine_async_generator": false,
+        "argcount": 2,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": false,
+        "varkwargs": false
+      },
+      "donor_file": "tests/unit/ctl/test_stage_a_wiring.py",
+      "donor_code": {
+        "qualname": "test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter.<locals>.donor",
+        "line": 1620,
+        "freevars": [],
+        "closure_arity": 0,
+        "flags": 31,
+        "generator_coroutine_async_generator": false,
+        "argcount": 0,
+        "posonly_argcount": 0,
+        "kwonly_argcount": 0,
+        "varargs": true,
+        "varkwargs": true
+      },
+      "code_assignment_line": 1632,
+      "qualification": "AST_AND_COMPILE_ONLY_CLOSURE_ARITY_AND_SYNC_FLAGS_COMPATIBLE; no function object mutated or target executed"
+    }
+  ],
+  "compile_only_entry_shapes": {
+    "_make_candle_original_context.<locals>.original_context": {
+      "qualname": "_make_candle_original_context.<locals>.original_context",
+      "line": 3458,
+      "freevars": [
+        "completed",
+        "error",
+        "function_kind",
+        "namespace",
+        "raw_type",
+        "size",
+        "tuple_kind",
+        "zip_of"
+      ],
+      "closure_arity": 8,
+      "flags": 19,
+      "generator_coroutine_async_generator": false,
+      "argcount": 1,
+      "posonly_argcount": 0,
+      "kwonly_argcount": 0,
+      "varargs": false,
+      "varkwargs": false
+    },
+    "_make_candle_original_context.<locals>.seal": {
+      "qualname": "_make_candle_original_context.<locals>.seal",
+      "line": 3495,
+      "freevars": [
+        "completed",
+        "error",
+        "function_kind",
+        "raw_type"
+      ],
+      "closure_arity": 4,
+      "flags": 19,
+      "generator_coroutine_async_generator": false,
+      "argcount": 1,
+      "posonly_argcount": 0,
+      "kwonly_argcount": 0,
+      "varargs": false,
+      "varkwargs": false
+    },
+    "_complete_candle_data_entries.<locals>.series_completeness": {
+      "qualname": "_complete_candle_data_entries.<locals>.series_completeness",
+      "line": 3537,
+      "freevars": [
+        "checker",
+        "checker_closure",
+        "checker_code",
+        "checker_contents",
+        "checker_home",
+        "error",
+        "zip_of"
+      ],
+      "closure_arity": 7,
+      "flags": 67108883,
+      "generator_coroutine_async_generator": false,
+      "argcount": 3,
+      "posonly_argcount": 0,
+      "kwonly_argcount": 0,
+      "varargs": false,
+      "varkwargs": false
+    },
+    "_complete_candle_data_entries.<locals>.candle_read_context": {
+      "qualname": "_complete_candle_data_entries.<locals>.candle_read_context",
+      "line": 3566,
+      "freevars": [
+        "checker",
+        "checker_closure",
+        "checker_code",
+        "checker_contents",
+        "checker_home",
+        "error",
+        "zip_of"
+      ],
+      "closure_arity": 7,
+      "flags": 67108883,
+      "generator_coroutine_async_generator": false,
+      "argcount": 1,
+      "posonly_argcount": 0,
+      "kwonly_argcount": 0,
+      "varargs": false,
+      "varkwargs": false
+    },
+    "_complete_candle_data_entries.<locals>.stage_a": {
+      "qualname": "_complete_candle_data_entries.<locals>.stage_a",
+      "line": 3611,
+      "freevars": [
+        "checker",
+        "checker_closure",
+        "checker_code",
+        "checker_contents",
+        "checker_home",
+        "error",
+        "zip_of"
+      ],
+      "closure_arity": 7,
+      "flags": 67108883,
+      "generator_coroutine_async_generator": false,
+      "argcount": 2,
+      "posonly_argcount": 0,
+      "kwonly_argcount": 0,
+      "varargs": false,
+      "varkwargs": false
+    },
+    "_make_contract_source_context.<locals>.context": {
+      "qualname": "_make_contract_source_context.<locals>.context",
+      "line": 3971,
+      "freevars": [
+        "candle_observation_helpers",
+        "clock_aliases",
+        "compact",
+        "completeness_bindings",
+        "completeness_functions",
+        "completeness_layouts",
+        "completeness_lookup",
+        "completeness_properties",
+        "definitions",
+        "fields",
+        "layouts",
+        "methods",
+        "namespace",
+        "native_predicate",
+        "native_values",
+        "quote_bindings",
+        "quote_cells",
+        "quote_checker",
+        "quote_closure",
+        "quote_code",
+        "quote_defaults",
+        "quote_home",
+        "quote_keywords",
+        "quote_roles",
+        "root_helpers",
+        "source_names"
+      ],
+      "closure_arity": 26,
+      "flags": 19,
+      "generator_coroutine_async_generator": false,
+      "argcount": 1,
+      "posonly_argcount": 0,
+      "kwonly_argcount": 0,
+      "varargs": false,
+      "varkwargs": false
+    }
+  },
+  "whole_byte_inverses_independently_checked": {
+    "src/trader/marketdata/candle_store.py": {
+      "new_sha256": "b8ea8f466d9a362732c26fa9b235bc8a14f7033bc6ac7c257211850a9f0c4f70",
+      "reconstructed_old_joined_sha256": "5af8eebe522fc94d9c353ea8bd721522544a62ff898dc574c0f8afdbcbf58c18",
+      "full_byte_inverse_exact": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "new_sha256": "3e279cf18a5f2d4fb2434815f0ac2e39177d18ef90af09816be08ad58e241b83",
+      "reconstructed_old_joined_sha256": "4996594e2a2b65e9a6f30eaec09d85899f319de732fa6dfb7052c618a0f48522",
+      "full_byte_inverse_exact": true
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "new_sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "reconstructed_old_joined_sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3",
+      "full_byte_inverse_exact": true
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "new_sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "reconstructed_old_joined_sha256": "9703bbc9ee2be43fb0ff6ec8618d56c2659104930ac1bb4b6284eeb6fab85506",
+      "full_byte_inverse_exact": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "new_sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+      "reconstructed_old_joined_sha256": "598607473dc8181fea49e2a6ea4fb584af73e88940442e3a3dada177bad05432",
+      "full_byte_inverse_exact": true
+    }
+  },
+  "old_body_scope_qualification": "Every inverse new span was matched byte-for-byte to its recorded replacement, reversed into the recorded joined-before SHA, then all pre-existing named function AST changes were independently matched to exactly the scope_proof enumeration. Store old78 and Source old143 held outside those original changed bodies; old test bodies/assertions are held, and PAGE changes are only original code-line pins1007->1027 and872->892.",
+  "PAGE_compile_pins": {
+    "CandleStore._complete_source_series": 892,
+    "CandleStore.add_history": 1027,
+    "external_SourceOperations_complete_803": "Reference only from frozen packet; external Domain source not imported or compiled by reviewer"
+  },
+  "selectors": {
+    "sha256": "f34a9c438dfd07cf16613c8033828acefe9e347fc2b9c0a5454c57dc23f380ab",
+    "functions": 30,
+    "old_cases": 50,
+    "new_cases": 16,
+    "total_cases": 66,
+    "reserved_request": 0,
+    "qualification": "Exact source AST/decorator-list lengths/names qualified without imports or collection; ALL66 UNRUN on frozen R4"
+  },
+  "prior_results_and_limits": {
+    "owner_configured_Ruff_format5": "Exact frozen5 STATIC7_FINAL_RESULT.json SHA10647d8f90d5d4ec4af0bab141d53181a2addb7f3ef21a75961776a01ebd2ee4 recorded PASS, reused only; not rerun.",
+    "Root_strict_types5": "Root assignment reports actual strict5 RED25: Source10 + StageA15, receipt prefix85c9; other Store/stream/PAGE clean. Report preserved as Root observation, not independently rerun. Active leasea61d owns only failed2 types/test-import repair; that successor source is not reviewed here.",
+    "earlier_passes": "Historical StorePASSd0e2, stream clean and original RED7 keep their original source/scope. None is retagged as current joined acceptance.",
+    "remaining": "Imported/generated donor and Domain precheck context qualification; exact successor source delta/static typing, native causal66/concretely affected scope; default factory consumer join under its owner; required architecture/gates/integrated review/verified merge/deployment and full phases5/6 acceptance remain OPEN."
+  },
+  "operations": {
+    "five_modules_compiled_but_not_executed": true,
+    "product_or_test_imports": false,
+    "pytest_collection_checks_or_jobs": false,
+    "actual_callbacks_or_predicates_called": false,
+    "Git_HF_code_runtime_Docker_SSH_Root_native_network_edits_or_invocations": false,
+    "protected_bootstrap_path_or_blob_or_credentials_read_stat_hash_copy": false,
+    "only_mutation": "This requested ignored RESULT.json review artifact"
+  },
+  "frozen5_after_review": {
+    "src/trader/marketdata/candle_store.py": "b8ea8f466d9a362732c26fa9b235bc8a14f7033bc6ac7c257211850a9f0c4f70",
+    "src/trader/admin/ctl/market_source.py": "3e279cf18a5f2d4fb2434815f0ac2e39177d18ef90af09816be08ad58e241b83",
+    "tests/unit/marketdata/test_candle_store_stream.py": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+    "tests/unit/ctl/test_stage_a_wiring.py": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+    "tests/unit/service/test_native_paper_order_records.py": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+  }
+}

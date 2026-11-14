@@ -1,0 +1,20 @@
+detail='imports starlette',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_dash/app.py',", "E         +         line=373,", "E         +         rule='SCOPE-STREAM',", "E         +         detail='identifier POST',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_dash/app.py',", "E         +         line=411,", "E         +         rule='SCOPE-STREAM',", "E         +         detail='identifier POST',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_dash/app.py',", "E         +         line=434,", "E         +         rule='SCOPE-STREAM',", "E         +         detail='identifier POST',", "E         +     ),", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_static_http_has_original_six_routes_admission_headers_and_lifetime
+  - failed: tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants[route-kind]
+  - failed: tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants[local-bundle]
+  - failed: tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants[lookup-order]
+  - failed: tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants[post-send]
+  - failed: tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants[head]
+  - failed: tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants[deadline]
+  - failed: tests/architecture/test_tripwires.py::test_static_resumed_security_refuses_same_raw_delegate_mutants[guard-code]
+  - failed: tests/architecture/test_tripwires.py::test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants[live-header]
+  - failed: tests/architecture/test_tripwires.py::test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants[sender-code]
+  - failed: tests/architecture/test_tripwires.py::test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants[importer-origin]
+  - failed: tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants[_HTTP_REQUEST_REFUSED-_HTTP_PUBLIC_REFUSED]
+  - failed: tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants[_HTTP_REQUEST_FAILED-_HTTP_PUBLIC_FAILED]
+  - failed: tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants[_HTTP_ADMIT-_HTTP_STATIC_METADATA]
+  - failed: tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants[_HTTP_STATIC_CHECK-_ASSET_CHECK]
+  - failed: tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants[_HTTP_STATIC_SELECT-_ASSET_SELECT]
+RED DIAG-P6-ARABIC-HTTP-REMAINING108-A: pytest-A: 17 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 54165a9c8 DIAG-P6-ARABIC-HTTP-REMAINING108-A (DIAGNOSTIC, not qualifying)

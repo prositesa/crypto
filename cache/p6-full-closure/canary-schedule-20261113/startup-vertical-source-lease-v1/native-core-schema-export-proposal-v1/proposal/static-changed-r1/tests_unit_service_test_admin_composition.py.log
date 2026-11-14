@@ -1,0 +1,32 @@
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+    --> tests\unit\service\test_admin_composition.py:1036:36
+     |
+1034 |                 assert isinstance(await api.handle(0, _release_command()), ReadReply)
+1035 |                 assert await foreign.read() is not None
+1036 |                 with pytest.raises(ValueError):
+     |                                    ^^^^^^^^^^
+1037 |                     await asyncio.to_thread(composition.compose_admin, runtime, schemas=foreign)
+1038 |                 assert isinstance(await api.handle(0, _release_command()), ReadReply)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\service\test_admin_composition.py:1093:13
+     |
+1091 |             await factory.reap()
+1092 |             assert source._closed
+1093 |             assert source._job is None and source._core_task is None
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1094 |             assert not owner.closed
+1095 |             assert isinstance(await lifetime.handle(0, _release_command()), RefusedReply)
+     |
+help: Break down assertion into multiple parts
+     |
+1092 |             assert source._closed
+     -             assert source._job is None and source._core_task is None
+1093 +             assert source._job is None
+1094 +             assert source._core_task is None
+1095 |             assert not owner.closed
+     |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,132 @@
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -2234,7 +2234,7 @@
+     original = (
+         None if row is None else _STAGE_A_OBSERVATION_PUBLICATION(store, key.symbol, timeframe)
+     )
+-    if original is None:
++    if original is None or row is None:
+         return None
+     require_context()
+     reading, snapshot, corrected, published = original
+@@ -3484,6 +3484,7 @@
+         if (
+             namespace.get("_CONTRACT_SOURCE_CONTEXT") is not operation
+             or raw_type(public_role) is not tuple_kind
++            or public_role.__class__ is not tuple
+             or size(public_role) != size(("fn", "code", "home"))
+             or public_role[0] is not operation
+             or public_role[1] is not code
+--- a/tests/unit/ctl/test_stage_a_wiring.py
++++ b/tests/unit/ctl/test_stage_a_wiring.py
+@@ -49,12 +49,14 @@
+ from trader_domain.contract_family import ContractFamily, ContractVenue
+ from trader_domain.guard_wire import GuardFacts
+ from trader_domain.market_source import (
++    MarketSourcePublishStatus,
+     MarketSeriesSource,
+     _series_with_contract_price,
+     _SourceFamily,
+ )
+ from trader_domain.paper_config import PaperConfigCloseReason
+ from trader_domain.risk_evaluate import derive_inputs, evaluate
++from trader_domain.risk_inputs import SeriesCompleteness
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_records import GENESIS_HASH
+ from trader_domain.risk_replay import DecisionContextV2
+@@ -1208,6 +1210,7 @@
+     assert held is not None
+     assert held[2] is not None
+     body, reading, mapping = held
++    assert mapping is not None
+     snapshot, corrected, published = mapping
+     if damage == "future":
+         reading = replace(
+@@ -1266,7 +1269,9 @@
+     keeper = world.hub._candle_keeper
+     assert keeper is not None
+     tier = HistoryTier("original M1 history", (BTC.symbol,), (HistoryFrame(Timeframe.M1),))
+-    plan = _fresh_history_plan(tier, world.runtime.clock_bundle, world.runtime.clock_bundle._clock)
++    actual_clock = world.runtime.clock_bundle._clock
++    assert isinstance(actual_clock, SystemClock)
++    plan = _fresh_history_plan(tier, world.runtime.clock_bundle, actual_clock)
+     report = asyncio.run(keeper._bootstrap.run(plan, {BTC.symbol: USD}))
+     assert report.complete
+     before = world.repository._capture_root()
+@@ -1388,6 +1393,7 @@
+     assert held is not None
+     assert held[2] is not None
+     body, reading, mapping = held
++    assert mapping is not None
+     snapshot, corrected, published = mapping
+     original = world.source.series_completeness(BTC, Timeframe.H1)
+     assert original is not None
+@@ -1454,14 +1460,16 @@
+         elif damage == "blocked-alias":
+             mutation.setattr(market_native, "_market_blocked", donor)
+         else:
++            function: object
+             if damage == "reader-code":
+                 function = market_native._STAGE_A_OBSERVATION_PUBLICATION
+             elif damage == "blocked-code":
+-                function = market_native._market_blocked
++                function = _market_blocked
+             elif damage == "constructor":
+-                function = market_native.SeriesCompleteness.__init__
++                function = SeriesCompleteness.__init__
+             else:
+-                function = market_native.SeriesCompleteness._consistent
++                function = SeriesCompleteness._consistent
++            assert isinstance(function, FunctionType)
+             mutation.setattr(function, "__code__", donor.__code__)
+         with pytest.raises(ValueError, match="CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED"):
+             world.source.series_completeness(BTC, Timeframe.H1)
+@@ -1503,7 +1511,7 @@
+     root = world.repository._capture_root()
+     original = world.source.series_completeness(BTC, Timeframe.H1)
+     assert original is not None
+-    constructor = market_native.SeriesCompleteness.__init__
++    constructor = SeriesCompleteness.__init__
+     reached: list[object] = []
+ 
+     def donor(*_args: object, **_kwargs: object) -> None:
+@@ -1533,7 +1541,9 @@
+     tier = HistoryTier(
+         "original observation revalidation", (BTC.symbol,), (HistoryFrame(Timeframe.H1, 1),)
+     )
+-    plan = _fresh_history_plan(tier, world.runtime.clock_bundle, world.runtime.clock_bundle._clock)
++    actual_clock = world.runtime.clock_bundle._clock
++    assert isinstance(actual_clock, SystemClock)
++    plan = _fresh_history_plan(tier, world.runtime.clock_bundle, actual_clock)
+     return asyncio.run(keeper._bootstrap.run(plan, {BTC.symbol: USD}))
+ 
+ 
+@@ -1555,7 +1565,7 @@
+     assert store is not None
+ 
+     def swap(frame: Any, result: object) -> None:
+-        if result is not market_native.MarketSourcePublishStatus.PUBLISHED:
++        if result is not MarketSourcePublishStatus.PUBLISHED:
+             return
+         completed = frame.f_locals["completed"]
+         invocation = completed.invocation
+@@ -1588,7 +1598,7 @@
+     assert store is not None
+ 
+     def publish(frame: Any, result: object) -> None:
+-        if result is not market_native.MarketSourcePublishStatus.PUBLISHED or updates:
++        if result is not MarketSourcePublishStatus.PUBLISHED or updates:
+             return
+         invocation = frame.f_locals["completed"].invocation
+         if invocation.owner is store and invocation.key == (BTC.symbol, Timeframe.H1.value):
+@@ -1755,8 +1765,8 @@
+         assert after.records is root.records
+         assert after.clock is root.clock
+         assert after.market is not root.market
+-        assert market_native._market_blocked(
+-            after.market, market_native._SourceFamily.SERIES, (BTC.symbol, Timeframe.H1.value)
++        assert _market_blocked(
++            after.market, _SourceFamily.SERIES, (BTC.symbol, Timeframe.H1.value)
+         )
+         assert world.source.series_completeness(BTC, Timeframe.H1) is None
+     finally:

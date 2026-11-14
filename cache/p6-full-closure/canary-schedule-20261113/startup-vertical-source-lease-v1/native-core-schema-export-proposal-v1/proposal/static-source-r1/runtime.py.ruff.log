@@ -1,0 +1,83 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\store\runtime.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | import asyncio
+11 | | import sqlite3
+12 | | from types import FunctionType
+13 | | from contextlib import contextmanager
+14 | | from dataclasses import dataclass
+15 | | from threading import RLock
+16 | | from typing import TYPE_CHECKING
+17 | |
+18 | | from trader.store import Store
+19 | | from trader.store import migrate as schema_migrate
+20 | | from trader.store.audit_db import AuditContext, AuditLog
+21 | | from trader.store.errors import StoreError, StoreRefusal
+22 | | from trader.store.journal_db import DbJournal
+23 | | from trader.store.market_schema import MarketSchemaOwner, validate_market_settings
+24 | | from trader.store.market_schema import _Failures as _MarketCloseFailures
+25 | | from trader.store.migrate import SchemaFact, observe_schema
+26 | | from trader.store.reader_thread import ReaderThread
+27 | | from trader.store.repos.amendments import AmendmentRepository
+28 | | from trader.store.repos.events import Outbox
+29 | | from trader.store.repos.execution import IntentRepository
+30 | | from trader.store.repos.paper import PaperRepository
+31 | | from trader.store.repos.portfolio import PortfolioRepository
+32 | | from trader.store.repos.reconciliation import ReconciliationRepository
+33 | | from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
+34 | | from trader.store.settings import DatabaseSettings, SynchronousMode
+35 | | from trader.store.writer_thread import (
+36 | |     _NATIVE_STORE_WRITER_HEALTH,
+37 | |     _NATIVE_STORE_WRITER_HEALTH_DEFINITION,
+38 | |     WriterClosedError,
+39 | |     WriterThread,
+40 | | )
+41 | | from trader_domain.risk_intent import RiskBook
+42 | | from trader_domain.clock import NS_PER_MS
+   | |_________________________________________^
+43 |
+44 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+11 | import sqlite3
+   - from types import FunctionType
+12 | from contextlib import contextmanager
+13 | from dataclasses import dataclass
+14 | from threading import RLock
+15 + from types import FunctionType
+16 | from typing import TYPE_CHECKING
+--------------------------------------------------------------------------------
+40 | )
+41 + from trader_domain.clock import NS_PER_MS
+42 | from trader_domain.risk_intent import RiskBook
+   - from trader_domain.clock import NS_PER_MS
+43 |
+   |
+
+complex-structure: `read_core_schema` is too complex (13 > 12)
+   --> src\trader\store\runtime.py:467:15
+    |
+465 |             return self.clock, core, market, token, budget
+466 |
+467 |     async def read_core_schema(self, *, deadline_ns: int) -> SchemaFact | None:
+    |               ^^^^^^^^^^^^^^^^
+468 |         """Observe core.db through the existing async, read-only ReaderThread.
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader\store\runtime.py:467:15
+    |
+465 |             return self.clock, core, market, token, budget
+466 |
+467 |     async def read_core_schema(self, *, deadline_ns: int) -> SchemaFact | None:
+    |               ^^^^^^^^^^^^^^^^
+468 |         """Observe core.db through the existing async, read-only ReaderThread.
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

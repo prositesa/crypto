@@ -1,0 +1,97 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash",
+      "line": 777,
+      "literal_cases": 7,
+      "parameters": [
+        {
+          "names": "target",
+          "values": [
+            "input_sys",
+            "input_type",
+            "source_getter",
+            "source_lookup",
+            "engine_source",
+            "engine_repository",
+            "engine_hash"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+      "line": 821,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+      "line": 855,
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": "target",
+          "values": [
+            "funding",
+            "core_guard",
+            "store_canonical"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+      "line": 931,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_earlier_store_publication_survives_import_order_and_refuses_cold_aliases",
+      "line": 978,
+      "literal_cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "first_import",
+            "donation"
+          ],
+          "values": [
+            [
+              "store",
+              "none"
+            ],
+            [
+              "native",
+              "none"
+            ],
+            [
+              "store",
+              "canonical"
+            ],
+            [
+              "store",
+              "paired"
+            ],
+            [
+              "native",
+              "parent"
+            ],
+            [
+              "store",
+              "constructor"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "same_original_case_values": true,
+  "literal_cases": 18,
+  "request": 0,
+  "runtime": "UNRUN",
+  "test_runtime_setup_repairs": [
+    "Correct actual string cache-key assertion; original populated-cache oracle retained",
+    "Direct defining paper_runtime module/SAME _COLLECTOR_STORE_ORIGIN; no reexport"
+  ]
+}

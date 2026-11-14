@@ -1,0 +1,117 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\sys\service\admin_reads.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / from __future__ import annotations
+11 | |
+12 | | import asyncio
+13 | | import contextlib
+14 | | import inspect
+15 | | import re
+16 | | from types import FunctionType
+17 | | from typing import TYPE_CHECKING, Protocol
+18 | |
+19 | | from trader.admin.api.api import ReadResult
+20 | | from trader.store.audit_db import AuditIntegrityError, now
+21 | | from trader.store.errors import StoreError
+22 | | from trader.store.market_schema import MarketSchemaOwner
+23 | | from trader.store.migrate import MigrationError, SchemaFact
+24 | | from trader.store.repos.admin import AdminReadError, AdminReadRepository
+25 | | from trader.store.repos.base import RepositoryError
+26 | | from trader.store.writer_thread import WriterClosedError
+27 | | from trader.store.runtime import ExecutionStoreRuntime
+28 | | from trader.sys.control.authority import AuthorityState
+29 | | from trader.sys.service.retained_job import RetainedJob
+30 | | from trader_domain.admin_wire import (
+31 | |     MAX_ROWS,
+32 | |     MAX_TEXT,
+33 | |     AdminRequest,
+34 | |     FillsListRequest,
+35 | |     JournalTailRequest,
+36 | |     LiveStatusRequest,
+37 | |     OrdersListRequest,
+38 | |     ReadReply,
+39 | |     ReleaseSchemasRequest,
+40 | |     RiskStatusRequest,
+41 | |     Row,
+42 | |     Scalar,
+43 | |     decode_request,
+44 | |     encode_reply,
+45 | |     encode_request,
+46 | | )
+47 | | from trader_domain.contract_family import decimal_text
+48 | | from trader_domain.clock import NS_PER_MS
+49 | | from trader_domain.exchange_models import OrderKind, Side
+50 | | from trader_domain.exec_ids import Ownership
+51 | | from trader_domain.exec_machine import OrderState
+52 | | from trader_domain.risk_book import RiskScope
+53 | | from trader_domain.risk_intent import RiskBook
+54 | | from trader_domain.risk_scope import ScopeKind
+55 | | from trader_domain.risk_state import DayLedger, RiskState, StateStatus, Trip
+56 | | from trader_domain.venues import VenueId
+   | |________________________________________^
+57 |
+58 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+25 | from trader.store.repos.base import RepositoryError
+26 + from trader.store.runtime import ExecutionStoreRuntime
+27 | from trader.store.writer_thread import WriterClosedError
+   - from trader.store.runtime import ExecutionStoreRuntime
+28 | from trader.sys.control.authority import AuthorityState
+--------------------------------------------------------------------------------
+46 | )
+47 + from trader_domain.clock import NS_PER_MS
+48 | from trader_domain.contract_family import decimal_text
+   - from trader_domain.clock import NS_PER_MS
+49 | from trader_domain.exchange_models import OrderKind, Side
+   |
+
+complex-structure: `read` is too complex (21 > 12)
+   --> src\trader\sys\service\admin_reads.py:265:15
+    |
+263 |         self._core_task: asyncio.Task[SchemaFact | None] | None = None
+264 |
+265 |     async def read(self) -> tuple[SchemaFact, SchemaFact] | None:
+    |               ^^^^
+266 |         if self._closed or self._failed or self._admission.locked():
+267 |             return None
+    |
+
+too-many-return-statements: Too many return statements (13 > 6)
+   --> src\trader\sys\service\admin_reads.py:265:15
+    |
+263 |         self._core_task: asyncio.Task[SchemaFact | None] | None = None
+264 |
+265 |     async def read(self) -> tuple[SchemaFact, SchemaFact] | None:
+    |               ^^^^
+266 |         if self._closed or self._failed or self._admission.locked():
+267 |             return None
+    |
+
+too-many-branches: Too many branches (21 > 12)
+   --> src\trader\sys\service\admin_reads.py:265:15
+    |
+263 |         self._core_task: asyncio.Task[SchemaFact | None] | None = None
+264 |
+265 |     async def read(self) -> tuple[SchemaFact, SchemaFact] | None:
+    |               ^^^^
+266 |         if self._closed or self._failed or self._admission.locked():
+267 |             return None
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader\sys\service\admin_reads.py:456:15
+    |
+454 |                 observer(verb)
+455 |
+456 |     async def _status(self, checked: AdminRequest) -> ReadResult | None:
+    |               ^^^^^^^
+457 |         if isinstance(checked, ReleaseSchemasRequest) and self._schemas is not None:
+458 |             if _SCHEMA_OPERATIONS is not _SCHEMA_OPERATIONS_ORIGIN:
+    |
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,231 @@
+[
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_excludes_denied_oid_alias_before_any_content",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": "reverse",
+        "values": [
+          false,
+          true
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_known_denied_oid_without_private_leaf_is_excluded",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_malformed_records_refuse_without_blob_or_path_reads",
+    "literal_cases": 10,
+    "parameters": [
+      {
+        "names": "entry",
+        "values": [
+          {
+            "bytes_base64": "MTIwMDAwIGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQlwdWJsaWMvbGluawA="
+          },
+          {
+            "bytes_base64": "MTYwMDAwIGNvbW1pdCBhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCXB1YmxpYy9tb2R1bGUA"
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgLS1oZWxwCXB1YmxpYy9vaWQA"
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQkuLi9lc2NhcGUA"
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQlwdWJsaWNcYWxpYXMA"
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQlwdWJsaWMvTlVMLnR4dAA="
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQlwdWJsaWMvdHJhaWxpbmcuAA=="
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQlwdWJsaWMvY29udHJvbApuYW1lAA=="
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQktLW9wdGlvbgA="
+          },
+          {
+            "bytes_base64": "MTAwNjQ0IGJsb2IgYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQlwdWJsaWMvbWlzc2luZy1udWw="
+          }
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_host_or_prefix_collisions_refuse",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": "names",
+        "values": [
+          [
+            "public/a",
+            "PUBLIC/A"
+          ],
+          [
+            "public/a",
+            "public/a/child"
+          ]
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_old_full_archive_guard_refuses_denied_metadata_before_any_content",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_refuses_oid_mismatch_and_metadata_drift",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_release_public_pack_reuses_original_writer_with_exact_public_members",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_actual_public_loader_retains_trusted_denied_oid_without_private_leaf",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_identity_drift_refuses_before_first_blob",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": "edge",
+        "values": [
+          "head",
+          "index"
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_old_entry_uses_immutable_public_snapshot_after_target_window",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_new_native_courier_has_dedicated_public_provenance_and_never_old_archive",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_job_accepts_only_one_exact_case_and_no_arguments",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_report_never_promotes_declared_schema_or_unqualified_facts",
+    "literal_cases": 12,
+    "parameters": [
+      {
+        "names": "field",
+        "values": [
+          "observed_schemas",
+          "root_reply",
+          "build_child",
+          "consumer_child",
+          "image_child",
+          "cleanup",
+          "source_before_after_held",
+          "platform_facts_constructed",
+          "selfcheck_accepted",
+          "activation_accepted",
+          "full_native_image_accepted",
+          "phase_accepted"
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_report_requires_complete_current_source_bindings",
+    "literal_cases": 4,
+    "parameters": [
+      {
+        "names": "field",
+        "values": [
+          "head",
+          "source_sha256",
+          "source_files",
+          "root_control_source"
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_declared_ranges_never_become_original_root_observations",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_cleanup_large_limits_are_only_exact_source_qualified_leaves",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_fixture_anchor_refuses_changed_ancestry_without_foreign_touch",
+    "literal_cases": 2,
+    "parameters": [
+      {
+        "names": "replacement",
+        "values": [
+          "renamed",
+          "symlink"
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_root_qualification_rechecks_original_backend_lock_without_trusting_stage",
+    "literal_cases": 3,
+    "parameters": [
+      {
+        "names": "change",
+        "values": [
+          "version",
+          "hash",
+          "missing"
+        ],
+        "explicit_ids": []
+      }
+    ]
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_artifact_copy_enforces_aggregate_budget_before_next_read",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_windows_artifact_reader_refuses_known_oid_alias_before_helper_blob_or_import",
+    "literal_cases": 1,
+    "parameters": []
+  },
+  {
+    "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_new_native_case_missing_admitted_public_template_refuses_before_any_blob_or_build",
+    "literal_cases": 1,
+    "parameters": []
+  }
+]

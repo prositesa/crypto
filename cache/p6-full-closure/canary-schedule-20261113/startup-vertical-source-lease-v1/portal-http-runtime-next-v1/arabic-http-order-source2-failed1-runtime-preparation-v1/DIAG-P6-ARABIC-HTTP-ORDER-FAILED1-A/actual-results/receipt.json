@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-arabic-http-order-failed1-runtime",
+ "label": "DIAG-P6-ARABIC-HTTP-ORDER-FAILED1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-ARABIC-HTTP-ORDER-FAILED1-A",
+  "--",
+  "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed"
+ ],
+ "before": {
+  "utc": "2026-11-14T17:26:36Z",
+  "head": "54165a9c867e07b4abc110dbed2b16a9b9389ada",
+  "tree": "0c98031181a6a81d8a278133a394b56be709375b",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "3896ed2139fa9e75670d22e97ab42a14364b75b14830e72422eeb94c4215118e"
+ },
+ "after": {
+  "utc": "2026-11-14T17:27:28Z",
+  "head": "54165a9c867e07b4abc110dbed2b16a9b9389ada",
+  "tree": "0c98031181a6a81d8a278133a394b56be709375b",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "3896ed2139fa9e75670d22e97ab42a14364b75b14830e72422eeb94c4215118e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-ARABIC-HTTP-ORDER-FAILED1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

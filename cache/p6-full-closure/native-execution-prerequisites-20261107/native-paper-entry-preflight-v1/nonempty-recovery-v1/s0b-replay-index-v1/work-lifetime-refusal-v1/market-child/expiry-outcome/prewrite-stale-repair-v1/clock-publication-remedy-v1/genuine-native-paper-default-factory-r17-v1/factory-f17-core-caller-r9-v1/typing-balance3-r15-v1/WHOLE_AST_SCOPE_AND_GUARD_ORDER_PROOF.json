@@ -1,0 +1,63 @@
+{
+  "status": "WHOLE_AST_AND_BYTES_INVERSE_PASS_SOURCE_ONLY",
+  "files": {
+    "src/trader/sys/service/paper_inputs.py": {
+      "original_sha256": "9b7afdcf93cfc0983345902acf289b83f50ea898b585a333fe55dcb233e03363",
+      "final_sha256": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+      "whole_AST_inverse": true,
+      "delta_counts": {
+        "annotations": 17,
+        "expected_kinds": 17,
+        "rows": 17,
+        "new_rows_kind": 17,
+        "items": 0,
+        "test_cache": 0,
+        "test_module": 0,
+        "aliases": 1
+      },
+      "no_Any_cast_ignore_waiver_added": true,
+      "compile_only": true
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "original_sha256": "62033f2759c9c3f87d22594c12e68d4533566b8d2920dae46ead56aa4d18cff4",
+      "final_sha256": "c079eeef11c2869b4de438930b70bcb3cbdc9221b1cc1ad33bb2a6be1ab817ea",
+      "whole_AST_inverse": true,
+      "delta_counts": {
+        "annotations": 1,
+        "expected_kinds": 1,
+        "rows": 0,
+        "new_rows_kind": 0,
+        "items": 1,
+        "test_cache": 0,
+        "test_module": 0,
+        "aliases": 1
+      },
+      "no_Any_cast_ignore_waiver_added": true,
+      "compile_only": true
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "original_sha256": "c77fbe4021daef10958f6edf784f77de081ecb6845babf464b7291f14473f7e8",
+      "final_sha256": "67f5fb805f02e36ef023eb96e33f72cc59e2060e35e59317e1850f26b22ed27b",
+      "whole_AST_inverse": true,
+      "delta_counts": {
+        "annotations": 0,
+        "expected_kinds": 0,
+        "rows": 0,
+        "new_rows_kind": 0,
+        "items": 0,
+        "test_cache": 1,
+        "test_module": 1,
+        "aliases": 0
+      },
+      "no_Any_cast_ignore_waiver_added": true,
+      "compile_only": true
+    }
+  },
+  "fixed_runtime_ABIs": "Original native service metadata7/operations2/helpers2/role8; origin row4 and existing weak lifetime unchanged. New aliases are static ascriptions, not runtime records/issuers.",
+  "no_runtime_or_mypy": true,
+  "original_test_functions_RAW_AST_exact": 39,
+  "original_test_asserts_exact": 245,
+  "native_callable_equivalence": "All eighteen locals retain the SAME fresh literal native type object; only callable annotation and separate object-typed SAME literal expected metaclass are added. No mutable global type callback replaces the intrinsic; expected-kind RHS no longer narrows the callable.",
+  "row_refinement": "Seventeen exact native tuple kind checks short-circuit before __class__ read, after actual canonical(declaration). Static row alias names the EXISTING2/8 shape; no new record, callback, map, issuer or before-canonical iteration.",
+  "tuple_snapshot_equivalence": "Service native_items is SAME literal tuple class; original origins.items() snapshot remains exactly one same-order constructor call. The existing row4 annotation is merely factored, with exactly unchanged Any count."
+}

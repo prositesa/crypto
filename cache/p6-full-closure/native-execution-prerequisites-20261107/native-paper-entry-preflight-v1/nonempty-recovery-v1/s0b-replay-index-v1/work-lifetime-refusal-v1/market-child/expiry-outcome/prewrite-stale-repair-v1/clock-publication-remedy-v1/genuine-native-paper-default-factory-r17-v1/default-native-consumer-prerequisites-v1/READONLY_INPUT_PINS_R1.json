@@ -1,0 +1,429 @@
+{
+  "format": "readonly-public-input-pins-v1",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+  "before_sha256": {
+    "src/trader/sys/service/execution_bootstrap.py": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader/sys/service/paper_service.py": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+    "src/trader/sys/service/paper_inputs.py": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "src/trader/sys/service/oms_runtime.py": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+    "src/trader/sys/service/oms_publication.py": "c9f78c3791743a602bc3cc49967416c60062190ad188dd73c6c451d7f583a41a",
+    "src/trader/sys/service/paper_runtime.py": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+    "src/trader/sys/service/paper_financial_source.py": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+    "src/trader/sys/service/paper_plans.py": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+    "src/trader/sys/service/paper_entry_publication.py": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+    "src/trader/sys/service/paper_entry.py": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+    "src/trader/sys/service/paper_order_records.py": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+    "src/trader/sys/service/paper_settings.py": "5a566f94cf38280104022acd42ac233d46f759b7e565c5161d64ca149792f5c4",
+    "src/trader/sys/service/paper_contract_prices.py": "c5410a8aea63c29193409eb56b2d7bee9dc95813b2c4e35c5a1942877fcad5a3",
+    "src/trader/sys/service/paper_protection.py": "94dd223ddcb3eff60bac1f671cb3f8be23461331eab1b34ccc84b03243c42742",
+    "src/trader/sys/service/paper_protection_source.py": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+    "src/trader/sys/service/paper_primary_effects.py": "0f16248e2c7941d5942f7c6331974a2c18357ddbf30ece5318777d7405f4fbf2",
+    "src/trader/sys/service/admin_composition.py": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+    "src/trader/sys/service/admin_reads.py": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+    "src/trader/sys/service/native_risk_reads.py": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+    "src/trader/sys/service/server.py": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+    "src/trader/sys/service/brain.py": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+    "src/trader/sys/service/brain_cycle.py": "3b8d317d286440391f92891f3cfdf571d8ab2242e7c9449f769ee9aa71ab9382",
+    "src/trader/sys/service/trade_wiring.py": "f2a47729affa487ab05f8c2cb3cb85621eaf9bdb3863fba84999fc7d0f5f063b",
+    "src/trader/sys/service/production_ports.py": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+    "src/trader/admin/ctl/market_real_wiring.py": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "src/trader/risk/native_paper.py": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+    "src/trader/risk/paper_prepared.py": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+    "src/trader/store/runtime.py": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+    "src/trader/store/migrate.py": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+    "src/trader/store/repos/paper.py": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+    "src/trader/execution/engine.py": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/events.py": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+    "src/trader/adapters/paper/venue.py": "5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26",
+    "src/trader_domain/admin_wire.py": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+    "tests/unit/service/test_default_paper_bootstrap.py": "e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a",
+    "tests/unit/service/test_production_execution_inputs.py": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993",
+    "tests/unit/service/test_native_paper_service.py": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+    "tests/unit/service/test_native_paper_inputs.py": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+    "tests/unit/service/test_native_paper_order_records.py": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_market_refresh.py": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+    "tests/unit/service/test_app.py": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+    "tests/unit/service/test_admin_composition.py": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+    "tests/unit/service/test_admin_risk_status.py": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/evidence/phase-5/report.md": "fac665f455e5090b9c32bd433d4c306673dd83eabcc2462eee8bd18ff0497bb2"
+  },
+  "after_sha256": {
+    "src/trader/sys/service/execution_bootstrap.py": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader/sys/service/paper_service.py": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+    "src/trader/sys/service/paper_inputs.py": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "src/trader/sys/service/oms_runtime.py": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+    "src/trader/sys/service/oms_publication.py": "c9f78c3791743a602bc3cc49967416c60062190ad188dd73c6c451d7f583a41a",
+    "src/trader/sys/service/paper_runtime.py": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+    "src/trader/sys/service/paper_financial_source.py": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+    "src/trader/sys/service/paper_plans.py": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+    "src/trader/sys/service/paper_entry_publication.py": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+    "src/trader/sys/service/paper_entry.py": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+    "src/trader/sys/service/paper_order_records.py": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+    "src/trader/sys/service/paper_settings.py": "5a566f94cf38280104022acd42ac233d46f759b7e565c5161d64ca149792f5c4",
+    "src/trader/sys/service/paper_contract_prices.py": "c5410a8aea63c29193409eb56b2d7bee9dc95813b2c4e35c5a1942877fcad5a3",
+    "src/trader/sys/service/paper_protection.py": "94dd223ddcb3eff60bac1f671cb3f8be23461331eab1b34ccc84b03243c42742",
+    "src/trader/sys/service/paper_protection_source.py": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+    "src/trader/sys/service/paper_primary_effects.py": "0f16248e2c7941d5942f7c6331974a2c18357ddbf30ece5318777d7405f4fbf2",
+    "src/trader/sys/service/admin_composition.py": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+    "src/trader/sys/service/admin_reads.py": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+    "src/trader/sys/service/native_risk_reads.py": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+    "src/trader/sys/service/server.py": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+    "src/trader/sys/service/brain.py": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+    "src/trader/sys/service/brain_cycle.py": "3b8d317d286440391f92891f3cfdf571d8ab2242e7c9449f769ee9aa71ab9382",
+    "src/trader/sys/service/trade_wiring.py": "f2a47729affa487ab05f8c2cb3cb85621eaf9bdb3863fba84999fc7d0f5f063b",
+    "src/trader/sys/service/production_ports.py": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+    "src/trader/admin/ctl/market_real_wiring.py": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "src/trader/risk/native_paper.py": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+    "src/trader/risk/paper_prepared.py": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+    "src/trader/store/runtime.py": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+    "src/trader/store/migrate.py": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+    "src/trader/store/repos/paper.py": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+    "src/trader/execution/engine.py": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/events.py": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+    "src/trader/adapters/paper/venue.py": "5dde857fa0e2a1b9465ee261463bb38e40ba5e9f3344a4d5538967ae66646a26",
+    "src/trader_domain/admin_wire.py": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+    "tests/unit/service/test_default_paper_bootstrap.py": "e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a",
+    "tests/unit/service/test_production_execution_inputs.py": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993",
+    "tests/unit/service/test_native_paper_service.py": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+    "tests/unit/service/test_native_paper_inputs.py": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+    "tests/unit/service/test_native_paper_order_records.py": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_market_refresh.py": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+    "tests/unit/service/test_app.py": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+    "tests/unit/service/test_admin_composition.py": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+    "tests/unit/service/test_admin_risk_status.py": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/evidence/phase-5/report.md": "fac665f455e5090b9c32bd433d4c306673dd83eabcc2462eee8bd18ff0497bb2"
+  },
+  "all_held": true,
+  "plans": {
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+  },
+  "selected_function_AST_source_spans": [
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap.__init__",
+      "line": 298,
+      "end_line": 350,
+      "body_sha256": "fe1a9365314033db93914c71697154cf1f3046b9bc3614dfad557ebcad1d3715"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "_paper_service_operations",
+      "line": 204,
+      "end_line": 235,
+      "body_sha256": "58394e56a923c14b566eaf10d819a8c4a3f70e857ca1bc41cbc578d0d6a93acc"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap.start_paper",
+      "line": 352,
+      "end_line": 368,
+      "body_sha256": "95df09b77923afe9fc3aa206650254ef53e97059a77a6cc9d0a768369a2f037f"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap._start_paper",
+      "line": 406,
+      "end_line": 448,
+      "body_sha256": "f693d2d2718675634a5096c421fe4cab6f491002819be52bf6cd3587b1409c32"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap._observe_paper_service",
+      "line": 450,
+      "end_line": 463,
+      "body_sha256": "92b9d2b6cafa5a8b2a474f943434a641e92b3a148d1449b316e6c9aea923c2c5"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap._restore_inputs",
+      "line": 771,
+      "end_line": 798,
+      "body_sha256": "b06d07535938e6ac8dbf64f5dcab6c06ce7b4263f96a9654ab7a6c471d8cc2dd"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap.open_inputs",
+      "line": 822,
+      "end_line": 828,
+      "body_sha256": "51cc1a5835b1cda973559837fdbdf58fb1e6ed47d195a39623b27209a8a16bd7"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap.start_execution",
+      "line": 830,
+      "end_line": 834,
+      "body_sha256": "8adf50d9d2606827a195652cf7e1bd06bd753aad081b0a2a7f8fae8ef6e38f44"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "qualified_name": "production_ports",
+      "line": 203,
+      "end_line": 221,
+      "body_sha256": "f6ae30ac392ca57141699cd43e160744d749cd15f299e0aedbd886214502a675"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "qualified_name": "_start_execution",
+      "line": 532,
+      "end_line": 577,
+      "body_sha256": "01a20ecc53fa82149c576193a2cfc94c72358c3b70ae3138fc88633f0c6afc7a"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "qualified_name": "_start_brain",
+      "line": 580,
+      "end_line": 600,
+      "body_sha256": "028a6802bd227a1e3cedc69730160b54c884939d5678f22ededfd1550982e0d8"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "qualified_name": "run_service",
+      "line": 603,
+      "end_line": 776,
+      "body_sha256": "edee77cbbc6d5d71e2bd12225e2dec0d1c4364c7315be7f8e674329c4f33d0fc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "_runtime_operation",
+      "line": 257,
+      "end_line": 265,
+      "body_sha256": "02586cbfdc103f42994fcd1efd869b39a3965745a3dd71f05d6dcf12fc5c2bc1"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "_source_operation",
+      "line": 268,
+      "end_line": 286,
+      "body_sha256": "441137eb1690ae2567aa2e08ecb156120f67503292980dd0433ee81a46df43b4"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "NativePaperService._start",
+      "line": 569,
+      "end_line": 647,
+      "body_sha256": "82ca0139e8a75bcd9bffec05d1e52b98796406367f8c8129934295a905452c1b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "NativePaperService.preview_inputs",
+      "line": 719,
+      "end_line": 726,
+      "body_sha256": "cfdfc1810c37526cf341a1ef4d0eeb1d9c656d8322f3ec119162ee847dd9611a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "_service_quote_inputs",
+      "line": 827,
+      "end_line": 866,
+      "body_sha256": "500d8fd5ac85bb027699b60549a3c205a18a7d0542e6fad3f6cb9592e842118f"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "qualified_name": "ExecutionFactory.create",
+      "line": 870,
+      "end_line": 873,
+      "body_sha256": "d6dc68915374243cbd0d0a18301e75f7a91af24ef5547c697f471ad6f5bd3b5b"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "qualified_name": "ExecutionFactory.bind",
+      "line": 875,
+      "end_line": 879,
+      "body_sha256": "46228074227c18664c4f2758e7d9b2c7c08afc22935a9169be716cc1589e2427"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "qualified_name": "ExecutionInputs.bind",
+      "line": 843,
+      "end_line": 857,
+      "body_sha256": "93102edf9967f5643be8cbd8531589a51d2e8c2bdeea20d47416bdf4ff74ce1f"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "qualified_name": "AsyncOmsRuntime._create_native",
+      "line": 254,
+      "end_line": 264,
+      "body_sha256": "5f2739889e5a30593cb816a1a17217b7ba9ff6de5bf3c7a0082c68a7423037d9"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "qualified_name": "OmsRuntime.__init__",
+      "line": 59,
+      "end_line": 89,
+      "body_sha256": "939b81dc76993873eb97338ba24d0d2df882649b5e6d0ccfde862cd8f77c2628"
+    },
+    {
+      "path": "src/trader/sys/service/runtime_inputs.py",
+      "qualified_name": "RuntimeInputs.execution_inputs",
+      "line": 1265,
+      "end_line": 1375,
+      "body_sha256": "fcdb811b58cefe2d51c43e4ea37442cd607913736dd5d8e581a390b69ef5fbe1"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "qualified_name": "NativePaperRuntime.bind_native_protection",
+      "line": 425,
+      "end_line": 433,
+      "body_sha256": "b4380ac8d5a3276cdfec9738b1702239f6fd617bb958849983cd9d3edc44f1e4"
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "qualified_name": "NativePaperRuntime._native_protection_source",
+      "line": 443,
+      "end_line": 451,
+      "body_sha256": "c82db44406a4fe541cc2fa384baa2b8dc33a61d96704822a8bc571e40e79cfdf"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource.bind_entry",
+      "line": 1979,
+      "end_line": 2045,
+      "body_sha256": "7d70d79ec562af31cbb5e4349189728e7557fedb3141526aeb864efcbc6e31e3"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource.refresh_market",
+      "line": 2153,
+      "end_line": 2220,
+      "body_sha256": "5986e7015b71b9ab13169b6390fcd4d8878c891514b426faf1eb78753328c0fe"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource.observe_flat_market",
+      "line": 2222,
+      "end_line": 2291,
+      "body_sha256": "61c8c92ba4eec081e83c0693ffd65c163d7adfb80dff82abcb06f2c5d3bc6f6b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource._run_market",
+      "line": 2408,
+      "end_line": 2454,
+      "body_sha256": "9982660e30aa069f2289bfa1bd96c476e4728c8d7d203062f752ce8e7b80a15d"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "_economic_bound",
+      "line": 6373,
+      "end_line": 6385,
+      "body_sha256": "7d598981f4506e2c9f79854b03b5ad45ca37aa3a0975583dc412bbd7c5d49a3b"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "_bound",
+      "line": 6124,
+      "end_line": 6148,
+      "body_sha256": "b66cd66923424d5e83e19eeb8a2cf35b31b13237550ebc701a1ab9eeab458fd0"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "qualified_name": "_make_native_flat_declaration_factory",
+      "line": 593,
+      "end_line": 661,
+      "body_sha256": "b003994f4244a2c26692f459ef222cf2195439c24c0915456828145bdddf9fdb"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "qualified_name": "_native_economic_source_for",
+      "line": 4616,
+      "end_line": 4648,
+      "body_sha256": "f2710ea0ff25e554883e4fd95b75d2096054fc356c01bb47aa3eab67aeca5a6f"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "qualified_name": "PaperRepository._commit_pending",
+      "line": 4173,
+      "end_line": 4248,
+      "body_sha256": "0760e92e31857de01a420da8a0f0bf7d4ab84d58fb7294f1f72fc9a573e63666"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection.py",
+      "qualified_name": "NativePaperProtection.__init__",
+      "line": 163,
+      "end_line": 226,
+      "body_sha256": "330268c7368ef2ea584e93e9e0830527470666d8301d2d4666537afa038c7e63"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "qualified_name": "compose_admin",
+      "line": 97,
+      "end_line": 141,
+      "body_sha256": "8c611ccec7fc78c68f349928820b292490d1be1a6bedc6b2ef87ee0876d3c96a"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "qualified_name": "_AdminLifetime._prepare",
+      "line": 219,
+      "end_line": 286,
+      "body_sha256": "2ec96e333f6bdd3d4172bfe03c5819d8f3184586eca4da37aadeb87519355d9d"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "qualified_name": "production_brain",
+      "line": 504,
+      "end_line": 568,
+      "body_sha256": "650f3de409fce87202606dcdf999daf4ea034bf848ba45610f33c17bae182fa3"
+    },
+    {
+      "path": "src/trader/sys/service/brain_cycle.py",
+      "qualified_name": "production_cycle",
+      "line": 66,
+      "end_line": 99,
+      "body_sha256": "c6e3ccb6e78cdc1423f506eab00d91994232d6efe84afaca889fbc613db24407"
+    }
+  ],
+  "existing_test_functions_AST_only_no_collection_or_runtime": {
+    "tests/unit/service/test_default_paper_bootstrap.py": [
+      "test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+      "test_unsupported_universe_refuses_without_selecting_a_reference_fallback",
+      "test_actual_default_owner_missing_public_graph_creates_no_paper_or_live_inputs",
+      "test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+      "test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+      "test_actual_read_ops_refuse_foreign_receiver_or_clock_before_any_donated_getter",
+      "test_cold_default_consumer_refuses_donated_definitions_before_callback_and_restores",
+      "test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+      "test_actual_consumer_module_type_is_checked_before_descriptor_and_restores",
+      "test_only_two_completed_defining_origins_can_be_declared_once_and_actual_reads_continue"
+    ],
+    "tests/unit/service/test_production_execution_inputs.py": [
+      "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable",
+      "test_revoked_default_owner_cannot_create_late_execution_inputs",
+      "test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+      "test_actual_preflight_cancellation_reuses_same_completed_store_open"
+    ],
+    "tests/unit/service/test_native_paper_market_refresh.py": [
+      "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "test_actual_bound_source_refuses_market_donors_before_effect_and_restores",
+      "test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "test_cold_defining_clock_donation_refuses_before_constructor_or_getter",
+      "test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "test_actual_positive_rtt_market_call_cost_diagnostic",
+      "test_actual_positive_rtt_market_copy_contributor_diagnostic",
+      "test_actual_positive_rtt_market_stack_location_diagnostic",
+      "test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+      "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+      "test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary"
+    ]
+  },
+  "new_paths_absent": {
+    "src/trader/sys/service/paper_execution.py": true,
+    "tests/unit/service/test_default_paper_execution.py": true
+  },
+  "protected_bootstrap": "Excluded by explicit public-path allowlist before any Path IO; NAME/OID not consumed."
+}

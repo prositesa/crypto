@@ -1,0 +1,214 @@
+{
+  "status": "SOURCE3_DOC2_CODE_STATIC_DATA_COMPLETE_REVIEW_OPEN_CURRENT_NATIVE_COHORT_HOLD",
+  "source3": {
+    "scripts/linux_gate.py": "4550ee374607f29698c8b48ce524f4b6ea022f146d552872c23f4bbc3e1a6a12",
+    "scripts/linux_si9_root_control.py": "8091ce2aa075d01aa7c77f6ba905a52f82f86cd0dee5f703342c2fed8e0a6123",
+    "tests/unit/scaffold/test_linux_gate_router.py": "7c4a7eca3e998e1f408028cb2c887c35e0f0d6c2e0f90132200e013cacaaf9dd"
+  },
+  "docs2": {
+    "AGENTS.md": "7eadcb858699590de8a96aa617c0f818e9619104a9ae4cd9c6dd55e702743fbc",
+    "docs/spec/mistakes-ledger.md": "c92037ebd004c2988ab2a7536e7589d7896159c1f7c3ff30488a650a5e11155e"
+  },
+  "full_metadata_count": 2546,
+  "admitted_count": 2545,
+  "denied_metadata_ONLY": [
+    {
+      "name": "deploy/router/bootstrap.example.toml",
+      "mode": "100644",
+      "oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+      "status": "UNREAD_UNQUALIFIED_DENIED_OID",
+      "sha256": null
+    }
+  ],
+  "current_native_cohort_input_debt": "Original context producer requires public bootstrap.example.toml, currently denied by trustedOID007735. No body/stat/hash/copy/archive; new case refuses before blobs/build. Original owner must qualify a lawful current public template/input or verify deny-evidence correction outside3; no whitelist or invented input. Native/current cohort NOT_READY.",
+  "changed_original_owning_definitions_constants": {
+    "scripts/linux_gate.py": [
+      "RouterJob",
+      "_InstalledRoleControl",
+      "_ROLE_HELPER_IMPORTS",
+      "_ROOT_ROLE_START",
+      "_RootRoleFence",
+      "_parser",
+      "_role_captured_helper",
+      "_role_fresh_artifacts",
+      "_role_git_bytes",
+      "_role_windows_artifact_reader",
+      "_router_role_run",
+      "router_main",
+      "router_role_inner_main",
+      "router_role_main"
+    ],
+    "scripts/linux_si9_root_control.py": [
+      "main"
+    ],
+    "tests/unit/scaffold/test_linux_gate_router.py": [
+      "_host_reader_git_data"
+    ]
+  },
+  "added_owning_definitions_constants": {
+    "scripts/linux_gate.py": [
+      "RELEASE_MAX_EPOCH",
+      "RELEASE_MIN_EPOCH",
+      "RELEASE_NATIVE_CASE",
+      "_PUBLIC_DENIED_OIDS",
+      "_PUBLIC_SOURCE_FILE_LIMIT",
+      "_PublicSource",
+      "_public_metadata_filter",
+      "_public_metadata_rows",
+      "_public_source_bytes",
+      "_public_source_metadata",
+      "_public_source_name",
+      "_release_child_findings",
+      "_release_inputs_refused",
+      "_release_prefix_absence",
+      "_release_prepare_courier",
+      "_release_public_pack",
+      "_release_reply_findings",
+      "_release_source_epoch",
+      "_root_role_case",
+      "release_native_findings"
+    ],
+    "scripts/linux_si9_root_control.py": [
+      "_ReleaseAnchor",
+      "_ReleaseClock",
+      "_ReleasePrefix",
+      "_ReleaseSupervisor",
+      "_ReleaseTrees",
+      "_release_artifact_names",
+      "_release_backend",
+      "_release_build_child",
+      "_release_build_command",
+      "_release_build_start",
+      "_release_cleanup",
+      "_release_consumer_child",
+      "_release_consumer_start",
+      "_release_copy_artifacts",
+      "_release_drop",
+      "_release_entry",
+      "_release_gate",
+      "_release_image",
+      "_release_install_context",
+      "_release_modules",
+      "_release_native_build",
+      "_release_native_child",
+      "_release_observe",
+      "_release_pack_source",
+      "_release_payload",
+      "_release_poll_observe",
+      "_release_qualify",
+      "_release_recipe",
+      "_release_register_build",
+      "_release_stage_bytes",
+      "_release_stage_directory",
+      "run_native_release"
+    ],
+    "tests/unit/scaffold/test_linux_gate_router.py": [
+      "_native_release_report_data",
+      "_public_git_data",
+      "_public_metadata_data",
+      "test_actual_public_loader_retains_trusted_denied_oid_without_private_leaf",
+      "test_native_artifact_copy_enforces_aggregate_budget_before_next_read",
+      "test_native_cleanup_large_limits_are_only_exact_source_qualified_leaves",
+      "test_native_fixture_anchor_refuses_changed_ancestry_without_foreign_touch",
+      "test_native_release_declared_ranges_never_become_original_root_observations",
+      "test_native_release_job_accepts_only_one_exact_case_and_no_arguments",
+      "test_native_release_report_never_promotes_declared_schema_or_unqualified_facts",
+      "test_native_release_report_requires_complete_current_source_bindings",
+      "test_new_native_case_missing_admitted_public_template_refuses_before_any_blob_or_build",
+      "test_new_native_courier_has_dedicated_public_provenance_and_never_old_archive",
+      "test_old_entry_uses_immutable_public_snapshot_after_target_window",
+      "test_old_full_archive_guard_refuses_denied_metadata_before_any_content",
+      "test_public_loader_identity_drift_refuses_before_first_blob",
+      "test_public_loader_refuses_oid_mismatch_and_metadata_drift",
+      "test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata",
+      "test_public_metadata_excludes_denied_oid_alias_before_any_content",
+      "test_public_metadata_host_or_prefix_collisions_refuse",
+      "test_public_metadata_known_denied_oid_without_private_leaf_is_excluded",
+      "test_public_metadata_malformed_records_refuse_without_blob_or_path_reads",
+      "test_release_public_pack_reuses_original_writer_with_exact_public_members",
+      "test_root_qualification_rechecks_original_backend_lock_without_trusting_stage",
+      "test_windows_artifact_reader_refuses_known_oid_alias_before_helper_blob_or_import"
+    ]
+  },
+  "whole_gate_inverse_exact": true,
+  "whole_root_control_inverse_exact": true,
+  "original_scaffold_byte_prefix_inverse_exact_except_fixture": true,
+  "original_test_bodies_decorators_oracles_unchanged": true,
+  "original_old_writer_bytes_exact": true,
+  "original_32MiB_OwnedPrefix_bytes_exact": true,
+  "doc2_append_only": true,
+  "effective5": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "product9_current_source10_pins_held": {
+    "deploy/router/supervisor.py": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+    "deploy/router/supervisor_image.py": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+    "tests/unit/deploy/test_image_supervisor.py": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+    "tests/unit/deploy/test_image_context.py": "97ad347bae92d27be2834ef77762ab9a473f831661fabd7f83aebf4009ada9a8",
+    "deploy/router/trader_release.py": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "tests/unit/deploy/test_release_tool.py": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872"
+  },
+  "public_producer_input_pins": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "scripts/deploy/build_bundle.py": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "deploy/router/supervisor.py": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+    "deploy/router/supervisor_image.py": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+    "deploy/router/trader_release.py": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "src/trader/adapters/binance/trade_endpoints.py": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+    "src/trader/adapters/bybit/trade_endpoints.py": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+    "src/trader/adapters/okx/trade_endpoints.py": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49"
+  },
+  "direct_script_importers": {
+    "tests/unit/scaffold/test_linux_gate.py": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de",
+    "tests/unit/scaffold/test_linux_gate_serial.py": "c3c924538eee57481c19c2b1d0e5423c0329b32512a9d4bd3b99ce14c22a0b14",
+    "tests/unit/scaffold/test_linux_gate_router.py": "7c4a7eca3e998e1f408028cb2c887c35e0f0d6c2e0f90132200e013cacaaf9dd",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "211cce078016e36f70a5caa1e114e23d16775403ddca45cb07819e3418ae8668",
+    "tests/unit/scaffold/test_root_namespace_view.py": "ad52d3747bbae33478d0a9117e9b30406a1c09b3a270f2169eeb2323d180a5ce",
+    "tests/safebox/gate/test_si5c_system.py": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84"
+  },
+  "importer_effect": "New closed choice and stdlib-only declarations; other helpers/RouterParts/default floors held. Existing host-reader fake Git fixture gains complete metadata/OID closure, all old test bodies fixed. Importer/architecture/current scope is UNRUN and needs original affected gate qualification; no155 replay.",
+  "new_pytest_functions": 22,
+  "new_literal_cases": 51,
+  "pytest": "ALL_UNRUN; literal functions/names/parameters AST validated, pytest still judges dynamic IDs/collection",
+  "static_sha256": "657fb981c8ca85472f27bbb61ef18908e07900ad1d4d70017c1b564f0cb4c0d4",
+  "data50_sha256": "b8da4aad2df9a05e211c39cfefca8095cccfeebdf7d8f1bf59ee1084ac360337",
+  "historical_stage1": {
+    "head": "e8829340c534ccafbe317faf34e0bff22377627f",
+    "CP": "ce08a33be346b6217ccdcecd06ce48816f5caed356f9e1a41ae6a4c17ef78cc0",
+    "DATA20": "BOUNDED_ONLY",
+    "review_OPEN2": "84b5909a735ef0ba3b41a95591b6517548bebd44183bf8e0f859fd3e649366e9",
+    "retagged": false
+  },
+  "child_API_audit": {
+    "frozen005_review": "14719aac9baf69068b4cf88a450478b8584d3a483f46702267677ebd61e19c55",
+    "before_OPEN2": [
+      "Root dev-lock/backend identity only child-enforced",
+      "aggregate input limit checked after materialization"
+    ],
+    "after_author_disposition": [
+      "_release_backend actual original lock parser at both child+Root qualifier; source-controlled metadata + new causal tests",
+      "complete closed source/lock wheel-name/count inventory then remaining aggregate cap passed into fstat pre-read guard for each member/bundle; new actual-copy-route small DATA control"
+    ],
+    "independent_re_review": "OPEN"
+  },
+  "open1_after": "Both old/all-public and new/filtered entry paths use admitted immutable OIDs -> fresh public-only snapshot -> unchanged write_pack/venv_key(snapshot); final immutable source recapture. No mutable ROOT content fallback. Windows artifact helper independently seals all-public metadata and loads admitted OIDs before helper import.",
+  "open2_after": "Actual metadata loader supplies finite trusted opaque deny OID from8845e821/26720f94 and unions all current refused-name OIDs; actual loader alias-only control passes with no forbidden body provided or queried.",
+  "native_preflight_debt": "Actual pre-existing /scratch Root-owned nonwritable ancestry, target aarch64/glibc2.41/CP3148, backend/locked wheel availability, all real Root/UID/caps/pidfd/FD/owned cleanup/native context/interpreter/current bundle/partialHOLD are UNPROVEN. Old/data-s design remains historical UNQUALIFIED. No native build/network/SSH/Root window granted.",
+  "limits": "Original Root courier/source0700; new nonce parent0755/spot1000:0700 under pre-existing Root scratch, no global base mutation. Fixed readonly source5/publicpack6 only, timer3 closed pre-drop/groups0/caps0/NNP1; one180s controller and one2s containment. Original declared TEST ranges0/0 never observed schemas, actual None/HOLD only. Exact qualified bundle512/member128 leaves only, other leaves and old purposes32; no caller/prefix-wide limit.",
+  "all_native_runtime": "ALL_UNRUN",
+  "full_L10_Phase6": "OPEN"
+}

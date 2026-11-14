@@ -1,0 +1,109 @@
+{
+  "schema": "HYG-ACTUAL-IMPORT-DEPENDENCY-1",
+  "status": "OPEN_ACTUAL_CHAIN_NOT_MODEL_DELIVERY",
+  "executed_scanner": false,
+  "executed_product": false,
+  "candidate_actual_sites_closed": 0,
+  "scope": "src/trader/risk/__init__.py",
+  "source_sha256": "df326b0f94909d0ce17d215ce82df9f61193461911e6a34494017c7885af02be",
+  "definition": {
+    "name": "_complete_native_operating_execution_origin",
+    "line": 20,
+    "end_line": 120
+  },
+  "imports": [
+    {
+      "line": 9,
+      "source": "import sys as _operating_sys"
+    },
+    {
+      "line": 10,
+      "source": "from types import BuiltinFunctionType as _OperatingBuiltin"
+    },
+    {
+      "line": 11,
+      "source": "from types import FunctionType as _OperatingFunction"
+    },
+    {
+      "line": 12,
+      "source": "from types import ModuleType as _OperatingModule"
+    },
+    {
+      "line": 13,
+      "source": "from typing import Any as _OperatingAny"
+    }
+  ],
+  "eager_call_and_write_candidates": [
+    {
+      "line": 21,
+      "kind": "Call",
+      "expression": "globals()"
+    },
+    {
+      "line": 25,
+      "kind": "Call",
+      "expression": "tuple(vars(kind).items())"
+    },
+    {
+      "line": 25,
+      "kind": "Call",
+      "expression": "vars(kind).items()"
+    },
+    {
+      "line": 25,
+      "kind": "Call",
+      "expression": "vars(kind)"
+    },
+    {
+      "line": 28,
+      "kind": "Call",
+      "expression": "type(frame)"
+    },
+    {
+      "line": 32,
+      "kind": "Call",
+      "expression": "RuntimeError('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+    },
+    {
+      "line": 111,
+      "kind": "Call",
+      "expression": "tuple(((name, role(function)) for name, function in (('_declare_native_operating_execution_origin', declare), ('_require_native_operating_execution_origin', require))))"
+    },
+    {
+      "line": 112,
+      "kind": "Call",
+      "expression": "role(function)"
+    },
+    {
+      "line": 118,
+      "kind": "Call",
+      "expression": "role(check)"
+    },
+    {
+      "line": 118,
+      "kind": "Call",
+      "expression": "role(role)"
+    },
+    {
+      "line": 119,
+      "kind": "write",
+      "expression": "completed['metadata'] = metadata"
+    }
+  ],
+  "actual_target_stdlib": {
+    "freeze_sha256": "08270cc2f23e924bcfcc088a9ca388f58cb454223b8795fb883382bfc7239af1",
+    "types_sha256": "8c54d3d5ffc1d1204237e6c69b25c27c7b05b483128f185eeed9ba7ef2229ac2",
+    "copyreg_sha256": "6376eb5722806396f5842997ac18add369ea9ac3ff4fcfe1460c41a088cac425",
+    "fastpath": "from _types import *; fallback type(lambda) assignments do not prove executed fastpath",
+    "observations_meaning": "native export identity DATA only, not eager import purity"
+  },
+  "necessary_proof_obligations": [
+    "original native import initializer effects, not only export equality",
+    "typing.Any import footprint before tuple subscription and class definition",
+    "module name overwrite/finalizer absence derived from reached initialization effects",
+    "fresh exact native tuple/class/function metadata receivers before introspection",
+    "outer reached factory writes confined to fresh local completed metadata; nested runtime bodies remain deferred",
+    "original function cleanup cannot invoke callbacks through finalization or prior binding replacement"
+  ],
+  "conservative_decision": "No imported source name/hash/export-equality whitelist. Existing MODEL checkpoint is not promoted."
+}

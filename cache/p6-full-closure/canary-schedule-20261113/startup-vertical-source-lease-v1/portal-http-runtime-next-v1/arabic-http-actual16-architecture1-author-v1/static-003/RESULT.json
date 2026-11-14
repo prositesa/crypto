@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-14T17:55:09.722516+00:00",
+  "status": "PASS_STATIC_ONLY",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "seconds": 0.4099209000123665,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "seconds": 0.11944159999256954,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--strict",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\arabic-http-actual16-architecture1-author-v1\\static-003\\mypy-cache",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "seconds": 6.538284599955659,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "before_sha256": "4083ce87f481b38d245fe205b7dd9249f3fbe4ae8f3185d83a7982234b08ebc6",
+  "after_sha256": "4083ce87f481b38d245fe205b7dd9249f3fbe4ae8f3185d83a7982234b08ebc6",
+  "all_static_inputs_index_held": true,
+  "runtime": "UNRUN_ARCH_REPAIR",
+  "product_imports": false
+}

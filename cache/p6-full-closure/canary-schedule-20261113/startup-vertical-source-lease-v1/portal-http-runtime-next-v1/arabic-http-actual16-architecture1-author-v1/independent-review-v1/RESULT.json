@@ -1,0 +1,120 @@
+{
+  "format": "p6.http.arch1.independent-source-review.v1",
+  "at_utc": "2026-11-14T18:08:53.882711+00:00",
+  "reviewer": "/root/p6_disable_role_review, nonauthor HTTP ARCH1",
+  "disposition": "OPEN1_SOURCE_ONLY; grant selection and remaining bounded delta qualified; no current runtime/gate/phase acceptance",
+  "source_identity": {
+    "head": "6455d4020b3729c3641966dcb1b3e44a85c53680",
+    "ARCH_path": "tests/architecture/test_tripwires.py",
+    "ARCH_before_sha256": "23d02d386bcdb27a892e6a3e8e9215d36ddeb4bc9026157ebeac15b7560a0146",
+    "ARCH_after_sha256": "e7014d73cf1d4fb00a6164bf574ebec877e99b20fa7c87661273aa2ed453567c",
+    "ARCH_frozen_git_blob_oid": "0f44649a01fea3f5909858f3964603c529910c5c",
+    "source_proof_sha256": "a7bd494ae1afc7b16c04f8095dc671e5f321607f5b97832a5ad47e5bed470506",
+    "patch_sha256": "18338a3545484c5765d0073adabdd8978d832ed6bbf7e41ce00c7e6b64ca856f"
+  },
+  "independent_findings": [
+    {
+      "id": "HTTP_ARCH1_DECORATED_SELECTOR01",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "title": "Finite decorated selector drops original type-parameter and mixed duplicate-declaration fences",
+      "source_lines": {
+        "new_helper": [
+          5801,
+          5811
+        ],
+        "original_generic_selector": [
+          4045,
+          4056
+        ],
+        "affected_healthy_app_context": [
+          5885,
+          5885
+        ],
+        "affected_mutant_setup": [
+          6093,
+          6093,
+          6154,
+          6154
+        ]
+      },
+      "evidence": "The original _portal_core_function counts both ast.FunctionDef and ast.AsyncFunctionDef by member name, requires exactly one, forbids any decorator and forbids type_params. The new helper substitutes only the exact expected decorator as intended, but counts only ast.FunctionDef and has no type_params assertion. Therefore it also changes unrelated original admission conditions.",
+      "source_proven_cases": [
+        "Add a nonempty type_params list to the original @classmethod _Input.of or @contextmanager PortalSecurity.static: current helper has no rejecting condition for it, while original generic selector rejects it.",
+        "Keep the original correctly decorated synchronous member and add an async same-name member in the same class: new helper still sees exactly one FunctionDef and admits it; original generic selector counts both and refuses. A later async member can replace the selected actual class attribute."
+      ],
+      "causal_scope": "Exact known decorated contexts only. This is a static selector-predicate weakening, not an observed native bypass or a runtime test result. Generic selector itself remains unchanged.",
+      "minimal_repair": "Count both sync and async same-name declarations, require exactly one, require that selected declaration is ast.FunctionDef for these two original sync contexts, and forbid selected.type_params before accepting the single exact classmethod/contextmanager decorator. Keep the generic helper and all products/rules/grants unchanged.",
+      "causal_companion": "Extend the existing same-source decorator selector controls with nonempty type-parameter and additional same-name async declaration faults for each exact original owner/member. Healthy original first, retain same RAW findings where applicable, and require refusal. Do not run project predicates/tests merely to prepare selectors.",
+      "owner_acknowledgment": "Root accepted OPEN1 and will make a bounded companion under the same ARCH1+docs2 claim after this frozen6455/e701 review receipt. No successor source is reviewed by this artifact."
+    }
+  ],
+  "qualified_remaining_delta": [
+    "Whitelist is exactly (_Input,of)->bare classmethod and (PortalSecurity,static)->bare contextmanager. Exact decorator AST comparison rejects missing, wrong, called, attribute-qualified or additional decorators. Current immutable product class declarations are genuinely @classmethod and @contextmanager respectively; no product rewrite is needed.",
+    "_portal_static_source_grants accepts exactly app.py and security.py. It selects existing original Grant objects by exact subject path, preserving order and object identity. It creates no Grant and admits no caller-supplied rule/detail/path. App uses exactly the two PORTAL_APP_GRANTS ASGI import rows plus the one app POST row from PORTAL_DISABLE_GRANTS; Security uses exactly its original POST row from PORTAL_HTTP_GRANTS. Exact row counts3/1 refuse any inventory expansion.",
+    "Original scope.Grant.matches remains exact path/rule/detail equality; apply_grants, scan_scope_law and all original tables remain byte-exact. No new NET/STREAM permission, generic matcher, count relaxation, path-prefix grant or runtime authority is introduced.",
+    "Every changed old declaration is identical to its before AST after normalizing only the claimed decorated-helper call replacement and apply_grants second-argument replacement. All old mutation payloads, decorator parametrize values, same-RAW equality checks, refusal/exception assertions, actual operation graph edges and healthy-first checks are otherwise held.",
+    "The appended six decorator faults invoke the genuine helper on the original source before mutating only the selected decorator list, keep original same-RAW equality and require actual helper refusal. The appended two grant controls assert original object identity, subject paths and exact expected rows, and reject a foreign subject. These controls are source-qualified only and do not yet cover finding01.",
+    "The unchanged production Security context predicate already independently requires the original bare contextmanager and retains all original code/globals/closure/delegate guards. The app predicate changes only its parser selector call; original static routing, metadata, body, timeout, source-capture and send-lifetime assertions remain exact."
+  ],
+  "independent_inverses": {
+    "whole_byte_patch_forward_exact": true,
+    "whole_byte_patch_reverse_exact": true,
+    "whole_module_AST_inverse_exact": true,
+    "changed_existing_declarations": [
+      "_assert_portal_static_app",
+      "test_http_operation_graph_refuses_same_raw_forward_capture_mutants",
+      "test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants",
+      "test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants",
+      "test_static_http_refuses_same_raw_context_mutants",
+      "test_static_resumed_security_refuses_same_raw_delegate_mutants"
+    ],
+    "new_declarations": [
+      "_portal_static_decorated_function",
+      "_portal_static_source_grants",
+      "test_static_decorated_selectors_reject_same_source_decorator_drift",
+      "test_static_source_rows_are_original_subject_grants_without_new_authority"
+    ],
+    "all_other_old_top_declarations_held": 192,
+    "generic_plain_selector_and_class_helper_whole_bytes_AST_held": true,
+    "old_mutant_payload_oracle_preservation_normalized_callsite_AST_inverse_exact": true
+  },
+  "unchanged_public_source_inputs": {
+    "original_runtime_head": "54165a9c867e07b4abc110dbed2b16a9b9389ada",
+    "pins": {
+      "src/trader_dash/app.py": "5e0cd36332ffd7d2e51ee1ff8e2e639792bd8cc36d42f14d84f56d0879af4447",
+      "src/trader_dash/assets.py": "9b3bff643246e91eed1b4b0edb8a13b52e60cef8ff0179686ea4f923d2e5fb5c",
+      "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+      "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+      "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+      "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+      "tests/unit/dash/test_http_static.py": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8"
+    },
+    "qualification": "Each of these exact seven public .py leaves first passed fixed-path Git metadata mode/type/name/OID check, including refusal of known protectedOID007735c8c2f6a76bc7e5788597dbf8b32228b47f. Only then its admitted literal public OID blob was read, compared byte-exact to the live source and pinned static manifest. No other Git blob or filesystem source path was consumed. All source pins were rechecked at review end."
+  },
+  "selector_qualification": {
+    "selectors_sha256": "c1792e54bd8075050fb55cdff55adb6f962394ac34eb4be01fa6b18f2f1a2dcf",
+    "census_sha256": "2ba33a1bc45facd0667ece3ebe564dccd440217624b246222687acdc657d95a2",
+    "functions": 8,
+    "old_changed_context_cases": 27,
+    "new_cases": 8,
+    "total_cases": 35,
+    "reserved_request": 0,
+    "status": "AST_LITERAL_QUALIFIED_ALL35_UNRUN; successor companion changes must freeze/requalify affected selectors"
+  },
+  "prior_results_preserved": {
+    "diagnosis_sha256": "fc4b03a0592e7f6f0bb1b090579a384f99635945e8db93af8166d8c898f06a28",
+    "actual108": "Original92P16F receipt7b78980522e6002911ce500d0e81de89eb84cee454af02a0d6a6463a3fe436de is historical on its exact snapshot; no retagging/current acceptance. Earlier first1 outcome is also not replayed or retagged.",
+    "configured_static_reused": "static-003/RESULT.json SHAa9655e0622864976ae33a1c1478c7f10a1f8f396982dc1e7cd78a3c3bc351ad6 recorded original configured Ruff/format/strict Mypy PASS. before_sha256/after_sha2564083... identify the whole BEFORE/AFTER JSON source-input manifest, not the ARCH file SHA. Those manifests are byte-identical and include exact final ARCHe701. No static rerun by reviewer."
+  },
+  "required_alias_blocker": {
+    "status": "HOLD_PRESERVED",
+    "details": "The required public template is a known protected-OID alias. Neither protected file/template nor any known alias content was opened/statted/hashed/copied/archived. No generic status/full RAW/full archive/currentPG/pack/test dispatch was invoked. A protected-excluded incomplete snapshot is not accepted as the required original source."
+  },
+  "limits": [
+    "Independent nonauthor source/AST/byte/allowed-public-.py review only. No product/test imports, predicate/scanner/test function calls, pytest/collection, static reruns, Docker/SSH/router/native/runtime or source/HANDOFF/Git mutation.",
+    "Only this review JSON is written. Root retains docs2/HF, successor source ownership, source qualification and coordinated runtime/gate windows.",
+    "Original required full source/currentPG/native/default/browser/deployment/verified merge/full Phase6 acceptance remain OPEN."
+  ],
+  "next": "Root applies only finding01 selector fences and finite new causal controls under the existing claim, preserves6455/e701 plus thisOPEN1 receipt, freezes exact successor and selector census, then independent bounded delta closes the finding. Required-template alias source-owner qualification must precede any fullRAW/pack/currentPG/runtime; actual changed/failed/affected cases remain UNRUN until then."
+}

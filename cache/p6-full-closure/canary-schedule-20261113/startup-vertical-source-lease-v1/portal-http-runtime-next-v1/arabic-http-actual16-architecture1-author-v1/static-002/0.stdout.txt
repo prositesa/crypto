@@ -1,0 +1,19 @@
+line-too-long: Line too long (101 > 100)
+    --> tests\architecture\test_tripwires.py:6927:101
+     |
+6925 |     ]
+6926 |     with pytest.raises(AssertionError):
+6927 |         _portal_static_decorated_function(_portal_core_class(ast.parse(changed), owner_name), member)
+     |                                                                                                     ^
+
+line-too-long: Line too long (101 > 100)
+    --> tests\architecture\test_tripwires.py:6931:101
+     |
+6930 | @pytest.mark.parametrize("relative", ["src/trader_dash/app.py", "src/trader_dash/security.py"])
+6931 | def test_static_source_rows_are_original_subject_grants_without_new_authority(relative: str) -> None:
+     |                                                                                                     ^
+6932 |     rows = _portal_static_source_grants(relative)
+6933 |     original = PORTAL_APP_GRANTS + PORTAL_DISABLE_GRANTS + PORTAL_HTTP_GRANTS
+     |
+
+Found 2 errors.

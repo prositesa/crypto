@@ -1,0 +1,1412 @@
+--- a/src/trader/sys/service/paper_inputs.py
++++ b/src/trader/sys/service/paper_inputs.py
+@@ -51,6 +51,10 @@
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
++    type _InputBridgeRows = tuple[
++        tuple[str, tuple[FunctionType, object, object, object, object, object, object, object]], ...
++    ]
++
+     from collections.abc import Callable, Mapping
+ 
+     from trader.admin.ctl.market_source import _ContractSourceContext
+@@ -289,41 +293,45 @@
+     async def refresh(
+         self, keys: tuple[InstrumentKey, ...]
+     ) -> Mapping[InstrumentKey, DepthSample | None]:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -376,41 +384,45 @@
+         return depths
+ 
+     def quote(self, key: InstrumentKey) -> MarketQuote | None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -421,41 +433,45 @@
+         return cast("MarketQuote | None", _quote_operation(parts, "quote")(parts.quotes, key))
+ 
+     def funding(self, key: InstrumentKey) -> FundingSample | None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -479,41 +495,45 @@
+         )
+ 
+     async def depth(self, key: InstrumentKey) -> DepthSample | None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -527,41 +547,45 @@
+     def closed_bars(
+         self, key: InstrumentKey, timeframe: Timeframe, limit: int
+     ) -> tuple[Candle, ...]:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -574,41 +598,45 @@
+         return () if series is None or series.key != key else series.closed[-limit:]
+ 
+     def completeness(self, _key: InstrumentKey, _timeframe: Timeframe) -> SeriesCompleteness | None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -621,41 +649,45 @@
+         return None
+ 
+     def segments(self, _group: object) -> None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -666,41 +698,45 @@
+         _context(parts)
+ 
+     def as_of_utc_ns(self) -> None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -714,41 +750,45 @@
+         raise CollectorUnavailable("PAPER_INPUTS_COMPLETE_NATIVE_ACCOUNT_CUT_REQUIRED")
+ 
+     def operating(self, venue: VenueId) -> VenueOperatingFacts | None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -780,41 +820,45 @@
+         )
+ 
+     def activation(self, _venue: VenueId) -> None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -830,41 +874,45 @@
+         self.parts = parts
+ 
+     def operating(self) -> OperatingFacts | None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -909,41 +957,45 @@
+         )
+ 
+     def global_quality(self) -> GlobalQuality:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -976,41 +1028,45 @@
+     async def _capture_native_paper(
+         self, book: RiskBook, expected: AdmissionStamp
+     ) -> PaperNativeProjection | None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1044,41 +1100,45 @@
+         keys: tuple[InstrumentKey, ...],
+         accounts: tuple[AccountState | PaperAccountState, ...],
+     ) -> _Read:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1182,41 +1242,45 @@
+         self.risk = RiskEngine(repository, self, release_sha256=risk_release_sha256())
+ 
+     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1240,41 +1304,45 @@
+             scope.set_result(None)
+ 
+     async def quiesce(self) -> None:
+-        native_type = ().__class__.__class__
+-        native_tuple: type[tuple[object, ...]] = ().__class__
+-        if (
+-            native_type(
+-                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
+-            )
+-            is not native_type
+-            or module_kind.__name__ != "module"
+-            or module_kind is not ModuleType
+-            or sys_module is not sys
+-            or module_kind.__flags__ & (1 << 9)
+-            or not module_kind.__flags__ & (1 << 8)
+-            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
+-            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
+-            or sys_module.__dict__["_getframe"].__self__ is not sys_module
+-            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
+-            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
+-            is not module_kind
+-            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        binding_home, store_home = binding_module.__dict__, store_module.__dict__
+-        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+-        if (
+-            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
+-            or native_tuple.__len__(declaration)
+-            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
+-            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
+-            is not (lambda: None).__class__
+-        ):
+-            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
+-        # It rejects an unissued tuple before any candidate role/closure-values iteration.
+-        canonical(declaration)
+-        rows = native_tuple.__getitem__(declaration, 5)
++        native_type: Callable[[object], type[object]] = ().__class__.__class__
++        native_metaclass: object = ().__class__.__class__
++        native_tuple: type[tuple[object, ...]] = ().__class__
++        if (
++            native_type(
++                module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys"))
++            )
++            is not native_metaclass
++            or module_kind.__name__ != "module"
++            or module_kind is not ModuleType
++            or sys_module is not sys
++            or module_kind.__flags__ & (1 << 9)
++            or not module_kind.__flags__ & (1 << 8)
++            or module_kind.__mro__ != (module_kind, ().__class__.__base__)
++            or native_type(sys_module.__dict__.get("_getframe")) is not [].append.__class__
++            or sys_module.__dict__["_getframe"].__self__ is not sys_module
++            or native_type(modules := sys_module.__dict__.get("modules")) is not {}.__class__
++            or native_type(binding_module := modules.get("trader.admin.ctl.paper_clock_binding"))
++            is not module_kind
++            or native_type(store_module := modules.get("trader.store.runtime")) is not module_kind
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        binding_home, store_home = binding_module.__dict__, store_module.__dict__
++        declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
++        if (
++            native_type(declaration) is not store_home.get("_PaperServiceProviderDeclaration")
++            or native_tuple.__len__(declaration)
++            != ("tag", "home", "name", "image", "definitions", "operations", "checker").__len__()
++            or native_type(canonical := store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL"))
++            is not (lambda: None).__class__
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
++        # Actual Engine/Store caller authenticated this original checker BEFORE dispatch.
++        # It rejects an unissued tuple before any candidate role/closure-values iteration.
++        canonical(declaration)
++        rows = native_tuple.__getitem__(declaration, 5)
++        native_rows: type[_InputBridgeRows] = ().__class__
++        if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++            raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1301,11 +1369,12 @@
+ 
+ 
+ def require_native_paper_inputs(owner: NativePaperInputs, runtime: object, quotes: object) -> None:
+-    native_type = ().__class__.__class__
++    native_type: Callable[[object], type[object]] = ().__class__.__class__
++    native_metaclass: object = ().__class__.__class__
+     native_tuple: type[tuple[object, ...]] = ().__class__
+     if (
+         native_type(module_kind := native_type(sys_module := (lambda: None).__globals__.get("sys")))
+-        is not native_type
++        is not native_metaclass
+         or module_kind.__name__ != "module"
+         or module_kind is not ModuleType
+         or sys_module is not sys
+@@ -1334,6 +1403,9 @@
+     # It rejects an unissued tuple before any candidate role/closure-values iteration.
+     canonical(declaration)
+     rows = native_tuple.__getitem__(declaration, 5)
++    native_rows: type[_InputBridgeRows] = ().__class__
++    if native_type(rows) is not native_tuple or rows.__class__ is not native_rows:
++        raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     require_bridge = (role[0] for name, role in rows if name == "require").__next__()
+     operations = require_bridge(declaration)
+     core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -868,9 +868,8 @@
+     return runtime
+ 
+ 
+-type _NativeInputOriginTable = weakref.WeakKeyDictionary[
+-    object, tuple[weakref.ReferenceType[_Inputs], Any, Any, Any]
+-]
++type _NativeInputOriginRow = tuple[weakref.ReferenceType[_Inputs], Any, Any, Any]
++type _NativeInputOriginTable = weakref.WeakKeyDictionary[object, _NativeInputOriginRow]
+ 
+ 
+ type _NativeInputFunctionRole = tuple[
+@@ -1096,7 +1095,8 @@
+ 
+     def for_engine(engine: object) -> object:
+         registration = None
+-        for owner, row in ().__class__(origins.items()):
++        native_items: type[tuple[tuple[object, _NativeInputOriginRow], ...]] = ().__class__
++        for owner, row in native_items(origins.items()):
+             if owner is engine:
+                 registration = row
+                 break
+@@ -1776,12 +1776,13 @@
+ 
+ def _complete_native_store_custody() -> Callable[[], None]:
+     original_error = NativePaperServiceUnavailableError
+-    custody_native_type = ().__class__.__class__
++    custody_native_type: Callable[[object], type[object]] = ().__class__.__class__
++    custody_native_metaclass: object = ().__class__.__class__
+     custody_native_tuple: type[tuple[object, ...]] = ().__class__
+     custody_sys = (lambda: None).__globals__.get("sys")
+     custody_module_kind = custody_native_type(custody_sys)
+     if (
+-        custody_native_type(custody_module_kind) is not custody_native_type
++        custody_native_type(custody_module_kind) is not custody_native_metaclass
+         or custody_module_kind.__name__ != "module"
+         or custody_module_kind.__flags__ & (1 << 9)
+         or not custody_module_kind.__flags__ & (1 << 8)
+@@ -1809,7 +1810,7 @@
+         or custody_parent_metadata[1] is not custody_parent_home
+         or custody_parent_home.get("_NativeOperatingExecutionOrigin")
+         is not custody_parent_metadata[2]
+-        or custody_native_type(custody_parent_metadata[2]) is not custody_native_type
++        or custody_native_type(custody_parent_metadata[2]) is not custody_native_metaclass
+         or custody_native_type(custody_parent_metadata[3]) is not custody_native_tuple
+         or custody_native_type(custody_parent_metadata[4]) is not custody_native_tuple
+         or custody_native_type(custody_parent_metadata[6]) is not custody_native_tuple
+--- a/tests/unit/service/test_native_paper_inputs.py
++++ b/tests/unit/service/test_native_paper_inputs.py
+@@ -30,7 +30,7 @@
+ from trader.risk.native_paper import NativeMarketQuotes
+ from trader.store import runtime as store_runtime
+ from trader.store.repos.paper import PaperRepository
+-from trader.sys.service import paper_financial_source, paper_inputs, paper_service
++from trader.sys.service import paper_financial_source, paper_inputs, paper_runtime, paper_service
+ from trader.sys.service.paper_funding import NativePaperFunding
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+ from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
+@@ -911,7 +911,7 @@
+                     await preview.ports.refresh((service_cases.BTC,))
+                 assert len(returned) == 1
+                 assert donated_code not in calls
+-                assert service_cases.BTC in preview.parts.quotes._cache
++                assert service_cases.BTC.symbol in preview.parts.quotes._cache
+             finally:
+                 monitor.set_local_events(tool, quote_code, 0)
+                 monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+@@ -953,7 +953,7 @@
+                 with pytest.raises(
+                     RuntimeError, match="PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED"
+                 ):
+-                    paper_inputs.paper_runtime._COLLECTOR_STORE_ORIGIN(runtime, selector)
++                    paper_runtime._COLLECTOR_STORE_ORIGIN(runtime, selector)
+                 assert calls == []
+             finally:
+                 object.__setattr__(origin, "collector", original)

@@ -1,0 +1,21 @@
+{
+  "schema": "F17-REMAINING-OPERAND-REVIEW-1",
+  "status": "F17_R14_01_CLOSED_SOURCE_ONLY",
+  "baseline_review": "a9b9eec718251c3da93bfb20a71965f4d0089f7a15578796b44f3dfdd48b7e92",
+  "five_freeze_sha256": "3fb6e721b20ba80c8eddf97d270a96a2d271785848da3145dec34a648d8bbc48",
+  "type3_freeze_sha256": "ac0d861552bb48695d7c35710a2f61017aacf4827a05586b590c83b86d45be5a",
+  "parent_sha256": "bc60ff18b0cad42062e4cf3a5a0688ddfb9cb58643c4d9e80abeb1eb53256d49",
+  "call_line": 141,
+  "unpack_line": 37,
+  "passed_and_required_exact": [
+    "native_type",
+    "native_tuple",
+    "native_new",
+    "original_error"
+  ],
+  "actual_native_new_origin": "same defining factory retained tuple.__new__, before immutable role publication; no new callback/issuer/row",
+  "review_scope": "Only outstanding native_new operand against a544; no all10 rereview or new typing-delta acceptance",
+  "runtime": "UNRUN",
+  "typing": "Root joint8 pending",
+  "whole_phase": "OPEN"
+}

@@ -1,0 +1,11 @@
+line-too-long: Line too long (106 > 100)
+    --> src\trader\store\runtime.py:1098:101
+     |
+1096 |             cell.cell_contents is value for cell, value in zip(cells or (), values, strict=True)
+1097 |         )
+1098 |         for binding, kind, name, operation, code, namespace, cells, values in _RELEASE_SCHEMA_READER_TABLE
+     |                                                                                                     ^^^^^^
+1099 |     )
+     |
+
+Found 1 error.

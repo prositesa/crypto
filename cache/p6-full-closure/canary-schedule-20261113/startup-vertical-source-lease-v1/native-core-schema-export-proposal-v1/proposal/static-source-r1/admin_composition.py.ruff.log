@@ -1,0 +1,88 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\sys\service\admin_composition.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / import asyncio
+11 | | import inspect
+12 | | import os
+13 | | from collections.abc import Callable
+14 | | from contextlib import closing
+15 | | from dataclasses import dataclass
+16 | | from pathlib import Path
+17 | | from typing import TYPE_CHECKING
+18 | |
+19 | | from trader.admin.api.api import (
+20 | |     AdminApi,
+21 | |     AdminApiError,
+22 | |     AdminPorts,
+23 | |     LimitsWriter,
+24 | |     ReconResolver,
+25 | |     RiskResumer,
+26 | | )
+27 | | from trader.config.settings import Settings
+28 | | from trader.execution.ejournal import StateDirectory
+29 | | from trader.risk.inputs import ceiling_bound_limit_keys
+30 | | from trader.store.errors import StoreError
+31 | | from trader.store.migrate import MigrationError
+32 | | from trader.store.runtime import ExecutionStoreRuntime
+33 | | from trader.sys.control.actions import ControlDesk
+34 | | from trader.sys.control.authority import AuthorityState, VoidReason
+35 | | from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, StoreAdminReads
+36 | | from trader.sys.service import admin_reads as schema_source
+37 | | from trader.sys.service.admin_wiring import StoreControlAudit
+38 | | from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+39 | | from trader.sys.service.native_risk_reads import NativeRiskReads
+40 | | from trader.sys.service.retained_job import RetainedJob
+41 | | from trader.sys.service.risk_wiring import DurableRiskPublication
+42 | | from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
+43 | | from trader.sys.service.safety_boot import prepare_existing
+44 | | from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
+45 | | from trader.sys.service.server import CoreServer, PublicMarketHub
+46 | | from trader_domain.admin_wire import (
+47 | |     AdminReply,
+48 | |     AdminRequest,
+49 | |     AdminVerb,
+50 | |     RefusalCode,
+51 | |     RefusedReply,
+52 | |     peer_may,
+53 | | )
+54 | | from trader_domain.exec_journal import SinkFailureError
+55 | | from trader_domain.health_wire import CoreHealth
+   | |________________________________________________^
+56 |
+57 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+34 | from trader.sys.control.authority import AuthorityState, VoidReason
+35 + from trader.sys.service import admin_reads as schema_source
+36 | from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, StoreAdminReads
+   - from trader.sys.service import admin_reads as schema_source
+37 | from trader.sys.service.admin_wiring import StoreControlAudit
+   |
+
+complex-structure: `_retire` is too complex (13 > 12)
+   --> src\trader\sys\service\admin_composition.py:377:15
+    |
+375 |             task.exception()
+376 |
+377 |     async def _retire(self) -> None:
+    |               ^^^^^^^
+378 |         failures: list[BaseException] = []
+379 |         try:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader\sys\service\admin_composition.py:381:16
+    |
+379 |         try:
+380 |             await self._schemas.reap()
+381 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+382 |             failures.append(error)
+383 |         try:
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

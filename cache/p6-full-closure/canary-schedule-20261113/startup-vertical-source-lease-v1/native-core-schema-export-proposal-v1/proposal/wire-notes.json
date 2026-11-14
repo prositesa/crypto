@@ -1,0 +1,360 @@
+{
+  "status": "CACHE_ONLY_SOURCE_AST_RUFF_PASS_TESTS_RUNTIME_UNRUN",
+  "pins": {
+    "src/trader_domain/admin_wire.py": "7e5d2282f8d9802a85bd25a8780a643a4e0d9152ec2c98d83b25838217e42489",
+    "tests/unit/service/test_admin_wire.py": "fd6c619dfd31fb987be7e78f039eb0f7b4ff7d249f6c99e334fc000c77e370bf"
+  },
+  "no_product_imports_pytest_runtime": true,
+  "historical_static_runs": [
+    {
+      "step": "format",
+      "path": "src/trader_domain/admin_wire.py",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "step": "format",
+      "path": "tests/unit/service/test_admin_wire.py",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "step": "ruff",
+      "path": "src/trader_domain/admin_wire.py",
+      "exit": 1,
+      "stdout": "implicit-namespace-package: File `src\\trader_domain\\admin_wire.py` is part of an implicit namespace package. Add an `__init__.py`.\n--> src\\trader_domain\\admin_wire.py:1:1\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader_domain\\admin_wire.py:368:30\n    |\n366 |         if self.verb != \"release.schemas\":\n367 |             return self\n368 |         if len(self.rows) != 2:\n    |                              ^\n369 |             raise ValueError(\"release schemas needs the exact database pair\")\n370 |         for row, name in zip(self.rows, (\"core.db\", \"market.db\"), strict=True):\n    |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "step": "ruff",
+      "path": "tests/unit/service/test_admin_wire.py",
+      "exit": 1,
+      "stdout": "implicit-namespace-package: File `tests\\unit\\service\\test_admin_wire.py` is part of an implicit namespace package. Add an `__init__.py`.\n--> tests\\unit\\service\\test_admin_wire.py:1:1\n\nFound 1 error.\n",
+      "stderr": ""
+    }
+  ],
+  "static_runs": [
+    {
+      "step": "format",
+      "path": "src/trader_domain/admin_wire.py",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "step": "format",
+      "path": "tests/unit/service/test_admin_wire.py",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "step": "ruff",
+      "path": "src/trader_domain/admin_wire.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "step": "ruff",
+      "path": "tests/unit/service/test_admin_wire.py",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    }
+  ],
+  "static_context": "Original P5 owner cwd supplies unchanged package marker context; edited bytes passed through Ruff stdin, no physical file writes.",
+  "preparation_correction": "Initial cache target cwd lacked original package markers; preserved INP001. Requalified unchanged stdin with actual original package context. Domain magic literal2 changed to len of closed fixed database pair.",
+  "proof": {
+    "src/trader_domain/admin_wire.py": {
+      "before_sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+      "after_sha256": "7e5d2282f8d9802a85bd25a8780a643a4e0d9152ec2c98d83b25838217e42489",
+      "old_function_count": 14,
+      "all_old_functions_byte_AST_held_except": [
+        "peer_may"
+      ],
+      "whole_module_AST_inverse_exact": true,
+      "whole_byte_inverse_exact": true,
+      "byte_inverse_edits": [
+        {
+          "kind": "insert",
+          "old": [
+            1663,
+            1663
+          ],
+          "new": [
+            1663,
+            1673
+          ],
+          "old_hex": "",
+          "new_sha256": "b103b3a71cd59b3d629289c0b87a3fc6cd46d9e5d423fe4686f8661735ff167b"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            3633,
+            3633
+          ],
+          "new": [
+            3643,
+            3683
+          ],
+          "old_hex": "",
+          "new_sha256": "2be0a15b000cb84da0a3d358fe564364725721596dbd2a537fbc2d307f4f2cc0"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            3928,
+            3928
+          ],
+          "new": [
+            3978,
+            4067
+          ],
+          "old_hex": "",
+          "new_sha256": "11ed3fff615d58ac2625ad5006ef6d9eae1d343970fa4a24cebb18a9d7351ca2"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            5177,
+            5177
+          ],
+          "new": [
+            5316,
+            5366
+          ],
+          "old_hex": "",
+          "new_sha256": "0f3f2f4df6edf62cda578e69f718417d4985d003054807c2480f7acb0f535044"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            6565,
+            6565
+          ],
+          "new": [
+            6754,
+            8399
+          ],
+          "old_hex": "",
+          "new_sha256": "1dcb5a18ef691f71b122756867bf344874f0dc0dea486243c18f6fb218bca672"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            7917,
+            7917
+          ],
+          "new": [
+            9751,
+            9916
+          ],
+          "old_hex": "",
+          "new_sha256": "15a94b7311421c8f4f434524d9aa54a95d0616a1afd963f14ecb5c03acfe9282"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            9549,
+            9549
+          ],
+          "new": [
+            11548,
+            11575
+          ],
+          "old_hex": "",
+          "new_sha256": "ca8854b15ec44cfdc06cc277390665fffc267f6b0f6f4c31c16293d17015102c"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            9893,
+            9893
+          ],
+          "new": [
+            11919,
+            12334
+          ],
+          "old_hex": "",
+          "new_sha256": "32cf8c4d32d99f7678d68bbeb008219af38d9fd7e054d3b4c4265b5129a9b6a2"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            10977,
+            10977
+          ],
+          "new": [
+            13418,
+            13446
+          ],
+          "old_hex": "",
+          "new_sha256": "b262cde4a972c7f700e7679fa9d779b823e2bfe3b9a4fa238a6464f6e32dd810"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            13530,
+            13530
+          ],
+          "new": [
+            15999,
+            16075
+          ],
+          "old_hex": "",
+          "new_sha256": "745fd0c2d2a52de63437fc41d4b32053d234d6d07d1bb4c8b2f6063109d504f0"
+        }
+      ]
+    },
+    "tests/unit/service/test_admin_wire.py": {
+      "before_sha256": "6436ad3884f5d5e9e6509674e10e84cac3daae7c50c5030be1a95f0db6ef0331",
+      "after_sha256": "fd6c619dfd31fb987be7e78f039eb0f7b4ff7d249f6c99e334fc000c77e370bf",
+      "old_function_count": 16,
+      "all_old_functions_byte_AST_held_except": [
+        "test_the_verb_list_is_pinned_to_4_3_as_amended",
+        "test_the_peer_matrix_is_exact"
+      ],
+      "whole_module_AST_inverse_exact": true,
+      "whole_byte_inverse_exact": true,
+      "byte_inverse_edits": [
+        {
+          "kind": "insert",
+          "old": [
+            108,
+            108
+          ],
+          "new": [
+            108,
+            132
+          ],
+          "old_hex": "",
+          "new_sha256": "05127e9c2ea10c9a1548b0c89127acc333518944d1b87d6f063ad3889982c977"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            748,
+            748
+          ],
+          "new": [
+            772,
+            799
+          ],
+          "old_hex": "",
+          "new_sha256": "c7fed048772e90735f90b8027c9d9b435ddc50447653ebbeb2372943f83d5db7"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            1998,
+            1998
+          ],
+          "new": [
+            2049,
+            2076
+          ],
+          "old_hex": "",
+          "new_sha256": "ca8854b15ec44cfdc06cc277390665fffc267f6b0f6f4c31c16293d17015102c"
+        },
+        {
+          "kind": "replace",
+          "old": [
+            2887,
+            2888
+          ],
+          "new": [
+            2965,
+            2966
+          ],
+          "old_hex": "30",
+          "new_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            3051,
+            3051
+          ],
+          "new": [
+            3129,
+            3175
+          ],
+          "old_hex": "",
+          "new_sha256": "ffbbc3eebd2877411d8b185d3c40bd894c7e2ad08b8fd9c9e0b360122c5d95e3"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            6105,
+            6105
+          ],
+          "new": [
+            6229,
+            6303
+          ],
+          "old_hex": "",
+          "new_sha256": "ecfc09c2eaebd1f5d116bda1950b7c967a9d2a788da9cba8fa9f5fb3092d059a"
+        },
+        {
+          "kind": "insert",
+          "old": [
+            9842,
+            9842
+          ],
+          "new": [
+            10040,
+            15242
+          ],
+          "old_hex": "",
+          "new_sha256": "22f2c6b3663f594341af5ff613dd24a653cff40b9bfa9c8415d02ca5eaf56048"
+        }
+      ]
+    }
+  },
+  "new_definitions": {
+    "src/trader_domain/admin_wire.py": [
+      "ReadReply.release_schema_rows",
+      "_release_schema_row",
+      "_schema_hash",
+      "_schema_integer",
+      "_schema_migration"
+    ],
+    "tests/unit/service/test_admin_wire.py": [
+      "_release_payload",
+      "_release_rows",
+      "test_release_schemas_original_codec_refuses_bad_fact_field",
+      "test_release_schemas_original_codec_refuses_nonexact_pair_structure",
+      "test_release_schemas_original_codec_round_trip_keeps_exact_pair_and_fields",
+      "test_release_schemas_refuses_nonroot_and_nonnative_uid_data",
+      "test_release_schemas_request_refuses_caller_selected_facts"
+    ]
+  },
+  "new_test_selectors_AST_only": [
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_round_trip_keeps_exact_pair_and_fields",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_refuses_nonroot_and_nonnative_uid_data",
+      "literal_cases": 10
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_refuses_bad_fact_field",
+      "literal_cases": 26
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_refuses_nonexact_pair_structure",
+      "literal_cases": 9
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_request_refuses_caller_selected_facts",
+      "literal_cases": 8
+    }
+  ],
+  "new_direct_test_functions": 5,
+  "new_literal_cases_UNRUN": 54,
+  "reserved_request_absent_in_new_literal_parametrize": true,
+  "old17_rules_and_request_payloads": "Exact old table entries and original17 REQUESTS prefix proven by whole-module AST inverse; existing pinned list and peer count/table assertion get only explicit newrow companions. Dynamic existing parameter sets now naturally include new AdminVerb/request; no collection/runtime acceptance is claimed.",
+  "old_semantics": "Original ReadReply.unique_fields and all old wire functions byte/AST held except peer_may narrow newrule nativeuid check; removes exactly to old body. All15 original test functions held except2 necessary pinned-list/matrix companions, which invert exactly.",
+  "runtime": "No product imports, product exec, pytest, PG, Docker, native or network. ASTcompile and configured Ruffstdin static only; full strictMypy delegated to parent integrated typed inputs."
+}

@@ -1,0 +1,7 @@
+
+
+### 2026-11-14 Phase6: retain schema work and separate its dependency join
+
+The actual P5 owner 06ec (Core Runtime a130, diagnostic e9c byte-equal) differs from Meta202 e557 in retained startup, health and native PAPER provider code. A cache-only textual dependency preparation exposed Runtime/app/test conflicts; raw conflicts and both originals are retained. Only explicit lower metadata islands are proposed. App and test_app remain byte-held; their default Market startup join is still UNQUALIFIED and unapplied. Current Core migration5 stays registered.
+
+The proposal adds a closed Root0-only release.schemas read of genuine Core/Market metadata. The original async ReaderThread and original service RetainedJob preserve financial ownership. One outer result deadline does not manufacture an absolute worker deadline: cancelled/late work remains retained and physically reaped before Store disposal. Expected read refusals do not falsely poison a healthy source or become cleanup failures once actual retirement is proved. Selected checker origin is checked before its first invocation and after suspension. Initial preparation/format/import/complexity refusals remain evidence; no lint waiver, product import, pytest/native run, acceptance or physical integration is claimed. Protected deployment/template aliases are unread; full snapshots/IMAGE/default/native/gates remain unqualified.

@@ -521,7 +521,7 @@ def _current_status_document(data: bytes) -> dict[str, object]:
         condition=set(row) == _CURRENT_STATUS_FIELDS
         and _canonical(row) + b"\n" == data
         and row["format"] == "brain.account-current-status-context.v1"
-        and row["purpose"] == "STARTUP"
+        and row["purpose"] in ("STARTUP", "VERIFIED_VERSION")
     )
     operation = _current_status_operation(row)
     issued, expires = row["issued_mono_ns"], row["expires_mono_ns"]
@@ -852,7 +852,7 @@ class AccountContextPublisher:
             _require(condition=type(runner) is Session)
             current_status_operation_id_of(operation)
             _require(
-                condition=operation.purpose == "STARTUP"
+                condition=operation.purpose in {"STARTUP", "VERIFIED_VERSION"}
                 and runner.provider_id is operation.provider
                 and runner.peer_uid == UID_OF[operation.provider] + 30
                 and runner.hello.provider_id is operation.provider

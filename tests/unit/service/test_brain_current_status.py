@@ -220,7 +220,10 @@ async def startup_data(
             journal,
             clock,
             policy,
-            {P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data},
+            {
+                **{provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()},
+                P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data,
+            },
             models,
             prompt_guard=looks_like_secret,
             charter_hash=None,
@@ -240,7 +243,17 @@ async def startup_data(
         listener = BrainStatusListener(runtime, contexts, timeout_ms=1000)
         producer = listener.producer
         server = BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=0)
-        owner = brain._bind_current_status(server, files, contexts, listener)
+        installation = InstallationData(tmp_path / "startup-installation-DATA.json", clock, patch)
+        native_owner = brain._bind_installation_owner(runtime, server, Log())
+        operations = operation_source.AccountOperationOwner(runtime, contexts)
+        runtime.bind_account_operation_retirement(operations)
+        operations.recover()
+        restored = await native_owner.refresh()
+        if spec_data is None:
+            assert restored  # Actual original native owner, ordinary UID/reader IO leaves DATA.
+        history = native_owner._history
+        assert history is not None
+        owner = brain._bind_current_status(server, files, contexts, listener, history)
         channel = Channel(journal)
         session = runtime.attach(
             1133,
@@ -252,7 +265,6 @@ async def startup_data(
             ),
             channel,
         )
-        installation = InstallationData(tmp_path / "startup-installation-DATA.json", clock, patch)
         await runtime.start()
         owner.start()
         try:
@@ -275,6 +287,9 @@ async def startup_data(
             )
         finally:
             owner.begin_close()
+            native_owner.begin_close()
+            # This rig never starts native owner tasks or a BrainServer listener;
+            # direct Runtime Channel DATA is not physical retirement/cohort proof.
             try:
                 if cleanup_debt:
                     with pytest.raises(

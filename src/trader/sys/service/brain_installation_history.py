@@ -12,8 +12,9 @@ from hashlib import sha256
 from types import FunctionType, MethodType
 from typing import TYPE_CHECKING
 
+from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
-from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError
+from trader.agent.brain.runtime import BrainRuntime, CurrentStatusIntent, InstallationHeldError
 from trader_domain.brain_catalog import ProviderId
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain.brain_records import (
@@ -61,7 +62,15 @@ def _source(entry: JournalEntry) -> InstallationSourceData:
 
 def _transition(prefix: _Prefix, provider: ProviderId) -> VersionTransitionData | None:
     candidate = prefix.latest.get(provider)
-    if candidate is None:
+    if candidate is None or candidate.record_hash in prefix.retired:
+        return None
+    # A later baseline/clean transition cannot erase an older lifetime's orphan.
+    if any(
+        _observation(entry).provider_id is provider
+        and entry.record_hash != candidate.record_hash
+        and entry.record_hash not in prefix.retired
+        for entry in prefix.accepted.values()
+    ):
         return None
     stable = _source(candidate)
     while True:
@@ -83,7 +92,7 @@ def _transition(prefix: _Prefix, provider: ProviderId) -> VersionTransitionData 
         candidate = previous  # Only the contiguous clean same-stable baseline chain.
 
 
-def _consume(prefix: _Prefix, entry: JournalEntry) -> None:
+def _consume(prefix: _Prefix, entry: JournalEntry, entries: tuple[JournalEntry, ...]) -> None:
     record = entry.record
     if type(record) is not VersionStatusConsumptionRecordV1:
         raise InstallationHistoryError
@@ -103,12 +112,22 @@ def _consume(prefix: _Prefix, entry: JournalEntry) -> None:
         or record.source_event_id in prefix.consumed
     ):
         raise InstallationHistoryError
+    book = AccountBook(entries)
+    active = AccountBook.current(book, record.provider_id, record.at_utc_ns)
+    account = AccountBook.account(book, record.provider_id, record.account_id)
+    if (
+        active is None or account is None or account.removed_utc_ns is not None
+        or (active.account_id, active.record_hash, active.generation)
+        != (record.account_id, record.activation_record_hash, record.context_generation)
+        or account.added_hash != record.account_add_record_hash
+    ):
+        raise InstallationHistoryError
     prefix.consumed[record.source_event_id] = entry
 
 
 def _replay(entries: tuple[JournalEntry, ...]) -> _Prefix:
     prefix = _Prefix({}, {}, {}, {})
-    for entry in entries:
+    for index, entry in enumerate(entries):
         record = entry.record
         if type(record) is InstallationObservationRecordV1:
             if record.stage == "ACCEPTED":
@@ -133,7 +152,7 @@ def _replay(entries: tuple[JournalEntry, ...]) -> _Prefix:
                     raise InstallationHistoryError
                 prefix.retired[accepted.record_hash] = entry
         elif type(record) is VersionStatusConsumptionRecordV1:
-            _consume(prefix, entry)
+            _consume(prefix, entry, entries[:index])
     return prefix
 
 
@@ -193,6 +212,10 @@ class NativeHistory:
         NativeHistory.check_binding(self)
         self._prefix = _replay(BrainJournal.replay(self.journal))
         return self._prefix
+
+    def active_providers(self) -> frozenset[ProviderId]:
+        NativeHistory._current_prefix(self)
+        return frozenset(self._active)
 
     def active_matches(self, provider: ProviderId, snapshot: InstallationSnapshot) -> bool:
         prefix = NativeHistory._current_prefix(self)
@@ -266,13 +289,16 @@ class NativeHistory:
             self._failed = True
             raise
 
-    def transition(self, provider: ProviderId) -> VersionTransitionData | None:
+    def source_transition(self, provider: ProviderId) -> VersionTransitionData | None:
         prefix = NativeHistory._current_prefix(self)
         active = self._active.get(provider)
         if self.owner._closed or active is None or prefix.latest.get(provider) != active:
             raise InstallationHistoryError
-        transition = _transition(prefix, provider)
-        if transition is None or transition.event_id() in prefix.consumed:
+        return _transition(prefix, provider)
+
+    def transition(self, provider: ProviderId) -> VersionTransitionData | None:
+        transition = NativeHistory.source_transition(self, provider)
+        if transition is None or transition.event_id() in self._prefix.consumed:
             return None
         return transition
 
@@ -283,7 +309,7 @@ class NativeHistory:
             raise InstallationHistoryError
         # Semantic validation precedes the only actual append, which fsyncs before return.
         candidate = JournalEntry.seal(BrainJournal.replay(self.journal)[-1].record_hash, record)
-        _consume(prefix, candidate)
+        _consume(prefix, candidate, BrainJournal.replay(self.journal))
         try:
             entry = BrainJournal.append(self.journal, record)
             NativeHistory._current_prefix(self)
@@ -298,13 +324,41 @@ class NativeHistory:
         if entry is None or entry.record != record:
             raise InstallationHistoryError
 
+    def check_operation(self, intent: CurrentStatusIntent) -> VersionStatusConsumptionRecordV1:
+        prefix = NativeHistory._current_prefix(self)
+        intent.__post_init__()
+        transition = NativeHistory.source_transition(self, intent.provider_id)
+        if transition is None:
+            raise InstallationHistoryError
+        entry = prefix.consumed.get(transition.event_id())
+        if entry is None or type(entry.record) is not VersionStatusConsumptionRecordV1:
+            raise InstallationHistoryError
+        record = entry.record
+        operation = intent.operation
+        if (
+            (record.operation_id, record.context_ref, record.context_sha256,
+             record.observed_installation_sha256, record.issued_mono_ns, record.expires_mono_ns)
+            != (intent.operation_id, intent.context_ref, intent.context_sha256,
+                intent.observed_installation_sha256, intent.issued_mono_ns, intent.expires_mono_ns)
+            or (record.provider_id, record.purpose, record.account_id,
+                record.account_add_record_hash, record.activation_record_hash,
+                record.context_generation, record.start_nonce, record.boot_id,
+                record.time_namespace, record.stable_installation_sha256)
+            != (operation.provider, operation.purpose, operation.account_id,
+                operation.account_add_record_hash, operation.activation_record_hash,
+                operation.context_generation, operation.start_nonce, operation.boot_id,
+                operation.time_namespace, operation.stable_installation_sha256)
+        ):
+            raise InstallationHistoryError
+        return record
+
 
 _DEFINITIONS = tuple(
     (owner, name, source, source.__code__)
     for owner, names in (
         (NativeHistory, (
-            "__init__", "check_binding", "_current_prefix", "active_matches", "_idle",
-            "accept", "retire", "transition", "consume", "check_consumption",
+            "__init__", "check_binding", "_current_prefix", "active_providers", "active_matches", "_idle",
+            "accept", "retire", "source_transition", "transition", "consume", "check_consumption", "check_operation",
         )),
         (BrainJournal, ("append", "replay")),
     )

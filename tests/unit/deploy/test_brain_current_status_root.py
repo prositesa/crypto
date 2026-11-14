@@ -106,7 +106,7 @@ def test_current_status_exact_golden_returns_original_context_without_signin_or_
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("purpose", "VERIFIED_VERSION"),
+        ("purpose", "VERIFIED_VERSION_EXTRA"),
         ("purpose", "POST_SIGNIN_STATUS"),
         ("purpose", True),
         ("context_generation", 0),

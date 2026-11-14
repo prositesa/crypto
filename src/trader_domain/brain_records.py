@@ -64,7 +64,7 @@ from decimal import Decimal
 from enum import StrEnum
 from hashlib import sha256
 from types import MappingProxyType
-from typing import Annotated, Final, Literal, Self
+from typing import Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -146,6 +146,7 @@ from trader_domain.brain_pack import (
     PackSymbol,
 )
 from trader_domain.brain_scoring import CellScore
+from trader_domain.brain_specs import SPECS
 from trader_domain.brain_targets import (
     TARGET_VERSION,
     BarrierLabel,
@@ -800,62 +801,106 @@ class InstallationSourceData:
     time_namespace: str
 
 
-def installation_source_data(source_json: str, provider: ProviderId) -> InstallationSourceData:
-    """Read one provider from an exact retained projection, without freshness claims."""
-    data = source_json.encode("utf-8")
-    if not 0 < len(data) <= 65536:
-        raise ValueError("bounded installation source required")
-    value = loads_strict(data)
-    fields = {
-        "format", "boot_id", "time_namespace", "published_mono_ns",
-        "observation_max_age_ms", "release", "observations",
-    }
-    if type(value) is not dict or set(value) != fields or canonical_bytes(value) + b"\n" != data:
-        raise ValueError("closed canonical installation source required")
-    if value["format"] != "brain.installation.v1":
-        raise ValueError("installation source format required")
-    release = value["release"]
-    if type(release) is not dict or set(release) != {
-        "sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256",
-    }:
-        raise ValueError("closed installation release required")
-    rows = value["observations"]
-    if type(rows) is not list:
-        raise ValueError("installation observations required")
-    selected = []
-    row_fields = {
-        "format", "provider_id", "runner_uid", "cli_uid", "sv", "seq",
-        "bundle_sha256", "table_sha256", "receipt_sha256", "tree_pin_sha256",
-        "tree_sha256", "cli_version", "stdout_sha256", "stderr_sha256", "measured_mono_ns",
-    }
-    for row in rows:
-        if type(row) is not dict or set(row) != row_fields:
-            raise ValueError("closed public installation observation required")
-        if row["provider_id"] == provider.value:
-            selected.append(row)
-    if len(selected) != 1:
-        raise ValueError("one installation provider required")
-    row = selected[0]
+_INSTALLATION_SOURCE_MAX_BYTES: Final = 65536
+_INSTALLATION_ROW_MAX_BYTES: Final = 4096
+_INSTALLATION_PROJECTION_FIELDS: Final = frozenset({
+    "format", "boot_id", "time_namespace", "published_mono_ns",
+    "observation_max_age_ms", "release", "observations",
+})
+_INSTALLATION_RELEASE_FIELDS: Final = frozenset({
+    "sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256",
+})
+_INSTALLATION_OBSERVATION_FIELDS: Final = frozenset({
+    "format", "provider_id", "runner_uid", "cli_uid", "sv", "seq",
+    "bundle_sha256", "table_sha256", "receipt_sha256", "tree_pin_sha256",
+    "tree_sha256", "cli_version", "stdout_sha256", "stderr_sha256", "measured_mono_ns",
+})
+
+
+def _installation_object(value: object, fields: frozenset[str]) -> dict[str, object]:
+    if type(value) is not dict or set(value) != fields:
+        raise ValueError("closed public installation object required")
+    return cast("dict[str, object]", value)
+
+
+def _installation_text(value: object, pattern: str) -> str:
+    if type(value) is not str or re.fullmatch(pattern, value) is None:
+        raise ValueError("closed installation native text required")
+    return value
+
+
+def _installation_int(value: object, *, positive: bool = False) -> int:
+    if type(value) is not int or not int(positive) <= value <= MAX_INT64:
+        raise ValueError("closed installation native integer required")
+    return value
+
+
+def _installation_release(value: object) -> dict[str, object]:
+    release = _installation_object(value, _INSTALLATION_RELEASE_FIELDS)
+    _installation_text(release["sv"], r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+    _installation_int(release["seq"], positive=True)
+    for name in _INSTALLATION_RELEASE_FIELDS - {"sv", "seq"}:
+        _installation_text(release[name], SHA256_PATTERN)
+    return release
+
+
+def _installation_row(value: object, release: dict[str, object]) -> dict[str, object]:
+    row = _installation_object(value, _INSTALLATION_OBSERVATION_FIELDS)
+    if len(canonical_bytes(row)) > _INSTALLATION_ROW_MAX_BYTES:
+        raise ValueError("bounded historical observation required")
+    provider_text = _installation_text(row["provider_id"], r"[a-z][a-z0-9_]*")
+    provider = ProviderId(provider_text)
     if (
-        row["format"] != "brain.startup.v1"
-        or type(row["runner_uid"]) is not int
-        or row["runner_uid"] != UID_OF[provider] + 30
+        provider not in SPECS or row["format"] != "brain.startup.v1"
+        or _installation_int(row["runner_uid"]) != UID_OF[provider] + 30
+        or _installation_int(row["cli_uid"]) != UID_OF[provider]
         or any(type(row[k]) is not type(v) or row[k] != v for k, v in release.items())
     ):
         raise ValueError("installation provider/release relation required")
-    for name in ("cli_version", "tree_sha256"):
-        if type(row[name]) is not str:
-            raise ValueError("installation native text required")
-    for name in ("boot_id", "time_namespace"):
-        if type(value[name]) is not str:
-            raise ValueError("installation native epoch required")
+    _installation_text(row["cli_version"], r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+    for name in ("tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha256"):
+        _installation_text(row[name], SHA256_PATTERN)
+    _installation_int(row["measured_mono_ns"])
+    if row["tree_pin_sha256"] != row["tree_sha256"]:
+        raise ValueError("installation measured tree differs")
+    return row
+
+
+def installation_source_data(source_json: str, provider: ProviderId) -> InstallationSourceData:
+    """Validate historical public structure; never current Clock or compiled approval."""
+    if type(source_json) is not str or type(provider) is not ProviderId:
+        raise ValueError("native historical source DATA required")
+    data = source_json.encode("utf-8")
+    if not 0 < len(data) <= _INSTALLATION_SOURCE_MAX_BYTES:
+        raise ValueError("bounded installation source required")
+    value = _installation_object(loads_strict(data), _INSTALLATION_PROJECTION_FIELDS)
+    if canonical_bytes(value) + b"\n" != data or value["format"] != "brain.installation.v1":
+        raise ValueError("closed canonical installation source required")
+    boot = _installation_text(value["boot_id"], r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+    domain = _installation_text(value["time_namespace"], r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+    published = _installation_int(value["published_mono_ns"])
+    age_ms = _installation_int(value["observation_max_age_ms"], positive=True)
+    release = _installation_release(value["release"])
+    rows = value["observations"]
+    if type(rows) is not list or not 0 < len(rows) <= len(SPECS):
+        raise ValueError("installation observations required")
+    observed = [_installation_row(row, release) for row in rows]
+    names = [cast("str", row["provider_id"]) for row in observed]
+    if names != sorted(set(names)):
+        raise ValueError("sorted unique installation observations required")
+    if any(not 0 <= published - cast("int", row["measured_mono_ns"]) <= age_ms * 1000000 for row in observed):
+        raise ValueError("historical observation publication relation differs")
+    selected = [row for row in observed if row["provider_id"] == provider.value]
+    if len(selected) != 1:
+        raise ValueError("one installation provider required")
+    row = selected[0]
     return InstallationSourceData(
         canonical_sha256({
             "format": "brain.current-status-installation/v1", "release": release,
             "provider_id": provider.value, "runner_uid": row["runner_uid"],
             "cli_version": row["cli_version"], "tree_sha256": row["tree_sha256"],
         }),
-        row["cli_version"], value["boot_id"], value["time_namespace"],
+        cast("str", row["cli_version"]), boot, domain,
     )
 
 

@@ -116,8 +116,8 @@ def test_new_canary_kind_has_independent_literal_golden_and_exact_native_version
     assert entry.record_hash == "7b40d90b01a9c05be5c182c1a381968c8f875bc8920d87f0d629235d4868b8ff"
     assert read_entry(entry.line()) == entry
     assert codec.RECORD_PAIRS[codec.RecordKind.CANARY_VERDICT, 1] is CanaryVerdictRecordV1
-    assert codec.RECORD_READER_REVISION == 7
-    assert len(codec.RECORD_PAIRS) == 25
+    assert codec.RECORD_READER_REVISION == 8
+    assert len(codec.RECORD_PAIRS) == 27
 
 
 @pytest.mark.parametrize(

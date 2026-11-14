@@ -203,7 +203,7 @@ class CurrentStatusIntent:
 
     def __post_init__(self) -> None:
         current_status_operation_id_of(self.operation)
-        if self.operation.purpose != "STARTUP":
+        if self.operation.purpose not in {"STARTUP", "VERIFIED_VERSION"}:
             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
         if (
             type(self.context_ref) is not str

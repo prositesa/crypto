@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-url-failed2-a",
+ "label": "DIAG-P5-URL-FAILED2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-URL-FAILED2-A",
+  "--",
+  "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin"
+ ],
+ "before": {
+  "utc": "2026-11-14T15:59:44Z",
+  "head": "02624771ecc8ea53f93f2a7173fe491ea9a8ec25",
+  "tree": "6a0ca0d671e5a58f24783acc0275f6a4c572217b",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "b4cf0dd0035d8428b47e9733a0ce99d8f02e615b6c30efcc6be9323d5cd47ac8"
+ },
+ "after": {
+  "utc": "2026-11-14T16:01:32Z",
+  "head": "02624771ecc8ea53f93f2a7173fe491ea9a8ec25",
+  "tree": "6a0ca0d671e5a58f24783acc0275f6a4c572217b",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "b4cf0dd0035d8428b47e9733a0ce99d8f02e615b6c30efcc6be9323d5cd47ac8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-URL-FAILED2-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

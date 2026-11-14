@@ -1,0 +1,137 @@
+{
+  "status": "PASS_METADATA_ONLY_SOURCE_AST",
+  "files": [
+    {
+      "original_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\implicit-subscription-remedy-r4-v1\\canonical-home-remedy-r5-v1\\native-module-kind-remedy-r6-v1\\retained-kind-typing-r7-v1\\identity-literal-pair-r9-v1\\engine-self-module-import-remedy-r11-v1\\runtime54-archive-metadata-r17a-v1\\run_engine_failed54_r17a.py",
+      "original_sha256": "99414249a21ec49e1fb74ad00e23e25a8fdd3e83779ae8c14c77adbd6e75e2f5",
+      "candidate_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\native-quote14-runtime-metadata-r17d-v1\\run_native_quote14_r17d.py",
+      "candidate_sha256": "144bb0d0709aaa3438e256d51e773d9ff7c933e022740ed6bfc231d47adab191",
+      "literal_substitutions": [
+        {
+          "before": "866c794a2dc4d0a67c21fb3066ef76ace964db00",
+          "after": "e1cf1e59cca22da21855268cb1b15d96f856b988",
+          "count": 1
+        },
+        {
+          "before": "66d45e13e7e7be13e719f50a3d9fb1984f792d61",
+          "after": "44a9d7703895581318b5f96e930d3e86932a7bb5",
+          "count": 1
+        },
+        {
+          "before": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+          "after": "ac9dc4724441f172e7a82549d83e70087769733df7f4d4be19d7bcb8c088494b",
+          "count": 3
+        },
+        {
+          "before": "DIAG-ENGINE-FAILED54-R17A-A",
+          "after": "DIAG-NATIVE-QUOTE14-R17D-A",
+          "count": 1
+        },
+        {
+          "before": "p5-engine-failed54-r17a-a",
+          "after": "p5-native-quote14-r17d-a",
+          "count": 1
+        },
+        {
+          "before": "current-engine1-delta-pregate-r17-1",
+          "after": "current-native-quote6-fix4-delta-pregate-r17-3",
+          "count": 1
+        },
+        {
+          "before": "ENGINE_FAILED54_R17A_SELECTORS.json",
+          "after": "NATIVE_QUOTE14_R17D_SELECTORS.json",
+          "count": 1
+        },
+        {
+          "before": "pg = json.loads((P / 'RESULT.json').read_bytes())",
+          "after": "EXPECTED_PG_RESULT_SHA = 'PENDING_ROOT_ACTUAL_GREEN_RESULT'\nassert re.fullmatch('[0-9a-f]{64}', EXPECTED_PG_RESULT_SHA), 'Root actual GREEN PG SHA must replace pending metadata before any workflow action'\npg_bytes = (P / 'RESULT.json').read_bytes()\nassert hashlib.sha256(pg_bytes).hexdigest() == EXPECTED_PG_RESULT_SHA\npg = json.loads(pg_bytes)",
+          "count": 1
+        },
+        {
+          "before": "assert pg['required_affected_obligations_present'] and 'tests/architecture' in pg['actual_affected_paths']",
+          "after": "assert pg['required_affected_obligations_present'] and all(name in pg['actual_affected_paths'] for name in ('tests/architecture', 'tests/hardening'))",
+          "count": 1
+        },
+        {
+          "before": "len(selectors) == len(set(selectors)) == 54",
+          "after": "len(selectors) == len(set(selectors)) == 12",
+          "count": 1
+        },
+        {
+          "before": "assert before['files']['src/trader/risk/native_paper.py']['sha256'] == 'd8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb'",
+          "after": "assert before['files']['src/trader/risk/native_paper.py']['sha256'] == '4b1a45426825c84e5daa1d355edd7602d221e7d54552957f217aca53fc6f160c'",
+          "count": 1
+        },
+        {
+          "before": "assert before['files']['tests/unit/risk/test_native_paper_prepared_entry.py']['sha256'] == 'adbedbf715859da3de83bd9c6f52742ee423f1c5f1ed499ee65c086f7a93a561'",
+          "after": "assert before['files']['tests/unit/service/test_runtime_inputs.py']['sha256'] == 'cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366'\nassert before['files']['tests/unit/service/test_native_paper_service.py']['sha256'] == '16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb'",
+          "count": 1
+        },
+        {
+          "before": "literal_parameter_inputs = {}\n",
+          "after": "literal_parameter_inputs = {}\nplanned_literal_cases = 0\n",
+          "count": 1
+        },
+        {
+          "before": "    assert isinstance(node, ast.FunctionDef)\n    decorators = [item for item in node.decorator_list if isinstance(item, ast.Call)\n                  and isinstance(item.func, ast.Attribute) and item.func.attr == 'parametrize']\n    if selected_parameter is None:\n        assert not decorators, 'Bare function would expand unselected parameter cases'\n    else:\n        assert len(decorators) == len(node.decorator_list) == 1\n        decorator = decorators[0]\n        parameter_call = decorator.func\n        assert isinstance(parameter_call.value, ast.Attribute) and parameter_call.value.attr == 'mark'\n        assert isinstance(parameter_call.value.value, ast.Name) and parameter_call.value.value.id == 'pytest'\n        assert len(decorator.args) == 2 and isinstance(decorator.args[0], ast.Constant)\n        parameter_name = decorator.args[0].value\n        assert isinstance(parameter_name, str) and parameter_name != 'request' and ',' not in parameter_name\n        values = ast.literal_eval(decorator.args[1])\n        assert type(values) is list and values and all(type(value) in (str, bool) for value in values)\n        assert all(keyword.arg == 'ids' for keyword in decorator.keywords) and len(decorator.keywords) <= 1\n        if decorator.keywords:\n            ids = ast.literal_eval(decorator.keywords[0].value)\n            assert type(ids) is list and len(ids) == len(values) and all(type(value) is str for value in ids)\n        else:\n            assert all(type(value) is str for value in values)\n            ids = values\n        assert len(set(ids)) == len(ids) and selected_parameter in ids\n        literal_parameter_inputs[selector] = {'parameter': parameter_name, 'literal_values': values,\n                                             'literal_ids': ids, 'selected_id': selected_parameter}\n",
+          "after": "    assert isinstance(node, ast.FunctionDef) and selected_parameter is None\n    decorators = [item for item in node.decorator_list if isinstance(item, ast.Call)\n                  and isinstance(item.func, ast.Attribute) and item.func.attr == 'parametrize']\n    if decorators:\n        assert selector == 'tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor'\n        assert len(decorators) == len(node.decorator_list) == 1\n        decorator = decorators[0]\n        assert ast.unparse(decorator.func) == 'pytest.mark.parametrize'\n        assert len(decorator.args) == 2 and not decorator.keywords\n        names = ast.literal_eval(decorator.args[0])\n        values = ast.literal_eval(decorator.args[1])\n        assert names == ('slot', 'refusal') and 'request' not in names\n        assert values == [('view', 'PAPER_HUB_ORIGINAL_READS_REQUIRED'),\n                          ('symbol', 'PAPER_READ_DEFINING_ORIGIN_REQUIRED'),\n                          ('verdict', 'PAPER_READ_DEFINING_ORIGIN_REQUIRED')]\n        literal_parameter_inputs[selector] = {'parameters': names, 'literal_values': values,\n                                             'planned_literal_cases': len(values),\n                                             'selection': 'ALL_DECLARED_LITERAL_ROWS_ONLY_NO_GENERATED_ID_GUESS'}\n        planned_literal_cases += len(values)\n    else:\n        planned_literal_cases += 1\nassert planned_literal_cases == 14\n",
+          "count": 1
+        }
+      ],
+      "whole_original_RAW_inverse": true,
+      "all_original_function_RAW_AST_exact": true
+    },
+    {
+      "original_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\implicit-subscription-remedy-r4-v1\\canonical-home-remedy-r5-v1\\native-module-kind-remedy-r6-v1\\retained-kind-typing-r7-v1\\identity-literal-pair-r9-v1\\engine-self-module-import-remedy-r11-v1\\runtime54-archive-metadata-r17a-v1\\archive_engine_failed54_r17a.py",
+      "original_sha256": "82462714aece6c102234e1453022b63a9e2fd0a1270611e16d9d042317c68f9e",
+      "candidate_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\native-quote14-runtime-metadata-r17d-v1\\archive_native_quote14_r17d.py",
+      "candidate_sha256": "11cfca7a5c9748587d30a7c47cabc724d09c8e841da5b744a247be9f44b88c79",
+      "literal_substitutions": [
+        {
+          "before": "866c794a2dc4d0a67c21fb3066ef76ace964db00",
+          "after": "e1cf1e59cca22da21855268cb1b15d96f856b988",
+          "count": 1
+        },
+        {
+          "before": "66d45e13e7e7be13e719f50a3d9fb1984f792d61",
+          "after": "44a9d7703895581318b5f96e930d3e86932a7bb5",
+          "count": 1
+        },
+        {
+          "before": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+          "after": "ac9dc4724441f172e7a82549d83e70087769733df7f4d4be19d7bcb8c088494b",
+          "count": 1
+        },
+        {
+          "before": "DIAG-ENGINE-FAILED54-R17A-A",
+          "after": "DIAG-NATIVE-QUOTE14-R17D-A",
+          "count": 1
+        },
+        {
+          "before": "assert start['tree'] == '44a9d7703895581318b5f96e930d3e86932a7bb5'",
+          "after": "assert start['tree'] == '44a9d7703895581318b5f96e930d3e86932a7bb5'\nEXPECTED_PG_RESULT_SHA = 'PENDING_ROOT_ACTUAL_GREEN_RESULT'\nassert re.fullmatch('[0-9a-f]{64}', EXPECTED_PG_RESULT_SHA)\nassert start['pregate_result_sha256'] == EXPECTED_PG_RESULT_SHA",
+          "count": 1
+        },
+        {
+          "before": "'planned_selected_cases': 54",
+          "after": "'planned_selected_cases': 14",
+          "count": 1
+        },
+        {
+          "before": "'planned_uncollected_cases': 54 if collection_only else None",
+          "after": "'planned_uncollected_cases': 14 if collection_only else None",
+          "count": 1
+        },
+        {
+          "before": "ROOT_ACTUAL_FAILED54_SELECTOR_PACKET_A9C345_AND_SOURCE866C_AST_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+          "after": "ROOT_COMPONENT12FUNCTION_14LITERAL_SELECTOR_PACKET_AC9DC_AND_SOURCEE1CF_AST_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+          "count": 1
+        }
+      ],
+      "whole_original_RAW_inverse": true,
+      "all_original_function_RAW_AST_exact": true
+    }
+  ],
+  "preserved": "Original publiccapture/845resourceandreceipt/cleanup/CLEAN/exitdomain/gateassertionJSONparser algorithms RAW exact; only frozenmetadata/PGhashpendingbarrier and exact14scope literalASTpreflight changed",
+  "execution": "NONE"
+}

@@ -1,0 +1,36 @@
+{
+  "format": "p6.native-market-schema-lower4-wip.v1",
+  "at_utc": "2026-11-14T11:44:53.488736+00:00",
+  "status": "COHERENT_REGISTERED_METADATA_PRODUCER4_SOURCE_ONLY_LIFECYCLE_IN_PROGRESS",
+  "author_claim_sha256": "54663347f02705c4863618bc12101d0bae0641d80a1da3758546687f19b0680e",
+  "source4": {
+    "docs/ARCHITECTURE.md": {
+      "before": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+      "candidate_sha256": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04"
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "before": "ABSENT_NEW_PATH",
+      "candidate_sha256": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0"
+    },
+    "src/trader/store/migrate.py": {
+      "before": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+      "candidate_sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d"
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "before": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+      "candidate_sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761"
+    }
+  },
+  "migrate_all_old_function_bodies_byte_exact": true,
+  "SQL": "Exact original ledger-only STRICT table and original append-only2triggers; no financial/audit/market payload tables. Actual version produced only by original real migrate/observe algorithms, all old method bodies held.",
+  "old_test_amendment": "Only Root/P5 beforeclaimed market registration expectation; pre-migration None retained, exact real ledger fact and repeat asserted. Original unsupported-db NO_MIGRATION is preserved in an appended genuine Store case. Other core/paper tests untouched.",
+  "checks": {
+    "AST_compile2": true,
+    "configured_logical_Ruff2_format2": "PASS0",
+    "receipt": "../LOWER2_AST_RUFF_FIRST.json",
+    "receipt_sha256": "f90c0cbf29631d2640816ca51430b1db77561f3b9f23082229716aedc1b644b6"
+  },
+  "physical10": "All original7 raw and new3 absence held; no actual source edits",
+  "next": "Author finite nonfinancial MarketSchemaOwner using genuine original Store FULL->close->NORMAL and fresh snapshots; exact runtime/S1 lifetime/cleanup plus genuine tests; no source4/default/native/gate/Phase6 credit.",
+  "runtime": "UNRUN; no product/test import/DB/test/build/native/Git/HF operation"
+}

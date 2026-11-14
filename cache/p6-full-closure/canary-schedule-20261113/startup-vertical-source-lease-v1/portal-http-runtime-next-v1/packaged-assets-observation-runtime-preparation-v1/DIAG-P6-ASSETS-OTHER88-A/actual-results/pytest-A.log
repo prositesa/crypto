@@ -1,0 +1,807 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_assets.py::test_original_owner_refuses_every_undeclared_route_without_aliases tests/unit/dash/test_assets.py::test_original_select_rejects_nonnative_text_before_route_comparison tests/unit/dash/test_assets.py::test_original_owned_entry_checks_native_fields_again_at_check_and_select tests/unit/dash/test_assets.py::test_actual_temporary_rootfd_reads_original_rows_without_consuming_caller_fd tests/unit/dash/test_assets.py::test_real_file_mutants_hold_and_close_every_owned_fd_then_restore_healthy tests/unit/dash/test_assets.py::test_original_directory_nofollow_refuses_a_real_symlinked_intermediate tests/unit/dash/test_assets.py::test_original_reader_checks_fd_against_same_path_after_actual_read tests/unit/dash/test_assets.py::test_original_entry_ownership_refuses_equal_copies_and_another_actual_owner tests/unit/dash/test_assets.py::test_reader_refuses_a_copied_spec_before_any_actual_open tests/unit/dash/test_assets.py::test_original_constructor_rejects_changed_helper_before_foreign_code_or_io tests/unit/dash/test_assets.py::test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes tests/unit/dash/test_assets.py::test_actual_read_source_hold_uses_only_retained_original_retirement tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors tests/unit/dash/test_assets.py::test_file_backed_runner_reaps_its_session_leader_and_stops_inherited_output_holder tests/unit/dash/test_assets.py::test_file_backed_runner_keeps_actual_command_failure_through_independent_cleanup_error
+......................................................................FF [ 81%]
+FFFFFFFFFFFF....                                                         [100%]
+=================================== FAILURES ===================================
+_ test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-handle] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe502a6d0>
+kind = 'handle', raises = False
+
+    @pytest.mark.parametrize("kind", ["handle", "asset"])
+    @pytest.mark.parametrize("raises", [False, True])
+    def test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open(
+        monkeypatch: pytest.MonkeyPatch, kind: str, raises: bool
+    ) -> None:
+        assets.PortalAssets()
+        owner = assets._Handle if kind == "handle" else assets.PortalAsset
+        foreign: list[str] = []
+        opened: list[str] = []
+        original_open = os.open
+        previous = sys.getprofile()
+        before = _fd_state()
+    
+        def donor(cls: type[object], *_args: object, **_kwargs: object) -> object:
+            foreign.append("FOREIGN_NEW")
+            if raises:
+                raise LookupError("synthetic constructor DATA")
+            return object.__new__(cls)
+    
+        def observe(_frame: FrameType, event: str, argument: object) -> None:
+            if event == "c_call" and argument is original_open:
+                opened.append("OPEN")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(owner, "__new__", staticmethod(donor))
+            sys.setprofile(observe)
+            try:
+                try:
+                    assets.PortalAssets()
+                except assets.PortalAssetsHeldError as error:
+                    outcome: assets.PortalAssetsHeldError | None = error
+                else:
+                    outcome = None
+            finally:
+                sys.setprofile(previous)
+        after_failure = _fd_state()
+>       restored = assets.PortalAssets().select("/")
+                   ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_assets.py:731: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-asset] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f0b7e0>
+kind = 'asset', raises = False
+
+    @pytest.mark.parametrize("kind", ["handle", "asset"])
+    @pytest.mark.parametrize("raises", [False, True])
+    def test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open(
+        monkeypatch: pytest.MonkeyPatch, kind: str, raises: bool
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:700: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-handle] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe502a900>
+kind = 'handle', raises = True
+
+    @pytest.mark.parametrize("kind", ["handle", "asset"])
+    @pytest.mark.parametrize("raises", [False, True])
+    def test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open(
+        monkeypatch: pytest.MonkeyPatch, kind: str, raises: bool
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:700: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-asset] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f0bc40>
+kind = 'asset', raises = True
+
+    @pytest.mark.parametrize("kind", ["handle", "asset"])
+    @pytest.mark.parametrize("raises", [False, True])
+    def test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open(
+        monkeypatch: pytest.MonkeyPatch, kind: str, raises: bool
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:700: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[constructor] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_post_open_allocation_fail0')
+at = 'constructor'
+
+    @pytest.mark.parametrize("at", ["constructor", "receipt"])
+    def test_post_open_allocation_failure_retires_the_actual_acquired_descriptor(
+        tmp_path: Path, at: str
+    ) -> None:
+        row = _spec(("app.js",))
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:745: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[receipt] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_post_open_allocation_fail1')
+at = 'receipt'
+
+    @pytest.mark.parametrize("at", ["constructor", "receipt"])
+    def test_post_open_allocation_failure_retires_the_actual_acquired_descriptor(
+        tmp_path: Path, at: str
+    ) -> None:
+        row = _spec(("app.js",))
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:745: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+___ test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_open_allocation_primary_k0')
+
+    def test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt(
+        tmp_path: Path,
+    ) -> None:
+        row = _spec(("app.js",))
+        primary = MemoryError("synthetic allocation DATA")
+        secondary = OSError("synthetic original-close DATA")
+        owned: dict[int, tuple[int, int, int]] = {}
+        with _asset_files(tmp_path) as files:
+            before = _fd_state()
+            with _repair_allocation_and_close_fault(primary, secondary, owned) as effects:
+                try:
+>                   assets._read(files.descriptor, row)
+
+tests/unit/dash/test_assets.py:806: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:302: in _read
+    descriptor = _open(name, _FILE, handles, parent)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'app.js', flags = 657408, handles = [], parent = 11
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors _
+
+    def test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors() -> None:
+        primary = MemoryError("synthetic actual-read DATA")
+        secondary = OSError("synthetic original retirement DATA")
+        owned: dict[int, tuple[int, int, int]] = {}
+        before = _fd_state()
+        with _repair_allocation_and_close_fault(primary, secondary, owned, read_first=True) as effects:
+            try:
+>               assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:938: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_first_actual_root_stat_ne0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f4d390>
+via_owner = False, native_event = 'c_call'
+
+    @pytest.mark.parametrize("via_owner", [False, True])
+    @pytest.mark.parametrize("native_event", ["c_call", "c_return"])
+    def test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, native_event: str
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:963: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_first_actual_root_stat_ne1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f4def0>
+via_owner = True, native_event = 'c_call'
+
+    @pytest.mark.parametrize("via_owner", [False, True])
+    @pytest.mark.parametrize("native_event", ["c_call", "c_return"])
+    def test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, native_event: str
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:963: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_first_actual_root_stat_ne2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f4e7b0>
+via_owner = False, native_event = 'c_return'
+
+    @pytest.mark.parametrize("via_owner", [False, True])
+    @pytest.mark.parametrize("native_event", ["c_call", "c_return"])
+    def test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, native_event: str
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:963: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_first_actual_root_stat_ne3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f4f000>
+via_owner = True, native_event = 'c_return'
+
+    @pytest.mark.parametrize("via_owner", [False, True])
+    @pytest.mark.parametrize("native_event", ["c_call", "c_return"])
+    def test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, native_event: str
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:963: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+____ test_open_entry_checks_originals_before_capture_and_any_native_acquire ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_open_entry_checks_origina0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f4f620>
+
+    def test_open_entry_checks_originals_before_capture_and_any_native_acquire(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        row = _spec(("app.js",))
+        owned: dict[int, tuple[int, int, int]] = {}
+        foreign: list[str] = []
+        native_open, native_stat = os.open, os.fstat
+        opened: list[str] = []
+        previous = sys.getprofile()
+    
+        def donor(descriptor: int) -> None:
+            foreign.append("FOREIGN")
+            info = native_stat(descriptor)
+            owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+    
+        def observe(_frame: FrameType, event: str, argument: object) -> None:
+            if event == "c_call" and argument is native_open:
+                opened.append("OPEN")
+    
+        with _asset_files(tmp_path) as files:
+>           baseline = assets._read(files.descriptor, row)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/dash/test_assets.py:1017: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:302: in _read
+    descriptor = _open(name, _FILE, handles, parent)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'app.js', flags = 657408, handles = [], parent = 11
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+_ test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dbe4f4e890>
+
+    def test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       assets.PortalAssets()
+
+tests/unit/dash/test_assets.py:1046: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_dash/assets.py:384: in __init__
+    self._entries = _load()
+                    ^^^^^^^
+src/trader_dash/assets.py:346: in _load
+    anchors = _anchors(handles)
+              ^^^^^^^^^^^^^^^^^
+src/trader_dash/assets.py:329: in _anchors
+    root = _open("/", _DIRECTORY, handles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/', flags = 722944, handles = [], parent = None
+
+    def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+        if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
+        error_kind, held_error = BaseException, RuntimeError
+        handle: _Handle | None = None
+        original: tuple[int, int] | None = None
+        descriptor = native_open(name, flags, dir_fd=parent)
+        registered = False
+        try:
+            info = native_stat(descriptor)
+            original = info.st_dev, info.st_ino
+            if (
+                _origin is not _ORIGINAL_ORIGIN
+                or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+            ):
+                raise PortalAssetsHeldError
+            _ORIGINAL_ORIGIN()
+            identity = _identity(info)
+            _ORIGINAL_ORIGIN()
+>           handle = _Handle(descriptor, identity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)
+
+src/trader_dash/assets.py:169: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-handle]
+FAILED tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-asset]
+FAILED tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-handle]
+FAILED tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-asset]
+FAILED tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[constructor]
+FAILED tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[receipt]
+FAILED tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt
+FAILED tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors
+FAILED tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-False]
+FAILED tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-True]
+FAILED tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-False]
+FAILED tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True]
+FAILED tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire
+FAILED tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors
+14 failed, 74 passed in 8.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T11:42:25.587408+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68988, "steps": {"snapshot": {"exit": 0, "seconds": 24.7, "tail": "{\"files\": 2552, \"directories\": 206, \"skipped\": 0}", "files": 2552, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 10.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 74}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-handle]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-asset]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-handle]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-asset]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[constructor]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[receipt]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-False]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-True]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-False]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}], "skips": {}, "skip_ids": {}}}}}

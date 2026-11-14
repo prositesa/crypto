@@ -1,0 +1,63 @@
+{
+  "format": "p6.assets-runner-native-completion-observation-review.v1",
+  "at_utc": "2026-11-14T11:22:40.948899+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis",
+  "status": "OPEN1_FINITE_TEST_OBSERVATION_TIMING_SOURCE_ONLY",
+  "scope": "Only original frozen _asset_command and two newly added runner control functions. No product, old85, package, or prior completed review repeated. Reviewer authored none of these three new definitions; earlier test_assets authorship is excluded.",
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\packaged-assets-author-v1\\actual-pregate-runner2-repair-v1\\checkpoint-002-final-source6\\CHECKPOINT.json",
+    "checkpoint_sha256": "8925c5eb028e1b6837fa715654c83302a3d79ffb4780a2eca3e97d354e504977",
+    "test_file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-arabic-assets\\tests\\unit\\dash\\test_assets.py",
+    "test_sha256": "38681c70a9ebdc92dbe1835eb16cd7aeb80a8adee68871066edcb9ba9a6962ab",
+    "selected_definition_AST": {
+      "_asset_command": {
+        "start": 1121,
+        "end": 1182,
+        "AST_sha256": "7aa90033aac8c4a6ab182a5a56deb38f7bc2cbb7cac7425158a7d46d2cea31c5"
+      },
+      "test_file_backed_runner_reaps_its_session_leader_and_stops_inherited_output_holder": {
+        "start": 1186,
+        "end": 1248,
+        "AST_sha256": "c188ecf471dcd003dd1a3538c5ecebaaa9b3a405f926795e1eb21c45f82ee35d"
+      },
+      "test_file_backed_runner_keeps_actual_command_failure_through_independent_cleanup_error": {
+        "start": 1251,
+        "end": 1309,
+        "AST_sha256": "f4a7a09d5875ba2f4956d47ba3827e4a4d9f017412d2cb740f1b578308e1a66e"
+      }
+    },
+    "Root_prior_review": "3561ca17b4e79d8d4681181aac289db8143ef774cb60878de9f56c6d2340723d",
+    "prior_PG": "a6a649 GREEN as Root-supplied evidence, not rerun",
+    "first_loader_actual": "6472 PASS/CLEAN as Root-supplied evidence, not rerun",
+    "other88": "UNRUN, unchanged"
+  },
+  "finding": {
+    "id": "ASSET_RUNNER_TEST_01_ASYNC_GROUP_SIGNAL_OBSERVATION",
+    "priority": "MEDIUM",
+    "state": "CONFIRMED_SOURCE_TIMING_GAP_NOT_MEASURED_RUNTIME_FAILURE",
+    "source_refs": [
+      "test_assets.py:65-67 timeout constants120/5/5",
+      "test_assets.py:1142-1150 pidfd terminal plus WNOWAIT",
+      "test_assets.py:1157-1164 new session and LIFO cleanup registration",
+      "test_assets.py:1185 three original modes",
+      "test_assets.py:1215-1236 birth-scoped child observation and retained terminal oracle"
+    ],
+    "cause": "_asset_command waits for the exact session leader terminal with WNOWAIT, sends SIGKILL to the still-anchored group during cleanup, and then waits only for that already terminal leader. Successful killpg return sends the signal; it does not synchronously observe terminal completion of every group member. The grandchild control subsequently polls its same-birth pidfd at timeout0, which can be false while original SIGKILL delivery/completion is still in progress.",
+    "exact_path": "terminal(child,pidfd) leaves leader unreaped at1145. ExitStack executes close(pidfd), killpg(original leader PID), then child.wait. The held unreaped leader anchors the original PGID until killpg and no numeric group signal follows child.wait. After helper return, original child birth is checked at1227-1228. select([grandchild_pidfd],[],[],0) at1229 can yield no event before asynchronous death completes. The fallback then sends another kill and waits5s, but never changes terminal=False; assert terminal at1236 therefore rejects a possibly correct original group kill.",
+    "classification": "This proves an over-strong instantaneous observation in the fixture, not a measured failed native cleanup. A child still nonterminal after a bounded original observation is genuinely unconfirmed and must continue failing even if later fixture repair succeeds.",
+    "smallest_proposed_delta": "After Root before-edit claim, change only the initial pidfd terminal observation at1229 from timeout0 to the existing _RUNNER_REAP_TIMEOUT_S(5.0). Preserve original birth check, original pidfd, all payloads/modes/assertions, fallback repair and terminal boolean. If the bounded original observation is false, leave terminal false; fallback repair must not make the subject pass.",
+    "why_not_weaker": "The oracle still requires the original subject group SIGKILL to yield actual terminal readiness on the known same-birth grandchild, before any additional repair signal, within existing5s. It does not assume terminal state, replace native signalling, manufacture Root authority, or count later forced repair as successful subject cleanup.",
+    "return_claim_limit": "CompletedProcess/raised command result currently establishes exact leader reap, original killpg attempt and file-backed capture/cleanup; it is not an all-descendants-confirmed-at-return receipt. A future stronger return claim would require separate actual ownership/census design, which is outside this finite test-line concern and is not requested here."
+  },
+  "second_new_control_disposition": "The selected independent-cleanup-error test does not contain this grandchild poll0 oracle. It uses the actual original command, native pidfd-close profile error, preserved CalledProcessError identity/cause, output and FD restoration. No additional finding is asserted from this limited read.",
+  "prohibited_or_not_done": [
+    "No source edit",
+    "No Git/HANDOFF/memory edit",
+    "No product/test import or execution",
+    "No pytest/static/build/PG/Docker/router/native operations",
+    "No runtime failure/exploit or phase acceptance claim",
+    "No old85/source/product rereview"
+  ],
+  "before_after_test_source_exact": true,
+  "next_owner": "Root may publish exact bounded one-line test observation claim and preserve original source/results before author change; all source remains HOLD now."
+}

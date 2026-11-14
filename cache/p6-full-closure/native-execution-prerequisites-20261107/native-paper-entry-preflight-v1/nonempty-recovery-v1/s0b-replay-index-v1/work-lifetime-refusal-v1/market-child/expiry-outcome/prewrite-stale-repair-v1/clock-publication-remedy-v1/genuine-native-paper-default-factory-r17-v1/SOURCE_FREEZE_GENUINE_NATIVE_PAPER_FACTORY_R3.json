@@ -1,0 +1,55 @@
+{
+  "status": "CACHE_SOURCE_PROPOSAL_ONLY; INDEPENDENT_REVIEW_TYPE_RUNTIME_OPEN",
+  "R2_freeze_sha256": "d17c2109062460f2b6cd7ca21c81c1265b1fe16a86e01570dc7621bb319450f8",
+  "lease_sha256": "4e53ede859cf4618649fea6652ba4dbb12f6e82f6ec91b2a271040dac04a9e14",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "32090609d1f98b9c964aa90501b67f724ac43e557a40067328e7407c545609b2",
+      "bytes": 22227,
+      "changed_from_R2": true,
+      "base_sha256": null
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "50843a6a8ce1b94f793c0eddd1ff1c90d702f7f9f0add7228d4ae2868f5594cd",
+      "bytes": 63288,
+      "changed_from_R2": false,
+      "base_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "32de863f2e47dddd8e0a461a8817c9dd5968b38b7c193c9da65efff78b0041e5",
+      "bytes": 16570,
+      "changed_from_R2": true,
+      "base_sha256": null
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "changed_from_R2": false,
+      "base_sha256": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb"
+    }
+  ],
+  "delta_sha256": "a74cd3cace6e90ce7e0fe3a1f2106e9b9c61b9b907b2bf0955bbef98511c97c7",
+  "full_patch_sha256": "97cdfa47c898771f9c14a6efe8b24e991a92a5c438225a6d350ebee050b3c26b",
+  "whole_raw_inverse_sha256": "649b372aaebb1e82dfa7418f7087e697a0654b85ce21b0c1c2f97d68baf89a8a",
+  "static_changed2_sha256": "7c8d85bb27a768e204a30059e2fc893938a0f66d962fbbbd77dc8346694058a8",
+  "selectors_sha256": "93e4539ed0d08e14eb756013bd26a6303445d36cfe9340309a60ccbaa337ba71",
+  "refinement": "Same R2 key control additionally requires exact tuple/exact InstrumentKey before len/set iteration on nominated parts; same genuine-case negative test asserts zero donor len/iteration; no extra test case/source/state/authority",
+  "still_OPEN": [
+    "Core original owner check access UNKNOWN",
+    "OwnedSeries observation timestamp UNKNOWN",
+    "venue/network/private state facts UNKNOWN",
+    "Genuine ALL-registered multi-key positive coverage OPEN",
+    "Seven authored tests unrun; Mypy/runtime/integrated review OPEN",
+    "Core OMS/admin native route and financial producer separate OPEN"
+  ],
+  "unchanged_service_50843_and_test_23bce4": true,
+  "original_lower_RAW": "5f4b inputs / 56c8 RuntimeInputs / 0d65 collector test retained",
+  "no_original_method_moves": true,
+  "no_product_source_edits": true,
+  "no_mypy_runtime": true,
+  "phase5_closed": false
+}

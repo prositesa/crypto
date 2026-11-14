@@ -1,0 +1,210 @@
+--- r3/src/trader/sys/service/paper_inputs.py
++++ r4/src/trader/sys/service/paper_inputs.py
+@@ -10,7 +10,8 @@
+ import asyncio
+ from contextvars import ContextVar
+ from dataclasses import dataclass
+-from types import FunctionType
++from functools import wraps
++from types import FunctionType, MappingProxyType
+ from typing import TYPE_CHECKING, NoReturn, cast
+ 
+ from trader.admin.ctl import market_source
+@@ -50,7 +51,8 @@
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Callable, Mapping
++    from collections.abc import Callable, Coroutine, Mapping
++    from typing import Any
+ 
+     from trader.admin.ctl.market_source import _ContractSourceContext
+     from trader.config.settings import Settings
+@@ -352,7 +354,7 @@
+ 
+ 
+ _ORIGINAL_READ = vars(RiskCollector)["_read"]
+-_ORIGINAL_COLLECT = vars(RiskCollector)["collect"]
++_ORIGINAL_COLLECT = vars(RiskCollector)["_collect"]
+ 
+ 
+ class _RefreshingCollector(RiskCollector):
+@@ -378,6 +380,111 @@
+                 ports.depths.reset(depth_token)
+         finally:
+             ports.accounts.reset(account_token)
++
++
++def _preserve_native_collection(
++    operation: Callable[
++        [NativePaperInputs, TradeIntent, AdmissionStamp], Coroutine[Any, Any, PreviewPacket]
++    ],
++) -> Callable[[NativePaperInputs, TradeIntent, AdmissionStamp], Coroutine[Any, Any, PreviewPacket]]:
++    """Authenticate only this scope and the original collector before classification.
++
++    Entry-only ports are checked by _read after the original reduction branch.
++    Their unavailability or replacement cannot close an existing reduction.
++    """
++    original = _ORIGINAL_COLLECT
++    collector_kind, collector_base = _RefreshingCollector, RiskCollector
++    collector_mro = collector_kind.__mro__
++    storage = vars(collector_base)["__dict__"]
++    absent = object()
++    mandatory = ("_capture_native_paper", "_reduction_moment")
++    dispatcher = vars(collector_kind)["_read"]
++    core_slots = tuple(
++        (kind, name, vars(kind).get(name, absent))
++        for kind in (collector_kind, collector_base)
++        for name in (*mandatory, "_read", "__getattribute__", "__getattr__")
++    )
++    home = original.__globals__
++    core_bindings = tuple(
++        (home, name, home[name])
++        for name in ("classify_effect", "_inputs", "reservation_views", "_require", "venue_of")
++    )
++    functions = (
++        original,
++        operation,
++        dispatcher,
++        *(vars(collector_base)[name] for name in mandatory),
++        *(fn for _, _, fn in core_bindings),
++    )
++    if any(type(fn) is not FunctionType for fn in functions):
++        raise CollectorUnavailable("PAPER_INPUTS_ORIGINAL_COLLECT_REQUIRED")
++    roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++    # Borrow the Runtime producer's already-issued storage metadata at defining
++    # completion. No nominated callback or entry graph is read before classify.
++    runtime_metadata = vars(paper_runtime)["_NATIVE_PAPER_PREPARATION_METADATA"]
++    _RuntimeMetadata.check(runtime_metadata)
++    runtime_kind, runtime_storage = runtime_metadata.runtime.cls, runtime_metadata.storage
++    namespace = globals()
++
++    @wraps(operation)
++    async def collect(
++        owner: NativePaperInputs, intent: TradeIntent, expected: AdmissionStamp
++    ) -> PreviewPacket:
++        if (
++            type(owner) is not NativePaperInputs
++            or namespace.get("_ORIGINAL_COLLECT") is not original
++            or any(scope.get(name) is not fn for scope, name, fn in core_bindings)
++            or any(vars(kind).get(name, absent) is not value for kind, name, value in core_slots)
++            or any(
++                fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not cells
++                or len(fn.__closure__ or ()) != len(values)
++                or any(
++                    cell.cell_contents is not value
++                    for cell, value in zip(fn.__closure__ or (), values, strict=True)
++                )
++                or fn.__defaults__ is not defaults
++                or fn.__kwdefaults__ is not keywords
++                for fn, code, home, cells, values, defaults, keywords in roles
++            )
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_ORIGINAL_COLLECT_REQUIRED")
++        collector = object.__getattribute__(owner, "collector")
++        parts = object.__getattribute__(owner, "parts")
++        if type(collector) is not collector_kind or collector_kind.__mro__ != collector_mro:
++            raise CollectorUnavailable("PAPER_INPUTS_ORIGINAL_COLLECT_REQUIRED")
++        fields = storage.__get__(collector, collector_base)
++        if (
++            vars(paper_runtime).get("_NATIVE_PAPER_PREPARATION_METADATA") is not runtime_metadata
++            or vars(paper_runtime).get("NativePaperRuntime") is not runtime_kind
++            or type(parts.runtime) is not runtime_kind
++            or vars(runtime_kind).get("__dict__") is not runtime_storage
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_ORIGINAL_COLLECT_REQUIRED")
++        runtime_fields = runtime_storage.__get__(parts.runtime, runtime_kind)
++        if (
++            any(name in fields for name in (*mandatory, "_read"))
++            or type(fields.get("_venues")) is not MappingProxyType
++            or fields.get("_native_paper_reader") is not None
++            or fields.get("_repository") is not runtime_fields.get("repository")
++            or fields.get("_repository") is not runtime_fields.get("_startup_result")
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_ORIGINAL_COLLECT_REQUIRED")
++        return cast("PreviewPacket", await operation(owner, intent, expected))
++
++    return collect
+ 
+ 
+ class NativePaperInputs:
+@@ -435,8 +542,8 @@
+         )
+         self.risk = RiskEngine(repository, self, release_sha256=risk_release_sha256())
+ 
++    @_preserve_native_collection
+     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+-        _check_definition()
+         if self._closed or asyncio.get_running_loop() is not self.loop:
+             raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
+         caller = asyncio.current_task()
+@@ -445,7 +552,10 @@
+         scope: asyncio.Future[None] = self.loop.create_future()
+         self._pending[scope] = caller
+         try:
+-            return cast("PreviewPacket", await _ORIGINAL_COLLECT(self.collector, intent, expected))
++            return cast(
++                "PreviewPacket",
++                await _ORIGINAL_COLLECT(self.collector, intent, expected, offline_guard=None),
++            )
+         finally:
+             self._pending.pop(scope)
+             scope.set_result(None)
+@@ -530,7 +640,7 @@
+             )
+             or any(
+                 fn.__code__ is not code
+-                or fn.__globals__ is home
++                or fn.__globals__ is not home
+                 or fn.__closure__ is not cells
+                 or fn.__defaults__ is not defaults
+                 or fn.__kwdefaults__ is not keywords
+--- r3/tests/unit/service/test_native_paper_inputs.py
++++ r4/tests/unit/service/test_native_paper_inputs.py
+@@ -16,6 +16,7 @@
+ from tests.unit.binance_read.rig import loopback_rig
+ from tests.unit.ctl import test_market_loopback_hub as peer
+ from tests.unit.marketdata.support import run_async
++from tests.unit.risk.engine_support import entry_case, on_book
+ from tests.unit.risk.support import TRADE_ID, make_intent
+ from tests.unit.service import test_native_paper_service as service_cases
+ from tests.unit.service.test_native_paper_financial_source import actual_core
+@@ -194,7 +195,7 @@
+     run_async(scenario())
+ 
+ 
+-def test_real_factory_refuses_changed_new_callback_before_any_read_and_restores(
++def test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     async def scenario() -> None:
+@@ -220,8 +221,14 @@
+                         CollectorUnavailable, match="PAPER_INPUTS_ORIGINAL_DEFINITION_REQUIRED"
+                     ),
+                 ):
+-                    await preview.collect(_closing_intent(), snapshot.stamp)
+-                assert calls == rows == []
++                    await preview.collect(on_book(entry_case(), RiskBook.PAPER)[0], snapshot.stamp)
++                assert calls == []
++                assert rows == [RiskCollector._capture_native_paper.__code__]
++                with _count_original_reads() as reduction_rows:
++                    reduced = await preview.collect(_closing_intent(), snapshot.stamp)
++                assert reduced.policy is None
++                assert reduction_rows == [RiskCollector._capture_native_paper.__code__]
++                assert calls == []
+             finally:
+                 monkeypatch.setattr(paper_inputs._NativePorts, "refresh", original)
+             packet = await preview.collect(_closing_intent(), snapshot.stamp)

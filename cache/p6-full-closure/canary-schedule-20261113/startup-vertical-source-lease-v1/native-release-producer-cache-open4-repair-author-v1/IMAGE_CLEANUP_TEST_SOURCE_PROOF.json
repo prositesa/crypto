@@ -1,0 +1,59 @@
+{
+  "at_utc": "2026-11-14T11:12:16.728231+00:00",
+  "author": "/root/p6_disable_role_review/cache_image_identity",
+  "status": "AUTHOR_ONEFILE_TEST_QUALIFICATION_FROZEN_SOURCE_ONLY",
+  "root_claim_sha256": "52115ba5fc5e963f3472b6bd57f0399240fd1f89c218a86b544fc09374cabeb6",
+  "parent_author_claim_sha256": "c6b6750db201af66cf2c8a1ebd80bc27932563ccc2aa676542d7304cd2517cc8",
+  "subclaim_sha256": "ba59b90db892ed783338d98ac1bb96af755a9e4d2cc121255c9e2e8ac485f479",
+  "scope": "tests/unit/deploy/test_image_supervisor.py",
+  "before_sha256": "bf5891abb29816b9bf7fa2371f1ecf8dcd44ee6f5fa8701dab265ef2d4d6aeb0",
+  "after_sha256": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+  "prior_bodies_held_except_owned_new3": 45,
+  "original_physical_bodies_byte_ast_held": 33,
+  "original_physical_sha256": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+  "wholemodule_finite_inverse": true,
+  "changed_new_control_bodies": [
+    "test_release_interpreter_validation_primary_survives_all_independent_real_handle_closes",
+    "test_release_public_file_retains_actual_validation_primary_when_its_close_also_fails",
+    "test_release_public_root_owned_file_cleanup_only_failure_never_returns_read_success"
+  ],
+  "source_guard_control_held_byte_ast": true,
+  "selectors_cases": {
+    "tests/unit/deploy/test_image_supervisor.py::test_release_interpreter_validation_primary_survives_all_independent_real_handle_closes": 3,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_public_file_retains_actual_validation_primary_when_its_close_also_fails": 1,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_public_root_owned_file_cleanup_only_failure_never_returns_read_success": 1,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_image_checks_original_kernel_proof_helpers_before_first_identity_dispatch": 4
+  },
+  "control_functions": 4,
+  "literal_cases": 9,
+  "additional_helper": "_release_assert_actual_test_close actual retained close followed by genuine fstat EBADF assertion; no fake close success",
+  "improvements": [
+    "Capture actual sys.exception() before any retirement-check exception, assert caught primary object identity unchanged",
+    "Every os.close attempt recorded before fstat, so retries cannot hide behind EBADF before counter increment",
+    "Retained real close executes exactly once, then actual fstat must raise EBADF before selected injected secondary",
+    "Public genuine read positive precedes cleanup-only fault; primary-free cleanup must fail, then restoration returns identical actual bytes",
+    "Actual public wrong-mode validation baseline precedes secondary close fault; exact primary object and secondary metadata identity retained",
+    "Real ordinary-owned venv/bin/python reaches native deploy-UID validation refusal; each selected actual handle close faults independently, all3 distinct handles attempted once, outer candidate remains valid, restoration repeats honest role refusal",
+    "Kernel proof helper namespace/same-code four cases remain unchanged closure-free donor, expected source refusal before callback, no fake deploy1003/Root/PASS"
+  ],
+  "source_only_qualifier": "These are authored source controls. No product imports/tests/native execution occurred; public/temporary mechanics assertions remain runtimeUNRUN. No production source reviewed/edited or native gate/phase acceptance claimed.",
+  "static_result": "AST/compile/literal selectors/no reserved request PASS; configured original logical Ruff+format PASS. Mypy NOT run by this child; parent owns coherent all8 after source freeze.",
+  "static_evidence": {
+    "IMAGE_CLEANUP_TEST_STATIC_FIRST.json": "3640d26aec7057506339cc40c08b43a65f10d17eced4f473bb065e3322cdbefa",
+    "IMAGE_CLEANUP_TEST_STATIC_SECOND.json": "74d4e05400c77fdc785480d4863312cc980b6170921101b950e0ab170cf2b649",
+    "IMAGE_CLEANUP_TEST_STATIC_THIRD.json": "5513dff56a0ce52567ebabefd0f59b29f0e7daae1646fa17d2983a966d0cd8a0"
+  },
+  "retained_reds": [
+    "Root ALL8_MYPY_FIRST RED4 retained: removed only two new redundant ImageError/OSError is-not assertions, exact actual primary/secondary identity assertions remain",
+    "Child Ruff RED PT017 then PT011 retained; changed actual retired-fd witness to pytest.raises(OSError, exact EBADF errno match), no guard/noqa waiver or original test assertion change"
+  ],
+  "no_changes": [
+    "Physical source9",
+    "Parent production candidate3",
+    "Other candidate source8",
+    "Git/HF/main",
+    "Pytest/runtime/RootUID/process/SSH/Docker/build/network",
+    "Protected bootstrap/credentials/vault/private Root metadata"
+  ],
+  "handoff": "Frozen one-file custody returned to parent; no further edit without explicit release"
+}

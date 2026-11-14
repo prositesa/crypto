@@ -1,0 +1,544 @@
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -2777,10 +2777,15 @@
+         return _release_answer(key, "PENDING", "OWNED_CHILD_PENDING", None)
+ 
+     def _release_tick(self, now: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/pipe/reap lifecycle.
++        run = self._release_run
++        if run is not None and run.reaped:
++            if _RELEASE_RETIRE[0].__code__ is not _RELEASE_RETIRE[1]:
++                raise SupervisorError("release retirement source refused")
++            _RELEASE_RETIRE[0](self, run)
++            return
+         if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
+             raise SupervisorError("release declaring source refused")
+         _RELEASE_GUARD[0]()
+-        run = self._release_run
+         if run is None:
+             return
+         if now < run.previous:
+@@ -2833,43 +2838,156 @@
+         del children
+         # UID is native /proc metadata of our held, unreaped exact birth, never frame DATA.
+         view = _ProcCensus()
++        view_primary: BaseException | None = None
+         try:
+             birth, uids = _source_process(view, group.pid)
++        except BaseException as failure:
++            view_primary = failure
++            raise
+         finally:
+-            view.close()
++            descriptor = view.fd
++            try:
++                view.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                run.failed = True
++                run.retirement_unknown["terminal proc view"] = descriptor
++                run.retirement_errors.append(("terminal proc view", failure))
++                if view_primary is None:
++                    view_primary = failure
++                elif view_primary is not failure:
++                    view_primary.add_note("release secondary cleanup failure: terminal proc view")
++                vars(view_primary)["release_cleanup_errors"] = tuple(run.retirement_errors)
++                run.retirement_primary = view_primary
++                raise view_primary from None
+         if birth[0] != os.getpid() or birth[3] != group.start:
+             run.failed = True
+         pid = group.pid
+         _, wait_status = os.waitpid(pid, 0)
+-        group.consumed(pid)
+-        group.close()
+-        # A closed pipe is part of the result, not a successful JSON prefix.
+-        if child is not None:
+-            if not run.eof:
+-                for _ in range(4):
+-                    part = os.read(child.log_fd, READ_BYTES)
+-                    if not part:
+-                        run.eof = True
+-                        break
+-                    if len(run.pending) + len(part) <= _RELEASE_OUTPUT:
+-                        run.pending.extend(part)
++        # Native reap permanently retires numeric authority BEFORE fallible IO cleanup.
++        run.reaped, run.wait_status, run.uids = True, wait_status, uids
++        try:
++            group.consumed(pid)
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++            run.failed = True
++            run.retirement_primary = failure
++            run.retirement_errors.append(("leader consumed", failure))
++        finally:
++            group.pid, group.bound = None, False
++        if _RELEASE_RETIRE[0].__code__ is not _RELEASE_RETIRE[1]:
++            raise SupervisorError("release retirement source refused")
++        _RELEASE_RETIRE[0](self, run)
++
++    def _release_retire(self, run: _ReleaseRun) -> None:  # noqa: C901, PLR0912, PLR0915 -- Finite original source and owned resource lifecycle.
++        if not run.reaped or self._release_run is not run:
++            raise SupervisorError("release retirement stage refused")
++        if run.retirement_started:
++            # Unknown close debt is never retried against a possibly reused numeric FD.
++            if run.retirement_primary is not None:
++                raise run.retirement_primary
++            raise SupervisorError("release cleanup unconfirmed")
++        run.retirement_started = True
++        primary = run.retirement_primary
++
++        def failed(phase: str, failure: BaseException) -> None:
++            nonlocal primary
++            run.failed = True
++            run.retirement_errors.append((phase, failure))
++            if primary is None:
++                primary = failure
++            vars(primary).setdefault("release_cleanup_primary_phase", phase)
++            if primary is not failure:
++                primary.add_note("release secondary cleanup failure: " + phase)
++                previous = vars(primary).get("release_cleanup_errors", ())
++                if type(previous) is not tuple:
++                    previous = ()
++                vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
++            run.retirement_primary = primary
++
++        try:
++            if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
++                raise SupervisorError("release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++            _RELEASE_GUARD[0]()
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++            failed("retirement source", failure)
++        descriptor = run.group.pidfd
++        run.retirement_unknown["group pidfd"] = -1 if descriptor is None else descriptor
++        try:
++            run.group.close()
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++            failed("group pidfd", failure)
++        else:
++            del run.retirement_unknown["group pidfd"]
++        child = run.child
++        if child is None:
++            run.failed = True
++        else:
++            if child.log_fd >= 0 and not run.eof:
++                try:
++                    for _ in range(4):
++                        part = os.read(child.log_fd, READ_BYTES)
++                        if not part:
++                            run.eof = True
++                            break
++                        if len(run.pending) + len(part) <= _RELEASE_OUTPUT:
++                            run.pending.extend(part)
++                        else:
++                            run.failed = True
++                except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                    failed("log drain", failure)
++            descriptor, child.log_fd = child.log_fd, -1
++            if descriptor >= 0:
++                run.retirement_unknown["log fd"] = descriptor
++                try:
++                    os.close(descriptor)
++                except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                    failed("log fd", failure)
++                else:
++                    del run.retirement_unknown["log fd"]
++            for name in ("ready_fd", "pid_fd"):
++                descriptor = getattr(child, name)
++                setattr(child, name, None)
++                if descriptor is not None:
++                    run.retirement_unknown[name] = descriptor
++                    try:
++                        os.close(descriptor)
++                    except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                        failed(name, failure)
+                     else:
+-                        run.failed = True
+-            os.close(child.log_fd)
+-            _close_child_channels(child)
+-        else:
+-            run.failed = True
+-        if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
+-            raise SupervisorError("release declaring source refused")
+-        _RELEASE_GUARD[0]()
+-        if run.executable_fd >= 0:
++                        del run.retirement_unknown[name]
++        descriptor, run.executable_fd = run.executable_fd, -1
++        if descriptor >= 0:
+             try:
+-                if _release_file_identity(os.fstat(run.executable_fd)) != run.executable_identity:
++                if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
++                    raise SupervisorError("release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++                _RELEASE_GUARD[0]()
++                if _release_file_identity(os.fstat(descriptor)) != run.executable_identity:
+                     run.failed = True
+-            finally:
+-                os.close(run.executable_fd)
+-                run.executable_fd = -1
+-        result = _release_finish(run, uids, os.waitstatus_to_exitcode(wait_status))
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                failed("executable identity", failure)
++            run.retirement_unknown["executable fd"] = descriptor
++            try:
++                os.close(descriptor)
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                failed("executable fd", failure)
++            else:
++                del run.retirement_unknown["executable fd"]
++        try:
++            if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
++                raise SupervisorError("release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++            _RELEASE_GUARD[0]()
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++            failed("final source", failure)
++        if primary is not None:
++            raise primary
++        if run.uids is None or run.wait_status is None:
++            missing = SupervisorError("release native result unavailable")
++            failed("native result", missing)
++            raise missing
++        try:
++            result = _release_finish(run, run.uids, os.waitstatus_to_exitcode(run.wait_status))
++        except BaseException as failure:
++            failed("result construction", failure)
++            raise
+         self._release_result = result
+         self._release_run = None
+ 
+@@ -3655,9 +3773,11 @@
+         self._helper_group = None
+ 
+     def _reap(self, now: int) -> None:
+-        if self._release_run is not None:
++        release = self._release_run
++        if release is not None and not release.reaped:
+             self._release_tick(now)
+-            if self._release_run is not None:
++            current_release = self._release_run
++            if current_release is not None and not current_release.reaped:
+                 migration = self._source_migration
+                 if migration is not None and migration.groups:
+                     migration.reap(now)
+@@ -4056,40 +4176,97 @@
+                 ) from None
+             raise
+ 
+-    def _abort(self) -> None:
+-        self._abort_release()
+-        self._installation_invalidate(self.clock.mono_ns())
++    def _abort(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- Independent original owners retain first failure and held anchors.
++        primary: BaseException | None = None
++
++        def failed(phase: str, failure: BaseException) -> None:
++            nonlocal primary
++            if primary is None:
++                primary = failure
++            vars(primary).setdefault("release_cleanup_primary_phase", phase)
++            if primary is not failure:
++                primary.add_note("supervisor secondary cleanup failure: " + phase)
++                previous = vars(primary).get("release_cleanup_errors", ())
++                if type(previous) is not tuple:
++                    previous = ()
++                vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
++
++        try:
++            self._abort_release()
++        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
++            failed("release", failure)
++        try:
++            self._installation_invalidate(self.clock.mono_ns())
++        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
++            failed("installation invalidate", failure)
+         if self._helper_barrier is not None:
+-            self._helper_barrier.close()
+-            self._helper_barrier = None
+-        self._abort_helper_group()
+-        self._abort_source_before_generic()
+-        while _descendants(os.getpid()):
+-            _signal_descendants(signal.SIGKILL)
+             try:
+-                pid, status = os.waitpid(-1, 0)
+-                operation = self._installation_run
+-                if operation is not None:
+-                    if pid == operation.child.pid:
+-                        operation.wait_status = status
+-                    descriptor = operation.descendants.pop(pid, None)
+-                    if descriptor is not None:
+-                        os.close(descriptor)
+-            except ChildProcessError:
+-                break
+-        for row in self.services.values():
+-            self._close_log(row)
+-            if row.child is not None:
+-                _close_child_channels(row.child)
+-            row.child = None
+-            row.state = State.STOPPED
+-        operation = self._installation_run
+-        if operation is not None:
+-            if operation.wait_status is None or operation.descendants:
+-                raise SupervisorError("installation cleanup unconfirmed")
+-            os.close(operation.child.log_fd)
+-            _close_child_channels(operation.child)
+-            self._installation_run = None
++                self._helper_barrier.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the original owner and unconfirmed cleanup debt.
++                failed("helper barrier", failure)
++            else:
++                self._helper_barrier = None
++        try:
++            self._abort_helper_group()
++        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
++            failed("helper group", failure)
++        try:
++            self._abort_source_before_generic()
++        except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
++            failed("source migration", failure)
++        release = self._release_run
++        anchored = (
++            (release is not None and not release.reaped)
++            or self._helper_group is not None
++            or (self._source_migration is not None and not self._source_migration.can_close())
++        )
++        reaped = False
++        try:
++            if anchored:
++                # Known original children progress without giving held anchors to waitpid(-1).
++                _signal_descendants(signal.SIGKILL)
++                self._reap_known_children(self.clock.mono_ns(), set(_native_children()))
++                raise SupervisorError("owned cleanup anchor retained")  # noqa: TRY301 -- Retain the original cleanup boundary and primary.
++            while _descendants(os.getpid()):
++                _signal_descendants(signal.SIGKILL)
++                try:
++                    pid, status = os.waitpid(-1, 0)
++                    operation = self._installation_run
++                    if operation is not None:
++                        if pid == operation.child.pid:
++                            operation.wait_status = status
++                        descriptor = operation.descendants.pop(pid, None)
++                        if descriptor is not None:
++                            os.close(descriptor)
++                except ChildProcessError:
++                    break
++            reaped = True
++        except BaseException as failure:  # noqa: BLE001 -- Unconfirmed process retirement never clears the original child owner.
++            failed("original child reap", failure)
++        if reaped:
++            for row in self.services.values():
++                try:
++                    # Retain the original owner state if either IO operation refuses.
++                    self._close_log(row)
++                    if row.child is not None:
++                        _close_child_channels(row.child)
++                    row.child = None
++                    row.state = State.STOPPED
++                except BaseException as failure:  # noqa: BLE001 -- Another original service owner is independent and still gets its attempt.
++                    failed("application IO", failure)
++            operation = self._installation_run
++            if operation is not None:
++                try:
++                    # Original installation owner/cleanup body and refusal remain unchanged.
++                    if operation.wait_status is None or operation.descendants:
++                        raise SupervisorError("installation cleanup unconfirmed")  # noqa: TRY301 -- Preserve original installation refusal before clearing ownership.
++                    os.close(operation.child.log_fd)
++                    _close_child_channels(operation.child)
++                    self._installation_run = None
++                except BaseException as failure:  # noqa: BLE001 -- Preserve original owner/debt and the first failure.
++                    failed("installation IO", failure)
++        if primary is not None:
++            raise primary
+ 
+     def _state_owner(self) -> int:
+         if self._maintenance:
+@@ -4121,7 +4298,7 @@
+         elif isinstance(data, _SourceRun) and self._source_migration is not None:
+             self._source_migration.drain()
+ 
+-    def serve(self) -> None:
++    def serve(self) -> None:  # noqa: PLR0912, C901 -- Finite original source and owned resource lifecycle.
+         """Run after hardened intake; only return once managed children are reaped."""
+         harden_root()
+         self._require_directory_custody()
+@@ -4136,6 +4313,20 @@
+         previous = {}
+         for number in (signal.SIGTERM, signal.SIGINT, signal.SIGQUIT):
+             previous[number] = signal.signal(number, self._on_signal)
++        primary: BaseException | None = None
++
++        def failed(phase: str, failure: BaseException) -> None:
++            nonlocal primary
++            if primary is None:
++                primary = failure
++            vars(primary).setdefault("release_cleanup_primary_phase", phase)
++            if primary is not failure:
++                primary.add_note("supervisor secondary cleanup failure: " + phase)
++                previous = vars(primary).get("release_cleanup_errors", ())
++                if type(previous) is not tuple:
++                    previous = ()
++                vars(primary)["release_cleanup_errors"] = (*previous, (phase, failure))
++
+         try:
+             while True:
+                 self.tick()
+@@ -4154,6 +4345,8 @@
+                         return
+                 for key, _ in self.selector.select(timeout=1):
+                     self._dispatch_event(key.data)
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++            primary = failure
+         finally:
+             try:
+                 if (
+@@ -4163,15 +4356,44 @@
+                     or self._release_run is not None
+                 ):
+                     self._abort()
+-            finally:
+-                for number, handler in previous.items():
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                failed("abort", failure)
++            for number, handler in previous.items():
++                try:
+                     signal.signal(number, handler)
++                except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                    failed("signal restore", failure)
++            try:
+                 self._close_finished_resources()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                failed("finished resources", failure)
++            if primary is not None:
++                raise primary
+ 
+     def _close_finished_resources(self) -> None:
+-        if self._helper_group is None and self._release_run is None:
+-            self.logs.close()
+-            self.keys.close()
++        release = self._release_run
++        if self._helper_group is None and (release is None or release.reaped):
++            primary: BaseException | None = None
++            try:
++                self.logs.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                primary = failure
++            try:
++                self.keys.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                if primary is None:
++                    primary = failure
++                elif primary is not failure:
++                    primary.add_note("supervisor secondary cleanup failure: key payload")
++                    previous_errors = vars(primary).get("release_cleanup_errors", ())
++                    if type(previous_errors) is not tuple:
++                        previous_errors = ()
++                    vars(primary)["release_cleanup_errors"] = (
++                        *previous_errors,
++                        ("key payload", failure),
++                    )
++            if primary is not None:
++                raise primary
+ 
+     def _on_signal(self, number: int, frame: object) -> None:
+         del number, frame
+@@ -4451,6 +4673,13 @@
+     previous: int = 0
+     executable_fd: int = -1
+     executable_identity: tuple[int, ...] | None = None
++    reaped: bool = False
++    wait_status: int | None = None
++    uids: tuple[int, ...] | None = None
++    retirement_started: bool = False
++    retirement_primary: BaseException | None = None
++    retirement_errors: list[tuple[str, BaseException]] = field(default_factory=list)
++    retirement_unknown: dict[str, int] = field(default_factory=dict)
+ 
+     def __post_init__(self) -> None:
+         self.previous = self.started
+@@ -4596,7 +4825,7 @@
+     )
+ 
+ 
+-def _release_exec_probe(run: _ReleaseRun) -> None:  # noqa: PLR0911 -- Closed native transition/unknown/refusal paths never invent a witness.
++def _release_exec_probe(run: _ReleaseRun) -> None:  # noqa: PLR0911, PLR0912, C901, PLR0915 -- Closed native transition/unknown/refusal paths never invent a witness.
+     """Known owned PID only: bind the physically executed file before the native waiter reaps."""
+     if _RELEASE_GUARD[0].__code__ is not _RELEASE_GUARD[1]:
+         raise SupervisorError("release declaring source refused")
+@@ -4623,6 +4852,7 @@
+         return
+     view = _ProcCensus()
+     descriptor = -1
++    primary: BaseException | None = None
+     try:
+         before, uids = _source_process(view, run.group.pid)
+         if uids != (CORE_UID,) * 4:
+@@ -4646,12 +4876,49 @@
+         view.check()
+         run.executable_identity = actual
+         run.executable_fd, descriptor = descriptor, -1
+-    except OSError:
++    except OSError as failure:
++        primary = failure
+         return  # A process too fast to observe never becomes a fabricated executable witness.
++    except BaseException as failure:
++        primary = failure
++        raise
+     finally:
++        cleanup_failed = False
+         if descriptor >= 0:
+-            os.close(descriptor)
+-        view.close()
++            run.retirement_unknown["probe executable fd"] = descriptor
++            try:
++                os.close(descriptor)
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                cleanup_failed = True
++                run.retirement_errors.append(("probe executable fd", failure))
++                if primary is None:
++                    primary = failure
++                elif primary is not failure:
++                    primary.add_note("release secondary cleanup failure: probe executable fd")
++            else:
++                del run.retirement_unknown["probe executable fd"]
++        run.retirement_unknown["probe proc view"] = view.fd
++        try:
++            view.close()
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++            cleanup_failed = True
++            run.retirement_errors.append(("probe proc view", failure))
++            if primary is None:
++                primary = failure
++            elif primary is not failure:
++                primary.add_note("release secondary cleanup failure: probe proc view")
++        else:
++            del run.retirement_unknown["probe proc view"]
++        if cleanup_failed:
++            run.failed = True
++            if primary is None:
++                primary = SupervisorError("release probe cleanup unconfirmed")
++            previous_errors = vars(primary).get("release_cleanup_errors", ())
++            if type(previous_errors) is not tuple:
++                previous_errors = ()
++            vars(primary)["release_cleanup_errors"] = previous_errors + tuple(run.retirement_errors)
++            run.retirement_primary = primary
++            raise primary
+ 
+ 
+ def _release_source_check() -> None:
+@@ -4682,6 +4949,7 @@
+                 "bind_release_channel",
+                 "_release_request",
+                 "_release_tick",
++                "_release_retire",
+                 "_abort_release",
+                 "_release_owned",
+             ),
+@@ -4699,12 +4967,15 @@
+         "_release_finish",
+         "_release_selfcheck_argv",
+         "_release_argv_hash",
++        "_release_file_identity",
++        "_release_exec_probe",
+         "_object",
+         "_fork_exec",
+         "_source_process",
+     )
+ )
+ 
++_RELEASE_RETIRE = (Supervisor._release_retire, Supervisor._release_retire.__code__)  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+ _RELEASE_GUARD = (_release_source_check, _release_source_check.__code__)
+ 
+ if __name__ == "__main__":

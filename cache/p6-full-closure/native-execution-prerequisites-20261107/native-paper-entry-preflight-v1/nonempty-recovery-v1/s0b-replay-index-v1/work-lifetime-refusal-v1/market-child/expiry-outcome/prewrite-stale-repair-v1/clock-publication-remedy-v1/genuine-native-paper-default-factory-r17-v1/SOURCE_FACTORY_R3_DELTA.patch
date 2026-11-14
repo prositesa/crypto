@@ -1,0 +1,46 @@
+--- r2/src/trader/sys/service/paper_inputs.py
++++ r3/src/trader/sys/service/paper_inputs.py
+@@ -120,6 +120,8 @@
+         raw.get("_settings") is not parts.settings
+         or raw.get("_open_policy") is not parts.policy
+         or object.__getattribute__(parts.quotes, "_source") is not parts.market
++        or type(parts.keys) is not tuple
++        or any(type(key) is not InstrumentKey for key in parts.keys)
+         or len(parts.keys) != len(set(parts.keys))
+         or set(parts.keys) != {row.profile.key for row in parts.policy.instruments}
+     ):
+--- r2/tests/unit/service/test_native_paper_inputs.py
++++ r3/tests/unit/service/test_native_paper_inputs.py
+@@ -6,6 +6,7 @@
+ import sys
+ import threading
+ from contextlib import asynccontextmanager, contextmanager
++from dataclasses import replace
+ from types import FunctionType
+ from typing import TYPE_CHECKING, cast
+ 
+@@ -387,5 +388,22 @@
+                 await preview.ports.refresh((service_cases.BTC, second))
+             assert rows == [paper_inputs._NativePorts.refresh.__code__]
+             assert preview.parts.quotes._cache == {}
+-
+-    run_async(scenario())
++            calls: list[str] = []
++
++            class DonorKeys:
++                def __iter__(self) -> Iterator[InstrumentKey]:
++                    calls.append("iter")
++                    raise AssertionError("non-tuple keys were iterated")
++
++                def __len__(self) -> int:
++                    calls.append("len")
++                    raise AssertionError("non-tuple key length was read")
++
++            nominated = replace(preview.parts, keys=cast("tuple[InstrumentKey, ...]", DonorKeys()))
++            with pytest.raises(
++                CollectorUnavailable, match="PAPER_INPUTS_SAME_CONFIGURATION_REQUIRED"
++            ):
++                paper_inputs.construct_native_paper_inputs(nominated)
++            assert calls == []
++
++    run_async(scenario())

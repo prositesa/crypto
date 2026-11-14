@@ -1,0 +1,153 @@
+{
+  "status": "PASS_ACTUALSOURCE_AST_ONLY_UNRUN",
+  "source_head": "4404017bd41c32c6cd4f60114810c7853f3f7421",
+  "source_tree": "14d999a5935372d6237f602782d043b6671d2cd5",
+  "selector_entries": 17,
+  "planned_literal_cases": 19,
+  "parts": {
+    "component": 14,
+    "R17_new": 4,
+    "original_failedV2commit": 1
+  },
+  "selector_sha256": "190852ab1b6df58692e2320329a8a96458b6e683c84ba183dd23d94874a4bf33",
+  "rows": [
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_native_cache_refuses_copied_same_hub_and_original_source_callback_donor_before_call",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_cancelled_native_refresh_evicts_previous_cache_and_retires_actual_borrow",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_missing_actual_statistics_evicts_prior_read_without_favorable_fallback",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "slot",
+            "refusal"
+          ],
+          "literal_values": [
+            [
+              "view",
+              "PAPER_HUB_ORIGINAL_READS_REQUIRED"
+            ],
+            [
+              "symbol",
+              "PAPER_READ_DEFINING_ORIGIN_REQUIRED"
+            ],
+            [
+              "verdict",
+              "PAPER_READ_DEFINING_ORIGIN_REQUIRED"
+            ]
+          ],
+          "selected_id": null
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_native_quote_scope_retirement_drains_observer_cancellation",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_native_quote_quiesce_joins_original_scope_before_rethrowing_current_refusal",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_restores",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_runtime_inputs.py::test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores",
+      "physical_source_sha256": "cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "physical_source_sha256": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+      "physical_source_sha256": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "physical_source_sha256": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+      "physical_source_sha256": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+      "physical_source_sha256": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "physical_source_sha256": "df020440593cdeb55666fe68b77a52e856cf13d8726cc75df8fa28da2cd27e03",
+      "literal_cases": 1,
+      "parameters": [
+        {
+          "names": [
+            "mode"
+          ],
+          "literal_values": [
+            "commit",
+            "body_rollback",
+            "budget_cut"
+          ],
+          "selected_id": "commit"
+        }
+      ]
+    }
+  ],
+  "no_reserved_request": true,
+  "runtime": "UNRUN; exactoriginalE2 backed by f27a failure, no ghost/generatedID guess/passclaim"
+}

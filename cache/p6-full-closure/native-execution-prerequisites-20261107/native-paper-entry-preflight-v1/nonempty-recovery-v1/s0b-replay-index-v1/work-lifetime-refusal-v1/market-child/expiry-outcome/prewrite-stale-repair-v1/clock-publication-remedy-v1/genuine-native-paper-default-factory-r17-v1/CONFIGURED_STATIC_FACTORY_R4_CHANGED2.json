@@ -1,0 +1,56 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "safe-fix",
+    "rc": 1,
+    "err": "line-too-long: Line too long (110 > 100)\n   --> src\\trader\\sys\\service\\paper_inputs.py:386:101\n    |\n385 | def _preserve_native_collection(\n386 |     operation: Callable[[NativePaperInputs, TradeIntent, AdmissionStamp], Coroutine[Any, Any, PreviewPacket]],\n    |                                                                                                     ^^^^^^^^^^\n387 | ) -> Callable[[NativePaperInputs, TradeIntent, AdmissionStamp], Coroutine[Any, Any, PreviewPacket]]:\n388 |     \"\"\"Authenticate only this scope and the original collector before classification.\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> src\\trader\\sys\\service\\paper_inputs.py:398:101\n    |\n396 |     roles = tuple(\n397 |         (fn, fn.__code__, fn.__globals__, fn.__closure__,\n398 |          tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)\n    |                                                                                                     ^^^^\n399 |         for fn in (original, operation)\n400 |     )\n    |\n\nline-too-long: Line too long (124 > 100)\n   --> src\\trader\\sys\\service\\paper_inputs.py:412:101\n    |\n410 |             or any(fn.__code__ is not code or fn.__globals__ is not home\n411 |                    or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)\n412 |                    or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^\n413 |                    or fn.__defaults__ is not defaults or fn.__kwdefaults__ is not keywords\n414 |                    for fn, code, home, cells, values, defaults, keywords in roles)\n    |\n\nFound 3 errors.\n"
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "format",
+    "rc": 0,
+    "out": "1 file reformatted\n",
+    "err": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "format --check",
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "safe-fix",
+    "rc": 0,
+    "err": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "format",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "format --check",
+    "rc": 0,
+    "out": "",
+    "err": ""
+  }
+]

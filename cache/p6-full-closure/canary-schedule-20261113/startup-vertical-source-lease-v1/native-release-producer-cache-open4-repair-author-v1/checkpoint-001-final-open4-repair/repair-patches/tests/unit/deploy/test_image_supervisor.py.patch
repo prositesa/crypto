@@ -1,0 +1,209 @@
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -4,6 +4,7 @@
+ 
+ from __future__ import annotations
+ 
++import errno
+ import json
+ import os
+ import select
+@@ -16,6 +17,7 @@
+ import pytest
+ from deploy.router import supervisor as kernel
+ from deploy.router import supervisor_image as image
++from deploy.router import trader_release as native_release
+ from tests.unit.control import support
+ 
+ from trader.sys.control.authority import VoidReason
+@@ -23,7 +25,7 @@
+ from trader_domain import admin_wire
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Sequence
++    from collections.abc import Callable, Sequence
+ 
+ 
+ def test_initial_environment_projection_exact_l6_current_next() -> None:
+@@ -1027,3 +1029,181 @@
+     # This pure decoder test establishes no native freshness or Root/peer witness.
+     assert image._release_live_reply(old, request_id) == (False, 0)
+     assert image._release_live_reply(payload, request_id) == (False, stamp)
++
++
++def test_release_public_root_owned_file_cleanup_only_failure_never_returns_read_success(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    # Public coreutils bytes, actual root-owned ancestry: DATA IO mechanics, no native IMAGE facts.
++    path = Path("/usr/bin/true")
++    healthy = image._release_bytes(path, image.MAX_ENV)
++    assert healthy == path.read_bytes()
++    identity = path.stat()
++    original_close = os.close
++    close_error = OSError("injected public-file close failure after actual retirement")
++    attempts: list[int] = []
++    all_attempts: list[int] = []
++    primaries: list[BaseException | None] = []
++
++    def close_once(descriptor: int) -> None:
++        all_attempts.append(descriptor)
++        info = os.fstat(descriptor)
++        original_primary = sys.exception()
++        _release_assert_actual_test_close(original_close, descriptor)
++        if (info.st_dev, info.st_ino) == (identity.st_dev, identity.st_ino):
++            primaries.append(original_primary)
++            attempts.append(descriptor)
++            raise close_error
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "close", close_once)
++        with pytest.raises(OSError, match="injected public-file close failure") as caught:
++            image._release_bytes(path, image.MAX_ENV)
++    errors = vars(caught.value).get("release_cleanup_errors")
++    assert caught.value is close_error
++    assert primaries == [None]
++    assert len(attempts) == 1
++    assert all_attempts == attempts
++    assert errors == (("release file", attempts[0], close_error),)
++    assert image._release_bytes(path, image.MAX_ENV) == healthy
++
++
++def test_release_public_file_retains_actual_validation_primary_when_its_close_also_fails(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    path = Path("/usr/bin/true")
++    healthy = image._release_bytes(path, image.MAX_ENV)
++    assert path.stat().st_mode & 0o777 != 0o444
++    with pytest.raises(image.ImageError, match="release file refused"):
++        image._release_bytes(path, image.MAX_ENV, mode=0o444)
++    original_close = os.close
++    identity = path.stat()
++    close_error = OSError("injected secondary public-file close failure")
++    primaries: list[BaseException | None] = []
++    attempts: list[int] = []
++    all_attempts: list[int] = []
++
++    def close_once(descriptor: int) -> None:
++        all_attempts.append(descriptor)
++        info = os.fstat(descriptor)
++        original_primary = sys.exception()
++        _release_assert_actual_test_close(original_close, descriptor)
++        if (info.st_dev, info.st_ino) == (identity.st_dev, identity.st_ino):
++            primaries.append(original_primary)
++            attempts.append(descriptor)
++            raise close_error
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "close", close_once)
++        with pytest.raises(image.ImageError, match="release file refused") as caught:
++            image._release_bytes(path, image.MAX_ENV, mode=0o444)
++    errors = vars(caught.value).get("release_cleanup_errors")
++    assert len(primaries) == 1
++    assert caught.value is primaries[0]
++    assert len(attempts) == 1
++    assert all_attempts == attempts
++    assert errors == (("release file", attempts[0], close_error),)
++    assert image._release_bytes(path, image.MAX_ENV) == healthy
++
++
++@pytest.mark.parametrize("fault_name", ["python", "bin", "venv"])
++def test_release_interpreter_validation_primary_survives_all_independent_real_handle_closes(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault_name: str
++) -> None:
++    # Genuine ordinary-UID directories/file, not a fake deploy1003 or Root observation.
++    assert os.geteuid() != image.DEPLOY_UID
++    binary_dir = tmp_path / "venv/bin"
++    binary_dir.mkdir(parents=True, mode=0o700)
++    executable = binary_dir / "python"
++    executable.write_bytes(b"ordinary unit-owned non-native executable DATA")
++    executable.chmod(0o500)
++    paths = {"python": executable, "bin": binary_dir, "venv": binary_dir.parent}
++    identities = {name: (path.stat().st_dev, path.stat().st_ino) for name, path in paths.items()}
++    original_close = os.close
++    close_error = OSError("injected selected owned-handle close failure")
++    attempts: list[tuple[int, int]] = []
++    all_attempts: list[int] = []
++    descriptors: dict[tuple[int, int], int] = {}
++    primaries: list[BaseException | None] = []
++    candidate = native_release.Directory(tmp_path, os.geteuid(), os.getegid())
++    try:
++        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
++            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
++
++        def close_once(descriptor: int) -> None:
++            all_attempts.append(descriptor)
++            info = os.fstat(descriptor)
++            identity = info.st_dev, info.st_ino
++            original_primary = sys.exception()
++            _release_assert_actual_test_close(original_close, descriptor)
++            if identity in identities.values():
++                attempts.append(identity)
++                descriptors[identity] = descriptor
++            if identity == identities[fault_name]:
++                primaries.append(original_primary)
++                raise close_error
++
++        with monkeypatch.context() as patch:
++            patch.setattr(os, "close", close_once)
++            with pytest.raises(image.ImageError, match="candidate interpreter refused") as caught:
++                image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
++        errors = vars(caught.value).get("release_cleanup_errors")
++        candidate.check()
++        assert len(primaries) == 1
++        assert caught.value is primaries[0]
++        assert set(attempts) == set(identities.values())
++        assert len(attempts) == len(identities)
++        assert len(all_attempts) == len(identities)
++        assert len(set(all_attempts)) == len(identities)
++        stage = "candidate executable" if fault_name == "python" else "interpreter directory"
++        assert errors == ((stage, descriptors[identities[fault_name]], close_error),)
++        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
++            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
++    finally:
++        candidate.close()
++
++
++@pytest.mark.parametrize("name", ["_release_file_identity", "_release_exec_probe"])
++@pytest.mark.parametrize("fault", ["namespace", "same_object_code"])
++def test_release_image_checks_original_kernel_proof_helpers_before_first_identity_dispatch(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str, fault: str
++) -> None:
++    # Actual public mechanics reach the declaration fence; healthy DATA is still deploy-UID refused.
++    assert os.geteuid() != image.DEPLOY_UID
++    binary_dir = tmp_path / "venv/bin"
++    binary_dir.mkdir(parents=True, mode=0o700)
++    executable = binary_dir / "python"
++    executable.write_bytes(b"ordinary unit-owned non-native executable DATA")
++    executable.chmod(0o500)
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append(name)
++        raise AssertionError("foreign kernel proof helper executed")
++
++    candidate = native_release.Directory(tmp_path, os.geteuid(), os.getegid())
++    try:
++        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
++            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
++        original = getattr(kernel, name)
++        with monkeypatch.context() as patch:
++            if fault == "namespace":
++                patch.setattr(kernel, name, foreign)
++            else:
++                patch.setattr(original, "__code__", _release_foreign_image_code.__code__)
++            with pytest.raises(kernel.SupervisorError, match="declaring source"):
++                image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
++        candidate.check()
++        assert calls == []
++        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
++            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
++    finally:
++        candidate.close()
++
++
++def _release_assert_actual_test_close(close: Callable[[int], None], descriptor: int) -> None:
++    """Real one-attempt retirement before the selected secondary failure, DATA only."""
++    close(descriptor)
++    with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
++        os.fstat(descriptor)
++    assert retired.value.errno == errno.EBADF

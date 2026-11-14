@@ -1,0 +1,18 @@
+{
+  "receipts": {
+    "NATIVE_EDIT_SCRIPT_FIRST_REFUSAL.json": "8ed45d8fde65a5dcd3503fba4b8eeab27d973919294cde2589505d44ae23931d",
+    "NOQA_STATIC_TOOL_REFUSAL_AND_CORRECTION.json": "f2881ed4e6ea5785cc3fbf76c818d0782a04d1aee74381203fc2e9c9e7721714",
+    "PRODUCTION3_RUFF_FIRST.json": "e04b8e59b2e7a2e0665cb2e6d9f8a3a717592f4190c8c7ee9869e0c92fee1f5d",
+    "CHANGED6_RUFF_FIRST.json": "e7501641cc62bca2239031774d8a09f5edfe1c0e493eb889466bfa8eb924a769",
+    "PRODUCTION3_RUFF_SECOND_BEFORE_STYLE_CORRECTION.json": "fee7de1383db9be2e3994e5b4b8eeaac84702e4a161dd64e18f2ba2785eab01a",
+    "CHANGED6_RUFF_SECOND.json": "0dfdc7b2b047f263c4d691588a4daebc8aeb0e7d986c183b1020ce3eb05113c0",
+    "PRODUCTION3_RUFF_THIRD_BEFORE_STYLE_CORRECTION.json": "b9631a602b31216febdb7e1f9238bd6eaada89807a9d783a62aa0ec4c84caeee",
+    "CHANGED6_RUFF_THIRD.json": "801082f8f0d1630e0e8d41ddc0720db10195eb2eaf1ee8cda8a7b976dba7ecd9",
+    "CHANGED6_RUFF_FINAL.json": "9e36463443439c2200ee5c696db4b80a85c3b54ae682c518c61662be20da6ee4",
+    "ALL8_MYPY_FIRST.json": "b62b444d8649c98d25de0e1157edfc7b2bed92c26bb13bfab2e2126c57e3a733",
+    "ALL8_MYPY_SECOND.json": "8c029d5211b293fd418da62ee9c246633229df2171b4a0282de57c24e339fdd8"
+  },
+  "source_tool_parse_refusals": "Two diagnostic/edit-script SyntaxErrors before execution preserved in tool history; first saved NATIVE_EDIT_SCRIPT_FIRST_REFUSAL. No product source/runtime effect.",
+  "RUF100_error": "Select-only --fix incorrectly removed prior noqa comments in candidate3; historical bad-source bytes and explicit correction preserved. Final every unchanged old definition byte+AST exact. No physical originals changed.",
+  "fail_fast": "Latest Ruff RED2 prevented dependent Mypy/freeze; corrected source2 subsequently PASS and exact final Mypy8 PASS. No shell fall-through acceptance."
+}

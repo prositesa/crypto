@@ -1,0 +1,195 @@
+{
+  "at_utc": "2026-11-14T11:41:20.683852+00:00",
+  "qualification": "TEST_AUTHOR_SOURCE_ONLY_RUNTIME_UNRUN_NOT_INDEPENDENT_REVIEW",
+  "owner": "/root/p6_disable_role_review/cache_image_identity",
+  "source_owner": "/root/p6_safebox_failure",
+  "scope": "tests/unit/dash/test_core_market.py",
+  "before": "ABSENT",
+  "file_sha256": "3769d952edcff86bd5c7154c917bcf3b623c36611508d3ea4a606443ea429cb3",
+  "ast_sha256": "08ac1454e253629f2988769b44277cedc288bb2f4bc75ed85a1a8eb230e47ec1",
+  "frozen_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-core-author-v1\\newtest-child-v1\\frozen\\tests\\unit\\dash\\test_core_market.py",
+  "own_claim_sha256": "a466a41d06e51c1ed504abcdb516bb0e9c2acdcf78c8ff596eea291f65b6f866",
+  "contract_sha256": "c8ed7d174c513f3614195c010a3f554f232073e536e5ddb8ac0164e31554fcc2",
+  "root_claim_sha256": "8d8d3961bb64556e3b9ea9c21b83ec3e65de710c726843dce4c3a8200d1d07ce",
+  "static_final_sha256": "d86e915a0e2218dd448249a5b6020d44e631cc382c25ee7cfb106099ddeddd5b",
+  "tests": {
+    "functions": 15,
+    "cases": 41,
+    "census": [
+      {
+        "function": "test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+        "cases": 9,
+        "parametrize": [
+          {
+            "names": [
+              "symbols"
+            ],
+            "literal_case_count": 9
+          }
+        ]
+      },
+      {
+        "function": "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+        "cases": 3,
+        "parametrize": [
+          {
+            "names": [
+              "action"
+            ],
+            "literal_case_count": 3
+          }
+        ]
+      },
+      {
+        "function": "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+        "cases": 8,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_case_count": 8
+          }
+        ]
+      },
+      {
+        "function": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+        "cases": 3,
+        "parametrize": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_case_count": 3
+          }
+        ]
+      },
+      {
+        "function": "test_changed_current_delegate_during_idle_read_never_dispatches_and_retains_cleanup_debt",
+        "cases": 3,
+        "parametrize": [
+          {
+            "names": [
+              "placement"
+            ],
+            "literal_case_count": 3
+          }
+        ]
+      },
+      {
+        "function": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+        "cases": 5,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_case_count": 5
+          }
+        ]
+      },
+      {
+        "function": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+        "cases": 1,
+        "parametrize": []
+      },
+      {
+        "function": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+        "cases": 2,
+        "parametrize": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_case_count": 2
+          }
+        ]
+      }
+    ],
+    "selectors_sha256": "8c1342d7f5b76fc3f1fbf6b7c166c59cbe9843ee6c7e73c6299297407387f895",
+    "reserved_param_request": "ABSENT_CHECKED_AST"
+  },
+  "checks": {
+    "AST_compile": "PASS_NO_IMPORT_NO_EXEC",
+    "Ruff_configured_original_path": "PASS",
+    "format_configured_original_path": "PASS",
+    "Mypy": "PARENT_COMBINED_PENDING_NO_CHILD_RUN",
+    "runtime": "UNRUN"
+  },
+  "old_scalar_test": {
+    "worktree_sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "child_edits": "NONE",
+    "baseline_qualification": "PARENT_RETAINED_HEALTH198_DEPENDENCY_PROOF_REQUIRED_NOT_CANONICAL_MAIN_COMPARISON"
+  },
+  "source_API_qualification": "FIXED_PUBLIC_CONTRACT_ONLY_PRODUCT6_MUTABLE_WIP_PARENT_MUST_QUALIFY_FINAL_DECLARING_GRAPH_NO_BLESSING",
+  "role_DATA": {
+    "native_uid_read": "actual os.geteuid unchanged",
+    "canonical_graph": "module import captures before portal_case, exact original rows/codes/namespace/closure/cells retained",
+    "only_role_values": "_CORE_UID1001/_PORTAL_UID1002 -> actual tester uid",
+    "only_table_companions": "canonical native rows, cleanup corresponding row identity subset, exact guards table binding",
+    "not_credit": "no production Core1001/Portal1002/Root/native acceptance"
+  },
+  "controls": [
+    "genuine MarketHub/captured catalog decoder -> actual CoreUnix Subscribed then future MarketUpdate",
+    "original scalar read concurrent with idle child, no journal/settings/budget/outbox change",
+    "1..64 strict unique symbol tuple, child exclusivity, fresh child after cleanup",
+    "actual original first-byte suspension profile, bounded idle cancel/channel/parent close and ACK parent-close",
+    "actual Core EOF with no reconnect",
+    "real generated update/ACK framing/correlation/version/sequence/duplicate ACK/loss refusal DATA controls",
+    "original Core queue256 with genuine Hub events and actual DROP_OLDEST_COUNTED loss, delivered sequence still1,2",
+    "one deliberate actual idle5.2s no-heartbeat control and original5s partial-frame deadline harness8s",
+    "actual socket wait_closed then secondary preserves exact consumer primary and failed native cleanup task; no cleanup retry erased by restoring callback",
+    "wire alias/same-function-code/delegating native validator zero foreign calls, real healthy restoration",
+    "post-suspension current class/instance/same-function-code zero foreign calls; source debt inspected before restore"
+  ],
+  "explicit_remaining_debt": [
+    "ALL runtime cases UNRUN; static proof is not test acceptance",
+    "combined strict Mypy and final metadata role companion qualification owned by product author",
+    "actual native Core1001/Portal1002/protected installation and router release acceptance",
+    "HTTP/SSE pairing/auth/revocation/redaction and full Phase6 acceptance",
+    "additional source mutation surfaces e.g. Endpoint.close/closure cells/constructor after wait/getter not exhaustively authored in this bounded file",
+    "no native source guard acceptance, whole-gate GREEN or phase closure credit"
+  ],
+  "historical_failures": [
+    "STATIC_FIRST.json Ruff/format source issues retained",
+    "STATIC_SECOND.json regex/raises source style refusals retained",
+    "STATIC_THIRD.json PASS then concrete handler-join/counter controls changed source, final rerun justified",
+    "FREEZE_PROOF_FIRST_REFUSAL.json canonical-main wrong baseline attempt stopped and preserved"
+  ],
+  "custody": "RETURNED_SOURCE_OWNER_AFTER_THIS_FROZEN_HANDOVER_NO_FURTHER_CHILD_EDITS_WITHOUT_RELEASE"
+}

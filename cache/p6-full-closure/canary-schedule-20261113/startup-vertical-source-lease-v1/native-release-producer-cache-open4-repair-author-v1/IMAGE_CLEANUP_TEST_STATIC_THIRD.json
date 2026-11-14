@@ -1,0 +1,35 @@
+[
+  {
+    "name": "ruff-check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "-"
+    ],
+    "exit_code": 0,
+    "output": "[]"
+  },
+  {
+    "name": "ruff-format-check",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "-"
+    ],
+    "exit_code": 0,
+    "output": ""
+  }
+]

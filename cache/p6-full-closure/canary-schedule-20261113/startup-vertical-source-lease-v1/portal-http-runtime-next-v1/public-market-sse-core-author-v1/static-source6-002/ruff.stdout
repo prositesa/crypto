@@ -1,0 +1,90 @@
+unused-unpacked-variable: Unpacked variable `close` is never used
+   --> src\trader_dash\core.py:715:16
+    |
+714 |     async def _frame_read(self) -> bytes | None:
+715 |         check, close, sources = _market_scope(self)
+    |                ^^^^^
+716 |         check()
+717 |         reader = self._reader
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `sources` is never used
+   --> src\trader_dash\core.py:715:23
+    |
+714 |     async def _frame_read(self) -> bytes | None:
+715 |         check, close, sources = _market_scope(self)
+    |                       ^^^^^^^
+716 |         check()
+717 |         reader = self._reader
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `close` is never used
+   --> src\trader_dash\core.py:733:16
+    |
+732 |     async def _open(self) -> bytes | None:
+733 |         check, close, sources = _market_scope(self)
+    |                ^^^^^
+734 |         check()
+735 |         storage = object.__getattribute__(self, "__dict__")
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `sources` is never used
+   --> src\trader_dash\core.py:756:23
+    |
+755 |     async def __aenter__(self) -> Self:
+756 |         check, close, sources = _market_scope(self)
+    |                       ^^^^^^^
+757 |         check()
+758 |         storage = object.__getattribute__(self, "__dict__")
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\core.py:793:21
+    |
+791 |                     or any(current.get(key, _ABSENT) is not value for key, value in bindings)
+792 |                 ):
+793 |                     raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+794 |             close, code, namespace, closure, contents = self._closer_origin
+795 |             if (
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\core.py:805:17
+    |
+803 |                 )
+804 |             ):
+805 |                 raise _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+806 |             await close()
+807 |         except BaseException as secondary:
+    |
+
+unused-unpacked-variable: Unpacked variable `sources` is never used
+   --> src\trader_dash\core.py:813:23
+    |
+812 |     async def next(self) -> hw.MarketUpdate:
+813 |         check, close, sources = _market_scope(self)
+    |                       ^^^^^^^
+814 |         check()
+815 |         storage = object.__getattribute__(self, "__dict__")
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+undefined-name: Undefined name `FunctionType`
+   --> src\trader_domain\health_wire.py:720:28
+    |
+718 |         MarketUpdate.row_kind,
+719 |     )
+720 |     for function in (cast("FunctionType", raw),)
+    |                            ^^^^^^^^^^^^
+721 | )
+722 | MARKET_CHANNEL_ORIGINALS: Final = (
+    |
+
+Found 8 errors.
+No fixes available (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

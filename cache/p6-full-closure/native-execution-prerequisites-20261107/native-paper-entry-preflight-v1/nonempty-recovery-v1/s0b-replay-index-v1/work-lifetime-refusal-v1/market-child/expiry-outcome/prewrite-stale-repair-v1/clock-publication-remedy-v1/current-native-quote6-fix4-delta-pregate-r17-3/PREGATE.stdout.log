@@ -1,0 +1,12 @@
+base 866c794a2dc4d0a67c21fb3066ef76ace964db00 merge-base 866c794a2, HEAD e1cf1e59c, 8 changed files (6 .py)
+note: PUBLIC-SOURCE-ONLY: protected NAME deploy/router/bootstrap.toml git_blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f; physical/base/history content UNREAD_UNQUALIFIED_NO_HASH_CREDIT
+PREGATE RED:
+ - mypy --strict:
+  src\trader\risk\native_paper.py:5988: error: Incompatible return value type (got "tuple[Any, Any | None]", expected "tuple[FunctionType, FunctionType]")  [return-value]
+  src\trader\sys\service\paper_financial_source.py:1051: error: Value of type "object" is not indexable  [index]
+  src\trader\sys\service\paper_financial_source.py:1058: error: Cannot instantiate type "type[tuple[()]]"  [misc]
+  src\trader\sys\service\paper_financial_source.py:1066: error: Value of type "object" is not indexable  [index]
+  src\trader\sys\service\paper_financial_source.py:7172: error: Incompatible return value type (got "Callable[[NativePaperRiskRepository, object, str], tuple[object, ...]]", expected "FunctionType")  [return-value]
+  src\trader\sys\service\paper_financial_source.py:7206: error: Incompatible return value type (got "Callable[[NativePaperRiskRepository, object, InstrumentKey], Coroutine[Any, Any, HubQuoteStatistics24hRead]]", expected "FunctionType")  [return-value]
+  src\trader\sys\service\paper_financial_source.py:7306: error: Incompatible return value type (got "Callable[[NativePaperRiskRepository, object, InstrumentKey], MarketQuote | None]", expected "FunctionType")  [return-value]
+  Found 7 errors in 2 files (checked 6 source files)

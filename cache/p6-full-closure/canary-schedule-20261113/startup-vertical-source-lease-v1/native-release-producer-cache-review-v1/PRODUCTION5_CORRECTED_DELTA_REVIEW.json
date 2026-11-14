@@ -1,0 +1,189 @@
+{
+  "format": "p6.native-release-cache-corrected-production5-delta-review.v1",
+  "at_utc": "2026-11-14T11:46:40.136071+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; authored none of Native cache production5",
+  "status": "C0_PRODUCTION_ONLY_SOURCE_REVIEW",
+  "closed_prior_findings": 4,
+  "open_findings": [],
+  "scope": "Only corrected delta against prior46a26 production5 review and directly consumed old owner lifecycle; production changed3 read as whole actual delta. Docker/build-context remain byte-identical and prior review reused. ALL4 test contents/oracles excluded and remain Root independent review.",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-review-v1\\PRODUCTION5_REVIEW.json",
+    "sha256": "46a26d1d08580bd4371a630d8771f207cd8e3cab0edf87862671d2734fc1c73a",
+    "historical_status": "OPEN4 preserved unchanged; this closes only its source findings on corrected immutable CP"
+  },
+  "checkpoint": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-open4-repair-author-v1\\checkpoint-001-final-open4-repair\\CHECKPOINT.json",
+    "sha256": "c64f8f44c284ceb77d5c6ef9e84dbc54afb4fc979efca6e31be75949dc3ee200",
+    "source_proof_sha256": "22160f52eba72432a746e5f9a95aabd0549f50d0757ff702625daee6733c9bb9",
+    "static_sha256": "8e90aa916b38694c9e2278f677f2c58334812ad9790edc6740744eb23260732b",
+    "abi_debt_sha256": "a3266a3c895f9579fa6cf7aa8084be3f26b5edbc9661f2819ce4639401e225d8",
+    "root_claim_sha256": "52115ba5fc5e963f3472b6bd57f0399240fd1f89c218a86b544fc09374cabeb6",
+    "author_claim_sha256": "c6b6750db201af66cf2c8a1ebd80bc27932563ccc2aa676542d7304cd2517cc8"
+  },
+  "original_physical9_sha256": {
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "prior9_sha256": {
+    "deploy/router/supervisor.py": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+    "deploy/router/supervisor_image.py": "8946a2aeea05e019f6638f4944617f95379f3c430e63a93d063d49c0bd783cbd",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+    "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+    "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+    "deploy/router/trader_release.py": "325bf5e288767c4cc639a070c419ba16c842d91c5b8ac4c0514caf58c0e2c518",
+    "tests/unit/deploy/test_release_tool.py": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e"
+  },
+  "corrected9_sha256": {
+    "deploy/router/supervisor.py": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+    "deploy/router/supervisor_image.py": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+    "tests/unit/deploy/test_image_supervisor.py": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+    "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+    "deploy/router/trader_release.py": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "tests/unit/deploy/test_release_tool.py": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872"
+  },
+  "all9_identity_qualification": {
+    "immutable_CP_candidates_match": true,
+    "prior_copy_matches_prior_CP": true,
+    "canonical_physical9_match_original_beforepins": true,
+    "test_files_hash_only": true,
+    "unchanged_Docker_buildcontext_contexttest3": true
+  },
+  "finite_production_AST_delta_vs_prior": {
+    "deploy/router/supervisor.py": {
+      "prior_definitions": 236,
+      "changed_prior_definitions": [
+        "Supervisor",
+        "Supervisor._release_tick",
+        "Supervisor._reap",
+        "Supervisor._abort",
+        "Supervisor.serve",
+        "Supervisor._close_finished_resources",
+        "_ReleaseRun",
+        "_release_exec_probe"
+      ],
+      "unchanged_prior_definitions": 228,
+      "added_definitions": [
+        "Supervisor._release_retire",
+        "Supervisor._release_retire.failed",
+        "Supervisor._abort.failed",
+        "Supervisor.serve.failed"
+      ]
+    },
+    "deploy/router/supervisor_image.py": {
+      "prior_definitions": 171,
+      "changed_prior_definitions": [
+        "_release_bytes",
+        "_release_live",
+        "_release_job",
+        "_release_candidate_executable"
+      ],
+      "unchanged_prior_definitions": 167,
+      "added_definitions": []
+    },
+    "scripts/deploy/build_image_context.py": {
+      "prior_definitions": 30,
+      "changed_prior_definitions": [],
+      "unchanged_prior_definitions": 30,
+      "added_definitions": []
+    },
+    "deploy/router/trader_release.py": {
+      "prior_definitions": 69,
+      "changed_prior_definitions": [
+        "Receiver",
+        "Receiver._facts",
+        "NativeReleasePorts",
+        "NativeReleasePorts.__init__",
+        "NativeReleasePorts._candidate",
+        "NativeReleasePorts._frame",
+        "NativeReleasePorts._exchange",
+        "NativeReleasePorts.observe",
+        "NativeReleasePorts.selfcheck",
+        "_native_source_check"
+      ],
+      "unchanged_prior_definitions": 59,
+      "added_definitions": [
+        "NativeReleasePorts.root",
+        "_native_instance_check"
+      ]
+    }
+  },
+  "closure_dispositions": [
+    {
+      "prior_id": "NATIVE_CACHE_01_PROOF_HELPER_ORIGIN",
+      "status": "CLOSED_SOURCE_ONLY",
+      "evidence": [
+        "supervisor.py:4960-4976 finite declaring namespace now includes _release_file_identity and _release_exec_probe with original function+CodeType",
+        "supervisor.py:2779-2787 original guard still precedes native proof dispatch",
+        "supervisor_image.py:4078-4080 guard precedes kernel argv helper consumption",
+        "supervisor_image.py:4150-4152 and4171-4173 kernel capsule precedes candidate identity consumption"
+      ],
+      "disposition": "Both omitted helpers are now in the same trusted declaration capsule, and IMAGE calls that actual kernel guard before their consumption. No recapture from present mutated helper state. Existing namespace/same-function CodeType substitution concern is closed on this source. Native executable witness/availability remains unrun and can still strictly refuse."
+    },
+    {
+      "prior_id": "NATIVE_CACHE_02_POST_REAP_RETIREMENT_AND_ABORT",
+      "status": "CLOSED_SOURCE_ONLY",
+      "evidence": [
+        "supervisor.py:2861-2878 actual waitpid records reaped/wait_status/uids before fallible retirement; numeric group authority retired",
+        "supervisor.py:2779-2786 retained original retirement branch before group.pid requirement",
+        "supervisor.py:2880-2992 one-attempt independent group/log/channels/executable/result retirement with stored primary/secondary/unknown debt",
+        "supervisor.py:3776-3785 reaped release debt no longer blocks original process reaping",
+        "supervisor.py:4179-4269 release cleanup exception retained while original installation/helper/source/known applications get independent cleanup attempts; unreaped anchors excluded from generic wait",
+        "supervisor.py:4301-4396 actual loop primary retained through abort/signal/log/key retirement"
+      ],
+      "disposition": "Actual process death and I/O ownership are distinct. After reap, the stored exact retire function can attempt all remaining independent handles without requiring or signalling the retired PID. FD fields are retired before close; unknown close debt is saved and retirement_started prevents a numeric close retry or result PASS. An abort release failure no longer short-circuits existing independent owners. Held unreaped anchors retain ownership and cannot enter waitpid(-1); primary and secondary failures remain available. No clean retirement or runtime success is inferred from this structure."
+    },
+    {
+      "prior_id": "NATIVE_CACHE_03_IMAGE_PRIMARY_AND_INDEPENDENT_CLEANUP",
+      "status": "CLOSED_SOURCE_ONLY",
+      "evidence": [
+        "supervisor_image.py:3759-3793 file primary retained through close failure",
+        "supervisor_image.py:3990-4020 LIVE resources independently attempted and cleanup errors retained",
+        "supervisor_image.py:4092-4116 candidate+root independently attempted with exact primary object",
+        "supervisor_image.py:4190-4219 candidate executable and each opened directory independently attempted; failed-close authority cleared with recorded resource/error",
+        "supervisor.py:4828-4921 probe executable+proc view independently attempted; unknown debt latched on run and exact primary retained"
+      ],
+      "disposition": "The explicit sequential-finally masking/skipped-resource edges from the prior review are removed. Each already acquired selected resource gets an independent attempt; errors preserve the actual first primary and distinct cleanup object/resource labels. A cleanup failure cancels a pending return and cannot yield a successful observation. Clearing uncertain descriptor authority is paired with retained error/debt rather than an asserted clean close. The original known OSError-to-unobservable probe semantics remain unchanged when cleanup succeeds."
+    },
+    {
+      "prior_id": "NATIVE_CACHE_04_NATIVE_PORT_INSTANCE_DELEGATION",
+      "status": "CLOSED_SOURCE_ONLY",
+      "evidence": [
+        "trader_release.py:555-591 exact selected Native port checked before observe lookup and after consumption against Receiver.root; generic FactPort semantics remain",
+        "trader_release.py:1011-1035 finite slots/read-only original root property and original Directory.check constructor binding",
+        "trader_release.py:1284-1323 exact native type/bound MethodType self+function/root owner check before defining delegates and after original root callback",
+        "trader_release.py:1326-1362 original property/fget/CodeType/slot descriptor/class methods guarded before dynamic getters",
+        "trader_release.py:1365-1400 trusted method/type/function/property/slot declarations and retained instance-check callable"
+      ],
+      "disposition": "The selected Native production port has no own instance method namespace, and the finite guard rejects altered property/slot/method declarations before getter or delegate consumption. The original instance operations validate exact bound self/function joins and Receiver supplies its exact root owner before facts dispatch and after return. Native observe still returns only guarded unavailable DATA, never PlatformFacts. Generic synthetic FactPort/Broker composition remains its prior DATA seam; None/foreign-token refusal is not waived."
+    }
+  ],
+  "new_findings": "None within this finite corrected production delta; no new allheap/library/threat-model audit undertaken.",
+  "source_joins_held": [
+    "Fixed existing control.sock, exact closed original purposes/candidate/hash, no new endpoint/daemon/permission/RootPID API/argv/UID/path input.",
+    "Same original child/fork/keylessFD3/ServiceSpec/_HelperGroup/pidfd/census/lifecycle and120s operation budget; original algorithms outside mapped repair integration remain reused.",
+    "Image KERNEL_SHA equals actual corrected supervisor candidate; original immutable context-manifest identity/receiver namespace installation delta is unchanged from reviewed prior.",
+    "Original LIVE peer/correlation/frame/EOF/currentness grammar and partial native facts contract remain unchanged; no schemas/PlatformFacts/PASS are manufactured from caller DATA.",
+    "No actual child/provision/image/Root/Core/schema default observation was performed by this review."
+  ],
+  "remaining_acceptance_debt": [
+    "Root separate independent ALL4 tests review and integrated whole9 disposition;155 source literal controls ALL_UNRUN.",
+    "Explicit P5 physical handover/source activation remains NOT_RELEASED; these remain cache-only proposed source9.",
+    "Authoritative current Core SchemaFact export and authoritative market.db schema producer/binding remain unavailable; current native facts must stay partial/STAGED/HOLD.",
+    "Native Root/Core1001 transition/executable witness/UID/cancel/EOF/deadline/confirmed-cleanup availability remains unqualified; fast/unobservable execution still REFUSED.",
+    "Actual build/image identity installation/default/cohort/rollback/full gates/verified merge/release/deploy/L10/Phase5/6 acceptance remain OPEN."
+  ],
+  "operations": "Only stdlib file reads/hash/AST comparison plus this unique ignored JSON write; no source/HANDOFF/Git edits, imports/tests/static rerun/build/PG/Docker/native/DB/private/credential operations.",
+  "after_identity_recheck": "All9 prior/corrected/canonicalphysical hashes exact and unchanged; source not written."
+}

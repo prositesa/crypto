@@ -1,0 +1,37 @@
+[
+  {
+    "path": "src/trader/store/migrate.py",
+    "sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/store/market_schema.py",
+    "sha256": "21428fee3289cb584c63d3f935268b289dff1322df9b9d46907921763e98068c",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/store/runtime.py",
+    "sha256": "fc36c24462197fecd9bd31cb1d7c9f9b694c117f4ec206b7388bddf8d536fcf5",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/app.py",
+    "sha256": "3a539fb42407f4eb195a61c33dffed67c8318e2a3961095c67d0ebf7f6214cf8",
+    "exit_code": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"TRY301\",\n    \"end_location\": {\n      \"column\": 76,\n      \"row\": 534\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\sys\\\\service\\\\app.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 13,\n      \"row\": 534\n    },\n    \"message\": \"Abstract `raise` to an inner function\",\n    \"name\": \"raise-within-try\",\n    \"noqa_row\": 534,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/raise-within-try\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"TRY301\",\n    \"end_location\": {\n      \"column\": 55,\n      \"row\": 567\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\sys\\\\service\\\\app.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 13,\n      \"row\": 567\n    },\n    \"message\": \"Abstract `raise` to an inner function\",\n    \"name\": \"raise-within-try\",\n    \"noqa_row\": 567,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/raise-within-try\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"TRY300\",\n    \"end_location\": {\n      \"column\": 23,\n      \"row\": 596\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\sys\\\\service\\\\app.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 9,\n      \"row\": 596\n    },\n    \"message\": \"Consider moving this statement to an `else` block\",\n    \"name\": \"try-consider-else\",\n    \"noqa_row\": 596,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/try-consider-else\"\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "sha256": "55deb1bcdaae123689ba8f173df891d79540b7f9572eb22cdb1a4e41d76c4dc3",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  }
+]

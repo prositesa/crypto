@@ -1,0 +1,53 @@
+--- a/tests/unit/deploy/test_release_tool.py
++++ b/tests/unit/deploy/test_release_tool.py
+@@ -904,3 +904,50 @@
+             release._native_source_check()
+     release._native_source_check()
+     assert release.NativeFactsUnavailable("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE") == healthy
++
++
++def test_native_port_slots_refuse_ordinary_instance_delegate_shadowing_without_dispatch() -> None:
++    # Structural DATA only: this uninitialized value is never passed as a healthy native producer.
++    ports = object.__new__(release.NativeReleasePorts)
++    assert not hasattr(ports, "__dict__")
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append("delegate")
++        raise AssertionError("foreign native instance delegate executed")
++
++    for name in ("observe", "selfcheck", "_exchange", "_candidate", "_frame", "root"):
++        with pytest.raises(AttributeError):
++            setattr(ports, name, foreign)
++    assert calls == []
++    release._native_source_check()
++
++
++@pytest.mark.parametrize("fault", ["namespace", "same_object_code"])
++def test_receiver_checks_retained_native_instance_fence_before_any_fact_port_dispatch(
++    monkeypatch: pytest.MonkeyPatch, root: release.Directory, fault: str
++) -> None:
++    # Source-only negative on an uninitialized exact type; genuine Root partial-HOLD remains UNRUN.
++    ports = object.__new__(release.NativeReleasePorts)
++    commands = UnitCommands()
++    receiver = release.Receiver(root, commands, ports, UnitBroker())
++    original = release._native_instance_check
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append("instance fence")
++        raise AssertionError("foreign native instance fence executed")
++
++    release._native_source_check()
++    before = root.names()
++    with monkeypatch.context() as patch:
++        if fault == "namespace":
++            patch.setattr(release, "_native_instance_check", foreign)
++        else:
++            patch.setattr(original, "__code__", _native_foreign_declaring_code.__code__)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            receiver._facts("c" * 64)
++    assert calls == []
++    assert commands.calls == []
++    assert root.names() == before
++    release._native_source_check()

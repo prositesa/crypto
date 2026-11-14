@@ -1,0 +1,123 @@
+{
+  "format": "p6.native-release-cache-open4-repair-static.v1",
+  "at_utc": "2026-11-14T11:23:54.441253+00:00",
+  "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "configured_logical_path_ruff8": {
+    "deploy/router/trader_release.py": {
+      "receipt": "CHANGED6_RUFF_FINAL.json",
+      "receipt_sha256": "9e36463443439c2200ee5c696db4b80a85c3b54ae682c518c61662be20da6ee4",
+      "source_sha256": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+      "exit_code": 0
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "receipt": "CHANGED6_RUFF_FINAL.json",
+      "receipt_sha256": "9e36463443439c2200ee5c696db4b80a85c3b54ae682c518c61662be20da6ee4",
+      "source_sha256": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+      "exit_code": 0
+    },
+    "tests/unit/deploy/test_release_tool.py": {
+      "receipt": "CHANGED6_RUFF_FINAL.json",
+      "receipt_sha256": "9e36463443439c2200ee5c696db4b80a85c3b54ae682c518c61662be20da6ee4",
+      "source_sha256": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872",
+      "exit_code": 0
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "receipt": "CHANGED6_RUFF_FINAL.json",
+      "receipt_sha256": "9e36463443439c2200ee5c696db4b80a85c3b54ae682c518c61662be20da6ee4",
+      "source_sha256": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+      "exit_code": 0
+    },
+    "deploy/router/supervisor.py": {
+      "receipt": "PRODUCTION2_RUFF_FINAL.json",
+      "receipt_sha256": "4d1c463753447bc313948db78ea7bf08459ca8b23650a7e5054992ebf3fae430",
+      "source_sha256": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+      "exit_code": 0
+    },
+    "deploy/router/supervisor_image.py": {
+      "receipt": "PRODUCTION2_RUFF_FINAL.json",
+      "receipt_sha256": "4d1c463753447bc313948db78ea7bf08459ca8b23650a7e5054992ebf3fae430",
+      "source_sha256": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+      "exit_code": 0
+    },
+    "scripts/deploy/build_image_context.py": {
+      "receipt": "prior42ff/STATIC.json",
+      "receipt_sha256": "df33dd92b73c20bc0698d7ce94b2d4f5b65cdcae483e1395638f6d57317ce867",
+      "source_sha256": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+      "exit_code": 0,
+      "reused_unchanged": true
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "receipt": "prior42ff/STATIC.json",
+      "receipt_sha256": "df33dd92b73c20bc0698d7ce94b2d4f5b65cdcae483e1395638f6d57317ce867",
+      "source_sha256": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+      "exit_code": 0,
+      "reused_unchanged": true
+    }
+  },
+  "configured_logical_format8": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "source_sha256": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+      "exit_code": 0,
+      "byte_exact": true,
+      "stderr": ""
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "source_sha256": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+      "exit_code": 0,
+      "byte_exact": true,
+      "stderr": ""
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "source_sha256": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+      "reused_unchanged_prior42ff": true,
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "source_sha256": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+      "exit_code": 0,
+      "byte_exact": true,
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "source_sha256": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+      "exit_code": 0,
+      "byte_exact": true,
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "source_sha256": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+      "reused_unchanged_prior42ff": true,
+      "byte_exact": true
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "source_sha256": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+      "exit_code": 0,
+      "byte_exact": true,
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/deploy/test_release_tool.py",
+      "source_sha256": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872",
+      "exit_code": 0,
+      "byte_exact": true,
+      "stderr": ""
+    }
+  ],
+  "strict_mypy8": {
+    "receipt": "../ALL8_MYPY_FINAL.json",
+    "sha256": "7a18a4b71f99039bf1fde4d6796120d7cfe176f811c618156635ad0c7ae5f6f8",
+    "exit_code": 0,
+    "identity_before_after_held": true,
+    "stdout": "Success: no issues found in 8 source files\r\n"
+  },
+  "AST_compile8": true,
+  "no_product_or_test_imports": true,
+  "runtime": "ALL155_UNRUN; static only"
+}

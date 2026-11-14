@@ -1,0 +1,678 @@
+{
+  "format": "p6.native-release-cache-open4-repair-source-proof.v1",
+  "at_utc": "2026-11-14T11:23:54.439220+00:00",
+  "root_claim_sha256": "52115ba5fc5e963f3472b6bd57f0399240fd1f89c218a86b544fc09374cabeb6",
+  "author_claim_sha256": "c6b6750db201af66cf2c8a1ebd80bc27932563ccc2aa676542d7304cd2517cc8",
+  "prior_checkpoint_sha256": "42ff39188f08addd8798b5605a6afb6739ba937e551649003ef8072f17ac8a83",
+  "original9_sha256": {
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "prior9_sha256": {
+    "deploy/router/supervisor.py": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+    "deploy/router/supervisor_image.py": "8946a2aeea05e019f6638f4944617f95379f3c430e63a93d063d49c0bd783cbd",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+    "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+    "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+    "deploy/router/trader_release.py": "325bf5e288767c4cc639a070c419ba16c842d91c5b8ac4c0514caf58c0e2c518",
+    "tests/unit/deploy/test_release_tool.py": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e"
+  },
+  "candidate9_sha256": {
+    "deploy/router/supervisor.py": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+    "deploy/router/supervisor_image.py": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+    "tests/unit/deploy/test_image_supervisor.py": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+    "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+    "deploy/router/trader_release.py": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "tests/unit/deploy/test_release_tool.py": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872"
+  },
+  "all_physical9_held": true,
+  "all_prior_checkpoint9_held": true,
+  "all9_full_byte_forward_reverse_inverse": true,
+  "repair9_full_byte_forward_reverse_inverse": true,
+  "patch_sha256": {
+    "deploy/router/supervisor.py": "740ce4014279bc9c7049455acb79d96618d45059edf57d218dde86bbf9277513",
+    "deploy/router/supervisor_image.py": "f4e233c825e6a1f379d60f8f0de841ce4442097403a34ac29313966250a5fd28",
+    "deploy/router/Dockerfile": "f18d571a98d28c6200efda9f6e59d7fb236ddfb7f82134896736835984aeebb6",
+    "scripts/deploy/build_image_context.py": "9d42decff8514c4d66e2ffed6fcd31b36550ce20be34246eb2f1f56be67c1298",
+    "tests/unit/deploy/test_supervisor.py": "ffd7c97a5e0b33f48059843213d528da84e8726fb065a7fe01cdd94cb014af57",
+    "tests/unit/deploy/test_image_supervisor.py": "623e193fef3351cb846c8bfd7975389f7f0a446a814eea160e79a1b9ef064d71",
+    "tests/unit/deploy/test_image_context.py": "91497ef11fe89bfbfd3ef3786465391b1f5cf7695593c44ec8232c241212c96d",
+    "deploy/router/trader_release.py": "caeb33a24da48ca832aa4d9da8b24fa80c9d021302ff37acc11502c786a87742",
+    "tests/unit/deploy/test_release_tool.py": "0d0a509192afb821e27ae8a43d974da2807128b2c3aa406ed404f69b507912f1"
+  },
+  "repair_patch_sha256": {
+    "deploy/router/supervisor.py": "918523938bbfe132502310a5cd7bad49408adb695793a5f2d40ae7e35b5efaab",
+    "deploy/router/supervisor_image.py": "bbf0d44d05e99b9dfc41c8ca4d0775b3e47f6dc30fd42b07c63ad1874b517d46",
+    "deploy/router/Dockerfile": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scripts/deploy/build_image_context.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/unit/deploy/test_supervisor.py": "8abd3ee8cacb468885e6b52a9d3e2ae2ad519e44aced6d1c86c586dafbb81ec2",
+    "tests/unit/deploy/test_image_supervisor.py": "769baab96bc73e5fdbf9dfd98a27c88cd627722f014b1a9f6ed876dda5bbfb2d",
+    "tests/unit/deploy/test_image_context.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "deploy/router/trader_release.py": "0dc4d9f8ae2c5809bdc68778f0e1aeb01909cbecbe85c27df5a50acd390a041b",
+    "tests/unit/deploy/test_release_tool.py": "81f9a3fac7d2782edeaff8ad4099cb85d7a4cd3bad700d3ba99b2af377ec922f"
+  },
+  "definition_delta_and_original_held_bytes_AST": {
+    "deploy/router/supervisor.py": {
+      "original_definition_count": 220,
+      "old_changed_exact_allowlist": [
+        "Supervisor",
+        "Supervisor.__init__",
+        "Supervisor._stop_tick",
+        "Supervisor._reap_known_children",
+        "Supervisor._reap",
+        "Supervisor._control_request",
+        "Supervisor._abort",
+        "Supervisor.serve",
+        "Supervisor._close_finished_resources",
+        "Supervisor.close"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 210,
+      "repair_changed_prior_definitions": [
+        "Supervisor",
+        "Supervisor._release_tick",
+        "Supervisor._reap",
+        "Supervisor._abort",
+        "Supervisor.serve",
+        "Supervisor._close_finished_resources",
+        "_ReleaseRun",
+        "_release_exec_probe"
+      ],
+      "repair_added_definitions": [
+        "Supervisor._release_retire"
+      ],
+      "prior_definition_held_count": 227,
+      "old_definition_source_sha256": {
+        "Supervisor": "94141d48ce441f0982428791cede7c01f7858437e2238140aeb9f5f83899084e",
+        "Supervisor.__init__": "384cee600ff0dc0208d202aaf63308ea3027b232b360ca017e171a5c7f29c7ee",
+        "Supervisor._stop_tick": "f5776421b63cad0c11e58813ce8d38ce66176fe7638fc43904b4232d1c49befd",
+        "Supervisor._reap_known_children": "5f908f524275be62618d5564b540c08055fb0fa56226ce260bb8cc8b68f4ba70",
+        "Supervisor._reap": "d1e0e169368e31260ed699da9d40f1362d458128f43ba324f6da19f52ce4eccf",
+        "Supervisor._control_request": "698f37d8bfcc8251413dd67585c4a85daee6d54763dfa72da77eeb470978ef60",
+        "Supervisor._abort": "229868c2cfbc82f9414f2946c1639706f652e913f8c0235edbd1dead64d8c641",
+        "Supervisor.serve": "b90915da7e9b1d90634556898772e6d86998045c05c6c82de06a1fac4203c042",
+        "Supervisor._close_finished_resources": "9dc11df5e1564c4ea3d740f5808a957e447b7e2a53a466873f06ead89127e257",
+        "Supervisor.close": "9e9721327ad704fd551d801e2e7365364d44f9ab1d246f134e069767da79eede"
+      },
+      "candidate_definition_source_sha256": {
+        "Supervisor": "a40d0ab9ec1e86153aa3b2af94270b4cd5b155fba3e5978883cf1b1bac640d21",
+        "Supervisor.__init__": "540ffc94c48223338c0d863ac0b1d04e1a463b87890438b3a6822df0db9168bd",
+        "Supervisor._stop_tick": "6896774a2cc81e66edcad1f9c315270641dd31c6c50d92f9b3df5fedaa08e868",
+        "Supervisor._reap_known_children": "634c7c27719b9fbd608e339055c0a80f909c8141077b7898853dfe54e2117efb",
+        "Supervisor._reap": "1cfa487b262729877a9e79e08c39f6946730fa3d5ff815181c05d9a667e959fa",
+        "Supervisor._control_request": "04075949b92cb1ef54399e5b6de831c4d5f14cbefdd8824c5d0c5ba661d188c0",
+        "Supervisor._abort": "95eddd9e797324654be95491aed1c6330a5e49bee8e987eb8566cfa3170c3c7f",
+        "Supervisor.serve": "192670f7680754b8aec29cc5eb0433082b24a771de405f253fb159dab32fb0c5",
+        "Supervisor._close_finished_resources": "eb0485ff378fd6b063ad86f882208f9a0da881d771925fda5b365458dbcfa52a",
+        "Supervisor.close": "81625d847c7ed00fd362fe000f73511c572880ca7e01c154647685f7486196ff"
+      }
+    },
+    "deploy/router/supervisor_image.py": {
+      "original_definition_count": 160,
+      "old_changed_exact_allowlist": [
+        "Kernel",
+        "run_services",
+        "main"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 157,
+      "repair_changed_prior_definitions": [
+        "_release_bytes",
+        "_release_live",
+        "_release_job",
+        "_release_candidate_executable"
+      ],
+      "repair_added_definitions": [],
+      "prior_definition_held_count": 163,
+      "old_definition_source_sha256": {
+        "Kernel": "5b836b05efb792b201c2625b626b793aea06e1d849b2ff9a3a02dfd7d48535ac",
+        "run_services": "12abace5f70baeeae50e7b0f924d06fc74f7e25e8a8a12cbf29de0c60cdcbc85",
+        "main": "c33e52a21ce4c3cfcb72674cb6071e5a1a0f36c19a2adf96153b286165526dd2"
+      },
+      "candidate_definition_source_sha256": {
+        "Kernel": "fd42b8c80e99586e4dcfe218188a4dd63b0223fa94d2e1f374f896f465a648ca",
+        "run_services": "b6bb980c8de169d0ccf0cf535cfd4e85f4aa0798723f1cea30cbd8c7c4268e40",
+        "main": "60eb53ab2dfa1c162eb61f3927918f6a2a120574886ab0465342f7f2e730d7b3"
+      }
+    },
+    "scripts/deploy/build_image_context.py": {
+      "original_definition_count": 29,
+      "old_changed_exact_allowlist": [
+        "context_files"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 28,
+      "repair_changed_prior_definitions": [],
+      "repair_added_definitions": [],
+      "prior_definition_held_count": 30,
+      "old_definition_source_sha256": {
+        "context_files": "a2826e4ab1372e0884b295142b64c4119c5a9f72cab0198a600e9f664fb602a0"
+      },
+      "candidate_definition_source_sha256": {
+        "context_files": "e622ceb8c666a6399bd8f945b3dad3c6b30fcdad349a3d23bf5abdcc437e0992"
+      }
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "original_definition_count": 72,
+      "old_changed_exact_allowlist": [],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 72,
+      "repair_changed_prior_definitions": [
+        "test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output"
+      ],
+      "repair_added_definitions": [
+        "test_release_finish_ordinary_role_refusal_does_not_measure_declared_lifecycle_conditions",
+        "test_release_proof_helper_namespace_is_declaring_source_not_a_foreign_callback",
+        "test_release_proof_helper_same_object_code_is_checked_at_declaration"
+      ],
+      "prior_definition_held_count": 82,
+      "old_definition_source_sha256": {},
+      "candidate_definition_source_sha256": {}
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "original_definition_count": 36,
+      "old_changed_exact_allowlist": [],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 36,
+      "repair_changed_prior_definitions": [],
+      "repair_added_definitions": [
+        "test_release_public_root_owned_file_cleanup_only_failure_never_returns_read_success",
+        "test_release_public_file_retains_actual_validation_primary_when_its_close_also_fails",
+        "test_release_interpreter_validation_primary_survives_all_independent_real_handle_closes",
+        "test_release_image_checks_original_kernel_proof_helpers_before_first_identity_dispatch",
+        "_release_assert_actual_test_close"
+      ],
+      "prior_definition_held_count": 47,
+      "old_definition_source_sha256": {},
+      "candidate_definition_source_sha256": {}
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "original_definition_count": 35,
+      "old_changed_exact_allowlist": [
+        "synthetic",
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 33,
+      "repair_changed_prior_definitions": [],
+      "repair_added_definitions": [],
+      "prior_definition_held_count": 40,
+      "old_definition_source_sha256": {
+        "synthetic": "8784307c93b6db55e78a38b5c4277bd1f606eeb00655828db57112ed018faf1b",
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels": "e7e30fcbb7214dbb6c76f89ff0284722cdacfa8bcfad9799dc974166c1e13a29"
+      },
+      "candidate_definition_source_sha256": {
+        "synthetic": "1e51953409c88fb9d998761679cd353fb8ad2cefcfe7140f606865220ddd4c41",
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels": "ae4ae03086726fade09703b74a431ec3784cb77c0d0da676b68ab990ad1b800e"
+      }
+    },
+    "deploy/router/trader_release.py": {
+      "original_definition_count": 54,
+      "old_changed_exact_allowlist": [
+        "Receiver",
+        "Receiver._facts",
+        "main"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 51,
+      "repair_changed_prior_definitions": [
+        "Receiver",
+        "Receiver._facts",
+        "NativeReleasePorts",
+        "NativeReleasePorts.__init__",
+        "NativeReleasePorts._candidate",
+        "NativeReleasePorts._frame",
+        "NativeReleasePorts._exchange",
+        "NativeReleasePorts.observe",
+        "NativeReleasePorts.selfcheck",
+        "_native_source_check"
+      ],
+      "repair_added_definitions": [
+        "NativeReleasePorts.root",
+        "_native_instance_check"
+      ],
+      "prior_definition_held_count": 57,
+      "old_definition_source_sha256": {
+        "Receiver": "d375442a3a0b5de98fbacb91227868596ad0ff2be1312d4dfcc128f4e178c89e",
+        "Receiver._facts": "a4c887300016b02d8beaea46e1403b00b88c43e89632be8e4640dc09beeeccbe",
+        "main": "6922224f7e1324873626c817342b66c4e20b7b2cc89f318281e2d2e644fd0ada"
+      },
+      "candidate_definition_source_sha256": {
+        "Receiver": "963a5fba043a743c0d96290816a6424dab6c6cfa8d83f51b908c93f3b14101d8",
+        "Receiver._facts": "fbc9a4dfd7a2e3ffabc4c4bf96dde06e39702cf3bae392effc5e69f28f40a329",
+        "main": "a23475a89a9075d994854eaaac9eddd67595f8be2e2673f469a90601d5d8578e"
+      }
+    },
+    "tests/unit/deploy/test_release_tool.py": {
+      "original_definition_count": 35,
+      "old_changed_exact_allowlist": [],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "old_held_count": 35,
+      "repair_changed_prior_definitions": [],
+      "repair_added_definitions": [
+        "test_native_port_slots_refuse_ordinary_instance_delegate_shadowing_without_dispatch",
+        "test_receiver_checks_retained_native_instance_fence_before_any_fact_port_dispatch"
+      ],
+      "prior_definition_held_count": 55,
+      "old_definition_source_sha256": {},
+      "candidate_definition_source_sha256": {}
+    }
+  },
+  "repair_unchanged3_exact": [
+    "deploy/router/Dockerfile",
+    "scripts/deploy/build_image_context.py",
+    "tests/unit/deploy/test_image_context.py"
+  ],
+  "new_test_functions": 46,
+  "new_literal_cases": 155,
+  "prior38_fn139_cases_preserved_as_history": true,
+  "ordinary_UID3_case_reclassification": "Same original parameter payloads and refusal assertions retained; renamed to actual earlier ordinary-role refusal with explicit no EOF/failed/signal causal credit. Three native Root lifecycle controls remain UNRUN/debt.",
+  "new_cases": [
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_accepts_only_closed_original_purposes_and_candidate_names",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2227,
+      "body_sha256": "86b5ebb2a9fa0a21c882c05169d9a4782f5720c60ba26041a6bf07f624af3581"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command",
+      "literal_cases": 14,
+      "parameters": [
+        "field",
+        "value"
+      ],
+      "line": 2261,
+      "body_sha256": "8d6d6b57f1abaae23852f846925c179484aff3065c2f7994323c04b3365648de"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_requires_every_binding_and_refuses_additional_authority",
+      "literal_cases": 5,
+      "parameters": [
+        "field"
+      ],
+      "line": 2272,
+      "body_sha256": "aed365c5ab96dbf22138d4eba3975e271cda95d52b23438fab5268440069bc6b"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2286,
+      "body_sha256": "8365246532951059d12e62eae2b8624c249038119f6748f832dc6e0de4a58c23"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate",
+      "literal_cases": 5,
+      "parameters": [
+        "name"
+      ],
+      "line": 2313,
+      "body_sha256": "bf66853319422de875798756208e11c074f1d550359a9b37d65db522a3e32565"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation",
+      "literal_cases": 2,
+      "parameters": [
+        "operation"
+      ],
+      "line": 2320,
+      "body_sha256": "7bb87dfb4be574eebffb88c1a4398bcedf6553159a6b59e9427b3b938a939321"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_finish_ordinary_role_refusal_does_not_measure_declared_lifecycle_conditions",
+      "literal_cases": 3,
+      "parameters": [
+        "eof",
+        "failed",
+        "exit_code"
+      ],
+      "line": 2339,
+      "body_sha256": "e17e155509142958c694a6630866cee200d8c2abed448fb16525f5355d3fbd7f"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_declaring_method_substitution_refuses_before_foreign_dispatch",
+      "literal_cases": 4,
+      "parameters": [
+        "name"
+      ],
+      "line": 2356,
+      "body_sha256": "5b3be6945973691a08f74e0f51f9fd8da5f39acc1b88e3d2be647c869e9efa0e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_retained_function_code_change_refuses_before_source_callback",
+      "literal_cases": 2,
+      "parameters": [
+        "name"
+      ],
+      "line": 2379,
+      "body_sha256": "8aed5f14fd5f45ee652ef27c149ac32b20b0d97879464ce4afc85832e093ca3f"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_proof_helper_namespace_is_declaring_source_not_a_foreign_callback",
+      "literal_cases": 2,
+      "parameters": [
+        "name"
+      ],
+      "line": 2397,
+      "body_sha256": "e22e22f1fb0a24fc2ccdeeb1e2448424464e5e49f1144be02624962a9c7cc565"
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_proof_helper_same_object_code_is_checked_at_declaration",
+      "literal_cases": 2,
+      "parameters": [
+        "name"
+      ],
+      "line": 2416,
+      "body_sha256": "e0342d55e85f4160087c63c8ca80bc7bfca5ae1528116083b5bc4b4520ae9717"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_decoder_reads_actual_authority_projection_and_original_wire",
+      "literal_cases": 2,
+      "parameters": [
+        "authorized"
+      ],
+      "line": 820,
+      "body_sha256": "09b1fdc67e79f69743ab60c5e5e65ea8c7386945c5f88f6f7a12f9d5674f1095"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_projection_reads_current_original_authority_lifetime_after_stop",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 827,
+      "body_sha256": "ef0481afcf951615cd57da36f8150f75fcc196203902c39120d7facbc9cbbb17"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_wire_fault_refuses_after_healthy_original_projection",
+      "literal_cases": 13,
+      "parameters": [
+        "field",
+        "value"
+      ],
+      "line": 911,
+      "body_sha256": "7ac54ad393e4b1e0700320f9adb5aa133f90daa5e41c452f39aa7c9ff2e5575e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields",
+      "literal_cases": 6,
+      "parameters": [
+        "fault"
+      ],
+      "line": 929,
+      "body_sha256": "7bee28b18985ad13b328a8ba8aa97b31aebc9f7437215d3286795fc52cf935d9"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 952,
+      "body_sha256": "32d2b866b81b0870ecddad0c72d7569bac05b0a4c8f69e14464ff880850aaf9a"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown",
+      "literal_cases": 5,
+      "parameters": [
+        "code"
+      ],
+      "line": 966,
+      "body_sha256": "c9cd3138ed423b513bafda34b843ae4c240c2237640a6260447a57e4f4a60ff9"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_image_source_substitution_refuses_before_foreign_parser_or_callback",
+      "literal_cases": 4,
+      "parameters": [
+        "name"
+      ],
+      "line": 985,
+      "body_sha256": "3442cdf56bd64a84dedff34446273813037940c3cb26e18cf36c1049e71bd968"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_image_retained_function_code_change_is_refused_before_decode",
+      "literal_cases": 2,
+      "parameters": [
+        "name"
+      ],
+      "line": 1009,
+      "body_sha256": "a3b6075ea09a455439d3353f588effade4df2df32a919fd03fb18cb4014dbfd8"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 1022,
+      "body_sha256": "3682c7bf648013c0280d635225cd975c975580b15cebd62460f8a0b4cd556bc6"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_public_root_owned_file_cleanup_only_failure_never_returns_read_success",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 1034,
+      "body_sha256": "272b932d37e4ca801ec44c470968a2c9a62f03082c1e9b03201798a90c1c8e3e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_public_file_retains_actual_validation_primary_when_its_close_also_fails",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 1071,
+      "body_sha256": "55082976a96b7da2bd1b494ab06ed6e12890c536aeac5ecdaef38626ac0e434e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_interpreter_validation_primary_survives_all_independent_real_handle_closes",
+      "literal_cases": 3,
+      "parameters": [
+        "fault_name"
+      ],
+      "line": 1110,
+      "body_sha256": "b4bc80c36261f6d68e815ccd6b78a41ecf015b345f3c89d7ec3308c4caf98a43"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_image_checks_original_kernel_proof_helpers_before_first_identity_dispatch",
+      "literal_cases": 4,
+      "parameters": [
+        "name",
+        "fault"
+      ],
+      "line": 1168,
+      "body_sha256": "3c9cce4c3a669b78c047af78e8c953ba8e032520b89aabc6ecfcbc7ff4eac4a2"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_context.py::test_image_manifest_binds_original_declared_version_target_and_receiver_bytes",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 767,
+      "body_sha256": "cdbc33b2f1e4630dbdbd47dde6172d0d9e36be68526fd9a894878cc853d20e24"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_context.py::test_image_version_fault_refuses_before_context_identity_can_be_published",
+      "literal_cases": 8,
+      "parameters": [
+        "dockerfile"
+      ],
+      "line": 806,
+      "body_sha256": "179deff951213232fb18d395445acd1dae85a089d5c881a42fbbdd9b647d1284"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_context.py::test_image_version_requires_original_native_bytes",
+      "literal_cases": 3,
+      "parameters": [
+        "dockerfile"
+      ],
+      "line": 820,
+      "body_sha256": "fd61ceff6c6ced70a8918a16b0bbf8f4c335ca3c20bf2afe40505a06379f9ef2"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_context.py::test_release_receiver_cannot_be_omitted_from_image_context",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 826,
+      "body_sha256": "176cb97ee74c95d945ea7489ca3fb78d8bdb892073cd49020e5021b0c71b8a2d"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_context.py::test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 838,
+      "body_sha256": "fe08e88f5ceb47412b1b9a113f4989a7d773a81986b8293c90d526a070f37eef"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_wire_preserves_correlated_hold_without_fabricating_facts",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 617,
+      "body_sha256": "881ddaaa62b2877ad17440b90844759320dae617d1840dceca73042c1ce79a2d"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_wrong_owner_operation_or_binding_data",
+      "literal_cases": 10,
+      "parameters": [
+        "field",
+        "value"
+      ],
+      "line": 641,
+      "body_sha256": "6f6da88b7ced70daff182aa2bd02e8b975fe4051be5e366dfbc1a88d600020a7"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_requires_every_field_and_no_extra_authority",
+      "literal_cases": 8,
+      "parameters": [
+        "field"
+      ],
+      "line": 666,
+      "body_sha256": "89ca8675d6f39b98ec9904b25cc8926786099fb3d7b5354920cd15804a46ee76"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_ambiguous_json_before_decoding_observation",
+      "literal_cases": 3,
+      "parameters": [
+        "shape"
+      ],
+      "line": 678,
+      "body_sha256": "dbf728a3c5f2fe4befcbfa6bdd8f4c0be95571a7952968c2beef9256d47d4718"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_method_substitution_never_calls_a_foreign_donor",
+      "literal_cases": 6,
+      "parameters": [
+        "name"
+      ],
+      "line": 698,
+      "body_sha256": "02bc2d42f1b6335f32ffb60a96329f6cc6b310dce86088ac9d89d5a21b7f4c9b"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_function_substitution_is_zero_foreign_call",
+      "literal_cases": 3,
+      "parameters": [
+        "name"
+      ],
+      "line": 717,
+      "body_sha256": "e5dcf07161cb956a75239b7db354236d9c5a9501b712edb2e22bd9dbec06f922"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 735,
+      "body_sha256": "51291c3a317e0853229f75bdd17b01cf353c53b300f04bf36af736c605e5e04d"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 756,
+      "body_sha256": "7378aa43d7a9b36a665f0ceae1837ffca0d4c81856e2430a733f1ccbaf9565e4"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call",
+      "literal_cases": 2,
+      "parameters": [
+        "name"
+      ],
+      "line": 769,
+      "body_sha256": "c5e9e028a17b1c37ac225df833ccca48716538e85243e3fe2cef528095eb6def"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal",
+      "literal_cases": 3,
+      "parameters": [
+        "reason"
+      ],
+      "line": 801,
+      "body_sha256": "2fc0f4594c3bb56e0b8cd3a23be8c13db13d9ba3da0811652a613e2ce2f03be0"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts",
+      "literal_cases": 2,
+      "parameters": [
+        "reason"
+      ],
+      "line": 815,
+      "body_sha256": "a4d7daae76b8ed11ec30684d1b036181c6503bb8ed0aa2cfa0ad40be1e648a71"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason",
+      "literal_cases": 9,
+      "parameters": [
+        "field",
+        "value"
+      ],
+      "line": 843,
+      "body_sha256": "f10e181d1454e1557e64ab31ac0f677083d4d43730d2d678fa2aae5b2bf2136a"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 853,
+      "body_sha256": "d9c1c1f13de7128e79aaeb1e22f443c515aa08cb4d7d3d50a1ebee6aff1bb1b0"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_constructor_source_refuses_before_foreign_callback",
+      "literal_cases": 2,
+      "parameters": [
+        "method"
+      ],
+      "line": 875,
+      "body_sha256": "18e50808787bcccfce16e2645374cc1f4111f29224bb4d5104000bc2abfd6732"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_same_post_init_function_rejects_changed_declaring_code",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 895,
+      "body_sha256": "a45407aaccd0c6505f4b04cf57f5f11cfd3c8669a17b2f3e0a69e7087b047a61"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_port_slots_refuse_ordinary_instance_delegate_shadowing_without_dispatch",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 909,
+      "body_sha256": "afe00f23c5e9316b10430cae994283a327ded6f27c79a2c3cf06a43a968ef5cd"
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_receiver_checks_retained_native_instance_fence_before_any_fact_port_dispatch",
+      "literal_cases": 2,
+      "parameters": [
+        "fault"
+      ],
+      "line": 927,
+      "body_sha256": "375144d5dffb08831f19d6945bd39b982948a080569880e4fb5a90718f7e4b55"
+    }
+  ],
+  "reserved_request_parametrize": false,
+  "kernel_dependency_sha256": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+  "protected_bootstrap": "NAME only; never stat/read/hash/open",
+  "runtime": "No imports, collection, pytest, native/build/gates/Root/UID/default/install qualification",
+  "independent_review": "OPEN; this author and child cannot self-review authored source/tests"
+}

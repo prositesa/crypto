@@ -1,0 +1,52 @@
+{
+  "status": "CACHE_SOURCE_PROPOSAL_ONLY; INDEPENDENT_REVIEW_TYPE_RUNTIME_OPEN",
+  "R1_freeze_sha256": "cb72930b51325f7095ecbd619324a9e45b7c9c0812ae238004fa5c28f9b5b77a",
+  "lease_sha256": "4e53ede859cf4618649fea6652ba4dbb12f6e82f6ec91b2a271040dac04a9e14",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "b86de66e8c8c0f002e1009f0cec4b2be8ae7b6cef568053a8a6f796a3d627088",
+      "bytes": 22117,
+      "changed_from_R1": true,
+      "R1_sha256": "f247df38183286241611ecaa06ce3b981c85d21e007b10aa9c2dec7699c8fd89"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "50843a6a8ce1b94f793c0eddd1ff1c90d702f7f9f0add7228d4ae2868f5594cd",
+      "bytes": 63288,
+      "changed_from_R1": false,
+      "R1_sha256": "50843a6a8ce1b94f793c0eddd1ff1c90d702f7f9f0add7228d4ae2868f5594cd"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "3314caa7f8f7b5f1bef67a2847c0ed513b6bae997fa8aa8112817e63ffd10250",
+      "bytes": 15804,
+      "changed_from_R1": true,
+      "R1_sha256": "a73c913f636cd1672785aeedcd2c098d00716b236c04c596e1dde3ecd0e82bf1"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "changed_from_R1": false,
+      "R1_sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb"
+    }
+  ],
+  "changed_exactly2_new_paths": true,
+  "delta_sha256": "8d1135ed900f0be19b454c359fd356581e846fd2435f971bb1010a887134c9b4",
+  "static_changed2_sha256": "59bcdfb43d9832163da3f3ff5cb75b19ba1362976ca33a9b4fb5373ac85eaad3",
+  "selectors_sha256": "f1a582ebad3073f1570b0fff1215918b3dc3ee598e15362b69f4c8416f228bb7",
+  "new_controls": "Real Service factory two-key census: actual registered BTC plus second unregistered ETH; zero quote refresh callbacks, no fabricated second finance source. Exact-type/all-key census precedes first public refresh. Test event waits bounded and preserve actual subject errors. Observer cancellation after actual shielding begins.",
+  "OPEN": [
+    "Core original owner check access UNKNOWN, not closed",
+    "Candle series original observed timestamp UNKNOWN",
+    "venue/network/private state facts UNKNOWN",
+    "Genuine ALL-registered multi-key positive coverage OPEN, not closed by negative test",
+    "All seven tests unrun; Mypy/runtime/independent review remain OPEN",
+    "Core OMS/admin native route and financial producer separate OPEN",
+    "No default approval or phase acceptance inferred"
+  ],
+  "service_runtime_source": "Same R1 Service50843 and test23bce4; R1 whole inverse and function census remain valid for their unchanged paths",
+  "no_product_source_edits": true,
+  "no_mypy_runtime": true
+}

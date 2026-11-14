@@ -1,0 +1,43 @@
+--- run_native_quote19_r17f_TEMPLATE.py
++++ run_native_quote19_r17f_TEMPLATE_R2.py
+@@ -45,9 +45,9 @@
+ sha = lambda data: hashlib.sha256(data).hexdigest()
+ env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+ assert sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA
+-assert HEAD == '4404017bd41c32c6cd4f60114810c7853f3f7421' and TREE == '14d999a5935372d6237f602782d043b6671d2cd5' and expected_count == 2591
++assert HEAD == 'cdae8ce6922270d5574cba0fad74aa0abee2676d' and TREE == '72d4eccb6f620494efead9e8d653fcf81939762c' and expected_count == 2591
+ assert label == 'DIAG-NATIVE-QUOTE19-R17F-A' and work_name == 'p5-native-quote19-r17f-a'
+-assert pg_rel == '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/current-native-quote9-combined-delta-pregate-r17-4' and selector_rel == '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/NATIVE_QUOTE19_R17F_SELECTORS.json'
++assert pg_rel == '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/current-native-quote9-pfs1-delta-pregate-r17-5' and selector_rel == '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/NATIVE_QUOTE19_R17F_SELECTORS.json'
+ assert pg['tool_sha256'] == TSHA and pg['scope'] == 'PUBLIC_SOURCE_SAFE_DELTA_STATIC_DIAGNOSTIC_NOT_WHOLE_GATE'
+ assert pg['required_affected_obligations_present'] and all(name in pg['actual_affected_paths'] for name in ('tests/architecture', 'tests/hardening'))
+ assert sha(S.read_bytes()) == '190852ab1b6df58692e2320329a8a96458b6e683c84ba183dd23d94874a4bf33'
+@@ -89,7 +89,7 @@
+ assert before == json.loads(saved_after_bytes)
+ assert before['files']['src/trader/risk/engine.py']['sha256'] == 'afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3'
+ assert before['files']['src/trader/risk/native_paper.py']['sha256'] == '3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb'
+-assert before['files']['src/trader/sys/service/paper_financial_source.py']['sha256'] == '4446fffc322bb6faa64787c1984109468edc616cb8fba9c6d743ca1579a3f1a2'
++assert before['files']['src/trader/sys/service/paper_financial_source.py']['sha256'] == '8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513'
+ assert before['files']['scripts/linux_gate.py']['sha256'] == 'f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee'
+ seen = {}
+ directory_AST_inputs = {}
+--- archive_native_quote19_r17f_TEMPLATE.py
++++ archive_native_quote19_r17f_TEMPLATE_R2.py
+@@ -15,7 +15,7 @@
+ C = R / '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1'
+ C = Path('\\\\?\\' + str(C.resolve()))
+ label = sys.argv[1]
+-heads = {name: '4404017bd41c32c6cd4f60114810c7853f3f7421' for name in ['DIAG-NATIVE-QUOTE19-R17F-A']}
++heads = {name: 'cdae8ce6922270d5574cba0fad74aa0abee2676d' for name in ['DIAG-NATIVE-QUOTE19-R17F-A']}
+ assert label in heads
+ N = C / label
+ sha = lambda b: hashlib.sha256(b).hexdigest()
+@@ -23,7 +23,7 @@
+ outer = json.loads((N / 'OUTER_RESULT.json').read_bytes())
+ assert outer['included_RAW_and_all_metadata_before_after_exact']
+ assert start['head'] == outer['head'] == heads[label]
+-assert start['tree'] == '14d999a5935372d6237f602782d043b6671d2cd5'
++assert start['tree'] == '72d4eccb6f620494efead9e8d653fcf81939762c'
+ assert start['pregate_result_sha256'] == EXPECTED_PG_RESULT_SHA
+ assert start['pregate_tool_sha256'] == '8c6ff00bde9f8059eaf5806725433d9d02d1cf862634bf95fce0b58686f111bc'
+ assert start['pregate_tool_path'] == str(R / '_wf/codex-01a187fc/pregate_public_source_safe_r3_candidate_20261114.py')

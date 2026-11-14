@@ -1,0 +1,13 @@
+typing-only-standard-library-import: Move standard library import `types.FunctionType` into a type-checking block
+  --> src\trader_domain\exchange_models.py:34:19
+   |
+32 | from decimal import Decimal, InvalidOperation
+33 | from enum import StrEnum
+34 | from types import FunctionType
+   |                   ^^^^^^^^^^^^
+35 | from typing import Annotated, Final, Literal, cast
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

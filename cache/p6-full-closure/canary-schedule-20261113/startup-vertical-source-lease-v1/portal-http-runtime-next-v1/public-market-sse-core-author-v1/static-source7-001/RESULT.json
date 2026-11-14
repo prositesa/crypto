@@ -1,0 +1,74 @@
+{
+  "sources": {
+    "src/trader_dash/core.py": "260a9ce61a7728929c9d25b4525bd5d6c19bc70fee945a78be1a32b443093be9",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "56bc5b5555c6237d69135b04a9e01abd2971dc3f6a875c6845b66cf131875a9e"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-market-stream\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/core.py",
+        "src/trader_domain/health_wire.py",
+        "src/trader_domain/exchange_models.py",
+        "src/trader_domain/contract_family.py",
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/market_quality.py",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "pid": 152860,
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/core.py",
+        "src/trader_domain/health_wire.py",
+        "src/trader_domain/exchange_models.py",
+        "src/trader_domain/contract_family.py",
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/market_quality.py",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "pid": 150112,
+      "exit": 0,
+      "stdout_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-core-author-v1\\mypy",
+        "src/trader_dash/core.py",
+        "src/trader_domain/health_wire.py",
+        "src/trader_domain/exchange_models.py",
+        "src/trader_domain/contract_family.py",
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/market_quality.py",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "pid": 153744,
+      "exit": 1,
+      "stdout_sha256": "ad5670164d16e0d0ed83b4d0fa146df58b9b274c253db5fcdc4a90c7ee016f8c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "tests\\unit\\dash\\test_core_market.py:89: error: Non-overlapping equality check (left operand type: \"Literal[1001]\", right operand type: \"Literal[1002]\")  [comparison-overlap]\r\ntests\\unit\\dash\\test_core_market.py:281: error: Left operand of \"and\" is always true  [redundant-expr]\r\nFound 2 errors in 1 file (checked 7 source files)\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

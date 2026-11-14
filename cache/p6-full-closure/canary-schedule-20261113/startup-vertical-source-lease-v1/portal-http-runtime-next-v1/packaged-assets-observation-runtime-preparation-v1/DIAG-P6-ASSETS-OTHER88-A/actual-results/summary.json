@@ -1,0 +1,170 @@
+{
+ "label": "DIAG-P6-ASSETS-OTHER88-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-handle]",
+  "failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-asset]",
+  "failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-handle]",
+  "failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-asset]",
+  "failed: tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[constructor]",
+  "failed: tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[receipt]",
+  "failed: tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt",
+  "failed: tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors",
+  "failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-False]",
+  "failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-True]",
+  "failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-False]",
+  "failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True]",
+  "failed: tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire",
+  "failed: tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors"
+ ],
+ "started_utc": "2026-11-14T11:42:25.587408+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68988,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.7,
+   "tail": "{\"files\": 2552, \"directories\": 206, \"skipped\": 0}",
+   "files": 2552,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 10.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 14,
+     "passed": 74
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-handle]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-asset]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-handle]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-asset]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[constructor]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[receipt]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-False]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-True]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-False]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True]",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors",
+      "kind": "failed",
+      "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232",
+      "lines": [
+       "E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

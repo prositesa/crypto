@@ -1,0 +1,23 @@
+{
+  "at_utc": "2026-11-14T11:35:30.175422+00:00",
+  "sha256": "e67afbe950cb272436efe1ff7e7ae3e4f7405c4dab58a637b0e17654dce57632",
+  "ast_compile": "PASS_SOURCE_ONLY",
+  "checks": [
+    {
+      "args": [
+        "check"
+      ],
+      "returncode": 1,
+      "output": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\dash\\test_core_market.py:298:49\n    |\n296 |             with (\n297 |                 _subscriptions() as subscriptions,\n298 |                 pytest.raises(ValueError, match=\"invalid message|validation error\"),\n    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n299 |             ):\n300 |                 value.client.subscribe(symbols)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\dash\\test_core_market.py:541:54\n    |\n540 |                     mutation.setattr(hw._REPLY, \"validator\", ForeignValidator())\n541 |                 with pytest.raises(ValueError, match=\"invalid message|PORTAL_CORE_READ_REFUSED\"):\n    |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n542 |                     value.client.subscribe((\"BTCUSDT\",))\n543 |                 assert value.client._market_channel is None\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\dash\\test_core_market.py:638:54\n    |\n636 |                 mutation.setattr(value.service, \"_send\", changed)\n637 |                 channel = value.client.subscribe((\"BTCUSDT\",))\n638 |                 with pytest.raises(ValueError, match=\"invalid message|PORTAL_CORE_READ_REFUSED\"):\n    |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n639 |                     async with asyncio.timeout(3):\n640 |                         await channel.__aenter__()\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n   --> tests\\unit\\dash\\test_core_market.py:790:17\n    |\n788 |               with monkeypatch.context() as mutation:\n789 |                   mutation.setattr(writer, \"wait_closed\", fail_after_actual_close)\n790 | /                 with pytest.raises(LookupError, match=\"consumer primary DATA\") as caught:\n791 | |                     try:\n792 | |                         raise primary\n793 | |                     except LookupError:\n794 | |                         await channel.__aexit__(LookupError, primary, primary.__traceback__)\n795 | |                         raise\n    | |_____________________________^\n796 |                   # Native close happened before these oracles and before restore.\n797 |                   assert writer.is_closing()\n    |\n\nFound 4 errors.\n"
+    },
+    {
+      "args": [
+        "format",
+        "--check"
+      ],
+      "returncode": 0,
+      "output": ""
+    }
+  ],
+  "runtime": "UNRUN"
+}

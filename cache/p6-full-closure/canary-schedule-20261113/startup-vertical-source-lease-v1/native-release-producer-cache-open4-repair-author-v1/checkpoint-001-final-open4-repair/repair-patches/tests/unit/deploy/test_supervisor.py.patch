@@ -1,0 +1,52 @@
+--- a/tests/unit/deploy/test_supervisor.py
++++ b/tests/unit/deploy/test_supervisor.py
+@@ -2336,9 +2336,12 @@
+ @pytest.mark.parametrize(
+     ("eof", "failed", "exit_code"), [(False, False, 0), (True, True, 0), (True, False, -1)]
+ )
+-def test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output(
++def test_release_finish_ordinary_role_refusal_does_not_measure_declared_lifecycle_conditions(
+     eof: bool, failed: bool, exit_code: int
+ ) -> None:
++    # These three variants exercise the SAME earlier actual UID1000 refusal, not EOF/failure/exit.
++    # Genuine Root/owned-child healthy-first lifecycle controls remain explicit native debt.
++    assert os.getresuid() != (0, 0, 0)
+     run = sup._ReleaseRun(("a" * 32, "observe", "1.0.0", "c" * 64), 0, sup._HelperGroup())
+     run.eof, run.failed = eof, failed
+     run.pending.extend(b"not a native Root observation\n")
+@@ -2388,3 +2391,35 @@
+         with pytest.raises(sup.SupervisorError, match="declaring source"):
+             original_request(runtime, _release_control_data(), 0)
+     sup._release_source_check()
++
++
++@pytest.mark.parametrize("name", ["_release_exec_probe", "_release_file_identity"])
++def test_release_proof_helper_namespace_is_declaring_source_not_a_foreign_callback(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append(name)
++        raise AssertionError("foreign release proof helper executed")
++
++    sup._release_source_check()
++    with monkeypatch.context() as patch:
++        patch.setattr(sup, name, foreign)
++        with pytest.raises(sup.SupervisorError, match="declaring source"):
++            sup._release_source_check()
++    assert calls == []
++    sup._release_source_check()
++
++
++@pytest.mark.parametrize("name", ["_release_exec_probe", "_release_file_identity"])
++def test_release_proof_helper_same_object_code_is_checked_at_declaration(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    sup._release_source_check()
++    original = getattr(sup, name)
++    with monkeypatch.context() as patch:
++        patch.setattr(original, "__code__", _release_foreign_declaring_code.__code__)
++        with pytest.raises(sup.SupervisorError, match="declaring source"):
++            sup._release_source_check()
++    sup._release_source_check()

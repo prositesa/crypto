@@ -1,0 +1,62 @@
+{
+  "sources": {
+    "src/trader_domain/exchange_models.py": "9057d06113f545740dc29d4123fbad5c308d7f757ff1f511cb2d6c42b0260a85",
+    "src/trader_domain/contract_family.py": "ecc065a9864c4e3f6d6ee4616f58e5fa5873d15ab7f5d56fb4ecfbabf5c70003",
+    "src/trader_domain/market_models.py": "b92b4a444666032ca9149eacacd6a504a3f69d34755bcb9c3d3a1b31f7925eb4",
+    "src/trader_domain/market_quality.py": "d4c834ca9981d05be9d1f1cfa0249194a1b652c9e1811cc72e6c570dcad3a77d"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-market-stream\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/exchange_models.py",
+        "src/trader_domain/contract_family.py",
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/market_quality.py"
+      ],
+      "pid": 147900,
+      "exit": 1,
+      "stdout_sha256": "bd3d241f8b6a154a2147a656dd1bcea1c38515372715e90f286953de8aa5cc12",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "typing-only-standard-library-import: Move standard library import `types.FunctionType` into a type-checking block\n  --> src\\trader_domain\\exchange_models.py:34:19\n   |\n32 | from decimal import Decimal, InvalidOperation\n33 | from enum import StrEnum\n34 | from types import FunctionType\n   |                   ^^^^^^^^^^^^\n35 | from typing import Annotated, Final, Literal, cast\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/exchange_models.py",
+        "src/trader_domain/contract_family.py",
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/market_quality.py"
+      ],
+      "pid": 151184,
+      "exit": 0,
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "4 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-core-author-v1\\mypy",
+        "src/trader_domain/exchange_models.py",
+        "src/trader_domain/contract_family.py",
+        "src/trader_domain/market_models.py",
+        "src/trader_domain/market_quality.py"
+      ],
+      "pid": 114348,
+      "exit": 0,
+      "stdout_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 4 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

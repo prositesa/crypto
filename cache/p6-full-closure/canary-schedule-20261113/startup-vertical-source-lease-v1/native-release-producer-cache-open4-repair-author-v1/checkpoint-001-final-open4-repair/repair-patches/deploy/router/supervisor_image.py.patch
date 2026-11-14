@@ -1,0 +1,254 @@
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -44,7 +44,7 @@
+ 
+ LIB: Final = Path("/usr/local/lib/trader-vps")
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9"
++KERNEL_SHA: Final = "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda"
+ RUN: Final = Path("/run/trader-vps")
+ CORE_RUN: Final = Path("/run/trader-core")
+ STATE: Final = Path("/data/state")
+@@ -3756,6 +3756,7 @@
+         ):
+             raise ImageError("IMAGE release file ancestry refused")
+     descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
++    primary: BaseException | None = None
+     try:
+         before = os.fstat(descriptor)
+         if (
+@@ -3767,7 +3768,7 @@
+             or (mode is not None and stat.S_IMODE(before.st_mode) != mode)
+             or path.lstat() != before
+         ):
+-            raise ImageError("IMAGE release file refused")
++            raise ImageError("IMAGE release file refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+         data = bytearray()
+         while len(data) <= maximum:
+             piece = os.read(descriptor, min(65536, maximum + 1 - len(data)))
+@@ -3775,10 +3776,21 @@
+                 break
+             data.extend(piece)
+         if len(data) > maximum or os.fstat(descriptor) != before or path.lstat() != before:
+-            raise ImageError("IMAGE release file changed")
++            raise ImageError("IMAGE release file changed")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+         return bytes(data)
++    except BaseException as failure:
++        primary = failure
++        raise
+     finally:
+-        os.close(descriptor)
++        try:
++            os.close(descriptor)
++        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++            if primary is None:
++                primary = failure
++            elif primary is not failure:
++                primary.add_note("IMAGE secondary cleanup failure: release file")
++            vars(primary)["release_cleanup_errors"] = (("release file", descriptor, failure),)
++            raise primary from None
+ 
+ 
+ def _release_image_identity() -> dict[str, object]:
+@@ -3965,6 +3977,9 @@
+         parent.check()
+         if endpoint.lstat() != before:
+             raise ImageError("IMAGE LIVE endpoint changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
++        if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
++            raise ImageError("IMAGE release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++        _RELEASE_IMAGE_GUARD[0]()
+         result, stamp = _release_live_reply(payload, request_id)
+         if stamp is not None and not started_wall <= stamp <= k.NativeClock.wall_ns():
+             raise ImageError("IMAGE LIVE stale response refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+@@ -3972,20 +3987,33 @@
+     except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
+         primary = failure
+     finally:
+-        for resource in (connection, parent, view):
++        cleanup_errors: list[tuple[str, BaseException]] = []
++        for label, resource in (
++            ("LIVE socket", connection),
++            ("LIVE parent", parent),
++            ("LIVE proc view", view),
++        ):
+             if resource is None:
+                 continue
+             try:
+                 resource.close()
+             except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
++                cleanup_errors.append((label, failure))
+                 if primary is None:
+                     primary = failure
++                elif primary is not failure:
++                    primary.add_note("IMAGE secondary cleanup failure: " + label)
+         if pidfd >= 0:
+             try:
+                 os.close(pidfd)
+             except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
++                cleanup_errors.append(("LIVE pidfd", failure))
+                 if primary is None:
+                     primary = failure
++                elif primary is not failure:
++                    primary.add_note("IMAGE secondary cleanup failure: LIVE pidfd")
++        if primary is not None and cleanup_errors:
++            vars(primary)["release_cleanup_errors"] = tuple(cleanup_errors)
+     if primary is not None:
+         raise primary
+     remaining()  # Cleanup is inside the original ONE deadline; no fresh budget on success.
+@@ -4018,15 +4046,16 @@
+ 
+     root = native_release.Directory(RELEASES, DEPLOY_UID, CORESOCK_GID)
+     candidate = None
++    primary: BaseException | None = None
+     try:
+         candidate = root.child(name)
+         bundle = candidate.read("bundle.tar", manifest_format.MAX_BUNDLE)
+         if manifest_format.digest(bundle) != digest:
+-            raise ImageError("IMAGE release bundle binding refused")
++            raise ImageError("IMAGE release bundle binding refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+         manifest_format.validate_bundle(bundle)
+         files, _ = manifest_format._tar_files(bundle)  # noqa: SLF001 -- Original accepted parser.
+         if candidate.read("manifest.json", manifest_format.MAX_MANIFEST) != files["manifest.json"]:
+-            raise ImageError("IMAGE release manifest binding refused")
++            raise ImageError("IMAGE release manifest binding refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+         try:
+             live = _release_live(k)
+         except (OSError, ValueError):
+@@ -4043,10 +4072,13 @@
+             sys.stdout.flush()
+             return 0
+         if live is not False:
+-            raise ImageError("IMAGE release LIVE posture unavailable")
++            raise ImageError("IMAGE release LIVE posture unavailable")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+         executable, executable_identity = _release_candidate_executable(k, candidate)
+         if executable != identity["python_sha256"]:
+-            raise ImageError("IMAGE release interpreter differs")
++            raise ImageError("IMAGE release interpreter differs")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++        if k._RELEASE_GUARD[0].__code__ is not k._RELEASE_GUARD[1]:  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
++            raise ImageError("IMAGE kernel declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++        k._RELEASE_GUARD[0]()  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+         argv = k._release_selfcheck_argv(name)  # noqa: SLF001 -- Fixed original L8 argv only.
+         prepared = {
+             "event": "root.selfcheck.prepared",
+@@ -4057,10 +4089,30 @@
+         }
+         candidate.check()
+         root.check()
++    except BaseException as failure:
++        primary = failure
++        raise
+     finally:
+-        if candidate is not None:
+-            candidate.close()
+-        root.close()
++        errors: list[tuple[str, int, BaseException]] = []
++        for label, directory in (("candidate directory", candidate), ("releases directory", root)):
++            if directory is None:
++                continue
++            descriptor = directory.fd
++            try:
++                directory.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                # Its original close may have retired the FD before raising: never retry it.
++                directory.fd = -1
++                errors.append((label, descriptor, failure))
++                if primary is None:
++                    primary = failure
++                elif primary is not failure:
++                    primary.add_note("IMAGE secondary cleanup failure: " + label)
++        if errors:
++            if primary is None:
++                primary = ImageError("IMAGE cleanup unconfirmed")
++            vars(primary)["release_cleanup_errors"] = tuple(errors)
++            raise primary
+     spec = k.ServiceSpec("core", argv, RELEASES / name, core_groups())
+     # Original _child_exec closed fd3 before IMAGE exec; do not accept or deliver a new one.
+     try:
+@@ -4076,7 +4128,7 @@
+     raise ImageError("IMAGE release exec returned")
+ 
+ 
+-def _release_candidate_executable(
++def _release_candidate_executable(  # noqa: PLR0915, C901, PLR0912 -- Finite original source and owned resource lifecycle.
+     k: Kernel, candidate: native_release_types.Directory
+ ) -> tuple[str, tuple[int, ...]]:
+     if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+@@ -4085,6 +4137,7 @@
+     opened: list[native_release_types.Directory] = []
+     current = candidate
+     descriptor = -1
++    primary: BaseException | None = None
+     try:
+         for name in ("venv", "bin"):
+             info = os.stat(name, dir_fd=current.fd, follow_symlinks=False)
+@@ -4094,6 +4147,9 @@
+             "python", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=current.fd
+         )
+         before = os.fstat(descriptor)
++        if k._RELEASE_GUARD[0].__code__ is not k._RELEASE_GUARD[1]:  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
++            raise ImageError("IMAGE kernel declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++        k._RELEASE_GUARD[0]()  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+         expected = k._release_file_identity(before)  # noqa: SLF001 -- Shared exact original native file identity grammar.
+         if (
+             not stat.S_ISREG(before.st_mode)
+@@ -4103,7 +4159,7 @@
+             or not before.st_mode & stat.S_IXUSR
+             or before.st_size > _RELEASE_NATIVE_LIMIT
+         ):
+-            raise ImageError("IMAGE candidate interpreter refused")
++            raise ImageError("IMAGE candidate interpreter refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+         content = bytearray()
+         while len(content) <= _RELEASE_NATIVE_LIMIT:
+             piece = os.read(descriptor, min(65536, _RELEASE_NATIVE_LIMIT + 1 - len(content)))
+@@ -4112,19 +4168,48 @@
+             content.extend(piece)
+         current.check()
+         candidate.check()
++        if k._RELEASE_GUARD[0].__code__ is not k._RELEASE_GUARD[1]:  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
++            raise ImageError("IMAGE kernel declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
++        k._RELEASE_GUARD[0]()  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+         if (
+             len(content) > _RELEASE_NATIVE_LIMIT
+             or k._release_file_identity(os.fstat(descriptor)) != expected  # noqa: SLF001
+             or k._release_file_identity(os.stat("python", dir_fd=current.fd, follow_symlinks=False))  # noqa: SLF001 -- Original fixed native file identity, no donor.
+             != expected
+         ):
+-            raise ImageError("IMAGE candidate interpreter changed")
++            raise ImageError("IMAGE candidate interpreter changed")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+         return hashlib.sha256(content).hexdigest(), expected
++    except BaseException as failure:
++        primary = failure
++        raise
+     finally:
++        errors: list[tuple[str, int, BaseException]] = []
+         if descriptor >= 0:
+-            os.close(descriptor)
++            owned, descriptor = descriptor, -1
++            try:
++                os.close(owned)
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                errors.append(("candidate executable", owned, failure))
++                if primary is None:
++                    primary = failure
++                elif primary is not failure:
++                    primary.add_note("IMAGE secondary cleanup failure: candidate executable")
+         for directory in reversed(opened):
+-            directory.close()
++            owned = directory.fd
++            try:
++                directory.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
++                directory.fd = -1
++                errors.append(("interpreter directory", owned, failure))
++                if primary is None:
++                    primary = failure
++                elif primary is not failure:
++                    primary.add_note("IMAGE secondary cleanup failure: interpreter directory")
++        if errors:
++            if primary is None:
++                primary = ImageError("IMAGE cleanup unconfirmed")
++            vars(primary)["release_cleanup_errors"] = tuple(errors)
++            raise primary
+ 
+ 
+ def _release_current() -> None:

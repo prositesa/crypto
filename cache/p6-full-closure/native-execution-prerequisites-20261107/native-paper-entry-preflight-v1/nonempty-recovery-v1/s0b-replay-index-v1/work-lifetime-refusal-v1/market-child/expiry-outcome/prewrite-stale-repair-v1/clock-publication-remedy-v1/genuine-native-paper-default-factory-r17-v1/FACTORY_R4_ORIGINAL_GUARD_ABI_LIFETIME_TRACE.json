@@ -1,0 +1,32 @@
+{
+  "original_inputs_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+  "original_public_collect_AST": "AsyncFunctionDef(name='collect', args=arguments(args=[arg(arg='self'), arg(arg='intent', annotation=Name(id='TradeIntent', ctx=Load())), arg(arg='expected', annotation=Name(id='AdmissionStamp', ctx=Load()))]), body=[Expr(value=Constant(value=\"The packet of ``intent`` at the engine's stamp ``expected`` (engine.py:56).\")), Return(value=Await(value=Call(func=Attribute(value=Name(id='self', ctx=Load()), attr='_collect', ctx=Load()), args=[Name(id='intent', ctx=Load()), Name(id='expected', ctx=Load())])))], returns=Constant(value='PreviewPacket'))",
+  "original_core_signature": "self, intent: TradeIntent, expected: AdmissionStamp, *, offline_guard: GuardSelection | None=None",
+  "original_core_AST_sha256": "3d616eebf134a551d1e5d83c1fbbe823556fea3b35dc9e3db78934d5572fa8c8",
+  "unchanged_original_core_body_RAW": true,
+  "invocation_equivalence": "Original public collect delegates self._collect(intent,expected), with original kw-only default offline_guard=None. New facade calls held exact original RiskCollector._collect with explicit offline_guard=None; body/statement/order/stamps/classification remain original, virtual _collect donation is not consumed.",
+  "before_classification": [
+    "Original core function + genuine scope method Fn7 roles",
+    "Mandatory original capture/reduction functions and class/instance bindings",
+    "Core classifier/view/reservation/require/venue functions only",
+    "Own _read dispatcher identity, not venue DATA/entry-port graph",
+    "Existing Runtime-issued storage descriptor, same repository/startup result; no live entry/Runtime callback"
+  ],
+  "after_classification": "Original core calls new _read only for actual increases; full entry DATA/port graph validation and refresh all exact required registered keys then held original RiskCollector._read; StageA remains original after reads",
+  "single_capture": "Original _collect line1582 is sole native financial source capture; no extra native capture in facade/factory",
+  "scope_lifetime": "Future completion owned by actual collect Task; await scope futures only, never borrowed caller lifetime; finally completes on return/failure/cancel; Service drains before finance/cache/Hub/Clock/Runtime",
+  "healthy_path_repair": "R3 complete_inputs_definition.current line533 used Is instead of IsNot for fn.__globals__; R4 is IsNot. R1-R3 source never installed or accepted and retained UNQUALIFIED.",
+  "new_subclass_methods": [
+    "_read"
+  ],
+  "tests": [
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+    "tests/unit/service/test_native_paper_inputs.py::test_factory_rejects_nonparts_before_reading_donated_attributes",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh"
+  ],
+  "mypy_runtime_run": false
+}

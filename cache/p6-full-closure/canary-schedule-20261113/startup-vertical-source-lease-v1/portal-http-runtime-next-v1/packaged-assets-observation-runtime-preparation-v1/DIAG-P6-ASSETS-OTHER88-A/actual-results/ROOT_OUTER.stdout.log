@@ -1,0 +1,18 @@
+ced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True]", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}, {"id": "tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors", "kind": "failed", "fingerprint": "0b5234889bc89095a816c9bfef58114c6827d9c453357db8d8c27cced0e8f232", "lines": ["E           TypeError: object.__new__() takes exactly one argument (the type to instantiate)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-handle]
+  - failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-asset]
+  - failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-handle]
+  - failed: tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-asset]
+  - failed: tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[constructor]
+  - failed: tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[receipt]
+  - failed: tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt
+  - failed: tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors
+  - failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-False]
+  - failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-True]
+  - failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-False]
+  - failed: tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True]
+  - failed: tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire
+  - failed: tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors
+RED DIAG-P6-ASSETS-OTHER88-A: pytest-A: 15 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 2e115c664 DIAG-P6-ASSETS-OTHER88-A (DIAGNOSTIC, not qualifying)

@@ -1,0 +1,60 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "safe-fix",
+    "rc": 0,
+    "err": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "format-cache",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "err": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "check",
+    "rc": 0,
+    "sha256": "32090609d1f98b9c964aa90501b67f724ac43e557a40067328e7407c545609b2",
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "format --check",
+    "rc": 0,
+    "sha256": "32090609d1f98b9c964aa90501b67f724ac43e557a40067328e7407c545609b2",
+    "out": "",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "safe-fix",
+    "rc": 1,
+    "err": "line-too-long: Line too long (103 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:403:101\n    |\n402 |             nominated = replace(preview.parts, keys=cast(\"tuple[InstrumentKey, ...]\", DonorKeys()))\n403 |             with pytest.raises(CollectorUnavailable, match=\"PAPER_INPUTS_SAME_CONFIGURATION_REQUIRED\"):\n    |                                                                                                     ^^^\n404 |                 paper_inputs.construct_native_paper_inputs(nominated)\n405 |             assert calls == []\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "format-cache",
+    "rc": 0,
+    "out": "1 file reformatted\n",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "check",
+    "rc": 0,
+    "sha256": "32de863f2e47dddd8e0a461a8817c9dd5968b38b7c193c9da65efff78b0041e5",
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "format --check",
+    "rc": 0,
+    "sha256": "32de863f2e47dddd8e0a461a8817c9dd5968b38b7c193c9da65efff78b0041e5",
+    "out": "",
+    "err": ""
+  }
+]

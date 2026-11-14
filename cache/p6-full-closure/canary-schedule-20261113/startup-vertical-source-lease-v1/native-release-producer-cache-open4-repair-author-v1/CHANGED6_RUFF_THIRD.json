@@ -1,0 +1,44 @@
+[
+  {
+    "path": "deploy/router/supervisor.py",
+    "sha256": "c9547570acdd770ab8d9e5d1e45853aa2d630e6d8e20ccd9023e1e52b0264ee2",
+    "exit_code": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"RUF005\",\n    \"end_location\": {\n      \"column\": 22,\n      \"row\": 4397\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\deploy\\\\router\\\\supervisor.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"(*previous_errors, (\\\"key payload\\\", failure))\",\n          \"end_location\": {\n            \"column\": 22,\n            \"row\": 4397\n          },\n          \"location\": {\n            \"column\": 63,\n            \"row\": 4395\n          }\n        }\n      ],\n      \"message\": \"Replace with `(*previous_errors, (\\\"key payload\\\", failure))`\"\n    },\n    \"location\": {\n      \"column\": 63,\n      \"row\": 4395\n    },\n    \"message\": \"Consider `(*previous_errors, (\\\"key payload\\\", failure))` instead of concatenation\",\n    \"name\": \"collection-literal-concatenation\",\n    \"noqa_row\": 4395,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/collection-literal-concatenation\"\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "path": "deploy/router/supervisor_image.py",
+    "sha256": "4c19ab4753da64e4e4731b1b4fe799450712fcf172885a65427b8ec402ee8ee5",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "deploy/router/trader_release.py",
+    "sha256": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/deploy/test_supervisor.py",
+    "sha256": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/deploy/test_image_supervisor.py",
+    "sha256": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/deploy/test_release_tool.py",
+    "sha256": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  }
+]

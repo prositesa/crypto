@@ -1,0 +1,158 @@
+--- r1/src/trader/sys/service/paper_inputs.py
++++ r2/src/trader/sys/service/paper_inputs.py
+@@ -47,7 +47,7 @@
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
+ from trader_domain.risk_ports import GuardUnavailable
+-from trader_domain.venues import VenueId
++from trader_domain.venues import InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Mapping
+@@ -64,7 +64,6 @@
+     from trader_domain.paper_financial import PaperFinancialPolicy
+     from trader_domain.risk_inputs import AccountState, DepthSample, SeriesCompleteness
+     from trader_domain.risk_intent import TradeIntent
+-    from trader_domain.venues import InstrumentKey
+ 
+ 
+ _DEPTH_LIMIT = 1000
+@@ -176,6 +175,10 @@
+     ) -> Mapping[InstrumentKey, DepthSample | None]:
+         parts = self.parts
+         _context(parts)
++        if type(keys) is not tuple or any(
++            type(key) is not InstrumentKey or key not in self.funding_owners for key in keys
++        ):
++            raise CollectorUnavailable("PAPER_INPUTS_UNREGISTERED_BOOK_KEY")
+         deadline = parts.clock.monotonic_ns() + parts.settings.get(EXEC_REPORT_WAIT_MS) * NS_PER_MS
+         terms = policy_terms_from_settings(parts.settings)
+         repository = cast(
+@@ -184,8 +187,6 @@
+         instruments = OwnedInstruments(repository.market_source())
+         depths: dict[InstrumentKey, DepthSample | None] = {}
+         for key in keys:
+-            if key not in self.funding_owners:
+-                raise CollectorUnavailable("PAPER_INPUTS_UNREGISTERED_BOOK_KEY")
+             await _quote_operation(parts, "refresh")(parts.quotes, key)
+             _context(parts)
+             await self.funding_owners[key].refresh(
+--- r1/tests/unit/service/test_native_paper_inputs.py
++++ r2/tests/unit/service/test_native_paper_inputs.py
+@@ -21,14 +21,17 @@
+ from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure
+ from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
+ from trader.risk.inputs import CollectorUnavailable, RiskCollector
++from trader.risk.native_paper import NativeMarketQuotes
+ from trader.store.repos.paper import PaperRepository
+ from trader.sys.service import paper_inputs
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+ from trader.sys.service.paper_service import NativePaperService
+ from trader_domain.candles import Timeframe
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.paper_financial import native_paper_projection
+ from trader_domain.risk_inputs import ReconciliationStatus
+ from trader_domain.risk_intent import RiskBook
++from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+     from collections.abc import AsyncIterator, Iterator
+@@ -84,11 +87,28 @@
+                 await service.close()
+ 
+ 
++async def _wait_subject_event[T](event: asyncio.Event, subject: asyncio.Task[T]) -> None:
++    waiter = asyncio.create_task(event.wait())
++    try:
++        done, _ = await asyncio.wait(
++            (waiter, subject),
++            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++            return_when=asyncio.FIRST_COMPLETED,
++        )
++        if subject in done:
++            subject.result()  # Preserve the actual failure instead of waiting on an absent event.
++        assert event.is_set(), "bounded original functional stage was not reached"
++    finally:
++        waiter.cancel()
++        await asyncio.gather(waiter, return_exceptions=True)
++
++
+ @contextmanager
+-def _count_original_reads() -> Iterator[list[CodeType]]:
++def _count_original_reads(extra: tuple[CodeType, ...] = ()) -> Iterator[list[CodeType]]:
+     codes = (
+         RiskCollector._capture_native_paper.__code__,
+         paper_inputs._NativePorts.refresh.__code__,
++        *extra,
+     )
+     rows: list[CodeType] = []
+     monitor = sys.monitoring
+@@ -159,7 +179,7 @@
+ 
+             task = asyncio.create_task(borrower())
+             try:
+-                await returned.wait()
++                await _wait_subject_event(returned, task)
+                 assert not task.done()
+                 await preview.quiesce()
+                 assert not task.done()
+@@ -300,7 +320,7 @@
+ 
+     worker = asyncio.create_task(paper.owner.run(held))
+     try:
+-        await entered.wait()
++        await _wait_subject_event(entered, worker)
+         yield
+     finally:
+         release.set()
+@@ -322,7 +342,7 @@
+                     collect = asyncio.create_task(
+                         preview.collect(_closing_intent(), snapshot.stamp)
+                     )
+-                    await collect_entered.wait()
++                    await _wait_subject_event(collect_entered, collect)
+                     assert preview._pending
+ 
+                     observing = asyncio.Event()
+@@ -332,14 +352,14 @@
+                         await asyncio.shield(collect)
+ 
+                     observer = asyncio.create_task(observe())
+-                    await observing.wait()
++                    await _wait_subject_event(observing, observer)
+                     observer.cancel()
+                     with pytest.raises(asyncio.CancelledError):
+                         await observer
+                     assert not collect.done()
+                     assert preview._pending
+                     drain = asyncio.create_task(preview.quiesce())
+-                    await drain_entered.wait()
++                    await _wait_subject_event(drain_entered, drain)
+                     assert not drain.done()
+                     assert preview._pending
+                 packet = await collect
+@@ -348,3 +368,24 @@
+                 assert preview._pending == {}
+ 
+     run_async(scenario())
++
++
++def test_real_factory_censuses_every_book_key_before_any_public_refresh(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _factory_case(tmp_path, monkeypatch) as service:
++            preview = service.preview_inputs
++            assert preview is not None
++            second = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
++            assert preview.parts.keys == (service_cases.BTC,)
++            assert second not in preview.parts.keys
++            with (
++                _count_original_reads((NativeMarketQuotes.refresh.__code__,)) as rows,
++                pytest.raises(CollectorUnavailable, match="PAPER_INPUTS_UNREGISTERED_BOOK_KEY"),
++            ):
++                await preview.ports.refresh((service_cases.BTC, second))
++            assert rows == [paper_inputs._NativePorts.refresh.__code__]
++            assert preview.parts.quotes._cache == {}
++
++    run_async(scenario())

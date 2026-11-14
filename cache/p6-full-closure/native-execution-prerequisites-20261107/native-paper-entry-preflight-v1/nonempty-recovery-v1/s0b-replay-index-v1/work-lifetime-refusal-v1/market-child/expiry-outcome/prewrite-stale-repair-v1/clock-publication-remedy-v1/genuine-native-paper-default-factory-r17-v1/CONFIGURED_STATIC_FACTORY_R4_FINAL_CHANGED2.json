@@ -1,0 +1,60 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "safe-fix",
+    "rc": 1,
+    "stderr": "line-too-long: Line too long (104 > 100)\n   --> src\\trader\\sys\\service\\paper_inputs.py:420:101\n    |\n418 |     roles = tuple(\n419 |         (fn, fn.__code__, fn.__globals__, fn.__closure__,\n420 |          tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)\n    |                                                                                                     ^^^^\n421 |         for fn in functions\n422 |     )\n    |\n\nline-too-long: Line too long (119 > 100)\n   --> src\\trader\\sys\\service\\paper_inputs.py:545:101\n    |\n543 |         self._pending[scope] = caller\n544 |         try:\n545 |             return cast(\"PreviewPacket\", await _ORIGINAL_COLLECT(self.collector, intent, expected, offline_guard=None))\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^\n546 |         finally:\n547 |             self._pending.pop(scope)\n    |\n\nFound 2 errors.\n"
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "format-cache",
+    "rc": 0,
+    "out": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "check",
+    "sha256": "801a57847d6912ff4b5109577631b57c820ff1d6b76eedaefbb863785f07d806",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "mode": "format --check",
+    "sha256": "801a57847d6912ff4b5109577631b57c820ff1d6b76eedaefbb863785f07d806",
+    "rc": 0,
+    "out": "",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "safe-fix",
+    "rc": 0,
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "format-cache",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "check",
+    "sha256": "5448b10d9a30eef74340a7b43707415c99858257e815be3de71a6d5cf8bc75d5",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "mode": "format --check",
+    "sha256": "5448b10d9a30eef74340a7b43707415c99858257e815be3de71a6d5cf8bc75d5",
+    "rc": 0,
+    "out": "",
+    "stderr": ""
+  }
+]

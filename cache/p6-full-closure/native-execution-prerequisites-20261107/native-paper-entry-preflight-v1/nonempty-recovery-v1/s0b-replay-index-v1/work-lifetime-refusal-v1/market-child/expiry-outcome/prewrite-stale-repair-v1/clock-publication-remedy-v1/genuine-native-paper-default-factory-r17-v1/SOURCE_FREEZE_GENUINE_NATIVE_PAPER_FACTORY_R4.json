@@ -1,0 +1,64 @@
+{
+  "status": "CACHE_SOURCE_PROPOSAL_ONLY; INDEPENDENT_REVIEW_TYPE_RUNTIME_OPEN",
+  "owner": "Root01a1d35d/PR181/win-naji",
+  "author": "native_quote_integrated_review",
+  "lease_sha256": "4e53ede859cf4618649fea6652ba4dbb12f6e82f6ec91b2a271040dac04a9e14",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "801a57847d6912ff4b5109577631b57c820ff1d6b76eedaefbb863785f07d806",
+      "bytes": 27214,
+      "changed_from_R3": true,
+      "base_sha256": null
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "50843a6a8ce1b94f793c0eddd1ff1c90d702f7f9f0add7228d4ae2868f5594cd",
+      "bytes": 63288,
+      "changed_from_R3": false,
+      "base_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "5448b10d9a30eef74340a7b43707415c99858257e815be3de71a6d5cf8bc75d5",
+      "bytes": 17044,
+      "changed_from_R3": true,
+      "base_sha256": null
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "changed_from_R3": false,
+      "base_sha256": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb"
+    }
+  ],
+  "delta_sha256": "ebfd339f51de8b5766e7e730710df5d933c814ab19bddaccee4f5746fe634172",
+  "full_patch_sha256": "f1aa0d84d3f01a34c2d47ddff81896b34f36ef8c514a98c168a89c032ba2492b",
+  "whole_inverse_sha256": "649b372aaebb1e82dfa7418f7087e697a0654b85ce21b0c1c2f97d68baf89a8a",
+  "guard_ABI_lifetime_trace_sha256": "60ac24aacfa9f7413d49a50f9550449fe5dac33ac7c5da2d5b866014ad84f46d",
+  "static_changed2_sha256": "103c07e7bc894b38f3ea8766d2c84f2e900f42f03e13917436ebfa79402cf325",
+  "selectors_sha256": "5744de1441f313d5cb8c7c42283baf34466f7116e4b32c3a15f592401a760e48",
+  "fixes": [
+    "No whole entry graph auth before original classifier; broken refresh refuses ENTRY after one native capture and cannot block CLOSE",
+    "Held original core _collect avoids virtual donor; mandatory capture/classifier/core chain guarded, unchanged original body and effective offline_guard=None",
+    "MissingNOT healthy-path predicate corrected; R1/R2/R3 explicitly UNQUALIFIED historical"
+  ],
+  "functional_controls": 7,
+  "control_runs": 0,
+  "still_OPEN": [
+    "Independent review",
+    "Type/runtime/phase gates",
+    "Core original owner check remains UNKNOWN",
+    "Candle original observed timestamp producer",
+    "ALL-registered multi-key positive coverage",
+    "Native venue/network/private state facts",
+    "Financial producer outside collect under postcontrols ownership",
+    "Full Core OMS/admin native route"
+  ],
+  "source_service_same_50843_test_23bce4": true,
+  "baseline_none_fix_same_2b764": true,
+  "physical_source_edits_by_author": false,
+  "phase5_closed": false
+}

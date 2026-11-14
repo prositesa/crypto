@@ -1,0 +1,24 @@
+--- run_primary_native_quote9_public_source_safe_delta_pregate_2591_20261114.py
++++ run_primary_native_quote9_pfs1_public_source_safe_delta_pregate_2591_20261114.py
+@@ -24,9 +24,9 @@
+ assert re.fullmatch('[0-9a-f]{40}', HEAD) and re.fullmatch('[0-9a-f]{40}', TREE)
+ assert re.fullmatch('[a-z0-9-]+', work_name)
+ expected_count = int(count_text)
+-FROZEN_HEAD = '4404017bd41c32c6cd4f60114810c7853f3f7421'
+-FROZEN_TREE = '14d999a5935372d6237f602782d043b6671d2cd5'
+-FROZEN_PFS_SHA = '4446fffc322bb6faa64787c1984109468edc616cb8fba9c6d743ca1579a3f1a2'
++FROZEN_HEAD = 'cdae8ce6922270d5574cba0fad74aa0abee2676d'
++FROZEN_TREE = '72d4eccb6f620494efead9e8d653fcf81939762c'
++FROZEN_PFS_SHA = '8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513'
+ assert re.fullmatch('[0-9a-f]{40}', FROZEN_HEAD) and re.fullmatch('[0-9a-f]{40}', FROZEN_TREE) and re.fullmatch('[0-9a-f]{64}', FROZEN_PFS_SHA), 'Pending Root source metadata: refuse before all workflow actions'
+ assert HEAD == FROZEN_HEAD and TREE == FROZEN_TREE and expected_count == 2591
+ assert expected_count in {2487, 2488, 2497, 2512, 2564, 2566, 2579, 2582, 2583, 2584, 2587, 2588, 2589, 2591}
+@@ -94,7 +94,7 @@
+ BASE_PG_SHA = '760451d7fd998c0902a339dd977a699bfdfeb7a025fd2b3beb794540cf1406fd'
+ ORIGINAL_TOOL_SHA = '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'
+ OLD_TARGETS = {'src/trader/sys/service/paper_service.py': '41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7', 'tests/unit/service/test_runtime_inputs.py': 'dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da', 'tests/unit/service/test_native_paper_service.py': '67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4', 'src/trader/sys/service/paper_financial_source.py': 'ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94', 'src/trader/risk/native_paper.py': 'd8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb', 'tests/architecture/test_venue_static.py': '9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b', 'src/trader/sys/service/paper_recovery.py': 'dacc8af91d306050424c99dd283086cf88f4fbc72b2f702f52138f2c2e4895d6', 'tests/unit/service/test_native_paper_market_refresh.py': '5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb', 'tests/unit/service/test_native_paper_primary_observed.py': '74b23b69a02599ac53320d25b135c828ab2369a40cfd911d57c205f828eca80c'}
+-NEW_TARGETS = {'src/trader/sys/service/paper_service.py': '2b76491095c51a53d5abb197325e6767a3fad2e55eba83d0a8679147b34b7511', 'tests/unit/service/test_runtime_inputs.py': 'cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366', 'tests/unit/service/test_native_paper_service.py': '16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb', 'src/trader/sys/service/paper_financial_source.py': '4446fffc322bb6faa64787c1984109468edc616cb8fba9c6d743ca1579a3f1a2', 'src/trader/risk/native_paper.py': '3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb', 'tests/architecture/test_venue_static.py': '6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584', 'src/trader/sys/service/paper_recovery.py': '3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38', 'tests/unit/service/test_native_paper_market_refresh.py': '5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885', 'tests/unit/service/test_native_paper_primary_observed.py': 'd2eeea08e04bf08842c5739e84d45d8ed1d29dd48afc6d031be64ef51f6e5ee0'}
++NEW_TARGETS = {'src/trader/sys/service/paper_service.py': '2b76491095c51a53d5abb197325e6767a3fad2e55eba83d0a8679147b34b7511', 'tests/unit/service/test_runtime_inputs.py': 'cba8821069886c2e2f2c0d32d256f864523c3d9d6b9d0519fefe3a5655b0f366', 'tests/unit/service/test_native_paper_service.py': '16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb', 'src/trader/sys/service/paper_financial_source.py': '8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513', 'src/trader/risk/native_paper.py': '3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb', 'tests/architecture/test_venue_static.py': '6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584', 'src/trader/sys/service/paper_recovery.py': '3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38', 'tests/unit/service/test_native_paper_market_refresh.py': '5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885', 'tests/unit/service/test_native_paper_primary_observed.py': 'd2eeea08e04bf08842c5739e84d45d8ed1d29dd48afc6d031be64ef51f6e5ee0'}
+ REQUIRED_AFFECTED = ['tests/architecture', 'tests/hardening']
+ ACTOR = 'tests/unit/service/test_native_paper_order_records.py'
+ ACTOR_SHA = '389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53'

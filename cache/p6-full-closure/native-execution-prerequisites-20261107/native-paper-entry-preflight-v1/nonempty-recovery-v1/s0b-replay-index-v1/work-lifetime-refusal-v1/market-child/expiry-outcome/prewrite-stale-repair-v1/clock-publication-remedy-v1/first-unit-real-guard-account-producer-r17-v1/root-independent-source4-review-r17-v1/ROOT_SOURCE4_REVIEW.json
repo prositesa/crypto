@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-14T11:30:03.834093+00:00",
+  "status": "INDEPENDENT_FULL_DELTA_SOURCE_REVIEW_CLOSED0_TYPES_RUNTIME_UNRUN",
+  "reviewer": "Root01a1d35d; independent of postcommit_controls author",
+  "scope_lease": "93d1727c0cb045e67556df903decb36acbfaec0277843bb7ee85479489297ca6",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "bca726645edd0e0dae234333b53f4fd99d3969880944c581f75442e8723eb492",
+      "after_sha256": "a0aed01180ca19215d9e7486223882417c84689ae6a990287df5ef7aae06cea4",
+      "changed_original_functions": [
+        "_new_market_operation",
+        "_read_startup_mode"
+      ],
+      "new_function_names": [
+        "_check_flat_market_source",
+        "observe_flat_market"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "before_sha256": "dacc8af91d306050424c99dd283086cf88f4fbc72b2f702f52138f2c2e4895d6",
+      "after_sha256": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38",
+      "changed_original_functions": [
+        "_joined_flat_census"
+      ],
+      "new_function_names": []
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "before_sha256": "5170218c01a3b553fb93a1a25a7b7cee08a12fe1b440eda873abaf35d27c26bb",
+      "after_sha256": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+      "changed_original_functions": [
+        "scenario"
+      ],
+      "new_function_names": [
+        "_actual_never_primary_flat",
+        "_assert_flat_market_pair",
+        "_assert_original_flat_reopen",
+        "_reopen_original_flat_market",
+        "_rollback_original_flat_pair",
+        "returned",
+        "test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+        "test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+        "test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+        "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "before_sha256": "74b23b69a02599ac53320d25b135c828ab2369a40cfd911d57c205f828eca80c",
+      "after_sha256": "d2eeea08e04bf08842c5739e84d45d8ed1d29dd48afc6d031be64ef51f6e5ee0",
+      "changed_original_functions": [
+        "_prepare_original_primary_for_source_error"
+      ],
+      "new_function_names": [
+        "_observe_original_first_flat_market"
+      ]
+    }
+  ],
+  "whole_final_four_diffs_read": true,
+  "checks": [
+    "Original refresh_market exact and still refuses no-primary; new observe_flat_market reuses original ownership/admission/one retained market task/original paired Writer/FULL/retirement; no read-time financial mutation or restamping.",
+    "Same actual cut and machine empty census before funding/venue callbacks; same public prices, owned clock, actual funding capture, original market CURRENT and Writer/install checks.",
+    "Startup selection treats non-GENESIS original saved rows as OPERATING; never-primary flat recovery is a strict same-Writer saved MARKET/genesis census and continues every original physical/risk-state/accounting check without early return.",
+    "Positive new controls follow real publication_id advance while preserving exact order/dispatch contents; rollback still demands original object identity, original exception and original Writer transaction rollback.",
+    "Cold restart uses a fresh actual Writer, same persisted SQL history and original OPERATING restore after manual Native hub exits; no manufactured GENESIS/PRIMARY.",
+    "Existing first-admission helper's pre-market conservation remains before new genuine MARKET producer; no old assertions or phase acceptance relaxed.",
+    "PFS typed-base two-expression repair bca726 is preserved in a0aed; Source5/journal4/economic5 and Native9/10/4/8 table/Root shapes remain unchanged."
+  ],
+  "historical_unqualified_preserved": "R17 R1 positive machine-identity assertion was false for real paired publication; R2 corrected only NEW positive oracles. PFS rejected extra-helper/late-global variants retained.",
+  "runtime_obligations": [
+    "Fresh source4 configured types/public checks",
+    "Actual four new controls plus previously failed first-primary E2 on changed dependencies",
+    "Affected architecture/hardening then full phase acceptance; no old focused pass becomes new whole GREEN"
+  ],
+  "phase5": "OPEN; genuine input factory/Core OMS/admin bridge and earlier origin/observation producer debts remain.",
+  "full_patch_sha256": "909a72936d9fb1ff0381d962af4481d0096eb957bdda33126a2c7936c2736920"
+}

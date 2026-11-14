@@ -1,0 +1,202 @@
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\core.py:487:17
+    |
+485 |                 raise
+486 |             if primary is not None:
+487 |                 raise primary
+    |                 ^^^^^^^^^^^^^
+488 |         except BaseException as error:
+489 |             scalar_failure = error
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_dash\core.py:488:16
+    |
+486 |             if primary is not None:
+487 |                 raise primary
+488 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+489 |             scalar_failure = error
+490 |         try:
+    |
+
+private-member-access: Private member accessed: `_closed`
+   --> src\trader_dash\core.py:546:69
+    |
+544 |     def __init__(self, parent: PortalCoreClient, symbols: tuple[str, ...]) -> None:
+545 |         _market_sources()
+546 |         _require(condition=type(parent) is PortalCoreClient and not parent._closed)
+    |                                                                     ^^^^^^^^^^^^^^
+547 |         self._parent = parent
+548 |         self._path = parent._path
+    |
+
+private-member-access: Private member accessed: `_path`
+   --> src\trader_dash\core.py:548:22
+    |
+546 |         _require(condition=type(parent) is PortalCoreClient and not parent._closed)
+547 |         self._parent = parent
+548 |         self._path = parent._path
+    |                      ^^^^^^^^^^^^
+549 |         self._request_id = os.urandom(16).hex()
+550 |         self._frame = _MARKET_WIRE_ORIGINALS[1][0](symbols, self._request_id)
+    |
+
+private-member-access: Private member accessed: `_closed`
+   --> src\trader_dash\core.py:566:21
+    |
+564 |         _require(
+565 |             condition=not self._closed
+566 |             and not self._parent._closed
+    |                     ^^^^^^^^^^^^^^^^^^^^
+567 |             and self._parent._market_channel is self
+568 |             and self._parent._path is self._path
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> src\trader_dash\core.py:567:17
+    |
+565 |             condition=not self._closed
+566 |             and not self._parent._closed
+567 |             and self._parent._market_channel is self
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+568 |             and self._parent._path is self._path
+569 |             and os.geteuid() == _PORTAL_UID
+    |
+
+private-member-access: Private member accessed: `_path`
+   --> src\trader_dash\core.py:568:17
+    |
+566 |             and not self._parent._closed
+567 |             and self._parent._market_channel is self
+568 |             and self._parent._path is self._path
+    |                 ^^^^^^^^^^^^^^^^^^
+569 |             and os.geteuid() == _PORTAL_UID
+570 |         )
+    |
+
+non-self-return-type: `__aenter__` methods in classes like `_MarketChannel` usually return `self` at runtime
+   --> src\trader_dash\core.py:611:15
+    |
+609 |         return None
+610 |
+611 |     async def __aenter__(self) -> _MarketChannel:
+    |               ^^^^^^^^^^
+612 |         self._current()
+613 |         _require(condition=not self._entered and self._operation is None)
+    |
+help: Use `Self` as return type
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\core.py:652:17
+    |
+650 |             if frame is None:
+651 |                 await self.close()
+652 |                 raise StopAsyncIteration
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+653 |             update = _MARKET_WIRE_ORIGINALS[3][0](frame, self._request_id)
+654 |             self._current()
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader_dash\core.py:661:13
+    |
+659 |             )
+660 |             self._sequence, self._loss = update.sequence, counts
+661 |             return update
+    |             ^^^^^^^^^^^^^
+662 |         except StopAsyncIteration:
+663 |             raise
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> src\trader_dash\core.py:712:20
+    |
+710 |                 self._writer = self._reader = None
+711 |                 self._operation = None
+712 |                 if self._parent._market_channel is self:
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+713 |                     self._parent._market_channel = None
+714 |         if primary is not None:
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> src\trader_dash\core.py:713:21
+    |
+711 |                 self._operation = None
+712 |                 if self._parent._market_channel is self:
+713 |                     self._parent._market_channel = None
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+714 |         if primary is not None:
+715 |             raise primary
+    |
+
+single-item-membership-test: Membership test against single-item container
+   --> src\trader_dash\core.py:735:16
+    |
+733 |             (key, function.__globals__.get(key, _ABSENT))
+734 |             for key in function.__code__.co_names
+735 |             if key not in ("_MARKET_NATIVE_FUNCTIONS",)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+736 |         ),
+737 |         function.__closure__,
+    |
+help: Convert to inequality test
+
+private-member-access: Private member accessed: `_open_directory`
+   --> src\trader_dash\core.py:752:9
+    |
+750 |         _Endpoint.__init__,
+751 |         _Endpoint.open,
+752 |         _Endpoint._open_directory,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+753 |         _Endpoint.check,
+754 |         _Endpoint.close,
+    |
+
+private-member-access: Private member accessed: `_current`
+   --> src\trader_dash\core.py:756:9
+    |
+754 |         _Endpoint.close,
+755 |         _MarketChannel.__init__,
+756 |         _MarketChannel._current,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^
+757 |         _MarketChannel._frame_read,
+758 |         _MarketChannel._open,
+    |
+
+private-member-access: Private member accessed: `_frame_read`
+   --> src\trader_dash\core.py:757:9
+    |
+755 |         _MarketChannel.__init__,
+756 |         _MarketChannel._current,
+757 |         _MarketChannel._frame_read,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+758 |         _MarketChannel._open,
+759 |         _MarketChannel.__aenter__,
+    |
+
+private-member-access: Private member accessed: `_open`
+   --> src\trader_dash\core.py:758:9
+    |
+756 |         _MarketChannel._current,
+757 |         _MarketChannel._frame_read,
+758 |         _MarketChannel._open,
+    |         ^^^^^^^^^^^^^^^^^^^^
+759 |         _MarketChannel.__aenter__,
+760 |         _MarketChannel.__aexit__,
+    |
+
+undefined-name: Undefined name `cast`
+   --> src\trader_domain\health_wire.py:720:22
+    |
+718 |         MarketUpdate.row_kind,
+719 |     )
+720 |     for function in (cast("FunctionType", raw),)
+    |                      ^^^^
+721 | )
+722 | MARKET_CHANNEL_ORIGINALS: Final = tuple(
+    |
+
+Found 18 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

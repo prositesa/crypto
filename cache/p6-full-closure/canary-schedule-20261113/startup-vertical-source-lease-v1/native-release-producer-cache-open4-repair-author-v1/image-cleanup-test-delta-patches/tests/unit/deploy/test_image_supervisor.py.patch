@@ -1,0 +1,139 @@
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -4,6 +4,7 @@
+ 
+ from __future__ import annotations
+ 
++import errno
+ import json
+ import os
+ import select
+@@ -24,7 +25,7 @@
+ from trader_domain import admin_wire
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Sequence
++    from collections.abc import Callable, Sequence
+ 
+ 
+ def test_initial_environment_projection_exact_l6_current_next() -> None:
+@@ -1041,11 +1042,16 @@
+     original_close = os.close
+     close_error = OSError("injected public-file close failure after actual retirement")
+     attempts: list[int] = []
++    all_attempts: list[int] = []
++    primaries: list[BaseException | None] = []
+ 
+     def close_once(descriptor: int) -> None:
++        all_attempts.append(descriptor)
+         info = os.fstat(descriptor)
+-        original_close(descriptor)
++        original_primary = sys.exception()
++        _release_assert_actual_test_close(original_close, descriptor)
+         if (info.st_dev, info.st_ino) == (identity.st_dev, identity.st_ino):
++            primaries.append(original_primary)
+             attempts.append(descriptor)
+             raise close_error
+ 
+@@ -1055,7 +1061,9 @@
+             image._release_bytes(path, image.MAX_ENV)
+     errors = vars(caught.value).get("release_cleanup_errors")
+     assert caught.value is close_error
++    assert primaries == [None]
+     assert len(attempts) == 1
++    assert all_attempts == attempts
+     assert errors == (("release file", attempts[0], close_error),)
+     assert image._release_bytes(path, image.MAX_ENV) == healthy
+ 
+@@ -1066,17 +1074,22 @@
+     path = Path("/usr/bin/true")
+     healthy = image._release_bytes(path, image.MAX_ENV)
+     assert path.stat().st_mode & 0o777 != 0o444
++    with pytest.raises(image.ImageError, match="release file refused"):
++        image._release_bytes(path, image.MAX_ENV, mode=0o444)
+     original_close = os.close
+     identity = path.stat()
+     close_error = OSError("injected secondary public-file close failure")
+     primaries: list[BaseException | None] = []
+     attempts: list[int] = []
++    all_attempts: list[int] = []
+ 
+     def close_once(descriptor: int) -> None:
++        all_attempts.append(descriptor)
+         info = os.fstat(descriptor)
+-        original_close(descriptor)
++        original_primary = sys.exception()
++        _release_assert_actual_test_close(original_close, descriptor)
+         if (info.st_dev, info.st_ino) == (identity.st_dev, identity.st_ino):
+-            primaries.append(sys.exception())
++            primaries.append(original_primary)
+             attempts.append(descriptor)
+             raise close_error
+ 
+@@ -1087,7 +1100,8 @@
+     errors = vars(caught.value).get("release_cleanup_errors")
+     assert len(primaries) == 1
+     assert caught.value is primaries[0]
+-    assert caught.value is not close_error
++    assert len(attempts) == 1
++    assert all_attempts == attempts
+     assert errors == (("release file", attempts[0], close_error),)
+     assert image._release_bytes(path, image.MAX_ENV) == healthy
+ 
+@@ -1108,6 +1122,8 @@
+     original_close = os.close
+     close_error = OSError("injected selected owned-handle close failure")
+     attempts: list[tuple[int, int]] = []
++    all_attempts: list[int] = []
++    descriptors: dict[tuple[int, int], int] = {}
+     primaries: list[BaseException | None] = []
+     candidate = native_release.Directory(tmp_path, os.geteuid(), os.getegid())
+     try:
+@@ -1115,13 +1131,16 @@
+             image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
+ 
+         def close_once(descriptor: int) -> None:
++            all_attempts.append(descriptor)
+             info = os.fstat(descriptor)
+             identity = info.st_dev, info.st_ino
+-            original_close(descriptor)
++            original_primary = sys.exception()
++            _release_assert_actual_test_close(original_close, descriptor)
+             if identity in identities.values():
+                 attempts.append(identity)
++                descriptors[identity] = descriptor
+             if identity == identities[fault_name]:
+-                primaries.append(sys.exception())
++                primaries.append(original_primary)
+                 raise close_error
+ 
+         with monkeypatch.context() as patch:
+@@ -1132,12 +1151,12 @@
+         candidate.check()
+         assert len(primaries) == 1
+         assert caught.value is primaries[0]
+-        assert caught.value is not close_error
+         assert set(attempts) == set(identities.values())
+         assert len(attempts) == len(identities)
+-        assert type(errors) is tuple
+-        assert len(errors) == 1
+-        assert errors[0][2] is close_error
++        assert len(all_attempts) == len(identities)
++        assert len(set(all_attempts)) == len(identities)
++        stage = "candidate executable" if fault_name == "python" else "interpreter directory"
++        assert errors == ((stage, descriptors[identities[fault_name]], close_error),)
+         with pytest.raises(image.ImageError, match="candidate interpreter refused"):
+             image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
+     finally:
+@@ -1180,3 +1199,11 @@
+             image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
+     finally:
+         candidate.close()
++
++
++def _release_assert_actual_test_close(close: Callable[[int], None], descriptor: int) -> None:
++    """Real one-attempt retirement before the selected secondary failure, DATA only."""
++    close(descriptor)
++    with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
++        os.fstat(descriptor)
++    assert retired.value.errno == errno.EBADF

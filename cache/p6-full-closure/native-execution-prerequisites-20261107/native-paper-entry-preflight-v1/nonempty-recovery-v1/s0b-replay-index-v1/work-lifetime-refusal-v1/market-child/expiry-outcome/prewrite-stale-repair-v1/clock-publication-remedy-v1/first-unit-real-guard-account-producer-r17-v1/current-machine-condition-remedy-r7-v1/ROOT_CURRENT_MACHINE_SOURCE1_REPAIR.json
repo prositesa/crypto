@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-14T11:50:41.531137+00:00",
+  "status": "SOURCE_ONLY_CURRENT_MACHINE_READ_REPAIR_TYPES_RUNTIME_PENDING",
+  "before": "4446fffc322bb6faa64787c1984109468edc616cb8fba9c6d743ca1579a3f1a2",
+  "after": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+  "failed_actual": "d9f2d126e9032353415444ed827aa392b23a0c9dd99787965018beff71eb583a",
+  "changed_only": "NEW flat-MARKET condition pending.machine.orders -> machine.orders",
+  "reason": "Pending.machine is statically object. Existing authenticated original methods['_snapshot'] result is already captured into machine immediately before this condition and passed to the same new flat-cut check. The original admission/current checks fence Pending identity before and after acquiring admission. The current snapshot is the correct original subject; no cast/Any/ignore/schema change or predicate bypass.",
+  "source_review": "Root physical owner; author notified. Original snapshot call/arguments, admission, retained task, all old code and new source checker unchanged. No new callback.",
+  "preserved": "PG35/93de, PG7/7aa2, actualPG9RED1/d9f2 all remain failed. Eight other selected files and prior seven type sites are clean only within failed batch, not overall acceptance.",
+  "next": "Same canonical currentPG9 with newsourcehead/hash then union19 only if actualGREEN/bothobligations; no runtime yet."
+}

@@ -8,7 +8,9 @@ suppression of those particular rules in ``src/`` is itself a finding here.
 Rules:
     HYG-1  a module-level statement that does work at import time (a call statement, a loop, a
            ``with``, an augmented assignment, a ``raise``). A bare string or ``...`` is not work
-           (attribute docstrings).
+           (attribute docstrings). A finite native-local definition prefix may be proved
+           effect-free; unknown eager work/imports end that proof. Callable metadata alone
+           never proves a call pure. Cross-source declarations need separate effect proof.
     HYG-2  mutable global state: a module-level name bound to an empty container or to a
            container constructor call (a cache, a registry in the making), or to any container
            that a function later mutates (``append``, ``update``, item assignment, ...). A
@@ -22,6 +24,8 @@ import ast
 import io
 import re
 import tokenize
+from collections import Counter
+from dataclasses import dataclass
 
 from tests.architecture.rules.sources import Resolver, Violation
 
@@ -158,11 +162,319 @@ def _mutated_name(node: ast.AST) -> tuple[str, int] | None:
     return None
 
 
+@dataclass(frozen=True, slots=True)
+class _DefinitionValue:
+    """Finite native definition DATA; never a value obtained by executing source."""
+
+    kind: str
+    identity: object
+    owned: bool = False
+    items: tuple["_DefinitionValue", ...] = ()
+
+
+class _ModuleBindings(ast.NodeVisitor):
+    """Bindings of this module only; nested runtime scopes cannot shadow its builtins."""
+
+    def __init__(self, tree: ast.Module) -> None:
+        self.names: Counter[str] = Counter()
+        self.visit(tree)
+
+    def visit(self, node: ast.AST) -> None:
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            self.names[node.name] += 1
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store | ast.Del):
+            self.names[node.id] += 1
+        elif isinstance(node, ast.Import | ast.ImportFrom):
+            self.names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif (
+            isinstance(node, ast.ExceptHandler | ast.MatchAs | ast.MatchStar)
+            and node.name is not None
+        ):
+            self.names[node.name] += 1
+            super().visit(node)
+        elif isinstance(node, ast.MatchMapping) and node.rest is not None:
+            self.names[node.rest] += 1
+            super().visit(node)
+        else:
+            super().visit(node)
+
+
+class _DefinitionFacts:
+    """Prove only native local definition effects, refusing every unknown delegation.
+
+    This is not a Python evaluator or an effect contract keyed by an owner name. A fresh
+    undecorated local function/class, native literals and their fixed metadata are the only
+    facts. Unknown evaluation invalidates them. No callback, property, user iterator or
+    overloaded operator can supply a fact. Cross-source completion calls remain findings.
+    """
+
+    def __init__(self, tree: ast.Module) -> None:
+        self.tree = tree
+        self.bindings: dict[str, _DefinitionValue] = {}
+        self.module_names = _ModuleBindings(tree).names
+        self.builtins_original = not self.module_names["__builtins__"]
+
+    def fork(self) -> "_DefinitionFacts":
+        result = _DefinitionFacts(self.tree)
+        result.bindings.update(self.bindings)
+        result.builtins_original = self.builtins_original
+        return result
+
+    def blocked(self) -> "_DefinitionFacts":
+        """Unknown eager branch/handler context cannot inherit a prior native proof."""
+        result = self.fork()
+        result.bindings.clear()
+        result.builtins_original = False
+        return result
+
+    def value(self, node: ast.expr) -> _DefinitionValue | None:
+        if isinstance(node, ast.Constant):
+            return _DefinitionValue(type(node.value).__name__, node.value)
+        if isinstance(node, ast.Name):
+            return self.bindings.get(node.id)
+        return self._derived_value(node)
+
+    def _derived_value(self, node: ast.expr) -> _DefinitionValue | None:
+        if isinstance(node, ast.Tuple):
+            return self._tuple(node)
+        if isinstance(node, ast.Attribute):
+            return self._attribute(node)
+        if isinstance(node, ast.Subscript):
+            return self._item(node)
+        if isinstance(node, ast.Call):
+            return self._intrinsic(node)
+        return None
+
+    def _tuple(self, node: ast.Tuple) -> _DefinitionValue | None:
+        values = [self.value(item) for item in node.elts]
+        if any(value is None for value in values):
+            return None
+        items = tuple(value for value in values if value is not None)
+        return _DefinitionValue("tuple", node, any(item.owned for item in items), items)
+
+    def _attribute(self, node: ast.Attribute) -> _DefinitionValue | None:
+        owner = self.value(node.value)
+        if owner is None:
+            return None
+        fields = {
+            "function": frozenset(
+                {"__code__", "__globals__", "__closure__", "__defaults__", "__kwdefaults__"}
+            ),
+            "class": frozenset({"__mro__", "__dict__"}),
+        }
+        if node.attr not in fields.get(owner.kind, frozenset()):
+            return None
+        return _DefinitionValue("metadata", (owner.identity, node.attr), owner.owned)
+
+    def _item(self, node: ast.Subscript) -> _DefinitionValue | None:
+        owner = self.value(node.value)
+        if (
+            owner is None
+            or owner.kind != "tuple"
+            or not isinstance(node.slice, ast.Constant)
+            or type(node.slice.value) is not int
+            or not 0 <= node.slice.value < len(owner.items)
+        ):
+            return None
+        return owner.items[node.slice.value]
+
+    def _intrinsic(self, node: ast.Call) -> _DefinitionValue | None:
+        if (
+            not self.builtins_original
+            or not isinstance(node.func, ast.Name)
+            or self.module_names[node.func.id]
+            or node.keywords
+            or len(node.args) != 1
+        ):
+            return None
+        value = self.value(node.args[0])
+        if value is None:
+            return None
+        if node.func.id == "type":
+            return _DefinitionValue("native_kind", value.kind, value.owned)
+        if node.func.id == "len" and value.kind == "tuple":
+            return _DefinitionValue("int", len(value.items), value.owned)
+        return None
+
+    def predicate(self, node: ast.expr) -> bool:
+        if isinstance(node, ast.BoolOp):
+            return bool(node.values) and all(self.predicate(value) for value in node.values)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            return self.predicate(node.operand)
+        if not isinstance(node, ast.Compare):
+            return False
+        values = [self.value(value) for value in [node.left, *node.comparators]]
+        if any(value is None for value in values):
+            return False
+        known = [value for value in values if value is not None]
+        if not any(value.owned for value in known):
+            return False
+        scalar = {"str", "int", "bool", "bytes", "NoneType", "native_kind"}
+        return all(
+            isinstance(operator, ast.Is | ast.IsNot)
+            or (
+                isinstance(operator, ast.Eq | ast.NotEq)
+                and left.kind in scalar
+                and right.kind in scalar
+            )
+            for left, operator, right in zip(known, node.ops, known[1:], strict=False)
+        )
+
+    def guard(self, node: ast.If) -> bool:
+        if node.orelse or len(node.body) != 1 or not self.predicate(node.test):
+            return False
+        failure = node.body[0]
+        return (
+            self.builtins_original
+            and isinstance(failure, ast.Raise)
+            and failure.cause is None
+            and isinstance(failure.exc, ast.Call)
+            and isinstance(failure.exc.func, ast.Name)
+            and failure.exc.func.id in {"RuntimeError", "TypeError", "ValueError"}
+            and not self.module_names[failure.exc.func.id]
+            and len(failure.exc.args) == 1
+            and isinstance(failure.exc.args[0], ast.Constant)
+            and type(failure.exc.args[0].value) is str
+            and not failure.exc.keywords
+        )
+
+    def _delete(self, node: ast.Delete) -> bool:
+        names = [target.id for target in node.targets if isinstance(target, ast.Name)]
+        if len(names) != len(node.targets) or len(set(names)) != len(names):
+            return False
+        if not all(name in self.bindings and self.bindings[name].owned for name in names):
+            return False
+        for name in names:
+            del self.bindings[name]
+        return True
+
+    def _extend(self, node: ast.AugAssign) -> bool:
+        if not isinstance(node.target, ast.Name) or not isinstance(node.op, ast.Add):
+            return False
+        left, right = self.value(node.target), self.value(node.value)
+        if left is None or right is None or left.kind != "tuple" or right.kind != "tuple":
+            return False
+        if not left.owned or not right.owned:
+            return False
+        self.bindings[node.target.id] = _DefinitionValue(
+            "tuple", node, owned=True, items=left.items + right.items
+        )
+        return True
+
+    def _loop(self, node: ast.For) -> bool:
+        values = self.value(node.iter)
+        if (
+            node.orelse
+            or not isinstance(node.target, ast.Name)
+            or values is None
+            or values.kind != "tuple"
+            or not values.owned
+            or not values.items
+        ):
+            return False
+        trial = self.fork()
+        for value in values.items:
+            trial.bindings[node.target.id] = value
+            if not all(
+                isinstance(statement, ast.If) and trial.guard(statement) for statement in node.body
+            ):
+                return False
+        self.bindings.update(trial.bindings)
+        return True
+
+    def accepts(self, node: ast.stmt) -> bool:
+        if not self.builtins_original:
+            return False
+        if isinstance(node, ast.Delete):
+            return self._delete(node)
+        if isinstance(node, ast.AugAssign):
+            return self._extend(node)
+        if isinstance(node, ast.For):
+            return self._loop(node)
+        return isinstance(node, ast.If) and self.guard(node)
+
+    def _annotation(self, node: ast.expr | None) -> bool:
+        if node is None or isinstance(node, ast.Constant):
+            return True
+        if not isinstance(node, ast.Name):
+            return False
+        if node.id in self.bindings:
+            return self.bindings[node.id].kind == "class"
+        return (
+            self.builtins_original
+            and not self.module_names[node.id]
+            and node.id in {"int", "str", "bytes", "bool", "object", "type"}
+        )
+
+    def _function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+        defaults = [*node.args.defaults, *(n for n in node.args.kw_defaults if n is not None)]
+        arguments = [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
+        arguments.extend(arg for arg in (node.args.vararg, node.args.kwarg) if arg is not None)
+        return (
+            not (node.decorator_list or node.type_params)
+            and all(isinstance(default, ast.Constant) for default in defaults)
+            and all(self._annotation(arg.annotation) for arg in arguments)
+            and self._annotation(node.returns)
+        )
+
+    def _class(self, node: ast.ClassDef) -> bool:
+        if (
+            not self.builtins_original
+            or node.decorator_list
+            or node.bases
+            or node.keywords
+            or node.type_params
+        ):
+            return False
+        return all(
+            isinstance(statement, ast.Pass)
+            or (isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant))
+            or (
+                isinstance(statement, ast.FunctionDef | ast.AsyncFunctionDef)
+                and self._function(statement)
+            )
+            for statement in node.body
+        )
+
+    def observe(self, node: ast.stmt) -> None:
+        if not self.builtins_original:
+            return
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            return
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and self._function(node):
+            self.bindings[node.name] = _DefinitionValue("function", node, owned=True)
+            return
+        if isinstance(node, ast.ClassDef) and self._class(node):
+            self.bindings[node.name] = _DefinitionValue("class", node, owned=True)
+            return
+        if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+            value = self.value(node.value)
+            if value is not None:
+                self.bindings.update({t.id: value for t in node.targets if isinstance(t, ast.Name)})
+                return
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.value is not None
+            and self._annotation(node.annotation)
+        ):
+            value = self.value(node.value)
+            if value is not None:
+                self.bindings[node.target.id] = value
+                return
+        # Unknown eager evaluation may mutate aliases or install finalizers/callbacks. Never
+        # carry a definition fact across it, including work hidden in an assignment.
+        self.bindings.clear()
+        self.builtins_original = False
+
+
 def _statement_findings(
-    statements: list[ast.stmt], resolver: Resolver, label: str
+    statements: list[ast.stmt], resolver: Resolver, label: str, facts: _DefinitionFacts
 ) -> list[Violation]:
     findings: list[Violation] = []
     for node in statements:
+        if facts.accepts(node):
+            continue
         if isinstance(node, ast.Expr):
             if not isinstance(node.value, ast.Constant):
                 findings.append(Violation(label, node.lineno, "HYG-1", "statement runs at import"))
@@ -172,18 +484,19 @@ def _statement_findings(
             )
         elif isinstance(node, ast.If):
             if not _is_main_guard(node.test):
-                findings += _statement_findings(node.body, resolver, label)
-                findings += _statement_findings(node.orelse, resolver, label)
-        elif isinstance(node, ast.Try):
+                findings += _statement_findings(node.body, resolver, label, facts.blocked())
+                findings += _statement_findings(node.orelse, resolver, label, facts.blocked())
+        elif isinstance(node, ast.Try | ast.TryStar):
             for block in (node.body, node.orelse, node.finalbody, *(h.body for h in node.handlers)):
-                findings += _statement_findings(block, resolver, label)
+                findings += _statement_findings(block, resolver, label, facts.blocked())
+        facts.observe(node)
     return findings
 
 
 def scan_import_time_state(tree: ast.Module, label: str) -> list[Violation]:
     """Flag import-time work, mutable global state and ``global`` statements in ``tree``."""
     resolver = Resolver(tree)
-    findings = _statement_findings(tree.body, resolver, label)
+    findings = _statement_findings(tree.body, resolver, label, _DefinitionFacts(tree))
     containers = _module_containers(tree.body, resolver)
     mutated = _mutated_names(tree, set(containers))
     for name, node in containers.items():

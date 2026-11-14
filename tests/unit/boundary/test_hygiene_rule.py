@@ -1,5 +1,7 @@
 """HYG rules flag import-time work, mutable global state and silenced code rules."""
 
+import ast
+
 import pytest
 
 from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
@@ -96,3 +98,203 @@ def test_suppression_of_a_code_rule_is_flagged(source: str, flagged: bool) -> No
     findings = scan_suppressions(source, "snippet.py")
     assert bool(findings) is flagged
     assert rules_of(findings) <= {"HYG-4"}
+
+
+# Hostile MODEL source only: these tests neither import nor execute the represented code.
+# This first subset proves native local definition effects. Original cross-source seal
+# calls remain HYG-1 until their original reached bodies/effects have a separate proof.
+_LOCAL_DEFINITION = "def build():\n    return 1\n"
+_LOCAL_ROLE = "ROLE = (build, build.__code__, build.__globals__)\n"
+_LOCAL_GUARD = "if build.__code__ is not ROLE[1]:\n    raise RuntimeError('definition changed')\n"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        _LOCAL_DEFINITION + "del build\n",
+        _LOCAL_DEFINITION + _LOCAL_ROLE + _LOCAL_GUARD + "del build\n",
+        "class Local: ...\ndel Local\n",
+        _LOCAL_DEFINITION + "ROWS = (build,)\nROWS += (build.__code__,)\ndel build\n",
+        _LOCAL_DEFINITION
+        + "for operation in (build,):\n"
+        + "    if type(operation) is not type(build):\n"
+        + "        raise TypeError('definition changed')\n"
+        + "del operation\ndel build\n",
+        "def deferred():\n    print('runtime only')\ndel deferred\n",
+    ],
+    ids=[
+        "own-function-cleanup",
+        "own-code-retained-guard-cleanup",
+        "own-plain-class-cleanup",
+        "native-definition-tuple-extension",
+        "finite-own-function-metadata-loop",
+        "uninvoked-runtime-body-is-a-definition",
+    ],
+)
+def test_proven_native_local_definition_effects_are_not_runtime_work(source: str) -> None:
+    assert scan_text(scan_import_time_state, source) == []
+
+
+@pytest.mark.parametrize(
+    "addition",
+    [
+        "finish()\n" + _LOCAL_GUARD,
+        "finish()\n" + _LOCAL_DEFINITION + "del build\n",
+        "del build, build\n",
+        "receipt = finish()\n" + _LOCAL_GUARD,
+        "receipt: finish() = ROLE\n" + _LOCAL_GUARD,
+        "import builtins\nbuiltins.RuntimeError = donor\n" + _LOCAL_GUARD,
+        "build.__defaults__ = (donor(),)\n" + _LOCAL_GUARD,
+        "watch = weakref.ref(build, donor)\n" + "del build\n",
+        "def later(value: donor()): ...\n" + _LOCAL_GUARD,
+        "@donor\ndef replaced(): ...\ndel replaced\n",
+        "def replaced(value=donor()): ...\ndel replaced\n",
+        "class Replaced(metaclass=donor): ...\ndel Replaced\n",
+        "del build.__defaults__\n",
+        "del ROLE[0]\n",
+        (
+            "for operation in foreign:\n    if operation is not build:\n"
+            "        raise RuntimeError('changed')\n"
+        ),
+        "for operation in (build,):\n    print(operation)\n",
+        "for operation in (build,):\n    GLOBAL[0] = operation\n",
+        "for operation in (1, 2):\n    pass\n",
+        "if build.__globals__ == ROLE[2]:\n    raise RuntimeError('changed')\n",
+        "if build.__dict__ is not ROLE[0]:\n    raise RuntimeError('changed')\n",
+        "if build.__code__ is not ROLE[1]:\n    raise DonorError('changed')\n",
+        "if build.__code__ is not ROLE[1]:\n    raise RuntimeError(donor())\n",
+        "if build.__code__ is not ROLE[1]:\n    raise RuntimeError('changed') from donor\n",
+        "if build.__code__ is not ROLE[99]:\n    raise RuntimeError('changed')\n",
+        "ROLE += foreign\n",
+        "ROLE += (donor(),)\n",
+        "ROLE = (build, build.__code__)\nROLE[0]()\n",
+        ("type = donor\nif type(build) is not type(ROLE[0]):\n    raise RuntimeError('changed')\n"),
+    ],
+    ids=[
+        "unknown-direct-callback",
+        "unknown-prefix-cannot-regrant-fresh-name",
+        "duplicate-cleanup-is-not-defined",
+        "callback-cannot-hide-in-assignment",
+        "callback-cannot-hide-in-module-annotation",
+        "builtin-error-donation-prefix",
+        "function-default-donation",
+        "weak-finalizer-before-cleanup",
+        "eager-annotation-invalidates-prior-facts",
+        "decorator-is-not-original-function",
+        "unknown-default-is-not-native-data",
+        "custom-metaclass-is-not-own-native-kind",
+        "attribute-delete-is-an-effect",
+        "item-delete-is-an-effect",
+        "foreign-iterator",
+        "loop-callback",
+        "loop-external-write",
+        "arbitrary-scalar-loop",
+        "opaque-equality-can-delegate",
+        "arbitrary-function-dict-is-not-fixed-metadata",
+        "foreign-error-constructor",
+        "error-argument-callback",
+        "error-cause-is-not-fixed-data",
+        "unproven-item-access",
+        "foreign-addition-can-delegate",
+        "addition-callback",
+        "full-shape-does-not-prove-call-purity",
+        "shadowed-type-is-not-an-intrinsic",
+    ],
+)
+def test_definition_proof_refuses_unseen_effects_and_matching_metadata(addition: str) -> None:
+    source = _LOCAL_DEFINITION + _LOCAL_ROLE + addition
+    tree = ast.parse(source)
+    target = tree.body[-1]
+    if isinstance(target, ast.If):
+        target = target.body[0]
+    assert any(
+        finding.rule == "HYG-1" and finding.line == target.lineno
+        for finding in scan_text(scan_import_time_state, source)
+    )
+
+
+def test_definition_cleanup_does_not_approve_operational_mutable_state() -> None:
+    source = _LOCAL_DEFINITION + "STATE = {}\n" + "def write():\n    STATE[0] = 1\n"
+    assert rules_of(scan_text(scan_import_time_state, source)) == {"HYG-2"}
+
+
+# R2 hostile source MODEL: an earlier condition/try/handler can execute before the guard.
+# Requiring the actual Raise line prevents an unrelated outer finding masking this fault.
+_FLOW_GUARD = "if build.__code__ is not ROLE[1]:\n    raise RuntimeError('changed')\n"
+
+
+@pytest.mark.parametrize(
+    "context",
+    [
+        "if probe():\nGUARD",
+        "if opaque == 1:\nGUARD",
+        "if opaque[0]:\nGUARD",
+        "if opaque:\nGUARD",
+        "if probe():\n    pass\nelse:\nGUARD",
+        "if True:\nGUARD",
+        "try:\n    _ = probe()\nexcept Exception:\nGUARD",
+        "try:\n    _ = probe()\nexcept BaseException as RuntimeError:\nGUARD",
+        "try:\n    _ = probe()\nexcept choose_error():\nGUARD",
+        "try:\n    _ = probe()\nexcept Exception:\n    pass\nelse:\nGUARD",
+        "try:\n    _ = probe()\nfinally:\nGUARD",
+        "try:\n    _ = probe()\nexcept Exception:\n    _ = probe()\nfinally:\nGUARD",
+        "try:\n    _ = probe()\nexcept* BaseException as RuntimeError:\nGUARD",
+        "try:\n    if probe():\n        _ = probe()\nfinally:\nGUARD",
+    ],
+    ids=[
+        "condition-callback",
+        "condition-equality-callback",
+        "condition-item-callback",
+        "condition-bool-callback",
+        "condition-before-else",
+        "unproved-conditional-context-is-conservative",
+        "try-body-before-handler",
+        "handler-string-binder",
+        "handler-type-expression-callback",
+        "try-body-before-else",
+        "try-body-before-finally",
+        "handler-before-finally",
+        "exception-group-handler-before-guard",
+        "nested-try-effect-before-finally",
+    ],
+)
+def test_definition_proof_does_not_cross_unproved_eager_context(context: str) -> None:
+    nested = "".join("    " + line + "\n" for line in _FLOW_GUARD.splitlines())
+    source = _LOCAL_DEFINITION + _LOCAL_ROLE + context.replace("GUARD", nested)
+    line = max(node.lineno for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Raise))
+    assert any(
+        finding.rule == "HYG-1" and finding.line == line
+        for finding in scan_text(scan_import_time_state, source)
+    )
+
+
+@pytest.mark.parametrize(
+    "binding",
+    [
+        "try:\n    _ = probe()\nexcept BaseException as CAPTURE:\n    pass\n",
+        "try:\n    _ = probe()\nexcept* BaseException as CAPTURE:\n    pass\n",
+        'match value:\n    case {"tag": CAPTURE}:\n        pass\n',
+        "match value:\n    case [*CAPTURE]:\n        pass\n",
+        "match value:\n    case {**CAPTURE}:\n        pass\n",
+        "match value:\n    case (item as CAPTURE):\n        pass\n",
+    ],
+    ids=["except-name", "except-star-name", "match-as", "match-star", "match-rest", "match-alias"],
+)
+def test_module_string_binder_cannot_nominate_a_builtin_error_constructor(binding: str) -> None:
+    # Explicit hostile DATA policy control: all-module builtin binding proof is conservative,
+    # including a later/unreached binder. The earlier guard isolates binder enumeration from
+    # the independent flow barrier (which is exercised above). No snippet is executed.
+    prefix = _LOCAL_DEFINITION + _LOCAL_ROLE + _LOCAL_GUARD
+    target = next(
+        node.lineno for node in ast.walk(ast.parse(prefix)) if isinstance(node, ast.Raise)
+    )
+    hostile = prefix + binding.replace("CAPTURE", "RuntimeError")
+    healthy = prefix + binding.replace("CAPTURE", "caught")
+    assert any(
+        finding.rule == "HYG-1" and finding.line == target
+        for finding in scan_text(scan_import_time_state, hostile)
+    )
+    assert not any(
+        finding.rule == "HYG-1" and finding.line == target
+        for finding in scan_text(scan_import_time_state, healthy)
+    )

@@ -951,3 +951,166 @@ def test_actual_read_primary_and_close_secondary_retire_all_other_parent_descrip
     assert outstanding <= set(owned)
     assert before == after_restore
     assert type(healthy) is assets.PortalAsset
+
+
+@pytest.mark.parametrize("via_owner", [False, True])
+@pytest.mark.parametrize("native_event", ["c_call", "c_return"])
+def test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, native_event: str
+) -> None:
+    assets.PortalAssets()
+    row = _spec(("app.js",))
+    owned: dict[int, tuple[int, int, int]] = {}
+    foreign: list[str] = []
+    with _asset_files(tmp_path) as files:
+        before = _fd_state()
+        with monkeypatch.context() as patch:
+            with _boundary_observer(patch, "root-stat", native_event, owned, foreign) as reached:
+                try:
+                    if via_owner:
+                        assets.PortalAssets()
+                    else:
+                        assets._read(files.descriptor, row)
+                except assets.PortalAssetsHeldError as error:
+                    outcome: assets.PortalAssetsHeldError | None = error
+                else:
+                    outcome = None
+            after_failure = _fd_state()
+            _repair_cleanup_extras(before, owned)
+        healthy = assets.PortalAssets().select("/")
+        restored = assets._read(files.descriptor, row)
+        after_restore = _fd_state()
+    assert reached == ["SOURCE_CHANGED"]
+    assert type(outcome) is assets.PortalAssetsHeldError
+    assert foreign == []
+    if via_owner:
+        assert len(owned) > 1
+    else:
+        assert owned == {}
+    assert before == after_failure == after_restore
+    assert type(healthy) is assets.PortalAsset
+    assert restored == _package_root().joinpath(*row.relative).read_bytes()
+
+
+def test_open_entry_checks_originals_before_capture_and_any_native_acquire(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    row = _spec(("app.js",))
+    owned: dict[int, tuple[int, int, int]] = {}
+    foreign: list[str] = []
+    native_open, native_stat = os.open, os.fstat
+    opened: list[str] = []
+    previous = sys.getprofile()
+
+    def donor(descriptor: int) -> None:
+        foreign.append("FOREIGN")
+        info = native_stat(descriptor)
+        owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+
+    def observe(_frame: FrameType, event: str, argument: object) -> None:
+        if event == "c_call" and argument is native_open:
+            opened.append("OPEN")
+
+    with _asset_files(tmp_path) as files:
+        baseline = assets._read(files.descriptor, row)
+        before = _fd_state()
+        with monkeypatch.context() as patch:
+            patch.setattr(assets, "_CLOSE", donor)
+            sys.setprofile(observe)
+            try:
+                try:
+                    assets._open(row.relative[-1], assets._FILE, [], files.descriptor)
+                except assets.PortalAssetsHeldError as error:
+                    outcome: assets.PortalAssetsHeldError | None = error
+                else:
+                    outcome = None
+            finally:
+                sys.setprofile(previous)
+            after_failure = _fd_state()
+            _repair_cleanup_extras(before, owned)
+        restored = assets._read(files.descriptor, row)
+        after_restore = _fd_state()
+    assert type(outcome) is assets.PortalAssetsHeldError
+    assert foreign == []
+    assert opened == []
+    assert before == after_failure == after_restore
+    assert baseline == restored
+    assert restored == _package_root().joinpath(*row.relative).read_bytes()
+
+
+def test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assets.PortalAssets()
+    owned: dict[int, tuple[int, int, int]] = {}
+    foreign: list[str] = []
+    before = _fd_state()
+    with monkeypatch.context() as patch:
+        with _boundary_observer(patch, "later-open", "call", owned, foreign) as reached:
+            try:
+                assets.PortalAssets()
+            except assets.PortalAssetsHeldError as error:
+                outcome: assets.PortalAssetsHeldError | None = error
+            else:
+                outcome = None
+        after_failure = _fd_state()
+        _repair_cleanup_extras(before, owned)
+    healthy = assets.PortalAssets().select("/")
+    after_restore = _fd_state()
+    assert reached == ["SOURCE_CHANGED"]
+    assert type(outcome) is assets.PortalAssetsHeldError
+    assert foreign == []
+    assert len(owned) == 2
+    assert before == after_failure == after_restore
+    assert type(healthy) is assets.PortalAsset
+
+
+@contextmanager
+def _boundary_observer(
+    patch: pytest.MonkeyPatch,
+    boundary: str,
+    native_event: str,
+    owned: dict[int, tuple[int, int, int]],
+    foreign: list[str],
+) -> Iterator[list[str]]:
+    read_code, open_code = assets._read.__code__, assets._open.__code__
+    init_code = assets._Handle.__init__.__code__
+    native_stat = os.fstat
+    reached: list[str] = []
+    opening = 0
+    previous = sys.getprofile()
+
+    def donor(descriptor: int) -> None:
+        foreign.append("FOREIGN")
+        info = native_stat(descriptor)
+        owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+
+    def observe(frame: FrameType, event: str, argument: object) -> None:
+        nonlocal opening
+        if event == "call" and frame.f_code is init_code:
+            descriptor = frame.f_locals["descriptor"]
+            info = native_stat(descriptor)
+            owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+        if event == "call" and frame.f_code is open_code:
+            opening += 1
+        root_stat = (
+            boundary == "root-stat"
+            and frame.f_code is read_code
+            and argument is native_stat
+            and event == native_event
+        )
+        later_open = (
+            boundary == "later-open"
+            and frame.f_code is open_code
+            and event == "call"
+            and opening == 3
+        )
+        if (root_stat or later_open) and not reached:
+            reached.append("SOURCE_CHANGED")
+            patch.setattr(assets, "_CLOSE", donor)
+
+    sys.setprofile(observe)
+    try:
+        yield reached
+    finally:
+        sys.setprofile(previous)

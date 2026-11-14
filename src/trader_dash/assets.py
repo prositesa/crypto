@@ -146,11 +146,14 @@ def _directory_identity(info: os.stat_result) -> tuple[int, ...]:
 
 
 def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
-    native_close, native_stat = _CLOSE, _FSTAT
+    if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+        raise PortalAssetsHeldError
+    _ORIGINAL_ORIGIN()
+    native_close, native_stat, native_open = _CLOSE, _FSTAT, _OPEN
     error_kind, held_error = BaseException, RuntimeError
     handle: _Handle | None = None
     original: tuple[int, int] | None = None
-    descriptor = _OPEN(name, flags, dir_fd=parent)
+    descriptor = native_open(name, flags, dir_fd=parent)
     registered = False
     try:
         info = native_stat(descriptor)
@@ -280,13 +283,16 @@ def _read(root_fd: int, spec: _Spec) -> bytes:
         and type(spec) is _Spec
         and any(spec is original for original in _SPECS)
     )
-    root_identity = _directory_identity(_FSTAT(root_fd))
     close_all = _close_all()
     finish = _finish(close_all)
+    native_stat = _FSTAT
     handles: list[_Handle] = []
     directories: list[tuple[int, str, int, tuple[int, ...]]] = []
     parent = root_fd
     try:
+        info = native_stat(root_fd)
+        _ORIGINAL_ORIGIN()
+        root_identity = _directory_identity(info)
         for name in spec.relative[:-1]:
             descriptor = _open(name, _DIRECTORY, handles, parent)
             identity = _directory_identity(_FSTAT(descriptor))

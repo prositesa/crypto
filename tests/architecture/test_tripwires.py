@@ -5977,7 +5977,9 @@ def _assert_portal_static_security(source: str) -> None:
         and node.attr in {"lookup", "_cookie", "_ordinary", "check_csrf"}
         for node in ast.walk(current)
     )
-    contexts = [node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == "static"]
+    contexts = [
+        node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == "static"
+    ]
     assert len(contexts) == 1
     context = contexts[0]
     assert isinstance(context, ast.FunctionDef)

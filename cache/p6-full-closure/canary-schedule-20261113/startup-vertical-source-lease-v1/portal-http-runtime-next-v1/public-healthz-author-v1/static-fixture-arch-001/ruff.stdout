@@ -1,0 +1,62 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:5390:5
+     |
+5388 |     assert isinstance(health, ast.AsyncFunctionDef)
+5389 |     assert [arg.arg for arg in health.args.args] == ["self"]
+5390 |     assert not health.args.defaults and not health.args.kwonlyargs
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5391 |     assert health.args.vararg is None and health.args.kwarg is None
+5392 |     _portal_core_statements(
+     |
+help: Break down assertion into multiple parts
+     |
+5389 |     assert [arg.arg for arg in health.args.args] == ["self"]
+     -     assert not health.args.defaults and not health.args.kwonlyargs
+5390 +     assert not health.args.defaults
+5391 +     assert not health.args.kwonlyargs
+5392 |     assert health.args.vararg is None and health.args.kwarg is None
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:5391:5
+     |
+5389 |     assert [arg.arg for arg in health.args.args] == ["self"]
+5390 |     assert not health.args.defaults and not health.args.kwonlyargs
+5391 |     assert health.args.vararg is None and health.args.kwarg is None
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5392 |     _portal_core_statements(
+5393 |         health.body,
+     |
+help: Break down assertion into multiple parts
+     |
+5390 |     assert not health.args.defaults and not health.args.kwonlyargs
+     -     assert health.args.vararg is None and health.args.kwarg is None
+5391 +     assert health.args.vararg is None
+5392 +     assert health.args.kwarg is None
+5393 |     _portal_core_statements(
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> tests\architecture\test_tripwires.py:5560:101
+     |
+5558 |         "eof": ('_require(condition=await reader.read(1) == b"")', "_require(condition=True)"),
+5559 |         "late_peer": (
+5560 |             "                    _require(condition=_peer(writer, endpoint) == original)\n            except",
+     |                                                                                                     ^^^^^^^^^^
+5561 |             "                    _require(condition=True)\n            except",
+5562 |         ),
+     |
+
+line-too-long: Line too long (145 > 100)
+    --> tests\architecture\test_tripwires.py:5577:101
+     |
+5575 | …
+5576 | …int)\n            try:",
+5577 | … body, request_id)\n            await self._finish(writer, endpoint)\n            try:",
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5578 | …
+5579 | …
+     |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

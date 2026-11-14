@@ -1,0 +1,57 @@
+{
+ "label": "DIAG-E2-GATE-FACTS-R15E-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "started_utc": "2026-11-14T07:01:30.961721+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 281152,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.3,
+   "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}",
+   "files": 2591,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 53.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "b6f5906dfdf2cd6c845a6f709389a1a20bcbb49fe11d82ad2e5b045e5f693edb",
+      "lines": [
+       "E           AssertionError: no fresh actual manual top and open gate: {\"data_unknown\": false, \"global\": {\"allows_entries\": false, \"clock_state\": \"OK\", \"codes\": [\"NTC.STALE_MARKET_DATA\"], \"complete\": true, \"connections\": [[\"fstream/market\", {\"complete\": true, \"evidence\": [[\"silence_ms\", 254], [\"limit_ms\", 3000]], \"kind\": \"CONNECTION\", \"reasons\": [], \"state\": \"FRESH\", \"status\": \"PASS\"}], [\"fstream/p",
+       "E           assert 98930614777 < 98883008431",
+       "E            +  where 98930614777 = monotonic_ns()",
+       "E            +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns",
+       "E            +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

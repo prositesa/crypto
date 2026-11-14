@@ -1,0 +1,79 @@
+{
+  "status": "RED",
+  "rows": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "operation": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/paper_prepared.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "6f3d08888eca9999438e8bf993f28909f4bbc0c627ef6d68bcf50f81f4b185ac"
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "operation": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "src/trader/risk/paper_prepared.py",
+        "-"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "6f3d08888eca9999438e8bf993f28909f4bbc0c627ef6d68bcf50f81f4b185ac"
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "operation": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/engine.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "fb7395778832f62c0942cf98c7321083f5648bbfcb94ba084963c41377b8510e"
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "operation": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "src/trader/risk/engine.py",
+        "-"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "fb7395778832f62c0942cf98c7321083f5648bbfcb94ba084963c41377b8510e"
+    }
+  ],
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "identity": true,
+  "scope": "canonical configured binary stdin/cwd actualW changed2 only; no productimports/runtime/Mypy",
+  "typing": "HOLD_ROOT_PRIORITY"
+}

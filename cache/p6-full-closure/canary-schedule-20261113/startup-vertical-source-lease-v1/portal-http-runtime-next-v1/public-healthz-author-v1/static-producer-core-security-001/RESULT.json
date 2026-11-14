@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "src/trader_domain/health_wire.py": "a6bd2d6b62f31cf35db011dab6edc2b3ec81c71607e1987ab320ebf4dfad9a3e",
+    "src/trader_dash/core.py": "91e2d223daec3021c096889e26a575818c2e3268c8b49f355144788c459c9adc",
+    "src/trader_dash/security.py": "55e78edc2909b541f5cc9d069f883eb0e2cbd12fc7386e52efa2f66d563ee70b"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 132456,
+      "exit": 1,
+      "stdout_sha256": "a4be64ca865a5ce0472f6afae109d680a28ffd407985a56a9fffa9bea4e49544",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "runtime-import-in-type-checking-block: Move import `types.FunctionType` out of type-checking block. Import is used for more than type hinting.\n  --> src\\trader_dash\\core.py:33:23\n   |\n32 | if TYPE_CHECKING:\n33 |     from types import FunctionType\n   |                       ^^^^^^^^^^^^\n34 |\n35 | _ABSENT: Final = object()\n   |\n  ::: src\\trader_dash\\core.py:90:41\n   |\n88 |     for function, code, namespace, bindings, missing in _HEALTH_ORIGINALS:\n89 |         _require(\n90 |             condition=type(function) is FunctionType\n   |                                         ------------ Used at runtime here\n91 |             and function.__code__ is code\n92 |             and function.__globals__ is namespace\n   |\nhelp: Move out of type-checking block\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:348:9\n    |\n346 |         descriptor,\n347 |         function,\n348 |         getattr(function, \"__code__\"),\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n349 |         getattr(function, \"__globals__\"),\n350 |         tuple(\n    |\nhelp: Replace `getattr` with attribute access\n    |\n347 |         function,\n    -         getattr(function, \"__code__\"),\n348 +         function.__code__,\n349 |         getattr(function, \"__globals__\"),\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:349:9\n    |\n347 |         function,\n348 |         getattr(function, \"__code__\"),\n349 |         getattr(function, \"__globals__\"),\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n350 |         tuple(\n351 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n    |\nhelp: Replace `getattr` with attribute access\n    |\n348 |         getattr(function, \"__code__\"),\n    -         getattr(function, \"__globals__\"),\n349 +         function.__globals__,\n350 |         tuple(\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:351:19\n    |\n349 |         getattr(function, \"__globals__\"),\n350 |         tuple(\n351 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n352 |             for key in getattr(function, \"__code__\").co_names\n353 |         ),\n    |\nhelp: Replace `getattr` with attribute access\n    |\n350 |         tuple(\n    -             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n351 +             (key, function.__globals__.get(key, _HEALTH_HTTP_ABSENT))\n352 |             for key in getattr(function, \"__code__\").co_names\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:352:24\n    |\n350 |         tuple(\n351 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n352 |             for key in getattr(function, \"__code__\").co_names\n    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n353 |         ),\n354 |     )\n    |\nhelp: Replace `getattr` with attribute access\n    |\n351 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n    -             for key in getattr(function, \"__code__\").co_names\n352 +             for key in function.__code__.co_names\n353 |         ),\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:368:9\n    |\n366 |         name,\n367 |         function,\n368 |         getattr(function, \"__code__\"),\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n369 |         getattr(function, \"__globals__\"),\n370 |         tuple(\n    |\nhelp: Replace `getattr` with attribute access\n    |\n367 |         function,\n    -         getattr(function, \"__code__\"),\n368 +         function.__code__,\n369 |         getattr(function, \"__globals__\"),\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:369:9\n    |\n367 |         function,\n368 |         getattr(function, \"__code__\"),\n369 |         getattr(function, \"__globals__\"),\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n370 |         tuple(\n371 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n    |\nhelp: Replace `getattr` with attribute access\n    |\n368 |         getattr(function, \"__code__\"),\n    -         getattr(function, \"__globals__\"),\n369 +         function.__globals__,\n370 |         tuple(\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:371:19\n    |\n369 |         getattr(function, \"__globals__\"),\n370 |         tuple(\n371 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n372 |             for key in getattr(function, \"__code__\").co_names\n373 |             if key not in (\"_HEALTH_HTTP_FUNCTIONS\", \"_HEALTH_HTTP_ORIGINALS\", \"HEALTH_HTTP_ORIGINALS\")\n    |\nhelp: Replace `getattr` with attribute access\n    |\n370 |         tuple(\n    -             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n371 +             (key, function.__globals__.get(key, _HEALTH_HTTP_ABSENT))\n372 |             for key in getattr(function, \"__code__\").co_names\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> src\\trader_domain\\health_wire.py:372:24\n    |\n370 |         tuple(\n371 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n372 |             for key in getattr(function, \"__code__\").co_names\n    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n373 |             if key not in (\"_HEALTH_HTTP_FUNCTIONS\", \"_HEALTH_HTTP_ORIGINALS\", \"HEALTH_HTTP_ORIGINALS\")\n374 |         ),\n    |\nhelp: Replace `getattr` with attribute access\n    |\n371 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n    -             for key in getattr(function, \"__code__\").co_names\n372 +             for key in function.__code__.co_names\n373 |             if key not in (\"_HEALTH_HTTP_FUNCTIONS\", \"_HEALTH_HTTP_ORIGINALS\", \"HEALTH_HTTP_ORIGINALS\")\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> src\\trader_domain\\health_wire.py:373:101\n    |\n371 |             (key, getattr(function, \"__globals__\").get(key, _HEALTH_HTTP_ABSENT))\n372 |             for key in getattr(function, \"__code__\").co_names\n373 |             if key not in (\"_HEALTH_HTTP_FUNCTIONS\", \"_HEALTH_HTTP_ORIGINALS\", \"HEALTH_HTTP_ORIGINALS\")\n    |                                                                                                     ^^^\n374 |         ),\n375 |     )\n    |\n\nFound 10 errors.\n[*] 8 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 132852,
+      "exit": 1,
+      "stdout_sha256": "176915a6f266b085ef845955400e5789ae5da7b7657fe621e6755492660f9fa8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "unformatted: File would be reformatted\n   --> src\\trader_domain\\health_wire.py:373:19\n    |\n372 |             for key in getattr(function, \"__code__\").co_names\n    -             if key not in (\"_HEALTH_HTTP_FUNCTIONS\", \"_HEALTH_HTTP_ORIGINALS\", \"HEALTH_HTTP_ORIGINALS\")\n373 +             if key\n374 +             not in (\"_HEALTH_HTTP_FUNCTIONS\", \"_HEALTH_HTTP_ORIGINALS\", \"HEALTH_HTTP_ORIGINALS\")\n375 |         ),\n    |\n\n1 file would be reformatted, 2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 130468,
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

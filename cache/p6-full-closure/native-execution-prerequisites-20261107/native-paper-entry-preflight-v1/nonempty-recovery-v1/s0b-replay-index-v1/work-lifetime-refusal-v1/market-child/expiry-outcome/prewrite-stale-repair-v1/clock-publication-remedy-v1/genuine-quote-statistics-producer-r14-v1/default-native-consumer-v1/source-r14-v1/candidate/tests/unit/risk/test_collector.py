@@ -14,7 +14,7 @@ factory imports fcntl, so that one test runs on Linux only (no platform skip hid
 
 import asyncio
 import inspect
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, fields, replace
 from decimal import Decimal
 from types import MappingProxyType
@@ -82,7 +82,7 @@ from trader.risk.inputs import (
     GuardSources,
     LeverageBoundSource,
     LiveAuthorizationSource,
-    MarketQuote,
+    NativeMarketQuotes,
     NativeStageA,
     NativeStageAUnavailable,
     OperatingReader,
@@ -394,7 +394,6 @@ def _collector(  # noqa: PLR0913 - one fixture rig with its optional replacement
     terms: PolicyTerms | None = None,
     outcomes: OutcomeReader | None = None,
     book_stage_a: Callable[[RiskBook], NativeStageA] | None = None,
-    quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None = None,
 ) -> RiskCollector:
     """The collector over the ports that answer ``case``'s facts (``book_stage_a``: the
     statistics producer of collect_book, none unless given)."""
@@ -413,7 +412,6 @@ def _collector(  # noqa: PLR0913 - one fixture rig with its optional replacement
         outcomes=outcomes,
         authorization=authorization,
         book_stage_a=book_stage_a,
-        quote_refresh=quote_refresh,
     )
 
 
@@ -995,11 +993,7 @@ def _never(what: str) -> Callable[..., Any]:
 
 
 def _reducing_collector(
-    repository: MemoryRiskRepository,
-    case: FamilyCase,
-    clock: DecisionClock,
-    *,
-    quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None = None,
+    repository: MemoryRiskRepository, case: FamilyCase, clock: DecisionClock
 ) -> RiskCollector:
     """The collector of a reduction whose every port but its own venue's account is forbidden,
     with a second connected venue that must not be read at all."""
@@ -1032,7 +1026,6 @@ def _reducing_collector(
         stage_a=forbidden,
         outcomes=forbidden,
         authorization=forbidden,
-        quote_refresh=quote_refresh,
     )
 
 
@@ -2405,131 +2398,45 @@ def test_the_collector_refuses_aggregate_ports_of_another_type() -> None:
     assert isinstance(FixedAggregateFacts(), AggregateFactsReader)
 
 
-@pytest.mark.parametrize("action", REDUCTIONS)
 @pytest.mark.parametrize("book", ALL_BOOKS)
-def test_native_quote_refresh_is_never_entered_for_any_reduction(
+@pytest.mark.parametrize("action", REDUCTIONS)
+def test_native_quote_shell_is_never_borrowed_for_any_reduction(
     book: RiskBook, action: str
 ) -> None:
-    """Collector MODEL seam: INV20 does not borrow any quote/Hub read."""
+    """MODEL unissued DATA shell: INV20 returns before all native quote operations."""
     case = _reduction(book, action)
     repository = _repository(case)
     snapshot = repository.read(book)
     assert snapshot is not None
-    calls: list[InstrumentKey] = []
-
-    async def forbidden(key: InstrumentKey) -> None:
-        calls.append(key)
-        raise AssertionError("INV20 must return before native refresh")
-
-    collector = _reducing_collector(
-        repository, case, FixedClock((NOW_UTC_NS,)), quote_refresh=forbidden
+    collector = _reducing_collector(repository, case, FixedClock((NOW_UTC_NS,)))
+    shell = object.__new__(NativeMarketQuotes)
+    sources = collector._venues[BINANCE]
+    collector._venues = MappingProxyType(
+        {**collector._venues, BINANCE: replace(sources, quotes=shell)}
     )
     packet = asyncio.run(collector.collect(case[0], snapshot.stamp))
-    assert calls == []
     assert packet.inputs.accounts == case[1].accounts
     assert packet.inputs.markets == packet.inputs.instruments == ()
     assert (packet.limits, packet.policy, packet.derived, packet.stage_a) == (None,) * 4
 
 
-@pytest.mark.parametrize("cancelled", [False, True], ids=["read-error", "cancelled"])
-def test_native_quote_refresh_failure_preserves_original_before_quote_or_depth(
-    cancelled: bool,
-) -> None:
-    """Collector MODEL seam: a failed awaited refresh never reads a favorable cache.
-
-    This controls sequencing and firstcause only; no MODEL callback issues a Hub
-    record or qualifies the native Source/financial graph.
-    """
+def test_removed_refresh_instance_seam_cannot_enter_an_async_donor() -> None:
+    """MODEL reproduction of the old matching triple; no Source or Hub issuance."""
     case = _referenced(entry_case())
     repository = _repository(case)
-    key = case[0].instrument_key
-    calls: list[object] = []
-    error = (
-        asyncio.CancelledError("original refresh cancellation")
-        if cancelled
-        else RuntimeError("original refresh failure")
-    )
-    original = venue_sources_of(case[1], BINANCE, case[5].funding)
+    collector = _collector(repository, case)
+    calls: list[InstrumentKey] = []
 
-    class MustNotRead:
-        def quote(self, actual: InstrumentKey) -> MarketQuote | None:
-            calls.append(actual)
-            raise AssertionError("quote ran after failed refresh")
+    async def donor(key: InstrumentKey) -> None:
+        calls.append(key)
+        raise AssertionError("removed instance refresh seam executed")
 
-    async def refresh(actual: InstrumentKey) -> None:
-        calls.append("refresh")
-        assert actual == key
-        raise error
-
-    collector = _collector(
-        repository,
-        case,
-        venues={BINANCE: replace(original, quotes=MustNotRead())},
-        quote_refresh=refresh,
-    )
-    with pytest.raises(type(error)) as caught:
-        asyncio.run(collector._instrument(key))
-    assert caught.value is error
-    assert calls == ["refresh"]
-
-
-def test_native_quote_refresh_finishes_before_original_quote_and_keeps_source_times() -> None:
-    """Collector MODEL seam: actual source fields are copied without restamping."""
-    case = _referenced(entry_case())
-    repository = _repository(case)
-    key = case[0].instrument_key
-    expected = quote_of(case[1].markets[0])
-    calls: list[str] = []
-    original = venue_sources_of(case[1], BINANCE, case[5].funding)
-
-    class CompletedQuote:
-        def quote(self, actual: InstrumentKey) -> MarketQuote:
-            assert actual == key
-            assert calls == ["refresh-enter", "refresh-complete"]
-            calls.append("quote")
-            return expected
-
-    async def refresh(actual: InstrumentKey) -> None:
-        assert actual == key
-        calls.append("refresh-enter")
-        await asyncio.sleep(0)
-        calls.append("refresh-complete")
-
-    collector = _collector(
-        repository,
-        case,
-        venues={BINANCE: replace(original, quotes=CompletedQuote())},
-        quote_refresh=refresh,
-    )
-    market = asyncio.run(collector._instrument(key))[3]
-    assert market is not None
-    assert market.last_price == expected.last_price
-    assert market.last_price_as_of_utc_ns == expected.last_price_as_of_utc_ns
-    assert market.liquidity.volume == expected.volume
-    assert calls == ["refresh-enter", "refresh-complete", "quote"]
-
-
-def test_new_refresh_function_code_donation_refuses_before_donor_and_restores() -> None:
-    """MODEL metadata control on the original collector seam, not Hub issuance."""
-    case = _referenced(entry_case())
-    repository = _repository(case)
-    key = case[0].instrument_key
-    calls: list[str] = []
-
-    async def refresh(_key: InstrumentKey) -> None:
-        calls.append("refresh")
-
-    async def donor(_key: InstrumentKey) -> None:
-        calls.append("donor")
-
-    collector = _collector(repository, case, quote_refresh=refresh)
-    code = refresh.__code__
-    try:
-        refresh.__code__ = donor.__code__
-        with pytest.raises(CollectorUnavailable, match="NATIVE_QUOTE_CALLBACK_CHANGED"):
-            asyncio.run(collector._instrument(key))
+    with pytest.MonkeyPatch.context() as change:
+        change.setattr(collector, "_quote_refresh", donor, raising=False)
+        change.setattr(collector, "_quote_refresh_original", donor, raising=False)
+        change.setattr(collector, "_quote_refresh_roles", (), raising=False)
+        market = asyncio.run(collector._instrument(case[0].instrument_key))[3]
+        assert market is not None
         assert calls == []
-    finally:
-        refresh.__code__ = code
-    assert asyncio.run(collector._instrument(key))[3] is not None
-    assert calls == ["refresh"]
+    assert not hasattr(collector, "_quote_refresh")
+    assert asyncio.run(collector._instrument(case[0].instrument_key))[3] is not None

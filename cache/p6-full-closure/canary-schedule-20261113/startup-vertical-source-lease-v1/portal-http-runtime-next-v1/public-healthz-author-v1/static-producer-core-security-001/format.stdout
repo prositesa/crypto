@@ -1,0 +1,11 @@
+unformatted: File would be reformatted
+   --> src\trader_domain\health_wire.py:373:19
+    |
+372 |             for key in getattr(function, "__code__").co_names
+    -             if key not in ("_HEALTH_HTTP_FUNCTIONS", "_HEALTH_HTTP_ORIGINALS", "HEALTH_HTTP_ORIGINALS")
+373 +             if key
+374 +             not in ("_HEALTH_HTTP_FUNCTIONS", "_HEALTH_HTTP_ORIGINALS", "HEALTH_HTTP_ORIGINALS")
+375 |         ),
+    |
+
+1 file would be reformatted, 2 files already formatted

@@ -1,0 +1,44 @@
+[
+  {
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "input_sha256": "040d51581cfeb1e039806d0227e539d2bcaec60ea0a30bb17a23cf5bcb676f68",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "input_sha256": "4f31da90d40d355d14a63f641df17c3e12d5f5979b1d0c137e6fc4006ebbb09c",
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  }
+]

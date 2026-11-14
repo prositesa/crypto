@@ -1,0 +1,22 @@
+{
+  "status": "AST_SCOPE_AND_COMPILE_ONLY_PASS",
+  "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "original_sha256": "bfce7b3e8d95016b946beb5d31bbf330bb09479504e87457a8272d3db25ae396",
+  "candidate_sha256": "a39cec6a8208f1e164c03fce8b9267b8cb57fd940ae3979c0ad4f02a5ac218e7",
+  "whole_module_AST_and_byte_inverse": true,
+  "old_predicate_wait_clock_deadline_sleep_oracles_and_allotherhelpers_tests_callbacks_ASTexact": true,
+  "sole_old_change": "assert failure-message callable, evaluated only AFTER original unchanged deadline condition isfalse",
+  "new_helpers": [
+    "_actual_manual_global_quality",
+    "_actual_manual_quality_input",
+    "_actual_manual_symbol_quality",
+    "_actual_manual_top_gate_failure"
+  ],
+  "bounds": "symbol/global inputs<=6, connections<=8/id96, reasons/evidence<=16/codes6; whitelisted signed64 numeric metadata only; no prices/quantities/ids/symbol/clockepochs/Root/Sourcegrant",
+  "new_reads": "on failure only actual snapshot+selected original view verdict and existing same published quality pair; original view verdict internally reads its originalClock once AFTER setup failure, never deadline resample",
+  "exception_behavior": "formatting errors become explicit data_unknown; original setup assertion remains failure",
+  "no_new_global_observer_jobs_refresh": true,
+  "runtime": "UNRUN",
+  "typing": "UNRUN_NO_DUPLICATE_JOB",
+  "patch_sha256": "2e41464755f560bcd3ef1ac8415875befffa249abaa6f2d0e8c40b1b1b23bc49"
+}

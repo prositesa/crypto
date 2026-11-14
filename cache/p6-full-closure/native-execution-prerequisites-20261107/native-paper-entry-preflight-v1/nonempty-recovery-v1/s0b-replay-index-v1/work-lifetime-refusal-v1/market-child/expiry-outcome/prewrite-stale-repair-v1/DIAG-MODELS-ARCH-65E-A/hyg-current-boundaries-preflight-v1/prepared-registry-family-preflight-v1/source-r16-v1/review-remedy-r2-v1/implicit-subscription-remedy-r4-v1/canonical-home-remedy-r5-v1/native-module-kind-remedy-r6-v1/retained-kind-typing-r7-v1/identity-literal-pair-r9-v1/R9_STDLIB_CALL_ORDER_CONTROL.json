@@ -1,0 +1,70 @@
+{
+  "status": "PASS_PURE_STDLIB_ONLY_NOT_PRODUCT_ACCEPTANCE",
+  "cases": [
+    {
+      "mode": "ordinary",
+      "trace": [
+        "first-auth",
+        "last-original-verifier",
+        "registry-current",
+        "original-body-entry"
+      ],
+      "same_primary_object": true,
+      "return_bool_calls": 0,
+      "scope": "PURE stdlib syntactic control only, no Source/custody/runtime authority"
+    },
+    {
+      "mode": "first_refusal",
+      "trace": [
+        "first-auth"
+      ],
+      "same_primary_object": true,
+      "return_bool_calls": 0,
+      "scope": "PURE stdlib syntactic control only, no Source/custody/runtime authority"
+    },
+    {
+      "mode": "verifier_refusal",
+      "trace": [
+        "first-auth",
+        "last-original-verifier"
+      ],
+      "same_primary_object": true,
+      "return_bool_calls": 0,
+      "scope": "PURE stdlib syntactic control only, no Source/custody/runtime authority"
+    },
+    {
+      "mode": "verifier_raises",
+      "trace": [
+        "first-auth",
+        "last-original-verifier"
+      ],
+      "same_primary_object": true,
+      "return_bool_calls": 0,
+      "scope": "PURE stdlib syntactic control only, no Source/custody/runtime authority"
+    },
+    {
+      "mode": "registry_raises",
+      "trace": [
+        "first-auth",
+        "last-original-verifier",
+        "registry-current"
+      ],
+      "same_primary_object": true,
+      "return_bool_calls": 0,
+      "scope": "PURE stdlib syntactic control only, no Source/custody/runtime authority"
+    },
+    {
+      "mode": "ignored_truthful_return",
+      "trace": [
+        "first-auth",
+        "last-original-verifier",
+        "registry-current",
+        "original-body-entry"
+      ],
+      "same_primary_object": true,
+      "return_bool_calls": 0,
+      "scope": "PURE stdlib syntactic control only, no Source/custody/runtime authority"
+    }
+  ],
+  "actual_Source_imported_or_executed": false
+}

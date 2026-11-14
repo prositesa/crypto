@@ -1,0 +1,62 @@
+{
+  "sources": {
+    "src/trader_dash/app.py": "380023cdb074ffa55843084f9e6ea63e1720ae90514d50af64b14c0032dfa336",
+    "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+    "src/trader_dash/security.py": "55e78edc2909b541f5cc9d069f883eb0e2cbd12fc7386e52efa2f66d563ee70b",
+    "src/trader_domain/health_wire.py": "52ad4f120b72b90c065d6696d3dba0bd51e7434af860748eedd9962fe4ef6928"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/app.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "src/trader_domain/health_wire.py"
+      ],
+      "pid": 133520,
+      "exit": 1,
+      "stdout_sha256": "c257a58532c6be6d495e5a4ac3d7bb7d1e6f0f1aeefa0796ae8b7c6b66bc31c8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "line-too-long: Line too long (102 > 100)\n   --> src\\trader_dash\\app.py:357:101\n    |\n355 |         _held(condition=reply.body == b\"\" and reply.status in (200, 503) and reply.pair is None)\n356 |         for message in (\n357 |             {\"type\": \"http.response.start\", \"status\": reply.status, \"headers\": list(_HEALTH_HEADERS)},\n    |                                                                                                     ^^\n358 |             {\"type\": \"http.response.body\", \"body\": b\"\"},\n359 |         ):\n    |\n\ncomplex-structure: `__call__` is too complex (16 > 12)\n   --> src\\trader_dash\\app.py:476:15\n    |\n474 |             raise\n475 |\n476 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:\n    |               ^^^^^^^^\n477 |         if scope[\"type\"] != \"http\":\n478 |             raise PortalHTTPHeldError\n    |\n\ntoo-many-branches: Too many branches (18 > 12)\n   --> src\\trader_dash\\app.py:476:15\n    |\n474 |             raise\n475 |\n476 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:\n    |               ^^^^^^^^\n477 |         if scope[\"type\"] != \"http\":\n478 |             raise PortalHTTPHeldError\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `503` with a constant variable\n   --> src\\trader_dash\\app.py:495:74\n    |\n493 |             if started:\n494 |                 raise\n495 |             if scope.get(\"path\") == \"/healthz\" and error.event.status == 503:\n    |                                                                          ^^^\n496 |                 await cast(\n497 |                     \"Awaitable[None]\", _HTTP_HEALTH_REFUSED.original()(self, send, 503)\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `503` with a constant variable\n   --> src\\trader_dash\\app.py:784:83\n    |\n782 |                 raise\n783 |             if scope.get(\"path\") == \"/healthz\" and (\n784 |                 type(error) is not AdmissionRefusedError or error.event.status == 503\n    |                                                                                   ^^^\n785 |             ):\n786 |                 await cast(\n    |\n\nFound 5 errors.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "src/trader_domain/health_wire.py"
+      ],
+      "pid": 133220,
+      "exit": 1,
+      "stdout_sha256": "6b30b9610b60fdb44540a8b4d0117db79d460befb7d0b12415e4014fcc3e5eb1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "unformatted: File would be reformatted\n   --> src\\trader_dash\\app.py:357:14\n    |\n356 |         for message in (\n    -             {\"type\": \"http.response.start\", \"status\": reply.status, \"headers\": list(_HEALTH_HEADERS)},\n357 +             {\n358 +                 \"type\": \"http.response.start\",\n359 +                 \"status\": reply.status,\n360 +                 \"headers\": list(_HEALTH_HEADERS),\n361 +             },\n362 |             {\"type\": \"http.response.body\", \"body\": b\"\"},\n--------------------------------------------------------------------------------\n499 |             if scope.get(\"path\") == \"/healthz\" and error.event.status == 503:\n    -                 await cast(\n    -                     \"Awaitable[None]\", _HTTP_HEALTH_REFUSED.original()(self, send, 503)\n    -                 )\n500 +                 await cast(\"Awaitable[None]\", _HTTP_HEALTH_REFUSED.original()(self, send, 503))\n501 |             else:\n--------------------------------------------------------------------------------\n506 |             if scope.get(\"path\") == \"/healthz\":\n    -                 await cast(\n    -                     \"Awaitable[None]\", _HTTP_HEALTH_REFUSED.original()(self, send, 503)\n    -                 )\n507 +                 await cast(\"Awaitable[None]\", _HTTP_HEALTH_REFUSED.original()(self, send, 503))\n508 |             else:\n--------------------------------------------------------------------------------\n520 |                 try:\n    -                     await cast(\n    -                         \"Awaitable[None]\", _HTTP_HEALTH_REFUSED.original()(self, send, 503)\n    -                     )\n521 +                     await cast(\"Awaitable[None]\", _HTTP_HEALTH_REFUSED.original()(self, send, 503))\n522 |                 except BaseException as secondary:\n--------------------------------------------------------------------------------\n601 |     expected = (\n    -         *((key.lower().encode(\"ascii\"), value.encode(\"ascii\"))\n    -           for key, value in policy.response_headers(policy.ResponseKind.HEALTHZ)),\n602 +         *(\n603 +             (key.lower().encode(\"ascii\"), value.encode(\"ascii\"))\n604 +             for key, value in policy.response_headers(policy.ResponseKind.HEALTHZ)\n605 +         ),\n606 |         (b\"content-type\", b\"application/json\"),\n--------------------------------------------------------------------------------\n612 |     _held(\n    -         condition=function is _safe_error and code is _safe_error.__code__\n    -         and headers == expected and body == b\"\"\n613 +         condition=function is _safe_error\n614 +         and code is _safe_error.__code__\n615 +         and headers == expected\n616 +         and body == b\"\"\n617 |     )\n--------------------------------------------------------------------------------\n787 |             ):\n    -                 await cast(\n    -                     \"Awaitable[None]\", _RUNTIME_HEALTH_REFUSED.original()(self, send, 503)\n    -                 )\n788 +                 await cast(\"Awaitable[None]\", _RUNTIME_HEALTH_REFUSED.original()(self, send, 503))\n789 |             else:\n    |\n\n1 file would be reformatted, 3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_dash/app.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "src/trader_domain/health_wire.py"
+      ],
+      "pid": 130348,
+      "exit": 0,
+      "stdout_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 4 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

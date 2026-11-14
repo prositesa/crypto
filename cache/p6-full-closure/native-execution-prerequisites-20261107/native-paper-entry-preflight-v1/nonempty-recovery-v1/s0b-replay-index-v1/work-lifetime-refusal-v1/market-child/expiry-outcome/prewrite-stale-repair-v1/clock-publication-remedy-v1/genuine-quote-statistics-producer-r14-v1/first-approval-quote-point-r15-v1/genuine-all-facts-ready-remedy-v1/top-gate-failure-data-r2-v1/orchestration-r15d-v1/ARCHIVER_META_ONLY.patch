@@ -1,0 +1,111 @@
+--- a/archive_p5_e2_retry_cause2591_20261114.py
++++ b/archive_p5_e2_gate_facts2591_20261114.py
+@@ -13,7 +13,7 @@
+ C = R / '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1'
+ C = Path('\\\\?\\' + str(C.resolve()))
+ label = sys.argv[1]
+-heads = {name: 'f04169e4ff5e42d404f19519897ec36c8a9c34fb' for name in ['DIAG-E2-RETRY-CAUSE-R15B-A']}
++heads = {name: '23fc45722526dc714e810d3dbf24d5d96216fa2e' for name in ['DIAG-E2-GATE-FACTS-R15D-A']}
+ assert label in heads
+ N = C / label
+ sha = lambda b: hashlib.sha256(b).hexdigest()
+@@ -64,11 +64,83 @@
+     assert not dest.exists()
+     dest.write_bytes(data)
+     pins[name] = {'sha256': sha(data), 'bytes': len(data)}
++def gate_input_complete(row):
++    if type(row) is not dict:
++        return False
++    evidence = row.get('evidence')
++    return (
++        row.get('complete') is True
++        and all(type(row.get(name)) is str and len(row[name]) <= 96 for name in ('kind', 'state', 'status'))
++        and type(row.get('reasons')) is list and len(row['reasons']) <= 16
++        and all(type(reason) is str and len(reason) <= 96 for reason in row['reasons'])
++        and type(evidence) is list and len(evidence) <= 16
++        and all(type(pair) is list and len(pair) == 2
++                and type(pair[0]) is str and len(pair[0]) <= 64
++                and type(pair[1]) is int and -(1 << 63) <= pair[1] < 1 << 63
++                for pair in evidence)
++    )
++
++
++def gate_payload_complete(payload):
++    if type(payload) is not dict or payload.get('data_unknown') is not False:
++        return False
++    symbol, whole = payload.get('symbol'), payload.get('global')
++    if type(symbol) is not dict or symbol.get('complete') is not True:
++        return False
++    if not (
++        type(symbol.get('inputs')) is list and len(symbol['inputs']) <= 6
++        and all(gate_input_complete(row) for row in symbol['inputs'])
++        and type(payload.get('top_receipt_advanced')) is bool
++        and type(payload.get('same_published_symbol')) is bool
++        and type(payload.get('same_published_pass')) is bool
++    ):
++        return False
++    if whole is None:
++        return 'global' in payload
++    if not (
++        type(whole) is dict and whole.get('complete') is True
++        and type(whole.get('inputs')) is list and len(whole['inputs']) == 6
++        and all(gate_input_complete(row) for row in whole['inputs'])
++        and type(whole.get('connections')) is list and len(whole['connections']) <= 8
++    ):
++        return False
++    return all(
++        type(row) is list and len(row) == 2 and type(row[0]) is str and len(row[0]) <= 96
++        and gate_input_complete(row[1])
++        for row in whole['connections']
++    )
++
++
++def original_gate_assertion_data(log, report):
++    prefix = 'AssertionError: no fresh actual manual top and open gate: '
++    expected = any(
++        'no fresh actual manual top and open gate' in line
++        for failure in report['failures'] for line in failure['lines']
++    )
++    payloads, errors = [], []
++    for number, line in enumerate(log.splitlines(), 1):
++        if line.startswith('E') and prefix in line:
++            try:
++                payloads.append(json.loads(line.split(prefix, 1)[1]))
++            except json.JSONDecodeError as error:
++                errors.append({'log_line': number, 'column': error.colno, 'position': error.pos})
++    complete = not errors and len(payloads) == 1 and gate_payload_complete(payloads[0])
++    return {
++        'expected_wait_failure': expected, 'rows': payloads, 'parse_errors': errors,
++        'present_and_complete': complete,
++        'actual_unknown': (expected and not payloads) or any(type(row) is not dict or row.get('data_unknown') is not False for row in payloads),
++        'scope': 'ORIGINAL_ASSERTION_STRING_JSON_DATA_NOT_AUTHORITY',
++    }
++
++
++gate_data = original_gate_assertion_data(log, report)
+ markers = {}
+ for line in log.splitlines():
+     for marker in ['ORIGINAL_EVALUATE_FAULT', 'ORIGINAL_DECISION_STEP', 'ORIGINAL_PREPARATION_TIMELINE', 'ORIGINAL_RETURN_CAUSE']:
+         if line.startswith(marker + ' '):
+             markers.setdefault(marker, []).append(json.loads(line[len(marker) + 1:]))
++if gate_data['rows']:
++    markers['ORIGINAL_MANUAL_TOP_GATE_FAILURE'] = gate_data['rows']
+ result = {
+     'at': datetime.now(timezone.utc).isoformat(), 'source_head': start['head'],
+     'status': 'ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD',
+@@ -78,6 +150,7 @@
+     'cleanup_probe': {'command': command, 'stdout': done.stdout, 'exit': done.returncode,
+         'frozen_labels_function_AST_sha256': sha(ast.dump(fn, include_attributes=False).encode('utf-8'))},
+     'actual_observations': markers, 'original_failures': report['failures'],
++    'gate_failure_assertion_data': gate_data,
+     'cause_limit': 'Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.',
+     'phase5': 'OPEN',
+ }
+@@ -85,3 +158,7 @@
+ assert not dest.exists()
+ dest.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+ print(json.dumps({'path': str(dest), 'sha256': sha(dest.read_bytes()), 'outcomes': report['outcomes'], 'seconds': step['seconds'], 'observations': markers}, ensure_ascii=False))
++
++# Raw log/summary/receipt and actual unknown facts are already preserved above.
++if gate_data['expected_wait_failure']:
++    assert gate_data['present_and_complete'], 'original bounded gate assertion JSON missing/incomplete; actual evidence preserved'

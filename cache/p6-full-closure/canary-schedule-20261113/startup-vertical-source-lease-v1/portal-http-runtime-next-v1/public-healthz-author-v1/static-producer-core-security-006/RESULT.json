@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "src/trader_domain/health_wire.py": "52ad4f120b72b90c065d6696d3dba0bd51e7434af860748eedd9962fe4ef6928",
+    "src/trader_dash/core.py": "11ec430b63962604204836ce2162c7929b9948cef4345aba3fcb977133a7989f",
+    "src/trader_dash/security.py": "55e78edc2909b541f5cc9d069f883eb0e2cbd12fc7386e52efa2f66d563ee70b"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 131764,
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 130800,
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 128500,
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

@@ -1,0 +1,188 @@
+--- r7/src/trader/risk/paper_prepared.py
++++ r8/src/trader/risk/paper_prepared.py
+@@ -572,9 +572,10 @@
+     kind: Callable[[object], type[object]] = ().__class__.__class__
+     native_tuple: type[tuple[object, ...]] = ().__class__
+     native_dict: type[dict[str, object]] = {}.__class__
++    native_metaclass: type[object] = ().__class__.__class__
+     if (
+         kind(surface) is not _Surface
+-        or kind(surface.cls) is not ().__class__.__class__
++        or kind(surface.cls) is not native_metaclass
+         or kind(surface.slots) is not ().__class__
+         or True
+         in native_tuple(
+@@ -591,7 +592,8 @@
+     carrier = retained["_prepared_original_carrier"]
+     if (
+         not _prepared_is_method(carrier)
+-        or surface.cls.__dict__.get("_prepared_original_carrier") is not carrier
++        or "_prepared_original_carrier" not in surface.cls.__dict__
++        or surface.cls.__dict__["_prepared_original_carrier"] is not carrier
+         or carrier.__func__ is not _prepared_function_current
+     ):
+         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+@@ -648,13 +650,14 @@
+             or namespace.get("_declare_native_paper_entry_engine") is not constructor
+         ):
+             raise InvalidCommit("PAPER_PREPARATION_ENGINE_ALREADY_COMPLETED")
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -972,13 +975,14 @@
+         return result
+ 
+     def origin(metadata: _EngineMetadata) -> tuple[_Surface, FunctionType] | None:
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -1714,13 +1718,14 @@
+ ) -> Callable[[NativePaperPreparedEntry], _Capture]:
+ 
+     def _capture(self: NativePaperPreparedEntry) -> _Capture:
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2005,13 +2010,14 @@
+     async def _prepare_native_paper_entry(
+         engine: RiskEngine, intent: TradeIntent
+     ) -> AsyncIterator[NativePaperPreparedEntry]:
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2300,7 +2306,7 @@
+                     or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+                     or (
+                         (module_kind := ModuleType) is None
+-                        or native_type(module_kind) is not ().__class__.__class__
++                        or native_type(module_kind) is not native_metaclass
+                     )
+                     or (not module_kind.__flags__ & 1 << 8)
+                     or module_kind.__flags__ & 1 << 9
+@@ -2595,7 +2601,7 @@
+                         is not {}.__class__
+                         or (
+                             (module_kind := ModuleType) is None
+-                            or native_type(module_kind) is not ().__class__.__class__
++                            or native_type(module_kind) is not native_metaclass
+                         )
+                         or (not module_kind.__flags__ & 1 << 8)
+                         or module_kind.__flags__ & 1 << 9
+@@ -3106,13 +3112,14 @@
+ ) -> Callable[[NativePaperPreparedEntry, object], _EntryLoan]:
+ 
+     def _claim_native_paper_entry(prepared: NativePaperPreparedEntry, stage: object) -> _EntryLoan:
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -3445,13 +3452,14 @@
+     ) -> _EntryLoan:
+         # Fixed defining class check precedes even weak-key hash/equality lookup;
+         # completed issuance still precedes every supplied field or callback.
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -3792,13 +3800,14 @@
+ 
+     def _finish_native_paper_entry(loan: object) -> None:
+         # Called only after the original physical work is accounted and reaped.
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+--- r7/src/trader/risk/engine.py
++++ r8/src/trader/risk/engine.py
+@@ -1868,13 +1868,14 @@
+         self: RiskEngine, intent: TradeIntent
+     ) -> AsyncIterator[NativePaperPreparedEntry]:
+         """Lease only an actual retained PAPER receipt; no new decision or TX1."""
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2189,13 +2190,14 @@
+     def prepare_paper_entry(
+         *args: object, **kwds: object
+     ) -> "AbstractAsyncContextManager[NativePaperPreparedEntry]":
++        native_metaclass: type[object] = ().__class__.__class__
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_metaclass
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9

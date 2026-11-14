@@ -1,0 +1,177 @@
+runtime-import-in-type-checking-block: Move import `types.FunctionType` out of type-checking block. Import is used for more than type hinting.
+  --> src\trader_dash\core.py:33:23
+   |
+32 | if TYPE_CHECKING:
+33 |     from types import FunctionType
+   |                       ^^^^^^^^^^^^
+34 |
+35 | _ABSENT: Final = object()
+   |
+  ::: src\trader_dash\core.py:90:41
+   |
+88 |     for function, code, namespace, bindings, missing in _HEALTH_ORIGINALS:
+89 |         _require(
+90 |             condition=type(function) is FunctionType
+   |                                         ------------ Used at runtime here
+91 |             and function.__code__ is code
+92 |             and function.__globals__ is namespace
+   |
+help: Move out of type-checking block
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:348:9
+    |
+346 |         descriptor,
+347 |         function,
+348 |         getattr(function, "__code__"),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+349 |         getattr(function, "__globals__"),
+350 |         tuple(
+    |
+help: Replace `getattr` with attribute access
+    |
+347 |         function,
+    -         getattr(function, "__code__"),
+348 +         function.__code__,
+349 |         getattr(function, "__globals__"),
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:349:9
+    |
+347 |         function,
+348 |         getattr(function, "__code__"),
+349 |         getattr(function, "__globals__"),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+350 |         tuple(
+351 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+    |
+help: Replace `getattr` with attribute access
+    |
+348 |         getattr(function, "__code__"),
+    -         getattr(function, "__globals__"),
+349 +         function.__globals__,
+350 |         tuple(
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:351:19
+    |
+349 |         getattr(function, "__globals__"),
+350 |         tuple(
+351 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+352 |             for key in getattr(function, "__code__").co_names
+353 |         ),
+    |
+help: Replace `getattr` with attribute access
+    |
+350 |         tuple(
+    -             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+351 +             (key, function.__globals__.get(key, _HEALTH_HTTP_ABSENT))
+352 |             for key in getattr(function, "__code__").co_names
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:352:24
+    |
+350 |         tuple(
+351 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+352 |             for key in getattr(function, "__code__").co_names
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+353 |         ),
+354 |     )
+    |
+help: Replace `getattr` with attribute access
+    |
+351 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+    -             for key in getattr(function, "__code__").co_names
+352 +             for key in function.__code__.co_names
+353 |         ),
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:368:9
+    |
+366 |         name,
+367 |         function,
+368 |         getattr(function, "__code__"),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+369 |         getattr(function, "__globals__"),
+370 |         tuple(
+    |
+help: Replace `getattr` with attribute access
+    |
+367 |         function,
+    -         getattr(function, "__code__"),
+368 +         function.__code__,
+369 |         getattr(function, "__globals__"),
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:369:9
+    |
+367 |         function,
+368 |         getattr(function, "__code__"),
+369 |         getattr(function, "__globals__"),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+370 |         tuple(
+371 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+    |
+help: Replace `getattr` with attribute access
+    |
+368 |         getattr(function, "__code__"),
+    -         getattr(function, "__globals__"),
+369 +         function.__globals__,
+370 |         tuple(
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:371:19
+    |
+369 |         getattr(function, "__globals__"),
+370 |         tuple(
+371 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+372 |             for key in getattr(function, "__code__").co_names
+373 |             if key not in ("_HEALTH_HTTP_FUNCTIONS", "_HEALTH_HTTP_ORIGINALS", "HEALTH_HTTP_ORIGINALS")
+    |
+help: Replace `getattr` with attribute access
+    |
+370 |         tuple(
+    -             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+371 +             (key, function.__globals__.get(key, _HEALTH_HTTP_ABSENT))
+372 |             for key in getattr(function, "__code__").co_names
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader_domain\health_wire.py:372:24
+    |
+370 |         tuple(
+371 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+372 |             for key in getattr(function, "__code__").co_names
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+373 |             if key not in ("_HEALTH_HTTP_FUNCTIONS", "_HEALTH_HTTP_ORIGINALS", "HEALTH_HTTP_ORIGINALS")
+374 |         ),
+    |
+help: Replace `getattr` with attribute access
+    |
+371 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+    -             for key in getattr(function, "__code__").co_names
+372 +             for key in function.__code__.co_names
+373 |             if key not in ("_HEALTH_HTTP_FUNCTIONS", "_HEALTH_HTTP_ORIGINALS", "HEALTH_HTTP_ORIGINALS")
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\health_wire.py:373:101
+    |
+371 |             (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+372 |             for key in getattr(function, "__code__").co_names
+373 |             if key not in ("_HEALTH_HTTP_FUNCTIONS", "_HEALTH_HTTP_ORIGINALS", "HEALTH_HTTP_ORIGINALS")
+    |                                                                                                     ^^^
+374 |         ),
+375 |     )
+    |
+
+Found 10 errors.
+[*] 8 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

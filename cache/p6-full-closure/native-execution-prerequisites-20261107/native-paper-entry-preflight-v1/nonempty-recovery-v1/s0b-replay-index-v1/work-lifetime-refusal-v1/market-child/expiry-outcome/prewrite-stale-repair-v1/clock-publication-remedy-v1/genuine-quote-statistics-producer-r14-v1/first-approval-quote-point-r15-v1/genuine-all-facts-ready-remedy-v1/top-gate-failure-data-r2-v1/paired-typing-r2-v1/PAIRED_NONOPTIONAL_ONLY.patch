@@ -1,0 +1,16 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -2941,10 +2941,9 @@
+             and snapshot.top_received_mono_ns is not None
+             and snapshot.top_received_mono_ns > before,
+             "symbol": _actual_manual_symbol_quality(verdict),
+-            "same_published_symbol": paired is not None and paired[0].get(key.symbol) is verdict,
+-            "same_published_pass": paired is not None
+-            and paired[1].as_of_mono_ns == verdict.as_of_mono_ns,
+-            "global": None if paired is None else _actual_manual_global_quality(paired[1]),
++            "same_published_symbol": paired[0].get(key.symbol) is verdict,
++            "same_published_pass": paired[1].as_of_mono_ns == verdict.as_of_mono_ns,
++            "global": _actual_manual_global_quality(paired[1]),
+             "scope": "ASSERT_FAILURE_DATA_ONLY_NOT_AUTHORITY_OR_PERFORMANCE",
+         }
+     except Exception:  # noqa: BLE001 -- Metadata cannot replace the original bounded setup failure.

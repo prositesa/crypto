@@ -1,0 +1,122 @@
+{
+  "status": "PASS_BOUNDED_SOURCE7_RAW_AST_SCOPE_ONLY",
+  "rows": [
+    {
+      "logical": "src/trader/risk/inputs.py",
+      "original_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "candidate_sha256": "875110376491ac202df899d02c2aa4d6a6dc41439df7e1be9338d2f4d6eb0325",
+      "bytes": 119632,
+      "old_functions_RAW_AST_exact": 88,
+      "changed_old_functions": [
+        "RiskCollector._instrument"
+      ],
+      "old_class_data_docstrings_held": true,
+      "whole_original_RAW_inverse": true,
+      "no_suppression_delta": true
+    },
+    {
+      "logical": "src/trader/sys/service/runtime_inputs.py",
+      "original_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "candidate_sha256": "b25a638cfe94c162492fbe46f2c5ca839136af1354abd3ef829170b4cf01c921",
+      "bytes": 68650,
+      "old_functions_RAW_AST_exact": 37,
+      "changed_old_functions": [
+        "RuntimeInputs.__init__",
+        "RuntimeInputs._quiesce",
+        "RuntimeInputs.revoke"
+      ],
+      "old_class_data_docstrings_held": true,
+      "whole_original_RAW_inverse": true,
+      "no_suppression_delta": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_service.py",
+      "original_sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "candidate_sha256": "de8794d30e00ce43b8443b87f612a8ad9ef8133403bcfdf73686323b7b21dbc7",
+      "bytes": 60504,
+      "old_functions_RAW_AST_exact": 32,
+      "changed_old_functions": [
+        "NativePaperService.__init__",
+        "NativePaperService._start",
+        "NativePaperService._close",
+        "_complete_service_lifetime",
+        "_complete_service_lifetime.original",
+        "_complete_native_paper_service"
+      ],
+      "old_class_data_docstrings_held": true,
+      "whole_original_RAW_inverse": true,
+      "no_suppression_delta": true
+    },
+    {
+      "logical": "tests/unit/risk/test_collector.py",
+      "original_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+      "candidate_sha256": "93c7d821f182dcc8b1ec3ba1defca0edaf567403a548416c7630c060372b8f41",
+      "bytes": 105574,
+      "old_functions_RAW_AST_exact": 142,
+      "changed_old_functions": [],
+      "old_class_data_docstrings_held": true,
+      "whole_original_RAW_inverse": true,
+      "no_suppression_delta": true
+    },
+    {
+      "logical": "tests/unit/service/test_runtime_inputs.py",
+      "original_sha256": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+      "candidate_sha256": "cb3eaef10a043ca624651d0138542771b0e967ff5b0fe461ae8e6d0011953532",
+      "bytes": 33906,
+      "old_functions_RAW_AST_exact": 13,
+      "changed_old_functions": [],
+      "old_class_data_docstrings_held": true,
+      "whole_original_RAW_inverse": true,
+      "no_suppression_delta": true
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_service.py",
+      "original_sha256": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4",
+      "candidate_sha256": "0378b6e33bd6f2d595c6c87b4a430f6f8ec37d00d2654dc6b18e0db0005146d4",
+      "bytes": 48100,
+      "old_functions_RAW_AST_exact": 27,
+      "changed_old_functions": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph.scenario"
+      ],
+      "old_class_data_docstrings_held": true,
+      "whole_original_RAW_inverse": true,
+      "no_suppression_delta": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "original_sha256": "ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94",
+      "candidate_sha256": "643e44bb6c9376dac924d65f9ec73cf29f4903fe4cafb6ec154ccab4e7cf401f",
+      "bytes": 330462,
+      "old_functions_RAW_AST_exact": 215,
+      "changed_old_functions": [],
+      "old_class_data_docstrings_held": true,
+      "whole_original_RAW_inverse": true,
+      "no_suppression_delta": true
+    }
+  ],
+  "old_functions_RAW_AST_exact": 554,
+  "original_RiskCollector_ctor_and_old_test_helpers_RAW_restored": true,
+  "removed_injected_callback_ctor_and_fields": true,
+  "AST_compile_only": 7,
+  "selectors": [
+    "tests/unit/risk/test_collector.py::test_native_quote_shell_is_never_borrowed_for_any_reduction",
+    "tests/unit/risk/test_collector.py::test_removed_refresh_instance_seam_cannot_enter_an_async_donor",
+    "tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_refuses_copied_same_hub_and_original_source_callback_donor_before_call",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp",
+    "tests/unit/service/test_runtime_inputs.py::test_cancelled_native_refresh_evicts_previous_cache_and_retires_actual_borrow",
+    "tests/unit/service/test_runtime_inputs.py::test_missing_actual_statistics_evicts_prior_read_without_favorable_fallback",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor",
+    "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph"
+  ],
+  "source_debts": [
+    "Actual Native gateway absent from code until reserved d877 counterpart; no product import/type/runtime can be qualified yet",
+    "Pre-first-PFS original lower class/selector/rooted gateway custody must be captured by real earlier Native completion; PFS snapshot alone NOT authority",
+    "Standalone local retirement metadata/original active pending-field custody require integrated proof; empty/remappable fields never mean physical reap",
+    "Genuine NativePAPER production collector factory remains Root-owned absent, no Durable/PAPER borrowing"
+  ],
+  "runtime": "UNRUN",
+  "typing": "UNRUN_ROOT_HOLD"
+}

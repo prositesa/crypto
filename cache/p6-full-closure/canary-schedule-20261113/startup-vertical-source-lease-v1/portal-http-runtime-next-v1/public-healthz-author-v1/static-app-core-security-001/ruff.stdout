@@ -1,0 +1,56 @@
+line-too-long: Line too long (102 > 100)
+   --> src\trader_dash\app.py:357:101
+    |
+355 |         _held(condition=reply.body == b"" and reply.status in (200, 503) and reply.pair is None)
+356 |         for message in (
+357 |             {"type": "http.response.start", "status": reply.status, "headers": list(_HEALTH_HEADERS)},
+    |                                                                                                     ^^
+358 |             {"type": "http.response.body", "body": b""},
+359 |         ):
+    |
+
+complex-structure: `__call__` is too complex (16 > 12)
+   --> src\trader_dash\app.py:476:15
+    |
+474 |             raise
+475 |
+476 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+477 |         if scope["type"] != "http":
+478 |             raise PortalHTTPHeldError
+    |
+
+too-many-branches: Too many branches (18 > 12)
+   --> src\trader_dash\app.py:476:15
+    |
+474 |             raise
+475 |
+476 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+477 |         if scope["type"] != "http":
+478 |             raise PortalHTTPHeldError
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `503` with a constant variable
+   --> src\trader_dash\app.py:495:74
+    |
+493 |             if started:
+494 |                 raise
+495 |             if scope.get("path") == "/healthz" and error.event.status == 503:
+    |                                                                          ^^^
+496 |                 await cast(
+497 |                     "Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `503` with a constant variable
+   --> src\trader_dash\app.py:784:83
+    |
+782 |                 raise
+783 |             if scope.get("path") == "/healthz" and (
+784 |                 type(error) is not AdmissionRefusedError or error.event.status == 503
+    |                                                                                   ^^^
+785 |             ):
+786 |                 await cast(
+    |
+
+Found 5 errors.

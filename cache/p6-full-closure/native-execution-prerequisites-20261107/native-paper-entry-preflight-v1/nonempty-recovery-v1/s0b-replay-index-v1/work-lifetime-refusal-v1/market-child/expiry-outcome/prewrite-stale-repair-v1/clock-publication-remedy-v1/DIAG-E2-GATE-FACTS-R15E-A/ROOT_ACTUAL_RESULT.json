@@ -1,0 +1,674 @@
+{
+  "at": "2026-11-14T07:03:04.558529+00:00",
+  "source_head": "76b8a3897e391d6dfe04ed10eddd2bf3c91ccbe6",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-E2-GATE-FACTS-R15E-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "seconds": 53.7,
+  "pins": {
+    "receipt.json": {
+      "sha256": "b948a70a259b4aa861316f762da9d40d8cd3771c60317680d11c48321bc79819",
+      "bytes": 1497
+    },
+    "summary.json": {
+      "sha256": "023fdf768c56c714ad2ad87a81052757b2a7998940d5950c6eced321be094c8c",
+      "bytes": 2206
+    },
+    "pytest-A.log": {
+      "sha256": "84eb17a3ff15a0c7581018829627269bc898da7c7aeadaa3b8ef05928b24d3c8",
+      "bytes": 18240
+    }
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-E2-GATE-FACTS-R15E-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {
+    "ORIGINAL_PREPARATION_TIMELINE": [
+      {
+        "bound_callable_retained": true,
+        "observer_retired": null,
+        "overflow": false,
+        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+        "relative_ns": [
+          [
+            "preparation_enter",
+            0
+          ],
+          [
+            "preparation_exit",
+            30132222873
+          ]
+        ],
+        "scope": "E2_PREPARE_PRIMARY",
+        "unknown": false
+      }
+    ],
+    "ORIGINAL_MANUAL_TOP_GATE_FAILURE": [
+      {
+        "data_unknown": false,
+        "global": {
+          "allows_entries": false,
+          "clock_state": "OK",
+          "codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "complete": true,
+          "connections": [
+            [
+              "fstream/market",
+              {
+                "complete": true,
+                "evidence": [
+                  [
+                    "silence_ms",
+                    254
+                  ],
+                  [
+                    "limit_ms",
+                    3000
+                  ]
+                ],
+                "kind": "CONNECTION",
+                "reasons": [],
+                "state": "FRESH",
+                "status": "PASS"
+              }
+            ],
+            [
+              "fstream/public",
+              {
+                "complete": true,
+                "evidence": [
+                  [
+                    "silence_ms",
+                    3198
+                  ],
+                  [
+                    "limit_ms",
+                    3000
+                  ]
+                ],
+                "kind": "CONNECTION",
+                "reasons": [
+                  "MD-01.CONNECTION_SILENT"
+                ],
+                "state": "DISCONNECTED",
+                "status": "FAIL"
+              }
+            ]
+          ],
+          "inputs": [
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "samples",
+                  396
+                ],
+                [
+                  "lag_p95_ms",
+                  159
+                ],
+                [
+                  "excess_ms",
+                  0
+                ],
+                [
+                  "lag_plus_uncertainty_ms",
+                  165
+                ]
+              ],
+              "kind": "LATENCY",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "rtt_dapi_ms",
+                  446
+                ],
+                [
+                  "rtt_fapi_ms",
+                  5
+                ]
+              ],
+              "kind": "REST_RTT",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "samples",
+                  97
+                ],
+                [
+                  "loop_p99_ms",
+                  521
+                ]
+              ],
+              "kind": "LOOP_LAG",
+              "reasons": [
+                "MD-08.LOOP_LAG_WARN"
+              ],
+              "state": "LAGGING",
+              "status": "WARN"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "reconnects",
+                  0
+                ],
+                [
+                  "storm_n",
+                  5
+                ]
+              ],
+              "kind": "RECONNECTS",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [],
+              "kind": "RESUME",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "scored",
+                  61
+                ],
+                [
+                  "counted",
+                  61
+                ],
+                [
+                  "bad",
+                  61
+                ]
+              ],
+              "kind": "BREADTH",
+              "reasons": [
+                "MD-52.BREADTH_FEED_FAULT"
+              ],
+              "state": "STALE",
+              "status": "FAIL"
+            }
+          ],
+          "reasons": [
+            "MD-52.BREADTH_FEED_FAULT",
+            "MD-08.LOOP_LAG_WARN"
+          ],
+          "rest_state": "PASS",
+          "state": "NO_TRADE"
+        },
+        "hub_live_tasks": 24,
+        "hub_running": true,
+        "same_published_pass": true,
+        "same_published_symbol": true,
+        "scope": "ASSERT_FAILURE_DATA_ONLY_NOT_AUTHORITY_OR_PERFORMANCE",
+        "snapshot_present": true,
+        "symbol": {
+          "book_judged": true,
+          "codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "complete": true,
+          "excluded": false,
+          "gate_open": false,
+          "inputs": [
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "silence_ms",
+                  3198
+                ],
+                [
+                  "limit_ms",
+                  3000
+                ]
+              ],
+              "kind": "CONNECTION",
+              "reasons": [
+                "MD-01.CONNECTION_SILENT"
+              ],
+              "state": "DISCONNECTED",
+              "status": "FAIL"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "age_ms",
+                  254
+                ],
+                [
+                  "limit_ms",
+                  4000
+                ]
+              ],
+              "kind": "MARK",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [],
+              "kind": "BOOK_TOP",
+              "reasons": [
+                "MD-10.DEPENDENCY_DISCONNECTED"
+              ],
+              "state": "DISCONNECTED",
+              "status": "FAIL"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "deviation_cbps",
+                  75
+                ]
+              ],
+              "kind": "PRICE",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "resyncs",
+                  0
+                ],
+                [
+                  "mismatch_streak",
+                  0
+                ],
+                [
+                  "verify_age_ms",
+                  32783
+                ]
+              ],
+              "kind": "BOOK",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "frames",
+                  3
+                ]
+              ],
+              "kind": "CANDLES",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            }
+          ],
+          "own_state": "DISCONNECTED",
+          "provisional": false,
+          "reasons": [
+            "MD-01.CONNECTION_SILENT",
+            "MD-10.DEPENDENCY_DISCONNECTED"
+          ],
+          "state": "DISCONNECTED"
+        },
+        "top_present": true,
+        "top_receipt_advanced": false,
+        "top_receipt_present": true
+      }
+    ]
+  },
+  "original_failures": [
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "b6f5906dfdf2cd6c845a6f709389a1a20bcbb49fe11d82ad2e5b045e5f693edb",
+      "lines": [
+        "E           AssertionError: no fresh actual manual top and open gate: {\"data_unknown\": false, \"global\": {\"allows_entries\": false, \"clock_state\": \"OK\", \"codes\": [\"NTC.STALE_MARKET_DATA\"], \"complete\": true, \"connections\": [[\"fstream/market\", {\"complete\": true, \"evidence\": [[\"silence_ms\", 254], [\"limit_ms\", 3000]], \"kind\": \"CONNECTION\", \"reasons\": [], \"state\": \"FRESH\", \"status\": \"PASS\"}], [\"fstream/p",
+        "E           assert 98930614777 < 98883008431",
+        "E            +  where 98930614777 = monotonic_ns()",
+        "E            +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns",
+        "E            +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"
+      ]
+    }
+  ],
+  "gate_failure_assertion_data": {
+    "expected_wait_failure": true,
+    "rows": [
+      {
+        "data_unknown": false,
+        "global": {
+          "allows_entries": false,
+          "clock_state": "OK",
+          "codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "complete": true,
+          "connections": [
+            [
+              "fstream/market",
+              {
+                "complete": true,
+                "evidence": [
+                  [
+                    "silence_ms",
+                    254
+                  ],
+                  [
+                    "limit_ms",
+                    3000
+                  ]
+                ],
+                "kind": "CONNECTION",
+                "reasons": [],
+                "state": "FRESH",
+                "status": "PASS"
+              }
+            ],
+            [
+              "fstream/public",
+              {
+                "complete": true,
+                "evidence": [
+                  [
+                    "silence_ms",
+                    3198
+                  ],
+                  [
+                    "limit_ms",
+                    3000
+                  ]
+                ],
+                "kind": "CONNECTION",
+                "reasons": [
+                  "MD-01.CONNECTION_SILENT"
+                ],
+                "state": "DISCONNECTED",
+                "status": "FAIL"
+              }
+            ]
+          ],
+          "inputs": [
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "samples",
+                  396
+                ],
+                [
+                  "lag_p95_ms",
+                  159
+                ],
+                [
+                  "excess_ms",
+                  0
+                ],
+                [
+                  "lag_plus_uncertainty_ms",
+                  165
+                ]
+              ],
+              "kind": "LATENCY",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "rtt_dapi_ms",
+                  446
+                ],
+                [
+                  "rtt_fapi_ms",
+                  5
+                ]
+              ],
+              "kind": "REST_RTT",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "samples",
+                  97
+                ],
+                [
+                  "loop_p99_ms",
+                  521
+                ]
+              ],
+              "kind": "LOOP_LAG",
+              "reasons": [
+                "MD-08.LOOP_LAG_WARN"
+              ],
+              "state": "LAGGING",
+              "status": "WARN"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "reconnects",
+                  0
+                ],
+                [
+                  "storm_n",
+                  5
+                ]
+              ],
+              "kind": "RECONNECTS",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [],
+              "kind": "RESUME",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "scored",
+                  61
+                ],
+                [
+                  "counted",
+                  61
+                ],
+                [
+                  "bad",
+                  61
+                ]
+              ],
+              "kind": "BREADTH",
+              "reasons": [
+                "MD-52.BREADTH_FEED_FAULT"
+              ],
+              "state": "STALE",
+              "status": "FAIL"
+            }
+          ],
+          "reasons": [
+            "MD-52.BREADTH_FEED_FAULT",
+            "MD-08.LOOP_LAG_WARN"
+          ],
+          "rest_state": "PASS",
+          "state": "NO_TRADE"
+        },
+        "hub_live_tasks": 24,
+        "hub_running": true,
+        "same_published_pass": true,
+        "same_published_symbol": true,
+        "scope": "ASSERT_FAILURE_DATA_ONLY_NOT_AUTHORITY_OR_PERFORMANCE",
+        "snapshot_present": true,
+        "symbol": {
+          "book_judged": true,
+          "codes": [
+            "NTC.STALE_MARKET_DATA"
+          ],
+          "complete": true,
+          "excluded": false,
+          "gate_open": false,
+          "inputs": [
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "silence_ms",
+                  3198
+                ],
+                [
+                  "limit_ms",
+                  3000
+                ]
+              ],
+              "kind": "CONNECTION",
+              "reasons": [
+                "MD-01.CONNECTION_SILENT"
+              ],
+              "state": "DISCONNECTED",
+              "status": "FAIL"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "age_ms",
+                  254
+                ],
+                [
+                  "limit_ms",
+                  4000
+                ]
+              ],
+              "kind": "MARK",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [],
+              "kind": "BOOK_TOP",
+              "reasons": [
+                "MD-10.DEPENDENCY_DISCONNECTED"
+              ],
+              "state": "DISCONNECTED",
+              "status": "FAIL"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "deviation_cbps",
+                  75
+                ]
+              ],
+              "kind": "PRICE",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "resyncs",
+                  0
+                ],
+                [
+                  "mismatch_streak",
+                  0
+                ],
+                [
+                  "verify_age_ms",
+                  32783
+                ]
+              ],
+              "kind": "BOOK",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            },
+            {
+              "complete": true,
+              "evidence": [
+                [
+                  "frames",
+                  3
+                ]
+              ],
+              "kind": "CANDLES",
+              "reasons": [],
+              "state": "FRESH",
+              "status": "PASS"
+            }
+          ],
+          "own_state": "DISCONNECTED",
+          "provisional": false,
+          "reasons": [
+            "MD-01.CONNECTION_SILENT",
+            "MD-10.DEPENDENCY_DISCONNECTED"
+          ],
+          "state": "DISCONNECTED"
+        },
+        "top_present": true,
+        "top_receipt_advanced": false,
+        "top_receipt_present": true
+      }
+    ],
+    "parse_errors": [],
+    "present_and_complete": true,
+    "actual_unknown": false,
+    "scope": "ORIGINAL_ASSERTION_STRING_JSON_DATA_NOT_AUTHORITY"
+  },
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

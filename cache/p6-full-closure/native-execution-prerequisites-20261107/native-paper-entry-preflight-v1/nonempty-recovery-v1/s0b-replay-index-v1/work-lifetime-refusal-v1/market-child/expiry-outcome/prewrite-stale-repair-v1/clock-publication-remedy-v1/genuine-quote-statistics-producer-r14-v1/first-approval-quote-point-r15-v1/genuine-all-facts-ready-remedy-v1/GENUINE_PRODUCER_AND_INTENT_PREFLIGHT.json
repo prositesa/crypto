@@ -1,0 +1,49 @@
+{
+  "status": "SOURCE_ONLY_CAUSAL_AND_INTENT_PREFLIGHT",
+  "pins": {
+    "tests/unit/service/test_native_paper_order_records.py": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+    "src/trader/config/keys.py": "d141ba529a5a129cf1c8614e39a26bb04bd6accce5b8e1e00c826e546efa8f7b",
+    "src/trader_domain/risk_evaluate.py": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+    "tests/support/journal_wait.py": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+  },
+  "cause": "Original manual funding helper waits only nextMARK; actual fixture all-bookTicker is5s, MARK1s. Per-symboltop is subscribed but original syntheticframe emits none; no thatproducer edit. It may quiesce before next trueTOP; actualee0526 packet establishes oldtop+closedquality, not historical d166 cause.",
+  "producer_lines": {
+    "order_records.py": [
+      [
+        584,
+        587
+      ],
+      [
+        772,
+        790
+      ],
+      [
+        836,
+        849
+      ]
+    ],
+    "receiver_original": [
+      [
+        2834,
+        2834
+      ],
+      [
+        2837,
+        2854
+      ]
+    ]
+  },
+  "repair": "Same genuine peer/socket/parser/Hub; wait for strictly advancing actual TOP reception plus original gate_open BEFORE oldfundingrefresh, then MARK+gate recheck before originalquiet/drain; oldstats/depth/nativepublisher before final gate assertion. No due reset/newpeer/fakeframe/Source quality assignment.",
+  "intent": {
+    "single_creation_source": "order_records2201-2203 validates a NEW request once after original startup health, unchanged",
+    "registry_default_seconds": 60,
+    "default_source": "keys.py2147-2153",
+    "no_TTL_override_in_direct_initial_order_observed_receiver_fixtures": true,
+    "actual_age_rule": "risk_evaluate2040:0<=inputs.now-intent.created<=policy.intent_ttl_ns unchanged",
+    "functional_deadline": "same original Clock sample+FUNCTIONAL_JOURNAL_WAIT_MS30000; no resample/extension. New readiness wait receives that SAMEdeadline and same actual reads.Clock.",
+    "limit": "No claim observedpolicyTTL or successfulage guard; original intake still checks actual request/terms and may fail honestly. No oldrequest rewrite/newintent minted here."
+  },
+  "global_quality": "Original aggregate_symbol combines actual global allows_entries into symbol gate; actual gate is observed, never assigned"
+}

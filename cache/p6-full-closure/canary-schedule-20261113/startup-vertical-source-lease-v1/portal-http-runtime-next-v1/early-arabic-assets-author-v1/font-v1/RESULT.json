@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-14T06:49:45.742777+00:00",
+  "owner": "old81_failure_diagnosis under p6_transport_continuation single FONT3 sublease",
+  "scope": "SOURCE_FONT_LICENSE_PROVENANCE_ONLY_NO_GIT_HF_PRODUCT_TEST",
+  "before": {
+    "src/trader_dash/static/fonts/ArabicSans.woff2": "ABSENT",
+    "src/trader_dash/static/fonts/OFL.txt": "ABSENT",
+    "src/trader_dash/static/PROVENANCE.json": "ABSENT"
+  },
+  "after": {
+    "src/trader_dash/static/fonts/ArabicSans.woff2": {
+      "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "bytes": 165960
+    },
+    "src/trader_dash/static/fonts/OFL.txt": {
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "bytes": 4382
+    },
+    "src/trader_dash/static/PROVENANCE.json": {
+      "sha256": "b921168920217ec3f0b57e748536ca5495c8009d05ad981ed3998df710c50220",
+      "bytes": 4108
+    }
+  },
+  "official_artifact_signature": "wOF2",
+  "font_family": "Noto Sans Arabic",
+  "font_version": "2.012",
+  "actual_weight_axis": [
+    {
+      "tag": "wght",
+      "min": 100.0,
+      "default": 400.0,
+      "max": 900.0,
+      "name_id": 260
+    }
+  ],
+  "cmap_codepoints": 1226,
+  "arabic_required_codepoints_missing": [],
+  "Latin_Western_digits_fallback_required": true,
+  "license": "Exact official Google/fonts pinned OFL-1.1 file preserved byte-for-byte",
+  "source_pin": "google/fonts8b0a1d0f + actual immutable gstatic v33 URL; upstream6c832074 from official METADATA",
+  "inspection_sha256": "b5dcabd7c353f6fdd53148f4bb29c57b89dd39d657244bb3cb92f4882d643f37",
+  "font_candidate_history": {
+    "NotoSansArabic2.013_official_zip_sha256": "1301aceaea84c501cf2e6dcfb3182e2328c8eae5725817fcb239672bda7154f1",
+    "tag_commit": "1b2b7e5c6ce3ab4d50681c854892325530084c35",
+    "disposition": "REJECTED_FORMAT_FOR_DELIVERY contains no WOFF2; preserved cache only, not installed or relabeled as delivered version"
+  },
+  "name_search": "Canonical src/cache .woff2/OFL filename search found no qualified reusable WOFF2; absent static/ path produced rg exit1 before source edits. No home scan.",
+  "method": "No package install/conversion/browser/runtime/product imports/Git/HF. Python standard-library parser plus existing Node26 stdlib Brotli reads untransformed metadata tables only.",
+  "remaining": [
+    "Parent owns index/css/js final hashes; PROVENANCE explicitly pending those three until same6 freeze.",
+    "Parent completes CSS local font-face + system fallback and independent browser/accessibility/runtime/gates."
+  ],
+  "source_hold": "FONT3 FROZEN until parent ownership return"
+}

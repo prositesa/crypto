@@ -1,0 +1,246 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x707a97784590>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x707a91b06510>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x707a90e2cb00>
+mode = 'commit'
+
+    @pytest.mark.parametrize("mode", ["commit", "body_rollback", "budget_cut"])
+    def test_actual_query_v2_same_full_visibility_rollback_and_retirement(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+        async def scenario() -> _ColdData | None:
+            async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+                case, deadline, key = query.case, query.deadline_ns, query.key
+                debts = await _pending(case, deadline)
+                assert any(
+                    effect.kind is EffectKind.VERIFY_ORDER for debt in debts for effect in debt.effects
+                )
+                before = await physical_census(case)
+                seen = _FullObservation(case, mode, key)
+                with _observe_full(seen):
+                    if mode == "commit":
+                        await query.receiver.verify(key)
+                    else:
+                        with pytest.raises(NativePaperPrimaryNotSentError) as caught:
+                            await query.receiver.verify(key)
+                        assert caught.value.original is seen.error
+                        disposition = caught.value.disposition
+                        assert disposition is not None
+                        assert disposition.body_error is seen.error
+                        assert disposition.markers == ("ENTERED", "ROLLED_BACK")
+                assert seen.guarded == {"issue", "validate"}
+                if mode != "commit":
+                    assert seen.interrupted
+                    assert await physical_census(case) == before
+                    assert await _pending(case, deadline) == debts
+                    assert case.runtime._primary_physical_reaped()
+                    assert not case.owner._works
+                    assert case.runtime._failure is seen.error
+                    case.close_error = seen.error
+                    return None
+                assert seen.checked
+                assert not seen.interrupted
+                rows = await case.paper.owner.run(
+                    lambda writer: _assert_committed(case, seen, writer, deadline)
+                )
+                assert rows
+                physical = await physical_census(case)
+                await case.paper.owner.run(
+                    lambda writer: _duplicate_refuses(case, writer, rows[0], deadline)
+                )
+                await case.paper.owner.run(
+                    lambda writer: _mixed_model_versions(case, writer, rows[0], deadline)
+                )
+                assert await physical_census(case) == physical
+                terminal = await query.receiver.finish()
+                assert terminal.state == "HELD"  # Actual working UNKNOWN reservation stays held.
+                history = await case.paper.native_flat_history()
+                assert len(history.latest) == 1
+                assert history.latest[0] is not None
+                assert history.financial is not None
+                assert seen.query_id is not None
+                assert history.latest[0].transition.operation == "SUBMIT_ORDER"
+                return _ColdData(
+                    history.latest[0],
+                    encode_financial(history.financial),
+                    encode_paper_root(case.owner._capture_root()),
+                    case.owner.machine_snapshot(),
+                    key,
+                    seen.query_id,
+                    rows,
+                    physical,
+                )
+    
+>       committed = asyncio.run(scenario())
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:757: in _prepare_original_primary_for_source_error
+    await diagnostics._fresh_actual_manual_funding(actual, case, timeline=timeline)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2876: in _fresh_actual_manual_funding
+    before_top = await _wait_actual_manual_top_gate(reads, key, deadline)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reads = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x707a977846e0>
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')
+deadline = 117957812049
+
+    async def _wait_actual_manual_top_gate(
+        reads: actor_cases._NativeHubReads, key: InstrumentKey, deadline: int
+    ) -> int:
+        before = _actual_manual_top_reception(reads, key)
+        while not _actual_manual_top_gate_ready(reads, key, before):
+>           assert reads.clock.monotonic_ns() < deadline, "no fresh actual manual top and open gate"
+E           AssertionError: no fresh actual manual top and open gate
+E           assert 117971844255 < 117957812049
+E            +  where 117971844255 = monotonic_ns()
+E            +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x707a97784590>.monotonic_ns
+E            +      where <trader_domain.clock.SystemClock object at 0x707a97784590> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x707a977846e0>.clock
+
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2841: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": null, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["preparation_exit", 30127762666]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x0000707a88ff96c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a6affd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a6b7fe6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a897fa6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a89ffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a8a7fc6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a8affd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a8b7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a8bfff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000707a9aaeb380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_source.py", line 1139 in _require_checked_market_class
+  File "/work/src/trader_domain/market_source.py", line 1514 in current
+  File "/work/src/trader_domain/market_source.py", line 1563 in prepare_instrument
+  File "/work/src/trader/admin/ctl/market_source.py", line 1051 in _instrument_updates
+  File "/work/src/trader/admin/ctl/market_source.py", line 1237 in _updates
+  File "/work/src/trader/admin/ctl/market_source.py", line 1247 in _source_complete
+  File "/work/src/trader_domain/market_source.py", line 810 in _complete
+  File "/work/src/trader/marketdata/state.py", line 663 in _apply_one_mark
+  File "/work/src/trader/marketdata/state.py", line 620 in apply_mark
+  File "/work/src/trader/marketdata/ingest.py", line 214 in handle
+  File "/work/src/trader/marketdata/supervisor.py", line 749 in _read
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_paper_primary_effect_completion_v2_full.py", line 463 in test_actual_query_v2_same_full_visibility_rollback_and_retirement
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+1 failed in 48.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T06:19:27.148199+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 279856, "steps": {"snapshot": {"exit": 0, "seconds": 53.3, "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}", "files": 2591, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 51.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "bca70bcc233fdc1c25bbc1532ff3d9bd3cdc02f55cf64ca721fe87f2022639ba", "lines": ["E           AssertionError: no fresh actual manual top and open gate", "E           assert 117971844255 < 117957812049", "E            +  where 117971844255 = monotonic_ns()", "E            +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns", "E            +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"]}], "skips": {}, "skip_ids": {}}}}}

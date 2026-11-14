@@ -1,0 +1,46 @@
+{
+  "status": "READONLY_PRECLAIM_FIXTURE_PRODUCER_FACTS_NO_SOURCE_EDIT",
+  "pins": {
+    "tests/unit/service/test_native_paper_order_records.py": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+    "tests/unit/service/test_native_paper_initial_state.py": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+    "tests/unit/ctl/test_market_loopback_hub.py": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader/config/keys.py": "d141ba529a5a129cf1c8614e39a26bb04bd6accce5b8e1e00c826e546efa8f7b"
+  },
+  "missing_subscribed_feed": {
+    "actual_subscription_source": "test_market_loopback_hub496 and original catalog/plan/watch naming",
+    "declared_fixture": "order_records._declared_native_streams.frame772-790 accepts only!bookTicker/depth/kline anddelegates othernames",
+    "delegation": "initial_state.period_frame430-438 delegatesoriginalframe whenrealpeer enabled",
+    "original_function": "test_market_loopback_hub.synthetic_frame82-115 recognises fixednames only andelseNone",
+    "recognised_names": [
+      "!bookTicker",
+      "!markPrice@arr@1s",
+      "btcusd_perp@depth@100ms",
+      "btcusd_perp@markPrice@1s",
+      "tradingSession"
+    ],
+    "missing_name": "btcusdt@bookTicker",
+    "counter_semantics": "synthetic_frames213-221 incrementsperstreamcounter ONLYwhenactualframeemitted; no emittedper-symboltop atpresent",
+    "existing_fallback": "expanded_universe_frames584-595 allbookTicker is5s,MARK1s; no cadence tweak proposed"
+  },
+  "concrete_hysteresis": {
+    "default": "keys1007-1010 data.clear_hold_s30s",
+    "state_machine": "market_quality2448-2452/2547-2563 continuousbetterraw for30s (2xforDESYNC/CROSSED); worse/oldbad resetsclear",
+    "limit": "Source fact only; actualR15C predicatecomponentvalues unmeasured. Do not inferthatthisactuallycausedR15C orreset/extendhold/deadline."
+  },
+  "conditional_minimal_claim_proposal": {
+    "file": "tests/unit/service/test_native_paper_order_records.py",
+    "functions": [
+      "_declared_native_streams.frame",
+      "_declared_native_streams.frames/depth route only if actualsharedsequence needed",
+      "_controlled_manual_chain lifetime/oneintent issuance seam only if actual rows establishpreexistingclosedhysteresis"
+    ],
+    "genuine_producer": "Emit already-subscribed per-symbolTOP through SAMEoriginalpeer/socket/parser/Hub, currentdeclaredstablebookDATA withpeer'sactualnow_ms; no snapshot/receipt restamp, noqualityassignment/Runtimeguard change",
+    "sequence_requirement": "Do NOT blindlycopy all-topic counter to a new independent stream: MarketStateStore.apply_book_top578-583 refusesupdate_id<=last and realbookalignment must remaintruthful. Join per-symboltop,throttledtop,watcheddepth andRESTproof to the SAMEdeclaredbook state/sequence inthisfixture; preserveper-socketcounteridentity/cleanup andall61contractuniverse.",
+    "validation": "Only afteractualJSONrows supportmissingfeed/connection/bookcause; preservealloriginallimits/30sdeadline/TTL/singlevalidatedrequest/financialcensus/Writeroracles. No Source1/otherfileedit untilRootliteralclaim.",
+    "no_authority": "Synthetic peerDATA alreadydeclaredfixture, sentrealHTTP/WS; no productSource/financialgrant/newregistry/owner/laterphaseexpansion"
+  },
+  "frozen_source_unchanged": "fa40physicallyintegrated; Source3/consumer6/PFS/Native untouched",
+  "runtime": "NO_JOB_DISPATCH"
+}

@@ -1,0 +1,60 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\app.py:357:14
+    |
+356 |         for message in (
+    -             {"type": "http.response.start", "status": reply.status, "headers": list(_HEALTH_HEADERS)},
+357 +             {
+358 +                 "type": "http.response.start",
+359 +                 "status": reply.status,
+360 +                 "headers": list(_HEALTH_HEADERS),
+361 +             },
+362 |             {"type": "http.response.body", "body": b""},
+--------------------------------------------------------------------------------
+499 |             if scope.get("path") == "/healthz" and error.event.status == 503:
+    -                 await cast(
+    -                     "Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503)
+    -                 )
+500 +                 await cast("Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503))
+501 |             else:
+--------------------------------------------------------------------------------
+506 |             if scope.get("path") == "/healthz":
+    -                 await cast(
+    -                     "Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503)
+    -                 )
+507 +                 await cast("Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503))
+508 |             else:
+--------------------------------------------------------------------------------
+520 |                 try:
+    -                     await cast(
+    -                         "Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503)
+    -                     )
+521 +                     await cast("Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503))
+522 |                 except BaseException as secondary:
+--------------------------------------------------------------------------------
+601 |     expected = (
+    -         *((key.lower().encode("ascii"), value.encode("ascii"))
+    -           for key, value in policy.response_headers(policy.ResponseKind.HEALTHZ)),
+602 +         *(
+603 +             (key.lower().encode("ascii"), value.encode("ascii"))
+604 +             for key, value in policy.response_headers(policy.ResponseKind.HEALTHZ)
+605 +         ),
+606 |         (b"content-type", b"application/json"),
+--------------------------------------------------------------------------------
+612 |     _held(
+    -         condition=function is _safe_error and code is _safe_error.__code__
+    -         and headers == expected and body == b""
+613 +         condition=function is _safe_error
+614 +         and code is _safe_error.__code__
+615 +         and headers == expected
+616 +         and body == b""
+617 |     )
+--------------------------------------------------------------------------------
+787 |             ):
+    -                 await cast(
+    -                     "Awaitable[None]", _RUNTIME_HEALTH_REFUSED.original()(self, send, 503)
+    -                 )
+788 +                 await cast("Awaitable[None]", _RUNTIME_HEALTH_REFUSED.original()(self, send, 503))
+789 |             else:
+    |
+
+1 file would be reformatted, 3 files already formatted

@@ -1,0 +1,50 @@
+{
+  "status": "READONLY_SOURCE_PREFLIGHT_NO_IMPORT_RUNTIME_OR_SOURCE_EDIT",
+  "pins": {
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader/config/keys.py": "d141ba529a5a129cf1c8614e39a26bb04bd6accce5b8e1e00c826e546efa8f7b",
+    "tests/unit/service/test_native_paper_order_records.py": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b"
+  },
+  "answer": "Hub gate is not onlyTOP/MARK: watched symbols also require actual synchronisedBOOK and candle facts plus original global inputs. But it does NOT depend on refreshed quoteStatistics or the risk-port cached DepthSample; therefore no stats/depth-cache4s circular wait was found.",
+  "actual_gate_inputs": [
+    {
+      "site": "publisher.py538-553",
+      "fact": "requirements.book=record.symbol in watched; requirements.candles=series exists"
+    },
+    {
+      "site": "publisher.py555-610",
+      "fact": "Connection links+Mark+BookTop+price sanity; watchedBOOK uses self._books.facts; optional candles use actual series; no statistics cache or reads.depths"
+    },
+    {
+      "site": "session.py652-672 and547-557",
+      "fact": "PublisherParts.books=_Books(self._sync), _Books.facts delegates BookSynchroniser.facts; this is distinct from actor reads.depths"
+    },
+    {
+      "site": "market_quality.py1782-1816",
+      "fact": "evaluate_book checks original state/resync/top mismatch/verified age, not Risk DepthSample.max_price_age4s; verify policy source default180s at keys1227-1233; actual configured policy retained"
+    },
+    {
+      "site": "order_records.py1861-1876",
+      "fact": "_refresh_actual_manual_depth fills only reads.depths from real Hub.depth_snapshot; publisher never reads this dict"
+    },
+    {
+      "site": "publisher.py215-242",
+      "fact": "PublisherParts no quoteStatistics dependency; statistics refresh is new separate risk consumer DATA"
+    },
+    {
+      "site": "session.py758-771 and847-851",
+      "fact": "Started original Hub runs snapshot/reconcile/clock/mark/publish/maintenance/candles jobs; publish calls original run_pass every PUBLISH_PERIOD_NS=1s (publisher117)"
+    },
+    {
+      "site": "order_records.py772-834",
+      "fact": "During wait original flags False/True allow actual TOP, watched depth@100ms and closed-kline peer frames; peer default0.2s path stays running; allTOP is due5s andMARK1s"
+    }
+  ],
+  "noncircularity": "New wait reads only actual snapshot top reception+original verdict. It does not wait on stats or reads.depths. Actual watched-book/candle/connection publishers continue while peer emits; no forced quality or source mutation is used.",
+  "limits": "Source preflight proves wiring/dependencies, not actual recovery/performance. Any separate failed book/connection/global prerequisite remains conservatively closed and existing30s deadline fails setup; final actual gate is asserted after genuine stats/depth/publisher. TTL60default and original age evaluator unchanged.",
+  "typing_or_runtime": "NO_JOB_DISPATCH",
+  "source_freeze": "dea4e696/bfce7b3e remains unchanged"
+}

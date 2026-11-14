@@ -1,0 +1,122 @@
+--- r7/src/trader/risk/paper_prepared.py
++++ r8/src/trader/risk/paper_prepared.py
+@@ -574,7 +574,7 @@
+     native_dict: type[dict[str, object]] = {}.__class__
+     if (
+         kind(surface) is not _Surface
+-        or kind(surface.cls) is not ().__class__.__class__
++        or kind(surface.cls) is not kind(kind)
+         or kind(surface.slots) is not ().__class__
+         or True
+         in native_tuple(
+@@ -591,7 +591,8 @@
+     carrier = retained["_prepared_original_carrier"]
+     if (
+         not _prepared_is_method(carrier)
+-        or surface.cls.__dict__.get("_prepared_original_carrier") is not carrier
++        or "_prepared_original_carrier" not in surface.cls.__dict__
++        or surface.cls.__dict__["_prepared_original_carrier"] is not carrier
+         or carrier.__func__ is not _prepared_function_current
+     ):
+         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+@@ -654,7 +655,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -978,7 +979,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -1720,7 +1721,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2011,7 +2012,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2300,7 +2301,7 @@
+                     or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+                     or (
+                         (module_kind := ModuleType) is None
+-                        or native_type(module_kind) is not ().__class__.__class__
++                        or native_type(module_kind) is not native_type(native_type)
+                     )
+                     or (not module_kind.__flags__ & 1 << 8)
+                     or module_kind.__flags__ & 1 << 9
+@@ -2595,7 +2596,7 @@
+                         is not {}.__class__
+                         or (
+                             (module_kind := ModuleType) is None
+-                            or native_type(module_kind) is not ().__class__.__class__
++                            or native_type(module_kind) is not native_type(native_type)
+                         )
+                         or (not module_kind.__flags__ & 1 << 8)
+                         or module_kind.__flags__ & 1 << 9
+@@ -3112,7 +3113,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -3451,7 +3452,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -3798,7 +3799,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+--- r7/src/trader/risk/engine.py
++++ r8/src/trader/risk/engine.py
+@@ -1874,7 +1874,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2195,7 +2195,7 @@
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not ().__class__.__class__
++                or native_type(module_kind) is not native_type(native_type)
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9

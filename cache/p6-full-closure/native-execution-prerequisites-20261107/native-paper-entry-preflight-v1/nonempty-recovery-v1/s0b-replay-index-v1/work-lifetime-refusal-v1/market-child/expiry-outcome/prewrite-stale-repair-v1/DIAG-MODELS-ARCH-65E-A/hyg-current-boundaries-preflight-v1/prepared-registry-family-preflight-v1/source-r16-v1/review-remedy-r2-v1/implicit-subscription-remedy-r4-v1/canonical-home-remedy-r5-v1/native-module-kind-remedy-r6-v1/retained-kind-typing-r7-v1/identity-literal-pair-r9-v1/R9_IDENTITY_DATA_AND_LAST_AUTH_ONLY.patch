@@ -1,0 +1,288 @@
+--- r8/src/trader/risk/paper_prepared.py
++++ r9/src/trader/risk/paper_prepared.py
+@@ -572,9 +572,10 @@
+     kind: Callable[[object], type[object]] = ().__class__.__class__
+     native_tuple: type[tuple[object, ...]] = ().__class__
+     native_dict: type[dict[str, object]] = {}.__class__
++    native_metaclass: object = ().__class__.__class__
+     if (
+         kind(surface) is not _Surface
+-        or kind(surface.cls) is not kind(kind)
++        or kind(surface.cls) is not native_metaclass
+         or kind(surface.slots) is not ().__class__
+         or True
+         in native_tuple(
+@@ -649,13 +650,14 @@
+             or namespace.get("_declare_native_paper_entry_engine") is not constructor
+         ):
+             raise InvalidCommit("PAPER_PREPARATION_ENGINE_ALREADY_COMPLETED")
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -695,7 +697,7 @@
+             or (preparation_home is not defining_home)
+             or (
+                 native_type(_ENGINE_METADATA_CHECK)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (
+                 "_operating_parent" not in preparation_home
+@@ -973,13 +975,14 @@
+         return result
+ 
+     def origin(metadata: _EngineMetadata) -> tuple[_Surface, FunctionType] | None:
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -1019,7 +1022,7 @@
+             or (preparation_home is not defining_home)
+             or (
+                 native_type(_ENGINE_METADATA_CHECK)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (
+                 "_operating_parent" not in preparation_home
+@@ -1715,13 +1718,14 @@
+ ) -> Callable[[NativePaperPreparedEntry], _Capture]:
+ 
+     def _capture(self: NativePaperPreparedEntry) -> _Capture:
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -1761,7 +1765,7 @@
+             or (preparation_home is not defining_home)
+             or (
+                 native_type(_ENGINE_METADATA_CHECK)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (
+                 "_operating_parent" not in preparation_home
+@@ -2006,13 +2010,14 @@
+     async def _prepare_native_paper_entry(
+         engine: RiskEngine, intent: TradeIntent
+     ) -> AsyncIterator[NativePaperPreparedEntry]:
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2052,7 +2057,7 @@
+             or (preparation_home is not defining_home)
+             or (
+                 native_type(_ENGINE_METADATA_CHECK)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (
+                 "_operating_parent" not in preparation_home
+@@ -2273,9 +2278,9 @@
+             or (verifier.__defaults__ is not None)
+             or (verifier.__kwdefaults__ is not None)
+             or (not verifier(registry_current, registry_role))
++            or (registry_current(), False)[1]
+         ):
+             raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+-        registry_current()
+         metadata = vars(_module("trader.risk.engine")).get("_NATIVE_PAPER_ENTRY_PREPARATION")
+         if type(metadata) is not _EngineMetadata:
+             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
+@@ -2301,7 +2306,7 @@
+                     or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+                     or (
+                         (module_kind := ModuleType) is None
+-                        or native_type(module_kind) is not native_type(native_type)
++                        or native_type(module_kind) is not native_kinds[0]
+                     )
+                     or (not module_kind.__flags__ & 1 << 8)
+                     or module_kind.__flags__ & 1 << 9
+@@ -2341,7 +2346,7 @@
+                     or (preparation_home is not defining_home)
+                     or (
+                         native_type(_ENGINE_METADATA_CHECK)
+-                        is not (native_function := (lambda: None).__class__)
++                        is not (native_function := native_kinds[1])
+                     )
+                     or (
+                         "_operating_parent" not in preparation_home
+@@ -2596,7 +2601,7 @@
+                         is not {}.__class__
+                         or (
+                             (module_kind := ModuleType) is None
+-                            or native_type(module_kind) is not native_type(native_type)
++                            or native_type(module_kind) is not native_kinds[0]
+                         )
+                         or (not module_kind.__flags__ & 1 << 8)
+                         or module_kind.__flags__ & 1 << 9
+@@ -2638,7 +2643,7 @@
+                         or (preparation_home is not defining_home)
+                         or (
+                             native_type(_ENGINE_METADATA_CHECK)
+-                            is not (native_function := (lambda: None).__class__)
++                            is not (native_function := native_kinds[1])
+                         )
+                         or (
+                             "_operating_parent" not in preparation_home
+@@ -3107,13 +3112,14 @@
+ ) -> Callable[[NativePaperPreparedEntry, object], _EntryLoan]:
+ 
+     def _claim_native_paper_entry(prepared: NativePaperPreparedEntry, stage: object) -> _EntryLoan:
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -3153,7 +3159,7 @@
+             or (preparation_home is not defining_home)
+             or (
+                 native_type(_ENGINE_METADATA_CHECK)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (
+                 "_operating_parent" not in preparation_home
+@@ -3446,13 +3452,14 @@
+     ) -> _EntryLoan:
+         # Fixed defining class check precedes even weak-key hash/equality lookup;
+         # completed issuance still precedes every supplied field or callback.
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -3492,7 +3499,7 @@
+             or (preparation_home is not defining_home)
+             or (
+                 native_type(_ENGINE_METADATA_CHECK)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (
+                 "_operating_parent" not in preparation_home
+@@ -3793,13 +3800,14 @@
+ 
+     def _finish_native_paper_entry(loan: object) -> None:
+         # Called only after the original physical work is accounted and reaped.
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -3839,7 +3847,7 @@
+             or (preparation_home is not defining_home)
+             or (
+                 native_type(_ENGINE_METADATA_CHECK)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (
+                 "_operating_parent" not in preparation_home
+--- r8/src/trader/risk/engine.py
++++ r9/src/trader/risk/engine.py
+@@ -1868,13 +1868,14 @@
+         self: RiskEngine, intent: TradeIntent
+     ) -> AsyncIterator[NativePaperPreparedEntry]:
+         """Lease only an actual retained PAPER receipt; no new decision or TX1."""
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -1913,7 +1914,7 @@
+             )
+             or (
+                 native_type(_prepare_native_paper_entry)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+             or (
+@@ -2189,13 +2190,14 @@
+     def prepare_paper_entry(
+         *args: object, **kwds: object
+     ) -> "AbstractAsyncContextManager[NativePaperPreparedEntry]":
++        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+             or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+-                or native_type(module_kind) is not native_type(native_type)
++                or native_type(module_kind) is not native_kinds[0]
+             )
+             or (not module_kind.__flags__ & 1 << 8)
+             or module_kind.__flags__ & 1 << 9
+@@ -2234,7 +2236,7 @@
+             )
+             or (
+                 native_type(_prepare_native_paper_entry)
+-                is not (native_function := (lambda: None).__class__)
++                is not (native_function := native_kinds[1])
+             )
+             or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+             or (

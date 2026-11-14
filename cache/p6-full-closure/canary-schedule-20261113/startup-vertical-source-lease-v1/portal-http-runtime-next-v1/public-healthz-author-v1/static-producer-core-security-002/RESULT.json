@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "src/trader_domain/health_wire.py": "dd9b479a82ff0bde39e6c97d97a3b9f6d70867d270bacbeeb9cfd5d15932cff2",
+    "src/trader_dash/core.py": "11ec430b63962604204836ce2162c7929b9948cef4345aba3fcb977133a7989f",
+    "src/trader_dash/security.py": "55e78edc2909b541f5cc9d069f883eb0e2cbd12fc7386e52efa2f66d563ee70b"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 127196,
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 129032,
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 126892,
+      "exit": 1,
+      "stdout_sha256": "2c970c4c5dcc439ae4a65fab703d56e1c485749b447d98af4f5347258dbb8285",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "src\\trader_domain\\health_wire.py:268: error: Incompatible types in assignment (expression has type \"dict[str, Any] | Any\", variable has type \"tuple[Any, ...]\")  [assignment]\r\nsrc\\trader_domain\\health_wire.py:277: error: Incompatible types in assignment (expression has type \"dict[str, Any]\", variable has type \"tuple[Any, ...]\")  [assignment]\r\nFound 2 errors in 1 file (checked 3 source files)\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

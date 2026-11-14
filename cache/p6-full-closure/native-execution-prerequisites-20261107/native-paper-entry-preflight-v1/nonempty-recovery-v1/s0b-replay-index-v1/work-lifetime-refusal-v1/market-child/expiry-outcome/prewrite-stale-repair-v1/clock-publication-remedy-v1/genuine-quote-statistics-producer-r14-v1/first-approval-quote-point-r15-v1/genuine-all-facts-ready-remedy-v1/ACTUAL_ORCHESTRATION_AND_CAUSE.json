@@ -1,0 +1,126 @@
+{
+  "status": "ACTUAL_DIAGNOSTIC_PRESERVED_NOT_ACCEPTANCE",
+  "actual_result": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-E2-RETRY-CAUSE-R15B-A\\ROOT_ACTUAL_RESULT.json",
+    "sha256": "ee0526d5c93b3d12ed36858cacfda783ea333d6e6646a82d8727a6d38dc58493"
+  },
+  "head": "f04169e4ff5e42d404f19519897ec36c8a9c34fb",
+  "outcomes": {
+    "failed": 1
+  },
+  "seconds": 26.1,
+  "2591meta2590RAWexact": true,
+  "canonical_receipt_correct_label_cleanup": true,
+  "pins": {
+    "receipt.json": {
+      "sha256": "b2cef1a65e8c3fd81d3b24e35132c747d69e87ca99751e46d9ddcb19dc06b01e",
+      "bytes": 1498
+    },
+    "summary.json": {
+      "sha256": "f301d8391a3e61a22afd7d096b099f589e63c102b343c0b21932da4bdc394115",
+      "bytes": 2698
+    },
+    "pytest-A.log": {
+      "sha256": "fb8964c11249a6c17d1d17c0dc9a1583904e93a49b188a0a95f96380ebbc3814",
+      "bytes": 51737
+    }
+  },
+  "PIDs": {
+    "workflow": 130140,
+    "receipt_wrapper": 131312,
+    "child_exec_session": 77595,
+    "terminal_exit": 1,
+    "archiver_exit": 0
+  },
+  "actual_returns": [
+    "UNIT",
+    "PLAIN"
+  ],
+  "first_decide_associated": true,
+  "first_packet": {
+    "symbol_state": "DISCONNECTED",
+    "symbol_codes": [
+      "NTC.STALE_MARKET_DATA"
+    ],
+    "global_state": "NO_TRADE",
+    "top_signed_age_ns": 6454766363,
+    "original_max_price_age_ns": 4000000000
+  },
+  "handled": [
+    {
+      "actual_task_is_held": true,
+      "associated": true,
+      "exception_data_unknown": false,
+      "exception_type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ],
+      "expected_input_object_is": false,
+      "offset": 698,
+      "parent_increase_original_is": true,
+      "parent_role": "increase",
+      "return_site": 1381,
+      "role": "DECIDE_HANDLED",
+      "same_repository": true,
+      "same_risk": true,
+      "stage": "collection",
+      "trace_code_lines": [
+        [
+          "engine.py",
+          "_decide",
+          1381
+        ],
+        [
+          "inputs.py",
+          "collect",
+          1556
+        ],
+        [
+          "inputs.py",
+          "_collect",
+          1625
+        ],
+        [
+          "inputs.py",
+          "_read",
+          2000
+        ],
+        [
+          "inputs.py",
+          "_instrument",
+          2053
+        ],
+        [
+          "test_native_paper_order_records.py",
+          "funding",
+          1714
+        ],
+        [
+          "paper_funding.py",
+          "capture",
+          742
+        ],
+        [
+          "paper_funding.py",
+          "<genexpr>",
+          742
+        ],
+        [
+          "paper_funding.py",
+          "_forecast",
+          568
+        ]
+      ],
+      "trace_overflow": false,
+      "validated_intent_id_equal": true
+    }
+  ],
+  "observer": {
+    "unknown": false,
+    "overflow": false,
+    "retired": true,
+    "globalmaskrestored": true
+  },
+  "context_limit": "Root independent Source3 static Mypy40719 overlapped CPU; no timing/load/performance/funding-cure inference. Current run UNIT then PLAIN is not prior d166 firsttwo RETRY; earlier caught exceptions remain unmeasured.",
+  "next": "Genuine actualTOP/gate prerequisite repair only; no quote/funding/Clock/TTL relaxation or new model/Source grant"
+}

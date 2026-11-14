@@ -1,0 +1,113 @@
+{
+  "at": "2026-11-14T07:01:50.900295+00:00",
+  "status": "SOURCE6_STATIC_PASS_UNHOOKED_RUNTIME_UNRUN",
+  "head": "0685606e1c221c2e685dc09372e7fdacac1d03f3",
+  "before": {
+    "src/trader_dash/static/index.html": "9d48f9955267361b7d43747d7a96b7b5a74e4b60145c2a81d5b764c39f4bd2b0",
+    "src/trader_dash/static/app.css": "6f3fd81b7a8235e41b01eba657d27e5314e634693b6b9c1acb1a6e4c4d3a1d4f",
+    "src/trader_dash/static/app.js": "1631765d6cfba92a3307e674af2b2e8efed27715d65dd8a3ecb124af631787d3",
+    "src/trader_dash/static/fonts/ArabicSans.woff2": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+    "src/trader_dash/static/fonts/OFL.txt": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+    "src/trader_dash/static/PROVENANCE.json": "b3235fbb406d4544dcbee1c43447364cf5d6f670dea7a43e93ad725afd31603e"
+  },
+  "after": {
+    "src/trader_dash/static/index.html": "9d48f9955267361b7d43747d7a96b7b5a74e4b60145c2a81d5b764c39f4bd2b0",
+    "src/trader_dash/static/app.css": "6f3fd81b7a8235e41b01eba657d27e5314e634693b6b9c1acb1a6e4c4d3a1d4f",
+    "src/trader_dash/static/app.js": "1631765d6cfba92a3307e674af2b2e8efed27715d65dd8a3ecb124af631787d3",
+    "src/trader_dash/static/fonts/ArabicSans.woff2": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+    "src/trader_dash/static/fonts/OFL.txt": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+    "src/trader_dash/static/PROVENANCE.json": "b3235fbb406d4544dcbee1c43447364cf5d6f670dea7a43e93ad725afd31603e"
+  },
+  "checks": {
+    "html_structure_RTL_labels_references_no_inline_network": {
+      "pass": true,
+      "unique_ids": 44,
+      "referenced_controls_labels": 19,
+      "pair_no_URL_code_and_noJS_disabled": true
+    },
+    "safe_DOM_same_origin_closed_mutation_fields_no_storage_logging_autoretry": {
+      "pass": true,
+      "fetch_sites": 1,
+      "fixed_route_families": [
+        "POST /api/v1/devices/pair",
+        "GET /api/v1/brains/{selected_existing_cli}",
+        "POST /api/v1/brains/{selected_existing_cli}/disable"
+      ],
+      "secret_sink_scan": "No DOM HTML insertion/code/logging/persistence/cookie reader/challenge retention",
+      "integer_counter_display": "Unsafe native JSON count displayed unavailable; exact string hashes/cursors used in deny-only request scope"
+    },
+    "css_lexical_local_fonts_RTL_focus_responsive_reduced_motion": {
+      "pass": true,
+      "full_browser_css_render": "UNRUN"
+    },
+    "declared_body_color_contrast": {
+      "pass": true,
+      "ratios": {
+        "light text": 14.165,
+        "light muted": 5.457,
+        "light muted soft": 4.841,
+        "light danger": 5.867,
+        "dark text": 12.59,
+        "dark muted": 7.731,
+        "dark muted soft": 6.48,
+        "dark danger": 7.106
+      },
+      "limit": "Static declared text pairs only, not all rendered/browser states"
+    },
+    "font_license_provenance_exact_official": {
+      "pass": true,
+      "font_source_result_sha256": "c8b35e1279d16eb786821da71c94b29ff23c92d2cba91239bc2d886d249d75c3",
+      "unchanged_woff2": true,
+      "OFL_exact": true,
+      "not_browser_shaping_acceptance": true
+    },
+    "existing_backend_contract_inputs": {
+      "pass": true,
+      "pins": {
+        "src/trader_dash/app.py": "7af7409cadc5283a083b44868e7ef7eb4ae72a0b7c5d04fb6ed0827a08488847",
+        "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+        "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+        "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+        "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b"
+      },
+      "original_page_rows": 128,
+      "new_backend_permission_or_UI_ready_authority": false
+    },
+    "node_version": {
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout_sha256": "4f99837880895e5340123bb6dedfb17ea8f5e6a55fc4839e2e1e43ff5db590be",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "node_syntax": {
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-arabic-assets\\src\\trader_dash\\static\\app.js"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "all6_new_HEAD_absent_source_effective_inputs_before_after_held": {
+      "pass": true
+    }
+  },
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "runtime_product_imports_Docker_browser_native": false,
+  "not_qualified": [
+    "HTTP/static serving and package integration",
+    "Browser visual/mobile/keyboard runtime parity",
+    "Physical UID/cohort/default/TLS/original gates/phase6 acceptance"
+  ]
+}

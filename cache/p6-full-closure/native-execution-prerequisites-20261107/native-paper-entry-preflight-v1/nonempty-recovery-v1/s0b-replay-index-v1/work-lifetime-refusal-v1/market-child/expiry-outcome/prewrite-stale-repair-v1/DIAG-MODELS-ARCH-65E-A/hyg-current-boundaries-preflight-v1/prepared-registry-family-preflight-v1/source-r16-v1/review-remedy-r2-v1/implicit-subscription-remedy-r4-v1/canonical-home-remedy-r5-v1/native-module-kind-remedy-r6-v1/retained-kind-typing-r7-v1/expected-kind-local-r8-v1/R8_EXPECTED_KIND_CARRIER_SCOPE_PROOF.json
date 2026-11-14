@@ -1,0 +1,80 @@
+{
+  "status": "PASS_SOURCE_PROJECTION_ONLY_STATIC_PENDING_NO_TYPE_RUN",
+  "rows": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "before_sha256": "76a5062da2f154164aa9595123e74c95e18f4401a3d5babdc5758e95e2ba0827",
+      "after_sha256": "e685deddcb75362550ae11ada9d9238349c619853b761f6ad9116769a8ea2a8f",
+      "changed": true,
+      "fresh_literal_metaclass_locals": 8,
+      "function_sites": [
+        "complete",
+        "origin",
+        "_capture",
+        "_prepare_native_paper_entry",
+        "_claim_native_paper_entry",
+        "_check_native_paper_entry",
+        "_finish_native_paper_entry",
+        "_prepared_engine_carrier_current"
+      ],
+      "whole_raw_inverse": true,
+      "whole_ast_inverse": true
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "before_sha256": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+      "after_sha256": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+      "changed": false,
+      "fresh_literal_metaclass_locals": 0,
+      "function_sites": [],
+      "whole_raw_inverse": true,
+      "whole_ast_inverse": true
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "before_sha256": "f98fa5f2a7863cdb1f8d697902eefe616befa111ebbbe4e3562d87b4d0b2bc4b",
+      "after_sha256": "9799c0996b3aea9c4e96de426e111ed14eb6fe0cc46f0f425c9216a7f60e7939",
+      "changed": true,
+      "fresh_literal_metaclass_locals": 2,
+      "function_sites": [
+        "prepared_entry",
+        "prepare_paper_entry"
+      ],
+      "whole_raw_inverse": true,
+      "whole_ast_inverse": true
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "before_sha256": "566addc53fbb9033b9f9403b75e762533ef5aca6294f1099dc29b31d558ecbcb",
+      "after_sha256": "566addc53fbb9033b9f9403b75e762533ef5aca6294f1099dc29b31d558ecbcb",
+      "changed": false,
+      "fresh_literal_metaclass_locals": 0,
+      "function_sites": [],
+      "whole_raw_inverse": true,
+      "whole_ast_inverse": true
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "before_sha256": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "after_sha256": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "changed": false,
+      "fresh_literal_metaclass_locals": 0,
+      "function_sites": [],
+      "whole_raw_inverse": true,
+      "whole_ast_inverse": true
+    }
+  ],
+  "r7_actual_type_RED30_receipt": "62c6b953baba086e6a36b6d701af5e3e82df8ded203dbed3fa605a5f74fa5009",
+  "delta": "Fresh literal native-metaclass expected local typed type[object] before use; same exact IS check operand. Existing carrier exact native classdict .get identity becomes explicit keypresence and same [] identity; missing/None still same refusal before attrs. No additional callback/global/closure/grant/debt/lifetime/API.",
+  "natural_runtime_delta": "10 fresh LOCAL literal assignments substitute repeated same expected literal; one native mapping keypresence+getitem replaces same get identity; whole RAW/AST inverse exact after enumerated changes. No runtime Code-equality claim.",
+  "native_ownership": "d877 unchanged; sourceownership transferred to recovery_source; classifier4 names byteexact",
+  "changed_targets_next": [
+    "src/trader/risk/paper_prepared.py",
+    "src/trader/risk/engine.py"
+  ],
+  "unchanged_target_type_evidence": "R7 Native d877 and preparedtest566a actual current2110 clean; Kernel3098 older scoped clean. No whole5GREEN.",
+  "source_review": "Full R16 batch debt retained; finite actual root/guard/prefix proof reused; R8 typedlocal delta no runtime validation",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "typing": "HOLD_ROOT_PRIORITY_RELEASE",
+  "patch_sha256": "8c4707df03a5ee43e5673793d4eac8923bf056b718c92b3c3510684f4742d667"
+}

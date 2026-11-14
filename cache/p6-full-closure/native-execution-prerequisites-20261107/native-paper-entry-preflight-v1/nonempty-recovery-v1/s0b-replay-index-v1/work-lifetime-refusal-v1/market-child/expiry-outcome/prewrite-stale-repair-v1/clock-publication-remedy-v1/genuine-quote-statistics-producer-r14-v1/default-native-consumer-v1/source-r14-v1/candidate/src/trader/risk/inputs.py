@@ -2560,6 +2560,12 @@ def _native_quote_selector(
     def operation(
         repository: NativeRiskRepository | None, self: NativeQuoteInputs, name: str
     ) -> FunctionType:
+        if raw_type(name) is not str:
+            raise error("NATIVE_QUOTES_UNKNOWN_OPERATION")
+        if name not in ("revoke", "quiesce"):
+            if repository is None:
+                raise error("NATIVE_QUOTES_ORIGINAL_REPOSITORY_REQUIRED")
+            _native_quote_consumer_operation(repository, self, name)
         if (
             current.__code__ is not current_role[0]
             or current.__globals__ is not current_role[1]
@@ -2572,10 +2578,6 @@ def _native_quote_selector(
             or current.__kwdefaults__ is not current_role[5]
         ):
             raise error("NATIVE_QUOTES_ORIGINAL_CHECK_REQUIRED")
-        if name not in ("revoke", "quiesce"):
-            if repository is None:
-                raise error("NATIVE_QUOTES_ORIGINAL_REPOSITORY_REQUIRED")
-            _native_quote_consumer_operation(repository, self, name)
         current(self, allow_closed=name in ("revoke", "quiesce"))
         if name not in ("refresh", "quote", "revoke", "quiesce"):
             raise error("NATIVE_QUOTES_UNKNOWN_OPERATION")

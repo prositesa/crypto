@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-14T06:21:19.822599+00:00",
+  "source_head": "43d62831b43da05630b93471f540810c5afc3151",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-E2-GENUINE-TOP-R15C-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "seconds": 51.3,
+  "pins": {
+    "receipt.json": {
+      "sha256": "4ce25f034bf56cdddb237f2a45ee71b38caa0e8604c4423fce8eae32a7b5d2de",
+      "bytes": 1493
+    },
+    "summary.json": {
+      "sha256": "e0f92460b5ee1e8a798626a5111d6e76fe166e243f19c6e31f6490c028817763",
+      "bytes": 1835
+    },
+    "pytest-A.log": {
+      "sha256": "773b3823468d9a120eaca5d643310c19d6a5e47ad6cb94572c44803c2213971a",
+      "bytes": 17767
+    }
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-E2-GENUINE-TOP-R15C-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {
+    "ORIGINAL_PREPARATION_TIMELINE": [
+      {
+        "bound_callable_retained": true,
+        "observer_retired": null,
+        "overflow": false,
+        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+        "relative_ns": [
+          [
+            "preparation_enter",
+            0
+          ],
+          [
+            "preparation_exit",
+            30127762666
+          ]
+        ],
+        "scope": "E2_PREPARE_PRIMARY",
+        "unknown": false
+      }
+    ]
+  },
+  "original_failures": [
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "bca70bcc233fdc1c25bbc1532ff3d9bd3cdc02f55cf64ca721fe87f2022639ba",
+      "lines": [
+        "E           AssertionError: no fresh actual manual top and open gate",
+        "E           assert 117971844255 < 117957812049",
+        "E            +  where 117971844255 = monotonic_ns()",
+        "E            +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns",
+        "E            +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"
+      ]
+    }
+  ],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

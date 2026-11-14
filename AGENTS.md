@@ -877,3 +877,5 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 
 
 2026-11-13 native maintenance capture: A capture or after-operation source-pin failure must not mask the original operation outcome or prevent the terminal result record. Preserve the original exception type and report capture/pin failures separately, mark HOLD, and never promote partial native observations into successful deployment. Bind each released orchestration driver to its own final file bytes before and after execution.
+
+PR prose newline custody (2026-11-14): normalize API-provided CRLF prose to LF before serialization, then write exact UTF-8 bytes for --body-file. Windows text-mode writing can turn an existing CRLF into CRCRLF. Preserve the first raw mismatch/refusal and stop dependent commits until exact normalized read-back succeeds; never treat a body serialization error as product or phase acceptance.

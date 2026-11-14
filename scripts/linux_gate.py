@@ -3096,6 +3096,175 @@ def _role_git_bytes(*arguments: str) -> bytes:
         raise InfraError("installed-role Git input unavailable") from error
 
 
+_PUBLIC_SOURCE_FILE_LIMIT: Final = 20_000
+
+
+@dataclass(frozen=True)
+class _PublicSource:
+    """Complete Git metadata only; no working-tree file has been opened."""
+
+    head: str
+    tree: str
+    rows: tuple[tuple[str, str, str], ...]
+    public: tuple[tuple[str, str, str], ...]
+    index: bytes
+    ignored: bytes
+
+
+def _public_source_name(name: str) -> None:
+    """One portable literal leaf; refuse host aliases before touching any path."""
+    if not name.isascii() or not name.isprintable() or snapshot_refusal(name) == "unsafe path":
+        raise InfraError("public source path refused")
+    for part in name.split("/"):
+        if (
+            part.startswith("-")
+            or part.endswith((".", " "))
+            or any(char in part for char in ':*?"<>|')
+            or part.partition(".")[0].upper()
+            in {
+                "CON",
+                "PRN",
+                "AUX",
+                "NUL",
+                *(f"COM{i}" for i in range(10)),
+                *(f"LPT{i}" for i in range(10)),
+            }
+        ):
+            raise InfraError("public source host alias refused")
+
+
+def _public_metadata_rows(raw: bytes, *, index: bool = False) -> tuple[tuple[str, str, str], ...]:
+    """Strict NUL records; modes, names and opaque OIDs, never blob contents."""
+    if not raw or not raw.endswith(b"\0") or len(raw) > 16 * 1024 * 1024:
+        raise InfraError("public source metadata framing refused")
+    rows: dict[str, tuple[str, str, str]] = {}
+    aliases: set[str] = set()
+    try:
+        for record in raw[:-1].split(b"\0"):
+            fields, separator, encoded = record.partition(b"\t")
+            mode, middle, last = fields.decode("ascii").split(" ")
+            name = encoded.decode("ascii")
+            _public_source_name(name)
+            oid = middle if index else last
+            if (
+                not separator
+                or mode not in {"100644", "100755"}
+                or (last != "0" if index else middle != "blob")
+                or re.fullmatch(r"[0-9a-f]{40}", oid) is None
+                or name in rows
+                or name.lower() in aliases
+                or len(rows) >= _PUBLIC_SOURCE_FILE_LIMIT
+            ):
+                raise InfraError("public source metadata entry refused")
+            rows[name] = (name, mode, oid)
+            aliases.add(name.lower())
+    except (UnicodeError, ValueError) as error:
+        raise InfraError("public source metadata encoding refused") from error
+    for name in rows:
+        if any(
+            "/".join(name.split("/")[:i]).lower() in aliases for i in range(1, name.count("/") + 1)
+        ):
+            raise InfraError("public source file directory collision refused")
+    return tuple(rows[name] for name in sorted(rows))
+
+
+def _public_metadata_filter(
+    rows: tuple[tuple[str, str, str], ...],
+    ignored: bytes,
+    *,
+    denied_oids: frozenset[str] = frozenset(),
+) -> tuple[tuple[str, str, str], ...]:
+    """Two complete passes exclude denied names AND every alias, in either order."""
+    if any(re.fullmatch(r"[0-9a-f]{40}", oid) is None for oid in denied_oids):
+        raise InfraError("public source denied OID grammar refused")
+    names: set[str] = set()
+    if ignored:
+        if not ignored.endswith(b"\0"):
+            raise InfraError("public source ignored metadata refused")
+        try:
+            names = set(ignored[:-1].decode("ascii").split("\0"))
+        except UnicodeError as error:
+            raise InfraError("public source ignored encoding refused") from error
+        for name in names:
+            _public_source_name(name)
+        if not names <= {name for name, _mode, _oid in rows}:
+            raise InfraError("public source ignored inventory drift")
+    refused = {
+        name for name, _mode, _oid in rows if name in names or snapshot_refusal(name) is not None
+    }
+    blocked = denied_oids | {oid for name, _mode, oid in rows if name in refused}
+    return tuple(row for row in rows if row[0] not in refused and row[2] not in blocked)
+
+
+def _public_source_metadata(*, all_public: bool = False) -> _PublicSource:
+    """Fixed metadata commands finish before archive, cat-file, stat or source reads."""
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise InfraError("public source Git identity refused")
+    tree = _role_git_bytes("rev-parse", head + "^{tree}").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", tree) is None:
+        raise InfraError("public source Git tree refused")
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+    index = _role_git_bytes("ls-files", "--stage", "-z")
+    ignored = _role_git_bytes("ls-files", "--cached", "--ignored", "--exclude-standard", "-z")
+    untracked = _role_git_bytes("ls-files", "--others", "--exclude-standard", "-z")
+    rows = _public_metadata_rows(raw)
+    if _public_metadata_rows(index, index=True) != rows or untracked:
+        raise InfraError("public source index or name inventory drift")
+    public = _public_metadata_filter(rows, ignored)
+    if not public or (all_public and public != rows):
+        raise InfraError("full source archive requires entirely public metadata")
+    if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+        raise InfraError("public source HEAD changed during metadata capture")
+    return _PublicSource(head, tree, rows, public, index, ignored)
+
+
+def _public_source_bytes(sealed: _PublicSource) -> dict[str, bytes]:
+    """Only admitted immutable OIDs reach a literal blob loader; no Git pathspec."""
+    source: dict[str, bytes] = {}
+    size = 0
+    for name, _mode, oid in sealed.public:
+        data = _role_git_bytes("cat-file", "blob", oid)
+        size += len(data)
+        if len(data) > 32 * 1024 * 1024 or size > 256 * 1024 * 1024:
+            raise InfraError("public source content bound refused")
+        blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+        if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
+            raise InfraError("public source immutable OID changed")
+        source[name] = data
+    if _public_source_metadata() != sealed:
+        raise InfraError("public source metadata changed after content capture")
+    return source
+
+
+def _release_public_pack(
+    staging: Path, pack: Path, label: str, job: RouterJob
+) -> tuple[dict[str, Any], _PublicSource, dict[str, bytes]]:
+    """Original pack writer over a fresh public-only immutable-OID snapshot."""
+    sealed = _public_source_metadata()
+    source = _public_source_bytes(sealed)
+    with tempfile.TemporaryDirectory(prefix="release-public-", dir=staging) as temporary:
+        public = Path(temporary)
+        for name, data in source.items():
+            leaf = public.joinpath(*name.split("/"))
+            leaf.parent.mkdir(parents=True, exist_ok=True)
+            with leaf.open("xb") as output:
+                output.write(data)
+        counts = write_pack(
+            public, sorted(source), pack, job_document(label, job, venv=venv_key(public))
+        )
+    captured, _rows = _role_pack_inputs(pack)
+    if (
+        captured != source
+        or counts["files"] != len(source)
+        or counts["skipped"] != 0
+        or counts["refused"]
+        or _public_source_metadata() != sealed
+    ):
+        raise InfraError("release public pack identity refused")
+    return counts, sealed, source
+
+
 def _role_host_artifact(path: Path, limit: int) -> bytes:
     """Known public fixture files only; refuse links and changing local artifact bytes."""
     if sys.platform == "win32":
@@ -3450,7 +3619,8 @@ def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus
         or record["target"] != {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
     ):
         raise InfraError("installed-role current producer grammar refused")
-    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    sealed = _public_source_metadata(all_public=True)
+    head = sealed.head
     archive = _role_git_bytes("archive", "--format=zip", head)
     original: dict[str, bytes] = {}
     with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
@@ -4876,6 +5046,7 @@ def _router_role_run(
     job: RouterJob,
     run_dir: Path,
 ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
+    _public_source_metadata(all_public=True)  # BEFORE venv_key/write_pack/artifact content.
     staging = run_dir / "courier"
     staging.mkdir()
     check_target(link, staging)

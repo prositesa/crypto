@@ -2706,3 +2706,182 @@ def test_metadata_report_does_not_relabel_maintenance_or_accept_approval(
     assert gate.root_role_findings(result, inputs)
     report[field] = bad
     assert gate.root_role_findings(result, inputs, metadata=True)
+
+
+def _public_metadata_data(names: Mapping[str, bytes]) -> tuple[bytes, bytes, dict[str, bytes]]:
+    """Artificial metadata only; denied path names never become files or blobs."""
+    tree, index, blobs = bytearray(), bytearray(), {}
+    for name, data in names.items():
+        oid = hashlib.sha1(
+            b"blob " + str(len(data)).encode("ascii") + b"\0" + data, usedforsecurity=False
+        ).hexdigest()
+        tree.extend(f"100644 blob {oid}\t{name}\0".encode("ascii"))
+        index.extend(f"100644 {oid} 0\t{name}\0".encode("ascii"))
+        blobs[oid] = data
+    return bytes(tree), bytes(index), blobs
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_public_metadata_excludes_denied_oid_alias_before_any_content(reverse: bool) -> None:
+    names = {
+        "public/alias.py": b"opaque DATA",
+        "deploy/router/bootstrap.toml": b"opaque DATA",
+        "scripts/public.py": b"admitted DATA",
+    }
+    if reverse:
+        names = dict(reversed(list(names.items())))
+    raw, index, _blobs = _public_metadata_data(names)
+    rows = gate._public_metadata_rows(raw)
+    assert rows == gate._public_metadata_rows(index, index=True)
+    assert [row[0] for row in gate._public_metadata_filter(rows, b"")] == ["scripts/public.py"]
+
+
+def test_public_metadata_known_denied_oid_without_private_leaf_is_excluded() -> None:
+    raw, _index, _blobs = _public_metadata_data({"public/alias": b"opaque", "public/keep": b"keep"})
+    rows = gate._public_metadata_rows(raw)
+    denied = frozenset({rows[0][2]})
+    assert [row[0] for row in gate._public_metadata_filter(rows, b"", denied_oids=denied)] == [
+        "public/keep"
+    ]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        b"120000 blob " + b"a" * 40 + b"\tpublic/link\0",
+        b"160000 commit " + b"a" * 40 + b"\tpublic/module\0",
+        b"100644 blob --help\tpublic/oid\0",
+        b"100644 blob " + b"a" * 40 + b"\t../escape\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic\\alias\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/NUL.txt\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/trailing.\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/control\nname\0",
+        b"100644 blob " + b"a" * 40 + b"\t--option\0",
+        b"100644 blob " + b"a" * 40 + b"\tpublic/missing-nul",
+    ],
+)
+def test_public_metadata_malformed_records_refuse_without_blob_or_path_reads(entry: bytes) -> None:
+    with pytest.raises(gate.InfraError):
+        gate._public_metadata_rows(entry)
+
+
+@pytest.mark.parametrize("names", [("public/a", "PUBLIC/A"), ("public/a", "public/a/child")])
+def test_public_metadata_host_or_prefix_collisions_refuse(names: tuple[str, str]) -> None:
+    tree, _index, _blobs = _public_metadata_data(dict.fromkeys(names, b"DATA"))
+    with pytest.raises(gate.InfraError):
+        gate._public_metadata_rows(tree)
+
+
+def _public_git_data(
+    monkeypatch: pytest.MonkeyPatch, names: Mapping[str, bytes], *, ignored: bytes = b""
+) -> tuple[list[tuple[str, ...]], dict[str, bytes]]:
+    tree, index, blobs = _public_metadata_data(names)
+    seen: list[tuple[str, ...]] = []
+
+    def data(*args: str) -> bytes:
+        seen.append(args)
+        records = {
+            ("rev-parse", "HEAD"): b"a" * 40,
+            ("rev-parse", "a" * 40 + "^{tree}"): b"b" * 40,
+            ("ls-tree", "-r", "--full-tree", "-z", "a" * 40): tree,
+            ("ls-files", "--stage", "-z"): index,
+            ("ls-files", "--cached", "--ignored", "--exclude-standard", "-z"): ignored,
+            ("ls-files", "--others", "--exclude-standard", "-z"): b"",
+        }
+        if args in records:
+            return records[args]
+        if len(args) == 3 and args[:2] == ("cat-file", "blob") and args[2] in blobs:
+            return blobs[args[2]]
+        raise AssertionError("DATA_UNEXPECTED_GIT_OR_ARCHIVE_DISPATCH")
+
+    monkeypatch.setattr(gate, "_role_git_bytes", data)
+    return seen, blobs
+
+
+def test_old_full_archive_guard_refuses_denied_metadata_before_any_content(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen, _blobs = _public_git_data(
+        monkeypatch, {"public/alias": b"opaque", "deploy/router/bootstrap.toml": b"opaque"}
+    )
+    with pytest.raises(gate.InfraError, match="entirely public"):
+        gate._router_role_run(
+            RouterLink(
+                TARGET, "ssh", "scp", lambda *_args, **_kwargs: pytest.fail("NO_REMOTE_DATA")
+            ),
+            LABEL,
+            RouterJob("pytest", "A", root_control="sbox-installed-role"),
+            tmp_path,
+        )
+    assert not (tmp_path / "courier").exists()
+    assert not any(args[0] in {"archive", "cat-file", "show"} for args in seen)
+
+
+def test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = {
+        "public/alias": b"opaque",
+        "deploy/router/bootstrap.toml": b"opaque",
+        "scripts/public.py": b"current public DATA",
+    }
+    seen, _blobs = _public_git_data(monkeypatch, names)
+    sealed = gate._public_source_metadata()
+    assert gate._public_source_bytes(sealed) == {"scripts/public.py": b"current public DATA"}
+    loads = [args for args in seen if args[0] == "cat-file"]
+    assert loads == [("cat-file", "blob", sealed.public[0][2])]
+    assert not any(args[0] == "archive" for args in seen)
+
+
+def test_public_loader_refuses_oid_mismatch_and_metadata_drift(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seen, _blobs = _public_git_data(monkeypatch, {"public/keep": b"DATA"})
+    sealed = gate._public_source_metadata()
+    original = gate._role_git_bytes
+
+    def changed(*args: str) -> bytes:
+        if args[:2] == ("cat-file", "blob"):
+            return b"changed"
+        return original(*args)
+
+    monkeypatch.setattr(gate, "_role_git_bytes", changed)
+    with pytest.raises(gate.InfraError, match="immutable OID"):
+        gate._public_source_bytes(sealed)
+    monkeypatch.setattr(gate, "_role_git_bytes", original)
+    monkeypatch.setattr(gate, "_public_source_metadata", lambda: replace(sealed, tree="c" * 40))
+    with pytest.raises(gate.InfraError, match="metadata changed"):
+        gate._public_source_bytes(sealed)
+
+
+def test_release_public_pack_reuses_original_writer_with_exact_public_members(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = {
+        "public/alias": b"opaque",
+        "deploy/router/bootstrap.toml": b"opaque",
+        "scripts/public.py": b"actual public DATA",
+        "requirements.lock": b"lock DATA",
+        "requirements-dev.lock": b"dev lock DATA",
+    }
+    seen, _blobs = _public_git_data(monkeypatch, names)
+    pack = tmp_path / gate.ROUTER_PACK
+    counts, sealed, source = gate._release_public_pack(
+        tmp_path, pack, LABEL, RouterJob("pytest", "A", root_control="sbox-installed-role")
+    )
+    captured, _rows = gate._role_pack_inputs(pack)
+    assert (
+        captured
+        == source
+        == {
+            name: data
+            for name, data in names.items()
+            if name not in {"public/alias", "deploy/router/bootstrap.toml"}
+        }
+    )
+    assert counts["files"] == len(sealed.public) == 3
+    assert counts["skipped"] == 0
+    assert counts["refused"] == {}
+    assert not list(tmp_path.glob("release-public-*"))
+    assert not any(args[0] in {"archive", "show"} for args in seen)

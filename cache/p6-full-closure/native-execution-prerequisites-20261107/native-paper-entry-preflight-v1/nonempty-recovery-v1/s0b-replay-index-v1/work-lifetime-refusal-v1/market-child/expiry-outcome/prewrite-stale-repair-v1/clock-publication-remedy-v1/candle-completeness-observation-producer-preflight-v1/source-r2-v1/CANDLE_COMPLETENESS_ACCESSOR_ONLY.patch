@@ -1,0 +1,517 @@
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -435,6 +435,24 @@
+ class BinanceMarketSource:
+     """One fixed native bridge; no transport ownership or donated source callback."""
+ 
++    def series_completeness(
++        self, key: InstrumentKey, timeframe: Timeframe
++    ) -> SeriesCompleteness | None:
++        """Read the same published history and its original UTC; never sample or publish."""
++        context, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
++        if (
++            context is not _CONTRACT_SOURCE_CONTEXT
++            or context.__code__ is not code
++            or context.__globals__ is not home
++        ):
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        context(self)
++        require_context = vars(BinanceMarketSource)["_candle_read_context"](self)
++        reader = _read_series_completeness
++        result = reader(self, key, timeframe, require_context)
++        require_context()
++        return result
++
+     def collect_stage_a(self, intent: "TradeIntent") -> "NativeStageA":
+         """Collect this owner's actual source/clock/config/book, without starting I/O."""
+         return collect_native_stage_a(self, intent)
+@@ -2115,6 +2133,67 @@
+             raise NativeStageAUnavailable("native candle observation chronology differs")
+         times[identity] = corrected
+     return times
++
++
++def _read_series_completeness(
++    source: "BinanceMarketSource",
++    key: InstrumentKey,
++    timeframe: Timeframe,
++    require_context: Callable[[], None],
++) -> SeriesCompleteness | None:
++    """Read only the original stored observation; unknown provenance stays unknown."""
++    if (
++        type(key) is not InstrumentKey
++        or type(timeframe) is not Timeframe
++        or type(key.segment) is not ContractVenue
++        or type(key.symbol) is not str
++    ):
++        return None
++    fields = _nq_values(source, BinanceMarketSource)
++    context = _nq_root_context(source, fields["_risk_operations"])
++    if context is None or not context[2]():
++        return None
++    repository, publication, current = context
++    store = _nq_values(fields["_hub"], MarketHub).get("_candle_store")
++    with publication:
++        root = repository["_root"]
++    if (
++        type(store) is not CandleStore
++        or type(root) is not _Root
++        or root.market is None
++        or _market_blocked(root.market, _SourceFamily.CANDLE_BINDING, ("SOURCE",))
++        or _market_blocked(root.market, _SourceFamily.CANDLE_BINDING, ("HANDLER",))
++        or _market_blocked(root.market, _SourceFamily.SERIES, (key.symbol, timeframe.value))
++    ):
++        return None
++    row = root.market.observations.series.get((key, timeframe))
++    original = (
++        None if row is None else _STAGE_A_OBSERVATION_PUBLICATION(store, key.symbol, timeframe)
++    )
++    if original is None:
++        return None
++    require_context()
++    reading, snapshot, corrected, published = original
++    if (
++        not _same_candle_publication(published, row)
++        or not 0 <= reading.monotonic_before_ns <= reading.monotonic_after_ns
++        or row.original_observed_mono_ns != reading.monotonic_after_ns
++        or _candle_observation_utc(snapshot, reading) != corrected
++    ):
++        return None
++    require_context()
++    result = SeriesCompleteness(
++        symbol=key.symbol,
++        timeframe=timeframe,
++        bar_count=row.count,
++        first_open_ms=row.first_open_ms,
++        last_open_ms=row.last_open_ms,
++        gap_count=len(row.gaps),
++        incomplete=row.incomplete,
++        as_of_utc_ns=corrected,
++    )
++    with publication:
++        return result if repository["_root"] is root and current() else None
+ 
+ 
+ def _statistics_series(
+@@ -3383,6 +3462,7 @@
+         "_complete_observed_series",
+         "_candle_read_context",
+         "collect_stage_a",
++        "series_completeness",
+         "_updates",
+         "_series_updates",
+         "_consume",
+@@ -3413,6 +3493,8 @@
+             "_candle_observation_utc",
+             "_map_published_candle_observations",
+             "_series_observation_times",
++            "_read_series_completeness",
++            "_market_blocked",
+             "compile_clock_plan",
+             "check_clock_plan",
+             "_STAGE_A_OBSERVATION_NATIVE",
+@@ -3423,6 +3505,82 @@
+             "_candle_clock_controller_original",
+         )
+         if type(function := globals()[name]) is FunctionType
++    )
++    completeness_bindings = (
++        ("SeriesCompleteness", SeriesCompleteness),
++        ("InstrumentKey", InstrumentKey),
++        ("Timeframe", Timeframe),
++        ("ContractVenue", ContractVenue),
++    )
++    completeness_layouts = tuple(
++        (
++            kind,
++            kind.__mro__,
++            tuple((base, name, vars(base).get(name)) for base in kind.__mro__ for name in names),
++        )
++        for kind, names in (
++            (
++                SeriesCompleteness,
++                (
++                    "__init__",
++                    "__new__",
++                    "__getattribute__",
++                    "__getattr__",
++                    "__pydantic_validator__",
++                    "_consistent",
++                ),
++            ),
++            (InstrumentKey, ("__getattribute__", "segment", "symbol", "__hash__", "__eq__")),
++            (Timeframe, ("__getattribute__", "value", "milliseconds", "__hash__", "__eq__")),
++            (ContractVenue, ("__getattribute__", "value", "__hash__", "__eq__")),
++        )
++    )
++    completeness_functions = tuple(
++        (
++            owner,
++            name,
++            function,
++            function.__code__,
++            function.__globals__,
++            function.__closure__,
++            tuple(cell.cell_contents for cell in function.__closure__ or ()),
++            function.__defaults__,
++            function.__kwdefaults__,
++        )
++        for owner, names in (
++            (vars(BaseModel), ("__init__",)),
++            (vars(SeriesCompleteness), ("_consistent",)),
++            (vars(InstrumentKey), ("__hash__", "__eq__")),
++            (vars(SeriesCompleteness)["_consistent"].__globals__, ("_paired", "bucket_open_ms")),
++            (
++                vars(SeriesCompleteness)["_consistent"].__globals__["bucket_open_ms"].__globals__,
++                ("_require_timeframe", "_require_int"),
++            ),
++        )
++        for name in names
++        if type(function := owner[name]) is FunctionType
++    )
++    key_home = vars(InstrumentKey)["__hash__"].__globals__
++    key_builtins = key_home["__builtins__"]
++    key_builtins = key_builtins if type(key_builtins) is dict else vars(key_builtins)
++    completeness_lookup = (
++        (key_home, "hash", "hash" in key_home, key_home.get("hash")),
++        (key_builtins, "hash", True, key_builtins["hash"]),
++    )
++    completeness_properties = tuple(
++        (
++            attribute,
++            attribute.fget,
++            attribute.fget.__code__,
++            attribute.fget.__globals__,
++            attribute.fget.__closure__,
++            tuple(cell.cell_contents for cell in attribute.fget.__closure__ or ()),
++            attribute.fget.__defaults__,
++            attribute.fget.__kwdefaults__,
++        )
++        for _kind, _mro, rows in completeness_layouts
++        for _base, _name, attribute in rows
++        if type(attribute) is property and type(attribute.fget) is FunctionType
+     )
+     root_helpers = tuple(
+         (
+@@ -3445,6 +3603,8 @@
+             "_candle_observation_utc",
+             "_map_published_candle_observations",
+             "_series_observation_times",
++            "_read_series_completeness",
++            "_market_blocked",
+             "_bound",
+             "_native_graph",
+         )
+@@ -3538,6 +3698,68 @@
+                 keywords,
+                 items,
+             ) in candle_observation_helpers
++        ) or (
++            any((namespace.get(name) is not value for name, value in completeness_bindings))
++            or any(
++                (name in owner) is not present or owner.get(name) is not original
++                for owner, name, present, original in completeness_lookup
++            )
++            or any(
++                (
++                    kind.__mro__ != mro
++                    or any((vars(base).get(name) is not original for base, name, original in rows))
++                    for kind, mro, rows in completeness_layouts
++                )
++            )
++            or any(
++                attribute.fget is not function
++                or function.__code__ is not code
++                or function.__globals__ is not home
++                or (function.__closure__ is not closure)
++                or (function.__defaults__ is not defaults)
++                or (function.__kwdefaults__ is not keywords)
++                or any(
++                    (
++                        cell.cell_contents is not original
++                        for cell, original in zip(closure or (), contents, strict=True)
++                    )
++                )
++                for (
++                    attribute,
++                    function,
++                    code,
++                    home,
++                    closure,
++                    contents,
++                    defaults,
++                    keywords,
++                ) in completeness_properties
++            )
++            or any(
++                owner.get(name) is not function
++                or function.__code__ is not code
++                or function.__globals__ is not home
++                or (function.__closure__ is not closure)
++                or (function.__defaults__ is not defaults)
++                or (function.__kwdefaults__ is not keywords)
++                or any(
++                    (
++                        cell.cell_contents is not original
++                        for cell, original in zip(closure or (), contents, strict=True)
++                    )
++                )
++                for (
++                    owner,
++                    name,
++                    function,
++                    code,
++                    home,
++                    closure,
++                    contents,
++                    defaults,
++                    keywords,
++                ) in completeness_functions
++            )
+         ):
+             raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+         if (
+--- a/tests/unit/ctl/test_stage_a_wiring.py
++++ b/tests/unit/ctl/test_stage_a_wiring.py
+@@ -82,6 +82,7 @@
+     short_history: bool = False
+     coin_m: bool = False
+     listing_changed: bool = False
++    mark_price: str = "100"
+ 
+     async def send(self, request: HttpRequest, _deadlines: Deadlines) -> HttpResponse:
+         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
+@@ -105,7 +106,7 @@
+             prices = (
+                 ((COIN_BTC.symbol, "100"),)
+                 if request.path.startswith("/dapi/")
+-                else ((BTC.symbol, "100"), (ETH.symbol, "50"))
++                else ((BTC.symbol, self.mark_price), (ETH.symbol, "50"))
+             )
+             return response(
+                 [
+@@ -1215,7 +1216,7 @@
+     elif damage == "utc":
+         corrected += 1
+     elif damage == "clock":
+-        snapshot = replace(snapshot, invalidated=True)
++        snapshot = replace(snapshot, invalidated=True, samples=())
+     else:
+         published = before.market.observations.series[ETH, Timeframe.H1]
+     with monkeypatch.context() as patch:
+@@ -1309,3 +1310,215 @@
+     restored = world.source.collect_stage_a(world.intent())
+     assert restored.series[0].completeness_1h is not None
+     assert world.repository._capture_root() is before
++
++
++# Genuine original published Source reads; hostile changes below are labelled DATA MODELs.
++def test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work() -> None:
++    world = _world()
++    root = world.repository._capture_root()
++    store = world.hub._candle_store
++    assert store is not None
++    publication = store.series_observation_publication(BTC.symbol, Timeframe.H1)
++    assert publication is not None
++    calls: list[object] = []
++    requests = tuple(world.http.requests)
++
++    def observed(_frame: Any, result: object) -> None:
++        calls.append(result)
++
++    with (
++        _on_return(SystemClock.read_bracket, observed),
++        _on_return(SystemClock.monotonic_ns, observed),
++        _on_return(SystemClock.now_utc_ns, observed),
++        _on_return(market_native._collect_native_stage_a, observed),
++    ):
++        result = world.source.series_completeness(BTC, Timeframe.H1)
++    assert result is not None
++    row = root.market.observations.series[BTC, Timeframe.H1]
++    assert result.as_of_utc_ns == publication[2]
++    assert result.bar_count == row.count
++    assert result.first_open_ms == row.first_open_ms
++    assert result.last_open_ms == row.last_open_ms
++    assert result.gap_count == len(row.gaps)
++    assert result.incomplete is row.incomplete
++    assert calls == []
++    assert tuple(world.http.requests) == requests
++    assert world.repository._capture_root() is root
++
++
++def test_original_completeness_preserves_time_across_real_clock_and_mark_publications() -> None:
++    world = _world()
++    before = world.repository._capture_root()
++    original = world.source.series_completeness(BTC, Timeframe.H1)
++    assert original is not None
++    asyncio.run(world.runtime.clock_bundle.service.refresh_once())
++    clock_root = world.repository._capture_root()
++    assert clock_root.clock is not before.clock
++    assert world.source.series_completeness(BTC, Timeframe.H1) == original
++    world.http.mark_price = "101"
++    assert asyncio.run(world.hub._fallback.poll_once(USD))
++    marked = world.repository._capture_root()
++    assert marked is not clock_root
++    assert marked.market is not clock_root.market
++    assert (
++        marked.market.observations.series[BTC, Timeframe.H1]
++        is (before.market.observations.series[BTC, Timeframe.H1])
++    )
++    requests = tuple(world.http.requests)
++    assert world.source.series_completeness(BTC, Timeframe.H1) == original
++    assert tuple(world.http.requests) == requests
++    assert world.repository._capture_root() is marked
++
++
++@pytest.mark.parametrize(
++    "damage", ["missing", "future", "reversed", "utc", "clock", "series", "body", "coverage"]
++)
++def test_original_completeness_accessor_refuses_model_observation_damage_and_restores(
++    damage: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world = _world()
++    store = world.hub._candle_store
++    assert store is not None
++    root = world.repository._capture_root()
++    sym = store._symbols[BTC.symbol]
++    frame = sym.frames[Timeframe.H1]
++    held = frame.observation
++    assert held is not None
++    assert held[2] is not None
++    body, reading, mapping = held
++    snapshot, corrected, published = mapping
++    original = world.source.series_completeness(BTC, Timeframe.H1)
++    assert original is not None
++    with monkeypatch.context() as mutation:
++        if damage == "missing":
++            mutation.setattr(frame, "observation", None)
++        elif damage == "coverage":
++            mutation.setattr(sym, "recheck_since_ns", reading.monotonic_after_ns)
++        else:
++            if damage == "future":
++                reading = replace(reading, monotonic_after_ns=reading.monotonic_after_ns + 10**9)
++            elif damage == "reversed":
++                reading = replace(reading, monotonic_before_ns=reading.monotonic_after_ns + 1)
++            elif damage == "utc":
++                corrected += 1
++            elif damage == "clock":
++                snapshot = replace(snapshot, invalidated=True, samples=())
++            elif damage == "series":
++                published = root.market.observations.series[ETH, Timeframe.H1]
++            else:
++                other = store._symbols[ETH.symbol].frames[Timeframe.H1].observation
++                assert other is not None
++                body = other[0]
++            mutation.setattr(
++                frame, "observation", (body, reading, (snapshot, corrected, published))
++            )
++        assert world.source.series_completeness(BTC, Timeframe.H1) is None
++        assert world.repository._capture_root() is root
++    assert world.source.series_completeness(BTC, Timeframe.H1) == original
++    assert frame.observation is held
++    assert world.repository._capture_root() is root
++
++
++def test_original_completeness_accessor_keeps_unknown_history_unknown() -> None:
++    world = _world(history=False)
++    root = world.repository._capture_root()
++    requests = tuple(world.http.requests)
++    assert world.source.series_completeness(BTC, Timeframe.H1) is None
++    assert (
++        world.source.series_completeness(InstrumentKey(USD, "UNTRACKEDUSDT"), Timeframe.H1) is None
++    )
++    assert tuple(world.http.requests) == requests
++    assert world.repository._capture_root() is root
++
++
++@pytest.mark.parametrize(
++    "damage",
++    ["reader-alias", "reader-code", "blocked-alias", "blocked-code", "constructor", "validator"],
++)
++def test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch(
++    damage: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world = _world()
++    root = world.repository._capture_root()
++    original = world.source.series_completeness(BTC, Timeframe.H1)
++    assert original is not None
++
++    def donor(*_args: object, **_kwargs: object) -> None:
++        raise AssertionError("CANDLE_COMPLETENESS_DONOR_RAN")
++
++    with monkeypatch.context() as mutation:
++        if damage == "reader-alias":
++            mutation.setattr(market_native, "_STAGE_A_OBSERVATION_PUBLICATION", donor)
++        elif damage == "blocked-alias":
++            mutation.setattr(market_native, "_market_blocked", donor)
++        else:
++            if damage == "reader-code":
++                function = market_native._STAGE_A_OBSERVATION_PUBLICATION
++            elif damage == "blocked-code":
++                function = market_native._market_blocked
++            elif damage == "constructor":
++                function = market_native.SeriesCompleteness.__init__
++            else:
++                function = market_native.SeriesCompleteness._consistent
++            mutation.setattr(function, "__code__", donor.__code__)
++        with pytest.raises(ValueError, match="CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED"):
++            world.source.series_completeness(BTC, Timeframe.H1)
++        assert world.repository._capture_root() is root
++    assert world.source.series_completeness(BTC, Timeframe.H1) == original
++    assert world.repository._capture_root() is root
++
++
++@pytest.mark.parametrize("owner", ["source", "store"])
++def test_original_completeness_accessor_checks_own_shadow_before_any_getter(
++    owner: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world = _world()
++    root = world.repository._capture_root()
++    store = world.hub._candle_store
++    assert store is not None
++    original = world.source.series_completeness(BTC, Timeframe.H1)
++    assert original is not None
++
++    def donor(*_args: object, **_kwargs: object) -> None:
++        raise AssertionError("CANDLE_COMPLETENESS_SHADOW_DONOR_RAN")
++
++    with monkeypatch.context() as mutation:
++        if owner == "source":
++            mutation.setitem(vars(world.source), "series_completeness", donor)
++        else:
++            mutation.setitem(vars(store), "series_observation_publication", donor)
++        with pytest.raises(ValueError, match="PAPER_CONTRACT_ORIGINAL"):
++            BinanceMarketSource.series_completeness(world.source, BTC, Timeframe.H1)
++        assert world.repository._capture_root() is root
++    assert world.source.series_completeness(BTC, Timeframe.H1) == original
++    assert world.repository._capture_root() is root
++
++
++def test_original_completeness_rechecks_constructor_after_the_actual_observation_getter(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    world = _world()
++    root = world.repository._capture_root()
++    original = world.source.series_completeness(BTC, Timeframe.H1)
++    assert original is not None
++    constructor = market_native.SeriesCompleteness.__init__
++    reached: list[object] = []
++
++    def donor(*_args: object, **_kwargs: object) -> None:
++        raise AssertionError("CANDLE_COMPLETENESS_LATE_CONSTRUCTOR_DONOR_RAN")
++
++    with monkeypatch.context() as mutation:
++
++        def damage(_frame: Any, result: object) -> None:
++            reached.append(result)
++            mutation.setattr(constructor, "__code__", donor.__code__)
++
++        with (
++            _on_return(CandleStore.series_observation_publication, damage),
++            pytest.raises(ValueError, match="CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED"),
++        ):
++            world.source.series_completeness(BTC, Timeframe.H1)
++        assert len(reached) == 1
++        assert world.repository._capture_root() is root
++    assert world.source.series_completeness(BTC, Timeframe.H1) == original
++    assert world.repository._capture_root() is root

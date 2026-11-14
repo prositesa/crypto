@@ -1,0 +1,63 @@
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\dash\test_http_static.py:719:5
+    |
+717 | @pytest.mark.parametrize("placement", ["pre-entry", "body", "send"])
+718 | @pytest.mark.parametrize("body_primary", [False, True])
+719 | def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+720 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
+721 | ) -> None:
+    |
+
+too-many-statements: Too many statements (53 > 50)
+   --> tests\unit\dash\test_http_static.py:722:15
+    |
+720 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
+721 | ) -> None:
+722 |     async def run() -> None:
+    |               ^^^
+723 |         async with reads.http_data(tmp_path, monkeypatch) as value:
+724 |             runtime = resource_runtime(value)
+    |
+
+complex-structure: `test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks` is too complex (14 > 12)
+   --> tests\unit\dash\test_http_static.py:960:5
+    |
+960 | def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+962 | ) -> None:
+    |
+
+too-many-statements: Too many statements (85 > 50)
+   --> tests\unit\dash\test_http_static.py:960:5
+    |
+960 | def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+962 | ) -> None:
+    |
+
+complex-structure: `run` is too complex (13 > 12)
+   --> tests\unit\dash\test_http_static.py:963:15
+    |
+961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+962 | ) -> None:
+963 |     async def run() -> None:
+    |               ^^^
+964 |         outer_fds = descriptors()
+965 |         async with reads.http_data(tmp_path, monkeypatch) as value:
+    |
+
+too-many-statements: Too many statements (83 > 50)
+   --> tests\unit\dash\test_http_static.py:963:15
+    |
+961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+962 | ) -> None:
+963 |     async def run() -> None:
+    |               ^^^
+964 |         outer_fds = descriptors()
+965 |         async with reads.http_data(tmp_path, monkeypatch) as value:
+    |
+
+Found 6 errors.

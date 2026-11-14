@@ -1,0 +1,75 @@
+{
+  "at": "2026-11-14T14:19:45.006503+00:00",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "scope": "Configured Ruff/format2 +stdlib AST/compile only; no scanner/tests execution",
+  "records": [
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "if-with-same-arms: [*] Combine `if` branches using logical `or` operator\n   --> tests\\architecture\\rules\\hygiene.py:189:9\n    |\n187 |           elif isinstance(node, ast.Import | ast.ImportFrom):\n188 |               self.names.update(alias.asname or alias.name.split(\".\")[0] for alias in node.names)\n189 | /         elif isinstance(node, ast.ExceptHandler) and node.name is not None:\n190 | |             self.names[node.name] += 1\n191 | |             super().visit(node)\n192 | |         elif isinstance(node, ast.MatchAs | ast.MatchStar) and node.name is not None:\n193 | |             self.names[node.name] += 1\n194 | |             super().visit(node)\n    | |_______________________________^\n195 |           elif isinstance(node, ast.MatchMapping) and node.rest is not None:\n196 |               self.names[node.rest] += 1\n    |\nhelp: Combine `if` branches\n    |\n188 |             self.names.update(alias.asname or alias.name.split(\".\")[0] for alias in node.names)\n    -         elif isinstance(node, ast.ExceptHandler) and node.name is not None:\n    -             self.names[node.name] += 1\n    -             super().visit(node)\n    -         elif isinstance(node, ast.MatchAs | ast.MatchStar) and node.name is not None:\n189 +         elif isinstance(node, ast.ExceptHandler) and node.name is not None or isinstance(node, ast.MatchAs | ast.MatchStar) and node.name is not None:\n190 |             self.names[node.name] += 1\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": "",
+      "source_sha256": "5f1497cf92156ae626d99beef5af9ec3f8df44e1944441d4e769b0bf5633f760"
+    },
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "5f1497cf92156ae626d99beef5af9ec3f8df44e1944441d4e769b0bf5633f760"
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952"
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952"
+    }
+  ]
+}

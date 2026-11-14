@@ -1,0 +1,6 @@
+{
+  "status": "REFUSED_BEFORE_DELIVERY_OR_FREEZE",
+  "cause": "ast.literal_eval used on existing old enum-valued parameter DATA, line374 Timeframe.M1; no product import/evaluation allowed",
+  "correction": "New literal param DATA only is evaluated; old literal container counts use AST shape without evaluating enum payload, dynamic old count stays unqualified.",
+  "source_bytes_unchanged": true
+}

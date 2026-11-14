@@ -1,0 +1,950 @@
+diff --git a/src/trader_dash/app.py b/src/trader_dash/app.py
+index 27064037b1..b9c5e85cfe 100644
+--- a/src/trader_dash/app.py
++++ b/src/trader_dash/app.py
+@@ -496,6 +496,44 @@ class _HTTP:
+             except BaseException as secondary:
+                 raise primary from secondary
+ 
++    async def _static_refused(self, send: Send, status: int) -> None:
++        function, code, headers, body = _SAFE_RESPONSE
++        if function.__code__ is not code:
++            raise PortalHTTPHeldError
++        await cast("Awaitable[None]", function(send, status, headers, body))
++
++    async def _request_refused(self, scope: Scope, send: Send, status: int) -> None:
++        if scope.get("path") in _STATIC_ROUTES:
++            await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, status))
++        else:
++            await cast(
++                "Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, status)
++            )
++
++    async def _request_failed(
++        self, scope: Scope, send: Send, primary: BaseException, *, started: bool
++    ) -> None:
++        if scope.get("path") not in _STATIC_ROUTES:
++            await cast(
++                "Awaitable[None]",
++                _HTTP_PUBLIC_FAILED.original()(self, scope, send, primary, started=started),
++            )
++            return
++        if started:
++            return
++        try:
++            try:
++                _SAFE_REFUSAL.original()(self._security, AdmissionReason.OWNER_HELD)
++            except AdmissionRefusedError:
++                pass
++            except PortalHTTPHeldError:
++                BaseException.add_note(primary, "PORTAL_SECURITY_EVENT_SOURCE_HELD")
++            await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, 503))
++        except BaseException as secondary:
++            if secondary is not primary:
++                raise primary from secondary
++            raise
++
+     async def _disable(self, value: _Input, receive: Receive) -> _Reply:
+         with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+             if value.query:
+@@ -634,7 +672,7 @@ class _HTTP:
+                 raise
+             await cast(
+                 "Awaitable[None]",
+-                _HTTP_PUBLIC_REFUSED.original()(self, scope, send, error.event.status),
++                _HTTP_REQUEST_REFUSED.original()(self, scope, send, error.event.status),
+             )
+         except (
+             PortalHTTPHeldError,
+@@ -644,7 +682,7 @@ class _HTTP:
+         ):
+             if started:
+                 raise
+-            await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, 503))
++            await cast("Awaitable[None]", _HTTP_REQUEST_REFUSED.original()(self, scope, send, 503))
+         except (ValueError, TypeError, UnicodeError, TimeoutError):
+             if started:
+                 raise
+@@ -656,7 +694,7 @@ class _HTTP:
+         except BaseException as primary:
+             await cast(
+                 "Awaitable[None]",
+-                _HTTP_PUBLIC_FAILED.original()(self, scope, send, primary, started=started),
++                _HTTP_REQUEST_FAILED.original()(self, scope, send, primary, started=started),
+             )
+             raise
+         finally:
+@@ -1124,6 +1162,9 @@ _SAFE_REFUSAL: Final = _Operation.of(PortalSecurity, "_refuse")
+ _RUNTIME_REFUSED: Final = _Operation.of(_Runtime, "_refused")
+ _RUNTIME_HEALTH_REFUSED: Final = _Operation.of(_Runtime, "_health_refused")
+ _HTTP_HEALTH_REFUSED: Final = _Operation.of(_HTTP, "_health_refused")
++_HTTP_STATIC_REFUSED: Final = _Operation.of(_HTTP, "_static_refused")
++_HTTP_REQUEST_REFUSED: Final = _Operation.of(_HTTP, "_request_refused")
++_HTTP_REQUEST_FAILED: Final = _Operation.of(_HTTP, "_request_failed")
+ _HTTP_PUBLIC_REFUSED: Final = _Operation.of(_HTTP, "_public_refused")
+ _HTTP_PUBLIC_FAILED: Final = _Operation.of(_HTTP, "_public_failed")
+ _HTTP_ADMIT: Final = _Operation.of(_HTTP, "_admit")
+@@ -1174,6 +1215,7 @@ _SOURCES: Final = tuple(
+                 "_refuse",
+                 "_static_current",
+                 "static",
++                "_static_error_current",
+             ),
+         ),
+         (PortalSecurity.paired_read, ("__wrapped__",)),
+@@ -1214,6 +1256,9 @@ _SOURCES: Final = tuple(
+                 "_static_select",
+                 "_static_send",
+                 "_execute",
++                "_static_refused",
++                "_request_refused",
++                "_request_failed",
+             ),
+         ),
+         (_Owned, ("__init__", "check")),
+diff --git a/src/trader_dash/security.py b/src/trader_dash/security.py
+index f935fb5633..ba4520b915 100644
+--- a/src/trader_dash/security.py
++++ b/src/trader_dash/security.py
+@@ -43,6 +43,10 @@ _ABSENT: Final = object()
+ _CUSTODY: Final = DeviceCustody
+ _POLICY: Final = retained.PortalRequestPolicy
+ _FACTS: Final = retained.RequestFacts
++# Immutable builtin constructors are independent of mutable exception-subclass storage.
++_NATIVE_ERROR_BASE: Final = RuntimeError
++_NATIVE_ERROR_NEW: Final = RuntimeError.__new__
++_NATIVE_ERROR_INIT: Final = BaseException.__init__
+ 
+ 
+ class AdmissionReason(StrEnum):
+@@ -221,10 +225,27 @@ class PortalSecurity:
+             definition.check()
+         if retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS:
+             raise _SourceHeldError
++        if (
++            CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]
++            or type(CustodyHeldError) is not type
++            or _NATIVE_ERROR_BASE is not RuntimeError
++            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
++            or _NATIVE_ERROR_INIT is not BaseException.__init__
++            or type.__getattribute__(CustodyHeldError, "__mro__")
++            != (CustodyHeldError, RuntimeError, Exception, BaseException, object)
++            or any(
++                name in type.__getattribute__(CustodyHeldError, "__dict__")
++                for name in ("__new__", "__init__")
++            )
++        ):
++            raise _SourceHeldError
++        static_held = _NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")
++        _NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")
+         try:
+             native_policy = _POLICY(policy.host, policy.allowed_clients)
+         except (ValueError, TypeError):
+             raise _SourceHeldError from None
++        self._static_held = self._original_static_held = static_held
+         self._custody = self._original_custody = custody
+         self._policy = self._original_policy = native_policy
+         self._policy_values = (native_policy.host, native_policy.allowed_clients)
+@@ -409,6 +430,30 @@ class PortalSecurity:
+         except _EXPECTED_SOURCE:
+             hold()
+ 
++    def _static_error_current(self) -> CustodyHeldError:
++        if type(self) is not PortalSecurity:
++            raise _SourceHeldError
++        held = inspect.getattr_static(self, "_original_static_held", _ABSENT)
++        if type(held) is not _HTTP_STATIC_ERRORS[-1][0]:
++            raise _SourceHeldError
++        held_error = cast("CustodyHeldError", held)
++        if (
++            inspect.getattr_static(self, "_static_held", _ABSENT) is not held_error
++            or CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]
++            or type(CustodyHeldError) is not type
++            or _NATIVE_ERROR_BASE is not RuntimeError
++            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
++            or _NATIVE_ERROR_INIT is not BaseException.__init__
++            or type.__getattribute__(CustodyHeldError, "__mro__")
++            != (CustodyHeldError, RuntimeError, Exception, BaseException, object)
++            or any(
++                name in type.__getattribute__(CustodyHeldError, "__dict__")
++                for name in ("__new__", "__init__")
++            )
++        ):
++            raise held_error
++        return cast("CustodyHeldError", held)
++
+     def _static_current(self, facts: retained.RequestFacts) -> None:
+         self._check()
+         if type(facts) is not _FACTS or facts.kind is not retained.RequestKind.STATIC:
+@@ -426,7 +471,8 @@ class PortalSecurity:
+     def static(self, facts: retained.RequestFacts) -> Iterator[None]:
+         """Original STATIC metadata on both sides of one actual consumption."""
+         guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD
+-        held_error = CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
++        _HTTP_STATIC_ERROR_CURRENT.check()
++        held_error = _HTTP_STATIC_ERROR_CURRENT.function(self)
+         if (
+             guard is not _static_scope
+             or guard.__code__ is not code
+@@ -436,7 +482,7 @@ class PortalSecurity:
+         ):
+             raise held_error
+         try:
+-            guard(self, facts)
++            guard(self, facts, held_error)
+         except _EXPECTED_SOURCE:
+             raise held_error from None
+         try:
+@@ -451,7 +497,7 @@ class PortalSecurity:
+                     or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+                 ):
+                     raise held_error
+-                guard(self, facts)
++                guard(self, facts, held_error)
+             except (AdmissionRefusedError, *_EXPECTED_SOURCE):
+                 BaseException.add_note(primary, "PORTAL_STATIC_POSTCHECK_REFUSED_OR_HELD")
+             raise
+@@ -464,7 +510,7 @@ class PortalSecurity:
+         ):
+             raise held_error
+         try:
+-            guard(self, facts)
++            guard(self, facts, held_error)
+         except _EXPECTED_SOURCE:
+             raise held_error from None
+ 
+@@ -622,7 +668,9 @@ class PortalSecurity:
+         return changed
+ 
+ 
+-def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> None:
++def _static_scope(
++    security: PortalSecurity, facts: retained.RequestFacts, held_error: CustodyHeldError
++) -> None:
+     """Authenticate only original STATIC delegates before invoking the current check."""
+     for error_class, original_mro, bindings in _HTTP_STATIC_ERRORS:
+         actual_mro = type.__getattribute__(error_class, "__mro__")
+@@ -636,7 +684,7 @@ def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> Non
+             or len(namespace) != len(bindings)
+             or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+         ):
+-            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
++            raise held_error
+     for definition, closure, contents in _HTTP_STATIC_PATH:
+         function = definition.function
+         namespace = definition.namespace
+@@ -656,7 +704,7 @@ def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> Non
+             )
+             or function.__closure__ is not closure
+         ):
+-            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
++            raise held_error
+         cells = function.__closure__ or ()
+         try:
+             authentic = len(cells) == len(contents) and all(
+@@ -665,7 +713,7 @@ def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> Non
+         except ValueError:
+             authentic = False
+         if not authentic:
+-            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
++            raise held_error
+     _HTTP_STATIC_CURRENT.function(security, facts)
+ 
+ 
+@@ -813,6 +861,7 @@ _HTTP_HEALTH_FACTORY: Final = (
+     ),
+     _health_scope.__closure__,
+ )
++_HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
+ _HTTP_STATIC_CURRENT: Final = _Definition.of(PortalSecurity, "_static_current")
+ _HTTP_STATIC_ERRORS: Final = tuple(
+     (
+@@ -848,6 +897,7 @@ _HTTP_STATIC_PATH: Final = tuple(
+         _Definition.of(_SourceHeldError, "__init__"),
+         _Definition.of(PortalSecurity, "static"),
+         _Definition.of(PortalSecurity.static, "__wrapped__"),
++        _HTTP_STATIC_ERROR_CURRENT,
+     )
+ )
+ _HTTP_STATIC_GUARD: Final = (
+@@ -874,6 +924,7 @@ _HTTP_METHOD_SOURCES: Final = tuple(
+         "healthz",
+         "_static_current",
+         "static",
++        "_static_error_current",
+     )
+ )
+ _HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")
+@@ -944,6 +995,8 @@ def http_source_declarations() -> None:
+ 
+ def http_source_check(security: PortalSecurity) -> None:
+     """Same actual owner/delegates, not a cached paired or metadata verdict."""
++    _HTTP_STATIC_ERROR_CURRENT.check()
++    _HTTP_STATIC_ERROR_CURRENT.function(security)
+     http_source_declarations()
+     _HTTP_STATIC_BODY.check()
+     if (
+diff --git a/tests/architecture/test_tripwires.py b/tests/architecture/test_tripwires.py
+index 9f7339b609..411bb46647 100644
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -5171,7 +5171,7 @@ def _assert_portal_disable_origins(core_source: str, security_source: str) -> No
+                 "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
+                 'for name in ("_check", "_metadata", "_read_body", '
+                 '"_ordinary", "_cookie", "_call", "paired_write", "_health_curr'
+-                'ent", "healthz", "_static_current", "static"))'
++                'ent", "healthz", "_static_current", "static", "_static_error_current"))'
+             ),
+         ),
+     ):
+@@ -5985,7 +5985,7 @@ def _assert_portal_static_security(source: str) -> None:
+     _portal_core_statements(
+         context.body, "guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD"
+     )
+-    _portal_core_calls(context, "guard(self, facts)", 3)
++    _portal_core_calls(context, "guard(self, facts, held_error)", 3)
+     guard_source = (
+         "if (guard is not _static_scope or guard.__code__ is not code "
+         "or guard.__globals__ is not namespace or guard.__closure__ is not closure "
+@@ -6008,31 +6008,30 @@ def _assert_portal_static_security(source: str) -> None:
+     assert ast.unparse(origins.iter) == "_HTTP_STATIC_PATH"
+     _portal_core_statements(
+         origins.body,
+-        "if (original is not function or function.__code__ is not definition.code "
+-        "or function.__globals__ is not namespace "
+-        "or any(namespace.get(key, _ABSENT) is not value for key, value in definition.bindings) "
+-        "or (definition.owner is PortalSecurity and inspect.getattr_sta"
+-        "tic(security, definition.name, _ABSENT) is not function) "
+-        "or function.__closure__ is not closure):\n"
+-        '    raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")',
++        "if (original is not function or function.__code__ is not def"
++        "inition.code or function.__globals__ is not namespace or any"
++        "(namespace.get(key, _ABSENT) is not value for key, value in "
++        "definition.bindings) or (definition.owner is PortalSecurity "
++        "and inspect.getattr_static(security, definition.name, _ABSEN"
++        "T) is not function) or function.__closure__ is not closure):"
++        "\n    raise held_error",
+     )
+     _portal_core_calls(scope, "_HTTP_STATIC_CURRENT.function(security, facts)")
+     path = _portal_core_statements(
+         tree.body,
+-        "_HTTP_STATIC_PATH: Final = tuple("
+-        "(definition, definition.function.__closure__, tuple(cell.cell_"
+-        "contents for cell in definition.function.__closure__ or ())) "
+-        "for definition in (_HTTP_STATIC_CURRENT, "
+-        '_Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), '
+-        '_Definition.of(_Definition, "check"), '
+-        '_Definition(None, "_status", cast("FunctionType", _status), _s'
+-        "tatus.__code__, _status.__globals__, "
+-        "tuple((key, _status.__globals__.get(key, _ABSENT)) for key in "
+-        "_status.__code__.co_names)), "
+-        '_Definition.of(SecurityEvent, "__init__"), _Definition.of(Admi'
+-        'ssionRefusedError, "__init__"), '
+-        '_Definition.of(_SourceHeldError, "__init__"), _Definition.of(PortalSecurity, "static"), '
+-        '_Definition.of(PortalSecurity.static, "__wrapped__")))',
++        "_HTTP_STATIC_PATH: Final = tuple((definition, definition.fun"
++        "ction.__closure__, tuple(cell.cell_contents for cell in defi"
++        "nition.function.__closure__ or ())) for definition in (_HTTP"
++        '_STATIC_CURRENT, _Definition.of(PortalSecurity, "_check"), _'
++        'Definition.of(PortalSecurity, "_refuse"), _Definition.of(_De'
++        'finition, "check"), _Definition(None, "_status", cast("Funct'
++        'ionType", _status), _status.__code__, _status.__globals__, t'
++        "uple((key, _status.__globals__.get(key, _ABSENT)) for key in"
++        " _status.__code__.co_names)), _Definition.of(SecurityEvent, "
++        '"__init__"), _Definition.of(AdmissionRefusedError, "__init__'
++        '"), _Definition.of(_SourceHeldError, "__init__"), _Definitio'
++        'n.of(PortalSecurity, "static"), _Definition.of(PortalSecurit'
++        'y.static, "__wrapped__"), _HTTP_STATIC_ERROR_CURRENT))',
+     )
+     assert len(path) == 1
+ 
+@@ -6170,3 +6169,189 @@ def test_static_resumed_security_refuses_same_raw_delegate_mutants(fault: str) -
+     assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
+     with pytest.raises(AssertionError):
+         _assert_portal_static_security(changed)
++
++
++def _assert_static_fixed_failure_sender(source: str) -> None:
++    tree = ast.parse(source)
++    http = _portal_core_class(tree, "_HTTP")
++    sender = _portal_core_function(http, "_static_refused")
++    _portal_core_statements(sender.body, "function, code, headers, body = _SAFE_RESPONSE")
++    _portal_core_statements(
++        sender.body, "if function.__code__ is not code:\n    raise PortalHTTPHeldError"
++    )
++    _portal_core_calls(sender, "function(send, status, headers, body)")
++    assert not any(
++        isinstance(node, ast.Attribute) and node.attr == "response_headers"
++        for node in ast.walk(sender)
++    )
++    refused = _portal_core_function(http, "_request_refused")
++    _portal_core_statements(
++        refused.body,
++        'if scope.get("path") in _STATIC_ROUTES:\n'
++        '    await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, status))\n'
++        "else:\n"
++        '    await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.origi'
++        "nal()(self, scope, send, status))",
++    )
++    failed = _portal_core_function(http, "_request_failed")
++    _portal_core_calls(failed, "_HTTP_STATIC_REFUSED.original()(self, send, 503)")
++    _portal_core_statements(failed.body, "if started:\n    return")
++    assert not any(isinstance(node, ast.Name) and node.id == "_error" for node in ast.walk(failed))
++    dispatch = _portal_core_function(http, "__call__")
++    _portal_core_calls(
++        dispatch, "_HTTP_REQUEST_REFUSED.original()(self, scope, send, error.event.status)"
++    )
++    _portal_core_calls(dispatch, "_HTTP_REQUEST_REFUSED.original()(self, scope, send, 503)")
++    _portal_core_calls(
++        dispatch, "_HTTP_REQUEST_FAILED.original()(self, scope, send, primary, started=started)"
++    )
++
++
++def _assert_static_native_held_error(source: str) -> None:
++    tree = ast.parse(source)
++    owner = _portal_core_class(tree, "PortalSecurity")
++    ctor = _portal_core_function(owner, "__init__")
++    _portal_core_statements(tree.body, "_NATIVE_ERROR_NEW: Final = RuntimeError.__new__")
++    _portal_core_statements(tree.body, "_NATIVE_ERROR_INIT: Final = BaseException.__init__")
++    allocation = _portal_core_statements(
++        ctor.body, 'static_held = _NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")'
++    )[0]
++    initialize = _portal_core_statements(
++        ctor.body, '_NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")'
++    )[0]
++    binding = _portal_core_statements(
++        ctor.body, "self._static_held = self._original_static_held = static_held"
++    )[0]
++    guards = [
++        node
++        for node in ctor.body
++        if isinstance(node, ast.If) and "_NATIVE_ERROR_NEW" in ast.unparse(node.test)
++    ]
++    assert len(guards) == 1
++    assert ctor.body.index(guards[0]) < ctor.body.index(allocation) < ctor.body.index(initialize)
++    assert ctor.body.index(initialize) < ctor.body.index(binding)
++    for expression in [
++        "CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]",
++        "type(CustodyHeldError) is not type",
++        "_NATIVE_ERROR_NEW is not RuntimeError.__new__",
++        "_NATIVE_ERROR_INIT is not BaseException.__init__",
++        (
++            'type.__getattribute__(CustodyHeldError, "__mro__") != (Custo'
++            "dyHeldError, RuntimeError, Exception, BaseException, object)"
++        ),
++        (
++            'any(name in type.__getattribute__(CustodyHeldError, "__dict_'
++            '_") for name in ("__new__", "__init__"))'
++        ),
++    ]:
++        assert any(
++            ast.dump(node) == ast.dump(ast.parse(expression, mode="eval").body)
++            for node in ast.walk(guards[0].test)
++        )
++    current = _portal_core_function(owner, "_static_error_current")
++    _portal_core_statements(
++        current.body, 'held = inspect.getattr_static(self, "_original_static_held", _ABSENT)'
++    )
++    _portal_core_calls(current, 'cast("CustodyHeldError", held)')
++    assert not any(
++        isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Name)
++        and node.func.id == "CustodyHeldError"
++        for node in ast.walk(current)
++    )
++    scope = _portal_core_function(tree, "_static_scope")
++    assert [arg.arg for arg in scope.args.args] == ["security", "facts", "held_error"]
++    assert not any(
++        isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Name)
++        and node.func.id == "CustodyHeldError"
++        for node in ast.walk(scope)
++    )
++    checker = _portal_core_function(tree, "http_source_check")
++    assert ast.dump(checker.body[1]) == ast.dump(
++        ast.parse("_HTTP_STATIC_ERROR_CURRENT.check()").body[0]
++    )
++    assert ast.dump(checker.body[2]) == ast.dump(
++        ast.parse("_HTTP_STATIC_ERROR_CURRENT.function(security)").body[0]
++    )
++    assert ast.dump(checker.body[3]) == ast.dump(ast.parse("http_source_declarations()").body[0])
++
++
++def test_static_failure_producers_keep_fixed_operands_and_native_constructor_origin() -> None:
++    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
++    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
++    for source in (app_source, ast.unparse(ast.parse(app_source))):
++        _assert_static_fixed_failure_sender(source)
++    for source in (security_source, ast.unparse(ast.parse(security_source))):
++        _assert_static_native_held_error(source)
++
++
++@pytest.mark.parametrize(
++    "fault",
++    [
++        "live-header",
++        "sender-code",
++        "late-ctor-guard",
++        "live-ctor",
++        "missing-native-init",
++    ],
++)
++def test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants(fault: str) -> None:
++    relative = (
++        "trader_dash/app.py"
++        if fault in {"live-header", "sender-code"}
++        else "trader_dash/security.py"
++    )
++    source = (SRC_ROOT / relative).read_text(encoding="utf-8")
++    check = (
++        _assert_static_fixed_failure_sender
++        if relative.endswith("app.py")
++        else _assert_static_native_held_error
++    )
++    check(source)
++    tree = ast.parse(source)
++    original = scan_scope_law(tree, "src/" + relative)
++    if fault in {"live-header", "sender-code"}:
++        sender = _portal_core_function(_portal_core_class(tree, "_HTTP"), "_static_refused")
++        if fault == "live-header":
++            call = _portal_core_calls(sender, "function(send, status, headers, body)")[0]
++            call.func = ast.Name("_error", ast.Load())
++            call.args = call.args[:2]
++        else:
++            guards = [node for node in sender.body if isinstance(node, ast.If)]
++            assert len(guards) == 1
++            guards[0].test = ast.Constant(value=False)
++    else:
++        ctor = _portal_core_function(_portal_core_class(tree, "PortalSecurity"), "__init__")
++        allocation = _portal_core_statements(
++            ctor.body,
++            'static_held = _NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")',
++        )[0]
++        if fault == "late-ctor-guard":
++            guards = [
++                node
++                for node in ctor.body
++                if isinstance(node, ast.If) and "_NATIVE_ERROR_NEW" in ast.unparse(node.test)
++            ]
++            assert len(guards) == 1
++            ctor.body.remove(guards[0])
++            ctor.body.insert(ctor.body.index(allocation) + 1, guards[0])
++        elif fault == "live-ctor":
++            calls = _portal_core_calls(
++                ctor, '_NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")'
++            )
++            calls[0].func = ast.Name("CustodyHeldError", ast.Load())
++            calls[0].args = calls[0].args[1:]
++        else:
++            calls = _portal_core_calls(
++                ctor, '_NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")'
++            )
++            calls[0].func = ast.Name("foreign_init", ast.Load())
++    changed = ast.unparse(ast.fix_missing_locations(tree))
++    findings = scan_scope_law(ast.parse(changed), "src/" + relative)
++    assert [(row.rule, row.detail) for row in findings] == [
++        (row.rule, row.detail) for row in original
++    ]
++    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
++    with pytest.raises(AssertionError):
++        check(changed)
+diff --git a/tests/unit/dash/test_http_static.py b/tests/unit/dash/test_http_static.py
+index 9f534cf7a4..b2cd7f1863 100644
+--- a/tests/unit/dash/test_http_static.py
++++ b/tests/unit/dash/test_http_static.py
+@@ -11,7 +11,7 @@ import asyncio
+ import os
+ import sys
+ from contextlib import contextmanager
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from hashlib import sha256
+ from pathlib import Path
+ from typing import TYPE_CHECKING
+@@ -500,3 +500,386 @@ def test_static_send_uses_the_original_five_second_deadline_and_retires_its_oper
+             exact_asset(await probe(value.application), "/", "GET")
+ 
+     asyncio.run(run())
++
++
++_HTTP4_DONOR_CALLS: list[str] = []
++_HTTP4_DONOR_HEADERS: dict[policy.ResponseKind, tuple[tuple[str, str], ...]] = {}
++
++
++def header_code_donor(kind: policy.ResponseKind) -> tuple[tuple[str, str], ...]:
++    _HTTP4_DONOR_CALLS.append("header-code")
++    return _HTTP4_DONOR_HEADERS[kind]
++
++
++@contextmanager
++def header_drift(patch: pytest.MonkeyPatch, placement: str, foreign: list[str]) -> Iterator[None]:
++    original = policy.response_headers
++    original_code = original.__code__
++    declared = {kind: original(kind) for kind in policy.ResponseKind}
++
++    def alias_donor(kind: policy.ResponseKind) -> tuple[tuple[str, str], ...]:
++        foreign.append("header-alias")
++        return declared[kind]
++
++    namespace = vars(policy)
++    before = dict(namespace)
++    with patch.context() as mutation:
++        if placement == "alias":
++            mutation.setattr(policy, "response_headers", alias_donor)
++        else:
++            mutation.setitem(namespace, "_HTTP4_DONOR_CALLS", foreign)
++            mutation.setitem(namespace, "_HTTP4_DONOR_HEADERS", declared)
++            mutation.setattr(original, "__code__", header_code_donor.__code__)
++        yield
++    assert policy.response_headers is original
++    assert original.__code__ is original_code
++    assert namespace.keys() == before.keys()
++    assert all(namespace[key] is value for key, value in before.items())
++
++
++def fixed_api_refusal(sent: list[Message]) -> None:
++    reply = reads.Result(sent)
++    assert reply.status == 503
++    assert reply.body == b'{"code":"PORTAL_REQUEST_REFUSED"}'
++    expected = {
++        key.lower().encode("ascii"): value.encode("ascii")
++        for key, value in policy.response_headers(policy.ResponseKind.API)
++    }
++    expected[b"content-type"] = b"application/json"
++    expected[b"content-length"] = str(len(reply.body)).encode("ascii")
++    assert reply.headers == expected
++    assert [row["type"] for row in sent] == ["http.response.start", "http.response.body"]
++
++
++@pytest.mark.parametrize("placement", ["alias", "code"])
++@pytest.mark.parametrize("body_primary", [False, True])
++def test_body_wait_header_source_hold_uses_retained_api_operands_without_foreign_callback(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            runtime = resource_runtime(value)
++            application = app._framework(runtime)
++            exact_asset(await probe(application), "/", "GET")
++            before, fds = value.observation(), descriptors()
++            entered, release = asyncio.Event(), asyncio.Event()
++            primary = LookupError("original suspended body DATA")
++            foreign: list[str] = []
++            sent: list[Message] = []
++            ownership: list[tuple[bool, bool]] = []
++
++            async def receive() -> Message:
++                ownership.append(
++                    (runtime._operation is asyncio.current_task(), value.custody._closed)
++                )
++                entered.set()
++                await release.wait()
++                if body_primary:
++                    raise primary
++                return {"type": "http.request", "body": b"", "more_body": False}
++
++            async def delivery(message: Message) -> None:
++                sent.append(message)
++
++            task = asyncio.create_task(probe(application, receiver=receive, delivery=delivery))
++            try:
++                async with asyncio.timeout(3):
++                    await entered.wait()
++                with calls_to_original_io() as calls, header_drift(monkeypatch, placement, foreign):
++                    release.set()
++                    async with asyncio.timeout(3):
++                        result = await asyncio.gather(task, return_exceptions=True)
++                    observed = (
++                        tuple(foreign),
++                        tuple(calls),
++                        value.observation(),
++                        descriptors(),
++                        task.done(),
++                        runtime._operation,
++                        runtime._http is not None and runtime._http._busy,
++                        tuple(value.security.events()),
++                    )
++                assert observed[:7] == ((), (), before, fds, True, None, False)
++                assert ownership == [(True, False)]
++                assert len(result) == 1
++                if body_primary:
++                    assert result[0] is primary
++                    assert observed[7][-1].code is security.AdmissionReason.OWNER_HELD
++                else:
++                    assert isinstance(result[0], (CustodyHeldError, app.PortalHTTPHeldError))
++                fixed_api_refusal(sent)
++                exact_asset(await probe(application), "/", "GET")
++            finally:
++                release.set()
++                task.cancel()
++                await asyncio.gather(task, return_exceptions=True)
++                await runtime.close()
++
++    asyncio.run(run())
++
++
++@contextmanager
++def held_constructor_drift(patch: pytest.MonkeyPatch, foreign: list[str]) -> Iterator[None]:
++    namespace = type.__getattribute__(CustodyHeldError, "__dict__")
++    before = dict(namespace)
++    assert "__init__" not in before
++    assert "__new__" not in before
++
++    def donor(instance: CustodyHeldError, *arguments: object) -> None:
++        foreign.append("held-init")
++        RuntimeError.__init__(instance, *arguments)
++
++    with patch.context() as mutation:
++        mutation.setattr(CustodyHeldError, "__init__", donor, raising=False)
++        yield
++    current = type.__getattribute__(CustodyHeldError, "__dict__")
++    assert current.keys() == before.keys()
++    assert all(current[key] is value for key, value in before.items())
++    # This restores the original namespace. No native-slot-reset assertion is made.
++
++
++@dataclass
++class HeldProbe:
++    """Only actual ASGI transport suspension DATA, no admission or readiness."""
++
++    placement: str
++    body_primary: bool
++    primary: LookupError
++    entered: asyncio.Event = field(default_factory=asyncio.Event)
++    release: asyncio.Event = field(default_factory=asyncio.Event)
++    sent: list[Message] = field(default_factory=list)
++
++    async def receive(self) -> Message:
++        if self.placement == "body":
++            self.entered.set()
++            await self.release.wait()
++            if self.body_primary:
++                raise self.primary
++        return {"type": "http.request", "body": b"", "more_body": False}
++
++    async def send(self, message: Message) -> None:
++        self.sent.append(message)
++        if self.placement == "send" and message["type"] == "http.response.start":
++            self.entered.set()
++            await self.release.wait()
++            if self.body_primary:
++                raise self.primary
++
++
++@pytest.mark.parametrize("placement", ["pre-entry", "body", "send"])
++@pytest.mark.parametrize("body_primary", [False, True])
++def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            runtime = resource_runtime(value)
++            application = app._framework(runtime)
++            exact_asset(await probe(application), "/", "GET")
++            before, fds = value.observation(), descriptors()
++            primary = LookupError("actual body or send primary DATA")
++            transport = HeldProbe(placement=placement, body_primary=body_primary, primary=primary)
++            foreign: list[str] = []
++            held = value.security._original_static_held
++
++            task: asyncio.Task[reads.Result] | None = None
++            try:
++                if placement == "pre-entry":
++                    with (
++                        held_constructor_drift(monkeypatch, foreign),
++                        calls_to_original_io() as calls,
++                    ):
++                        task = asyncio.create_task(
++                            probe(application, receiver=transport.receive, delivery=transport.send)
++                        )
++                        async with asyncio.timeout(3):
++                            result = await asyncio.gather(task, return_exceptions=True)
++                        observed = tuple(foreign), tuple(calls), value.observation(), descriptors()
++                else:
++                    task = asyncio.create_task(
++                        probe(application, receiver=transport.receive, delivery=transport.send)
++                    )
++                    async with asyncio.timeout(3):
++                        await transport.entered.wait()
++                    with (
++                        held_constructor_drift(monkeypatch, foreign),
++                        calls_to_original_io() as calls,
++                    ):
++                        transport.release.set()
++                        async with asyncio.timeout(3):
++                            result = await asyncio.gather(task, return_exceptions=True)
++                        observed = tuple(foreign), tuple(calls), value.observation(), descriptors()
++                assert observed == ((), (), before, fds)
++                assert len(result) == 1
++                if body_primary and placement != "pre-entry":
++                    assert result[0] is primary
++                else:
++                    assert result[0] is held
++                if placement == "send":
++                    assert [row["type"] for row in transport.sent] == ["http.response.start"]
++                else:
++                    fixed_api_refusal(transport.sent)
++                assert task.done()
++                assert runtime._operation is None
++                exact_asset(await probe(application), "/", "GET")
++            finally:
++                transport.release.set()
++                if task is not None:
++                    task.cancel()
++                    await asyncio.gather(task, return_exceptions=True)
++                await runtime.close()
++
++    asyncio.run(run())
++
++
++def test_native_held_constructor_is_qualified_before_any_new_security_owner_fields(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            exact_asset(await probe(value.application), "/", "GET")
++            before, fds = value.observation(), descriptors()
++            foreign: list[str] = []
++            previous = sys.getprofile()
++            original_code = security.PortalSecurity.__init__.__code__
++            owners: list[tuple[str, ...]] = []
++
++            def observe(frame: FrameType, event: str, _argument: object) -> None:
++                if event == "return" and frame.f_code is original_code:
++                    new_owner = frame.f_locals.get("self")
++                    assert type(new_owner) is security.PortalSecurity
++                    owners.append(tuple(vars(new_owner)))
++
++            try:
++                with held_constructor_drift(monkeypatch, foreign):
++                    sys.setprofile(observe)
++                    with pytest.raises(security._SourceHeldError):
++                        security.PortalSecurity(value.custody)
++                    observed = tuple(foreign), value.observation(), descriptors(), tuple(owners)
++            finally:
++                sys.setprofile(previous)
++            assert observed == ((), before, fds, ((),))
++            assert sys.getprofile() is previous
++            # A new genuine constructor after exact namespace restoration is a native control,
++            # not proof that any C slot was reset.
++            fresh = security.PortalSecurity(value.custody)
++            assert type(fresh._original_static_held) is CustodyHeldError
++            exact_asset(await probe(value.application), "/", "GET")
++
++    asyncio.run(run())
++
++
++def test_changed_held_constructor_cannot_block_original_runtime_resource_retirement(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        before = descriptors()
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            runtime = resource_runtime(value)
++            application = app._framework(runtime)
++            exact_asset(await probe(application), "/", "GET")
++            transport = HeldProbe(
++                placement="body", body_primary=False, primary=LookupError("unused transport DATA")
++            )
++            foreign: list[str] = []
++            task = asyncio.create_task(
++                probe(application, receiver=transport.receive, delivery=transport.send)
++            )
++            try:
++                async with asyncio.timeout(3):
++                    await transport.entered.wait()
++                with held_constructor_drift(monkeypatch, foreign):
++                    async with asyncio.timeout(3):
++                        result = await asyncio.gather(runtime.close(), return_exceptions=True)
++                    caller = await asyncio.gather(task, return_exceptions=True)
++                    observed = (
++                        tuple(foreign),
++                        runtime._operation,
++                        task.done(),
++                        value.native.client._closed,
++                        runtime._pair is not None and runtime._pair._closed,
++                        value.custody._closed,
++                        runtime._cleanup is not None and runtime._cleanup.done(),
++                        runtime._failure,
++                    )
++                assert observed == (
++                    (),
++                    None,
++                    True,
++                    True,
++                    True,
++                    True,
++                    True,
++                    value.security._original_static_held,
++                )
++                assert len(result) == 1
++                assert result[0] is value.security._original_static_held
++                assert len(caller) == 1
++                assert isinstance(caller[0], asyncio.CancelledError)
++            finally:
++                transport.release.set()
++                task.cancel()
++                await asyncio.gather(task, runtime.close(), return_exceptions=True)
++        assert descriptors() == before
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("placement", ["alias", "code"])
++@pytest.mark.parametrize("send_primary", [False, True])
++def test_started_static_send_header_drift_keeps_primary_without_retransmitting(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, send_primary: bool
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            runtime = resource_runtime(value)
++            application = app._framework(runtime)
++            exact_asset(await probe(application), "/", "GET")
++            before, fds = value.observation(), descriptors()
++            entered, release = asyncio.Event(), asyncio.Event()
++            primary = LookupError("original suspended send DATA")
++            foreign: list[str] = []
++            sent: list[Message] = []
++
++            async def delivery(message: Message) -> None:
++                sent.append(message)
++                entered.set()
++                await release.wait()
++                if send_primary:
++                    raise primary
++
++            task = asyncio.create_task(probe(application, delivery=delivery))
++            try:
++                async with asyncio.timeout(3):
++                    await entered.wait()
++                with calls_to_original_io() as calls, header_drift(monkeypatch, placement, foreign):
++                    release.set()
++                    async with asyncio.timeout(3):
++                        result = await asyncio.gather(task, return_exceptions=True)
++                    observed = (
++                        tuple(foreign),
++                        tuple(calls),
++                        value.observation(),
++                        descriptors(),
++                        task.done(),
++                        runtime._operation,
++                        runtime._http is not None and runtime._http._busy,
++                        tuple(value.security.events()),
++                    )
++                assert observed == ((), (), before, fds, True, None, False, ())
++                assert len(result) == 1
++                if send_primary:
++                    assert result[0] is primary
++                else:
++                    assert isinstance(result[0], (CustodyHeldError, app.PortalHTTPHeldError))
++                assert [row["type"] for row in sent] == ["http.response.start"]
++                assert sent[0]["status"] == 200
++                assert dict(sent[0]["headers"])[b"cache-control"] == b"no-store"
++                exact_asset(await probe(application), "/", "GET")
++            finally:
++                release.set()
++                task.cancel()
++                await asyncio.gather(task, return_exceptions=True)
++                await runtime.close()
++
++    asyncio.run(run())

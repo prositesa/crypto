@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-14T15:04:28.478786+00:00",
+  "status": "ACTUAL_GIT_DIFF_CHECK_RED_BLOCKED_COMMIT_SEQUENCE",
+  "observed_tool_chunk": "ebc0e2",
+  "command": [
+    "git",
+    "diff",
+    "--cached",
+    "--check"
+  ],
+  "inner_git_exit": 2,
+  "wrapper_exit": 1,
+  "observed_stdout": "src/trader/store/migrations/0005_market.sql:19: new blank line at EOF.",
+  "source_sql_sha256": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+  "target10_unchanged": true,
+  "next": "Rootboundedbeforeeditamendment or explicitfailure-recordWIP; no silentSQL/checksum rewrite",
+  "no_bypass_or_commit": true
+}

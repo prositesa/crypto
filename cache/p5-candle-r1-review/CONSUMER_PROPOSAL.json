@@ -1,0 +1,372 @@
+{
+  "status": "READ_ONLY_PROPOSAL_NO_SOURCE_EDITS_FROZEN5_HELD",
+  "producer_freeze_sha256": "69b687bd142a396a06361c94c3b2ec247447b38fa4b892b645951ae1fa6a6eb8",
+  "producer_Source_sha256": "30b2ed2108d24352c358baa57f0f8dff67c3ec0a31c8eb45e822daeb90ac458d",
+  "producer_CandleStore_sha256": "0901250c9a7660d8ea4917ea94f224141d44c1526dafa96deb02bae9ff267085",
+  "factory_R8_freeze_sha256": "dcf817edcb34ddd00853ab8976c1a60a7b71e92f7f878876567d6ed10a06720c",
+  "factory_R8_inputs_sha256": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+  "actual_remaining_join": {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "method": "_NativePorts.completeness",
+    "lines": "590-649",
+    "actual": "Existing earlier service declaration/canonical require and core_guard/entry_current run; _context(parts)647 authenticates actual Source. Comment648/returnNone649 remain intentionally unknown. No delivered completeness yet."
+  },
+  "minimal_source_lease_needed": {
+    "path": "src/trader/admin/ctl/market_source.py",
+    "base_sha256": "30b2ed2108d24352c358baa57f0f8dff67c3ec0a31c8eb45e822daeb90ac458d",
+    "scope": "One new readonly Source-owned method series_completeness(self,key:InstrumentKey,timeframe:Timeframe)->SeriesCompleteness|None plus its genuine existing Source completion metadata and tests under an explicit addendum. NO CandleStore/Domain/PFS/Native/Runtime/StoreRuntime edits or new record/protocol/registry."
+  },
+  "accessor_algorithm": [
+    "Authenticate actual Source through existing completed _CONTRACT_SOURCE_CONTEXT before any Source/Store getter. Add the accessor to the existing source_names/definitions census before caller exposure; validate its used constructor/model lookup and exact key/hash/getter operands before consumption. No late getter+fresh matching function image becomes a root.",
+    "Use existing _nq_root_context for the same actual registered Source operation/repository/controller; under its existing publication mutex retain ONE current governing Root and its actual OwnedSeries row for exact (InstrumentKey,timeframe). No capture_source_async or collect_stage_a or funding/quote/depth read.",
+    "Call the existing held original CandleStore.series_observation_publication, already early-pinned by Source completion, for exact store/key/timeframe. This uses existing latest Frame (body,bracket,mapping) and mapping (publication Clock snapshot,original UTC,actual original OwnedSeries). No read of Clock and no new observation/mapping minted.",
+    "Revalidate actual Store closed/coverage/gaps/count/incomplete/facts against the retained governing OwnedSeries using existing held _observe_series or equivalent existing original reads. _observe_series is Market/series reread only, not StageA capture; it preserves current retained contract_price and original mono. Require _same_candle_publication(original_published,current_owned) so normal scalar-copy wrapper/Clock publication can retain the SAME history, but changed series/incarnation cannot.",
+    "Require exact stored bracket native fields and ordered nonnegative mono, row.original_observed_mono_ns==producer bracket.after, exact stored immutable snapshot/value types, and _candle_observation_utc(stored_snapshot,stored_bracket)==stored_UTC. Never _moment(currentClock,oldMono), now(), current UTC-minus-mono or QualityPass/verdict since. Wrong/missing mapping stays None/unavailable. Genuine governing mono already proves producer/publication chronology; accessor creates no new future-clock claim.",
+    "Construct ONLY existing SeriesCompleteness with actual symbol/timeframe/count/first/last/gap_count=len(gaps)/incomplete and stored publication UTC. The Source defining completion must pin the actual consumed constructor/validator/lookup before calling it. No favorable complete flag; incomplete/empty/insufficient/stale-last-bar semantics remain original downstream risk_stats.",
+    "Before returning, require same Source graph/current original and same captured Root under the same existing mutex; a publication during read becomes unavailable/retry. A normal Clock publication BEFORE the getter captures its Root preserves the old mapping; no age policy is introduced."
+  ],
+  "factory_author_join": [
+    "After a Root-approved Source accessor/addendum, owner edits ONLY existing _NativePorts.completeness under its existing factory lease. Keep all original bridge/canonical/core_guard/state/entry_current prelude and _context(parts) in order.",
+    "Use that already-authenticated Source class definition: obtain the actual accessor from known original class/C-descriptor metadata after _context has censed it, hold the original FunctionType/ref and Code/G/cell/defaults before dispatch. Do not add vars(market_source)[new mutable module helper] as first callback, or virtual parts.market.method before its original function/own-shadow checks.",
+    "Invoke once with actual parts.market/key/timeframe; existing entry_current/state ownership covers it before and after. Return actual DTO or None. No second StageA/NativeSource capture, I/O, callback enrollment, default Core/quality invention or pre-admission producer write."
+  ],
+  "shape_invariants": {
+    "public_OwnedSeries": "Existing11fields unchanged",
+    "CandleStore_source_terminal": "existing2tuple unchanged",
+    "Frame_observation": "existing newly-frozen3tuple(body,bracket,mapping) unchanged",
+    "mapping": "existing3tuple(snapshot,UTC,publishedRow) unchanged",
+    "public_contract_callbacks": "original3(stage,read,published) and role3 unchanged",
+    "private_factory": "frozen construction return4 includes consumed/deleted one-shot seal; no consumer change to it"
+  },
+  "minimal_controls_to_claim": [
+    "Genuine actual Source publication -> accessor -> original _NativePorts.completeness positive, exact mapped UTC and complete actual coverage; no Clock/HTTP call while reading.",
+    "Same original series after genuine later Clock publication retains as-of; actual scalar copier preserves history identity without renewing time. Distinguish DATA_MODEL scalar-copier control from actual governing event.",
+    "Missing mapping, incomplete/gaps, actual changed content/key/frame/incarnation, reversed/future/wrong Model provenance remain None/unavailable; no field fabricated.",
+    "Actual accessor Function alias/Code/own-shadow and constructor/getter metadata donation refuse before donor, restore healthy actual Source. Preserve INV20 CLOSE bypass of entry-only candle callbacks and all registered multi-key collection/oneSource capture."
+  ],
+  "source_metadata_effects": [
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 107,
+      "end_line": 107,
+      "AST_kind": "AnnAssign",
+      "names": [
+        "_SERIES_MAPPING_ARITY"
+      ],
+      "statement": "_SERIES_MAPPING_ARITY: Final = 3"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 108,
+      "end_line": 108,
+      "AST_kind": "AnnAssign",
+      "names": [
+        "_SERIES_FUNCTION_ARITY"
+      ],
+      "statement": "_SERIES_FUNCTION_ARITY: Final = 10"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 109,
+      "end_line": 109,
+      "AST_kind": "AnnAssign",
+      "names": [
+        "_SERIES_BODY_ARITY"
+      ],
+      "statement": "_SERIES_BODY_ARITY: Final = 10"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 110,
+      "end_line": 110,
+      "AST_kind": "AnnAssign",
+      "names": [
+        "_SERIES_CLOCK_ARITY"
+      ],
+      "statement": "_SERIES_CLOCK_ARITY: Final = 7"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 111,
+      "end_line": 111,
+      "AST_kind": "AnnAssign",
+      "names": [
+        "_SERIES_OBSERVATION_ARITY"
+      ],
+      "statement": "_SERIES_OBSERVATION_ARITY: Final = 3"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1464,
+      "end_line": 1475,
+      "AST_kind": "TypeAlias",
+      "names": [
+        "_SeriesBody"
+      ],
+      "statement": "type _SeriesBody = tuple[CandleStore, _Sym, _Frame, Clock, ContractVenue, str, Timeframe, tuple[Candle, ...], SeriesCoverage, SeriesFacts]"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1476,
+      "end_line": 1476,
+      "AST_kind": "TypeAlias",
+      "names": [
+        "_SeriesMapping"
+      ],
+      "statement": "type _SeriesMapping = tuple[ClockOffsetSnapshot, int, OwnedSeries]"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1477,
+      "end_line": 1477,
+      "AST_kind": "TypeAlias",
+      "names": [
+        "_SeriesObservation"
+      ],
+      "statement": "type _SeriesObservation = tuple[_SeriesBody, ClockBracketRead, _SeriesMapping | None]"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1478,
+      "end_line": 1489,
+      "AST_kind": "TypeAlias",
+      "names": [
+        "_SeriesFunction"
+      ],
+      "statement": "type _SeriesFunction = tuple[FunctionType, CodeType, dict[str, Any], tuple[CellType, ...] | None, tuple[object, ...], tuple[object, ...] | None, dict[str, Any] | None, tuple[tuple[str, object], ...], tuple[tuple[str, object], ...], tuple[tuple[ModuleType, tuple[tuple[str, object], ...]], ...]]"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1490,
+      "end_line": 1490,
+      "AST_kind": "TypeAlias",
+      "names": [
+        "_SeriesLayout"
+      ],
+      "statement": "type _SeriesLayout = tuple[tuple[type, tuple[tuple[str, object], ...]], ...]"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1491,
+      "end_line": 1499,
+      "AST_kind": "TypeAlias",
+      "names": [
+        "_SeriesClock"
+      ],
+      "statement": "type _SeriesClock = tuple[Clock, tuple[type, ...], _SeriesLayout, tuple[_SeriesFunction, ...], Callable[[], int], Callable[[], int], tuple[tuple[object, tuple[tuple[str, object], ...]], ...]]"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1502,
+      "end_line": 1507,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_builtins"
+      ],
+      "statement": "def _series_builtins(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1510,
+      "end_line": 1529,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_function_image"
+      ],
+      "statement": "def _series_function_image(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1532,
+      "end_line": 1566,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_function_current"
+      ],
+      "statement": "def _series_function_current(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1569,
+      "end_line": 1579,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_callback_images"
+      ],
+      "statement": "def _series_callback_images(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1582,
+      "end_line": 1587,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_callback_subjects"
+      ],
+      "statement": "def _series_callback_subjects(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1590,
+      "end_line": 1605,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_clock_links"
+      ],
+      "statement": "def _series_clock_links(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1608,
+      "end_line": 1646,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_observation_fence"
+      ],
+      "statement": "def _series_observation_fence(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1649,
+      "end_line": 1700,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_clock_origin"
+      ],
+      "statement": "def _series_clock_origin(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 1703,
+      "end_line": 1729,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_clock_current"
+      ],
+      "statement": "def _series_clock_current(...) : definition only"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 2138,
+      "end_line": 2143,
+      "AST_kind": "Assign",
+      "names": [
+        "_SERIES_OBSERVATION_SEAL"
+      ],
+      "statement": "_CONTRACT_CANDLE_STAGE, _CONTRACT_CANDLE_READ, _CONTRACT_CANDLE_PUBLISHED, _SERIES_OBSERVATION_SEAL = _make_contract_candle_ports()"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 2162,
+      "end_line": 2162,
+      "AST_kind": "Expr",
+      "names": [],
+      "statement": "_SERIES_OBSERVATION_SEAL()"
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "line": 2163,
+      "end_line": 2163,
+      "AST_kind": "Delete",
+      "names": [],
+      "statement": "del _SERIES_OBSERVATION_SEAL"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 255,
+      "end_line": 255,
+      "AST_kind": "AnnAssign",
+      "names": [
+        "_SERIES_TERMINAL_ARITY"
+      ],
+      "statement": "_SERIES_TERMINAL_ARITY: Final = 2"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1615,
+      "end_line": 1615,
+      "AST_kind": "Assign",
+      "names": [
+        "_STAGE_A_OBSERVATION_NATIVE"
+      ],
+      "statement": "_STAGE_A_OBSERVATION_NATIVE = CandleStore.series_observation"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1616,
+      "end_line": 1616,
+      "AST_kind": "Assign",
+      "names": [
+        "_STAGE_A_OBSERVATION_PUBLICATION"
+      ],
+      "statement": "_STAGE_A_OBSERVATION_PUBLICATION = CandleStore.series_observation_publication"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 1988,
+      "end_line": 2015,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_make_candle_publication_matcher"
+      ],
+      "statement": "def _make_candle_publication_matcher(...) : definition only"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 2018,
+      "end_line": 2018,
+      "AST_kind": "Assign",
+      "names": [
+        "_same_candle_publication"
+      ],
+      "statement": "_same_candle_publication = _make_candle_publication_matcher()"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 2021,
+      "end_line": 2034,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_candle_observation_utc"
+      ],
+      "statement": "def _candle_observation_utc(...) : definition only"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 2037,
+      "end_line": 2085,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_map_published_candle_observations"
+      ],
+      "statement": "def _map_published_candle_observations(...) : definition only"
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 2088,
+      "end_line": 2117,
+      "AST_kind": "FunctionDef",
+      "names": [
+        "_series_observation_times"
+      ],
+      "statement": "def _series_observation_times(...) : definition only"
+    }
+  ],
+  "effect_semantics": {
+    "CandleStore_factory": "Existing original factory now additionally captures finite read-only metadata for new stateful methods and model lookups. Private return4 only construction carries original3 ports plus seal; no cross-source writes.",
+    "EOF_seal_call": "_SERIES_OBSERVATION_SEAL() reads actual class methods/fullFn7 AFTER READ_ROLE/PUBLISHED_ROLE exist; writes ONLY its private closed observation_methods tuple and sealedFalse->True. No instance, Clock, Runtime, Source callback or network/data I/O. Used once.",
+    "EOF_delete": "del _SERIES_OBSERVATION_SEAL removes only consumed temporary; no later Name/literal dependency. Factory old3 exported role/API fixed. Private factoryarity exception explicitly inverse-proven.",
+    "Source_matcher_assignment": "_same_candle_publication = _make_candle_publication_matcher() returns a genuinely used readonly C-descriptor identity comparison closure. It does not hide a no-op/effect in assignment, mutate foreign namespaces or create issuer/registry. Pure defining class metadata read only.",
+    "Source_existing_completion": "Adds actual readonly helper/callee Fn7 images and earlier existing ClockController origin guard to its existing closed metadata before dispatch. Importing existing Memory guard is not a Memory write; no earlier ownership/root expansion.",
+    "function_definitions": "New metadata/data helpers and new owning Store methods are definitions only at import; no old method relocation. Functions called later remain original producer/reader boundaries.",
+    "not_claimed": "No scanner execution/pass, no HYG whole acceptance or cross-source type/runtime acceptance. Root scanner owner must classify actual effects from these source nodes, not a name whitelist."
+  },
+  "frozen_files_identity": {
+    "src/trader/marketdata/candle_store.py": "0901250c9a7660d8ea4917ea94f224141d44c1526dafa96deb02bae9ff267085",
+    "src/trader/admin/ctl/market_source.py": "30b2ed2108d24352c358baa57f0f8dff67c3ec0a31c8eb45e822daeb90ac458d",
+    "tests/unit/marketdata/test_candle_store_stream.py": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3",
+    "tests/unit/ctl/test_stage_a_wiring.py": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0",
+    "tests/unit/service/test_native_paper_order_records.py": "598607473dc8181fea49e2a6ea4fb584af73e88940442e3a3dada177bad05432"
+  },
+  "checks": "Read-only AST/source/hash evidence only for this packet; no product import/test/type/scanner/Git/physical edits."
+}

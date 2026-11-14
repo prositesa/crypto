@@ -1,0 +1,555 @@
+{
+  "format": "p6.market-sse-first120-unit52-source-diagnosis.v1",
+  "at_utc": "2026-11-14T14:41:40.647429+00:00",
+  "auditor": "/root/p6_sse_fixture_fix; readonly diagnosis under Root current200 claim619e349d/mainadbccd8",
+  "status": "CONCRETE_TEST_ROLE_BINDING_IDENTITY_DEFECT_MATCHES_ACTUAL_GUARD_SITE; NO_SOURCE_FIX_OR_RUNTIME_PROBE",
+  "frozen_identity": {
+    "head": "21ef142bdbc4403ba51702fe0c3f59ed7d1e7906",
+    "tree": "13899bb0de25f15830aefd5664abf3c1f5fe7282",
+    "tracked_count": 2545,
+    "checkpoint_sha256": "72ec03138c07e9824c79b75d82b9ae81642f74371b09d692131ba22bd75b266f",
+    "source9": {
+      "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+      "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+      "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+      "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+      "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+      "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+      "tests/unit/dash/test_core_market.py": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+      "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+      "tests/architecture/test_tripwires.py": "78f0625a2cb16bb56ceb442430af8205de41255c9feb2159177928c58280266c"
+    },
+    "real_fixture_inputs": {
+      "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+      "tests/unit/marketdata/support.py": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe",
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53"
+    }
+  },
+  "actual_preserved": {
+    "result_sha256": "59943dc8e4c3b074274959c5f589d04a58da3a8edb1a3581ad11ff43d872e311",
+    "label": "DIAG-P6-MARKET-SSE-FIRST120-A",
+    "exit": 1,
+    "outcomes": {
+      "failed": 67,
+      "passed": 53
+    },
+    "seconds": 61.6,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "source_before_after_exact": true,
+    "log_sha256": "8a168ff6e4057851041d403d8d31e34cb0e7c7c10ba73ca6123c1cdd05e05fb7",
+    "summary_sha256": "c90cbaae967497684a790f83187335463a12df63114cd64f14887a8c3f381718",
+    "receipt_sha256": "bbdf729d661972410df47f69c92995a1ec93fcfea7480d8e6bfbbcacd8e110cf",
+    "no_replay": true,
+    "architecture_scope": "53 actual passes and15 oldARCH failures are preserved. Root separately owns ARCH diagnosis; this artifact changes none of those dispositions."
+  },
+  "observed_actual_failure": {
+    "first_selector": "tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+    "first_log_header_line": 7,
+    "path": "native real Core/Hub fixture -> value.client.subscribe -> core.py469 original _market_sources -> core.py544 function storage/global binding refusal",
+    "all_unit52_same_guard_site": true,
+    "all_unit52_same_failure_fingerprint": [
+      "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9"
+    ],
+    "functions": 18,
+    "literal_cases": 52,
+    "per_failure_guard_trace": [
+      {
+        "header": "_ test_genuine_market_updates_keep_original_values_and_scalar_read_independent _",
+        "log_start_line": 7,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[open] _",
+        "log_start_line": 102,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[check] _",
+        "log_start_line": 212,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_open] _",
+        "log_start_line": 322,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_check] _",
+        "log_start_line": 432,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[raw_storage] _",
+        "log_start_line": 542,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-next] _",
+        "log_start_line": 652,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-subscribe] _",
+        "log_start_line": 760,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-next] _",
+        "log_start_line": 868,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-subscribe] _",
+        "log_start_line": 976,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[False] _",
+        "log_start_line": 1084,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[True] _",
+        "log_start_line": 1195,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols0] _",
+        "log_start_line": 1306,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols1] _",
+        "log_start_line": 1398,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols2] _",
+        "log_start_line": 1490,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols3] _",
+        "log_start_line": 1582,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols4] _",
+        "log_start_line": 1674,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols5] _",
+        "log_start_line": 1766,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols6] _",
+        "log_start_line": 1858,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols7] _",
+        "log_start_line": 1950,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols8] _",
+        "log_start_line": 2042,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription _",
+        "log_start_line": 2134,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[cancel_next] _",
+        "log_start_line": 2205,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[channel_close] _",
+        "log_start_line": 2301,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[parent_close] _",
+        "log_start_line": 2397,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay _",
+        "log_start_line": 2493,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id] _",
+        "log_start_line": 2572,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[version] _",
+        "log_start_line": 2701,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[sequence] _",
+        "log_start_line": 2830,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[negative_loss] _",
+        "log_start_line": 2959,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[duplicate_ack] _",
+        "log_start_line": 3088,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[oversize] _",
+        "log_start_line": 3217,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_header] _",
+        "log_start_line": 3346,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_body] _",
+        "log_start_line": 3475,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "____ test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap ____",
+        "log_start_line": 3604,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[alias] _",
+        "log_start_line": 3710,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[same_object_code] _",
+        "log_start_line": 3804,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[reply_validator] _",
+        "log_start_line": 3898,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[instance] _",
+        "log_start_line": 3992,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[class] _",
+        "log_start_line": 4097,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[same_object_code] _",
+        "log_start_line": 4202,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_real_ack_is_required_once_before_any_stream_update_is_consumed[request_id] _",
+        "log_start_line": 4307,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_real_ack_is_required_once_before_any_stream_update_is_consumed[version] _",
+        "log_start_line": 4417,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "__ test_real_ack_is_required_once_before_any_stream_update_is_consumed[error] __",
+        "log_start_line": 4527,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_real_ack_is_required_once_before_any_stream_update_is_consumed[partial] _",
+        "log_start_line": 4637,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "___ test_real_ack_is_required_once_before_any_stream_update_is_consumed[eof] ___",
+        "log_start_line": 4747,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup _",
+        "log_start_line": 4857,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable _",
+        "log_start_line": 4958,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds _",
+        "log_start_line": 5045,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt _",
+        "log_start_line": 5144,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[sequence_repeat] _",
+        "log_start_line": 5263,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      },
+      {
+        "header": "_ test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[loss_decrease] _",
+        "log_start_line": 5369,
+        "core544_refusal": true,
+        "earlier_entry469": true
+      }
+    ],
+    "negative_controls_dominated": "All52 stop at the shared healthy baseline before their later intended endpoint, malformed frame, lifetime, cleanup or negative symbol effects. Those later assertions have no execution credit."
+  },
+  "source_trace": [
+    {
+      "path": "tests/unit/dash/test_core_market.py37-45",
+      "step": "Capture exact original native/cleanup tables and guard/factory before portal_case edits role DATA; retain actual os.geteuid function. No copied production class/function supplied."
+    },
+    {
+      "path": "tests/unit/dash/test_core.py89-97",
+      "step": "The original portal_case calls actual os.geteuid ONCE and stores that returned integer object A in its local uid. It assigns the same A directly to core._CORE_UID and core._PORTAL_UID, changes server finite role DATA, starts the genuine Core socket and yields the original client."
+    },
+    {
+      "path": "tests/unit/dash/test_core_market.py191-194",
+      "step": "Market rig uses original Hub and portal_case, then enters _role_companion synchronously before yielding to the protected consumer. No stream positive source is a FakePublicHub or direct EventBroker publication."
+    },
+    {
+      "path": "tests/unit/dash/test_core_market.py88-97",
+      "step": "_role_companion calls retained real os.geteuid AGAIN, obtaining B; it captures actual current role objects in roles at90 but only checks type/numeric value==B at91. Those captured A role identities are not passed to the row derivation."
+    },
+    {
+      "path": "tests/unit/dash/test_core_market.py51-63",
+      "step": "_role_rows verifies old finite role literals1001/1002 and then writes the newly read B into every matching binding tuple at59. It derives by equal numeric role value rather than borrowing each exact current fixture-installed core binding object."
+    },
+    {
+      "path": "tests/unit/dash/test_core_market.py98-121",
+      "step": "The native_rows tuple, cleanup_rows selected from it, NativeGuard, CleanupGuard and CloseFactory table joins use their exact newly derived tuple/guard objects. These five table references are consistently paired in the helper; they are excluded from inner native row globals at core1099-1106 and separately guarded. The concrete mismatched inputs are the two role binding values, not an unhandled arbitrary table rebind."
+    },
+    {
+      "path": "src/trader_dash/core.py460-469,524-544",
+      "step": "subscribe authenticates original guard/code/globals/table before invoking it; actual trace reaches inside. Class/MRO dictionary checks finish before the observed544 raise. The inner function row condition compares each current namespace value with is identity. Numeric equality of A and B does not satisfy this contract."
+    },
+    {
+      "path": "src/trader_dash/core.py1091-1144",
+      "step": "Role-bearing retained native rows are _directory/_CORE_UID, _peer/_CORE_UID, _Endpoint.open/_CORE_UID, _Endpoint.check/_PORTAL_UID, _MarketChannel._current/_PORTAL_UID. _directory is the earliest role-bearing row in the declaring tuple; all its original code/globals/closure and other fixture-consumed bindings are held by this source."
+    }
+  ],
+  "source_field_delta": {
+    "scope": "Exactly two selected module role fields, five retained function-binding occurrences; all other source fields/table input bodies remain original.",
+    "fields": [
+      {
+        "function": "_directory",
+        "producer_line": 109,
+        "table_order_before_other_role_rows": true,
+        "binding": "_CORE_UID",
+        "original_before_ROLE_DATA_numeric": 1001,
+        "required_role_object": "A = core._CORE_UID installed by portal_case93",
+        "currently_derived_object": "B = separate _NATIVE_GETEUID() return in _role_companion88"
+      },
+      {
+        "function": "_peer",
+        "producer_line": 199,
+        "binding": "_CORE_UID",
+        "original_before_ROLE_DATA_numeric": 1001,
+        "required_role_object": "same actual core._CORE_UID binding A",
+        "currently_derived_object": "B"
+      },
+      {
+        "function": "_Endpoint.open",
+        "producer_line": 125,
+        "binding": "_CORE_UID",
+        "original_before_ROLE_DATA_numeric": 1001,
+        "required_role_object": "same actual core._CORE_UID binding A",
+        "currently_derived_object": "B"
+      },
+      {
+        "function": "_Endpoint.check",
+        "producer_line": 159,
+        "binding": "_PORTAL_UID",
+        "original_before_ROLE_DATA_numeric": 1002,
+        "required_role_object": "A = core._PORTAL_UID installed by portal_case94",
+        "currently_derived_object": "B"
+      },
+      {
+        "function": "_MarketChannel._current",
+        "producer_line": 814,
+        "binding": "_PORTAL_UID",
+        "original_before_ROLE_DATA_numeric": 1002,
+        "required_role_object": "same actual core._PORTAL_UID binding A",
+        "currently_derived_object": "B"
+      }
+    ],
+    "identity_relation": "portal_case role objectA and companion separate syscall resultB are equal numeric ordinary native UID1000, but are independently returned integers. The fixture checks == while the actual finite capsule checks is. It must never depend on integer object reuse/caching.",
+    "observation_boundary": "The saved log does not print the function row locals or object ids, so A/B runtime id values were NOT directly observed by this audit. The precise role identity defect is proved by the source mutation graph and is the bounded explanation matching the actual544 site; it is not a new measured dynamic probe or proof that every other runtime binding was inspected."
+  },
+  "minimal_repair_proposal": {
+    "before_edit": "Root must publish new exact test1/HF claim with frozen37d2 before any fix; this diagnosis grants no source lease.",
+    "only_source_file": "tests/unit/dash/test_core_market.py",
+    "only_helpers": "_role_rows and, if needed to pass its existing captured roles, _role_companion. Keep all18 test bodies/helpers outside this finite companion, IDs, payloads, callbacks, deadlines, cleanup debt and assertions byte/AST held.",
+    "algorithm": "After portal_case installs its two test role expectations, capture those EXACT core._CORE_UID and core._PORTAL_UID objects synchronously before the first protected consumer/await. Keep the genuine retained syscall only for type/numeric UID comparison; do not use its new returned integer as a capsule binding. Keep each original role1001/1002 before-value check, and replace only those two named binding values with their corresponding captured actual installed role objects. Derive cleanup/native/guard/factory tuple joins through the existing exact identity mapping, holding every code/globals/closure/contents and other bindings.",
+    "causal_preflight": "Before companion yield, assert every derived _CORE_UID/_PORTAL_UID binding is the exact captured current core namespace value, and no other row field changed. Verify exact original tables/guard/factory and role namespace restoration after the same original context exits. This is a test DATA companion, not native Core1001/Portal1002 proof.",
+    "forbidden": "No product source6/grant/architecture patch, numeric-equality relaxation in _market_sources, broad current-globals recapture, dynamic source callback replacement, os.geteuid patch/fake native UID, fake healthy row/frame/owner, timeout change or discarded old assertion.",
+    "source6_held": {
+      "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+      "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+      "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+      "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+      "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+      "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef"
+    },
+    "after_fix_checks": "Meaningful AST/literal-parameter/whole-source inverse + original static1 on the changed test file, independent bounded helper review and current original gate/input qualification under Root. No passing53 replay. First actual genuine native-UIDDATA positive selector may run alone to verify the repaired companion, then only remaining17functions51cases on the same frozen inputs; retain separate real receipts, no fabricated single whole52 receipt. Alternatively one exact failed52 run is authorized by the previous actualRED, after Root qualification/window.",
+    "acceptance": "A fixture repair candidate does not close unit runtime, native peer roles, HTTP/SSE, full market payload, whole gates or phase6."
+  },
+  "exact_failed_unit52_selectors": [
+    "tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+    "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[open]",
+    "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[check]",
+    "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_open]",
+    "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_check]",
+    "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[raw_storage]",
+    "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-next]",
+    "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-subscribe]",
+    "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-next]",
+    "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-subscribe]",
+    "tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[False]",
+    "tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[True]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols0]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols1]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols2]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols3]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols4]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols5]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols6]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols7]",
+    "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols8]",
+    "tests/unit/dash/test_core_market.py::test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+    "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[cancel_next]",
+    "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[channel_close]",
+    "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[parent_close]",
+    "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[version]",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[sequence]",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[negative_loss]",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[duplicate_ack]",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[oversize]",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_header]",
+    "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_body]",
+    "tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+    "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[alias]",
+    "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[same_object_code]",
+    "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[reply_validator]",
+    "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[instance]",
+    "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[class]",
+    "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[same_object_code]",
+    "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[request_id]",
+    "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[version]",
+    "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[error]",
+    "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[partial]",
+    "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[eof]",
+    "tests/unit/dash/test_core_market.py::test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+    "tests/unit/dash/test_core_market.py::test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+    "tests/unit/dash/test_core_market.py::test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+    "tests/unit/dash/test_core_market.py::test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+    "tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[sequence_repeat]",
+    "tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[loss_decrease]"
+  ],
+  "failed_unit52_plain_functions_and_case_counts": {
+    "test_genuine_market_updates_keep_original_values_and_scalar_read_independent": 1,
+    "test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open": 5,
+    "test_unrelated_business_source_refusal_cannot_skip_original_native_retirement": 4,
+    "test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires": 2,
+    "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel": 9,
+    "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription": 1,
+    "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription": 3,
+    "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay": 1,
+    "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration": 8,
+    "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap": 1,
+    "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream": 3,
+    "test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources": 3,
+    "test_real_ack_is_required_once_before_any_stream_update_is_consumed": 5,
+    "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup": 1,
+    "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable": 1,
+    "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds": 1,
+    "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt": 1,
+    "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss": 2
+  },
+  "not_touched_or_executed": {
+    "source_Git_HANDOFF_tools": true,
+    "product_test_imports_static_reruns_pytest_Docker_SSH_DB_native": true,
+    "NativeRootaudit4122_not_repeated": true,
+    "architecture15_owner_preserved": true
+  },
+  "next": "Root claim the narrow actual-role-object test companion repair; preserve53passes/67RED and all first-run logs; no source fix started by this audit."
+}

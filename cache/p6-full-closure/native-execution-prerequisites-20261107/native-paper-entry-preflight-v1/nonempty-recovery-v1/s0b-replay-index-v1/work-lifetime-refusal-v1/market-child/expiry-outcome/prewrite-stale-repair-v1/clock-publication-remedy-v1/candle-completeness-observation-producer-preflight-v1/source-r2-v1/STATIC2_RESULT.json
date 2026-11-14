@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-14T15:04:08.008938+00:00",
+  "scope": "configured Source2 AST/compile/Ruff/format only; no product imports/execution/type/test/runtime",
+  "rows": [
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "before_format_sha256": "6f742db88ab372b7b7391718a555019409447de86a1eb2c911b4b4a411b11c35",
+      "sha256": "c397a9fa6dfbe1b5419fa87d4299f941d7c58ff0fe3e24852ff85bf76913d619",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (121 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3722:101\n     |\n3720 |                         )\n3721 |                     )\n3722 |                     for attribute, function, code, home, closure, contents, defaults, keywords in completeness_properties\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^\n3723 |                 )\n3724 |             )\n     |\n\nline-too-long: Line too long (122 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3739:101\n     |\n3737 |                         )\n3738 |                     )\n3739 |                     for owner, name, function, code, home, closure, contents, defaults, keywords in completeness_functions\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^\n3740 |                 )\n3741 |             )\n     |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "before_format_sha256": "6f742db88ab372b7b7391718a555019409447de86a1eb2c911b4b4a411b11c35",
+      "sha256": "c397a9fa6dfbe1b5419fa87d4299f941d7c58ff0fe3e24852ff85bf76913d619",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "before_format_sha256": "c2f00e56e7dc0aedd1efa43e6108fa54de733a8c057d6c3f4dbcce9624b4117a",
+      "sha256": "80e6ea70c629c9da506e0fe0af50b723ab8dbe8cb215ab72fc174d093b620607",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "before_format_sha256": "c2f00e56e7dc0aedd1efa43e6108fa54de733a8c057d6c3f4dbcce9624b4117a",
+      "sha256": "80e6ea70c629c9da506e0fe0af50b723ab8dbe8cb215ab72fc174d093b620607",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pass": false
+}

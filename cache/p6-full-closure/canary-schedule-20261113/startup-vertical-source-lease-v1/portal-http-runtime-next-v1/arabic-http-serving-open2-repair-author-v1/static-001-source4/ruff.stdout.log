@@ -1,0 +1,95 @@
+line-too-long: Line too long (393 > 100)
+    --> tests\architecture\test_tripwires.py:6011:101
+     |
+6009 | …
+6010 | …
+6011 | …_globals__ is not namespace or any(namespace.get(…e__ is not closure):\n    raise held_error",
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6012 | …
+6013 | …
+     |
+
+line-too-long: Line too long (785 > 100)
+    --> tests\architecture\test_tripwires.py:6016:101
+     |
+6014 | …
+6015 | …
+6016 | …ell.cell_contents for cell in definition.function…_wrapped__"), _HTTP_STATIC_ERROR_CURRENT))',
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6017 | …
+6018 | …
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_tripwires.py:6175:101
+     |
+6173 |         '    await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, status))\n'
+6174 |         "else:\n"
+6175 |         '    await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, status))',
+     |                                                                                                     ^^^^
+6176 |     )
+6177 |     failed = _portal_core_function(http, "_request_failed")
+     |
+
+line-too-long: Line too long (131 > 100)
+    --> tests\architecture\test_tripwires.py:6219:101
+     |
+6217 |         "_NATIVE_ERROR_NEW is not RuntimeError.__new__",
+6218 |         "_NATIVE_ERROR_INIT is not BaseException.__init__",
+6219 |         'type.__getattribute__(CustodyHeldError, "__mro__") != (CustodyHeldError, RuntimeError, Exception, BaseException, object)',
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6220 |         'any(name in type.__getattribute__(CustodyHeldError, "__dict__") for name in ("__new__", "__init__"))',
+6221 |     ]:
+     |
+
+line-too-long: Line too long (111 > 100)
+    --> tests\architecture\test_tripwires.py:6220:101
+     |
+6218 |         "_NATIVE_ERROR_INIT is not BaseException.__init__",
+6219 |         'type.__getattribute__(CustodyHeldError, "__mro__") != (CustodyHeldError, RuntimeError, Exception, BaseException, object)',
+6220 |         'any(name in type.__getattribute__(CustodyHeldError, "__dict__") for name in ("__new__", "__init__"))',
+     |                                                                                                     ^^^^^^^^^^^
+6221 |     ]:
+6222 |         assert any(
+     |
+
+undefined-name: Undefined name `_HTTP4_DONOR_CALLS`
+   --> tests\unit\dash\test_http_static.py:510:5
+    |
+509 | def header_code_donor(kind: policy.ResponseKind) -> tuple[tuple[str, str], ...]:
+510 |     _HTTP4_DONOR_CALLS.append("header-code")
+    |     ^^^^^^^^^^^^^^^^^^
+511 |     return _HTTP4_DONOR_HEADERS[kind]
+    |
+
+undefined-name: Undefined name `_HTTP4_DONOR_HEADERS`
+   --> tests\unit\dash\test_http_static.py:511:12
+    |
+509 | def header_code_donor(kind: policy.ResponseKind) -> tuple[tuple[str, str], ...]:
+510 |     _HTTP4_DONOR_CALLS.append("header-code")
+511 |     return _HTTP4_DONOR_HEADERS[kind]
+    |            ^^^^^^^^^^^^^^^^^^^^
+
+too-many-statements: Too many statements (62 > 50)
+   --> tests\unit\dash\test_http_static.py:643:5
+    |
+641 | @pytest.mark.parametrize("placement", ["pre-entry", "body", "send"])
+642 | @pytest.mark.parametrize("body_primary", [False, True])
+643 | def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+644 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
+645 | ) -> None:
+    |
+
+too-many-statements: Too many statements (60 > 50)
+   --> tests\unit\dash\test_http_static.py:646:15
+    |
+644 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
+645 | ) -> None:
+646 |     async def run() -> None:
+    |               ^^^
+647 |         async with reads.http_data(tmp_path, monkeypatch) as value:
+648 |             runtime = resource_runtime(value)
+    |
+
+Found 9 errors.

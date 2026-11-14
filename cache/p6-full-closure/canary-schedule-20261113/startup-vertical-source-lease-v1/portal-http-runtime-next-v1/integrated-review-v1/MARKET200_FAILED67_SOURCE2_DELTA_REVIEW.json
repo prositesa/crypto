@@ -1,0 +1,432 @@
+{
+  "format": "p6.market200-failed67-test2-independent-delta-source-review.v1",
+  "at_utc": "2026-11-14T15:09:56.814909+00:00",
+  "reviewer": "/root/p6_disable_role_review; nonauthor of reviewed helper2 and literal3 repair",
+  "status": "C0_TEST2_DELTA_SOURCE_ONLY_RUNTIME67_OPEN",
+  "findings": [],
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-failed67-source2-repair-author-v1\\checkpoint-001-final-source2\\CHECKPOINT.json",
+    "checkpoint_sha256": "a7210baac24194a2f31861d76e796a50a163fe0a472ed31b65a4d2c8ecc83d69",
+    "Root_beforeclaim_sha256": "843e4175a4351a59ae9788b436ffbb8077b64ea7a5f8d3976d5878caf179a659",
+    "authorclaim_sha256": "e475ea6e6d0eba2cbf88f2b2f02ae736660969e18a04d05e42609fd8962819bd",
+    "source_proof_sha256": "0192bb281a7ac78837219eaf5245966555a00a836d5fa6a4b978be56199ccace",
+    "edit_proof_sha256": "e53d083c14e86d5d4173697c9283bcbcdc521fd91c15142a640c318b1de79845",
+    "static_sha256": "c6bbb0d2d728a007f1e1456cfaf41a3a653340b9c9e081722e223020746b2007",
+    "census_sha256": "ea7e233c2a653f32d1f7e8d2df9db11a7156f09cd2d4b9389191af5097b44230",
+    "selectors_sha256": "d33a1ac0329fc9d6cedda2804fe7e3cd70dd47ce268f2f665e59af6a62be09e7",
+    "failed_ids_sha256": "e973daef61da0c4e18cdf574434cc60749a5ba81b8c42b516f997df2ea7ad9f0",
+    "publication_receipt_sha256": "37bf437ece2886a16d634b1e1052cb3ec639b67d33f20a53e5f6eaaa741d02d6"
+  },
+  "publication_identity": {
+    "head": "e91e738f10288dac6ce8fc0b97e6a46f11d0f078",
+    "tree": "930c3c89362b419f3e20b28d81a19710d9170bfe",
+    "tracked_count": 2545,
+    "remote_verified": "e91e738f10288dac6ce8fc0b97e6a46f11d0f078",
+    "qualification": "Read Root/author receipt, no reviewer Git/network commands. Frozen source9 plus exact Root-published current-PG worktree source9 hashes independently held."
+  },
+  "before9": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "78f0625a2cb16bb56ceb442430af8205de41255c9feb2159177928c58280266c"
+  },
+  "after9": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742"
+  },
+  "effective6_actual_held": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "source2_inverses": {
+    "tests/unit/dash/test_core_market.py": {
+      "before_sha256": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+      "after_sha256": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+      "top_named_definitions": 32,
+      "changed_only": [
+        "_role_rows",
+        "_role_companion"
+      ],
+      "unchanged_definition_bytes_AST": 30,
+      "all_decorators_IDs_payloads_held": true,
+      "whole_module_byte_AST_inverse_exact": true,
+      "added_removed_functions": false
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before_sha256": "78f0625a2cb16bb56ceb442430af8205de41255c9feb2159177928c58280266c",
+      "after_sha256": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742",
+      "top_named_definitions": 190,
+      "changed_only": [
+        "test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+        "test_portal_disable_same_raw_method_rows_refuse_changed_consumption",
+        "test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings"
+      ],
+      "unchanged_definition_bytes_AST": 187,
+      "all_decorators_IDs_payloads_held": true,
+      "whole_module_byte_AST_inverse_exact": true,
+      "added_removed_functions": false
+    }
+  },
+  "fixture_origin_and_identity_disposition": {
+    "refs": [
+      "test_core_market.py37-45 original witnesses",
+      "original test_core.py74-116 portal_case",
+      "test_core_market.py51-64 _role_rows",
+      "test_core_market.py87-132 _role_companion",
+      "test_core_market.py191-210 genuine fixture composition",
+      "core.py537-552 retained namespace is-guard"
+    ],
+    "original_fixture_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-market-sse-failed67-current-pregate\\tests\\unit\\dash\\test_core.py",
+    "original_fixture4_hashes_held": {
+      "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+      "tests/unit/marketdata/support.py": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe",
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53"
+    },
+    "genuine_setup": "Original portal_case89 calls real os.geteuid once;93-94 install that exact returned integer object into both current Core role fields before original CoreServer/client startup/yield. Existing server UID allowlist DATA unchanged. Market helper enters synchronously after that yield, uses actual original rig.hub. No new Hub/frame/owner replacement.",
+    "exact_repair": "New local tuple captures the exact existing core._CORE_UID/core._PORTAL_UID ELEMENT objects. Existing native int/numeric-value equality checks against retained real syscall remain. Only those two named native binding fields receive matching borrowed tuple elements; the second fresh syscall integer is validation DATA only and is not stored into capsules. Original original-role1001/1002 before-value/type checks remain.",
+    "retained_graph": "Only _role_rows/_role_companion changed. Function/code/namespace/closure/cells/other bindings remain original. Existing _role_guard is byte/AST held; exact one named original-table replacement and cleanup subset identity mapping hold all five native/cleanup/guard/factory joins. No broad namespace adoption or SourceBirth/first-consumer recapture.",
+    "restoration": "New identity assertions check both installed roles before yield and after NORMAL return from original MonkeyPatch context. Existing original five table/guard/factory identity restoration checks held. Context teardown restores on exceptions; post-with assertions are normal-return assertions, with no execution/path credit claimed. Original downstream failure/restoration tests held.",
+    "no_authority_change": "Production6 and original is comparisons exact, no new int role insertion, syscall monkeypatch, privilege/UID change, weaker equality, new authority or callback. This remains ordinary tester UID1000 DATA; Core1001/Portal1002 actual native-role acceptance OPEN."
+  },
+  "actual_failure_and_cause_limits": {
+    "originalRED_sha256": "59943dc8e4c3b074274959c5f589d04a58da3a8edb1a3581ad11ff43d872e311",
+    "unit_diagnosis_sha256": "c3bf9bfc1abe441dd5675e272b77e921403a5164e2f62adb84f0b0dea2a95a25",
+    "architecture_diagnosis_sha256": "94ef5608b169c8c3f697e09debb78039259ab1b6978e4f7f6d43d2360e31b6c8",
+    "preserved": {
+      "head": "21ef142bdbc4403ba51702fe0c3f59ed7d1e7906",
+      "tree": "13899bb0de25f15830aefd5664abf3c1f5fe7282",
+      "verdict": "RED",
+      "exit": 1,
+      "outcomes": {
+        "failed": 67,
+        "passed": 53
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "included_RAW_metadata_exact": true
+    },
+    "unit_source_inference": "Original52 unit failures stop at shared _market_sources544 before intended later oracles. Source proves old helper inserted a separately returned UID integer where actual current role object identity is required. Borrowing actual installed objects removes that exact source defect. Saved trace lacks row locals/object IDs; actual differing IDs/complete dynamic causal attribution were not observed by reviewer and are not claimed.",
+    "ARCH_observed": "Original actual120 result records combined14 vs13 and original/mutated Core6 vs5. One new fourth Unix NET occurrence accounts exactly for +1. Prior original raw scanner0e364 source6 remains held; source matching rows/predicates unchanged. Later negative oracle effects were not reached in old15 and remain unverified.",
+    "after_fix": "ALL67_UNRUN; original53P67F RED retained."
+  },
+  "architecture_literal3_disposition": {
+    "exact_changes": {
+      "test_portal_disable_method_rows_and_all_original_raw_findings_are_closed": {
+        "line": 5269,
+        "old": 13,
+        "new": 14,
+        "variable": "findings",
+        "before_ast": "Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Name(id='findings', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=13)])"
+      },
+      "test_portal_disable_same_raw_method_rows_refuse_changed_consumption": {
+        "line": 5345,
+        "old": 5,
+        "new": 6,
+        "variable": "findings",
+        "before_ast": "Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Name(id='findings', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=5)])"
+      },
+      "test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings": {
+        "line": 5367,
+        "old": 5,
+        "new": 6,
+        "variable": "original",
+        "before_ast": "Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Name(id='original', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=5)])"
+      }
+    },
+    "third_operand": "len(original) exact before-mutant oracle",
+    "qualification": "Only ==14/==6/==6 literals, supported by actual old failure counts and qualified fourth call. Existing grant identities/matches/scanner/predicates/decorators and all1+8+6 payloads/IDs/order/later denial/source/cleanup oracles held. No loose count threshold/hash oracle/new grant or production change.",
+    "all_other187_defs_byte_AST_held": true
+  },
+  "unchanged_tests_and_limits": {
+    "unit_top_defs": 32,
+    "changed_helper2": 2,
+    "unchanged_top_defs_including_all18tests": 30,
+    "unit_functions": 18,
+    "unit_cases": 52,
+    "unit_payloads_decorators_IDs_deadlines_caps_cleanup_debt_foreign_zero_call_oracles": "BYTE_AST_HELD; no successful execution implied",
+    "architecture_top_defs": 190,
+    "changed_functions_literal_only": 3,
+    "unchanged_other_defs": 187,
+    "architecture_failed_cases": 15,
+    "whole_source2_byte_AST_inverses": true,
+    "other7_production6_scopegrant": "RAW_BYTE_HELD"
+  },
+  "failed_scope": {
+    "functions": 21,
+    "literal_cases": 67,
+    "unit18fn52_arch3fn15": true,
+    "IDs67_exact_original_RED": true,
+    "selector_sha256": "d33a1ac0329fc9d6cedda2804fe7e3cd70dd47ce268f2f665e59af6a62be09e7",
+    "reserved_request_absent": true,
+    "rows": [
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open",
+        "cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "placement"
+            ],
+            "literal_rows": 5
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "binding"
+            ],
+            "literal_rows": 2
+          },
+          {
+            "names": [
+              "exit_owner"
+            ],
+            "literal_rows": 2
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires",
+        "cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "body_primary"
+            ],
+            "literal_rows": 2
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+        "cases": 9,
+        "parameters": [
+          {
+            "names": [
+              "symbols"
+            ],
+            "literal_rows": 9
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "action"
+            ],
+            "literal_rows": 3
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+        "cases": 8,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 8
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_rows": 3
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "placement"
+            ],
+            "literal_rows": 3
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+        "cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 5
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+        "cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 2
+          }
+        ]
+      },
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+        "cases": 1,
+        "parameters": []
+      },
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption",
+        "cases": 8,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_rows": 8
+          }
+        ]
+      },
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings",
+        "cases": 6,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_rows": 6
+          }
+        ]
+      }
+    ],
+    "collection": "UNRUN; stdlib AST/literal source review only, no import/predicate/scanner/grant function calls."
+  },
+  "previous53_input_reuse": {
+    "actual_passes_retained": 53,
+    "new33_plus_old20": 53,
+    "passed5_AST_sha256": {
+      "test_portal_core_import_grant_cannot_admit_a_changed_native_context": "6fbe83567af05c18ccf12048490a9456ebd9c897508dd88983931ab10b51508c",
+      "test_portal_core_network_grants_are_exact_live_and_context_bounded": "a9b3efef5d9117608f31ea6ab8b300cfc24f5c54ed56b1d57d70a33d41bddee2",
+      "test_portal_market_annotation_bindings_cannot_move_into_runtime": "34b8dedc6b2df85977cbd770864f0edc2f70b57f92dcee51ed3da5a5dfbfce35",
+      "test_portal_market_fourth_channel_refuses_same_raw_mutants": "b6736eb851f0c74b2e89500c656561d61400db92042a045ee020e3c7a8e279b8",
+      "test_portal_market_fourth_owned_channel_context_is_closed": "02976b0cadfddf959c98d450d2cf06afb6a03f4229e3a81ca0200de6ff6ff9c1"
+    },
+    "passed5_byte_sha256_independently_held": {
+      "test_portal_core_import_grant_cannot_admit_a_changed_native_context": "0facc0d79399ff8947ab5cde04776b3bb3f0823d8aecf78fdc15d709146708b6",
+      "test_portal_core_network_grants_are_exact_live_and_context_bounded": "67e6d9de626f8905e94c88e231169bdcfe676c3a280b3f54923e9f531c6d73ea",
+      "test_portal_market_annotation_bindings_cannot_move_into_runtime": "4cc0db4d1b2c6624984ba05b3497bd2d1e20c607753587e76f56d6ee340d10fa",
+      "test_portal_market_fourth_channel_refuses_same_raw_mutants": "a35dbc89fc17d38203a8e147173843c9a90c47086cdf9d8d42467fc8c7971bbd",
+      "test_portal_market_fourth_owned_channel_context_is_closed": "bc7121fd80df7161036be89473c1c73054ac6dd0669fe62ca159f70f3ccdf317"
+    },
+    "qualification": "Other7 raw exact; all architecture imports/declarations/helpers/predicates and all187 other functions/decorators held. Changed3 literal comparisons reside only inside previously failed test functions with no Call references elsewhere in the module. Unit role helper local to separate unit module, not consumed by passed architecture paths. No new source-input cause to replay original53 passes.",
+    "limit": "Reused actual prior53 INPUT qualification only; no fresh120, no repaired67 runtime pass, no whole gate/native/default/full6 GREEN."
+  },
+  "prior_reviews_reused_by_held_identity_only": {
+    "architecture": "0bfa573cae3587f648e8d86b201923f41e74fa12bf3fca6fddacb2954b4ad2a9",
+    "production": "0e29cb5ba32f14f98c5f1a70a319da05bd4837e90c780942208ce24bcd21d6ff",
+    "unit_before_delta": "9cd698dbb71ae05ad3aaf9f43ee65993ee5ce076da05a3c9a4e130b59eb57570"
+  },
+  "static_receipt_reused": {
+    "sha256": "c6bbb0d2d728a007f1e1456cfaf41a3a653340b9c9e081722e223020746b2007",
+    "source2_before_after_exact": true,
+    "tool_exit": {
+      "ruff": 0,
+      "format": 0,
+      "mypy": 0
+    },
+    "AST_compile": "PASS2",
+    "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "qualification": "Author exact-source original Ruff/format/strict Mypy2 source receipts; reviewer did not rerun static tools."
+  },
+  "review_workflow_refusals": [
+    {
+      "cause": "Initial canonical tests/unit/dash/test_core.py read absent (pending branch source).",
+      "resolution": "Read exact Root-published current-PG worktree from START.json; independently matched original fixture c61d70ad and other3 input hashes. No checkout/project mapping/source edit."
+    },
+    {
+      "cause": "First review-preparation assertion treated author passed5 function digest as source byte digest; refused before any evidence write.",
+      "resolution": "Independently established those exact5 digests are ast.dump(include_attributes=False) SHA256 and verified each. Separately verified and recorded byte-equal original function/decorator source. No source edit, test rerun or oracle waiver."
+    }
+  ],
+  "remaining_debt": [
+    "Current original PG is Root-owned on e91; assignment/start receipt is running/static-only, with no test/runtime/final outcome inferred here.",
+    "Actual repaired failed67 must be measured on exact qualified source; healthy baseline, malformed/EOF/cancel/FD retirement/restoration/unknown-debt later oracles remain unrun.",
+    "Actual Core1001/Portal1002 native peer, HTTP STREAM/SSE/full payload/redaction/idle revoke/default/cohort, authoritative gates/verified merge/release/deploy/full6 remain OPEN.",
+    "Original120 53P67F RED, diagnoses and previous evidence remain unchanged historical receipts; no synthetic whole120/native/gate/full6 GREEN."
+  ],
+  "operations": "Only exact ignored evidence/frozen sources/Root-published PG source inputs/plans and stdlib AST/bytes reads; SOLE write this JSON. No product/test imports, calling predicates/scanner/grants/tests, static reruns, pytest/Docker/native/build/network/Git/HF/source/credentials/protected-bootstrap operations."
+}

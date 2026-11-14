@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-14T14:58:14.011440+00:00",
+  "scope": "Actual configured source2 Ruff/format+stdlib AST/compile only; no module execution/import or Mypy/test/runtime",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "rows": [
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "sha256": "98dda483daef90379790506d2965eae5d8195fad057d77861fd4ac5ad0d4683e",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "too-many-return-statements: Too many return statements (9 > 6)\n    --> src\\trader\\admin\\ctl\\market_source.py:2139:5\n     |\n2139 | def _read_series_completeness(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^\n2140 |     context: \"_ContractSourceContext\", key: InstrumentKey, timeframe: Timeframe\n2141 | ) -> SeriesCompleteness | None:\n     |\n\ncomplex-structure: `context` is too complex (13 > 12)\n    --> src\\trader\\admin\\ctl\\market_source.py:3637:9\n     |\n3635 |         return {name: descriptor.__get__(value, kind) for name, descriptor in slots[kind]}\n3636 |\n3637 |     def context(source: BinanceMarketSource) -> _ContractSourceContext | None:\n     |         ^^^^^^^\n3638 |         if any(\n3639 |             namespace.get(name) is not function\n     |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "sha256": "98dda483daef90379790506d2965eae5d8195fad057d77861fd4ac5ad0d4683e",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "sha256": "e5bbce7da0ab3269f2992040ae70d57023607053c50e62754b6f6031cc10aa66",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (108 > 100)\n    --> tests\\unit\\ctl\\test_stage_a_wiring.py:1349:101\n     |\n1349 | def test_original_completeness_accessor_keeps_history_time_after_real_clock_and_mark_publications() -> None:\n     |                                                                                                     ^^^^^^^^\n1350 |     world = _world()\n1351 |     before = world.repository._capture_root()\n     |\n\nline-too-long: Line too long (101 > 100)\n    --> tests\\unit\\ctl\\test_stage_a_wiring.py:1411:101\n     |\n1409 |                 assert other is not None\n1410 |                 body = other[0]\n1411 |             mutation.setattr(frame, \"observation\", (body, reading, (snapshot, corrected, published)))\n     |                                                                                                     ^\n1412 |         assert world.source.series_completeness(BTC, Timeframe.H1) is None\n1413 |         assert world.repository._capture_root() is root\n     |\n\nline-too-long: Line too long (102 > 100)\n    --> tests\\unit\\ctl\\test_stage_a_wiring.py:1424:101\n     |\n1422 |     requests = tuple(world.http.requests)\n1423 |     assert world.source.series_completeness(BTC, Timeframe.H1) is None\n1424 |     assert world.source.series_completeness(InstrumentKey(USD, \"UNTRACKEDUSDT\"), Timeframe.H1) is None\n     |                                                                                                     ^^\n1425 |     assert tuple(world.http.requests) == requests\n1426 |     assert world.repository._capture_root() is root\n     |\n\nFound 3 errors.\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "sha256": "e5bbce7da0ab3269f2992040ae70d57023607053c50e62754b6f6031cc10aa66",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pass": false
+}

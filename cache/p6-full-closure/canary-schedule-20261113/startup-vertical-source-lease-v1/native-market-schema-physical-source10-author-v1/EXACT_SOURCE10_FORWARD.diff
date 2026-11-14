@@ -1,0 +1,2053 @@
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index 4da68107fa..b2cdc6667d 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -286,6 +286,8 @@ Routes to PASS without a design change, both RV: (b) a private runtime whose `sq
+ 
+ Conventions: GL 0.5 and 1.10 (UTC `ts_utc_ns`, decimal strings, ULIDs, STRICT tables, foreign keys ON, one writer, backup API or `VACUUM INTO`). Two files: `core.db` (`synchronous=FULL`) and `market.db` (`synchronous=NORMAL`) with two table classes, REBUILDABLE and RECORDED (AR-S-14, AR-S-15); this refines GL 1.10 and D-17 ("rebuildable `market.db`") exactly as MI 12 and DP-13 do, pending Q-MI-4.
+ 
++The current S1 `market.db` baseline contains only the registered STRICT append-only migration ledger. Original Store provisioning commits its numbered metadata migration with FULL durability, then closes that provisioning lifetime before reopening the ordinary NORMAL owner. A fresh read-only snapshot of that same actual owner produces its schema fact; a getter never creates or migrates a file. This metadata is not market payload persistence: current D24 business market data stays in memory, and AR-S-14/AR-S-15 payload tables remain unfinished. An unversioned nonempty file is refused without adoption, deletion or rebuilding. Schema metadata grants no financial, LIVE, Root or readiness authority.
++
+ AR-DB-01. A state change, its `event_outbox` row and, for governance changes and order dispatch, its `audit_log` row commit in one transaction before the effect (INV-20, INV-07). The `order` row in state SENT is the write-ahead journal. Authority (the `RiskLimitSet`, `PromotionPolicy`, active set, `live_authorized` and the `sec.*` values) is read from `AuthorityState` in `core` memory at every evaluation; the rows below are durable records for restart, history and `dash`, never an input to an evaluation (SC-D09, SC-R09, adopted).
+ 
+ Exemption for safety exits (GL INV-20 and D-18, SC-D05, SC-R05, EX-R02, adopted; Q-SC-05 asks the user to confirm). A risk-reducing safety exit is never refused because `audit_log` or `core.db` cannot be written. Covered: EMERGENCY STOP and CLOSE_ALL steps, STOP LIVE cancels by id, `Guard` protective actions and emergency closes, `core --emergency` runs. Sink order (EX-15, EX-16): the `DbJournal` with `exec.journal.db_timeout_ms`, then the `EmergencyJournal` (SC 9.2: append-only JSON lines outside `core.db`, own hash chain, one fsynced record before the exchange call, the audit row embedded), which is the primary sink during an open EMERGENCY procedure and in `core --emergency`. It stands in for both the `audit_log` row and the `order` SENT row. If both durable sinks fail, a reduce-only or protective exit may use a memory-only `VolatileJournal` after a best-effort alert, a recorded exception to the durability wording of INV-07 (EX-19). `Audit` merges the journal into the chain (kind `EJ_REPLAY`, idempotent on file and `ej_seq`, EX-18) at every start before RECOVERING completes and when `NTC.AUDIT_UNWRITABLE` clears; fills, positions and protection are always re-derived from the exchange, never from the journal (INV-09). Never covered: entries, ADD, size-increasing REPLACE_ORDER, loosening MOVE_PROTECTION and every governance or class H change, which stay refused while audit is unwritable (INV-20). Residual: consumer SSDs may misreport sync (DB-10), and until merged and anchored the journal is tamper-evident only by its own chain (SC 9.2).
+@@ -296,7 +298,7 @@ AR-DB-03 Registry rules (normative; GL 4.1 single-definition rule). (1) The rows
+ 
+ | ID | Domain (M§59 item) | Tables, `core.db` unless noted | Entities and owner section |
+ |---|---|---|---|
+-| AR-S-11 | Settings and system state (users/settings; single user) | `config` [A], `config_current` [V], `phase_gate` [A], `schema_migrations` [A] (per-file in `core.db` and `paper.db`), `system_state_log` [A], `ntc_window` [A] | `config`: one row per key version, class-tagged, audited first (DP 6); class A keys such as `universe.active_set` (MI-D12) are rows here, while `risk_limit_set` and `promotion_policy` have their own [A] tables (AR-S-19, AR-S-20). `system_state_log`: states, ceiling, AAL. `ntc_window`: activation intervals of `NTC.*`, the source of `quality_flags` (LR 2) and of incident gates (DP 8.2). `phase_gate`: AR-P-00 results |
++| AR-S-11 | Settings and system state (users/settings; single user) | `config` [A], `config_current` [V], `phase_gate` [A], `schema_migrations` [A] (per-file in `core.db`, `paper.db` and `market.db`), `system_state_log` [A], `ntc_window` [A] | `config`: one row per key version, class-tagged, audited first (DP 6); class A keys such as `universe.active_set` (MI-D12) are rows here, while `risk_limit_set` and `promotion_policy` have their own [A] tables (AR-S-19, AR-S-20). `system_state_log`: states, ceiling, AAL. `ntc_window`: activation intervals of `NTC.*`, the source of `quality_flags` (LR 2) and of incident gates (DP 8.2). `phase_gate`: AR-P-00 results |
+ | AR-S-12 | Providers, episodes | `provider_registry` [M], `prov_state_log` [A], `prov_episode` [A], `prov_route_log` [A], `prov_budget_ledger` [A], `tool_call_log` [A] | AP 5, 9.2, 11 and PRV-13 (provider and model entries, probe results, `terms_checked_at`); TOOLS (`tcl_` rows with argument and result hashes, reconciled by `Gateway` against the CLI stream) |
+ | AR-S-13 | AI decisions, evidence | `cycle` [M], `advisor_output` [A], `ai_decision_log` [A], `watch` [M], `evidence_pack` [A] | `ai_decision_log` is the M§63 decision log (AG-12), written before the intent exists (INV-20); `evidence_pack`: immutable, hashed, the facts a decision saw |
+ | AR-S-14 | Raw market series, `market.db` REBUILDABLE | `candle` [M] (kind TRADE, MARK, INDEX, PREMIUM), `funding_rate` [M], `open_interest` [M] | MI 3.2, 5.1: refilled from REST and `data.binance.vision` dumps; mutable because a REST bar replaces a mismatching stream bar (MI-Q05) |
+diff --git a/src/trader/store/market_schema.py b/src/trader/store/market_schema.py
+new file mode 100644
+index 0000000000..f940e29fac
+--- /dev/null
++++ b/src/trader/store/market_schema.py
+@@ -0,0 +1,515 @@
++"""Finite nonfinancial S1 owner of actual market schema metadata.
++
++Only explicit startup provisions through the original FULL Store. Its complete
++provisioning Store retires before a new NORMAL writer lifetime begins. Reads use
++fresh original read-only Store snapshots, never a cached fact or migration side
++effect. A cancellation/failure poisons this owner; physical retirement is joined
++before close succeeds. This module supplies no Root, financial or LIVE authority.
++"""
++
++from __future__ import annotations
++
++from concurrent.futures import Future, ThreadPoolExecutor
++from threading import Event, Lock, RLock, get_ident
++from typing import TYPE_CHECKING, Self
++
++from trader.store import Store
++from trader.store.database_file import DatabaseFile, resolve_database_file
++from trader.store.grade import SqliteGrade
++from trader.store.migrate import (
++    SchemaFact,
++    SchemaKind,
++    migrate,
++    migration,
++    observe_schema,
++    statements,
++)
++from trader.store.settings import DatabaseSettings, SynchronousMode
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from types import TracebackType
++
++    from trader.store.connection import ReaderConnection, WriterConnection
++    from trader_domain.clock import Clock
++
++
++class MarketSchemaError(ValueError):
++    """Closed metadata/lifetime refusals; never financial admission."""
++
++
++class _Failures:
++    """Keep the actual first cause through finite independent owned cleanup."""
++
++    def __init__(self) -> None:
++        self.primary: BaseException | None = None
++
++    def record(self, phase: str, error: BaseException) -> None:
++        if self.primary is None:
++            self.primary = error
++        vars(self.primary).setdefault("market_primary_phase", phase)
++        if error is not self.primary:
++            self.primary.add_note("market secondary cleanup failure: " + phase)
++            previous = vars(self.primary).get("market_secondary_errors", ())
++            if type(previous) is not tuple:
++                previous = ()
++            vars(self.primary)["market_secondary_errors"] = (*previous, (phase, error))
++
++    def capture(self, phase: str) -> _Capture:
++        return _Capture(self, phase)
++
++    def finish(self) -> None:
++        if self.primary is not None:
++            raise self.primary
++
++
++class _Capture:
++    """A private exception scope, not an operation callback or admission port."""
++
++    def __init__(self, failures: _Failures, phase: str) -> None:
++        self.failures, self.phase = failures, phase
++        self.error: BaseException | None = None
++
++    def __enter__(self) -> Self:
++        return self
++
++    def __exit__(
++        self,
++        kind: type[BaseException] | None,
++        error: BaseException | None,
++        traceback: TracebackType | None,
++    ) -> bool:
++        del kind, traceback
++        if error is not None:
++            self.error = error
++            self.failures.record(self.phase, error)
++        return error is not None
++
++
++def validate_market_settings(value: DatabaseSettings) -> DatabaseSettings:
++    if (
++        type(value) is not DatabaseSettings
++        or set(vars(value)) != set(DatabaseSettings.model_fields)
++        or value.__pydantic_extra__
++        or value.__pydantic_private__
++        or not value.model_fields_set <= DatabaseSettings.model_fields.keys()
++    ):
++        raise MarketSchemaError("MARKET_DATABASE_SETTINGS_REQUIRED")
++    checked = DatabaseSettings.model_validate(dict(vars(value)), strict=True)
++    if checked.path.name != "market.db" or checked.synchronous is not SynchronousMode.NORMAL:
++        raise MarketSchemaError("MARKET_NORMAL_DATABASE_REQUIRED")
++    return checked
++
++
++def _schema_key(fact: SchemaFact) -> tuple[str, int, str, str, str]:
++    return (
++        fact.database_name,
++        fact.version,
++        fact.migration_name,
++        fact.checksum,
++        fact.schema_sha256,
++    )
++
++
++def _metadata_layout(handle: ReaderConnection | WriterConnection) -> None:
++    """Require actual current DDL to match the registered metadata-only script exactly."""
++    ddl = statements(migration(SchemaKind.MARKET).text)
++    names = (
++        ("table", "schema_migrations"),
++        ("trigger", "schema_migrations_no_delete"),
++        ("trigger", "schema_migrations_no_update"),
++    )
++    if len(ddl) != len(names):
++        raise MarketSchemaError("MARKET_REGISTERED_LAYOUT_UNSUPPORTED")
++    expected = [
++        (kind, name, "schema_migrations", sql[sql.index("CREATE ") :].removesuffix(";"))
++        for (kind, name), sql in zip(names, ddl, strict=True)
++    ]
++    actual = handle.query(
++        "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT L"
++        "IKE 'sqlite_%' ORDER BY type,name"
++    )
++    if actual != expected:
++        raise MarketSchemaError("MARKET_METADATA_LAYOUT_REFUSED")
++
++
++class MarketSchemaOwner:
++    """One original Store worker, exact market file and nonrenewed per-call budget."""
++
++    def __init__(self, settings: DatabaseSettings, clock: Clock, *, wait_timeout_ms: int) -> None:
++        if type(wait_timeout_ms) is not int or wait_timeout_ms <= 0:
++            raise MarketSchemaError("MARKET_WAIT_BUDGET_REQUIRED")
++        self.settings = validate_market_settings(settings)
++        self.clock = clock
++        self._original = self.settings, clock, wait_timeout_ms
++        self._state, self._close_lock = RLock(), Lock()
++        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="market-schema")
++        self._owner: int | None = None
++        self._closed = self._failed = self._started = self._retired = False
++        self._cancelled = Event()
++        self._active_cancel: Event | None = None
++        self._active: Future[SchemaFact] | None = None
++        self._close_future: Future[None] | None = None
++        self._close_submission_attempted = False
++        self._close_submission_error: BaseException | None = None
++        self._shutdown_attempted = False
++        self._shutdown_error: BaseException | None = None
++        self._provision: Store | None = None
++        self._provision_writer: WriterConnection | None = None
++        self._store: Store | None = None
++        self._writer: WriterConnection | None = None
++        self._reader_store: Store | None = None
++        self._reader: ReaderConnection | None = None
++        self._database: DatabaseFile | None = None
++        self._schema: SchemaFact | None = None
++        self._cleanup_debt: list[
++            tuple[str, Store, ReaderConnection | WriterConnection | None, BaseException]
++        ] = []
++
++    @property
++    def closed(self) -> bool:
++        """True only after actual owned jobs, stores and executor retirement succeeded."""
++        with self._state:
++            return self._retired
++
++    def _thread(self) -> None:
++        current = get_ident()
++        if self._owner is None:
++            self._owner = current
++        if self._owner != current:
++            raise MarketSchemaError("MARKET_WORKER_OWNER_CHANGED")
++
++    def _check(self, cancelled: Event, deadline: int, previous: int) -> int:
++        settings, clock, _budget = self._original
++        now = clock.monotonic_ns()
++        with self._state:
++            refused = (
++                self._closed
++                or self._failed
++                or self._cancelled.is_set()
++                or cancelled.is_set()
++                or self._active_cancel is not cancelled
++                or self.settings is not settings
++                or self.clock is not clock
++            )
++        if refused or type(now) is not int or now < previous or now < 0 or now >= deadline:
++            raise TimeoutError("MARKET_SCHEMA_JOB_EXPIRED")
++        return now
++
++    def _work(self, operation: str, cancelled: Event, deadline: int, admitted: int) -> SchemaFact:
++        self._thread()
++        last = admitted
++
++        def check() -> None:
++            nonlocal last
++            last = self._check(cancelled, deadline, last)
++
++        check()
++        if operation == "open":
++            result = self._open(check)
++        elif operation == "observe":
++            result = self._observe(check)
++        else:
++            raise MarketSchemaError("MARKET_OPERATION_REFUSED")
++        check()
++        return result
++
++    def _call(self, operation: str) -> SchemaFact:
++        settings, clock, budget = self._original
++        with self._state:
++            if self._closed or self._failed:
++                raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
++            self._reconcile_completed()
++            if self.settings is not settings or self.clock is not clock:
++                raise MarketSchemaError("MARKET_OWNER_CHANGED")
++            admitted = clock.monotonic_ns()
++            if type(admitted) is not int or admitted < 0:
++                raise MarketSchemaError("MARKET_CLOCK_REFUSED")
++            deadline = admitted + budget * NS_PER_MS
++            cancelled = Event()
++            self._active_cancel = cancelled
++            failures = _Failures()
++            future: Future[SchemaFact] | None = None
++            with failures.capture("job submission"):
++                future = self._executor.submit(self._work, operation, cancelled, deadline, admitted)
++                self._active = future
++            if failures.primary is not None:
++                self._active_cancel = None
++                self._failed = True
++                failures.finish()
++            if future is None:
++                self._active_cancel = None
++                self._failed = True
++                raise MarketSchemaError("MARKET_SUBMISSION_UNCONFIRMED")
++
++        def finished(done: Future[SchemaFact]) -> None:
++            with self._state:
++                if self._active is done and self._active_cancel is cancelled:
++                    if done.cancelled() or done.exception() is not None:
++                        self._failed = True
++                        cancelled.set()
++                    self._active = None
++                    self._active_cancel = None
++
++        future.add_done_callback(finished)
++        result: SchemaFact | None = None
++        with failures.capture("job result"):
++            result = future.result(timeout=budget / 1000)
++            now = clock.monotonic_ns()
++            refused = not self._result_current(settings, clock)
++        if failures.primary is not None:
++            cancelled.set()
++            with self._state:
++                self._failed = True
++            failures.finish()
++        if (
++            refused
++            or type(now) is not int
++            or now < admitted
++            or now >= deadline
++            or type(result) is not SchemaFact
++        ):
++            cancelled.set()
++            with self._state:
++                self._failed = True
++            raise TimeoutError("MARKET_SCHEMA_RESULT_REVOKED")
++        return result
++
++    def _reconcile_completed(self) -> None:
++        """Actual FINISHED work retires admission even if its original callback is delayed."""
++        cancelled = self._active_cancel
++        if cancelled is None:
++            return
++        previous = self._active
++        if previous is None or not previous.done():
++            raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
++        if previous.cancelled():
++            self._failed = True
++            cancelled.set()
++            raise MarketSchemaError("MARKET_SCHEMA_JOB_CANCELLED")
++        error = previous.exception()
++        self._active = None
++        self._active_cancel = None
++        if error is not None:
++            self._failed = True
++            cancelled.set()
++            raise error
++
++    def _result_current(self, settings: DatabaseSettings, clock: Clock) -> bool:
++        # Re-read mutable lifetime under its lock after the actual future wait.
++        with self._state:
++            return (
++                not self._closed
++                and not self._failed
++                and not self._cancelled.is_set()
++                and self.settings is settings
++                and self.clock is clock
++            )
++
++    def open(self, *, wait_for_dead_holder: bool) -> SchemaFact:
++        if wait_for_dead_holder is not True:
++            raise MarketSchemaError("MARKET_RECOVERY_WAIT_REQUIRED")
++        with self._state:
++            if self._closed or self._failed:
++                raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
++            if self._started:
++                operation = "observe"
++            else:
++                self._started = True
++                operation = "open"
++        return self._call(operation)
++
++    def schema_fact(self) -> SchemaFact | None:
++        with self._state:
++            if self._closed or self._failed or self._schema is None:
++                return None
++        return self._call("observe")
++
++    def _close_store(
++        self,
++        phase: str,
++        store: Store,
++        handle: ReaderConnection | WriterConnection | None,
++        failures: _Failures,
++    ) -> None:
++        attempt = failures.capture(phase)
++        with attempt:
++            store.close()
++        if attempt.error is not None:
++            self._cleanup_debt.append((phase, store, handle, attempt.error))
++
++    def _provision_close(self) -> None:
++        store, writer = self._provision, self._provision_writer
++        self._provision, self._provision_writer = None, None
++        if store is None:
++            raise MarketSchemaError("MARKET_PROVISION_OWNER_UNAVAILABLE")
++        failures = _Failures()
++        self._close_store("FULL provisioning store", store, writer, failures)
++        failures.finish()
++
++    def _open(self, check: Callable[[], None]) -> SchemaFact:
++        check()
++        normal = self.settings
++        full = DatabaseSettings(
++            path=normal.path,
++            synchronous=SynchronousMode.FULL,
++            busy_timeout_ms=normal.busy_timeout_ms,
++            wal_autocheckpoint_pages=normal.wal_autocheckpoint_pages,
++        )
++        self._provision = Store(self.clock)
++        writer = self._provision.open_writer(full, wait_for_dead_holder=True)
++        self._provision_writer = writer
++        check()
++        schema = migrate(writer, self.clock)
++        _metadata_layout(writer)
++        check()
++        database = resolve_database_file(normal.path, create=False)
++        if database.problems() or writer.file_problems() or not writer.lock_still_held():
++            raise MarketSchemaError("MARKET_PROVISION_FILE_CHANGED")
++        self._database = database
++        self._provision_close()
++        check()
++        if database.problems():
++            raise MarketSchemaError("MARKET_REOPEN_IDENTITY_CHANGED")
++        self._store = Store(self.clock)
++        self._writer = self._store.open_writer(normal, wait_for_dead_holder=True)
++        check()
++        self._normal_check()
++        observed = self._read_fact(schema, check)
++        check()
++        self._schema = observed
++        return observed
++
++    def _normal_check(self) -> None:
++        store, writer, database = self._store, self._writer, self._database
++        if store is None or writer is None or database is None or store.closed or writer.closed:
++            raise MarketSchemaError("MARKET_NATIVE_OWNER_UNAVAILABLE")
++        if (
++            writer.settings.synchronous is not SynchronousMode.NORMAL
++            or writer.settings.path != self.settings.path
++            or not writer.lock_still_held()
++            or writer.file_problems()
++            or writer.pragma_problems()
++            or database.problems()
++            or store.grade().grade is SqliteGrade.BLOCKER
++        ):
++            raise MarketSchemaError("MARKET_NATIVE_OWNER_CHANGED")
++
++    def _read_fact(self, expected: SchemaFact, check: Callable[[], None]) -> SchemaFact:
++        self._normal_check()
++        check()
++        store = self._reader_store = Store(self.clock)
++        reader = None
++        result: SchemaFact | None = None
++        failures = _Failures()
++        body = failures.capture("read-only schema observation")
++        with body:
++            reader = self._reader = store.open_reader(self.settings)
++            snapshot = reader.snapshot(check)
++            snapshot.__enter__()
++            observation = failures.capture("same snapshot schema")
++            with observation:
++                self._normal_check()
++                _metadata_layout(reader)
++                result = observe_schema(reader, self.clock)
++                if result is None or _schema_key(result) != _schema_key(expected):
++                    raise MarketSchemaError("MARKET_SCHEMA_CHANGED_OR_UNKNOWN")
++                check()
++                self._normal_check()
++            with failures.capture("snapshot retirement"):
++                error = observation.error
++                snapshot.__exit__(
++                    None if error is None else type(error),
++                    error,
++                    None if error is None else error.__traceback__,
++                )
++        # Every actual acquired reader Store gets its own once-only close attempt.
++        self._reader_store, self._reader = None, None
++        self._close_store("read-only store", store, reader, failures)
++        failures.finish()
++        check()
++        self._normal_check()
++        if result is None:
++            raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
++        return result
++
++    def _observe(self, check: Callable[[], None]) -> SchemaFact:
++        expected = self._schema
++        if expected is None:
++            raise MarketSchemaError("MARKET_SCHEMA_NOT_OPEN")
++        return self._read_fact(expected, check)
++
++    def _retire(self) -> None:
++        self._thread()
++        failures = _Failures()
++        for phase, _store, _handle, error in self._cleanup_debt:
++            failures.record(phase, error)
++        resources = (
++            ("reader store", self._reader_store, self._reader),
++            ("NORMAL store", self._store, self._writer),
++            ("FULL store", self._provision, self._provision_writer),
++        )
++        self._reader_store = self._store = self._provision = None
++        self._reader = self._writer = self._provision_writer = None
++        self._schema = None
++        for phase, store, handle in resources:
++            if store is not None:
++                self._close_store(phase, store, handle, failures)
++        if not self._cleanup_debt:
++            self._database = None
++        failures.finish()
++
++    def close(self) -> None:
++        if get_ident() == self._owner:
++            raise RuntimeError("MARKET_CANNOT_JOIN_OWN_WORKER")
++        with self._close_lock:
++            if self._retired:
++                return
++            with self._state:
++                self._closed = True
++                self._cancelled.set()
++                if self._active_cancel is not None:
++                    self._active_cancel.set()
++                failures = _Failures()
++                if not self._close_submission_attempted:
++                    self._close_submission_attempted = True
++                    submission = failures.capture("retirement submission")
++                    with submission:
++                        self._close_future = self._executor.submit(self._retire)
++                    self._close_submission_error = submission.error
++                elif self._close_submission_error is not None:
++                    failures.record(
++                        "prior retirement submission debt", self._close_submission_error
++                    )
++            if self._close_future is not None:
++                with failures.capture("owned Store retirement"):
++                    self._close_future.result()
++            if not self._shutdown_attempted:
++                self._shutdown_attempted = True
++                shutdown = failures.capture("worker join")
++                with shutdown:
++                    self._executor.shutdown(wait=True, cancel_futures=False)
++                self._shutdown_error = shutdown.error
++            elif self._shutdown_error is not None:
++                failures.record("prior worker join debt", self._shutdown_error)
++            failures.finish()
++            with self._state:
++                self._retired = True
++
++    def __enter__(self) -> Self:
++        return self
++
++    def __exit__(
++        self,
++        kind: type[BaseException] | None,
++        error: BaseException | None,
++        traceback: TracebackType | None,
++    ) -> None:
++        del kind, traceback
++        failures = _Failures()
++        if error is not None:
++            failures.record("body", error)
++        with failures.capture("owner retirement"):
++            self.close()
++        failures.finish()
+diff --git a/src/trader/store/migrate.py b/src/trader/store/migrate.py
+index c273f9f95f..7da75054c1 100644
+--- a/src/trader/store/migrate.py
++++ b/src/trader/store/migrate.py
+@@ -32,6 +32,7 @@ _MIGRATIONS: Final = {
+         (4, "0004_dispatch_order_guards.sql"),
+     ),
+     "paper.db": ((2, "0002_paper.sql"),),
++    "market.db": ((5, "0005_market.sql"),),
+ }
+ _SQL_OBJECTS: Final = (
+     "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT L"
+@@ -46,6 +47,7 @@ class MigrationError(ValueError):
+ class SchemaKind(StrEnum):
+     CORE = "core.db"
+     PAPER = "paper.db"
++    MARKET = "market.db"
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+diff --git a/src/trader/store/migrations/0005_market.sql b/src/trader/store/migrations/0005_market.sql
+new file mode 100644
+index 0000000000..3b08517ca5
+--- /dev/null
++++ b/src/trader/store/migrations/0005_market.sql
+@@ -0,0 +1,19 @@
++-- E4/S1 market metadata baseline only; D24 business market data remains in memory.
++
++CREATE TABLE "schema_migrations" (
++    version INTEGER NOT NULL CHECK (version>=0),
++    name TEXT NOT NULL UNIQUE,
++    checksum TEXT NOT NULL CHECK (length(checksum)=64 AND checksum NOT GLOB '*[^0-9a-f]*'),
++    schema_sha256 TEXT NOT NULL CHECK (length(schema_sha256)=64 AND schema_sha256 NOT GLOB '*[^0-9a-f]*'),
++    applied_utc_ns INTEGER NOT NULL CHECK (applied_utc_ns>=0),
++    PRIMARY KEY(version)
++) STRICT;
++
++CREATE TRIGGER "schema_migrations_no_delete" BEFORE DELETE ON "schema_migrations" BEGIN
++    SELECT RAISE(ABORT,'Phase5 rows cannot be deleted');
++END;
++
++CREATE TRIGGER "schema_migrations_no_update" BEFORE UPDATE ON "schema_migrations" BEGIN
++    SELECT RAISE(ABORT,'append-only row');
++END;
++
+diff --git a/src/trader/store/runtime.py b/src/trader/store/runtime.py
+index 6a51bfc93b..8eeb854661 100644
+--- a/src/trader/store/runtime.py
++++ b/src/trader/store/runtime.py
+@@ -18,6 +18,8 @@ from trader.store import Store
+ from trader.store.audit_db import AuditContext, AuditLog
+ from trader.store.errors import StoreError, StoreRefusal
+ from trader.store.journal_db import DbJournal
++from trader.store.market_schema import MarketSchemaOwner, validate_market_settings
++from trader.store.market_schema import _Failures as _MarketCloseFailures
+ from trader.store.repos.amendments import AmendmentRepository
+ from trader.store.repos.events import Outbox
+ from trader.store.repos.execution import IntentRepository
+@@ -85,7 +87,7 @@ class ExecutionStoreRuntime:
+ 
+     open_writer/grade/close structurally implement the existing service StorePort.
+     Core startup returns an observed checksum-bearing schema fact. An unopened
+-    paper file and the unsupported market migration remain None, never version 0.
++    paper and market files remain None until explicitly opened, never version 0.
+     No getter creates a writer, mints a dispatch token or restores LIVE authority.
+     """
+ 
+@@ -116,6 +118,9 @@ class ExecutionStoreRuntime:
+         self._store: Store | None = None
+         self._core: WriterThread | None = None
+         self._paper: WriterThread | None = None
++        self._market: MarketSchemaOwner | None = None
++        self._close_failure: BaseException | None = None
++        self._market_retirement_failure: BaseException | None = None
+         self._generation: object | None = None
+         self._paper_repository_claimed = False
+ 
+@@ -376,10 +381,47 @@ class ExecutionStoreRuntime:
+             self._core_owner()
+             return None if self._paper is None else self._paper.schema_fact()
+ 
++    def open_market_schema(
++        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
++    ) -> SchemaFact:
++        """Explicit S1 metadata startup; a getter never provisions or opens this lifetime."""
++        checked = validate_market_settings(settings)
++        if wait_for_dead_holder is not True:
++            raise ValueError("MARKET_RECOVERY_WAIT_REQUIRED")
++        with self._lock:
++            core = self._core_owner()
++            if checked.path.parent != core.settings.path.parent:
++                raise ValueError("MARKET_DATABASE_HOME_REFUSED")
++            if self._market is not None:
++                if self._market.settings != checked:
++                    raise ValueError("MARKET_DATABASE_LIFETIME_CHANGED")
++                observed = self._market.schema_fact()
++                if observed is None:
++                    raise WriterClosedError("MARKET_SCHEMA_UNAVAILABLE")
++                return observed
++            owner = MarketSchemaOwner(checked, self.clock, wait_timeout_ms=self.journal_timeout_ms)
++            with self._lifetime:
++                self._market = owner
++            try:
++                return owner.open(wait_for_dead_holder=True)
++            except BaseException as primary:
++                try:
++                    owner.close()
++                except BaseException as cleanup:
++                    with self._lifetime:
++                        self._market_retirement_failure = cleanup
++                    if cleanup is primary:
++                        raise
++                    raise primary from cleanup
++                else:
++                    with self._lifetime:
++                        self._market = None
++                raise
++
+     def market_schema_fact(self) -> SchemaFact | None:
+         with self._lock:
+             self._core_owner()
+-            return None
++            return None if self._market is None else self._market.schema_fact()
+ 
+     @property
+     def amendments(self) -> AmendmentRepository:
+@@ -425,18 +467,28 @@ class ExecutionStoreRuntime:
+         with self._lock:
+             with self._lifetime:
+                 if self._closed:
++                    if self._close_failure is not None:
++                        raise self._close_failure
+                     return
+-                # Set before any Writer wait: a queued startup or paper job then refuses.
++                # Revoke jobs before any native owner wait, retaining actual cleanup debt.
+                 self._closed = True
+-            try:
+-                if self._paper is not None:
+-                    self._paper.close()
+-            finally:
+-                try:
+-                    if self._core is not None:
+-                        self._core.close()
+-                finally:
++            failures = _MarketCloseFailures()
++            for name in ("_paper", "_market", "_core"):
++                owner = getattr(self, name)
++                if owner is None:
++                    continue
++                if name == "_market" and self._market_retirement_failure is not None:
++                    failures.record("prior market retirement debt", self._market_retirement_failure)
++                    continue
++                attempt = failures.capture("execution Store " + name)
++                with attempt:
++                    owner.close()
++                if attempt.error is None:
+                     with self._lifetime:
+-                        self._paper = self._core = None
+-                        self._store = None
+-                        self._generation = None
++                        setattr(self, name, None)
++            with self._lifetime:
++                if self._core is None:
++                    self._store = None
++                self._generation = None
++                self._close_failure = failures.primary
++            failures.finish()
+diff --git a/src/trader/sys/service/app.py b/src/trader/sys/service/app.py
+index 65c9be894f..336ae68506 100644
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -17,7 +17,8 @@ from collections.abc import Callable, Sequence
+ from contextlib import AsyncExitStack, closing, suppress
+ from dataclasses import dataclass, field
+ from pathlib import Path
+-from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
++from types import TracebackType
++from typing import TYPE_CHECKING, Final, Literal, Protocol, Self, TextIO
+ 
+ from trader.adapters.base.transport import PatternScrubber
+ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
+@@ -30,7 +31,12 @@ from trader.config.keys import (
+     RUNTIME_HEARTBEAT_INTERVAL_S,
+ )
+ from trader.config.settings import Settings, load_settings
+-from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
++from trader.store import (
++    DatabaseSettings,
++    SqliteGradeRecord,
++    core_database_settings,
++    market_database_settings,
++)
+ from trader.store.errors import StoreError
+ from trader.store.migrate import MigrationError, SchemaFact
+ from trader.store.runtime import ExecutionStoreRuntime
+@@ -62,6 +68,9 @@ class StorePort(Protocol):
+     """The real Store lifetime; tests may supply an explicit isolated port."""
+ 
+     def open_writer(self, settings: DatabaseSettings, *, wait_for_dead_holder: bool) -> object: ...
++    def open_market_schema(
++        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
++    ) -> object: ...
+     def grade(self) -> SqliteGradeRecord: ...
+     def close(self) -> None: ...
+ 
+@@ -502,6 +511,29 @@ async def _start_execution(
+         inputs.bind(execution)
+ 
+ 
++class _ServicePrimary:
++    """Keep an actual service body failure primary through its original shutdown."""
++
++    def __init__(self, body: "_ServicePrimary | None" = None) -> None:
++        self.body = body
++        self.primary: BaseException | None = None
++
++    def __enter__(self) -> Self:
++        return self
++
++    def __exit__(
++        self,
++        kind: type[BaseException] | None,
++        error: BaseException | None,
++        traceback: TracebackType | None,
++    ) -> None:
++        del kind, traceback
++        if self.body is None:
++            self.primary = error
++        elif error is not None and self.body.primary is not None and error is not self.body.primary:
++            raise self.body.primary from error
++
++
+ async def run_service(  # noqa: PLR0915 -- One actual Brain and retained execution owner lifetime.
+     settings: Settings,
+     ports: ServicePorts,
+@@ -518,76 +550,89 @@ async def run_service(  # noqa: PLR0915 -- One actual Brain and retained executi
+     resources = _ResourceClose(ports)
+     owned.push_async_callback(resources.close)
+     installed: tuple[signal.Signals, ...] = ()
++    primary = _ServicePrimary()
+     try:
+-        installed = _signals(halted, enabled=install_signals)
+-        path = settings.bootstrap.ipc_socket_path()
+-        if path is None:
+-            raise ValueError("Linux public service requires a Unix socket")
+-        schema = ports.store.open_writer(
+-            core_database_settings(
+-                settings.bootstrap.data_path(),
+-                busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+-                wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
+-            ),
+-            wait_for_dead_holder=True,
+-        )
+-        initial = health.read()
+-        ports.log.emit(
+-            "preflight",
+-            sqlite_grade=initial.store_state,
+-            sqlite_version=ports.store.grade().version,
+-            vault_state=initial.vault_state,
+-            schema=(
+-                f"{schema.database_name}:v{schema.version}:{schema.checksum}"
+-                if type(schema) is SchemaFact
+-                else "UNVERIFIED"
+-            ),
+-            settings_rows=(
+-                "DEFAULTS_VERSION_0" if not any(settings.versions.values()) else "SUPPLIED_ROWS"
+-            ),
+-        )
+-        if initial.store_state == "BLOCKER":
+-            raise RuntimeError("SQLite grade refused")
+-        if halted.is_set():
++        with primary:
++            installed = _signals(halted, enabled=install_signals)
++            path = settings.bootstrap.ipc_socket_path()
++            if path is None:
++                raise ValueError("Linux public service requires a Unix socket")
++            schema = ports.store.open_writer(
++                core_database_settings(
++                    settings.bootstrap.data_path(),
++                    busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
++                    wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
++                ),
++                wait_for_dead_holder=True,
++            )
++            ports.store.open_market_schema(
++                market_database_settings(
++                    settings.bootstrap.data_path(),
++                    busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
++                    wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
++                ),
++                wait_for_dead_holder=True,
++            )
++            initial = health.read()
++            ports.log.emit(
++                "preflight",
++                sqlite_grade=initial.store_state,
++                sqlite_version=ports.store.grade().version,
++                vault_state=initial.vault_state,
++                schema=(
++                    f"{schema.database_name}:v{schema.version}:{schema.checksum}"
++                    if type(schema) is SchemaFact
++                    else "UNVERIFIED"
++                ),
++                settings_rows=(
++                    "DEFAULTS_VERSION_0" if not any(settings.versions.values()) else "SUPPLIED_ROWS"
++                ),
++            )
++            if initial.store_state == "BLOCKER":
++                raise RuntimeError("SQLite grade refused")
++            if halted.is_set():
++                return EXIT_OK
++            await _start_execution(settings, ports, resources)
++            runtime = await owned.enter_async_context(ports.wiring.runtime(ports.clock))
++            await runtime.hub.start()
++            ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
++            server = ports.server_factory(
++                runtime.hub,
++                health.read,
++                path=path,
++                socket_gid=ports.socket_gid,
++                allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
++            )
++            if type(server) is CoreServer:
++                brain_owned = AsyncExitStack()
++                server.before_disposal(brain_owned.aclose)
++                server.after_quiescence(owned.aclose)
++                shutdown = AsyncExitStack()
++                shutdown.push_async_callback(server.close)
++            else:
++                owned.push_async_callback(server.close)
++            await server.start()
++            await _start_brain(
++                settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server
++            )
++            heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
++            shutdown.callback(heartbeat.close)
++            health.service_state = "RUNNING"
++            ports.log.emit("service", state="RUNNING")
++            await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
+             return EXIT_OK
+-        await _start_execution(settings, ports, resources)
+-        runtime = await owned.enter_async_context(ports.wiring.runtime(ports.clock))
+-        await runtime.hub.start()
+-        ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
+-        server = ports.server_factory(
+-            runtime.hub,
+-            health.read,
+-            path=path,
+-            socket_gid=ports.socket_gid,
+-            allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
+-        )
+-        if type(server) is CoreServer:
+-            brain_owned = AsyncExitStack()
+-            server.before_disposal(brain_owned.aclose)
+-            server.after_quiescence(owned.aclose)
+-            shutdown = AsyncExitStack()
+-            shutdown.push_async_callback(server.close)
+-        else:
+-            owned.push_async_callback(server.close)
+-        await server.start()
+-        await _start_brain(settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server)
+-        heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
+-        shutdown.callback(heartbeat.close)
+-        health.service_state = "RUNNING"
+-        ports.log.emit("service", state="RUNNING")
+-        await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
+-        return EXIT_OK
+     finally:
+-        health.service_state = "STOPPING"
+-        try:
+-            ports.log.emit("service", state="STOPPING")
+-        finally:
++        with _ServicePrimary(primary):
++            health.service_state = "STOPPING"
+             try:
+-                async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+-                    await shutdown.aclose()
++                ports.log.emit("service", state="STOPPING")
+             finally:
+-                for signum in installed:
+-                    asyncio.get_running_loop().remove_signal_handler(signum)
++                try:
++                    async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
++                        await shutdown.aclose()
++                finally:
++                    for signum in installed:
++                        asyncio.get_running_loop().remove_signal_handler(signum)
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+diff --git a/tests/unit/service/test_app.py b/tests/unit/service/test_app.py
+index 11f2aa542f..7342c7ea40 100644
+--- a/tests/unit/service/test_app.py
++++ b/tests/unit/service/test_app.py
+@@ -7,13 +7,14 @@ import io
+ import json
+ import os
+ import stat
++import sys
+ import weakref
+ from collections.abc import AsyncIterator, Callable
+ from contextlib import asynccontextmanager
+ from dataclasses import replace
+ from pathlib import Path
+ from threading import Event, get_ident
+-from types import SimpleNamespace
++from types import FrameType, SimpleNamespace
+ from typing import TYPE_CHECKING, cast
+ 
+ import pytest
+@@ -51,9 +52,13 @@ from trader.store import (
+     DatabaseSettings,
+     SqliteGrade,
+     SqliteGradeRecord,
++    Store,
+     SynchronousMode,
+     core_database_settings,
++    market_database_settings,
+ )
++from trader.store.market_schema import MarketSchemaOwner
++from trader.store.migrate import MigrationError, SchemaFact
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.service import app, brain
+ from trader.sys.service.entry_admission import NativeEntryAdmission
+@@ -86,6 +91,7 @@ from trader_domain.venues import venue_of
+ 
+ if TYPE_CHECKING:
+     from trader.marketdata.session import MarketHub
++    from trader.store.writer_thread import WriterThread
+     from trader_domain.market_ports import MarketRest, Waiter
+     from trader_domain.venue_ports import VenueWrites
+ 
+@@ -117,6 +123,14 @@ class FakeStore:
+         self.events.append("store.open")
+         return object()
+ 
++    def open_market_schema(
++        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
++    ) -> object:
++        # Existing isolated service DATA port, never a native SchemaFact healthy witness.
++        if settings.path.name != "market.db" or wait_for_dead_holder is not True:
++            raise ValueError("isolated market startup contract refused")
++        return None
++
+     def grade(self) -> SqliteGradeRecord:
+         return SqliteGradeRecord(
+             version="3.50.4",
+@@ -966,3 +980,157 @@ def test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc(
+             asyncio.run(case())
+     finally:
+         original(store)
++
++
++def test_actual_s1_opens_and_observes_market_metadata_before_server_and_running(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Actual Store/S1 metadata order; market/server/vault unit seams supply no native authority."""
++    config = settings_at(tmp_path)
++    clock = ManualClock(1_800_000_000_000_000_000)
++    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    events: list[str] = []
++    observed: list[SchemaFact] = []
++    owners: list[MarketSchemaOwner] = []
++    stop = asyncio.Event()
++    original_heartbeat = app.Heartbeat.write
++
++    def server(
++        hub: PublicMarketHub,
++        health: Callable[[], CoreHealth],
++        *,
++        path: Path,
++        socket_gid: int,
++        allowed_uids: frozenset[int],
++    ) -> FakeServer:
++        del hub, path, socket_gid, allowed_uids
++        fact = actual.market_schema_fact()
++        assert type(fact) is SchemaFact
++        assert fact.database_name == "market.db"
++        assert fact.version == 5
++        assert health().service_state == "STARTING"
++        owner = actual._market
++        assert type(owner) is MarketSchemaOwner
++        observed.append(fact)
++        owners.append(owner)
++        return FakeServer(events, health)
++
++    def stop_after_native_heartbeat(heartbeat: app.Heartbeat, sample: CoreHealth) -> None:
++        original_heartbeat(heartbeat, sample)
++        stop.set()
++
++    monkeypatch.setattr(app.Heartbeat, "write", stop_after_native_heartbeat)
++    ports = replace(make_ports(events, clock=clock), store=actual, server_factory=server)
++    assert asyncio.run(app.run_service(config, ports, stop=stop)) == 0
++    assert len(observed) == len(owners) == 1
++    assert owners[0].closed
++    assert all(not thread.is_alive() for thread in owners[0]._executor._threads)
++    assert actual._closed
++    assert actual._market is None
++
++
++def _observe_s1_market_failure(
++    actual: ExecutionStoreRuntime,
++    cores: "list[WriterThread]",
++    markets: list[MarketSchemaOwner],
++    primaries: list[MigrationError],
++) -> Callable[[FrameType, str, object], None]:
++    """Observe only original declaring frames; never supply a fake fact or source result."""
++    core_source = ExecutionStoreRuntime.open_writer.__code__
++    open_market_source = ExecutionStoreRuntime.open_market_schema.__code__
++    close_source = MarketSchemaOwner.close.__code__
++
++    def observe(frame: FrameType, event: str, _argument: object) -> None:
++        if (
++            event == "return"
++            and frame.f_code is core_source
++            and frame.f_locals.get("self") is actual
++            and actual._core is not None
++        ):
++            cores.append(actual._core)
++        if event == "call" and frame.f_code is close_source:
++            owner = frame.f_locals.get("self")
++            if type(owner) is MarketSchemaOwner:
++                markets.append(owner)
++                caller = frame.f_back
++                for _ in range(3):
++                    if caller is None:
++                        break
++                    if (
++                        caller.f_code is open_market_source
++                        and caller.f_locals.get("self") is actual
++                    ):
++                        primary = caller.f_locals.get("primary")
++                        if type(primary) is MigrationError:
++                            primaries.append(primary)
++                        break
++                    caller = caller.f_back
++
++    return observe
++
++
++def _make_original_legacy_market(config: Settings, clock: ManualClock) -> DatabaseSettings:
++    normal = market_database_settings(config.bootstrap.data_path())
++    full = normal.model_copy(update={"synchronous": SynchronousMode.FULL})
++    with Store(clock) as original:
++        writer = original.open_writer(full)
++        writer.execute("CREATE TABLE retained_fact(value TEXT) STRICT")
++        writer.execute("INSERT INTO retained_fact(value) VALUES('retained')")
++    return normal
++
++
++@pytest.mark.parametrize("cleanup_failure", [False, True])
++def test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cleanup_failure: bool
++) -> None:
++    config = settings_at(tmp_path)
++    clock = ManualClock(1_800_000_000_000_000_000)
++    normal = _make_original_legacy_market(config, clock)
++    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    events: list[str] = []
++    ports = replace(make_ports(events, clock=clock), store=actual)
++    original_market_close = MarketSchemaOwner.close
++    previous = sys.getprofile()
++    primaries: list[MigrationError] = []
++    cores: list[WriterThread] = []
++    markets: list[MarketSchemaOwner] = []
++    attempts: list[MarketSchemaOwner] = []
++    secondary = OSError("injected after actual failed-market retirement")
++
++    def close_after_actual_retirement(owner: MarketSchemaOwner) -> None:
++        original_market_close(owner)
++        attempts.append(owner)
++        if cleanup_failure:
++            raise secondary
++
++    sys.setprofile(_observe_s1_market_failure(actual, cores, markets, primaries))
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(MarketSchemaOwner, "close", close_after_actual_retirement)
++            with pytest.raises(MigrationError, match="UNVERSIONED_NONEMPTY") as caught:
++                asyncio.run(app.run_service(config, ports))
++    finally:
++        sys.setprofile(previous)
++    assert len(primaries) == 1
++    assert caught.value is primaries[0]
++    assert len(cores) == len(markets) == len(attempts) == 1
++    assert all(not thread.is_alive() for thread in cores[0]._executor._threads)
++    assert markets[0].closed
++    assert all(not thread.is_alive() for thread in markets[0]._executor._threads)
++    assert "server.start" not in events
++    assert "hub.start" not in events
++    assert "vault.close" in events
++    stream = cast("io.StringIO", ports.log._stream)
++    assert not any(
++        json.loads(line).get("state") == "RUNNING" for line in stream.getvalue().splitlines()
++    )
++    if cleanup_failure:
++        assert caught.value.__cause__ is secondary
++        assert actual._market_retirement_failure is secondary
++        assert actual._close_failure is secondary
++    else:
++        assert actual._market is None
++    with Store(clock) as old:
++        reader = old.open_reader(normal)
++        assert reader.query("SELECT value FROM retained_fact") == [("retained",)]
++        assert reader.query("SELECT name FROM sqlite_schema WHERE name='schema_migrations'") == []
+diff --git a/tests/unit/store/test_e4_migrate.py b/tests/unit/store/test_e4_migrate.py
+index 3a82cbf1b0..55f6bd076d 100644
+--- a/tests/unit/store/test_e4_migrate.py
++++ b/tests/unit/store/test_e4_migrate.py
+@@ -97,8 +97,14 @@ def test_unknown_market_schema_is_not_assumed_zero(data_dir: Path, clock: Manual
+             DatabaseSettings(path=data_dir / "market.db", synchronous=SynchronousMode.FULL)
+         )
+         assert observe_schema(writer, clock) is None
+-        with pytest.raises(MigrationError, match="NO_MIGRATION"):
+-            migrate(writer, clock)
++        actual = migrate(writer, clock)
++        assert actual.database_name == "market.db"
++        assert actual.version == 5
++        assert actual.migration_name == "0005_market.sql"
++        assert writer.query(
++            "SELECT version,name,checksum,schema_sha256 FROM schema_migrations"
++        ) == [(actual.version, actual.migration_name, actual.checksum, actual.schema_sha256)]
++        assert migrate(writer, clock) == actual
+ 
+ 
+ def test_unversioned_nonempty_database_is_refused_without_touching_old_rows(
+@@ -155,3 +161,49 @@ def test_migration_history_cannot_update_or_delete(data_dir: Path, clock: Manual
+         for sql in ("UPDATE schema_migrations SET name='changed'", "DELETE FROM schema_migrations"):
+             with pytest.raises(sqlite3.DatabaseError):
+                 writer.execute(sql)
++
++
++def test_arbitrary_unregistered_database_keeps_original_no_migration_refusal(
++    data_dir: Path, clock: ManualClock
++) -> None:
++    with Store(clock) as store:
++        writer = store.open_writer(
++            DatabaseSettings(path=data_dir / "unsupported.db", synchronous=SynchronousMode.FULL)
++        )
++        assert observe_schema(writer, clock) is None
++        with pytest.raises(MigrationError, match="NO_MIGRATION"):
++            migrate(writer, clock)
++        assert writer.query("SELECT name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'") == []
++
++
++def test_actual_market_migration_contains_only_original_strict_append_only_metadata(
++    data_dir: Path, clock: ManualClock
++) -> None:
++    settings = DatabaseSettings(path=data_dir / "market.db", synchronous=SynchronousMode.FULL)
++    with Store(clock) as store:
++        writer = store.open_writer(settings)
++        actual = migrate(writer, clock)
++        assert writer.query("PRAGMA synchronous") == [(2,)]
++        assert writer.query("SELECT name FROM sqlite_schema WHERE type='table'") == [
++            ("schema_migrations",)
++        ]
++        assert writer.query(
++            "SELECT name FROM sqlite_schema WHERE type='trigger' ORDER BY name"
++        ) == [
++            ("schema_migrations_no_delete",),
++            ("schema_migrations_no_update",),
++        ]
++        assert all(
++            row[5] == 1
++            for row in writer.query("PRAGMA table_list")
++            if row[1] == "schema_migrations"
++        )
++        for statement in (
++            "UPDATE schema_migrations SET name='changed'",
++            "DELETE FROM schema_migrations",
++        ):
++            with pytest.raises(sqlite3.DatabaseError):
++                writer.execute(statement)
++        assert observe_schema(writer, clock) == actual
++    with Store(clock) as store:
++        assert observe_schema(store.open_reader(settings), clock) == actual
+diff --git a/tests/unit/store/test_execution_runtime.py b/tests/unit/store/test_execution_runtime.py
+index a52c1f53d5..f5c34db113 100644
+--- a/tests/unit/store/test_execution_runtime.py
++++ b/tests/unit/store/test_execution_runtime.py
+@@ -11,13 +11,14 @@ import pytest
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.execution.test_journal_model import make_record
+ from tests.unit.risk.support import make_intent
+-from trader.store import DatabaseSettings, core_database_settings, market_database_settings
++from trader.store import DatabaseSettings, Store, core_database_settings, market_database_settings
+ from trader.store.audit_db import AuditLog
+ from trader.store.errors import StoreError, StoreRefusal, WriterLockHeldError
+-from trader.store.migrate import SchemaKind, migration, paper_database_settings
++from trader.store.market_schema import MarketSchemaOwner
++from trader.store.migrate import MigrationError, SchemaKind, migration, paper_database_settings
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.settings import SynchronousMode
+-from trader.store.writer_thread import WriterClosedError
++from trader.store.writer_thread import WriterClosedError, WriterThread
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.clock import ManualClock
+ from trader_domain.exec_journal import SinkFailureError
+@@ -291,3 +292,140 @@ def test_startup_boundary_includes_actual_owner_close_and_leaves_writer_closed(
+             owner.call(lambda writer: writer.query("SELECT 1"))
+     finally:
+         monkeypatch.setattr(runtime, "close", real_close)
++
++
++def test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read(
++    runtime: ExecutionStoreRuntime,
++    core_settings: DatabaseSettings,
++    market_settings: DatabaseSettings,
++    clock: ManualClock,
++) -> None:
++    runtime.open_writer(core_settings, wait_for_dead_holder=True)
++    original_core = runtime.core_writer
++    assert runtime.market_schema_fact() is None
++    assert not market_settings.path.exists()
++    first = runtime.open_market_schema(market_settings, wait_for_dead_holder=True)
++    owner = runtime._market
++    assert type(owner) is MarketSchemaOwner
++    assert first.database_name == "market.db"
++    assert first.checksum == migration(SchemaKind.MARKET).checksum
++    clock.step_utc_ns(23)
++    fresh = runtime.market_schema_fact()
++    assert fresh is not None
++    assert fresh.observed_utc_ns == first.observed_utc_ns + 23
++    assert runtime.open_market_schema(market_settings, wait_for_dead_holder=True) == fresh
++    assert runtime._market is owner
++    assert runtime.core_writer is original_core
++    assert runtime.paper_schema_fact() is None
++
++
++def test_actual_market_foreign_home_refuses_before_any_new_file(
++    runtime: ExecutionStoreRuntime, core_settings: DatabaseSettings, tmp_path: Path
++) -> None:
++    runtime.open_writer(core_settings, wait_for_dead_holder=True)
++    core = runtime.core_writer
++    other = tmp_path / "other-market"
++    other.mkdir()
++    with pytest.raises(ValueError, match="MARKET_DATABASE_HOME"):
++        runtime.open_market_schema(market_database_settings(other), wait_for_dead_holder=True)
++    assert list(other.iterdir()) == []
++    assert runtime._market is None
++    assert runtime.core_writer is core
++
++
++@pytest.mark.parametrize("wait", [False, None, 1])
++def test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal(
++    runtime: ExecutionStoreRuntime,
++    core_settings: DatabaseSettings,
++    market_settings: DatabaseSettings,
++    wait: object,
++) -> None:
++    runtime.open_writer(core_settings, wait_for_dead_holder=True)
++    with pytest.raises(ValueError, match="MARKET_RECOVERY_WAIT"):
++        runtime.open_market_schema(market_settings, wait_for_dead_holder=cast("bool", wait))
++    assert runtime.market_schema_fact() is None
++    assert not market_settings.path.exists()
++    assert runtime.open_market_schema(market_settings, wait_for_dead_holder=True).version == 5
++
++
++def test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner(
++    runtime: ExecutionStoreRuntime,
++    core_settings: DatabaseSettings,
++    market_settings: DatabaseSettings,
++    clock: ManualClock,
++) -> None:
++    full = market_settings.model_copy(update={"synchronous": SynchronousMode.FULL})
++    with Store(clock) as old:
++        writer = old.open_writer(full)
++        writer.execute("CREATE TABLE retained_fact(value TEXT) STRICT")
++        writer.execute("INSERT INTO retained_fact(value) VALUES('retained')")
++    runtime.open_writer(core_settings, wait_for_dead_holder=True)
++    core = runtime.core_writer
++    with pytest.raises(MigrationError, match="UNVERSIONED_NONEMPTY"):
++        runtime.open_market_schema(market_settings, wait_for_dead_holder=True)
++    assert runtime._market is None
++    assert runtime.market_schema_fact() is None
++    assert runtime.core_writer is core
++    with Store(clock) as old:
++        reader = old.open_reader(market_settings)
++        assert reader.query("SELECT value FROM retained_fact") == [("retained",)]
++        assert reader.query("SELECT name FROM sqlite_schema WHERE name='schema_migrations'") == []
++
++
++@pytest.mark.parametrize("fault", ["market", "core", "both"])
++def test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry(
++    core_settings: DatabaseSettings,
++    market_settings: DatabaseSettings,
++    clock: ManualClock,
++    monkeypatch: pytest.MonkeyPatch,
++    fault: str,
++) -> None:
++    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    attempted = False
++    try:
++        actual.open_writer(core_settings, wait_for_dead_holder=True)
++        actual.open_market_schema(market_settings, wait_for_dead_holder=True)
++        core, market = actual.core_writer, actual._market
++        assert type(market) is MarketSchemaOwner
++        assert actual.market_schema_fact() is not None
++        original_core, original_market = WriterThread.close, MarketSchemaOwner.close
++        core_error = OSError("injected after actual core owner retirement")
++        market_error = OSError("injected after actual market owner retirement")
++        seen: list[str] = []
++
++        def close_core(owner: WriterThread) -> None:
++            assert owner is core
++            original_core(owner)
++            seen.append("core")
++            if fault in {"core", "both"}:
++                raise core_error
++
++        def close_market(owner: MarketSchemaOwner) -> None:
++            assert owner is market
++            original_market(owner)
++            seen.append("market")
++            if fault in {"market", "both"}:
++                raise market_error
++
++        expected = core_error if fault == "core" else market_error
++        with monkeypatch.context() as patch:
++            patch.setattr(WriterThread, "close", close_core)
++            patch.setattr(MarketSchemaOwner, "close", close_market)
++            attempted = True
++            with pytest.raises(OSError, match=r"actual .* owner retirement") as caught:
++                actual.close()
++            with pytest.raises(OSError, match=r"actual .* owner retirement") as again:
++                actual.close()
++        assert caught.value is again.value is expected
++        assert seen == ["market", "core"]
++        assert actual._close_failure is expected
++        if fault == "both":
++            errors = vars(expected).get("market_secondary_errors", ())
++            assert any(error is core_error for _phase, error in errors)
++        assert all(not thread.is_alive() for thread in core._executor._threads)
++        assert all(not thread.is_alive() for thread in market._executor._threads)
++        with pytest.raises(WriterClosedError):
++            _ = actual.core_writer
++    finally:
++        if not attempted:
++            actual.close()
+diff --git a/tests/unit/store/test_market_schema.py b/tests/unit/store/test_market_schema.py
+new file mode 100644
+index 0000000000..650e0c1623
+--- /dev/null
++++ b/tests/unit/store/test_market_schema.py
+@@ -0,0 +1,665 @@
++"""Actual temporary market metadata lifetimes; no Root, financial or native-release grant."""
++
++from __future__ import annotations
++
++import os
++import sys
++import threading
++from concurrent.futures import Future, ThreadPoolExecutor
++from contextlib import contextmanager
++from types import CodeType
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader.store import DatabaseSettings, Store, SynchronousMode
++from trader.store.connection import ReaderConnection, WriterConnection
++from trader.store.errors import ReadOnlyViolationError, WriterLockHeldError
++from trader.store.market_schema import MarketSchemaError, MarketSchemaOwner
++from trader.store.migrate import (
++    MigrationError,
++    SchemaFact,
++    SchemaKind,
++    migrate,
++    migration,
++    observe_schema,
++    schema_digest,
++)
++from trader_domain.clock import NS_PER_MS
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Iterator
++    from datetime import datetime
++    from pathlib import Path
++    from types import FrameType
++
++    from trader_domain.clock import ManualClock
++
++_CONTROL_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    owner = MarketSchemaOwner(market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    assert not market_settings.path.exists()
++    try:
++        assert owner.schema_fact() is None
++        assert not market_settings.path.exists()
++    finally:
++        owner.close()
++    assert owner.closed
++    assert owner.schema_fact() is None
++    assert not market_settings.path.exists()
++    with pytest.raises(MarketSchemaError, match="UNAVAILABLE"):
++        owner.open(wait_for_dead_holder=True)
++
++
++def test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    opened: list[tuple[SynchronousMode, int]] = []
++    pragmas: list[object] = []
++    original_profile = threading.getprofile()
++    opening = vars(WriterConnection)["open"].__func__.__code__
++    query = WriterConnection.query.__code__
++    main_thread = threading.get_ident()
++
++    def observe(frame: FrameType, event: str, argument: object) -> None:
++        if (
++            event == "return"
++            and frame.f_code is opening
++            and type(argument) is WriterConnection
++            and argument.settings.path == market_settings.path
++        ):
++            opened.append((argument.settings.synchronous, threading.get_ident()))
++        if (
++            event == "return"
++            and frame.f_code is query
++            and frame.f_locals.get("sql") == "PRAGMA synchronous"
++        ):
++            pragmas.append(argument)
++
++    threading.setprofile(observe)
++    try:
++        with MarketSchemaOwner(
++            market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++        ) as owner:
++            first = owner.open(wait_for_dead_holder=True)
++            assert type(first) is SchemaFact
++            assert first.database_name == "market.db"
++            assert first.version == migration(SchemaKind.MARKET).version
++            assert first.checksum == migration(SchemaKind.MARKET).checksum
++            normal_store, normal_writer = owner._store, owner._writer
++            clock.step_utc_ns(17)
++            fresh = owner.schema_fact()
++            assert fresh is not None
++            assert fresh.observed_utc_ns == first.observed_utc_ns + 17
++            assert fresh.schema_sha256 == first.schema_sha256
++            assert owner.open(wait_for_dead_holder=True) == fresh
++            assert owner._store is normal_store
++            assert owner._writer is normal_writer
++            with Store(clock) as reader_store:
++                reader = reader_store.open_reader(market_settings)
++                with reader.snapshot(lambda: None):
++                    assert observe_schema(reader, clock) == fresh
++                with pytest.raises(ReadOnlyViolationError):
++                    reader.query("DELETE FROM schema_migrations")
++    finally:
++        threading.setprofile(original_profile)
++    assert [mode for mode, _thread in opened] == [SynchronousMode.FULL, SynchronousMode.NORMAL]
++    assert all(thread != main_thread for _mode, thread in opened)
++    assert [(1,)] in pragmas
++    assert [(2,)] in pragmas
++    assert owner.closed
++    assert all(not thread.is_alive() for thread in owner._executor._threads)
++
++
++@pytest.mark.parametrize("budget", [True, 0, -1, 500.0, "500", None])
++def test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store(
++    market_settings: DatabaseSettings, clock: ManualClock, budget: object
++) -> None:
++    with pytest.raises(MarketSchemaError, match="WAIT_BUDGET"):
++        MarketSchemaOwner(market_settings, clock, wait_timeout_ms=cast("int", budget))
++    assert not market_settings.path.exists()
++
++
++@pytest.mark.parametrize(
++    ("basename", "mode"),
++    [
++        ("core.db", SynchronousMode.NORMAL),
++        ("paper.db", SynchronousMode.NORMAL),
++        ("other.db", SynchronousMode.NORMAL),
++        ("market.db", SynchronousMode.FULL),
++    ],
++)
++def test_market_owner_keeps_exact_native_normal_market_settings(
++    data_dir: Path, clock: ManualClock, basename: str, mode: SynchronousMode
++) -> None:
++    settings = DatabaseSettings(path=data_dir / basename, synchronous=mode)
++    with pytest.raises(MarketSchemaError, match="MARKET_NORMAL"):
++        MarketSchemaOwner(settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    assert list(data_dir.iterdir()) == []
++
++
++@pytest.mark.parametrize("wait", [False, None, 1, "true"])
++def test_market_startup_requires_original_recovery_wait_then_genuine_restoration(
++    market_settings: DatabaseSettings, clock: ManualClock, wait: object
++) -> None:
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as owner:
++        with pytest.raises(MarketSchemaError, match="RECOVERY_WAIT"):
++            owner.open(wait_for_dead_holder=cast("bool", wait))
++        assert owner.schema_fact() is None
++        assert not market_settings.path.exists()
++        assert owner.open(wait_for_dead_holder=True).database_name == "market.db"
++
++
++def test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    full = market_settings.model_copy(update={"synchronous": SynchronousMode.FULL})
++    with Store(clock) as original:
++        writer = original.open_writer(full)
++        writer.execute("CREATE TABLE retained_fact(value TEXT) STRICT")
++        writer.execute("INSERT INTO retained_fact(value) VALUES('retained')")
++        before = schema_digest(writer)
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as owner:
++        with pytest.raises(MigrationError, match="UNVERSIONED_NONEMPTY"):
++            owner.open(wait_for_dead_holder=True)
++        assert owner.schema_fact() is None
++    with Store(clock) as original:
++        writer = original.open_writer(full)
++        assert writer.query("SELECT value FROM retained_fact") == [("retained",)]
++        assert schema_digest(writer) == before
++        assert writer.query("SELECT name FROM sqlite_schema WHERE name='schema_migrations'") == []
++
++
++def test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    with Store(clock) as original:
++        writer = original.open_writer(market_settings)
++        with pytest.raises(MigrationError, match="FULL_WRITER"):
++            migrate(writer, clock)
++        assert writer.query("SELECT name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'") == []
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as owner:
++        assert owner.open(wait_for_dead_holder=True).version == migration(SchemaKind.MARKET).version
++
++
++def test_market_normal_lifetime_holds_original_single_writer_lock(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as owner:
++        first = owner.open(wait_for_dead_holder=True)
++        with Store(clock) as second, pytest.raises(WriterLockHeldError):
++            second.open_writer(market_settings)
++        assert owner.schema_fact() == first
++
++
++@pytest.mark.parametrize(
++    "damage", ["newer", "checksum", "empty-ledger", "extra-strict", "missing-trigger"]
++)
++def test_actual_native_market_history_and_registered_layout_refuse_tampering(
++    market_settings: DatabaseSettings, clock: ManualClock, damage: str
++) -> None:
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as healthy:
++        assert healthy.open(wait_for_dead_holder=True).database_name == "market.db"
++    full = market_settings.model_copy(update={"synchronous": SynchronousMode.FULL})
++    with Store(clock) as original:
++        writer = original.open_writer(full)
++        writer.execute("DROP TRIGGER schema_migrations_no_update")
++        if damage == "newer":
++            writer.execute("UPDATE schema_migrations SET version=999")
++        elif damage == "checksum":
++            writer.execute("UPDATE schema_migrations SET checksum=?", ("0" * 64,))
++        elif damage == "empty-ledger":
++            writer.execute("DROP TRIGGER schema_migrations_no_delete")
++            writer.execute("DELETE FROM schema_migrations")
++        else:
++            if damage == "extra-strict":
++                writer.execute("CREATE TABLE foreign_metadata(value TEXT) STRICT")
++            else:
++                writer.execute("DROP TRIGGER schema_migrations_no_delete")
++            writer.execute("UPDATE schema_migrations SET schema_sha256=?", (schema_digest(writer),))
++            # The old E4 DATA fact alone does not qualify the actual market owner's known layout.
++            assert observe_schema(writer, clock) is not None
++        before = schema_digest(writer)
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as refused:
++        with pytest.raises((MigrationError, MarketSchemaError)):
++            refused.open(wait_for_dead_holder=True)
++        assert refused.schema_fact() is None
++    with Store(clock) as original:
++        assert schema_digest(original.open_reader(market_settings)) == before
++
++
++def test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration(
++    market_settings: DatabaseSettings, clock: ManualClock, data_dir: Path
++) -> None:
++    alias = data_dir / "alias.db"
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as owner:
++        first = owner.open(wait_for_dead_holder=True)
++        os.link(market_settings.path, alias)
++        try:
++            with pytest.raises(MarketSchemaError, match="NATIVE_OWNER_CHANGED"):
++                owner.schema_fact()
++        finally:
++            alias.unlink()
++        assert owner.schema_fact() is None
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as restored:
++        assert restored.open(wait_for_dead_holder=True).checksum == first.checksum
++
++
++def test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner(
++    market_settings: DatabaseSettings, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    owner = MarketSchemaOwner(market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    owner.open(wait_for_dead_holder=True)
++    normal = owner._store
++    assert normal is not None
++    original_close = Store.close
++    close_error = OSError("injected error after actual NORMAL Store close")
++    attempts: list[Store] = []
++
++    def close_then_fail(actual: Store) -> None:
++        original_close(actual)
++        if actual is normal:
++            attempts.append(actual)
++            raise close_error
++
++    with monkeypatch.context() as patch:
++        patch.setattr(Store, "close", close_then_fail)
++        with pytest.raises(OSError, match="actual NORMAL Store close") as first:
++            owner.close()
++        with pytest.raises(OSError, match="actual NORMAL Store close") as second:
++            owner.close()
++    assert first.value is second.value is close_error
++    assert attempts == [normal]
++    assert not owner.closed
++    assert owner.schema_fact() is None
++    assert owner._cleanup_debt
++    assert all(not thread.is_alive() for thread in owner._executor._threads)
++    # A separate genuine owner reopens the file; the failed owner's debt stays retained.
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as restored:
++        assert restored.open(wait_for_dead_holder=True).database_name == "market.db"
++    assert not owner.closed
++
++
++@contextmanager
++def _blocked_original_reader(
++    settings: DatabaseSettings, clock: ManualClock
++) -> Iterator[tuple[MarketSchemaOwner, threading.Event, threading.Event, threading.Event]]:
++    entered, release, enabled = threading.Event(), threading.Event(), threading.Event()
++    original_profile = threading.getprofile()
++    source = observe_schema.__code__
++
++    def observe(frame: FrameType, event: str, _argument: object) -> None:
++        if event == "call" and frame.f_code is source and enabled.is_set():
++            handle = frame.f_locals.get("handle")
++            if type(handle) is ReaderConnection and handle.settings.path == settings.path:
++                enabled.clear()
++                entered.set()
++                if not release.wait(_CONTROL_WAIT_S):
++                    raise TimeoutError("fixture original-reader release unconfirmed")
++
++    threading.setprofile(observe)
++    try:
++        with MarketSchemaOwner(
++            settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++        ) as owner:
++            assert owner.open(wait_for_dead_holder=True).database_name == "market.db"
++            try:
++                yield owner, entered, release, enabled
++            finally:
++                enabled.clear()
++                release.set()
++    finally:
++        threading.setprofile(original_profile)
++
++
++@pytest.mark.parametrize("action", ["expire", "close"])
++def test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact(
++    market_settings: DatabaseSettings, clock: ManualClock, action: str
++) -> None:
++    with _blocked_original_reader(market_settings, clock) as (owner, entered, release, enabled):
++        enabled.set()
++        with ThreadPoolExecutor(max_workers=2) as callers:
++            reading = callers.submit(owner.schema_fact)
++            try:
++                assert entered.wait(_CONTROL_WAIT_S)
++                if action == "expire":
++                    clock.advance_ns(FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS)
++                    closing = None
++                else:
++                    closing = callers.submit(owner.close)
++                    assert owner._cancelled.wait(_CONTROL_WAIT_S)
++                    assert not closing.done()
++                release.set()
++                with pytest.raises(TimeoutError, match="MARKET_SCHEMA_JOB_EXPIRED"):
++                    reading.result(timeout=_CONTROL_WAIT_S)
++                if closing is not None:
++                    closing.result(timeout=_CONTROL_WAIT_S)
++                assert owner.schema_fact() is None
++            finally:
++                enabled.clear()
++                release.set()
++                owner.close()
++    assert owner.closed
++    assert all(not thread.is_alive() for thread in owner._executor._threads)
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as restored:
++        assert restored.open(wait_for_dead_holder=True).database_name == "market.db"
++
++
++@pytest.mark.parametrize("change", ["replace", "layout"])
++def test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption(
++    market_settings: DatabaseSettings,
++    clock: ManualClock,
++    data_dir: Path,
++    change: str,
++) -> None:
++    with MarketSchemaOwner(
++        market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as healthy:
++        assert healthy.open(wait_for_dead_holder=True).database_name == "market.db"
++    previous = threading.getprofile()
++    close_source = Store.close.__code__
++    owner_close_source = MarketSchemaOwner._close_store.__code__
++    changed = threading.Event()
++    preserved = data_dir / "preserved-market.db"
++    original_bytes: list[bytes] = []
++    full = market_settings.model_copy(update={"synchronous": SynchronousMode.FULL})
++    owner = MarketSchemaOwner(market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++    def observe(frame: FrameType, event: str, _argument: object) -> None:
++        caller = frame.f_back
++        if (
++            event == "return"
++            and frame.f_code is close_source
++            and caller is not None
++            and caller.f_code is owner_close_source
++            and caller.f_locals.get("self") is owner
++            and caller.f_locals.get("phase") == "FULL provisioning store"
++            and frame.f_locals.get("first_error", True) is None
++            and not changed.is_set()
++        ):
++            changed.set()
++            # The original FULL Store has genuinely returned from close before this fixture gap.
++            actual = frame.f_locals["self"]
++            assert type(actual) is Store
++            assert actual.closed
++            original_bytes.append(market_settings.path.read_bytes())
++            if change == "replace":
++                market_settings.path.rename(preserved)
++            with Store(clock) as replacement:
++                writer = replacement.open_writer(full)
++                if change == "replace":
++                    migrate(writer, clock)
++                else:
++                    writer.execute("DROP TRIGGER schema_migrations_no_delete")
++
++    threading.setprofile(observe)
++    try:
++        with owner:
++            expected = (
++                "REOPEN_IDENTITY_CHANGED" if change == "replace" else "METADATA_LAYOUT_REFUSED"
++            )
++            with pytest.raises(MarketSchemaError, match=expected):
++                owner.open(wait_for_dead_holder=True)
++            assert owner.schema_fact() is None
++    finally:
++        threading.setprofile(previous)
++    assert changed.is_set()
++    assert len(original_bytes) == 1
++    assert owner.closed
++    if change == "replace":
++        assert preserved.read_bytes() == original_bytes[0]
++        with Store(clock) as original:
++            reader = original.open_reader(market_settings)
++            assert observe_schema(reader, clock) is not None
++    else:
++        with Store(clock) as original:
++            reader = original.open_reader(market_settings)
++            assert reader.query("SELECT version FROM schema_migrations") == [(5,)]
++            assert (
++                reader.query(
++                    "SELECT name FROM sqlite_schema WHERE name='schema_migrations_no_delete'"
++                )
++                == []
++            )
++
++
++def _delayed_original_callback_profiles(
++    owner: MarketSchemaOwner,
++) -> tuple[
++    Callable[[FrameType, str, object], None],
++    Callable[[FrameType, str, object], None],
++    threading.Event,
++    threading.Event,
++    list[bool],
++]:
++    callback = next(
++        item
++        for item in MarketSchemaOwner._call.__code__.co_consts
++        if isinstance(item, CodeType) and item.co_name == "finished"
++    )
++    work_source = MarketSchemaOwner._work.__code__
++    reconcile = MarketSchemaOwner._reconcile_completed.__code__
++    registration = Future.add_done_callback.__code__
++    work_entered, registered = threading.Event(), threading.Event()
++    entered, release = threading.Event(), threading.Event()
++    observations: list[bool] = []
++
++    def worker(frame: FrameType, event: str, _argument: object) -> None:
++        if event != "call" or frame.f_locals.get("self") is not owner:
++            return
++        if frame.f_code is work_source and not work_entered.is_set():
++            work_entered.set()
++            if not registered.wait(_CONTROL_WAIT_S):
++                raise TimeoutError("fixture original callback registration unconfirmed")
++        if frame.f_code is callback and not entered.is_set():
++            original_future = frame.f_locals["done"]
++            observations.append(original_future.done())
++            entered.set()
++            if not release.wait(_CONTROL_WAIT_S):
++                raise TimeoutError("fixture original callback release unconfirmed")
++
++    def caller(frame: FrameType, event: str, _argument: object) -> None:
++        if event != "return":
++            return
++        if frame.f_code is registration and frame.f_locals.get("self") is owner._active:
++            registered.set()
++        if frame.f_code is reconcile and frame.f_locals.get("self") is owner and entered.is_set():
++            release.set()
++
++    return worker, caller, entered, release, observations
++
++
++def test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    original_thread_profile, original_profile = threading.getprofile(), sys.getprofile()
++    owner = MarketSchemaOwner(market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    worker, caller, entered, release, observations = _delayed_original_callback_profiles(owner)
++    threading.setprofile(worker)
++    sys.setprofile(caller)
++    try:
++        with owner:
++            first = owner.open(wait_for_dead_holder=True)
++            assert entered.wait(_CONTROL_WAIT_S)
++            assert observations == [True]
++            try:
++                again = owner.open(wait_for_dead_holder=True)
++            finally:
++                release.set()
++            assert again.database_name == first.database_name == "market.db"
++            assert again.checksum == first.checksum
++            assert owner.schema_fact() is not None
++    finally:
++        sys.setprofile(original_profile)
++        release.set()
++        threading.setprofile(original_thread_profile)
++    assert owner.closed
++    assert all(not thread.is_alive() for thread in owner._executor._threads)
++
++
++class _FinalCallerClockFault:
++    """Initial Clock DATA delegates real readings; only an original result arms its one fault."""
++
++    def __init__(self, original: ManualClock) -> None:
++        self.original = original
++        self.owner: MarketSchemaOwner | None = None
++        self.caller_id = threading.get_ident()
++        self.enabled = self.armed = False
++        self.error = OSError("one-shot final caller Clock observation failed")
++        self.failures = self.retirements = 0
++        self.completed: list[tuple[Future[SchemaFact], SchemaFact, threading.Event]] = []
++        self.operations: list[str] = []
++        self.store_closes: list[Store] = []
++
++    def now_utc_ns(self) -> int:
++        return self.original.now_utc_ns()
++
++    def now_utc(self) -> datetime:
++        return self.original.now_utc()
++
++    def monotonic_ns(self) -> int:
++        reading = self.original.monotonic_ns()
++        if self.armed and threading.get_ident() == self.caller_id:
++            self.armed = False
++            self.failures += 1
++            raise self.error
++        return reading
++
++    def caller(self, frame: FrameType, event: str, argument: object) -> None:
++        caller = frame.f_back
++        if (
++            self.enabled
++            and event == "return"
++            and frame.f_code is Future.result.__code__
++            and caller is not None
++            and caller.f_code is MarketSchemaOwner._call.__code__
++            and caller.f_locals.get("self") is self.owner
++            and caller.f_locals.get("operation") == "observe"
++        ):
++            future, cancelled = frame.f_locals["self"], caller.f_locals["cancelled"]
++            assert type(future) is Future
++            assert future is caller.f_locals["future"]
++            assert future.done()
++            assert not future.cancelled()
++            assert future.exception() is None
++            assert type(argument) is SchemaFact
++            assert type(cancelled) is threading.Event
++            self.completed.append((future, argument, cancelled))
++            self.enabled, self.armed = False, True
++
++    def worker(self, frame: FrameType, event: str, _argument: object) -> None:
++        if event != "call":
++            return
++        if frame.f_locals.get("self") is self.owner:
++            if frame.f_code is MarketSchemaOwner._work.__code__:
++                self.operations.append(frame.f_locals["operation"])
++            elif frame.f_code is MarketSchemaOwner._retire.__code__:
++                self.retirements += 1
++        if frame.f_code is Store.close.__code__:
++            self.store_closes.append(frame.f_locals["self"])
++
++    def assert_completed_result(self, before: SchemaFact) -> SchemaFact:
++        assert self.failures == 1
++        assert not self.armed
++        assert not self.enabled
++        assert len(self.completed) == 1
++        future, actual, cancelled = self.completed[0]
++        assert type(future) is Future
++        assert future.done()
++        assert future.exception() is None
++        assert actual.observed_utc_ns == before.observed_utc_ns + 17
++        assert actual.checksum == before.checksum
++        assert cancelled.is_set()
++        return actual
++
++    def assert_retired(self, normal: Store, writer: WriterConnection) -> None:
++        assert self.owner is not None
++        assert self.owner.closed
++        assert normal.closed
++        assert writer.closed
++        assert self.retirements == 1
++        assert sum(store is normal for store in self.store_closes) == 1
++        assert all(store.closed for store in self.store_closes)
++        assert not self.owner._cleanup_debt
++        assert all(not thread.is_alive() for thread in self.owner._executor._threads)
++        assert self.owner.schema_fact() is None
++
++
++def test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    fault = _FinalCallerClockFault(clock)
++    owner = MarketSchemaOwner(market_settings, fault, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    fault.owner = owner
++    previous_worker, previous_caller = threading.getprofile(), sys.getprofile()
++    threading.setprofile(fault.worker)
++    sys.setprofile(fault.caller)
++    try:
++        with owner:
++            first = owner.open(wait_for_dead_holder=True)
++            before = owner.schema_fact()
++            assert before is not None
++            assert before.checksum == first.checksum
++            normal, writer = owner._store, owner._writer
++            assert normal is not None
++            assert writer is not None
++            clock.step_utc_ns(17)
++            fault.enabled = True
++            with pytest.raises(OSError, match="final caller Clock observation") as refused:
++                owner.schema_fact()
++            assert refused.value is fault.error
++            actual = fault.assert_completed_result(before)
++            assert owner._failed
++            assert not normal.closed
++            assert not writer.closed
++            assert owner._store is normal
++            assert owner._writer is writer
++            # The same initial Clock is healthy again; the failed lifetime admits no new work.
++            assert fault.monotonic_ns() == clock.monotonic_ns()
++            assert fault.operations == ["open", "observe", "observe"]
++            assert owner.schema_fact() is None
++            with pytest.raises(MarketSchemaError, match="UNAVAILABLE"):
++                owner.open(wait_for_dead_holder=True)
++            assert fault.operations == ["open", "observe", "observe"]
++            owner.close()
++            owner.close()
++    finally:
++        sys.setprofile(previous_caller)
++        threading.setprofile(previous_worker)
++    fault.assert_retired(normal, writer)
++    clock.step_utc_ns(19)
++    with MarketSchemaOwner(
++        market_settings, fault, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as fresh:
++        restored = fresh.open(wait_for_dead_holder=True)
++        assert restored.observed_utc_ns == actual.observed_utc_ns + 19
++        assert restored.checksum == before.checksum
++        assert fresh.schema_fact() is not None
++    assert fresh.closed
++    assert fault.failures == 1
++    assert all(not thread.is_alive() for thread in fresh._executor._threads)

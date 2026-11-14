@@ -1,0 +1,134 @@
+{
+  "status": "FINITE_DESIGN_REVIEW_OPEN_CALLER_ORIGIN_NOT_YET_PROVEN",
+  "at": "2026-11-14T14:33:27.031210+00:00",
+  "reviewer": "/root/recovery_source",
+  "scope": "Proposed immutable native property/MethodType F17 repair, existing factory4 prototype only; no source authored by reviewer",
+  "source_pins": {
+    "src/trader/risk/engine.py": {
+      "sha256": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+      "bytes": 121806
+    },
+    "src/trader/store/runtime.py": {
+      "sha256": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+      "bytes": 37771
+    },
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "sha256": "bcdad68190d74526c37164cb58f6dc91ed6d5ed53b912c97a334e059b57efdaa",
+      "bytes": 19075
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "bytes": 318555
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "sha256": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+      "bytes": 77108
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "sha256": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+      "bytes": 80081
+    }
+  },
+  "prior_actual_source_review_sha256": "e9bcf060de321cd1fda53b21cc2bcb7132b3a6c1adbdfd942c5f6999c3fba6fe",
+  "plan_as_received": "NEW entrypoint native property getter returns original operation as MethodType with immutable self=(existing earlier Store/Service carrier, actual owner); existing Service defining completion seals Fn7/primitive operands. No literal implemented prototype was supplied to reviewer at this checkpoint. Shape/immutability is not issuance.",
+  "source_proven_caller_chain": {
+    "constructor": "Original RiskEngine.__init__851-879 stores actual supplied PreviewSource directly in self._source; no Source class/callback-origin registration or before-lookup guard in constructor",
+    "direct_calls": [
+      {
+        "line": 222,
+        "receiver": "source",
+        "operation": "source.collect",
+        "first_effect": "ordinary Python receiver attribute/property lookup before method body"
+      },
+      {
+        "line": 1288,
+        "receiver": "self._source",
+        "operation": "self._source.collect",
+        "first_effect": "ordinary Python receiver attribute/property lookup before method body"
+      },
+      {
+        "line": 1398,
+        "receiver": "self._source",
+        "operation": "self._source.collect",
+        "first_effect": "ordinary Python receiver attribute/property lookup before method body"
+      },
+      {
+        "line": 1755,
+        "receiver": "self._source",
+        "operation": "self._source.collect",
+        "first_effect": "ordinary Python receiver attribute/property lookup before method body"
+      },
+      {
+        "line": 2559,
+        "receiver": "source",
+        "operation": "source.collect",
+        "first_effect": "ordinary Python receiver attribute/property lookup before method body"
+      }
+    ],
+    "service_property": "NativePaperService.preview_inputs719-726 does current/require at property access. RiskEngine retains Source and later executes after snapshot/await; constructor/property-once authentication is not a fence immediately before every later Source lookup.",
+    "existing_store_authority": "Store _make_paper_service_provider_completions517-879 closes actual canonical and completed map. Bridge declaration831-869 carries existing require/declare and original canonical. Binding bridge416-503 closes the actual Service operation/completion after EOF. This is actual authority to reuse, not a newly invented Root."
+  },
+  "finite_open_obligations": [
+    {
+      "id": "DESIGN_CALLER_01",
+      "cause": "An immutable property fget/carrier does not authenticate replacing the collect descriptor or NativePaperInputs.__getattribute__ BEFORE ordinary source.collect lookup. The donated getter can execute instead of the proposed bootstrap.",
+      "concrete_counterexample_scope": "Genuine Service preview/risk Source and all Store/Native/Source ops unchanged; while actual retained Source exists, replace only NativePaperInputs.collect descriptor or owner lookup callback, then enter original RiskEngine collection. The first supplied property/lookup can run before bootstrap body. Donor-entry claim only; no fabricated packet/financial acceptance claimed.",
+      "required_proof": "Show actual earlier ORIGINAL caller check before first lookup that authenticates actual issued Source kind, original lookup/descriptor and native fget/MethodType public+inner metadata. Otherwise call retained original operation directly from earlier trusted native caller; do not use donated attribute lookup."
+    },
+    {
+      "id": "DESIGN_CODE_02",
+      "cause": "If returned MethodType.__func__ is a Python FunctionType, immutable __self__ does not freeze __code__/defaults/closure cell contents. Donating original function Code can execute before its first guard. A self-matching fn+role/immutable tuple does not establish original Code.",
+      "required_proof": "Provide literal native fget construction and exact first executable callable, plus earlier authentic Fn7/primitive/cell check BEFORE invocation. If original Python operation is held, original caller must authenticate it; no Code cloning/loader/frame/new registry as a substitute."
+    },
+    {
+      "id": "DESIGN_ISSUANCE_03",
+      "cause": "Actual original canonical/expected declaration cannot be selected by the very live mutable alias/role candidate being authenticated. Existing original Store canonical must reject unissued genuine-kind tuples before metadata iteration/getters.",
+      "required_proof": "Identify actual earlier completed carrier holding original canonical and real issued declaration and how its original identity is authenticated BEFORE any candidate sys/module/class/table field. Fixed row/Source5 APIs and registration lifetime remain unchanged."
+    }
+  ],
+  "necessary_scope_if_no_earlier_caller_exists": {
+    "required_path": "src/trader/risk/engine.py",
+    "sha256": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+    "scope": "Only actual native-source collection callsites/helper. Original generic PreviewSource behavior, risk algorithms, order/stamp/deadlines/INV20, old RiskCollector/RuntimeInputs/test_collector RAW remain unchanged. This reviewer has not authorized edits.",
+    "existing_producer_candidate_path": "src/trader/store/runtime.py",
+    "producer_sha256": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+    "candidate_reason": "Actual original canonical/issued declaration already owned here; any needed readonly producer must extend this SAME completed origin rather than another table/issuer. Whether extra Store changes are necessary is a concrete design decision after the native caller route is shown.",
+    "existing_native_custody_candidate_path": "src/trader/risk/native_paper.py",
+    "native_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+    "native_reason": "If original native caller needs a private selector, reuse actual earlier Native/Store census/operation, preserving original rows/Source widths; first-seen candidate getter cannot become origin. Exact delta/lease required before code; no new API/financial role approved.",
+    "minimal_callgraph_obligation": "Original native caller -> already-issued Native/Store completed origin -> actual original canonical/real bridge -> original Service core/lifetime -> direct held original source operation. Authenticate source kind/descriptor/Code/cells before lookup/invocation, then reauth after actual await before dependent callbacks.",
+    "not_a_grant": "This identifies necessary boundary/candidate existing owners, not a finalized implementation, added issuer or permission to edit outside4."
+  },
+  "genuine_controls_required": [
+    {
+      "target": "existing real factory Source test module",
+      "control": "After genuine Service construction, actual original RiskEngine collection with collect descriptor/owner lookup donation; donor0, no source capture/new scope/financial write, restore genuine positive."
+    },
+    {
+      "target": "actual native property/MethodType entry",
+      "control": "Donate returned original operation Code/default/cell or native getter/carrier relationship while original earlier issuer unchanged; donor0 before operation; healthy same owner and copied/foreign/unissued carriers refuse correctly."
+    },
+    {
+      "target": "actual bridge first-read boundary",
+      "control": "Original declaration kind but unissued tuple with role.values __len__/getitem proxy; original canonical identity refusal before any proxy callback, restore genuine original."
+    },
+    {
+      "target": "original held quote-return boundary",
+      "control": "Existing F17-03 funding Code donation immediately after genuine await; original funding role validation before dispatch and original scope/first error/retirement retained."
+    }
+  ],
+  "kept_constraints": [
+    "No old method relocation or Code cloning",
+    "No new registry/issuer/financial permission/Root",
+    "No opaque first-seen matching metadata authority",
+    "No general graph expansion beyond actual called delegates",
+    "Original Source5/journal4/economic5/Native9-10-4-8 widths unchanged unless explicit later Root decision",
+    "HYG11b4 frozen; no source3 changes"
+  ],
+  "actions": [
+    "Read exact source/caller/producer definitions and message author for literal construction",
+    "No product/test imports, code execution, checks, runtime, Git or source edits",
+    "One read-only rg used obsolete order_records path and returned file-notfound; no cause inferred or source changed"
+  ],
+  "next": "Author supplies literal prototype and earlier caller origin; Root claims necessary exact additional caller/producer scope if current4 cannot supply that earlier fence. Review only finite route, no blanket source approval."
+}

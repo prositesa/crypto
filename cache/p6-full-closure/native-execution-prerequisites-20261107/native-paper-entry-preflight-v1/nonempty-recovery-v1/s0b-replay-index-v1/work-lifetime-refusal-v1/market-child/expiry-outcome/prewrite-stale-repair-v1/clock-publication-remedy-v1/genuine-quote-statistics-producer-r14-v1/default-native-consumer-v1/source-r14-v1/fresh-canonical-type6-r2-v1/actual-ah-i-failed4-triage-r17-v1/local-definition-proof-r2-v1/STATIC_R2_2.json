@@ -1,0 +1,42 @@
+{
+  "at": "2026-11-14T14:20:09.163656+00:00",
+  "records": [
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6"
+    },
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6"
+    }
+  ],
+  "unit_context_reused": "STATIC_R2_1.json unit Ruff/format PASS, bytes36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952 unchanged",
+  "history": "R2_1 rule RED1 same-arm style preserved; merged identical branches only, no source model/oracle change",
+  "runtime": "UNRUN"
+}

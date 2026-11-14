@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-14T15:09:51.848512+00:00",
+  "status": "CANDLE_SOURCE_ACCESSOR2_CACHE_FROZEN_STATIC_ONLY_TYPE_RUNTIME_UNRUN",
+  "lease_sha256": "1ba58f625053f3ce55cfb1127e219fcd444a527981a6987646220ffafe991d05",
+  "parent_R1_freeze_sha256": "69b687bd142a396a06361c94c3b2ec247447b38fa4b892b645951ae1fa6a6eb8",
+  "files": {
+    "src/trader/admin/ctl/market_source.py": {
+      "original_R1_sha256": "30b2ed2108d24352c358baa57f0f8dff67c3ec0a31c8eb45e822daeb90ac458d",
+      "sha256": "904b0f60e66b7a97871a88bd1b8c21ec97bc7c30048cacb41355762e868c0a28",
+      "bytes": 186497,
+      "delivery_path": "delivery-accessor-r2/src/trader/admin/ctl/market_source.py"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "original_R1_sha256": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0",
+      "sha256": "e0558714570066f922cf1df0bf05a9b83fe75db18cc9315829eddf45e6a9bb8e",
+      "bytes": 65028,
+      "delivery_path": "delivery-accessor-r2/tests/unit/ctl/test_stage_a_wiring.py"
+    }
+  },
+  "unchanged_R1_three": {
+    "src/trader/marketdata/candle_store.py": "0901250c9a7660d8ea4917ea94f224141d44c1526dafa96deb02bae9ff267085",
+    "tests/unit/marketdata/test_candle_store_stream.py": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3",
+    "tests/unit/service/test_native_paper_order_records.py": "598607473dc8181fea49e2a6ea4fb584af73e88940442e3a3dada177bad05432"
+  },
+  "patch_sha256": "804314570e68e64b1b9206f264cc3988727c84dd16cbda84284bbcb322c50d7c",
+  "scope_proof_sha256": "4a5c4cfab89bd2633bb72d829ea34f5e15feadcd9a58938129bf35a396009241",
+  "selectors_sha256": "1ed55ab88e83d056a5a65207f3b77a437b6e189cd937852c208c07e1b17c1758",
+  "trace_sha256": "e61d3f0955d54f1062a78720916ce79174a57c399aa5612d89fc7204a95c8102",
+  "static5_sha256": "7d5f7575caa04dcfc3e038e9b561a8d0ce963674b74f8ced379877b75f0d0195",
+  "new_accessor_cases": 20,
+  "affected_R1_snapshot_setup_cases": 1,
+  "R1_immutable_originals_held": true,
+  "source_acceptance": "UNQUALIFIED until independent integrated Source review/current type/native required checks; no Phase5 completion/default factory claim",
+  "next": "Root type/review Source2 +separate actual Store7 type repair, then current joined native scope/factory accessor consumer; no Mypy/runtime by author."
+}

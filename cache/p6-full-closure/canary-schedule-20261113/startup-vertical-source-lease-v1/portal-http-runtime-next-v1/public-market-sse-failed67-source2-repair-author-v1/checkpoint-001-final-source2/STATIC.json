@@ -1,0 +1,52 @@
+{
+  "source2": {
+    "tests/unit/dash/test_core_market.py": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+    "tests/architecture/test_tripwires.py": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742"
+  },
+  "source_before_after_exact": true,
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_core_market.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_core_market.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-failed67-source2-repair-author-v1\\mypy",
+        "tests/unit/dash/test_core_market.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 2 source files\r\n"
+    }
+  },
+  "AST_compile": "PASS2",
+  "literal_failed67_selectors_and_reserved_request": "PASS",
+  "runtime_or_product_imports": false
+}

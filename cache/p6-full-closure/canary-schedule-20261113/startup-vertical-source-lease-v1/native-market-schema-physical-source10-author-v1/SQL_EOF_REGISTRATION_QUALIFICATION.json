@@ -1,0 +1,386 @@
+{
+  "at_source": "originalreviewed02237 unchanged",
+  "source10_exact_literal_digest_occurrences": [],
+  "registration_checksum_references": [
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "line": 301,
+      "text": "| AR-S-11 | Settings and system state (users/settings; single user) | `config` [A], `config_current` [V], `phase_gate` [A], `schema_migrations` [A] (per-file in `core.db`, `paper.db` and `market.db`), `system_state_log` [A], `ntc_window` [A] | `config`: one row per key version, class-tagged, audited first (DP 6); class A keys such as `universe.active_set` (MI-D12) are rows here, while `risk_limit_set` and `promotion_policy` have their own [A] tables (AR-S-19, AR-S-20). `system_state_log`: states, ceiling, AAL. `ntc_window`: activation intervals of `NTC.*`, the source of `quality_flags` (LR 2) and of incident gates (DP 8.2). `phase_gate`: AR-P-00 results |"
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "line": 110,
+      "text": "        fact.checksum,"
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "line": 111,
+      "text": "        fact.schema_sha256,"
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "line": 119,
+      "text": "        (\"table\", \"schema_migrations\"),"
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "line": 120,
+      "text": "        (\"trigger\", \"schema_migrations_no_delete\"),"
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "line": 121,
+      "text": "        (\"trigger\", \"schema_migrations_no_update\"),"
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "line": 126,
+      "text": "        (kind, name, \"schema_migrations\", sql[sql.index(\"CREATE \") :].removesuffix(\";\"))"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 1,
+      "text": "\"\"\"E4 numbered per-file migrations and observed checksummed schema facts."
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 35,
+      "text": "    \"market.db\": ((5, \"0005_market.sql\"),),"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 58,
+      "text": "    checksum: str"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 59,
+      "text": "    schema_sha256: str"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 68,
+      "text": "    checksum: str"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 87,
+      "text": "            Migration(version, name, data.decode(\"utf-8\"), hashlib.sha256(data).hexdigest())"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 112,
+      "text": "    return hashlib.sha256(canonical_json(handle.query(_SQL_OBJECTS)).encode(\"ascii\")).hexdigest()"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 126,
+      "text": "        version, name, checksum, _ = row"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 129,
+      "text": "        if (version, name, checksum) != (item.version, item.name, item.checksum):"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 141,
+      "text": "        \"SELECT name FROM sqlite_schema WHERE type='table' AND name='schema_migrations'\""
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 147,
+      "text": "        \"SELECT version,name,checksum,schema_sha256 FROM schema_migrations ORDER BY version\""
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 164,
+      "text": "        kind.value, selected.version, selected.name, selected.checksum, str(schema_hash), observed"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 200,
+      "text": "                    \"INSERT INTO schema_migrations(version,name,checksum,schema_sha256\""
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "line": 203,
+      "text": "                (item.version, item.name, item.checksum, schema_digest(writer), applied),"
+    },
+    {
+      "path": "src/trader/store/migrations/0005_market.sql",
+      "line": 3,
+      "text": "CREATE TABLE \"schema_migrations\" ("
+    },
+    {
+      "path": "src/trader/store/migrations/0005_market.sql",
+      "line": 6,
+      "text": "    checksum TEXT NOT NULL CHECK (length(checksum)=64 AND checksum NOT GLOB '*[^0-9a-f]*'),"
+    },
+    {
+      "path": "src/trader/store/migrations/0005_market.sql",
+      "line": 7,
+      "text": "    schema_sha256 TEXT NOT NULL CHECK (length(schema_sha256)=64 AND schema_sha256 NOT GLOB '*[^0-9a-f]*'),"
+    },
+    {
+      "path": "src/trader/store/migrations/0005_market.sql",
+      "line": 12,
+      "text": "CREATE TRIGGER \"schema_migrations_no_delete\" BEFORE DELETE ON \"schema_migrations\" BEGIN"
+    },
+    {
+      "path": "src/trader/store/migrations/0005_market.sql",
+      "line": 16,
+      "text": "CREATE TRIGGER \"schema_migrations_no_update\" BEFORE UPDATE ON \"schema_migrations\" BEGIN"
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "line": 89,
+      "text": "    Core startup returns an observed checksum-bearing schema fact. An unopened"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "line": 583,
+      "text": "                    f\"{schema.database_name}:v{schema.version}:{schema.checksum}\""
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "line": 752,
+      "text": "            financial.repository, HandoffSource(world, financial.repository), release_sha256=RELEASE"
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "line": 1136,
+      "text": "        assert reader.query(\"SELECT name FROM sqlite_schema WHERE name='schema_migrations'\") == []"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 13,
+      "text": "    \"schema_migrations\","
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 51,
+      "text": "def test_actual_schema_is_strict_full_checksummed_and_idempotent("
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 76,
+      "text": "                \"schema_migrations\","
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 103,
+      "text": "        assert actual.migration_name == \"0005_market.sql\""
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 105,
+      "text": "            \"SELECT version,name,checksum,schema_sha256 FROM schema_migrations\""
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 106,
+      "text": "        ) == [(actual.version, actual.migration_name, actual.checksum, actual.schema_sha256)]"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 120,
+      "text": "        assert writer.query(\"SELECT name FROM sqlite_schema WHERE name='schema_migrations'\") == []"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 123,
+      "text": "@pytest.mark.parametrize(\"corruption\", [\"newer\", \"checksum\", \"missing-trigger\"])"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 133,
+      "text": "            writer.execute(\"DROP TRIGGER schema_migrations_no_update\")"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 135,
+      "text": "                \"UPDATE schema_migrations SET \"  # noqa: S608 - identifiers are fixed source constants; values are bound"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 136,
+      "text": "                + (\"version=999\" if corruption == \"newer\" else \"checksum='\" + \"0\" * 64 + \"'\")"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 138,
+      "text": "                    \" WHERE version=(SELECT MAX(version) FROM schema_migrations)\""
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 161,
+      "text": "        for sql in (\"UPDATE schema_migrations SET name='changed'\", \"DELETE FROM schema_migrations\"):"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 188,
+      "text": "            (\"schema_migrations\",)"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 193,
+      "text": "            (\"schema_migrations_no_delete\",),"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 194,
+      "text": "            (\"schema_migrations_no_update\",),"
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 199,
+      "text": "            if row[1] == \"schema_migrations\""
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 202,
+      "text": "            \"UPDATE schema_migrations SET name='changed'\","
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "line": 203,
+      "text": "            \"DELETE FROM schema_migrations\","
+    },
+    {
+      "path": "tests/unit/store/test_execution_runtime.py",
+      "line": 42,
+      "text": "    assert fact.checksum == migration(SchemaKind.CORE).checksum"
+    },
+    {
+      "path": "tests/unit/store/test_execution_runtime.py",
+      "line": 125,
+      "text": "    assert fact.checksum == migration(SchemaKind.PAPER).checksum"
+    },
+    {
+      "path": "tests/unit/store/test_execution_runtime.py",
+      "line": 311,
+      "text": "    assert first.checksum == migration(SchemaKind.MARKET).checksum"
+    },
+    {
+      "path": "tests/unit/store/test_execution_runtime.py",
+      "line": 372,
+      "text": "        assert reader.query(\"SELECT name FROM sqlite_schema WHERE name='schema_migrations'\") == []"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 93,
+      "text": "            assert first.checksum == migration(SchemaKind.MARKET).checksum"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 99,
+      "text": "            assert fresh.schema_sha256 == first.schema_sha256"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 108,
+      "text": "                    reader.query(\"DELETE FROM schema_migrations\")"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 179,
+      "text": "        assert writer.query(\"SELECT name FROM sqlite_schema WHERE name='schema_migrations'\") == []"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 209,
+      "text": "    \"damage\", [\"newer\", \"checksum\", \"empty-ledger\", \"extra-strict\", \"missing-trigger\"]"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 221,
+      "text": "        writer.execute(\"DROP TRIGGER schema_migrations_no_update\")"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 223,
+      "text": "            writer.execute(\"UPDATE schema_migrations SET version=999\")"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 224,
+      "text": "        elif damage == \"checksum\":"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 225,
+      "text": "            writer.execute(\"UPDATE schema_migrations SET checksum=?\", (\"0\" * 64,))"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 227,
+      "text": "            writer.execute(\"DROP TRIGGER schema_migrations_no_delete\")"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 228,
+      "text": "            writer.execute(\"DELETE FROM schema_migrations\")"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 233,
+      "text": "                writer.execute(\"DROP TRIGGER schema_migrations_no_delete\")"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 234,
+      "text": "            writer.execute(\"UPDATE schema_migrations SET schema_sha256=?\", (schema_digest(writer),))"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 266,
+      "text": "        assert restored.open(wait_for_dead_holder=True).checksum == first.checksum"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 418,
+      "text": "                    writer.execute(\"DROP TRIGGER schema_migrations_no_delete\")"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 442,
+      "text": "            assert reader.query(\"SELECT version FROM schema_migrations\") == [(5,)]"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 445,
+      "text": "                    \"SELECT name FROM sqlite_schema WHERE name='schema_migrations_no_delete'\""
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 515,
+      "text": "            assert again.checksum == first.checksum"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 596,
+      "text": "        assert actual.checksum == before.checksum"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 627,
+      "text": "            assert before.checksum == first.checksum"
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "line": 661,
+      "text": "        assert restored.checksum == before.checksum"
+    }
+  ],
+  "SQL_bytes": 786,
+  "SQL_sha256": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+  "trailing_LF_count": 2,
+  "proposed_remove_exact_last_one_LF_only": {
+    "bytes": 785,
+    "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+    "original_prefix_exact": true,
+    "still_one_terminal_LF": true,
+    "branch_write": "NOT_PERFORMED_AWAIT_ROOT_AMENDMENT"
+  }
+}

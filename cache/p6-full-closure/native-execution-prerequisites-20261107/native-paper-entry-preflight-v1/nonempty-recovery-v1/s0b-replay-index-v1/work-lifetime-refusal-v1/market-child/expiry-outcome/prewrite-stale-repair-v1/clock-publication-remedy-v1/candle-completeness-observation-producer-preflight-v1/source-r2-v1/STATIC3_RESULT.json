@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-14T15:05:01.728101+00:00",
+  "source_sha256": "24e39e8600078ba673a4cc9fd51ac35977c9e9ea353f6c724a665cf34f6abb06",
+  "rows": [
+    {
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "extraneous-parentheses: [*] Avoid extraneous parentheses\n    --> src\\trader\\admin\\ctl\\market_source.py:3709:17\n     |\n3707 |               )\n3708 |               or any(\n3709 | /                 (\n3710 | |                     attribute.fget is not function\n3711 | |                     or function.__code__ is not code\n3712 | |                     or function.__globals__ is not home\n3713 | |                     or (function.__closure__ is not closure)\n3714 | |                     or (function.__defaults__ is not defaults)\n3715 | |                     or (function.__kwdefaults__ is not keywords)\n3716 | |                     or any(\n3717 | |                         (\n3718 | |                             cell.cell_contents is not original\n3719 | |                             for cell, original in zip(closure or (), contents, strict=True)\n3720 | |                         )\n3721 | |                     )\n3722 | |                     for (\n3723 | |                         attribute,\n3724 | |                         function,\n3725 | |                         code,\n3726 | |                         home,\n3727 | |                         closure,\n3728 | |                         contents,\n3729 | |                         defaults,\n3730 | |                         keywords,\n3731 | |                     ) in completeness_properties\n3732 | |                 )\n     | |_________________^\n3733 |               )\n3734 |               or any(\n     |\nhelp: Remove extraneous parentheses\n     |\n3708 |             or any(\n     -                 (\n3709 +                 \n3710 |                     attribute.fget is not function\n--------------------------------------------------------------------------------\n3731 |                     ) in completeness_properties\n     -                 )\n3732 +                 \n3733 |             )\n     |\n\nextraneous-parentheses: [*] Avoid extraneous parentheses\n    --> src\\trader\\admin\\ctl\\market_source.py:3735:17\n     |\n3733 |               )\n3734 |               or any(\n3735 | /                 (\n3736 | |                     owner.get(name) is not function\n3737 | |                     or function.__code__ is not code\n3738 | |                     or function.__globals__ is not home\n3739 | |                     or (function.__closure__ is not closure)\n3740 | |                     or (function.__defaults__ is not defaults)\n3741 | |                     or (function.__kwdefaults__ is not keywords)\n3742 | |                     or any(\n3743 | |                         (\n3744 | |                             cell.cell_contents is not original\n3745 | |                             for cell, original in zip(closure or (), contents, strict=True)\n3746 | |                         )\n3747 | |                     )\n3748 | |                     for (\n3749 | |                         owner,\n3750 | |                         name,\n3751 | |                         function,\n3752 | |                         code,\n3753 | |                         home,\n3754 | |                         closure,\n3755 | |                         contents,\n3756 | |                         defaults,\n3757 | |                         keywords,\n3758 | |                     ) in completeness_functions\n3759 | |                 )\n     | |_________________^\n3760 |               )\n3761 |           ):\n     |\nhelp: Remove extraneous parentheses\n     |\n3734 |             or any(\n     -                 (\n3735 +                 \n3736 |                     owner.get(name) is not function\n--------------------------------------------------------------------------------\n3758 |                     ) in completeness_functions\n     -                 )\n3759 +                 \n3760 |             )\n     |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pass": false,
+  "test_exact_STATIC2_reuse_sha256": "80e6ea70c629c9da506e0fe0af50b723ab8dbe8cb215ab72fc174d093b620607"
+}

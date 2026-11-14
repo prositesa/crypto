@@ -1,0 +1,170 @@
+{
+  "status": "AST_LITERAL_QUALIFIED_RUNTIME_UNCOLLECTED",
+  "new_functions": [
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_observation_survives_getters_without_a_new_clock_read",
+      "line": 459,
+      "cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_observation_preserves_gap_and_records_real_rest_repair",
+      "line": 482,
+      "cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_history_verification_can_observe_unchanged_series_again",
+      "line": 503,
+      "cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_observation_cannot_be_borrowed_by_another_series",
+      "line": 518,
+      "cases": 3,
+      "literal_parameter_names": [
+        "foreign"
+      ],
+      "literal_values": [
+        [
+          "symbol",
+          "timeframe",
+          "incarnation"
+        ]
+      ],
+      "sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_producer_refuses_actual_same_function_code_donation",
+      "line": 546,
+      "cases": 2,
+      "literal_parameter_names": [
+        "supplier"
+      ],
+      "literal_values": [
+        [
+          "clock",
+          "reader"
+        ]
+      ],
+      "sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_bracket_lookup_is_checked_before_original_constructor_or_getter",
+      "line": 574,
+      "cases": 2,
+      "literal_parameter_names": [
+        "operation"
+      ],
+      "literal_values": [
+        [
+          "read",
+          "producer"
+        ]
+      ],
+      "sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+      "line": 1170,
+      "cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "sha256": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original",
+      "line": 1196,
+      "cases": 5,
+      "literal_parameter_names": [
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "future",
+          "reversed",
+          "utc",
+          "clock",
+          "series"
+        ]
+      ],
+      "sha256": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data",
+      "line": 1233,
+      "cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "sha256": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time",
+      "line": 1261,
+      "cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "sha256": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation",
+      "line": 1285,
+      "cases": 4,
+      "literal_parameter_names": [
+        "reader",
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "observation",
+          "publication"
+        ],
+        [
+          "alias",
+          "code"
+        ]
+      ],
+      "sha256": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0"
+    }
+  ],
+  "new_case_count": 22,
+  "affected_existing_positive": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation",
+  "affected_positive_cases": 1,
+  "new_plus_affected_positive": 23,
+  "request_reserved": 0,
+  "parameter_names": [
+    "association",
+    "attack",
+    "capacity",
+    "damage",
+    "failure",
+    "foreign",
+    "min_days",
+    "name",
+    "operation",
+    "pages",
+    "race",
+    "reader",
+    "scope",
+    "short",
+    "slot",
+    "source",
+    "supplier",
+    "symbol",
+    "tick",
+    "timeframe",
+    "timing"
+  ],
+  "whole_two_test_files": "AFFECTED_RECOMMENDED_REGRESSION_UNRUN",
+  "known_old_literal_container_count": 98,
+  "old_dynamic_count_unqualified": [],
+  "whole_two_files_count": 120,
+  "optional_PAGE_adds_tests": 0
+}

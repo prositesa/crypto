@@ -1,0 +1,136 @@
+--- a/tests/architecture/rules/hygiene.py
++++ b/tests/architecture/rules/hygiene.py
+@@ -186,6 +186,15 @@
+             self.names[node.id] += 1
+         elif isinstance(node, ast.Import | ast.ImportFrom):
+             self.names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
++        elif (
++            isinstance(node, ast.ExceptHandler | ast.MatchAs | ast.MatchStar)
++            and node.name is not None
++        ):
++            self.names[node.name] += 1
++            super().visit(node)
++        elif isinstance(node, ast.MatchMapping) and node.rest is not None:
++            self.names[node.rest] += 1
++            super().visit(node)
+         else:
+             super().visit(node)
+ 
+@@ -209,6 +218,13 @@
+         result = _DefinitionFacts(self.tree)
+         result.bindings.update(self.bindings)
+         result.builtins_original = self.builtins_original
++        return result
++
++    def blocked(self) -> "_DefinitionFacts":
++        """Unknown eager branch/handler context cannot inherit a prior native proof."""
++        result = self.fork()
++        result.bindings.clear()
++        result.builtins_original = False
+         return result
+ 
+     def value(self, node: ast.expr) -> _DefinitionValue | None:
+@@ -468,11 +484,11 @@
+             )
+         elif isinstance(node, ast.If):
+             if not _is_main_guard(node.test):
+-                findings += _statement_findings(node.body, resolver, label, facts.fork())
+-                findings += _statement_findings(node.orelse, resolver, label, facts.fork())
+-        elif isinstance(node, ast.Try):
++                findings += _statement_findings(node.body, resolver, label, facts.blocked())
++                findings += _statement_findings(node.orelse, resolver, label, facts.blocked())
++        elif isinstance(node, ast.Try | ast.TryStar):
+             for block in (node.body, node.orelse, node.finalbody, *(h.body for h in node.handlers)):
+-                findings += _statement_findings(block, resolver, label, facts.fork())
++                findings += _statement_findings(block, resolver, label, facts.blocked())
+         facts.observe(node)
+     return findings
+ 
+--- a/tests/unit/boundary/test_hygiene_rule.py
++++ b/tests/unit/boundary/test_hygiene_rule.py
+@@ -216,3 +216,85 @@
+ def test_definition_cleanup_does_not_approve_operational_mutable_state() -> None:
+     source = _LOCAL_DEFINITION + "STATE = {}\n" + "def write():\n    STATE[0] = 1\n"
+     assert rules_of(scan_text(scan_import_time_state, source)) == {"HYG-2"}
++
++
++# R2 hostile source MODEL: an earlier condition/try/handler can execute before the guard.
++# Requiring the actual Raise line prevents an unrelated outer finding masking this fault.
++_FLOW_GUARD = "if build.__code__ is not ROLE[1]:\n    raise RuntimeError('changed')\n"
++
++
++@pytest.mark.parametrize(
++    "context",
++    [
++        "if probe():\nGUARD",
++        "if opaque == 1:\nGUARD",
++        "if opaque[0]:\nGUARD",
++        "if opaque:\nGUARD",
++        "if probe():\n    pass\nelse:\nGUARD",
++        "if True:\nGUARD",
++        "try:\n    _ = probe()\nexcept Exception:\nGUARD",
++        "try:\n    _ = probe()\nexcept BaseException as RuntimeError:\nGUARD",
++        "try:\n    _ = probe()\nexcept choose_error():\nGUARD",
++        "try:\n    _ = probe()\nexcept Exception:\n    pass\nelse:\nGUARD",
++        "try:\n    _ = probe()\nfinally:\nGUARD",
++        "try:\n    _ = probe()\nexcept Exception:\n    _ = probe()\nfinally:\nGUARD",
++        "try:\n    _ = probe()\nexcept* BaseException as RuntimeError:\nGUARD",
++        "try:\n    if probe():\n        _ = probe()\nfinally:\nGUARD",
++    ],
++    ids=[
++        "condition-callback",
++        "condition-equality-callback",
++        "condition-item-callback",
++        "condition-bool-callback",
++        "condition-before-else",
++        "unproved-conditional-context-is-conservative",
++        "try-body-before-handler",
++        "handler-string-binder",
++        "handler-type-expression-callback",
++        "try-body-before-else",
++        "try-body-before-finally",
++        "handler-before-finally",
++        "exception-group-handler-before-guard",
++        "nested-try-effect-before-finally",
++    ],
++)
++def test_definition_proof_does_not_cross_unproved_eager_context(context: str) -> None:
++    nested = "".join("    " + line + "\n" for line in _FLOW_GUARD.splitlines())
++    source = _LOCAL_DEFINITION + _LOCAL_ROLE + context.replace("GUARD", nested)
++    line = max(node.lineno for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Raise))
++    assert any(
++        finding.rule == "HYG-1" and finding.line == line
++        for finding in scan_text(scan_import_time_state, source)
++    )
++
++
++@pytest.mark.parametrize(
++    "binding",
++    [
++        "try:\n    _ = probe()\nexcept BaseException as CAPTURE:\n    pass\n",
++        "try:\n    _ = probe()\nexcept* BaseException as CAPTURE:\n    pass\n",
++        'match value:\n    case {"tag": CAPTURE}:\n        pass\n',
++        "match value:\n    case [*CAPTURE]:\n        pass\n",
++        "match value:\n    case {**CAPTURE}:\n        pass\n",
++        "match value:\n    case (item as CAPTURE):\n        pass\n",
++    ],
++    ids=["except-name", "except-star-name", "match-as", "match-star", "match-rest", "match-alias"],
++)
++def test_module_string_binder_cannot_nominate_a_builtin_error_constructor(binding: str) -> None:
++    # Explicit hostile DATA policy control: all-module builtin binding proof is conservative,
++    # including a later/unreached binder. The earlier guard isolates binder enumeration from
++    # the independent flow barrier (which is exercised above). No snippet is executed.
++    prefix = _LOCAL_DEFINITION + _LOCAL_ROLE + _LOCAL_GUARD
++    target = next(
++        node.lineno for node in ast.walk(ast.parse(prefix)) if isinstance(node, ast.Raise)
++    )
++    hostile = prefix + binding.replace("CAPTURE", "RuntimeError")
++    healthy = prefix + binding.replace("CAPTURE", "caught")
++    assert any(
++        finding.rule == "HYG-1" and finding.line == target
++        for finding in scan_text(scan_import_time_state, hostile)
++    )
++    assert not any(
++        finding.rule == "HYG-1" and finding.line == target
++        for finding in scan_text(scan_import_time_state, healthy)
++    )

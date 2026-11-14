@@ -1,0 +1,46 @@
+{
+  "status": "SAFE_WIP_CHECKPOINT_UNQUALIFIED_HOLD_SERVICE_DEPENDENCY_F17_FACTORY_FIRST",
+  "lease_sha256": "fd8b9112367ef9a7f0c6df569a584d917c7c5d2a162f6de67f7009a036f0b5e4",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "draft_sha256": "5937fdca564163537e82aa40657f15936d6bbc6d9d775be5179eff8217e16ead",
+      "original_sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "draft_sha256": "ceb53997cf4a1a4929d1ad6dc0c735fac21a6ed7c643b3fc23d552c553638998",
+      "original_sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "draft_sha256": "c107ccd5a8085a15c14d9fd89bd293bf9ee95e7c32f9c0aa8250457949fdc899",
+      "original_sha256": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_protection.py",
+      "draft_sha256": "a4c9f9229fe874ece0f1a987ddce7c7de168801c1f40a1a3e672576879553188",
+      "original_sha256": "a4c9f9229fe874ece0f1a987ddce7c7de168801c1f40a1a3e672576879553188",
+      "changed": false
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "draft_sha256": "7ee352201d44f36c2d4bc588930c2e4ed1bbc09660cd04aa4b2028ed081a61a6",
+      "original_sha256": "7ee352201d44f36c2d4bc588930c2e4ed1bbc09660cd04aa4b2028ed081a61a6",
+      "changed": false
+    }
+  ],
+  "implemented_draft": "PFS Source-owned captures+key active query slot; immutable funding+VEN split/selective error map; PPS real per-bound registration tuple pins scope/binding/actual maps; Service exact MappingProxy consumer",
+  "unfinished": [
+    "Tests still original, old world-table observation not yet migrated",
+    "Full static/type/runtime/review/whole source inverse proof not run",
+    "Factory F17 bootstrap/Funding postawait repair takes priority",
+    "Service MappingProxy delta must rebase onto future factory repair after Root release"
+  ],
+  "no_source_acceptance": true,
+  "no_physical_source_edits": true,
+  "no_checks_or_product_imports": true
+}

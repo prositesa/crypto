@@ -1,0 +1,253 @@
+{
+  "status": "INDEPENDENT_INTEGRATED_R8_FACTORY4_ROOT3_SOURCE_REVIEW_OPEN2_FAMILIES_RUNTIME_UNRUN",
+  "at": "2026-11-14T14:14:47.833767+00:00",
+  "reviewer": "/root/recovery_source (nonauthor of factory4/Root3)",
+  "source_reference": "Physical W c113e3bf6a requested; exact7 bytes matched R8+Root3 immutable manifests before and after. No later docs/other-source head is inferred to qualify this subset.",
+  "source7": {
+    "src/trader/sys/service/paper_inputs.py": {
+      "sha256": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+      "bytes": 77108,
+      "physical_matches_frozen_packet": true
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "sha256": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+      "bytes": 80081,
+      "physical_matches_frozen_packet": true
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "sha256": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+      "bytes": 30215,
+      "physical_matches_frozen_packet": true
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "physical_matches_frozen_packet": true
+    },
+    "src/trader/adapters/binance/market_endpoints.py": {
+      "sha256": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+      "bytes": 15666,
+      "physical_matches_frozen_packet": true
+    },
+    "src/trader_domain/market_models.py": {
+      "sha256": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+      "bytes": 36183,
+      "physical_matches_frozen_packet": true
+    },
+    "tests/architecture/test_venue_static.py": {
+      "sha256": "16f32a4b99226ea30b73f870b328a0523e8e6e0b75c8c44153270885ae602b14",
+      "bytes": 71578,
+      "physical_matches_frozen_packet": true
+    }
+  },
+  "held_lower3": {
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "tests/unit/risk/test_collector.py": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e"
+  },
+  "frozen_inputs": {
+    "factory_R8_freeze_sha256": "dcf817edcb34ddd00853ab8976c1a60a7b71e92f7f878876567d6ed10a06720c",
+    "prior_whole_R4_review_sha256": "9e63970025df23da443b3e3a53938b72877920520168a4e3b157857fc93a5cd8",
+    "R5_lifetime_trace_sha256": "2c160c3e50e9eb472b356612b219bf6f6a71f6082bf51f23fa32001f04590547",
+    "R8_sameobject_inverse_sha256": "b4d80897be6c2cab995ee30e8b890e2f64e023b7790a036632d12bfe3dea68a9",
+    "current_2b764_join_sha256": "c42ca43e9fd9e56cf01d6caec963baabec86e72780cfdfe5152c2e60587f54ba",
+    "Root3_freeze_sha256": "aefccb2c8da48d39ae0447150126758c5df3c39f6e57e3ca87f172664a32de03",
+    "actual_R8_failed2_type_sha256": "a29f3099089b1f7b70ad26ab9759f07a26460288e7ad923e832f00950db0f218"
+  },
+  "typing_scope": "Read actual R8 PASS2 identityTRUE2112/current source2; old clean test scopes reused. This is typing only, not runtime or independent source closure.",
+  "findings": [
+    {
+      "id": "F17-01",
+      "status": "OPEN",
+      "cause_family": "Bootstrap custody before any candidate/global operand or role iteration",
+      "repaired_source_parts": [
+        "Original mutable operation-cell facade removed; retained actual original RiskCollector._collect used",
+        "Single real capture return now reruns original bridge/canonical/core guards BEFORE original lower _require/read/project/classifier",
+        "Existing Service completion now captures actual core/helper function roles and alias identities"
+      ],
+      "remaining_leaves": [
+        {
+          "id": "F17-01A",
+          "site": "paper_inputs.py:1337; same prefix at capture1091 and all listed methods",
+          "counterexample": "On genuine issued preview, replace ONLY module paper_inputs.sys with a proxy whose modules property records donor and returns real sys.modules. First new statement invokes that getter BEFORE any bridge/canonical/core authentication. Class/function Code/globals pointer/cells/Source/Runtime remain unchanged. Service original() checks imported function aliases/Fn7, not the consumed inputs.sys binding.",
+          "claim_limit": "Donor entry before authentication; no claim of financial admission or READY.",
+          "actual_consumed_leaf": "ast.Name sys -> ast.Attribute modules -> get(...)",
+          "control_target": "Extend genuine core-alias-before-scope refusal scenario to one sys-proxy donation, assert getter0, zero new scope/read, original restoration positive."
+        },
+        {
+          "id": "F17-01B",
+          "site": "paper_inputs.py:1371 and capture1125, before checker1385/1139",
+          "counterexample": "Replace only the bridge declaration alias with an UNISSUED tuple of the genuine original _PaperServiceProviderDeclaration class. Use original checker Fn/code/home/cells but put a length proxy in role[4]. Initial nominal-kind and tuple/row5 checks pass. len(values) runs proxy BEFORE original canonical checker can reject unissued declaration.",
+          "claim_limit": "Before-auth metadata callback entry only. No proof/grant/phase effect inferred.",
+          "control_target": "Same actual issued facade; unissued genuine-kind declaration with hostile role.values __len__, donor0 and no scope/read, restore actual declaration and original positive. Also direct malformed cells/tuple rows must refuse before getitem/zip."
+        }
+      ],
+      "minimal_repair_contract": "Reach an AUTHENTIC earlier existing Store/Service completed carrier first, using retained original callbacks/primitives/expected declaration. Do not obtain authority from a live alias plus self-matching role. Authenticate the original declared candidate identity before iterating its metadata or using len/getitem/zip. This review identifies the failure, not a newly issued origin or approved bootstrap design.",
+      "shared_actual_prefixes": [
+        {
+          "scope": "_NativePorts.refresh",
+          "first_line": 245,
+          "fn_start": 242,
+          "fn_end": 334
+        },
+        {
+          "scope": "_NativePorts.quote",
+          "first_line": 337,
+          "fn_start": 336,
+          "fn_end": 393
+        },
+        {
+          "scope": "_NativePorts.funding",
+          "first_line": 396,
+          "fn_start": 395,
+          "fn_end": 465
+        },
+        {
+          "scope": "_NativePorts.depth",
+          "first_line": 468,
+          "fn_start": 467,
+          "fn_end": 525
+        },
+        {
+          "scope": "_NativePorts.closed_bars",
+          "first_line": 530,
+          "fn_start": 527,
+          "fn_end": 588
+        },
+        {
+          "scope": "_NativePorts.completeness",
+          "first_line": 591,
+          "fn_start": 590,
+          "fn_end": 649
+        },
+        {
+          "scope": "_NativePorts.segments",
+          "first_line": 652,
+          "fn_start": 651,
+          "fn_end": 708
+        },
+        {
+          "scope": "_NativePorts.as_of_utc_ns",
+          "first_line": 711,
+          "fn_start": 710,
+          "fn_end": 767
+        },
+        {
+          "scope": "_NativePorts.operating",
+          "first_line": 773,
+          "fn_start": 772,
+          "fn_end": 850
+        },
+        {
+          "scope": "_NativePorts.activation",
+          "first_line": 853,
+          "fn_start": 852,
+          "fn_end": 909
+        },
+        {
+          "scope": "_Operating.operating",
+          "first_line": 917,
+          "fn_start": 916,
+          "fn_end": 1007
+        },
+        {
+          "scope": "_Operating.global_quality",
+          "first_line": 1010,
+          "fn_start": 1009,
+          "fn_end": 1068
+        },
+        {
+          "scope": "_RefreshingCollector._capture_native_paper",
+          "first_line": 1091,
+          "fn_start": 1088,
+          "fn_end": 1177
+        },
+        {
+          "scope": "_RefreshingCollector._read",
+          "first_line": 1185,
+          "fn_start": 1179,
+          "fn_end": 1254
+        },
+        {
+          "scope": "NativePaperInputs.collect",
+          "first_line": 1337,
+          "fn_start": 1336,
+          "fn_end": 1406
+        },
+        {
+          "scope": "NativePaperInputs.quiesce",
+          "first_line": 1409,
+          "fn_start": 1408,
+          "fn_end": 1472
+        },
+        {
+          "scope": "require_native_paper_inputs",
+          "first_line": 1484,
+          "fn_start": 1483,
+          "fn_end": 1535
+        }
+      ]
+    },
+    {
+      "id": "F17-02",
+      "status": "CLOSED_SOURCE_REVIEW",
+      "scope": "Exact issued preview/state/parts lookup before normal getters",
+      "evidence": [
+        "Service core_current first checks original class MRO/lookup slots and function roles, then uses original storage descriptors",
+        "Actual registration retains original parts/state/collector identities; wrong parts kind or swapped parts refuses before runtime getter",
+        "Original NativeInputs/Core lookup layout is censed before original self field reads; actual foreign parts/owner getter0 controls source-reviewed"
+      ],
+      "runtime": "UNRUN; F01 bootstrap still precedes this corrected guard"
+    },
+    {
+      "id": "F17-03",
+      "status": "OPEN",
+      "repaired_source_parts": [
+        "Funding constructor/owner-map nomination removed from factory; uses SAME actual PFS SourceOrigin.funding and detached original method table",
+        "Borrower never closes Source-owned funding",
+        "Existing original Service origins retain sealed State and actual pending map; collect finally captures same pending map and resolves only genuine scope Future",
+        "Preview _pending and Service _preview_inputs swaps no longer select the debt ledger; service retirement drains issued preview before provider release",
+        "Entry graph check is after original classification; valid CLOSE has zero quote/funding entry refresh"
+      ],
+      "remaining_leaf": {
+        "site": "paper_inputs.py:299 entry_current; await310; context311; retained funding callback312-314",
+        "counterexample": "During genuine quote-refresh await, modify __code__ of the SAME retained original NativePaperFunding.refresh function. Resume original quote. _context reauthenticates quotes/Source but does not rerun the Service entry/funding_roles Code/cell census. Funding callback is invoked before that original Code is revalidated. Owner, method mapping and function identity remain original. PFS economic holder census does not include NativePaperFunding; Funding _methods validates method identity, not Code.",
+        "control_target": "Hold the real original quote/read return, donate same funding.refresh Code only, assert donor0/refusal before funding dispatch, actual read scope retired and original first error preserved; restore and positive. No fake Source/owner/callback used as producer."
+      },
+      "minimal_repair": "Repeat original authenticated entry/funding role validation immediately AFTER actual await and BEFORE retained funding/depth dependent callbacks, under same captured deadline/Source/owner. Review exact actual consumed post-await callback leaf, no new registry/Root/financial issuer.",
+      "retirement_limit": "Unknown CORE tamper may refuse and retain providers; no early-release claim. Actual map/field replacement and observer-cancel controls source-reviewed, runtime UNRUN."
+    },
+    {
+      "id": "F17-04",
+      "status": "CLOSED_SOURCE_REVIEW",
+      "evidence": [
+        "Operating gets original issued PFS source via authenticated Source5 _economic_bound/_bound before health",
+        "Same runtime/configuration Store/clock/funding checked; health Core compared IS to earlier SourceOrigin.core BEFORE favorable flags",
+        "Health Paper writer also joined to same runtime _writer; missing/mismatch returns None",
+        "AI/private/network/candle completeness remain unknown, no source stamp or financial write created by collect"
+      ],
+      "runtime": "UNRUN; no operating ACTIVE/READY proof"
+    }
+  ],
+  "Root3_disposition": {
+    "URL": "CLOSED SOURCE: exact URL moved into actual module docstring; endpoint path/host/weights/cap/lane unchanged, ordinary source citation retained. H3-M04 baseline defect corrected without touching pin/mutation test.",
+    "Domain2": "CLOSED SOURCE: genuine Domain require guard before actual self.venue comparisons, original validation prefix and original ValueError/message retained, only guard TypeError/ValueError translated; no VA/DB/Source grant.",
+    "VEN": "CLOSED ROOT3 DELTA: exact3 registrations+operands/count14->17; original20 rows preserved; all76 other old functions including scanner algorithms AST exact. Existing7 hostile modes add21 MODEL cases through rows, no path-wide exemption. PFS _check_flat_market_source real guard remains separate pending producer owner, so actual whole VEN remains OPEN until paired source completes.",
+    "new_grants_or_scanner_waivers": false,
+    "runtime": "UNRUN"
+  },
+  "preserved_open_acceptance": [
+    "F17-01 and F17-03 above",
+    "Actual factory tests and multi-key genuine positive remain governed runtime/type/integration qualification, no source-only pass credit",
+    "Candle completeness port is None pending genuine producer/consumer join",
+    "Core OMS/admin end-to-end and Phase5 full gate/merge/deployment remain OPEN",
+    "HYG82/mutable5 and Source5 repair not part of this seven-file review"
+  ],
+  "actions": [
+    "Read exact frozen7 physical source and matching manifests; reused prior full4 review and actual type-only inverse evidence",
+    "Read original lower3/Source/Funding consumer leaves only as needed for actual F01–F04, no edits",
+    "AST source metadata/diff comparisons only; no product/tests/scanner imports or execution, no Ruff/Mypy/compile/runtime/Git operations",
+    "No source/candidate files edited; observed copies/review JSON only"
+  ],
+  "next": "Author repairs F17-01A/B and F17-03 using existing lawful custody, adds exact genuine donor0/restoration controls, freezes exact changed4. Reuse this integrated review and assess only finite repair delta plus inputs. Root3 source review can be reused unchanged; no whole-phase or merged readiness."
+}

@@ -1,0 +1,56 @@
+{
+  "source2": {
+    "tests/unit/dash/test_core_market.py": {
+      "before_sha256": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+      "after_sha256": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+      "changes": [
+        {
+          "old": "def _role_rows(uid: int) -> tuple[tuple[Any, ...], ...]:\n",
+          "new": "def _role_rows(roles: tuple[int, int]) -> tuple[tuple[Any, ...], ...]:\n"
+        },
+        {
+          "old": "                derived.append((key, uid))\n",
+          "new": "                # Borrow the installed role object; equal integers need not share identity.\n                derived.append((key, roles[0] if key == \"_CORE_UID\" else roles[1]))\n"
+        },
+        {
+          "old": "    roles: tuple[object, ...] = (core._CORE_UID, core._PORTAL_UID)\n",
+          "new": "    roles: tuple[int, int] = (core._CORE_UID, core._PORTAL_UID)\n"
+        },
+        {
+          "old": "    native_rows = _role_rows(uid)\n",
+          "new": "    native_rows = _role_rows(roles)\n"
+        },
+        {
+          "old": "        companion.setattr(core, \"_MARKET_CLOSE_FACTORY\", close_factory)\n        yield\n",
+          "new": "        companion.setattr(core, \"_MARKET_CLOSE_FACTORY\", close_factory)\n        assert core._CORE_UID is roles[0]\n        assert core._PORTAL_UID is roles[1]\n        yield\n"
+        },
+        {
+          "old": "    assert core._MARKET_CLOSE_FACTORY is _CLOSE_FACTORY\n\n\n@contextmanager\n",
+          "new": "    assert core._MARKET_CLOSE_FACTORY is _CLOSE_FACTORY\n    assert core._CORE_UID is roles[0]\n    assert core._PORTAL_UID is roles[1]\n\n\n@contextmanager\n"
+        }
+      ]
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before_sha256": "78f0625a2cb16bb56ceb442430af8205de41255c9feb2159177928c58280266c",
+      "after_sha256": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742",
+      "changes": [
+        {
+          "function": "test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+          "old": "    assert len(findings) == 13\n",
+          "new": "    assert len(findings) == 14\n"
+        },
+        {
+          "function": "test_portal_disable_same_raw_method_rows_refuse_changed_consumption",
+          "old": "    assert len(findings) == 5\n",
+          "new": "    assert len(findings) == 6\n"
+        },
+        {
+          "function": "test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings",
+          "old": "    assert len(original) == 5\n",
+          "new": "    assert len(original) == 6\n"
+        }
+      ]
+    }
+  },
+  "exactScope": "Only two role helper functions and exact3 old cardinality literals; all18 test bodies held"
+}

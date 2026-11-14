@@ -1,0 +1,57 @@
+{
+  "new_accessor_selectors": [
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work",
+      "expanded_literal_cases": 1,
+      "paramnames": [],
+      "line": 1316
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications",
+      "expanded_literal_cases": 1,
+      "paramnames": [],
+      "line": 1349
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores",
+      "expanded_literal_cases": 8,
+      "paramnames": [
+        "damage"
+      ],
+      "line": 1376
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown",
+      "expanded_literal_cases": 1,
+      "paramnames": [],
+      "line": 1422
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch",
+      "expanded_literal_cases": 6,
+      "paramnames": [
+        "damage"
+      ],
+      "line": 1438
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter",
+      "expanded_literal_cases": 2,
+      "paramnames": [
+        "owner"
+      ],
+      "line": 1472
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter",
+      "expanded_literal_cases": 1,
+      "paramnames": [],
+      "line": 1497
+    }
+  ],
+  "new_literal_cases": 20,
+  "reserved_request": 0,
+  "affected_R1_setup_only_selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[clock]",
+  "affected_R1_setup_case_count": 1,
+  "note": "Original whole StageA module and dependencies remain Root-owned affected qualification; no old pass inferred unchanged from function AST."
+}

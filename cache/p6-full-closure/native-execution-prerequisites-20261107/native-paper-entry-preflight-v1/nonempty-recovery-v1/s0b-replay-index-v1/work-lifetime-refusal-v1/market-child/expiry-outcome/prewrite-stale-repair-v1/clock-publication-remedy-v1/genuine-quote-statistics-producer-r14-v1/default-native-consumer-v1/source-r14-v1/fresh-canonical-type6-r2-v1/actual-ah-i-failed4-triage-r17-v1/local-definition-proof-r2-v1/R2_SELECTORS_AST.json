@@ -1,0 +1,94 @@
+{
+  "selector_entries": 5,
+  "expanded_MODEL_cases": 55,
+  "new_R2_cases": 20,
+  "original_R1_cases": 35,
+  "selectors": [
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_proven_native_local_definition_effects_are_not_runtime_work",
+      "expanded_cases": 6,
+      "literal_ids": [
+        "own-function-cleanup",
+        "own-code-retained-guard-cleanup",
+        "own-plain-class-cleanup",
+        "native-definition-tuple-extension",
+        "finite-own-function-metadata-loop",
+        "uninvoked-runtime-body-is-a-definition"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_definition_proof_refuses_unseen_effects_and_matching_metadata",
+      "expanded_cases": 28,
+      "literal_ids": [
+        "unknown-direct-callback",
+        "unknown-prefix-cannot-regrant-fresh-name",
+        "duplicate-cleanup-is-not-defined",
+        "callback-cannot-hide-in-assignment",
+        "callback-cannot-hide-in-module-annotation",
+        "builtin-error-donation-prefix",
+        "function-default-donation",
+        "weak-finalizer-before-cleanup",
+        "eager-annotation-invalidates-prior-facts",
+        "decorator-is-not-original-function",
+        "unknown-default-is-not-native-data",
+        "custom-metaclass-is-not-own-native-kind",
+        "attribute-delete-is-an-effect",
+        "item-delete-is-an-effect",
+        "foreign-iterator",
+        "loop-callback",
+        "loop-external-write",
+        "arbitrary-scalar-loop",
+        "opaque-equality-can-delegate",
+        "arbitrary-function-dict-is-not-fixed-metadata",
+        "foreign-error-constructor",
+        "error-argument-callback",
+        "error-cause-is-not-fixed-data",
+        "unproven-item-access",
+        "foreign-addition-can-delegate",
+        "addition-callback",
+        "full-shape-does-not-prove-call-purity",
+        "shadowed-type-is-not-an-intrinsic"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_definition_cleanup_does_not_approve_operational_mutable_state",
+      "expanded_cases": 1,
+      "literal_ids": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_definition_proof_does_not_cross_unproved_eager_context",
+      "expanded_cases": 14,
+      "literal_ids": [
+        "condition-callback",
+        "condition-equality-callback",
+        "condition-item-callback",
+        "condition-bool-callback",
+        "condition-before-else",
+        "unproved-conditional-context-is-conservative",
+        "try-body-before-handler",
+        "handler-string-binder",
+        "handler-type-expression-callback",
+        "try-body-before-else",
+        "try-body-before-finally",
+        "handler-before-finally",
+        "exception-group-handler-before-guard",
+        "nested-try-effect-before-finally"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_module_string_binder_cannot_nominate_a_builtin_error_constructor",
+      "expanded_cases": 6,
+      "literal_ids": [
+        "except-name",
+        "except-star-name",
+        "match-as",
+        "match-star",
+        "match-rest",
+        "match-alias"
+      ]
+    }
+  ],
+  "reserved_request_count": 0,
+  "runtime": "UNRUN",
+  "old_unit_lists_tests": "Original physical-baseline controls remain unchanged; no runtime claim"
+}

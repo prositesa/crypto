@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-14T15:00:44.980852+00:00",
+  "status": "EXACT_REVIEWED_SOURCE10_APPLIED_STATIC_PENDING_NOT_ACCEPTANCE",
+  "before_head": "1a2858017e0d0b5a263dc61fb60a2908ba8ffb97",
+  "Rootclaim_sha256": "1220e75f78765363b5575a8e722f5d9def0a12174cfbbf1cf28a94e9473f4bbf",
+  "author_claim_sha256": "39ed6211de31a66fa13cc23c12fc5a16a1c8f9c6aa19b291170a1f7570052427",
+  "grant_sha256": "09a228d18fa1738f70393551fffbb2ade83e86003887074d6f304a0c1106aaaa",
+  "before_count": 2487,
+  "after_count": 2490,
+  "actual_index_count": 2490,
+  "new3": [
+    "src/trader/store/market_schema.py",
+    "src/trader/store/migrations/0005_market.sql",
+    "tests/unit/store/test_market_schema.py"
+  ],
+  "changed_existing7": [
+    "docs/ARCHITECTURE.md",
+    "src/trader/store/migrate.py",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_execution_runtime.py"
+  ],
+  "outside10_existing_count": 2480,
+  "all_outside10_raw_held_beforeHF": true,
+  "outside10_excludingHF_count": 2479,
+  "source10": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/market_schema.py": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/store/test_market_schema.py": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4"
+  },
+  "oldsource_review_identity": "joinedC0ef9f4e3dac97c84d6ec2c4f24c04d450bd8eb46b08cb43b2d8eea0084a06ee16 onexactCP7a41targets, no newselfC0",
+  "AST_compile8": "PASS_NO_PRODUCT_OR_TEST_IMPORT",
+  "ordinary_patch_reverse_check": {
+    "exit": 0,
+    "input_sha256": "d8de5d9a0afb76cbaaad54be62b6b014fcdcb6506227d28812e81e80e46280a9",
+    "transport": "stdin exactsavedpatchbytes"
+  },
+  "patch_path_refusal_sha256": "e072eaddde8bf3c4bce4b272f09d1b87f3f77d6df42ae941fec6ed594fda3f45",
+  "before_inventory_sha256": "86583cfc41465c34a5779564e607f611d99961383bb077d77e15a23ce463d428",
+  "after_inventory_sha256": "fe72bcf994155c99cb5c6a155563eacef6acf08ebf56c6e4931c05caf20c0e1b",
+  "effective6": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+  },
+  "protected_NAME_present": false,
+  "physicalCLIstatic": "NOT_STARTED",
+  "runtime": "ALL46UNRUN/currentP5PAPER-Store-factoryR17dependency/CoreRootexport/default/native/fullgate/P6OPEN",
+  "canonical_P5_source": "NOT_EDITED"
+}

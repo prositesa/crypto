@@ -1,0 +1,30 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6238:9
+     |
+6236 |           "_NATIVE_ERROR_NEW is not RuntimeError.__new__",
+6237 |           "_NATIVE_ERROR_INIT is not BaseException.__init__",
+6238 | /         'type.__getattribute__(CustodyHeldError, "__mro__") != (Custo'
+6239 | |         "dyHeldError, RuntimeError, Exception, BaseException, object)",
+     | |______________________________________________________________________^
+6240 |           'any(name in type.__getattribute__(CustodyHeldError, "__dict_'
+6241 |           '_") for name in ("__new__", "__init__"))',
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6240:9
+     |
+6238 |           'type.__getattribute__(CustodyHeldError, "__mro__") != (Custo'
+6239 |           "dyHeldError, RuntimeError, Exception, BaseException, object)",
+6240 | /         'any(name in type.__getattribute__(CustodyHeldError, "__dict_'
+6241 | |         '_") for name in ("__new__", "__init__"))',
+     | |__________________________________________________^
+6242 |       ]:
+6243 |           assert any(
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 2 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

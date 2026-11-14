@@ -1,0 +1,45 @@
+{
+  "status": "PARTIAL_LOCAL_DEFINITION_R2_SOURCE_FROZEN_ROOT_REVIEW_PENDING_RUNTIME_UNRUN",
+  "at": "2026-11-14T14:22:14.619927+00:00",
+  "previous_immutable_freeze_sha256": "e03b47e1eca14dd75387a4f516f9ddf6d90ced95a34db62a9173558ccded676b",
+  "root_findings_addressed_in_source": [
+    "HYG-R1 unknown If condition/else/Try/TryStar handler/else/finally cannot inherit pristine native facts",
+    "HYG-R2 ExceptHandler.name, MatchAs.name, MatchStar.name and MatchMapping.rest count as module binders; builtin constructor cannot be nominated by capture"
+  ],
+  "files": {
+    "tests/architecture/rules/hygiene.py": {
+      "original_sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "R1_sha256": "98c457736f93c9fc709f669edf26177d673c4f249dcd86f8c40375b05736083b",
+      "R2_sha256": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+      "delivery_path": "delivery-local-r2/tests/architecture/rules/hygiene.py",
+      "changed": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "original_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "R1_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "R2_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "delivery_path": "delivery-local-r2/tests/architecture/test_tripwires.py",
+      "changed": false
+    },
+    "tests/unit/boundary/test_hygiene_rule.py": {
+      "original_sha256": "924b9311e5367f9020e9a33fa636db062118b47c42ec072a351b0bcc7a5a8788",
+      "R1_sha256": "48915af6cb2adcf77f5d0f37e0596ff89c1ecfefbdeb47f6186bb6df74cbb06d",
+      "R2_sha256": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952",
+      "delivery_path": "delivery-local-r2/tests/unit/boundary/test_hygiene_rule.py",
+      "changed": true
+    }
+  },
+  "static_rule_sha256": "39a3d733a5dac7d44c3e4e97d97575c6a4a8e5dc93b8e9d63f89c41e05c58b54",
+  "static_unit_reused_sha256": "084e3bbe4d27a3e1279cf07809da78606da3a07713d1f51eda2b6bb132ccc1a8",
+  "proof_sha256": "70a38020c449fc686c7a03336e335199cd6470fa66021103656ad8336caf7e1f",
+  "selectors_sha256": "6650ba9f1fd16003c278b37fb053e2bc364b1890510ef446ca017e8814b6bd6e",
+  "patches": {
+    "LOCAL_SUBSET_R2_FULL.patch": "4d95cd87f37b1678086f488cd8eb91875509a4ff5c6adb335c1087c4dbaffa0f",
+    "LOCAL_SUBSET_R1_TO_R2.patch": "6714a46d5aeef6329063527bb94ea3819c56733d17909a4c12a0b7b1a2ef9c47"
+  },
+  "no_suppression": true,
+  "actual82_and_mutable5": "Still OPEN: no cross-source effect proof implemented or actual site closure claimed. HYG2/3/4 algorithms untouched.",
+  "runtime_checks": "NONE by author; stdlib source AST/compile and configured Ruff/format only; no product/scanner imports, Mypy, pytest, Docker, API, Git or W mutations",
+  "history": "R1 e03b/RootOPEN2 and R2 STATIC1 same-armRED1 preserved; no failure upgraded",
+  "next": "Root re-review finite HYG-R1/R2 delta; source/type qualification and original +55 MODEL nativeLinux checks before claiming local subset behavioral pass. Then actual cross-source definition effect proof still required."
+}

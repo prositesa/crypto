@@ -1,0 +1,1557 @@
+--- a/src/trader/marketdata/candle_store.py
++++ b/src/trader/marketdata/candle_store.py
+@@ -52,7 +52,15 @@
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+ from enum import StrEnum
+-from types import FunctionType, ModuleType
++from types import (
++    CellType,
++    CodeType,
++    FunctionType,
++    GetSetDescriptorType,
++    MemberDescriptorType,
++    MethodType,
++    ModuleType,
++)
+ from typing import Any, Final, Protocol, cast
+ 
+ from trader.marketdata.candle_series import GapState, PackedSeries, sync_gap_states
+@@ -76,7 +84,7 @@
+     pages_for_days,
+     parse_timeframe,
+ )
+-from trader_domain.clock import NS_PER_S, Clock
++from trader_domain.clock import NS_PER_S, Clock, ClockBracketRead, ClockOffsetSnapshot
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_models import KlinePage
+ from trader_domain.market_ports import KlineEvent, MarketRestError, MarketRestFault
+@@ -89,11 +97,18 @@
+     MarketControlKind,
+     MarketSourcePublishStatus,
+     OwnedContractPrice,
++    OwnedSeries,
+     _ProducerInvocation,
+     _SourceFamily,
+     _SourceOperations,
+ )
+ from trader_domain.venues import InstrumentKey
++
++_SERIES_MAPPING_ARITY: Final = 3
++_SERIES_FUNCTION_ARITY: Final = 10
++_SERIES_BODY_ARITY: Final = 10
++_SERIES_CLOCK_ARITY: Final = 7
++_SERIES_OBSERVATION_ARITY: Final = 3
+ 
+ M1_CAPACITY: Final = 1_500
+ """Engineering bound, no document id: bars kept of the 1m frame. A day is 1,440, and the 1d bucket
+@@ -371,6 +386,7 @@
+     verified_open_ms: int | None = None
+     pending_verify: dict[int, int] = field(default_factory=dict)
+     retries: dict[TaskKind, _Retry] = field(default_factory=dict)
++    observation: "_SeriesObservation | None" = None
+ 
+ 
+ @dataclass(slots=True)
+@@ -425,6 +441,11 @@
+         self._next_ticket = 0
+         self._counters = CandleCounters()
+         self._rejects = SampleTally()
++        operation, code, home = _CONTRACT_CANDLE_READ_ROLE
++        if operation.__code__ is not code or operation.__globals__ is not home:
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        operation(self, "")
++        self._observation_clock = _series_clock_origin(clock)
+ 
+     # -- tracking -----------------------------------------------------------------------------
+ 
+@@ -526,6 +547,40 @@
+         if sym is None:
+             return ()
+         return sym.frames[timeframe].series.newest(limit)
++
++    def series_observation(self, symbol: str, timeframe: Timeframe) -> ClockBracketRead | None:
++        """Stored verification DATA for this exact series; reading never samples Clock."""
++        operation, code, home = _CONTRACT_CANDLE_READ_ROLE
++        if operation.__code__ is not code or operation.__globals__ is not home:
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        operation(self, symbol)
++        return self._read_observation(symbol, timeframe)
++
++    def series_observation_publication(
++        self, symbol: str, timeframe: Timeframe
++    ) -> tuple[ClockBracketRead, ClockOffsetSnapshot, int, OwnedSeries] | None:
++        """The same actual observation mapped at its successful original Source publication."""
++        operation, code, home = _CONTRACT_CANDLE_READ_ROLE
++        if operation.__code__ is not code or operation.__globals__ is not home:
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        operation(self, symbol)
++        reading = self._read_observation(symbol, timeframe)
++        if reading is None:
++            return None
++        held = self._symbols[symbol].frames[timeframe].observation
++        if held is None or type(held[2]) is not tuple or len(held[2]) != _SERIES_MAPPING_ARITY:
++            return None
++        snapshot, corrected, published = held[2]
++        if (
++            type(snapshot) is not ClockOffsetSnapshot
++            or type(corrected) is not int
++            or type(published) is not OwnedSeries
++            or published.original_observed_mono_ns != reading.monotonic_after_ns
++            or published.key != InstrumentKey(held[0][4], symbol)
++            or published.timeframe is not timeframe
++        ):
++            return None
++        return reading, snapshot, corrected, published
+ 
+     def latest(self, symbol: str, timeframe: Timeframe) -> Candle | None:
+         """The newest closed bar, or None."""
+@@ -683,10 +738,146 @@
+         if current is None or candle.open_time_ms >= current.open_time_ms:
+             frame.forming = candle
+ 
++    def _observation_reading(self) -> ClockBracketRead:
++        origin = self._observation_clock
++        _series_clock_current(self._clock, origin)
++        guard, _code, _home = _CONTRACT_CANDLE_READ_ROLE
++        functions = [guard]
++        functions.extend(
++            cell.cell_contents
++            for cell in guard.__closure__ or ()
++            if type(cell.cell_contents) is FunctionType
++        )
++        functions.extend(
++            operation for operation in vars(type(self)).values() if type(operation) is FunctionType
++        )
++        functions.extend(
++            globals()[name]
++            for name in (
++                "_series_observation_fence",
++                "_series_builtins",
++                "_series_function_image",
++                "_series_function_current",
++                "_series_callback_images",
++                "_series_callback_subjects",
++                "_series_clock_links",
++                "_series_clock_origin",
++                "_series_clock_current",
++            )
++        )
++        require_originals = _series_observation_fence(functions)
++
++        error = ValueError
++        mono, utc = origin[4], origin[5]
++        first = mono()
++        require_originals()
++        guard(self, "")
++        _series_clock_current(self._clock, origin)
++        host = utc()
++        require_originals()
++        guard(self, "")
++        _series_clock_current(self._clock, origin)
++        last = mono()
++        require_originals()
++        guard(self, "")
++        _series_clock_current(self._clock, origin)
++        if (
++            self._observation_clock is not origin
++            or any(type(value) is not int for value in (first, host, last))
++            or not 0 <= first <= last
++        ):
++            raise error("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++        return ClockBracketRead(
++            monotonic_before_ns=first, host_utc_ns=host, monotonic_after_ns=last
++        )
++
++    def _observation_body(self, symbol: str, timeframe: Timeframe) -> "_SeriesBody | None":
++        sym = self._symbols.get(symbol)
++        if sym is None:
++            return None
++        coverage, facts = self.coverage(symbol, timeframe), self.series_facts(symbol)
++        if coverage is None or facts is None:
++            return None
++        frame = sym.frames[timeframe]
++        return (
++            self,
++            sym,
++            frame,
++            self._clock,
++            sym.venue,
++            symbol,
++            timeframe,
++            self.closed(symbol, timeframe),
++            coverage,
++            next(row for row in facts if row.timeframe is timeframe),
++        )
++
++    def _observe_series(self, invocation: _ProducerInvocation, frames: set[Timeframe]) -> None:
++        """Record a verification only at the original closed/history/REST producer boundary."""
++        symbol = invocation.key[0]
++        bodies = tuple(
++            body
++            for frame in TIMEFRAMES
++            if frame in frames
++            if (body := self._observation_body(symbol, frame)) is not None
++        )
++        reading = self._observation_reading()
++        current = next(
++            operation
++            for name, operation, _code, _home in _CONTRACT_SOURCE_OPERATIONS
++            if name == "_current"
++        )
++        if not current(self._source_operations, invocation):
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        for body in bodies:
++            if self._observation_body(symbol, body[6]) != body:
++                raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++            frame = body[2]
++            frame.observation = body, reading, None
++
++    def _read_observation(self, symbol: str, timeframe: Timeframe) -> ClockBracketRead | None:
++        body = self._observation_body(symbol, timeframe)
++        if body is None:
++            return None
++        held = body[2].observation
++        if (
++            type(held) is not tuple
++            or len(held) != _SERIES_OBSERVATION_ARITY
++            or type(held[0]) is not tuple
++        ):
++            return None
++        original = held[0]
++        if len(original) != _SERIES_BODY_ARITY or any(
++            original[index] is not body[index] for index in range(4)
++        ):
++            return None
++        if (
++            original[4] is not body[4]
++            or type(original[5]) is not str
++            or original[5] != body[5]
++            or original[6] is not body[6]
++            or type(original[7]) is not tuple
++            or any(type(bar) is not Candle for bar in original[7])
++            or type(original[8]) is not SeriesCoverage
++            or type(original[9]) is not SeriesFacts
++            or original[7:] != body[7:]
++        ):
++            return None
++        reading = held[1]
++        if type(reading) is not ClockBracketRead:
++            return None
++        _series_clock_current(self._clock, self._observation_clock)
++        return reading
++
+     def _complete_source_series(
+         self, invocation: _ProducerInvocation, changed: set[Timeframe]
+     ) -> None:
+         frames = changed | {Timeframe(invocation.key[1])}
++        operation, code, home = _CONTRACT_CANDLE_READ_ROLE
++        if operation.__code__ is not code or operation.__globals__ is not home:
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        operation(self, invocation.key[0])
++        self._observe_series(invocation, frames)
+         previous = self._source_series_terminal
+         self._source_series_terminal = (invocation, tuple(tf for tf in TIMEFRAMES if tf in frames))
+         try:
+@@ -1270,10 +1461,279 @@
+     binding_stamp: tuple[object, ...]
+ 
+ 
++type _SeriesBody = tuple[
++    CandleStore,
++    _Sym,
++    _Frame,
++    Clock,
++    ContractVenue,
++    str,
++    Timeframe,
++    tuple[Candle, ...],
++    SeriesCoverage,
++    SeriesFacts,
++]
++type _SeriesMapping = tuple[ClockOffsetSnapshot, int, OwnedSeries]
++type _SeriesObservation = tuple[_SeriesBody, ClockBracketRead, _SeriesMapping | None]
++type _SeriesFunction = tuple[
++    FunctionType,
++    CodeType,
++    dict[str, Any],
++    tuple[CellType, ...] | None,
++    tuple[object, ...],
++    tuple[object, ...] | None,
++    dict[str, Any] | None,
++    tuple[tuple[str, object], ...],
++    tuple[tuple[str, object], ...],
++    tuple[tuple[ModuleType, tuple[tuple[str, object], ...]], ...],
++]
++type _SeriesLayout = tuple[tuple[type, tuple[tuple[str, object], ...]], ...]
++type _SeriesClock = tuple[
++    Clock,
++    tuple[type, ...],
++    _SeriesLayout,
++    tuple[_SeriesFunction, ...],
++    Callable[[], int],
++    Callable[[], int],
++    tuple[tuple[object, tuple[tuple[str, object], ...]], ...],
++]
++
++
++def _series_builtins(function: FunctionType) -> dict[str, Any]:
++    value = object.__getattribute__(function, "__builtins__")
++    if type(value) is not dict:
++        raise TypeError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++    original: dict[str, Any] = value
++    return original
++
++
++def _series_function_image(function: FunctionType) -> _SeriesFunction:
++    return (
++        function,
++        function.__code__,
++        function.__globals__,
++        function.__closure__,
++        tuple(cell.cell_contents for cell in function.__closure__ or ()),
++        function.__defaults__,
++        function.__kwdefaults__,
++        tuple((function.__kwdefaults__ or {}).items()),
++        tuple(
++            (name, function.__globals__.get(name, _series_builtins(function).get(name)))
++            for name in function.__code__.co_names
++        ),
++        tuple(
++            (value, tuple((name, vars(value).get(name)) for name in function.__code__.co_names))
++            for name in function.__code__.co_names
++            if type(value := function.__globals__.get(name)) is ModuleType
++        ),
++    )
++
++
++def _series_function_current(image: _SeriesFunction) -> bool:
++    if (
++        type(image) is not tuple
++        or len(image) != _SERIES_FUNCTION_ARITY
++        or type(image[4]) is not tuple
++    ):
++        return False
++    function = image[0]
++    if type(function) is not FunctionType:
++        return False
++    return (
++        function.__code__ is image[1]
++        and function.__globals__ is image[2]
++        and function.__closure__ is image[3]
++        and function.__defaults__ is image[5]
++        and function.__kwdefaults__ is image[6]
++        and len(function.__closure__ or ()) == len(image[4])
++        and all(
++            cell.cell_contents is original
++            for cell, original in zip(function.__closure__ or (), image[4], strict=True)
++        )
++        and len(function.__kwdefaults__ or {}) == len(image[7])
++        and all(
++            (function.__kwdefaults__ or {}).get(name) is original for name, original in image[7]
++        )
++        and all(
++            function.__globals__.get(name, _series_builtins(function).get(name)) is original
++            for name, original in image[8]
++        )
++        and all(
++            type(module) is ModuleType and vars(module).get(name) is original
++            for module, rows in image[9]
++            for name, original in rows
++        )
++    )
++
++
++def _series_callback_images(value: object) -> tuple[_SeriesFunction, ...]:
++    subjects = _series_callback_subjects(value)
++    functions = tuple(subject for subject in subjects if type(subject) is FunctionType)
++    functions += tuple(
++        operation
++        for subject in subjects
++        for base in type.__getattribute__(type(subject), "__mro__")
++        for name in ("__call__", "__getattribute__", "__getattr__")
++        if type(operation := type.__getattribute__(base, "__dict__").get(name)) is FunctionType
++    )
++    return tuple(_series_function_image(function) for function in functions)
++
++
++def _series_callback_subjects(value: object) -> tuple[object, ...]:
++    subjects = [value]
++    while type(value) is MethodType:
++        value = value.__func__
++        subjects.append(value)
++    return tuple(subjects)
++
++
++def _series_clock_links(value: object) -> tuple[tuple[str, object], ...]:
++    """Read native storage only, never a configured Clock/property callback."""
++    fields: dict[str, object] = {}
++    for base in type.__getattribute__(type(value), "__mro__"):
++        for name, descriptor in type.__getattribute__(base, "__dict__").items():
++            if type(descriptor) is GetSetDescriptorType and name == "__dict__":
++                raw = descriptor.__get__(value, type(value))
++                if type(raw) is not dict or any(type(key) is not str for key in raw):
++                    raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++                fields.update(raw)
++            elif type(descriptor) is MemberDescriptorType:
++                try:
++                    fields[name] = descriptor.__get__(value, type(value))
++                except AttributeError:
++                    continue  # A native, unrelated optional slot can be genuinely uninitialised.
++    return tuple((name, item) for name, item in fields.items() if callable(item))
++
++
++def _series_observation_fence(functions: Sequence[FunctionType]) -> Callable[[], None]:
++    """Private caller-local DATA comparison across the three real Clock callbacks."""
++    images = tuple(_series_function_image(function) for function in functions)
++    kind_of, get_native, module_kind, error, zip_of = (
++        type,
++        object.__getattribute__,
++        ModuleType,
++        ValueError,
++        zip,
++    )
++
++    def require_originals() -> None:
++        for image in images:
++            function = image[0]
++            if (
++                function.__code__ is not image[1]
++                or function.__globals__ is not image[2]
++                or function.__closure__ is not image[3]
++                or function.__defaults__ is not image[5]
++                or function.__kwdefaults__ is not image[6]
++            ):
++                raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++            for cell, original in zip_of(function.__closure__ or (), image[4], strict=True):
++                if cell.cell_contents is not original:
++                    raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++            namespace = function.__globals__
++            builtins = get_native(function, "__builtins__")
++            for name, original in image[8]:
++                if namespace.get(name, builtins.get(name)) is not original:
++                    raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++            for module, fields in image[9]:
++                if kind_of(module) is not module_kind:
++                    raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++                values = get_native(module, "__dict__")
++                for name, original in fields:
++                    if values.get(name) is not original:
++                        raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++
++    return require_originals
++
++
++def _series_clock_origin(clock: Clock) -> _SeriesClock:
++    """Capture only the two configured Clock callbacks, before producer use."""
++    names = ("__getattribute__", "__getattr__", "__dict__", "monotonic_ns", "now_utc_ns")
++    lineage = type.__getattribute__(type(clock), "__mro__")
++    layout = tuple(
++        (base, tuple((name, type.__getattribute__(base, "__dict__").get(name)) for name in names))
++        for base in lineage
++    )
++    getters = tuple(
++        value.fget
++        for _base, rows in layout
++        for _name, value in rows
++        if type(value) is property and value.fget is not None
++    )
++    lookup = tuple(
++        value
++        for _base, rows in layout
++        for name, value in rows
++        if name in ("__getattribute__", "__getattr__") and type(value) is FunctionType
++    )
++    require_originals = _series_observation_fence((*getters, *lookup))
++    native_fields, error = type.__getattribute__, ValueError
++
++    def require_lookup() -> None:
++        require_originals()
++        for base, rows in layout:
++            fields = native_fields(base, "__dict__")
++            for name, original in rows:
++                if fields.get(name) is not original:
++                    raise error("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++
++    mono = clock.monotonic_ns
++    require_lookup()
++    utc = clock.now_utc_ns
++    require_lookup()
++    own_links = _series_clock_links(clock)
++    subjects = (*_series_callback_subjects(mono), *_series_callback_subjects(utc))
++    layout += tuple(
++        (
++            base,
++            tuple(
++                (name, type.__getattribute__(base, "__dict__").get(name))
++                for name in (*names, "__call__")
++            ),
++        )
++        for subject in subjects
++        for base in type.__getattribute__(type(subject), "__mro__")
++    )
++    images = tuple(_series_function_image(fn) for fn in (*getters, *lookup))
++    images += _series_callback_images(mono) + _series_callback_images(utc)
++    links = ((clock, own_links), *((subject, _series_clock_links(subject)) for subject in subjects))
++    return clock, lineage, layout, images, mono, utc, links
++
++
++def _series_clock_current(clock: Clock, origin: _SeriesClock) -> None:
++    if type(origin) is not tuple or len(origin) != _SERIES_CLOCK_ARITY or origin[0] is not clock:
++        raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++    _clock, lineage, layout, images, mono, utc, links = origin
++    if (
++        type.__getattribute__(type(clock), "__mro__") != lineage
++        or type(layout) is not tuple
++        or type(images) is not tuple
++    ):
++        raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++    if any(
++        type.__getattribute__(base, "__dict__").get(name) is not value
++        for base, rows in layout
++        for name, value in rows
++    ):
++        raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++    if any(not _series_function_current(image) for image in images):
++        raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++    if any(
++        any(dict(_series_clock_links(subject)).get(name) is not item for name, item in original)
++        or len(_series_clock_links(subject)) != len(original)
++        for subject, original in links
++    ):
++        raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++    # Avoid a second property lookup: the already-captured original callbacks are consumed below.
++    if not callable(mono) or not callable(utc):
++        raise TypeError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
++
++
+ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining closure keeps its private original roles through stage, receipt check, installed-row witness and retirement.
+     Callable[[CandleStore, _Sym, _Frame, Candle], None],
+     Callable[[CandleStore, str], OwnedContractPrice | None],
+     Callable[[CandleStore, str], tuple[OwnedContractPrice, tuple[object, ...], object] | None],
++    Callable[[], None],
+ ]:
+     """Defining originals for this finite new scalar path, before consumer import."""
+     kind = CandleStore
+@@ -1291,6 +1751,19 @@
+         "_take_closed",
+         "_note_forming",
+         "contract_publication",
++        "series_observation",
++        "series_observation_publication",
++        "_complete_source_series",
++        "_observation_clock",
++        "_observation_reading",
++        "_observation_body",
++        "_observe_series",
++        "_read_observation",
++        "closed",
++        "coverage",
++        "series_facts",
++        "venue_of",
++        "_facts_of",
+         "track",
+         "untrack",
+         "add_history",
+@@ -1318,10 +1791,14 @@
+         )
+         for data_kind, data_names in (
+             (_Sym, ("symbol", "venue", "frames")),
+-            (_Frame, ("forming", "contract_price", "contract_published", "series")),
++            (_Frame, ("forming", "contract_price", "contract_published", "series", "observation")),
+             (KlineEvent, ("symbol", "interval", "bar", "closed", "event_ms")),
+             (Receipt, ("mono_ns", "utc_ns")),
+-            (Candle, ("close", "open_time_ms", "closed", "timeframe")),
++            (Candle, tuple(Candle.__dataclass_fields__)),
++            (ClockBracketRead, tuple(ClockBracketRead.__dataclass_fields__)),
++            (SeriesCoverage, tuple(SeriesCoverage.__dataclass_fields__)),
++            (SeriesFacts, tuple(SeriesFacts.__dataclass_fields__)),
++            (OwnedSeries, tuple(OwnedSeries.__dataclass_fields__)),
+             (OwnedContractPrice, tuple(OwnedContractPrice.__dataclass_fields__)),
+             (
+                 _SourceOperations,
+@@ -1330,6 +1807,53 @@
+         )
+     )
+     operations = {name: original for name, original, _code, _globals in _CONTRACT_SOURCE_OPERATIONS}
++    observation_home = globals()
++    observation_roles = tuple(
++        (name, _series_function_image(globals()[name]))
++        for name in (
++            "_series_observation_fence",
++            "_series_builtins",
++            "_series_function_image",
++            "_series_function_current",
++            "_series_callback_images",
++            "_series_callback_subjects",
++            "_series_clock_links",
++            "_series_clock_origin",
++            "_series_clock_current",
++        )
++    )
++
++    observation_methods: tuple[tuple[str, _SeriesFunction], ...] = ()
++    observation_sealed = False
++
++    def seal_observation_methods() -> None:
++        nonlocal observation_methods, observation_sealed
++        if observation_sealed:
++            raise RuntimeError("candle observation originals already completed")
++        observation_methods = tuple(
++            (name, _series_function_image(vars(kind)[name]))
++            for name in (
++                "closed",
++                "coverage",
++                "series_facts",
++                "venue_of",
++                "_facts_of",
++                "series_observation",
++                "series_observation_publication",
++                "_observation_reading",
++                "_observation_body",
++                "_observe_series",
++                "_read_observation",
++            )
++        )
++        observation_sealed = True
++
++    observation_data = tuple(
++        (owner, name, _series_function_image(operation))
++        for owner in (SeriesCoverage, SeriesFacts, Candle, ClockBracketRead, OwnedSeries)
++        for name in ("__init__", "__post_init__", "__eq__")
++        if type(operation := vars(owner).get(name)) is FunctionType
++    )
+ 
+     def body(value: OwnedContractPrice) -> tuple[object, ...]:
+         return (
+@@ -1364,6 +1888,12 @@
+             raise TypeError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+         if type(sink) is not native[0] or original_run.__globals__ is not namespace:
+             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        storage = type.__getattribute__(native[0], "__dict__").get("__dict__")
++        if type(storage) is not GetSetDescriptorType:
++            raise TypeError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        source_fields = storage.__get__(sink, native[0])
++        if type(source_fields) is not dict or source_fields.get("_ready") is not True:
++            return None  # Original bind captures pre-existing DATA before exposing the Source.
+         role = namespace.get("_CONTRACT_SOURCE_CONTEXT_ROLE")
+         if type(role) is not tuple or len(role) != _CONTRACT_CONTEXT_ROLE_SIZE:
+             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+@@ -1381,6 +1911,33 @@
+         return cast("_ContractSourceView | None", operation(sink))
+ 
+     def current(store: CandleStore) -> dict[str, Any]:
++        if not observation_sealed:
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        if (
++            any(
++                observation_home.get(name) is not image[0]
++                or image[0].__code__ is not image[1]
++                or image[0].__globals__ is not image[2]
++                for name, image in observation_roles
++            )
++            or any(
++                vars(kind).get(name) is not image[0] or image[0].__code__ is not image[1]
++                for name, image in observation_methods
++            )
++            or any(
++                vars(owner).get(name) is not image[0] or image[0].__code__ is not image[1]
++                for owner, name, image in observation_data
++            )
++            or any(
++                not _series_function_current(image)
++                for image in (
++                    *(image for _name, image in observation_roles),
++                    *(image for _name, image in observation_methods),
++                    *(image for _owner, _name, image in observation_data),
++                )
++            )
++        ):
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+         if (
+             type(store) is not kind
+             or kind.__mro__ != mro
+@@ -1442,6 +1999,10 @@
+             )
+         ):
+             raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
++        sink = vars(raw["_source_operations"]).get("_sink")
++        context = None if sink is None else source_context(sink)
++        if context is not None and context.candles is not store:
++            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+         return raw
+ 
+     def read(store: CandleStore, symbol: str) -> OwnedContractPrice | None:
+@@ -1559,7 +2120,7 @@
+             return None
+         return held
+ 
+-    return stage, read, published
++    return stage, read, published, seal_observation_methods
+ 
+ 
+ _CONTRACT_CANDLE_LOOKUPS = tuple(
+@@ -1574,9 +2135,12 @@
+     )
+ )
+ _CONTRACT_CANDLE_DICT = vars(CandleStore)["__dict__"]
+-_CONTRACT_CANDLE_STAGE, _CONTRACT_CANDLE_READ, _CONTRACT_CANDLE_PUBLISHED = (
+-    _make_contract_candle_ports()
+-)
++(
++    _CONTRACT_CANDLE_STAGE,
++    _CONTRACT_CANDLE_READ,
++    _CONTRACT_CANDLE_PUBLISHED,
++    _SERIES_OBSERVATION_SEAL,
++) = _make_contract_candle_ports()
+ _CONTRACT_CANDLE_ROLES = tuple(
+     (operation, operation.__code__, operation.__globals__)
+     for operation in (_CONTRACT_CANDLE_STAGE, _CONTRACT_CANDLE_READ, _CONTRACT_CANDLE_PUBLISHED)
+@@ -1592,3 +2156,8 @@
+     _CONTRACT_CANDLE_PUBLISHED.__code__,
+     _CONTRACT_CANDLE_PUBLISHED.__globals__,
+ )
++
++
++# All actual late role bindings exist before the one defining-original metadata completion.
++_SERIES_OBSERVATION_SEAL()
++del _SERIES_OBSERVATION_SEAL
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -63,6 +63,9 @@
+     _CONTRACT_CANDLE_READ_ROLE,
+     _CONTRACT_CANDLE_ROLES,
+     CandleStore,
++)
++from trader.marketdata.candle_store import (
++    _Frame as _ObservedCandleFrame,
+ )
+ from trader.marketdata.ingest import (
+     _NATIVE_CONTRACT_INGEST_DICT,
+@@ -107,7 +110,13 @@
+     OwnedMarketController,
+     _market_blocked,
+ )
+-from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository
++from trader.risk.memory_store import (
++    InvalidCommit as CandleClockRefusal,
++)
++from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository, _Root
++from trader.risk.memory_store import (
++    _require_owned_clock_controller as _candle_clock_controller_original,
++)
+ from trader.risk.native_paper import NativePaperRiskRepository
+ from trader.risk.paper_config import (
+     _NATIVE_PAPER_ACCOUNT_KEYS,
+@@ -120,7 +129,13 @@
+ from trader.risk.stage_a import _decision_rows, _series
+ from trader.risk.virtual_account import _OwnedVirtual
+ from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe
+-from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetState, SystemClock
++from trader_domain.clock import (
++    NS_PER_MS,
++    ClockBracketRead,
++    ClockOffsetSnapshot,
++    ClockOffsetState,
++    SystemClock,
++)
+ from trader_domain.clock_plan import (
+     ClockDependency,
+     ClockMismatch,
+@@ -234,10 +249,10 @@
+ 
+ if TYPE_CHECKING:
+     from trader.config.native_runtime import NativeConfigurationOwner
+-    from trader.risk.memory_store import _Root
+     from trader.risk.paper_config import _NativePaperConfigLoad
+ 
+ 
++_SERIES_TERMINAL_ARITY: Final = 2
+ _RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
+ _GET_SETTING = Settings.get
+ _READ_BRACKET = SystemClock.read_bracket
+@@ -820,7 +835,9 @@
+             coverage.gaps,
+             coverage.incomplete,
+             fact,
+-            None,
++            None
++            if (observed := store.series_observation(symbol, timeframe)) is None
++            else observed.monotonic_after_ns,
+             price,
+         )
+ 
+@@ -1247,7 +1264,47 @@
+         updates = self._updates(invocation)
+         if not updates or invocation.operations._stage(invocation, updates) is None:  # noqa: SLF001 - fixed native producer/controller private protocol
+             return MarketSourcePublishStatus.STALE
++        if invocation.family is _SourceFamily.SERIES and type(invocation.owner) is CandleStore:
++            return self._complete_observed_series(invocation)
+         return self._consume(invocation.operations, invocation.family, invocation.key)
++
++    def _candle_read_context(self) -> Callable[[], None]:
++        """Hold the already completed Source originals across actual delegated reads."""
++        context, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
++        closure = context.__closure__
++        contents = tuple(cell.cell_contents for cell in closure or ())
++        defaults, keywords = context.__defaults__, context.__kwdefaults__
++        zip_of, error = zip, ValueError
++
++        def require_context() -> None:
++            if (
++                context.__code__ is not code
++                or context.__globals__ is not home
++                or context.__closure__ is not closure
++                or context.__defaults__ is not defaults
++                or context.__kwdefaults__ is not keywords
++            ):
++                raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++            for cell, original in zip_of(context.__closure__ or (), contents, strict=True):
++                if cell.cell_contents is not original:
++                    raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++            context(self)
++
++        require_context()
++        return require_context
++
++    def _complete_observed_series(
++        self, invocation: _ProducerInvocation
++    ) -> MarketSourcePublishStatus:
++        """Keep authenticated originals across the actual original controller publication."""
++        require_context = self._candle_read_context()
++        require_context()
++        mapper = _map_published_candle_observations
++        result = self._consume(invocation.operations, invocation.family, invocation.key)
++        if result is MarketSourcePublishStatus.PUBLISHED:
++            require_context()
++            mapper(self, invocation)
++        return result
+ 
+     def _consume(
+         self, operations: _SourceOperations, family: _SourceFamily, key: tuple[str, ...]
+@@ -1555,11 +1612,15 @@
+ _STAGE_A_COVERAGE_NATIVE = CandleStore.coverage
+ _STAGE_A_FACTS_NATIVE = CandleStore.series_facts
+ _STAGE_A_CLOSED_NATIVE = CandleStore.closed
++_STAGE_A_OBSERVATION_NATIVE = CandleStore.series_observation
++_STAGE_A_OBSERVATION_PUBLICATION = CandleStore.series_observation_publication
+ _STAGE_A_CANDLE_READS = (
+     ("venue_of", _STAGE_A_VENUE_NATIVE),
+     ("coverage", _STAGE_A_COVERAGE_NATIVE),
+     ("series_facts", _STAGE_A_FACTS_NATIVE),
+     ("closed", _STAGE_A_CLOSED_NATIVE),
++    ("series_observation", _STAGE_A_OBSERVATION_NATIVE),
++    ("series_observation_publication", _STAGE_A_OBSERVATION_PUBLICATION),
+ )
+ 
+ 
+@@ -1867,6 +1928,7 @@
+     if segment is None or coverage is None or series_facts is None:
+         raise NativeStageAUnavailable("native series observation is absent")
+     fact = next(row for row in series_facts if row.timeframe is frame)
++    original_time = _STAGE_A_OBSERVATION_NATIVE(store, key.symbol, frame)
+     observed = OwnedSeries(
+         InstrumentKey(segment, key.symbol),
+         frame,
+@@ -1877,7 +1939,8 @@
+         coverage.gaps,
+         coverage.incomplete,
+         fact,
+-        None,
++        None if original_time is None else original_time.monotonic_after_ns,
++        None if retained is None else retained.contract_price,
+     )
+     if retained is None or observed != retained or observed.key != key:
+         raise NativeStageAUnavailable("actual candle observation differs from owned publication")
+@@ -1922,11 +1985,143 @@
+     return coins, links, tuple(facts), records
+ 
+ 
++def _make_candle_publication_matcher() -> Callable[[OwnedSeries, OwnedSeries | None], bool]:
++    kind, kind_of, class_fields = OwnedSeries, type, type.__getattribute__
++    names = (
++        "key",
++        "timeframe",
++        "closed",
++        "count",
++        "first_open_ms",
++        "last_open_ms",
++        "gaps",
++        "incomplete",
++        "facts",
++        "original_observed_mono_ns",
++    )
++    descriptors = tuple((name, vars(kind)[name]) for name in names)
++
++    def same(original: OwnedSeries, current: OwnedSeries | None) -> bool:
++        if kind_of(original) is not kind or kind_of(current) is not kind:
++            return False
++        fields = class_fields(kind, "__dict__")
++        for name, descriptor in descriptors:
++            if fields.get(name) is not descriptor:
++                return False
++            if descriptor.__get__(original, kind) is not descriptor.__get__(current, kind):
++                return False
++        return True
++
++    return same
++
++
++_same_candle_publication = _make_candle_publication_matcher()
++
++
++def _candle_observation_utc(snapshot: object, reading: ClockBracketRead) -> int | None:
++    """Pure projection at the actual publication; unusable clocks leave DATA unknown."""
++    if type(snapshot) is not ClockOffsetSnapshot:
++        return None
++    try:
++        plan = compile_clock_plan(
++            snapshot,
++            reference=reading,
++            dependency=ClockDependency.SELECTED_BRANCH_AND_USABLE_SET,
++        )
++    except ValueError:
++        return None
++    values = check_clock_plan(plan, reading=reading)
++    return None if isinstance(values, ClockMismatch) or values[0] < 0 else values[0]
++
++
++def _map_published_candle_observations(
++    source: "BinanceMarketSource", invocation: _ProducerInvocation
++) -> None:
++    """Bind only a successfully installed original row to its publication Clock snapshot."""
++    source_values = _nq_values(source, BinanceMarketSource)
++    store = _nq_values(source_values["_hub"], MarketHub)["_candle_store"]
++    if type(store) is not CandleStore or invocation.owner is not store:
++        return
++    candle_values = _nq_values(store, CandleStore)
++    terminal = candle_values["_source_series_terminal"]
++    expected = invocation.expected_root
++    if (
++        type(terminal) is not tuple
++        or len(terminal) != _SERIES_TERMINAL_ARITY
++        or terminal[0] is not invocation
++        or type(expected) is not _Root
++    ):
++        return
++    context = _nq_root_context(source, invocation.operations)
++    if context is None or not context[2]():
++        return
++    with context[1]:
++        current = context[0]["_root"]
++        if type(current) is not _Root:
++            return
++    if current.market is None:
++        return
++    snapshot = expected.clock.snapshot
++    symbol = invocation.key[0]
++    for timeframe in terminal[1]:
++        reading = _STAGE_A_OBSERVATION_NATIVE(store, symbol, timeframe)
++        if reading is None or (corrected := _candle_observation_utc(snapshot, reading)) is None:
++            continue
++        frame = candle_values["_symbols"][symbol].frames[timeframe]
++        if type(frame) is not _ObservedCandleFrame:
++            continue
++        held = frame.observation
++        published = (
++            current.market.observations.series.get((InstrumentKey(held[0][4], symbol), timeframe))
++            if held is not None
++            else None
++        )
++        if (
++            held is not None
++            and held[1] is reading
++            and published is not None
++            and published.original_observed_mono_ns == reading.monotonic_after_ns
++        ):
++            frame.observation = held[0], reading, (snapshot, corrected, published)
++
++
++def _series_observation_times(
++    source: "BinanceMarketSource",
++    root: "_Root",
++    observations: dict[tuple[InstrumentKey, Timeframe], OwnedSeries],
++    first: ClockBracketRead,
++) -> dict[tuple[InstrumentKey, Timeframe], int]:
++    """Reuse original publication-time mapping even after an unrelated Clock publication."""
++    source_values = _nq_values(source, BinanceMarketSource)
++    store = _nq_values(source_values["_hub"], MarketHub)["_candle_store"]
++    if type(store) is not CandleStore or root.market is None:
++        raise NativeStageAUnavailable("native candle observation store is absent")
++    times: dict[tuple[InstrumentKey, Timeframe], int] = {}
++    for identity, row in observations.items():
++        key, frame = identity
++        original = _STAGE_A_OBSERVATION_PUBLICATION(store, key.symbol, frame)
++        if original is None:
++            raise NativeStageAUnavailable("native candle publication time is absent")
++        reading, snapshot, corrected, published = original
++        if (
++            not _same_candle_publication(published, root.market.observations.series.get(identity))
++            or row.original_observed_mono_ns != reading.monotonic_after_ns
++            or not 0
++            <= reading.monotonic_before_ns
++            <= reading.monotonic_after_ns
++            <= first.monotonic_before_ns
++            or _candle_observation_utc(snapshot, reading) != corrected
++        ):
++            raise NativeStageAUnavailable("native candle observation chronology differs")
++        times[identity] = corrected
++    return times
++
++
+ def _statistics_series(
+     observations: dict[tuple[InstrumentKey, Timeframe], OwnedSeries],
+     coins: dict[InstrumentKey, str],
+     records: dict[InstrumentKey, ContractRecord],
+-    now: int,
++    original_times: dict[tuple[InstrumentKey, Timeframe], int],
+ ) -> tuple[CoinSeries, ...]:
+     series: list[CoinSeries] = []
+     for key, coin in sorted(coins.items()):
+@@ -1939,7 +2134,7 @@
+             last_open_ms=hourly.last_open_ms,
+             gap_count=len(hourly.gaps),
+             incomplete=hourly.incomplete,
+-            as_of_utc_ns=now,
++            as_of_utc_ns=original_times[key, Timeframe.H1],
+         )
+         record = records[key]
+         series.append(
+@@ -1964,6 +2159,8 @@
+     if timeframe is None:
+         raise NativeStageAUnavailable("Stage A requires the actual intent timeframe")
+     repository, hub, clock, operations = _native_graph(source)
++    require_candles = vars(BinanceMarketSource)["_candle_read_context"](source)
++    original_times_reader = _series_observation_times
+     root = repository._capture_root()  # noqa: SLF001
+     if intent.book not in root.books:
+         raise NativeStageAUnavailable("native book is absent")
+@@ -1999,7 +2196,9 @@
+         for frame in required_frames
+     ):
+         raise NativeStageAUnavailable("bar closure boundary changed during native observation")
+-    owned_series = _statistics_series(observations, coins, records, now)
++    require_candles()
++    original_times = original_times_reader(source, root, observations, first)
++    owned_series = _statistics_series(observations, coins, records, original_times)
+     bars = _decision_rows(
+         {key: row.closed for (key, frame), row in observations.items() if frame is timeframe},
+         timeframe,
+@@ -2048,7 +2247,15 @@
+ 
+ def collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) -> NativeStageA:
+     """Normalize unavailable source failures without manufacturing NO_TRADE data."""
++
++    def require_source_context() -> None:
++        context, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
++        if context.__code__ is not code or context.__globals__ is not home:
++            raise NativeStageAUnavailable("native candle Source completion changed")
++        context(source)
++
+     try:
++        require_source_context()
+         return _collect_native_stage_a(source, intent)
+     except NativeStageAUnavailable:
+         raise
+@@ -3128,6 +3335,7 @@
+                 "_symbols",
+                 "_source_contract_terminal",
+                 "_source_raw_contract",
++                "_observation_clock",
+             ),
+         ),
+         (CandleKeeper, ("_clock", "_rest", "_store", "_exchange")),
+@@ -3172,6 +3380,9 @@
+         "_source_begin",
+         "_source_abort",
+         "_source_complete",
++        "_complete_observed_series",
++        "_candle_read_context",
++        "collect_stage_a",
+         "_updates",
+         "_series_updates",
+         "_consume",
+@@ -3185,6 +3396,33 @@
+     )
+     definitions = tuple(
+         (operation, operation.__code__, operation.__globals__) for _name, operation in methods
++    )
++    candle_observation_helpers = tuple(
++        (
++            name,
++            function,
++            function.__code__,
++            function.__globals__,
++            function.__closure__,
++            tuple(cell.cell_contents for cell in function.__closure__ or ()),
++            function.__defaults__,
++            function.__kwdefaults__,
++            tuple((function.__kwdefaults__ or {}).items()),
++        )
++        for name in (
++            "_candle_observation_utc",
++            "_map_published_candle_observations",
++            "_series_observation_times",
++            "compile_clock_plan",
++            "check_clock_plan",
++            "_STAGE_A_OBSERVATION_NATIVE",
++            "_STAGE_A_OBSERVATION_PUBLICATION",
++            "_same_candle_publication",
++            "collect_native_stage_a",
++            "_collect_native_stage_a",
++            "_candle_clock_controller_original",
++        )
++        if type(function := globals()[name]) is FunctionType
+     )
+     root_helpers = tuple(
+         (
+@@ -3204,6 +3442,9 @@
+             "_nq_paper_bundle_current",
+             "_native_bundle_values",
+             "_scope_valid",
++            "_candle_observation_utc",
++            "_map_published_candle_observations",
++            "_series_observation_times",
+             "_bound",
+             "_native_graph",
+         )
+@@ -3242,6 +3483,7 @@
+         if row[0] == "_original_is_native_paper_market_bundle"
+     )
+     clock_aliases = (
++        ("CandleClockRefusal", CandleClockRefusal),
+         ("is_native_paper_market_bundle", native_predicate),
+         (
+             "native_paper_market_bundle_values",
+@@ -3270,6 +3512,34 @@
+         return {name: descriptor.__get__(value, kind) for name, descriptor in slots[kind]}
+ 
+     def context(source: BinanceMarketSource) -> _ContractSourceContext | None:
++        if any(
++            namespace.get(name) is not function
++            or function.__code__ is not code
++            or function.__globals__ is not home
++            or function.__closure__ is not closure
++            or function.__defaults__ is not defaults
++            or function.__kwdefaults__ is not keywords
++            or any(
++                cell.cell_contents is not original
++                for cell, original in zip(closure or (), contents, strict=True)
++            )
++            or len(function.__kwdefaults__ or {}) != len(items)
++            or any(
++                (function.__kwdefaults__ or {}).get(key) is not original for key, original in items
++            )
++            for (
++                name,
++                function,
++                code,
++                home,
++                closure,
++                contents,
++                defaults,
++                keywords,
++                items,
++            ) in candle_observation_helpers
++        ):
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+         if (
+             any(namespace.get(name) is not value for name, value in quote_bindings)
+             or quote_checker.__code__ is not quote_code
+@@ -3361,6 +3631,16 @@
+         raw = fields(source, BinanceMarketSource)
+         if any(name in raw for name in source_names) or raw.get("_ready") is not True:
+             raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        clock_origin = root_helpers[0][1](source, raw["_risk_operations"])
++        if clock_origin is None or not clock_origin[2]():
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        controller_fields = _NQ_CONTROLLER_DICT.__get__(raw["_controller"], OwnedMarketController)
++        try:
++            _candle_clock_controller_original(
++                clock_origin[0]["_clock_controller"], controller_fields["_repository"]
++            )
++        except CandleClockRefusal as failure:
++            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED") from failure
+         if not native_predicate(raw.get("_bundle")):
+             return None  # Original public/durable feeds retain their original candle path.
+         hub = raw.get("_hub")
+--- a/tests/unit/marketdata/test_candle_store_stream.py
++++ b/tests/unit/marketdata/test_candle_store_stream.py
+@@ -35,6 +35,7 @@
+     series_capacity,
+ )
+ from trader_domain.candles import Candle, CandleSource, Timeframe
++from trader_domain.clock import ClockBracketRead
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_models import KlineBar
+ 
+@@ -453,3 +454,148 @@
+     for number in range(819):
+         rig.store.track(f"S{number}USDT", ContractVenue.USD_M, TICK)
+     assert len(rig.store.tracked) == 819
++
++
++def test_original_series_observation_survives_getters_without_a_new_clock_read() -> None:
++    rig = live(minutes=3)
++    reading = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    assert reading is not None
++    assert reading.monotonic_after_ns == rig.clock.monotonic_ns()
++    before = rig.store.closed(SYMBOL, Timeframe.M1)
++    rig.advance(20_000)
++    for _ in range(3):
++        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is reading
++        assert rig.store.closed(SYMBOL, Timeframe.M1) == before
++        coverage = rig.store.coverage(SYMBOL, Timeframe.M1)
++        assert coverage is not None
++        assert coverage.count == 3
++    rig.feed(Q + 2 * MINUTE)
++    assert rig.store.series_observation(SYMBOL, Timeframe.M1) is reading
++    rig.live_minute(Q + 3 * MINUTE)
++    later = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    assert later is not None
++    assert later.monotonic_after_ns > reading.monotonic_after_ns
++    # A standalone Store verification has no invented governing Source publication.
++    assert rig.store.series_observation_publication(SYMBOL, Timeframe.M1) is None
++
++
++def test_original_series_observation_preserves_gap_and_records_real_rest_repair() -> None:
++    rig = make_rig(start_ms=Q)
++    rig.run_minutes(Q, 20, skip=tuple(Q + n * MINUTE for n in range(5, 10)))
++    before = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    coverage = rig.store.coverage(SYMBOL, Timeframe.M1)
++    assert before is not None
++    assert coverage is not None
++    assert coverage.incomplete
++    assert coverage.gaps
++    rig.advance(1)
++    assert rig.service()
++    after = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    repaired = rig.store.coverage(SYMBOL, Timeframe.M1)
++    assert after is not None
++    assert after.monotonic_after_ns > before.monotonic_after_ns
++    assert repaired is not None
++    assert repaired.count == 20
++    assert repaired.gaps == ()
++    assert not repaired.incomplete
++
++
++def test_original_history_verification_can_observe_unchanged_series_again() -> None:
++    rig = make_rig(start_ms=Q + HOUR)
++    rig.history(Timeframe.M1, Q, 10)
++    before = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    bars = rig.store.closed(SYMBOL, Timeframe.M1)
++    assert before is not None
++    rig.advance(1)
++    rig.history(Timeframe.M1, Q, 10)
++    after = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    assert after is not None
++    assert after.monotonic_after_ns > before.monotonic_after_ns
++    assert rig.store.closed(SYMBOL, Timeframe.M1) == bars
++
++
++@pytest.mark.parametrize("foreign", ["symbol", "timeframe", "incarnation"])
++def test_original_series_observation_cannot_be_borrowed_by_another_series(
++    foreign: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    rig = make_rig(symbols=(SYMBOL, OTHER), start_ms=Q)
++    rig.run_minutes(Q, 3)
++    rig.feed(Q + 2 * MINUTE, symbol=OTHER)
++    frame = rig.store._symbols[SYMBOL].frames[Timeframe.M1]
++    original = frame.observation
++    assert original is not None
++    if foreign == "symbol":
++        borrowed = rig.store._symbols[OTHER].frames[Timeframe.M1].observation
++    elif foreign == "timeframe":
++        borrowed = rig.store._symbols[SYMBOL].frames[Timeframe.M3].observation
++    else:
++        assert rig.store.untrack(SYMBOL)
++        rig.store.track(SYMBOL, ContractVenue.USD_M, TICK)
++        borrowed, frame = original, rig.store._symbols[SYMBOL].frames[Timeframe.M1]
++    assert borrowed is not None
++    with monkeypatch.context() as patch:
++        patch.setattr(frame, "observation", borrowed)
++        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is None
++    if foreign != "incarnation":
++        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is original[1]
++    else:
++        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is None
++
++
++@pytest.mark.parametrize("supplier", ["clock", "reader"])
++def test_original_series_producer_refuses_actual_same_function_code_donation(
++    supplier: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    rig = live(minutes=3)
++    previous = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    assert previous is not None
++    rig.go_to(Q + 4 * MINUTE)
++    receipt = rig.receipt()
++    function = (
++        type(rig.clock).monotonic_ns
++        if supplier == "clock"
++        else type(rig.store)._observation_reading
++    )
++
++    def donor(_value: object) -> ClockBracketRead:
++        raise AssertionError("CANDLE_OBSERVATION_DONOR_RAN")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(function, "__code__", donor.__code__)
++        with pytest.raises(ValueError, match=r"CANDLE_ORIGINAL_.*OBSERVATION.*REQUIRED"):
++            rig.store.on_kline(stream_event(Q + 3 * MINUTE), receipt)
++    rig.live_minute(Q + 4 * MINUTE)
++    restored = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    assert restored is not None
++    assert restored.monotonic_after_ns > previous.monotonic_after_ns
++
++
++@pytest.mark.parametrize("operation", ["read", "producer"])
++def test_original_series_bracket_lookup_is_checked_before_original_constructor_or_getter(
++    operation: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    rig = live(minutes=3)
++    original = rig.store.series_observation(SYMBOL, Timeframe.M1)
++    assert original is not None
++    rig.go_to(Q + 4 * MINUTE)
++    receipt = rig.receipt()
++
++    def donor(_value: object, _name: str) -> object:
++        raise AssertionError("CANDLE_BRACKET_LOOKUP_DONOR_RAN")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(ClockBracketRead, "__getattribute__", donor)
++
++        def invoke_original() -> None:
++            if operation == "read":
++                rig.store.series_observation(SYMBOL, Timeframe.M1)
++            else:
++                rig.store.on_kline(stream_event(Q + 3 * MINUTE), receipt)
++
++        with pytest.raises(ValueError, match="PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED"):
++            invoke_original()
++    if operation == "read":
++        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is original
++    else:
++        rig.live_minute(Q + 4 * MINUTE)
++        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is not None
+--- a/tests/unit/ctl/test_stage_a_wiring.py
++++ b/tests/unit/ctl/test_stage_a_wiring.py
+@@ -15,6 +15,7 @@
+ import pytest
+ 
+ import trader.admin.ctl.market_source as market_native
++import trader.marketdata.candle_store as candle_native
+ from tests.contract.stream.fakes import FakeStreamTransport
+ from tests.unit.binance_market.rest_support import raw_body
+ from tests.unit.binance_read.scripted import query_of, response
+@@ -46,7 +47,11 @@
+ from trader_domain.clock import NS_PER_MS, OffsetBracketObservation, SystemClock
+ from trader_domain.contract_family import ContractFamily, ContractVenue
+ from trader_domain.guard_wire import GuardFacts
+-from trader_domain.market_source import MarketSeriesSource, _SourceFamily
++from trader_domain.market_source import (
++    MarketSeriesSource,
++    _series_with_contract_price,
++    _SourceFamily,
++)
+ from trader_domain.paper_config import PaperConfigCloseReason
+ from trader_domain.risk_evaluate import derive_inputs, evaluate
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+@@ -328,7 +333,7 @@
+     repository = world.repository
+     before = repository._capture_root()
+     native_rows = before.market.observations.series
+-    assert native_rows[BTC, Timeframe.H1].original_observed_mono_ns is None
++    assert native_rows[BTC, Timeframe.H1].original_observed_mono_ns is not None
+     readings = []
+ 
+     def observe(_frame: Any, reading: Any) -> None:
+@@ -366,7 +371,7 @@
+     completeness = original.completeness_1h
+     assert completeness is not None
+     assert completeness.complete
+-    assert completeness.as_of_utc_ns >= sample.now_utc_ns
++    _assert_original_candle_time(world, sample, native_rows[BTC, Timeframe.H1])
+     assert len(original.bars_1h) == 2160
+     assert len(original.bars_1d) == 400
+     assert sample.derived == derive_inputs(
+@@ -1148,3 +1153,159 @@
+     assert called == []
+     assert world.repository._capture_root() is root
+     assert PaperConfigurationOwner.risk_selection(owner) is not None
++
++
++def _assert_original_candle_time(world: _World, sample: NativeStageA, published: object) -> None:
++    store = world.hub._candle_store
++    assert store is not None
++    publication = store.series_observation_publication(BTC.symbol, Timeframe.H1)
++    assert publication is not None
++    assert publication[3] is published
++    coverage = sample.series[0].completeness_1h
++    assert coverage is not None
++    assert coverage.as_of_utc_ns == publication[2]
++    assert coverage.as_of_utc_ns <= sample.now_utc_ns
++
++
++def test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication() -> None:
++    world = _world()
++    store = world.hub._candle_store
++    assert store is not None
++    before = world.repository._capture_root()
++    original = store.series_observation_publication(BTC.symbol, Timeframe.H1)
++    assert original is not None
++    first = world.source.collect_stage_a(world.intent())
++    first_coverage = first.series[0].completeness_1h
++    assert first_coverage is not None
++    assert first_coverage.as_of_utc_ns == original[2]
++    asyncio.run(world.runtime.clock_bundle.service.refresh_once())
++    after = world.repository._capture_root()
++    assert after.clock is not before.clock
++    assert after.market.observations.series[BTC, Timeframe.H1] is original[3]
++    reads = len(world.http.requests)
++    second = world.source.collect_stage_a(world.intent())
++    second_coverage = second.series[0].completeness_1h
++    assert second_coverage is not None
++    assert second_coverage.as_of_utc_ns == first_coverage.as_of_utc_ns
++    assert store.series_observation_publication(BTC.symbol, Timeframe.H1) == original
++    assert len(world.http.requests) == reads
++    assert world.repository._capture_root() is after
++
++
++@pytest.mark.parametrize("damage", ["future", "reversed", "utc", "clock", "series"])
++def test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original(
++    damage: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world = _world()
++    store = world.hub._candle_store
++    assert store is not None
++    before = world.repository._capture_root()
++    frame = store._symbols[BTC.symbol].frames[Timeframe.H1]
++    held = frame.observation
++    assert held is not None
++    assert held[2] is not None
++    body, reading, mapping = held
++    snapshot, corrected, published = mapping
++    if damage == "future":
++        reading = replace(
++            reading, monotonic_after_ns=world.runtime.clock_bundle._clock.monotonic_ns() + 10**9
++        )
++    elif damage == "reversed":
++        reading = replace(reading, monotonic_before_ns=reading.monotonic_after_ns + 1)
++    elif damage == "utc":
++        corrected += 1
++    elif damage == "clock":
++        snapshot = replace(snapshot, invalidated=True)
++    else:
++        published = before.market.observations.series[ETH, Timeframe.H1]
++    with monkeypatch.context() as patch:
++        patch.setattr(frame, "observation", (body, reading, (snapshot, corrected, published)))
++        with pytest.raises(NativeStageAUnavailable):
++            world.source.collect_stage_a(world.intent())
++        assert world.repository._capture_root() is before
++    original = world.source.collect_stage_a(world.intent())
++    coverage = original.series[0].completeness_1h
++    assert coverage is not None
++    assert coverage.as_of_utc_ns == held[2][1]
++    assert world.repository._capture_root() is before
++
++
++def test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    world = _world()
++    store = world.hub._candle_store
++    assert store is not None
++    before = world.repository._capture_root()
++    reading = store.series_observation(BTC.symbol, Timeframe.H1)
++    assert reading is not None
++
++    def donor(_clock: object) -> int:
++        raise AssertionError("CANDLE_RENOMINATED_CLOCK_DONOR_RAN")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(SystemClock.monotonic_ns, "__code__", donor.__code__)
++        fresh_data = candle_native._series_clock_origin(world.runtime.clock_bundle._clock)
++        patch.setattr(store, "_observation_clock", fresh_data)
++        with pytest.raises(ValueError, match="CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED"):
++            store.series_observation(BTC.symbol, Timeframe.H1)
++        assert world.repository._capture_root() is before
++    restored = world.source.collect_stage_a(world.intent())
++    coverage = restored.series[0].completeness_1h
++    assert coverage is not None
++    assert coverage.as_of_utc_ns <= restored.now_utc_ns
++    assert store.series_observation(BTC.symbol, Timeframe.H1) is reading
++    assert world.repository._capture_root() is before
++
++
++def test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time() -> None:
++    world = _world()
++    keeper = world.hub._candle_keeper
++    assert keeper is not None
++    tier = HistoryTier("original M1 history", (BTC.symbol,), (HistoryFrame(Timeframe.M1),))
++    plan = _fresh_history_plan(tier, world.runtime.clock_bundle, world.runtime.clock_bundle._clock)
++    report = asyncio.run(keeper._bootstrap.run(plan, {BTC.symbol: USD}))
++    assert report.complete
++    before = world.repository._capture_root()
++    original = before.market.observations.series[BTC, Timeframe.M1]
++    # Only a DATA projection by the actual scalar copier; no fabricated Source installation.
++    copied = _series_with_contract_price(original, None)
++    assert copied is not original
++    assert copied.closed is original.closed
++    assert copied.original_observed_mono_ns is original.original_observed_mono_ns
++    assert market_native._same_candle_publication(original, copied)
++    assert not market_native._same_candle_publication(
++        original, before.market.observations.series[ETH, Timeframe.H1]
++    )
++    assert world.repository._capture_root() is before
++
++
++@pytest.mark.parametrize("reader", ["observation", "publication"])
++@pytest.mark.parametrize("damage", ["alias", "code"])
++def test_native_candle_original_readers_refuse_alias_and_same_function_code_donation(
++    reader: str, damage: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world = _world()
++    before = world.repository._capture_root()
++    name = (
++        "_STAGE_A_OBSERVATION_NATIVE"
++        if reader == "observation"
++        else "_STAGE_A_OBSERVATION_PUBLICATION"
++    )
++    original = getattr(market_native, name)
++    assert type(original) is FunctionType
++
++    def donor(_store: object, _symbol: str, _timeframe: Timeframe) -> None:
++        raise AssertionError("CANDLE_SOURCE_READER_DONOR_RAN")
++
++    with monkeypatch.context() as patch:
++        if damage == "alias":
++            patch.setattr(market_native, name, donor)
++        else:
++            patch.setattr(original, "__code__", donor.__code__)
++        with pytest.raises(NativeStageAUnavailable):
++            world.source.collect_stage_a(world.intent())
++        assert world.repository._capture_root() is before
++    restored = world.source.collect_stage_a(world.intent())
++    assert restored.series[0].completeness_1h is not None
++    assert world.repository._capture_root() is before
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -1170,7 +1170,7 @@
+             (
+                 CandleStore,
+                 "add_history",
+-                816,
++                1007,
+                 "PAGE_ADD",
+                 events.PY_START | events.PY_RETURN | events.LINE,
+             ),
+@@ -1185,7 +1185,7 @@
+             if mask:
+                 masks[function.__code__] = mask
+         producer = type.__getattribute__(CandleStore, "__dict__")["_complete_source_series"]
+-        if type(producer) is not FunctionType or producer.__code__.co_firstlineno != 686:
++        if type(producer) is not FunctionType or producer.__code__.co_firstlineno != 872:
+             raise ValueError("PAGE_ORIGINAL_PRODUCER_UNKNOWN")
+         self.page_producer = producer.__code__
+         all_codes.update(self.page_codes)

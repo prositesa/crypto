@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-14T15:11:21.759675+00:00",
+  "status": "SOURCE_ONLY_STATIC_RESULT",
+  "paths": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "f2119fad8feac93950661266c14a65e32298c1258a558d3dad2460cb935db223",
+    "tests/unit/dash/test_http_static.py": "b879bcff200ec9954e1b563e64e6748cbe2260d2bdf6f8cd239d7c98dc0d821c",
+    "tests/architecture/test_tripwires.py": "073b3e9d3da49484aa1b0b96a090fad23b8390900ad2d5ffaf05bb7938e90f26"
+  },
+  "all4_AST_compile": true,
+  "results": [
+    {
+      "tool": "ruff",
+      "exit": 1,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "47c48936353d661cae9bee469d3d98215a8f1b00845e84691cce24735435b20a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "too-many-statements: Too many statements (55 > 50)\n   --> tests\\unit\\dash\\test_http_static.py:719:5\n    |\n717 | @pytest.mark.parametrize(\"placement\", [\"pre-entry\", \"body\", \"send\"])\n718 | @pytest.mark.parametrize(\"body_primary\", [False, True])\n719 | def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n720 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool\n721 | ) -> None:\n    |\n\ntoo-many-statements: Too many statements (53 > 50)\n   --> tests\\unit\\dash\\test_http_static.py:722:15\n    |\n720 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool\n721 | ) -> None:\n722 |     async def run() -> None:\n    |               ^^^\n723 |         async with reads.http_data(tmp_path, monkeypatch) as value:\n724 |             runtime = resource_runtime(value)\n    |\n\ncomplex-structure: `test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks` is too complex (14 > 12)\n   --> tests\\unit\\dash\\test_http_static.py:960:5\n    |\n960 | def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n962 | ) -> None:\n    |\n\ntoo-many-statements: Too many statements (85 > 50)\n   --> tests\\unit\\dash\\test_http_static.py:960:5\n    |\n960 | def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n962 | ) -> None:\n    |\n\ncomplex-structure: `run` is too complex (13 > 12)\n   --> tests\\unit\\dash\\test_http_static.py:963:15\n    |\n961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n962 | ) -> None:\n963 |     async def run() -> None:\n    |               ^^^\n964 |         outer_fds = descriptors()\n965 |         async with reads.http_data(tmp_path, monkeypatch) as value:\n    |\n\ntoo-many-statements: Too many statements (83 > 50)\n   --> tests\\unit\\dash\\test_http_static.py:963:15\n    |\n961 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n962 | ) -> None:\n963 |     async def run() -> None:\n    |               ^^^\n964 |         outer_fds = descriptors()\n965 |         async with reads.http_data(tmp_path, monkeypatch) as value:\n    |\n\nFound 6 errors.\n"
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "4 files already formatted\n"
+    },
+    {
+      "tool": "mypy",
+      "exit": 1,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "59473fc7a4bf8b24367f248b0e59e14d8eaecf3461587215e569a4c94d4cb69e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "src\\trader_dash\\security.py:439: error: Right operand of \"or\" is never evaluated  [unreachable]\r\nsrc\\trader_dash\\security.py:448: error: Statement is unreachable  [unreachable]\r\ntests\\unit\\dash\\test_http_static.py:707: error: Argument 2 has incompatible type \"str\"; expected \"Literal['call', 'return', 'c_call', 'c_return', 'c_exception']\"  [arg-type]\r\ntests\\unit\\dash\\test_http_static.py:996: error: Argument 2 has incompatible type \"str\"; expected \"Literal['call', 'return', 'c_call', 'c_return', 'c_exception']\"  [arg-type]\r\nFound 4 errors in 2 files (checked 4 source files)\r\n"
+    }
+  ],
+  "runtime": "ALL76UNRUN; no product/test imports/pytest/Docker/native/build"
+}

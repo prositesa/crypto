@@ -1,0 +1,104 @@
+{
+  "at": "2026-11-14T15:05:02.293199+00:00",
+  "status": "ACTUAL_PHYSICAL_CLI8_STATIC_ONLY_NOT_GATE",
+  "before8": {
+    "src/trader/store/market_schema.py": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/store/test_market_schema.py": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4"
+  },
+  "after8": {
+    "src/trader/store/market_schema.py": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/store/test_market_schema.py": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4"
+  },
+  "checks": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/store/market_schema.py",
+        "src/trader/store/migrate.py",
+        "src/trader/store/runtime.py",
+        "src/trader/sys/service/app.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/store/test_e4_migrate.py",
+        "tests/unit/store/test_execution_runtime.py",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "format-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/store/market_schema.py",
+        "src/trader/store/migrate.py",
+        "src/trader/store/runtime.py",
+        "src/trader/sys/service/app.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/store/test_e4_migrate.py",
+        "tests/unit/store/test_execution_runtime.py",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "8 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--strict",
+        "--config-file",
+        "pyproject.toml",
+        "src/trader/store/market_schema.py",
+        "src/trader/store/migrate.py",
+        "src/trader/store/runtime.py",
+        "src/trader/sys/service/app.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/store/test_e4_migrate.py",
+        "tests/unit/store/test_execution_runtime.py",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "Success: no issues found in 8 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_head": "1a2858017e0d0b5a263dc61fb60a2908ba8ffb97 plus exactreviewedstaged10",
+  "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "all_exit_zero": true,
+  "commit_guard": "STILL_RED2_SQL_EOF_UNCHANGED_NO_READINESS",
+  "runtime": "ALL46UNRUN_NO_IMPORTS_DB_DOCKER_PYTEST_NATIVE_PG"
+}

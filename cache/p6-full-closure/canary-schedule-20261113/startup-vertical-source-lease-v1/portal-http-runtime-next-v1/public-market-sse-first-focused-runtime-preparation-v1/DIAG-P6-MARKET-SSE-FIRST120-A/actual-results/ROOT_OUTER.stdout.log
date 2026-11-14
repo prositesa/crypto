@@ -1,0 +1,25 @@
+is_consumed[partial]
+  - failed: tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[eof]
+  - failed: tests/unit/dash/test_core_market.py::test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup
+  - failed: tests/unit/dash/test_core_market.py::test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable
+  - failed: tests/unit/dash/test_core_market.py::test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds
+  - failed: tests/unit/dash/test_core_market.py::test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt
+  - failed: tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[sequence_repeat]
+  - failed: tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[loss_decrease]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[device]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[verb]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[changes]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[lookup]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[scope]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[await]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[frame]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[correlation]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_missing]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_moved]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_neutralized]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_missing]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_moved]
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_neutralized]
+RED DIAG-P6-MARKET-SSE-FIRST120-A: pytest-A: 68 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 21ef142bd DIAG-P6-MARKET-SSE-FIRST120-A (DIAGNOSTIC, not qualifying)

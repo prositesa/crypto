@@ -1,0 +1,136 @@
+{
+  "at": "2026-11-14T14:42:52.460886+00:00",
+  "reviewer": "/root/postcommit_controls",
+  "status": "FINITE_LOCAL_DEFINITION_R2_INDEPENDENT_SOURCE_REVIEW_CLOSED0_RUNTIME_UNRUN",
+  "scope": "One finite integrated source review of exact R2 local-definition proof and its MODEL controls; original imported cross-source completion effects and mutable-state actual findings are outside this implementation.",
+  "source_freeze_sha256": "11b4b68aaeb4f3052c4f7f21b16d1d15f4020d862ab6447c52dcbc653bd81270",
+  "source_pins": {
+    "tests/architecture/rules/hygiene.py": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+    "tests/architecture/test_tripwires.py": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+    "tests/unit/boundary/test_hygiene_rule.py": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952"
+  },
+  "prior_root_open2_sha256": "75fa8813fdfe5362301e65926156e9b7d4fab2784959b3812beda9dc8fe46d2f",
+  "prior_R1_status": "e03b47e1eca14dd75387a4f516f9ddf6d90ced95a34db62a9173558ccded676b remains historical UNQUALIFIED; Root OPEN2 is preserved, not overwritten.",
+  "carried_findings": [
+    {
+      "id": "HYG-R1",
+      "source_disposition": "CLOSED",
+      "evidence": "_statement_findings 485-491 passes facts.blocked() into both unproved If branches and all Try/TryStar body, handler, else and finally blocks. blocked() clears bindings and disables builtin facts. accepts() therefore cannot approve any descendant guard, delete, loop or extension from prior pristine facts; final observe(node) blocks subsequent top-level proof too. The existing main-guard rule is unchanged, not broadened.",
+      "control_oracle": "14 new flow cases identify the exact nested Raise line, including condition call/equality/item/bool, else, Try body/handler/else/finally, exception-group and nested flow. An unrelated outer work finding cannot satisfy that oracle."
+    },
+    {
+      "id": "HYG-R2",
+      "source_disposition": "CLOSED",
+      "evidence": "_ModuleBindings.visit counts ExceptHandler.name, MatchAs.name, MatchStar.name and MatchMapping.rest strings and continues traversing their children. Existing Name Store/Del, imports and definition bindings remain counted; function/class bodies stay separate scopes. guard() requires the permitted builtin error constructor have zero module binders before suppression.",
+      "control_oracle": "6 new paired hostile/healthy source MODELS target the same earlier Raise: RuntimeError capture must preserve HYG-1 there, while caught capture must not introduce a finding at that line. The placement isolates binder enumeration from the separate flow barrier; neither MODEL is executed."
+    }
+  ],
+  "remaining_new_proof_review": [
+    "Values come only from pristine undecorated local function/plain class definitions, native constants, finite tuples and fixed native function/class metadata. Unknown assignments/eager annotations/defaults/decorators/imports invalidate the prefix; they cannot regrant facts using a later fresh definition.",
+    "Unknown metadata is not dereferenced by item/equality/iteration: subscripts require a known finite tuple with a bounded literal int; attributes are a fixed native metadata set; nonidentity comparisons require known native scalar kinds; tuple extension and loop iteration require known native tuple operands. Every loop body statement must be a proven guard.",
+    "No call-purity inference is made from Fn metadata. Only unshadowed one-argument type and len-of-known-tuple intrinsics are modeled. Error construction remains a fixed builtin/error-string native guard, not an arbitrary callable or cause.",
+    "Cleanup requires owned bound names, refuses duplicate/item/attribute deletes, and introduces no weakref/finalizer allowance. HYG-2 mutable state, HYG-3 global and HYG-4 suppression algorithms remain unchanged.",
+    "Full patch and recorded inverse preserve the nine other old rule functions, old test RAW prefix, original35 MODEL controls, original suppression list and entire tripwire bytes. R1-to-R2 is precisely new string-binder enumeration plus blocked flow contexts and20 additive MODEL cases."
+  ],
+  "source_controls": {
+    "new_R2_literal_cases": 20,
+    "flow_cases": 14,
+    "paired_binder_cases": 6,
+    "retained_R1_MODEL_cases": 35,
+    "total_new_family_MODEL_cases": 55,
+    "reserved_request": 0,
+    "evidence": "Read exact literal test additions and pinned R2_SELECTORS_AST.json; reused author AST/source-compile proof only. No pytest collection/execution or scanner call."
+  },
+  "review_operations": [
+    "Read full R2 patch and R1-to-R2 patch, exact delivered rule/test/tripwire source, freeze, inverse/selectors proof and prior Root finding packet.",
+    "Parsed actual delivered source with stdlib ast only to record source anchors.",
+    "Verified exact delivered bytes against frozen hashes before and after review."
+  ],
+  "anchors": {
+    "rule._ModuleBindings": {
+      "line": 175,
+      "end_line": 199
+    },
+    "rule._ModuleBindings.visit": {
+      "line": 182,
+      "end_line": 199
+    },
+    "rule._DefinitionFacts": {
+      "line": 202,
+      "end_line": 468
+    },
+    "rule._DefinitionFacts.blocked": {
+      "line": 223,
+      "end_line": 228
+    },
+    "rule._DefinitionFacts._intrinsic": {
+      "line": 281,
+      "end_line": 297
+    },
+    "rule._DefinitionFacts.predicate": {
+      "line": 299,
+      "end_line": 321
+    },
+    "rule._DefinitionFacts.guard": {
+      "line": 323,
+      "end_line": 339
+    },
+    "rule._DefinitionFacts._loop": {
+      "line": 364,
+      "end_line": 383
+    },
+    "rule._DefinitionFacts.observe": {
+      "line": 439,
+      "end_line": 468
+    },
+    "rule._statement_findings": {
+      "line": 471,
+      "end_line": 493
+    },
+    "test.test_definition_proof_does_not_cross_unproved_eager_context": {
+      "line": 261,
+      "end_line": 268
+    },
+    "test.test_module_string_binder_cannot_nominate_a_builtin_error_constructor": {
+      "line": 283,
+      "end_line": 300
+    }
+  },
+  "not_executed": [
+    "product imports",
+    "rule/scanner execution",
+    "Mypy",
+    "pytest",
+    "Docker/native/router",
+    "Ruff/format replay",
+    "Git/source/physical edits"
+  ],
+  "remaining_qualification": [
+    "Required configured source/type and native Linux original+55 MODEL checks remain Root-owned and UNRUN by this reviewer.",
+    "Actual82 imported cross-source definition effects and actual mutable5 remain RED/OPEN; no actual finding count removed, whole-HYG pass, phase acceptance or merge qualification is claimed.",
+    "Candle5 freeze69b687bd remains separate and immutable; this review neither qualifies its defining effects nor edits it."
+  ],
+  "inputs_before": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\SOURCE_FREEZE_LOCAL_DEFINITION_SUBSET_R2.json": "11b4b68aaeb4f3052c4f7f21b16d1d15f4020d862ab6447c52dcbc653bd81270",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-hyg-local-review\\ROOT_REVIEW_OPEN2.json": "75fa8813fdfe5362301e65926156e9b7d4fab2784959b3812beda9dc8fe46d2f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\delivery-local-r2\\tests\\architecture\\rules\\hygiene.py": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\delivery-local-r2\\tests\\architecture\\test_tripwires.py": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\delivery-local-r2\\tests\\unit\\boundary\\test_hygiene_rule.py": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\R2_SCOPE_RAW_INVERSE_MODEL_AST_PROOF.json": "70a38020c449fc686c7a03336e335199cd6470fa66021103656ad8336caf7e1f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\R2_SELECTORS_AST.json": "6650ba9f1fd16003c278b37fb053e2bc364b1890510ef446ca017e8814b6bd6e",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\LOCAL_SUBSET_R2_FULL.patch": "4d95cd87f37b1678086f488cd8eb91875509a4ff5c6adb335c1087c4dbaffa0f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\LOCAL_SUBSET_R1_TO_R2.patch": "6714a46d5aeef6329063527bb94ea3819c56733d17909a4c12a0b7b1a2ef9c47"
+  },
+  "inputs_after": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\SOURCE_FREEZE_LOCAL_DEFINITION_SUBSET_R2.json": "11b4b68aaeb4f3052c4f7f21b16d1d15f4020d862ab6447c52dcbc653bd81270",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-hyg-local-review\\ROOT_REVIEW_OPEN2.json": "75fa8813fdfe5362301e65926156e9b7d4fab2784959b3812beda9dc8fe46d2f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\delivery-local-r2\\tests\\architecture\\rules\\hygiene.py": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\delivery-local-r2\\tests\\architecture\\test_tripwires.py": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\delivery-local-r2\\tests\\unit\\boundary\\test_hygiene_rule.py": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\R2_SCOPE_RAW_INVERSE_MODEL_AST_PROOF.json": "70a38020c449fc686c7a03336e335199cd6470fa66021103656ad8336caf7e1f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\R2_SELECTORS_AST.json": "6650ba9f1fd16003c278b37fb053e2bc364b1890510ef446ca017e8814b6bd6e",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\LOCAL_SUBSET_R2_FULL.patch": "4d95cd87f37b1678086f488cd8eb91875509a4ff5c6adb335c1087c4dbaffa0f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\local-definition-proof-r2-v1\\LOCAL_SUBSET_R1_TO_R2.patch": "6714a46d5aeef6329063527bb94ea3819c56733d17909a4c12a0b7b1a2ef9c47"
+  },
+  "phase5": "OPEN"
+}

@@ -1,0 +1,64 @@
+{
+  "scope": "WHOLE RAW patch reverse + exact enumerated AST inverse; compile-only/no product import/runtime",
+  "files": {
+    "src/trader/marketdata/candle_store.py": {
+      "original_sha256": "d7bb488c4fe4e731b0d9669b85416b3baa00d8947eb09e744dee7d0b384aa2cf",
+      "candidate_sha256": "0901250c9a7660d8ea4917ea94f224141d44c1526dafa96deb02bae9ff267085",
+      "whole_RAW_reverse": true,
+      "whole_enumerated_AST_inverse": true,
+      "new_noqa": 0,
+      "raw_edit_blocks": 21
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "original_sha256": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "candidate_sha256": "30b2ed2108d24352c358baa57f0f8dff67c3ec0a31c8eb45e822daeb90ac458d",
+      "whole_RAW_reverse": true,
+      "whole_enumerated_AST_inverse": true,
+      "new_noqa": 0,
+      "raw_edit_blocks": 26
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "original_sha256": "f58c29e9d33c4e0c1409bf234a126c94a473217d472926fcdca82532c2ef09b5",
+      "candidate_sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3",
+      "whole_RAW_reverse": true,
+      "whole_enumerated_AST_inverse": true,
+      "new_noqa": 0,
+      "raw_edit_blocks": 2
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "original_sha256": "c8034e93c6bfe6af45964de4527ba6f9bc3c82e283d7777c32fe4acb02854660",
+      "candidate_sha256": "21766d4f74f92e06edff89093650e53d7bc2b8308682f9252aee95426d0028d0",
+      "whole_RAW_reverse": true,
+      "whole_enumerated_AST_inverse": true,
+      "new_noqa": 0,
+      "raw_edit_blocks": 5
+    }
+  },
+  "exceptions": [
+    "imports and fixed private metadata/data declarations",
+    "new private Frame observation field",
+    "old constructor append of readonly metadata lookup only",
+    "old _complete_source_series strengthening prefix at same point",
+    "existing defining factory metadata/custody prefixes, private construction return3->4, USED one-shot late binding seal/barecall/Delete; exported3 and terminal2 unchanged",
+    "Source series timestamp argument and StageA original publisher-time mapping",
+    "existing Source completion guards/new original-only helper and source_name rows; no output row ABI growth",
+    "same immutable history identity via actual scalar copier lineage; StageA retains original captured contract_price",
+    "two exact affected old StageA None/getter-time assumptions only",
+    "optional PAGE two integer literal locations only"
+  ],
+  "optional_page": {
+    "scope": "COMPILE_ONLY_NO_PRODUCT_IMPORT_OR_EXECUTION",
+    "source_sha256": "0901250c9a7660d8ea4917ea94f224141d44c1526dafa96deb02bae9ff267085",
+    "new_actual_code_firstlineno": {
+      "CandleStore._complete_source_series": 872,
+      "CandleStore.add_history": 1007
+    },
+    "held_domain_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+    "held_domain_SourceOperations_complete": 803,
+    "page_before_sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+    "page_after_sha256": "598607473dc8181fea49e2a6ea4fb584af73e88940442e3a3dada177bad05432",
+    "whole_page_RAW_inverse": true,
+    "literals_changed": 2
+  },
+  "patch_sha256": "322a5dcaa324a2b3bc1a99d983dd98240e6722589ac542323883b35eb62583b7"
+}

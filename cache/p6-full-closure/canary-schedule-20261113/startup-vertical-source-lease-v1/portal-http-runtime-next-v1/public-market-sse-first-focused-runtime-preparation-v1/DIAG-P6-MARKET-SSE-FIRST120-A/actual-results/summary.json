@@ -1,0 +1,662 @@
+{
+ "label": "DIAG-P6-MARKET-SSE-FIRST120-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+  "failed: tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[open]",
+  "failed: tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[check]",
+  "failed: tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_open]",
+  "failed: tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_check]",
+  "failed: tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[raw_storage]",
+  "failed: tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-next]",
+  "failed: tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-subscribe]",
+  "failed: tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-next]",
+  "failed: tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-subscribe]",
+  "failed: tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[False]",
+  "failed: tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[True]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols0]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols1]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols2]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols3]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols4]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols5]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols6]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols7]",
+  "failed: tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols8]",
+  "failed: tests/unit/dash/test_core_market.py::test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+  "failed: tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[cancel_next]",
+  "failed: tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[channel_close]",
+  "failed: tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[parent_close]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[version]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[sequence]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[negative_loss]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[duplicate_ack]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[oversize]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_header]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_body]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+  "failed: tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[alias]",
+  "failed: tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[same_object_code]",
+  "failed: tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[reply_validator]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[instance]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[class]",
+  "failed: tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[same_object_code]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[request_id]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[version]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[error]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[partial]",
+  "failed: tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[eof]",
+  "failed: tests/unit/dash/test_core_market.py::test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+  "failed: tests/unit/dash/test_core_market.py::test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+  "failed: tests/unit/dash/test_core_market.py::test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+  "failed: tests/unit/dash/test_core_market.py::test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+  "failed: tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[sequence_repeat]",
+  "failed: tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[loss_decrease]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[device]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[verb]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[changes]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[lookup]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[scope]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[await]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[frame]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[correlation]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_missing]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_moved]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_neutralized]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_missing]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_moved]",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_neutralized]"
+ ],
+ "started_utc": "2026-11-14T14:22:38.115732+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 228784,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.7,
+   "tail": "{\"files\": 2546, \"directories\": 204, \"skipped\": 0}",
+   "files": 2546,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 61.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 67,
+     "passed": 53
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[open]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[check]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_open]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[bound_other_check]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open[raw_storage]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-next]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[parent-subscribe]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-next]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement[context-subscribe]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[False]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires[True]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols0]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols1]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols2]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols3]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols4]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols5]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols6]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols7]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel[symbols8]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[cancel_next]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[channel_close]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription[parent_close]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[request_id]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[version]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[sequence]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[negative_loss]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[duplicate_ack]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[oversize]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_header]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration[partial_body]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[alias]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[same_object_code]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream[reply_validator]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[instance]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[class]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources[same_object_code]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[request_id]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[version]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[error]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[partial]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed[eof]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[sequence_repeat]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss[loss_decrease]",
+      "kind": "failed",
+      "fingerprint": "58e7fbb4e46393d82571944154ab0faf9f73af4ff918cfcde3143ed56ba05dd9",
+      "lines": [
+       "E               ValueError: PORTAL_CORE_READ_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "kind": "failed",
+      "fingerprint": "5054308ab80c33c572181c17530248638d9728ba55426fed9bac22edc6700b27",
+      "lines": [
+       "E       AssertionError: assert 14 == 13",
+       "E        +  where 14 = len([Violation(path='src/trader_dash/app.py', line=21, rule='SCOPE-NET', detail='imports fastapi'), Violation(path='src/trader_dash/app.py', line=55, rule='SCOPE-NET', detail='imports starlette'), Violation(path='src/trader_dash/app.py', line=393, rule='SCOPE-STREAM', detail='identifier POST'), Violation(path='src/trader_dash/app.py', line=446, rule='SCOPE-STREAM', detail='i"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[device]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[verb]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[changes]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[lookup]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[scope]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[await]",
+      "kind": "failed",
+      "fingerprint": "9a5a586bcae8cef4d52425d006457280632670a0ffd74bc5d95c394e23879d24",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[frame]",
+      "kind": "failed",
+      "fingerprint": "9a5a586bcae8cef4d52425d006457280632670a0ffd74bc5d95c394e23879d24",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption[correlation]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_missing]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_moved]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[predecode_neutralized]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_missing]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_moved]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings[postcleanup_neutralized]",
+      "kind": "failed",
+      "fingerprint": "9c5cd77276cdf88215dc127c96d322d0b06ceb133cfd0ce6b8bf50ba1fdeead0",
+      "lines": [
+       "E       AssertionError: assert 6 == 5",
+       "E        +  where 6 = len([Violation(path='src/trader_dash/core.py', line=14, rule='SCOPE-NET', detail='imports socket'), Violation(path='src/trader_dash/core.py', line=296, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=356, rule='SCOPE-NET', detail='calls open_unix_connection'), Violation(path='src/trader_dash/core.py', line=360, rule='SCOP"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

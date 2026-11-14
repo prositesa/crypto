@@ -1,0 +1,62 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-market-schema-first46-runtime",
+ "label": "DIAG-P6-MARKET-SCHEMA-FIRST46-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-MARKET-SCHEMA-FIRST46-A",
+  "--",
+  "tests/unit/store/test_e4_migrate.py::test_arbitrary_unregistered_database_keeps_original_no_migration_refusal",
+  "tests/unit/store/test_e4_migrate.py::test_actual_market_migration_contains_only_original_strict_append_only_metadata",
+  "tests/unit/store/test_market_schema.py::test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file",
+  "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+  "tests/unit/store/test_market_schema.py::test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store",
+  "tests/unit/store/test_market_schema.py::test_market_owner_keeps_exact_native_normal_market_settings",
+  "tests/unit/store/test_market_schema.py::test_market_startup_requires_original_recovery_wait_then_genuine_restoration",
+  "tests/unit/store/test_market_schema.py::test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption",
+  "tests/unit/store/test_market_schema.py::test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup",
+  "tests/unit/store/test_market_schema.py::test_market_normal_lifetime_holds_original_single_writer_lock",
+  "tests/unit/store/test_market_schema.py::test_actual_native_market_history_and_registered_layout_refuse_tampering",
+  "tests/unit/store/test_market_schema.py::test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration",
+  "tests/unit/store/test_market_schema.py::test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner",
+  "tests/unit/store/test_market_schema.py::test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact",
+  "tests/unit/store/test_market_schema.py::test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption",
+  "tests/unit/store/test_market_schema.py::test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback",
+  "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+  "tests/unit/store/test_execution_runtime.py::test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read",
+  "tests/unit/store/test_execution_runtime.py::test_actual_market_foreign_home_refuses_before_any_new_file",
+  "tests/unit/store/test_execution_runtime.py::test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal",
+  "tests/unit/store/test_execution_runtime.py::test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner",
+  "tests/unit/store/test_execution_runtime.py::test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry",
+  "tests/unit/service/test_app.py::test_actual_s1_opens_and_observes_market_metadata_before_server_and_running",
+  "tests/unit/service/test_app.py::test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running"
+ ],
+ "before": {
+  "utc": "2026-11-14T15:50:54Z",
+  "head": "a886cb93f0337f71206a21b1a404517dd619bc0b",
+  "tree": "0acc6da450f8b6b11de23f8b4227f2070c4f8052",
+  "status_porcelain": [],
+  "tracked_files": 2490,
+  "tracked_index_sha256": "8421f062cefd0e2fa144be8f65b422b19c2424e4add53c5d38583408e85cf7e0"
+ },
+ "after": {
+  "utc": "2026-11-14T15:51:44Z",
+  "head": "a886cb93f0337f71206a21b1a404517dd619bc0b",
+  "tree": "0acc6da450f8b6b11de23f8b4227f2070c4f8052",
+  "status_porcelain": [],
+  "tracked_files": 2490,
+  "tracked_index_sha256": "8421f062cefd0e2fa144be8f65b422b19c2424e4add53c5d38583408e85cf7e0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+  "  - failed: tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+  "RED DIAG-P6-MARKET-SCHEMA-FIRST46-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

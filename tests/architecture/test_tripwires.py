@@ -5001,12 +5001,21 @@ def _assert_portal_disable_exchange(tree: ast.Module, client: ast.ClassDef) -> N
         "endpoint.open()",
         "reader, writer = await asyncio.open_unix_connection(self._path)",
         "original = _peer(writer, endpoint)",
-        "_disable_sources()",
         "http_source_check(security)",
     )
+    source_checks = _portal_core_statements(body, "_disable_sources()", 2)
     positions = [_portal_core_statements(body, source)[0].lineno for source in critical]
+    positions.insert(3, source_checks[0].lineno)
     assert positions == sorted(positions)
     assert positions[-1] < effects[0].lineno
+    body_read = _portal_core_statements(
+        body, "body = await reader.readexactly(frame_length(header))"
+    )[0]
+    decoded = _portal_core_statements(body, "reply = aw.decode_reply(header + body)")[0]
+    predecode = body.index(source_checks[1])
+    assert 0 < predecode < len(body) - 1
+    assert body[predecode - 1] is body_read
+    assert body[predecode + 1] is decoded
     assert (
         body[body.index(effects[0]) + 1] is _portal_core_statements(body, "await writer.drain()")[0]
     )
@@ -5032,6 +5041,12 @@ def _assert_portal_disable_exchange(tree: ast.Module, client: ast.ClassDef) -> N
         any(isinstance(node, ast.Await) and node.value is call for node in ast.walk(disable))
         for call in closing
     )
+    outer = [node for node in disable.body if isinstance(node, ast.Try)]
+    assert len(outer) == 1
+    success = ast.parse(
+        "await self._finish(writer, endpoint)\n_disable_sources()\nreturn reply"
+    ).body
+    assert [ast.dump(node) for node in outer[0].orelse] == [ast.dump(node) for node in success]
     assert not any(
         isinstance(node, (ast.For, ast.While, ast.AsyncFor)) for node in ast.walk(disable)
     )
@@ -5303,6 +5318,66 @@ def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: s
     assert changed != source
     findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
     assert len(findings) == 4
+    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_portal_core_network_context(changed)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "predecode_missing",
+        "predecode_moved",
+        "predecode_neutralized",
+        "postcleanup_missing",
+        "postcleanup_moved",
+        "postcleanup_neutralized",
+    ],
+)
+def test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+    _assert_portal_core_network_context(source)
+    _assert_portal_core_network_context(ast.unparse(ast.parse(source)))
+    original = scan_scope_law(ast.parse(source), "src/trader_dash/core.py")
+    assert len(original) == 4
+    assert apply_grants(original, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+
+    tree = ast.parse(source)
+    client = _portal_core_class(tree, "PortalCoreClient")
+    disable = _portal_core_function(client, "disable")
+    assert isinstance(disable, ast.AsyncFunctionDef)
+    if fault.startswith("predecode_"):
+        deadline = _portal_core_calls(disable, "asyncio.timeout(_TIMEOUT_S)")[0]
+        scopes = [
+            node
+            for node in ast.walk(disable)
+            if isinstance(node, ast.AsyncWith) and node.items[0].context_expr is deadline
+        ]
+        assert len(scopes) == 1
+        body = scopes[0].body
+        fence = _portal_core_statements(body, "_disable_sources()", 2)[1]
+    else:
+        outer = [node for node in disable.body if isinstance(node, ast.Try)]
+        assert len(outer) == 1
+        body = outer[0].orelse
+        fence = _portal_core_statements(body, "_disable_sources()")[0]
+    position = body.index(fence)
+    if fault.endswith("_missing"):
+        del body[position]
+    elif fault.endswith("_moved"):
+        other = position + 1 if fault.startswith("predecode_") else position - 1
+        body[position], body[other] = body[other], body[position]
+    else:
+        assert fault.endswith("_neutralized")
+        body[position] = ast.If(test=ast.Constant(value=False), body=[fence], orelse=[])
+    changed = ast.unparse(tree)
+    assert changed != ast.unparse(ast.parse(source))
+    expected_calls = 3 if fault.endswith("_missing") else 4
+    _portal_core_calls(ast.parse(changed), "_disable_sources()", expected_calls)
+    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+    assert sorted((row.path, row.rule, row.detail) for row in findings) == sorted(
+        (row.path, row.rule, row.detail) for row in original
+    )
     assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_core_network_context(changed)

@@ -30,22 +30,29 @@ from trader.store.repos.paper import (
     _NATIVE_FLAT_PORTS_CANONICAL,
 )
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service import paper_clock, paper_financial_source, paper_runtime
+from trader.sys.service import paper_clock, paper_financial_source, paper_inputs, paper_runtime
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
+)
+from trader.sys.service.paper_inputs import (
+    NativePaperInputParts,
+    NativePaperInputs,
+    construct_native_paper_inputs,
+    require_native_paper_inputs,
 )
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
-from trader_domain.paper_financial import PaperFinancialPolicy
+from trader_domain.paper_financial import PaperFinancialPolicy, native_paper_projection
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import _NATIVE_SEGMENT_SUPPLIER, InstrumentKey, _native_segment_operations
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
     from contextlib import AbstractAsyncContextManager
+    from types import CellType, CodeType, MemberDescriptorType
 
     from trader.admin.ctl.market_wiring import MarketRuntime
     from trader.config.settings import Settings
@@ -506,6 +513,7 @@ class NativePaperService:
         self._clock: NativePaperClockBundle | None = None
         self._market: MarketRuntime | None = None
         self._quote_inputs: NativeQuoteInputs | None = None
+        self._preview_inputs: NativePaperInputs | None = None
         self._contexts = AsyncExitStack()
         self._startup: asyncio.Task[NativePaperRuntime | None] | None = None
         self._retirement: asyncio.Task[None] | None = None
@@ -707,6 +715,16 @@ class NativePaperService:
             )
         return quotes
 
+    @property
+    def preview_inputs(self) -> NativePaperInputs | None:
+        """The real native preview composition, with unknown facts kept unknown."""
+        _service_inputs(self)
+        self._current()
+        preview = self._preview_inputs
+        if preview is not None:
+            require_native_paper_inputs(preview, self._runtime, self._quote_inputs)
+        return preview
+
     async def _close_runtime(self, errors: list[BaseException]) -> None:
         runtime = self._runtime
         if runtime is None:
@@ -740,6 +758,7 @@ class NativePaperService:
         except BaseException as failure:  # noqa: BLE001 -- Retire the real preparation even when its result failed.
             errors.append(failure)
         await self._preparation.reap()
+        await _quiesce_service_preview_inputs(self)
         if self._financial is not None:
             # The Source owns retained work before Runtime._job exists too.
             # A failed drain keeps all borrowed clocks, contexts and HTTP alive.
@@ -796,6 +815,15 @@ class NativePaperService:
         await asyncio.shield(self._retirement)
 
 
+async def _quiesce_service_preview_inputs(owner: NativePaperService) -> None:
+    _service_inputs(owner)
+    fields = _raw_storage(owner)
+    preview = _native_inputs_for_service(owner)
+    if preview is not None:
+        require_native_paper_inputs(preview, fields.get("_runtime"), fields.get("_quote_inputs"))
+        await preview.quiesce()
+
+
 def _service_quote_inputs(
     owner: NativePaperService,
     repository: NativePaperRiskRepository,
@@ -815,13 +843,409 @@ def _service_quote_inputs(
     quotes = constructor(source, None, repository, inputs.clock)
     _service_inputs(owner)
     _raw_storage(owner)["_quote_inputs"] = quotes
+    financial = _raw_storage(owner).get("_financial")
+    if type(financial) is not NativePaperFinancialSource:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_FINANCIAL_REQUIRED")
+    if type(source) is not BinanceMarketSource:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_PUBLIC_SOURCE_REQUIRED")
+    preview = _native_inputs_construct(
+        owner,
+        NativePaperInputParts(
+            inputs.settings,
+            runtime,
+            source,
+            quotes,
+            inputs.keys,
+            inputs.clock,
+            _financial_policy(financial),
+        ),
+    )
+    _service_inputs(owner)
+    require_native_paper_inputs(preview, runtime, quotes)
+    _raw_storage(owner)["_preview_inputs"] = preview
     return runtime
+
+
+type _NativeInputFunctionRole = tuple[
+    FunctionType,
+    CodeType,
+    dict[str, Any],
+    tuple[CellType, ...] | None,
+    tuple[object, ...],
+    tuple[object, ...] | None,
+    dict[str, Any] | None,
+]
+
+
+def _native_input_roles(
+    functions: tuple[Callable[..., object], ...],
+) -> tuple[_NativeInputFunctionRole, ...]:
+    roles: list[_NativeInputFunctionRole] = []
+    for fn in functions:
+        if type(fn) is not FunctionType:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_DEFINITION_REQUIRED")
+        roles.append(
+            (
+                fn,
+                fn.__code__,
+                fn.__globals__,
+                fn.__closure__,
+                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                fn.__defaults__,
+                fn.__kwdefaults__,
+            )
+        )
+    return tuple(roles)
+
+
+def _native_input_functions_current(roles: tuple[_NativeInputFunctionRole, ...]) -> bool:
+    return all(
+        fn.__code__ is code
+        and fn.__globals__ is home
+        and fn.__closure__ is cells
+        and fn.__defaults__ is defaults
+        and fn.__kwdefaults__ is keywords
+        and len(fn.__closure__ or ()) == len(values)
+        and all(
+            cell.cell_contents is value
+            for cell, value in zip(fn.__closure__ or (), values, strict=True)
+        )
+        for fn, code, home, cells, values, defaults, keywords in roles
+    )
+
+
+def _complete_native_input_entries(
+    input_home: dict[str, Any],
+    absent: object,
+    base: type,
+    state_slots: tuple[tuple[str, MemberDescriptorType], ...],
+) -> Callable[[object | None], None]:
+    parts_kind, state_kind, ports_kind, operating_kind = (
+        input_home[name]
+        for name in ("NativePaperInputParts", "NativePaperInputState", "_NativePorts", "_Operating")
+    )
+    entry_classes = (parts_kind, state_kind, ports_kind, operating_kind, input_home["_Ceilings"])
+    entry_layouts = tuple(
+        (
+            kind,
+            kind.__mro__,
+            tuple(vars(kind).items())
+            + tuple(
+                (name, vars(kind).get(name, absent)) for name in ("__getattribute__", "__getattr__")
+            ),
+        )
+        for kind in entry_classes
+    )
+    entry_bindings = tuple(
+        (name, value)
+        for name, value in input_home.items()
+        if type(value) is FunctionType and value.__globals__ is input_home
+    )
+    funding_kind = vars(paper_financial_source)["NativePaperFunding"]
+    funding_fields = vars(paper_financial_source)["_FUNDING"]
+    funding_items = tuple(funding_fields.items())
+    funding_roles = _native_input_roles(tuple(fn for _, fn in funding_items))
+    entry_roles = _native_input_roles(
+        (
+            vars(base)["_read"],
+            *(fn for _, fn in entry_bindings),
+            *(
+                fn
+                for kind in entry_classes
+                for fn in vars(kind).values()
+                if type(fn) is FunctionType
+            ),
+        )
+    )
+
+    def entry_current(state: object | None) -> None:
+        if type(funding_fields) is not dict:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+        retained_fields: dict[str, FunctionType] = funding_fields
+        if (
+            any(input_home.get(name) is not fn for name, fn in entry_bindings)
+            or any(
+                kind.__mro__ != mro
+                or any(vars(kind).get(name, absent) is not value for name, value in layout)
+                for kind, mro, layout in entry_layouts
+            )
+            or not _native_input_functions_current(entry_roles)
+            or not _native_input_functions_current(funding_roles)
+            or vars(paper_financial_source).get("NativePaperFunding") is not funding_kind
+            or vars(paper_financial_source).get("_FUNDING") is not funding_fields
+            or len(retained_fields) != len(funding_items)
+            or any(
+                retained_fields.get(name) is not fn or vars(funding_kind).get(name) is not fn
+                for name, fn in funding_items
+            )
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+        if state is not None:
+            if type(state) is not state_kind:
+                raise NativePaperServiceUnavailableError(
+                    "PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED"
+                )
+            values = {name: slot.__get__(state, state_kind) for name, slot in state_slots}
+            if (
+                type(values["ports"]) is not ports_kind
+                or type(values["operating"]) is not operating_kind
+                or type(values["funding"]) is not funding_kind
+            ):
+                raise NativePaperServiceUnavailableError(
+                    "PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED"
+                )
+
+    return entry_current
+
+
+def _complete_native_input_constructor(
+    origins: weakref.WeakKeyDictionary[
+        NativePaperService,
+        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
+    ],
+    owned: Callable[..., object],
+    input_home: dict[str, Any],
+    preview_kind: type,
+    preview_storage: GetSetDescriptorType,
+    state_slots: tuple[tuple[str, MemberDescriptorType], ...],
+    entry_current: Callable[[object | None], None],
+) -> Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs]:
+    state_kind = input_home["NativePaperInputState"]
+    constructor = input_home["construct_native_paper_inputs"]
+
+    def construct_inputs(
+        service: NativePaperService, parts: NativePaperInputParts
+    ) -> NativePaperInputs:
+        owned(service)
+        registration = origins[service]
+        if registration[1] is not None:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_SERVICE_CONSTRUCTION_ONCE")
+        entry_current(None)
+        preview = constructor(parts)
+        entry_current(None)
+        if type(preview) is not preview_kind:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        fields = preview_storage.__get__(preview, preview_kind)
+        state = fields.get("_construction")
+        if type(state) is not state_kind:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        values = tuple(slot.__get__(state, state_kind) for _, slot in state_slots)
+        if values[0] is not parts or fields.get("parts") is not parts:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_PARTS_REQUIRED")
+        origins[service] = (registration[0], weakref.ref(preview), state, values)
+        fields["_construction"] = None
+        return cast("NativePaperInputs", preview)
+
+    return construct_inputs
+
+
+def _native_input_registration(
+    origins: weakref.WeakKeyDictionary[
+        NativePaperService,
+        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
+    ],
+    preview_or_port: object,
+) -> (
+    tuple[
+        NativePaperService, NativePaperInputs, paper_inputs.NativePaperInputState, tuple[Any, ...]
+    ]
+    | None
+):
+    found = None
+    for service, registration in tuple(origins.items()):
+        reference, actual_state, values = registration[1:]
+        if reference is None or actual_state is None or values is None:
+            continue
+        actual_preview = reference()
+        if any(
+            preview_or_port is item for item in (actual_preview, values[2], values[3], values[4])
+        ):
+            found = service, actual_preview, actual_state, values
+            break
+    return found
+
+
+def _complete_native_input_core(
+    origins: weakref.WeakKeyDictionary[
+        NativePaperService,
+        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
+    ],
+    owned: Callable[..., object],
+    original: Callable[..., dict[str, object]],
+) -> tuple[
+    Callable[..., object], Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs]
+]:
+    absent = object()
+    input_home = vars(paper_inputs)
+    preview_kind, parts_kind, state_kind = (
+        input_home[name]
+        for name in ("NativePaperInputs", "NativePaperInputParts", "NativePaperInputState")
+    )
+    collector_kind = input_home["_RefreshingCollector"]
+    preview_storage = vars(preview_kind)["__dict__"]
+    collector_storage = vars(collector_kind.__mro__[1])["__dict__"]
+    state_names = (
+        "parts",
+        "repository",
+        "collector",
+        "ports",
+        "operating",
+        "pending",
+        "loop",
+        "closed",
+        "financial_source",
+        "funding",
+        "funding_methods",
+        "capture_source",
+        "read_repository",
+        "project_source",
+        "require",
+        "original_read",
+        "original_collect",
+        "accounts",
+        "depths",
+    )
+    state_slots = tuple((name, vars(state_kind)[name]) for name in state_names)
+    parts_runtime = vars(parts_kind)["runtime"]
+    core_fields = (
+        (
+            preview_kind,
+            (
+                "__dict__",
+                "__getattribute__",
+                "__getattr__",
+                "parts",
+                "collector",
+                "loop",
+                "_closed",
+                "_pending",
+                "collect",
+                "quiesce",
+            ),
+        ),
+        (parts_kind, ("runtime", "__getattribute__", "__getattr__")),
+        (state_kind, (*state_names, "__getattribute__", "__getattr__")),
+        (collector_kind, ("_capture_native_paper", "_read", "__getattribute__", "__getattr__")),
+        (
+            collector_kind.__mro__[1],
+            ("_reduction_moment", "__dict__", "__getattribute__", "__getattr__"),
+        ),
+    )
+    core_layouts = tuple(
+        (kind, kind.__mro__, tuple((name, vars(kind).get(name, absent)) for name in names))
+        for kind, names in core_fields
+    )
+    base = collector_kind.__mro__[1]
+    original_core = vars(base)["_collect"]
+    core_bindings = tuple(
+        (original_core.__globals__, name, original_core.__globals__[name])
+        for name in ("classify_effect", "_inputs", "reservation_views", "_require", "venue_of")
+    )
+    core_functions = (
+        vars(preview_kind)["collect"],
+        vars(preview_kind)["quiesce"],
+        vars(collector_kind)["_capture_native_paper"],
+        vars(collector_kind)["_read"],
+        original_core,
+        vars(base)["_reduction_moment"],
+        *(fn for _, _, fn in core_bindings),
+        vars(NativePaperRiskRepository)["capture_source_async"],
+        vars(NativePaperRiskRepository)["read"],
+        native_paper_projection,
+    )
+    core_roles = _native_input_roles(core_functions)
+    entry_current = _complete_native_input_entries(input_home, absent, base, state_slots)
+    runtime_metadata = _runtime_metadata()
+    runtime_kind, runtime_storage = runtime_metadata.runtime.cls, runtime_metadata.storage
+
+    def core_current(
+        preview_or_port: object,
+    ) -> tuple[object, object, Callable[[object | None], None]]:
+        if (
+            not _native_input_functions_current(core_roles)
+            or any(scope.get(name) is not fn for scope, name, fn in core_bindings)
+            or any(
+                kind.__mro__ != mro
+                or any(vars(kind).get(name, absent) is not value for name, value in layout)
+                for kind, mro, layout in core_layouts
+            )
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED")
+        found = _native_input_registration(origins, preview_or_port)
+        if found is None:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        service, preview, state, values = found
+        owned(service)
+        if type(preview) is not preview_kind or type(state) is not state_kind:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        if any(
+            slot.__get__(state, state_kind) is not value
+            for (_, slot), value in zip(state_slots, values, strict=True)
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        fields = preview_storage.__get__(preview, preview_kind)
+        parts = fields.get("parts")
+        if type(parts) is not parts_kind or parts is not values[0]:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_PARTS_REQUIRED")
+        runtime = parts_runtime.__get__(parts, parts_kind)
+        if type(runtime) is not runtime_kind or runtime is not original(service).get("_runtime"):
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_SAME_RUNTIME_REQUIRED")
+        raw_runtime = runtime_storage.__get__(runtime, runtime_kind)
+        collector = values[2]
+        if type(collector) is not collector_kind:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED")
+        raw_collector = collector_storage.__get__(collector, base)
+        if (
+            type(values[1]) is not NativePaperRiskRepository
+            or raw_collector.get("_repository") is not values[1]
+            or values[1] is not raw_runtime.get("repository")
+            or values[1] is not raw_runtime.get("_startup_result")
+            or any(
+                name in raw_collector
+                for name in ("_capture_native_paper", "_read", "_reduction_moment")
+            )
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED")
+        return service, state, entry_current
+
+    construct_inputs = _complete_native_input_constructor(
+        origins,
+        owned,
+        input_home,
+        preview_kind,
+        preview_storage,
+        state_slots,
+        entry_current,
+    )
+    return core_current, construct_inputs
+
+
+def _complete_native_preview_owner(
+    origins: weakref.WeakKeyDictionary[
+        NativePaperService, tuple[weakref.ReferenceType[_Inputs], Any, Any, Any]
+    ],
+    owned: Callable[..., object],
+) -> Callable[[NativePaperService], NativePaperInputs | None]:
+    def preview_owned(owner: NativePaperService) -> NativePaperInputs | None:
+        owned(owner)
+        reference = origins[owner][1]
+        if reference is None:
+            return None
+        preview = reference()
+        if type(preview) is not NativePaperInputs:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        return preview
+
+    return preview_owned
 
 
 def _complete_service_lifetime() -> tuple[
     Callable[[NativePaperService, _Inputs], None],
     Callable[..., _Inputs | None],
     Callable[[], None],
+    Callable[..., object],
+    Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
+    Callable[[NativePaperService], NativePaperInputs | None],
 ]:
     """This class's constructor identity; it confers no financial permission."""
     kind = NativePaperService
@@ -836,6 +1260,7 @@ def _complete_service_lifetime() -> tuple[
         "_clock",
         "_market",
         "_quote_inputs",
+        "_preview_inputs",
         "_contexts",
         "_startup",
         "_retirement",
@@ -883,7 +1308,11 @@ def _complete_service_lifetime() -> tuple[
                 if type(fn) is FunctionType
             ),
         )
-        for name, holder in (("_Inputs", _Inputs), ("_Provider", _Provider))
+        for name, holder in (
+            ("_Inputs", _Inputs),
+            ("_Provider", _Provider),
+            ("NativePaperInputParts", NativePaperInputParts),
+        )
     )
     descriptor = vars(kind)["__dict__"]
     methods = tuple(
@@ -892,7 +1321,12 @@ def _complete_service_lifetime() -> tuple[
         for method in (value.fget if type(value) is property else value,)
         if type(method) is FunctionType
     )
-    quote_bindings = (("_service_quote_inputs", _service_quote_inputs),)
+    quote_bindings: tuple[tuple[str, Callable[..., object]], ...] = (
+        ("_service_quote_inputs", _service_quote_inputs),
+        ("construct_native_paper_inputs", construct_native_paper_inputs),
+        ("_quiesce_service_preview_inputs", _quiesce_service_preview_inputs),
+        ("require_native_paper_inputs", require_native_paper_inputs),
+    )
     quote_roles = tuple(
         (
             fn,
@@ -905,9 +1339,10 @@ def _complete_service_lifetime() -> tuple[
         )
         for _name, fn in quote_bindings
     )
-    origins: weakref.WeakKeyDictionary[NativePaperService, weakref.ReferenceType[_Inputs]] = (
-        weakref.WeakKeyDictionary()
-    )
+    origins: weakref.WeakKeyDictionary[
+        NativePaperService,
+        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
+    ] = weakref.WeakKeyDictionary()
     attempted: weakref.WeakSet[NativePaperService] = weakref.WeakSet()
 
     def holders_current() -> None:
@@ -967,7 +1402,7 @@ def _complete_service_lifetime() -> tuple[
         raw = original(owner)
         if owner not in attempted or owner in origins or raw.get("_inputs") is not inputs:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
-        origins[owner] = weakref.ref(inputs)
+        origins[owner] = (weakref.ref(inputs), None, None, None)
 
     def owned(owner: NativePaperService, *, constructing: bool = False) -> _Inputs | None:
         raw = original(owner)
@@ -976,16 +1411,35 @@ def _complete_service_lifetime() -> tuple[
                 raise NativePaperServiceUnavailableError("PAPER_SERVICE_CONSTRUCTION_ONCE")
             attempted.add(owner)
             return None
-        reference = origins.get(owner)
+        registration = origins.get(owner)
+        reference = None if registration is None else registration[0]
         inputs = None if reference is None else reference()
         if type(inputs) is not inputs_kind or raw.get("_inputs") is not inputs:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
         return inputs
 
-    return register, owned, holders_current
+    preview_owned = _complete_native_preview_owner(origins, owned)
+
+    core_current, construct_inputs = _complete_native_input_core(origins, owned, original)
+    quote_bindings = (
+        *quote_bindings,
+        ("_native_inputs_construct", construct_inputs),
+        ("_native_inputs_core_current", core_current),
+        ("_native_inputs_for_service", preview_owned),
+    )
+    quote_roles = _native_input_roles(tuple(fn for _, fn in quote_bindings))
+
+    return register, owned, holders_current, core_current, construct_inputs, preview_owned
 
 
-_register_service, _service_inputs, _service_holders_current = _complete_service_lifetime()
+(
+    _register_service,
+    _service_inputs,
+    _service_holders_current,
+    _native_inputs_core_current,
+    _native_inputs_construct,
+    _native_inputs_for_service,
+) = _complete_service_lifetime()
 
 
 if TYPE_CHECKING:
@@ -1014,6 +1468,7 @@ class NativePaperServiceOperations:
     construct_parts: Callable[..., BinanceNativeClockParts]
     hub_reads: Callable[[MarketHub], NativePaperHubReads]
     quote_inputs: Callable[[NativePaperService], NativeQuoteInputs | None]
+    preview_inputs: Callable[[NativePaperService], NativePaperInputs | None]
 
 
 class _NativePaperServiceCompletion(tuple[object, ...]):
@@ -1271,9 +1726,31 @@ def _complete_native_paper_service() -> tuple[
         ("_service_bridge_operation", _service_bridge_operation),
         ("_service_hub_reads", _service_hub_reads),
         ("_service_quote_inputs", _service_quote_inputs),
+        ("construct_native_paper_inputs", construct_native_paper_inputs),
+        ("_quiesce_service_preview_inputs", _quiesce_service_preview_inputs),
+        ("require_native_paper_inputs", require_native_paper_inputs),
         ("_service_read_origin", _service_read_origin),
+        ("_native_inputs_construct", _native_inputs_construct),
+        ("_native_inputs_for_service", _native_inputs_for_service),
+        ("_native_inputs_core_current", _native_inputs_core_current),
+        ("_native_input_roles", _native_input_roles),
+        ("_native_input_registration", _native_input_registration),
+        ("_native_input_functions_current", _native_input_functions_current),
+        ("_complete_native_input_entries", _complete_native_input_entries),
+        ("_complete_native_input_constructor", _complete_native_input_constructor),
+        ("_complete_native_input_core", _complete_native_input_core),
+        ("_complete_native_preview_owner", _complete_native_preview_owner),
+    )
+    core_operation = _native_inputs_core_current
+    core_helpers = tuple(
+        cell.cell_contents
+        for name, cell in zip(
+            core_operation.__code__.co_freevars, core_operation.__closure__ or (), strict=True
+        )
+        if name in ("entry_current", "owned", "original")
     )
     functions = (
+        *core_helpers,
         *(cast("FunctionType", fn) for fn in methods),
         *(fn for _name, fn in helper_bindings),
         *(
@@ -1293,6 +1770,8 @@ def _complete_native_paper_service() -> tuple[
             fn.__globals__,
             fn.__closure__,
             tuple(c.cell_contents for c in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
         )
         for fn in functions
     )
@@ -1322,6 +1801,10 @@ def _complete_native_paper_service() -> tuple[
             "Callable[[NativePaperService], NativeQuoteInputs | None]",
             vars(kind)["quote_inputs"].fget,
         ),
+        cast(
+            "Callable[[NativePaperService], NativePaperInputs | None]",
+            vars(kind)["preview_inputs"].fget,
+        ),
     )
     values = tuple(
         (name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__
@@ -1348,12 +1831,14 @@ def _complete_native_paper_service() -> tuple[
                 fn.__code__ is not code
                 or fn.__globals__ is not ns
                 or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
                 or len(fn.__closure__ or ()) != len(originals)
                 or any(
                     c.cell_contents is not original
                     for c, original in zip(fn.__closure__ or (), originals, strict=True)
                 )
-                for fn, code, ns, cells, originals in roles
+                for fn, code, ns, cells, originals, defaults, keywords in roles
             )
         ):
             raise NativePaperServiceUnavailableError(

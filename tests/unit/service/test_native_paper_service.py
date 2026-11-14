@@ -65,6 +65,7 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source, paper_service
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+from trader.sys.service.paper_inputs import NativePaperInputs
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader.sys.service.paper_service import (
     NativePaperService,
@@ -376,6 +377,18 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         assert quotes._repository is repository
                         assert quotes._clock is rig.clock
                         assert quotes._cache == {}
+                        preview = service.preview_inputs
+                        assert type(preview) is NativePaperInputs
+                        assert preview.parts.runtime is runtime
+                        assert preview.parts.quotes is quotes
+                        assert preview.parts.market is market.native_source
+                        assert preview.parts.settings is settings
+                        assert preview.parts.clock is rig.clock
+                        assert preview.parts.keys == (BTC,)
+                        assert preview.risk._repository is repository
+                        assert preview.risk._source is preview
+                        assert preview.collector._repository is repository
+                        assert service.preview_inputs is preview
                         _assert_quote_construction_returns(
                             quote_returns, service, runtime, repository
                         )
@@ -400,6 +413,8 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                             await service.close()
                     assert runtime._job.physical_reaped
                     assert quotes._closed
+                    assert preview._closed
+                    assert preview._pending == {}
                     assert quotes._cache == {}
                     # Borrowed graph remains in its original owner's lifetime.
                     assert _original_paper_funding_transport_state(transport) == (rig.clock, False)

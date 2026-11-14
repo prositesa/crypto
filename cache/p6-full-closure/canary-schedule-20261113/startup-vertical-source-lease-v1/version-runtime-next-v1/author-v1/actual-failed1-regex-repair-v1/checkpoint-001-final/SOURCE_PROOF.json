@@ -1,0 +1,26 @@
+{
+  "status": "AUTHOR_EXACT_REGEX_OPERAND_PROOF_NOT_INDEPENDENT_ACCEPTANCE",
+  "path": "tests/unit/domain/test_brain_records_installation.py",
+  "before_sha256": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+  "after_sha256": "8b6babae716f35117bf82c4f05daf8538b0cb7570f2408e26c5d60bcf984e17f",
+  "whole_byte_inverse": true,
+  "only_AST_change": "pytest.raises.match operand in one existing function",
+  "whole_module_AST_inverse_exact": true,
+  "ValueError_type_unchanged": true,
+  "decorator_AST_sha256": "b9045e427e97a18e93e8dd321d73c7cfb8fafd8a0b76d2c95faf6db03459d541",
+  "all16_payloads_and_order_exact": true,
+  "only_selected_literal_index_zero_based": 14,
+  "selected_literal": [
+    "row",
+    "measured_mono_ns",
+    1001
+  ],
+  "exact_selected_match": "historical observation publication relation differs",
+  "other15_match_remains": "installation",
+  "other28_source_files_fixed": true,
+  "no_source_parser_message_limit_change": true,
+  "actualfailed_nativeID": "tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]",
+  "other153_control_oracles_fixed": "All other functions AST exact; other15 cases of changed function retain original match/type/payload; no new cases",
+  "compile_AST_only": true,
+  "no_product_imports_or_tests": true
+}

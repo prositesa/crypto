@@ -1,0 +1,11 @@
+--- a/tests/unit/marketdata/test_hub_quote_statistics_24h.py
++++ b/tests/unit/marketdata/test_hub_quote_statistics_24h.py
+@@ -443,7 +443,7 @@
+                         operation.__code__.co_flags & kind_mask
+                         == donor.__code__.co_flags & kind_mask
+                     )
+-                    assert len(operation.__closure__ or ()) == len(donor.__closure__ or ())
++                    assert donor.__closure__ is None
+                     change.setattr(operation, "__code__", donor.__code__)
+                     with _code_entries(donor.__code__) as hits:
+                         with pytest.raises(MarketRestError):

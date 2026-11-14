@@ -1,0 +1,52 @@
+{
+  "utc": "2026-11-14T04:28:48.563855+00:00",
+  "status": "ACTUAL_NEW153_RED1FAIL152PASS_CLEAN_STOP",
+  "head": "3d0c2fac8a08bac672aa61fac272b682c0cc98ac",
+  "tree": "a31efabcfef25aa4d1dee13fd8d528a3b6ce0c7d",
+  "count": 2546,
+  "actual_outcomes": {
+    "failed": 1,
+    "passed": 152
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING_ONLY_NEW153",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "deselected": 0,
+  "skips": {},
+  "failures": [
+    {
+      "id": "tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]",
+      "kind": "failed",
+      "fingerprint": "2deed410da1c68ffe6153effcc276b05a47f67c4d2a6494e359c7017b5dce26a",
+      "lines": [
+        "E       AssertionError: Regex pattern did not match.",
+        "E         Expected regex: 'installation'",
+        "E         Actual message: 'historical observation publication relation differs'"
+      ]
+    }
+  ],
+  "actual_pytest_seconds": 25.68,
+  "actual_step_seconds": 27.6,
+  "actual_result_sha256": "e7f468d028465d5156a70f5a7f57b1873e616a046768f9b1b88d6ce3be2cab54",
+  "raw_pytest_sha256": "fea7a836c6d70db1ea06c5db70a1a488626874b1e647cfe07a7b6ccd4c68f58d",
+  "receipt_sha256": "005955b6c5424ae7c200a036f858fde17ce36cb0c36c137ffd560acb7dc32693",
+  "owned_label_absent": {
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P6-VERSION-REMAINING153-A",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source29_held": true,
+  "source_diagnosis_sha256": "d63dd052c65aee734a296e9488e84916ea9b88ea39b14dd1af5de906d130c3b9",
+  "healthy1": "SEPARATE_6f_PASS_NOT_REPEATED",
+  "positive_case_ids": "ABSENT_IN_ORIGINAL_REPORT",
+  "no_aggregate154_receipt": "TRUE",
+  "next": "STOP_NO_REPAIR_RERUN_OTHER_SCOPE_NATIVE8_UNTIL_ROOT_RELEASE"
+}

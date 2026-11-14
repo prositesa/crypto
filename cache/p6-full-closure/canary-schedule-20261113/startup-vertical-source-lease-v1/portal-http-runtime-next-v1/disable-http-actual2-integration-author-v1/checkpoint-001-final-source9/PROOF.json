@@ -1,0 +1,143 @@
+{
+  "status": "SOURCE9_STATIC_AND_CUSTODY_PASS_RUNTIME_GATE_HOLD_PENDING_ROOT_INTEGRATED_REVIEW",
+  "source9": {
+    "src/trader_dash/__init__.py": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf",
+    "src/trader_dash/app.py": "7af7409cadc5283a083b44868e7ef7eb4ae72a0b7c5d04fb6ed0827a08488847",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+    "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+    "tests/architecture/test_tripwires.py": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad",
+    "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+    "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc"
+  },
+  "source9_stage_modes_oids": {
+    "src/trader_dash/__init__.py": {
+      "mode": "100644",
+      "oid": "578449c57242ef20d35d8100547c57f7f30d979a"
+    },
+    "src/trader_dash/app.py": {
+      "mode": "100644",
+      "oid": "c07781fab5da1595177d7059f35bbf55ff7f657d"
+    },
+    "src/trader_dash/core.py": {
+      "mode": "100644",
+      "oid": "60913c345f85d4ecbe84c9df57c612f086c2142d"
+    },
+    "src/trader_dash/security.py": {
+      "mode": "100644",
+      "oid": "1ab7ca02467c9ab4871b226329e4182438dc9b07"
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "mode": "100644",
+      "oid": "d1004bcd03a4c147bfcf8e59eb6875ac1b3c1d24"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "mode": "100644",
+      "oid": "ed562c28173c9fef24827f6071ee6ccddf399ef6"
+    },
+    "tests/unit/dash/test_app.py": {
+      "mode": "100644",
+      "oid": "fb1ed7ef89d7bb453a266698b3fa602b8105ad29"
+    },
+    "tests/unit/dash/test_http_disable.py": {
+      "mode": "100644",
+      "oid": "6f940e2d9f706f5a601be51ebf8a8fbbf045a62f"
+    },
+    "tests/unit/dash/test_http_reads.py": {
+      "mode": "100644",
+      "oid": "784b570173fa03d0be019a39c684020af1e4d169"
+    }
+  },
+  "source9_automatic_forecast_exact": true,
+  "nonDocdelta_from_197_parent": [
+    "src/trader_dash/__init__.py",
+    "src/trader_dash/app.py",
+    "tests/unit/dash/test_app.py"
+  ],
+  "manual_product_edits": false,
+  "original6_otherfiles_byte_mode_oid_exact": true,
+  "old_app_function_sources_AST": {
+    "PortalHTTPHeldError.__init__": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_held": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Operation.of": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Operation.original": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Operation.check": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_security_operation": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_sources": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Input.of": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_disable_route": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_body": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_query": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP.__init__": "EXACT_AFTER_INVERSE_OF_ONLY2_PREFIX_CALLS",
+    "_HTTP._check": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP.begin_close": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._refuse": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._get": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._pair": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._request": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._disable": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._pair_current": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._send": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._admit": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP._failed": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_HTTP.__call__": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_error": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_safe_error": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_retain": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Owned.check": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime.__init__": "EXACT_AFTER_INVERSE_OF_ONLY2_PREFIX_CALLS",
+    "_Runtime._seal": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime._binding": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime._prepare": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime._refused": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime.__call__": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime._observe": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime._retire_request": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime._finish": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime._collect": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime.close": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_Runtime.lifespan": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_framework": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "compose_http_app": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "create_app": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_close_original": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT",
+    "_stop_http": "WHOLE_ORIGINAL_FUNCTION_SOURCE_AND_AST_EXACT"
+  },
+  "app_import_module_level_name_alias_bindings_exact": true,
+  "app_global_closed_delta": {
+    "removed": "bare http_source_declarations() Expr",
+    "changed": [
+      "_SAFE_HEADERS",
+      "_FUNCTIONS"
+    ],
+    "new_global_function": "_initialize_safe_response exact upstream"
+  },
+  "old52_and_disable54_business_data_oracles": "EXACT original source-preserved; neither runtime passed on this source9",
+  "old_test_app_wholebyte_prefix_exact": true,
+  "new2function3case_data": "EXACT upstream12e; their988 receipt source72c retained, notsource9 pass",
+  "old139_actual_source9_literal_AST": {
+    "functions": 44,
+    "literal_cases": 139,
+    "runtime": "HOLD_NOT_AUTHORIZED_NOT_PASSED; oldexcludedhealthy1 credit remains666 only"
+  },
+  "literal_reserved_request_absent": true,
+  "plans": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "tools": {
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/codex-01a187fc/run_image_failed2_bounded_20261113.py": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+    "_wf/codex-01a187fc/run_nohc_source_pregate_20261112.py": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+    "_wf/codex-01a187fc/archive_current_bounded_x86.py": "da27eddebb3d608ec231938683bfdec6d5cb5fc914c00f7bc3376583aafc407c"
+  },
+  "fixed_static_input_count": 214,
+  "AGENTS_only_missing_literal_postfix_doc": true,
+  "native_auth_flags_capabilities_or_routes_added_by_integration": false
+}

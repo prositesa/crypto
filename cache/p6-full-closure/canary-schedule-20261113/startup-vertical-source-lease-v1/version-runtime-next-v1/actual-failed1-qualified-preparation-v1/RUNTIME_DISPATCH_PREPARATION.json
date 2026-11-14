@@ -1,0 +1,35 @@
+{
+  "utc": "2026-11-14T04:50:48.422611+00:00",
+  "status": "QUALIFIED_CURRENT_PG_GREEN_RECORDED_BEFORE_ONLY_FAILED_PARAMETER1",
+  "source": "630893b1af1e4d9ecbb06c9d4fb40cf43fc5abc4",
+  "tree": "83fad4352f395bc5391ca38bdf88c8a558f50f59",
+  "count": 2546,
+  "PG_sha256": "61c86a48f528fc33a4d9639ee1f177078d2959e1f1562aa3f76b62a1ce9768cd",
+  "PG_record_head_before_case": "7d2dd06a05d569fdd57e9f572246208589fb47a6",
+  "selector_sha256": "84bb359e3b2038063e76a74a1f34dc1269bbf48b7ee38e47fb4ba6e7d47a5a9b",
+  "guard_v2_static_preflight_sha256": "538f4cb86e2a1764b04c137c3910d493725bbcd7487ba8fbb9543d9531317396",
+  "tool_pins": {
+    "_wf/codex-01a187fc/run_version_actual_failed1_bounded_v2_20261114.py": "dd6d39f095680ed637d51d50fafc5cd2318133e742404b3ead07021b5e498090",
+    "_wf/codex-01a187fc/run_nohc_source_pregate_20261112.py": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+    "_wf/codex-01a187fc/archive_current_bounded_x86.py": "da27eddebb3d608ec231938683bfdec6d5cb5fc914c00f7bc3376583aafc407c",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "only_cases": 1,
+  "owned_label_absence_before": {
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P6-VERSION-REGEX-FAILED1-A",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "no16_152_healthy_old_B_native8_paid_router_scope": true,
+  "old230205_and_d049_retained": true
+}

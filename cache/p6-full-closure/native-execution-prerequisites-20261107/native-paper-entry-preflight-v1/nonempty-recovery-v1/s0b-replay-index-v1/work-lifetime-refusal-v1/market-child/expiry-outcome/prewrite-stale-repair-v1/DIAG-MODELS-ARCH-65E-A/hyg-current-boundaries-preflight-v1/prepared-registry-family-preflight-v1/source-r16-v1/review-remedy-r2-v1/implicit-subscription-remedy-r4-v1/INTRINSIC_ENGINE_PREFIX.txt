@@ -1,0 +1,93 @@
+(native_type := ().__class__.__class__)(_prepare_native_paper_entry)
+is not (native_function := (lambda: None).__class__)
+or native_type(source_body := _prepare_native_paper_entry.__dict__.get("__wrapped__"))
+is not native_function
+or native_type(preparation_home := source_body.__globals__) is not {}.__class__
+or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+is not (native_tuple := ().__class__)
+or parent_metadata.__len__() != 7
+or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+or parent_metadata[0].__dict__ is not parent_home
+or parent_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA") is not parent_metadata
+or parent_metadata[0] is not preparation_home.get("_operating_parent")
+or parent_home is not preparation_home.get("_operating_home")
+or native_type(parent_metadata[5]) is not native_tuple
+or parent_metadata[5].__len__() != 2
+or native_type(parent_metadata[6]) is not native_tuple
+or parent_metadata[6].__len__() != 2
+or True in native_tuple(
+    native_type(pair) is not native_tuple
+    or pair.__len__() != 2
+    or native_type(pair[0]) is not "".__class__
+    or native_type(pair[1]) is not native_tuple
+    or pair[1].__len__() != 8
+    or parent_home.get(pair[0]) is not pair[1][0]
+    for pair in parent_metadata[5]
+)
+or parent_metadata[5][0][0] != "_declare_native_operating_execution_origin"
+or parent_metadata[5][1][0] != "_require_native_operating_execution_origin"
+or True in native_tuple(
+    native_type(role) is not native_tuple
+    or role.__len__() != 8
+    or native_type(role[0]) is not native_function
+    or role[0].__code__ is not role[1]
+    or role[0].__globals__ is not role[2]
+    or role[0].__closure__ is not role[3]
+    or native_type(role[4]) is not native_tuple
+    or (role[0].__closure__ or ()).__len__() != role[4].__len__()
+    or True in native_tuple(
+        cell.cell_contents is not values.__next__()
+        for values in (role[4].__iter__(),)
+        for cell in role[0].__closure__ or ()
+    )
+    or role[0].__defaults__ is not None
+    or role[0].__kwdefaults__ is not None
+    or role[5] is not None
+    or role[6] is not None
+    or native_type(role[7]) is not native_tuple
+    or role[7].__len__() != 0
+    for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+)
+or (native_origin := parent_metadata[5][1][1][0]())
+is not preparation_home.get("_operating_origin")
+or native_type(native_origin) is not parent_metadata[2]
+or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+or native_type(native_home := native_origin[1]) is not {}.__class__
+or native_module.__dict__ is not native_home
+or native_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN") is not native_origin
+or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+or native_type(native_origin[3]) is not native_tuple
+or native_origin[3].__len__() != 2
+or True in native_tuple(
+    native_type(role) is not native_tuple
+    or role.__len__() != 8
+    or native_type(role[0]) is not native_function
+    or role[0].__code__ is not role[1]
+    or role[0].__globals__ is not role[2]
+    or role[0].__closure__ is not role[3]
+    or native_type(role[4]) is not native_tuple
+    or (role[0].__closure__ or ()).__len__() != role[4].__len__()
+    or True in native_tuple(
+        cell.cell_contents is not values.__next__()
+        for values in (role[4].__iter__(),)
+        for cell in role[0].__closure__ or ()
+    )
+    or role[0].__defaults__ is not None
+    or role[0].__kwdefaults__ is not None
+    or role[5] is not None
+    or role[6] is not None
+    or native_type(role[7]) is not native_tuple
+    or role[7].__len__() != 0
+    for role in native_origin[3]
+)
+or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+or native_origin[3][0][0]() is not None
+or native_type(
+    actual_native_current := native_origin[3][1][0](
+        native_origin[2], "_operating_preparation_current"
+    )
+) is not native_function
+or (actual_native_current(), False)[1]
+or preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None

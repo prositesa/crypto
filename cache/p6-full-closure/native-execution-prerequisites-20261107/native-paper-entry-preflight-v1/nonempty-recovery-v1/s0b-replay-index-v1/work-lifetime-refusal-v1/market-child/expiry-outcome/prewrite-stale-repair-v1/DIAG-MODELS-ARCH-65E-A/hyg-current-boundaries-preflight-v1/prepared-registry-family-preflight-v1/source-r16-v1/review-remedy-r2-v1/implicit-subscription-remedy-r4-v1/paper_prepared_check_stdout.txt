@@ -1,0 +1,1358 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\risk\paper_prepared.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | # Concrete original PAPER owner/lease pins; no structural port grants.
+12 | | # ruff: noqa: SLF001
+13 | | import asyncio
+14 | | import sys
+15 | | import weakref
+16 | | from contextlib import asynccontextmanager
+17 | | from dataclasses import dataclass, field, replace
+18 | | from threading import get_ident
+19 | | from types import MethodType, FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType
+20 | | from typing import TYPE_CHECKING, cast
+21 | |
+22 | | from pydantic import TypeAdapter
+23 | |
+24 | | from trader.risk.memory_store import (
+25 | |     DecisionReceipt,
+26 | |     EvaluationRequest,
+27 | |     InvalidCommit,
+28 | |     RecheckRequest,
+29 | |     _model,
+30 | |     _spec,
+31 | | )
+32 | | from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
+33 | | from trader.risk.paper_config import NativePaperConfigurationOwner, _native_configuration_source
+34 | | from trader.risk.prepared import _fingerprint
+35 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+36 | | from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
+37 | | from trader_domain.risk_ports import GateAnswer
+38 | | from trader_domain.risk_records import content_hash
+39 | | from trader_domain.risk_reservations import OrderBinding, ReservationEvent, ReservationEventKind
+40 | | from trader_domain.risk_verdict import ApprovedOrderIntent
+   | |__________________________________________________________^
+41 |
+42 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+18 | from threading import get_ident
+   - from types import MethodType, FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType
+19 + from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType, ModuleType
+20 | from typing import TYPE_CHECKING, cast
+   |
+
+complex-structure: `_make_engine_completion` is too complex (14 > 12)
+   --> src\trader\risk\paper_prepared.py:507:5
+    |
+507 | def _make_engine_completion(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+508 |     registry_current: FunctionType,
+509 |     registry_role: _PreparedFunction,
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\risk\paper_prepared.py:547:101
+    |
+545 |             (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+546 |             is not (native_function := (lambda: None).__class__)
+547 |             or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+    |                                                                                                     ^^
+548 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+549 |             is not (native_tuple := ().__class__)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+   --> src\trader\risk\paper_prepared.py:550:45
+    |
+548 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+549 |             is not (native_tuple := ().__class__)
+550 |             or parent_metadata.__len__() != 7
+    |                                             ^
+551 |             or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+552 |             or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:558:48
+    |
+556 |             or parent_home is not preparation_home.get("_operating_home")
+557 |             or native_type(parent_metadata[5]) is not native_tuple
+558 |             or parent_metadata[5].__len__() != 2
+    |                                                ^
+559 |             or native_type(parent_metadata[6]) is not native_tuple
+560 |             or parent_metadata[6].__len__() != 2
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:560:48
+    |
+558 |             or parent_metadata[5].__len__() != 2
+559 |             or native_type(parent_metadata[6]) is not native_tuple
+560 |             or parent_metadata[6].__len__() != 2
+    |                                                ^
+561 |             or True in native_tuple(
+562 |                 native_type(pair) is not native_tuple
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:563:38
+    |
+561 |             or True in native_tuple(
+562 |                 native_type(pair) is not native_tuple
+563 |                 or pair.__len__() != 2
+    |                                      ^
+564 |                 or native_type(pair[0]) is not "".__class__
+565 |                 or native_type(pair[1]) is not native_tuple
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+   --> src\trader\risk\paper_prepared.py:566:41
+    |
+564 |                 or native_type(pair[0]) is not "".__class__
+565 |                 or native_type(pair[1]) is not native_tuple
+566 |                 or pair[1].__len__() != 8
+    |                                         ^
+567 |                 or parent_home.get(pair[0]) is not pair[1][0]
+568 |                 for pair in parent_metadata[5]
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+   --> src\trader\risk\paper_prepared.py:574:38
+    |
+572 |             or True in native_tuple(
+573 |                 native_type(role) is not native_tuple
+574 |                 or role.__len__() != 8
+    |                                      ^
+575 |                 or native_type(role[0]) is not native_function
+576 |                 or role[0].__code__ is not role[1]
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\risk\paper_prepared.py:592:101
+    |
+590 |                 or native_type(role[7]) is not native_tuple
+591 |                 or role[7].__len__() != 0
+592 |                 for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+    |                                                                                                     ^
+593 |             )
+594 |             or (native_origin := parent_metadata[5][1][1][0]())
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\risk\paper_prepared.py:597:101
+    |
+595 |             is not preparation_home.get("_operating_origin")
+596 |             or native_type(native_origin) is not parent_metadata[2]
+597 |             or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+    |                                                                                                     ^^^
+598 |             or native_type(native_home := native_origin[1]) is not {}.__class__
+599 |             or native_module.__dict__ is not native_home
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:603:46
+    |
+601 |             or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+602 |             or native_type(native_origin[3]) is not native_tuple
+603 |             or native_origin[3].__len__() != 2
+    |                                              ^
+604 |             or True in native_tuple(
+605 |                 native_type(role) is not native_tuple
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+   --> src\trader\risk\paper_prepared.py:606:38
+    |
+604 |             or True in native_tuple(
+605 |                 native_type(role) is not native_tuple
+606 |                 or role.__len__() != 8
+    |                                      ^
+607 |                 or native_type(role[0]) is not native_function
+608 |                 or role[0].__code__ is not role[1]
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\risk\paper_prepared.py:627:101
+    |
+625 |             )
+626 |             or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+627 |             or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+    |                                                                                                     ^^
+628 |             or native_origin[3][0][0]() is not None
+629 |             or native_type(
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\risk\paper_prepared.py:718:101
+    |
+716 |             (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+717 |             is not (native_function := (lambda: None).__class__)
+718 |             or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+    |                                                                                                     ^^
+719 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+720 |             is not (native_tuple := ().__class__)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+   --> src\trader\risk\paper_prepared.py:721:45
+    |
+719 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+720 |             is not (native_tuple := ().__class__)
+721 |             or parent_metadata.__len__() != 7
+    |                                             ^
+722 |             or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+723 |             or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:729:48
+    |
+727 |             or parent_home is not preparation_home.get("_operating_home")
+728 |             or native_type(parent_metadata[5]) is not native_tuple
+729 |             or parent_metadata[5].__len__() != 2
+    |                                                ^
+730 |             or native_type(parent_metadata[6]) is not native_tuple
+731 |             or parent_metadata[6].__len__() != 2
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:731:48
+    |
+729 |             or parent_metadata[5].__len__() != 2
+730 |             or native_type(parent_metadata[6]) is not native_tuple
+731 |             or parent_metadata[6].__len__() != 2
+    |                                                ^
+732 |             or True in native_tuple(
+733 |                 native_type(pair) is not native_tuple
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:734:38
+    |
+732 |             or True in native_tuple(
+733 |                 native_type(pair) is not native_tuple
+734 |                 or pair.__len__() != 2
+    |                                      ^
+735 |                 or native_type(pair[0]) is not "".__class__
+736 |                 or native_type(pair[1]) is not native_tuple
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+   --> src\trader\risk\paper_prepared.py:737:41
+    |
+735 |                 or native_type(pair[0]) is not "".__class__
+736 |                 or native_type(pair[1]) is not native_tuple
+737 |                 or pair[1].__len__() != 8
+    |                                         ^
+738 |                 or parent_home.get(pair[0]) is not pair[1][0]
+739 |                 for pair in parent_metadata[5]
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+   --> src\trader\risk\paper_prepared.py:745:38
+    |
+743 |             or True in native_tuple(
+744 |                 native_type(role) is not native_tuple
+745 |                 or role.__len__() != 8
+    |                                      ^
+746 |                 or native_type(role[0]) is not native_function
+747 |                 or role[0].__code__ is not role[1]
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\risk\paper_prepared.py:763:101
+    |
+761 |                 or native_type(role[7]) is not native_tuple
+762 |                 or role[7].__len__() != 0
+763 |                 for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+    |                                                                                                     ^
+764 |             )
+765 |             or (native_origin := parent_metadata[5][1][1][0]())
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\risk\paper_prepared.py:768:101
+    |
+766 |             is not preparation_home.get("_operating_origin")
+767 |             or native_type(native_origin) is not parent_metadata[2]
+768 |             or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+    |                                                                                                     ^^^
+769 |             or native_type(native_home := native_origin[1]) is not {}.__class__
+770 |             or native_module.__dict__ is not native_home
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:774:46
+    |
+772 |             or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+773 |             or native_type(native_origin[3]) is not native_tuple
+774 |             or native_origin[3].__len__() != 2
+    |                                              ^
+775 |             or True in native_tuple(
+776 |                 native_type(role) is not native_tuple
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+   --> src\trader\risk\paper_prepared.py:777:38
+    |
+775 |             or True in native_tuple(
+776 |                 native_type(role) is not native_tuple
+777 |                 or role.__len__() != 8
+    |                                      ^
+778 |                 or native_type(role[0]) is not native_function
+779 |                 or role[0].__code__ is not role[1]
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\risk\paper_prepared.py:798:101
+    |
+796 |             )
+797 |             or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+798 |             or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+    |                                                                                                     ^^
+799 |             or native_origin[3][0][0]() is not None
+800 |             or native_type(
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\paper_prepared.py:821:36
+    |
+819 |                 or carrier.__func__ is not _prepared_function_current
+820 |                 or type(records := carrier.__self__) is not tuple
+821 |                 or len(records) != 2
+    |                                    ^
+822 |                 or any(
+823 |                     type(record) is not tuple
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+   --> src\trader\risk\paper_prepared.py:824:39
+    |
+822 |                 or any(
+823 |                     type(record) is not tuple
+824 |                     or len(record) != 7
+    |                                       ^
+825 |                     or not _prepared_function_current(record[0], record)
+826 |                     for record in records
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1050:34
+     |
+1048 |         kind(function) is not (lambda: None).__class__
+1049 |         or kind(expected) is not ().__class__
+1050 |         or expected.__len__() != 7
+     |                                  ^
+1051 |         or kind(expected[4]) is not ().__class__
+1052 |         or function is not expected[0]
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:1306:101
+     |
+1304 |             (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+1305 |             is not (native_function := (lambda: None).__class__)
+1306 |             or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+     |                                                                                                     ^^
+1307 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1308 |             is not (native_tuple := ().__class__)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1309:45
+     |
+1307 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1308 |             is not (native_tuple := ().__class__)
+1309 |             or parent_metadata.__len__() != 7
+     |                                             ^
+1310 |             or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+1311 |             or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1317:48
+     |
+1315 |             or parent_home is not preparation_home.get("_operating_home")
+1316 |             or native_type(parent_metadata[5]) is not native_tuple
+1317 |             or parent_metadata[5].__len__() != 2
+     |                                                ^
+1318 |             or native_type(parent_metadata[6]) is not native_tuple
+1319 |             or parent_metadata[6].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1319:48
+     |
+1317 |             or parent_metadata[5].__len__() != 2
+1318 |             or native_type(parent_metadata[6]) is not native_tuple
+1319 |             or parent_metadata[6].__len__() != 2
+     |                                                ^
+1320 |             or True in native_tuple(
+1321 |                 native_type(pair) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1322:38
+     |
+1320 |             or True in native_tuple(
+1321 |                 native_type(pair) is not native_tuple
+1322 |                 or pair.__len__() != 2
+     |                                      ^
+1323 |                 or native_type(pair[0]) is not "".__class__
+1324 |                 or native_type(pair[1]) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1325:41
+     |
+1323 |                 or native_type(pair[0]) is not "".__class__
+1324 |                 or native_type(pair[1]) is not native_tuple
+1325 |                 or pair[1].__len__() != 8
+     |                                         ^
+1326 |                 or parent_home.get(pair[0]) is not pair[1][0]
+1327 |                 for pair in parent_metadata[5]
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1333:38
+     |
+1331 |             or True in native_tuple(
+1332 |                 native_type(role) is not native_tuple
+1333 |                 or role.__len__() != 8
+     |                                      ^
+1334 |                 or native_type(role[0]) is not native_function
+1335 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\paper_prepared.py:1351:101
+     |
+1349 |                 or native_type(role[7]) is not native_tuple
+1350 |                 or role[7].__len__() != 0
+1351 |                 for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+     |                                                                                                     ^
+1352 |             )
+1353 |             or (native_origin := parent_metadata[5][1][1][0]())
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\paper_prepared.py:1356:101
+     |
+1354 |             is not preparation_home.get("_operating_origin")
+1355 |             or native_type(native_origin) is not parent_metadata[2]
+1356 |             or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+     |                                                                                                     ^^^
+1357 |             or native_type(native_home := native_origin[1]) is not {}.__class__
+1358 |             or native_module.__dict__ is not native_home
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1362:46
+     |
+1360 |             or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+1361 |             or native_type(native_origin[3]) is not native_tuple
+1362 |             or native_origin[3].__len__() != 2
+     |                                              ^
+1363 |             or True in native_tuple(
+1364 |                 native_type(role) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1365:38
+     |
+1363 |             or True in native_tuple(
+1364 |                 native_type(role) is not native_tuple
+1365 |                 or role.__len__() != 8
+     |                                      ^
+1366 |                 or native_type(role[0]) is not native_function
+1367 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:1386:101
+     |
+1384 |             )
+1385 |             or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+1386 |             or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+     |                                                                                                     ^^
+1387 |             or native_origin[3][0][0]() is not None
+1388 |             or native_type(
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:1428:101
+     |
+1426 |             (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+1427 |             is not (native_function := (lambda: None).__class__)
+1428 |             or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+     |                                                                                                     ^^
+1429 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1430 |             is not (native_tuple := ().__class__)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1431:45
+     |
+1429 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1430 |             is not (native_tuple := ().__class__)
+1431 |             or parent_metadata.__len__() != 7
+     |                                             ^
+1432 |             or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+1433 |             or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1439:48
+     |
+1437 |             or parent_home is not preparation_home.get("_operating_home")
+1438 |             or native_type(parent_metadata[5]) is not native_tuple
+1439 |             or parent_metadata[5].__len__() != 2
+     |                                                ^
+1440 |             or native_type(parent_metadata[6]) is not native_tuple
+1441 |             or parent_metadata[6].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1441:48
+     |
+1439 |             or parent_metadata[5].__len__() != 2
+1440 |             or native_type(parent_metadata[6]) is not native_tuple
+1441 |             or parent_metadata[6].__len__() != 2
+     |                                                ^
+1442 |             or True in native_tuple(
+1443 |                 native_type(pair) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1444:38
+     |
+1442 |             or True in native_tuple(
+1443 |                 native_type(pair) is not native_tuple
+1444 |                 or pair.__len__() != 2
+     |                                      ^
+1445 |                 or native_type(pair[0]) is not "".__class__
+1446 |                 or native_type(pair[1]) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1447:41
+     |
+1445 |                 or native_type(pair[0]) is not "".__class__
+1446 |                 or native_type(pair[1]) is not native_tuple
+1447 |                 or pair[1].__len__() != 8
+     |                                         ^
+1448 |                 or parent_home.get(pair[0]) is not pair[1][0]
+1449 |                 for pair in parent_metadata[5]
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1455:38
+     |
+1453 |             or True in native_tuple(
+1454 |                 native_type(role) is not native_tuple
+1455 |                 or role.__len__() != 8
+     |                                      ^
+1456 |                 or native_type(role[0]) is not native_function
+1457 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\paper_prepared.py:1473:101
+     |
+1471 |                 or native_type(role[7]) is not native_tuple
+1472 |                 or role[7].__len__() != 0
+1473 |                 for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+     |                                                                                                     ^
+1474 |             )
+1475 |             or (native_origin := parent_metadata[5][1][1][0]())
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\paper_prepared.py:1478:101
+     |
+1476 |             is not preparation_home.get("_operating_origin")
+1477 |             or native_type(native_origin) is not parent_metadata[2]
+1478 |             or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+     |                                                                                                     ^^^
+1479 |             or native_type(native_home := native_origin[1]) is not {}.__class__
+1480 |             or native_module.__dict__ is not native_home
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1484:46
+     |
+1482 |             or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+1483 |             or native_type(native_origin[3]) is not native_tuple
+1484 |             or native_origin[3].__len__() != 2
+     |                                              ^
+1485 |             or True in native_tuple(
+1486 |                 native_type(role) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1487:38
+     |
+1485 |             or True in native_tuple(
+1486 |                 native_type(role) is not native_tuple
+1487 |                 or role.__len__() != 8
+     |                                      ^
+1488 |                 or native_type(role[0]) is not native_function
+1489 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:1508:101
+     |
+1506 |             )
+1507 |             or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+1508 |             or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+     |                                                                                                     ^^
+1509 |             or native_origin[3][0][0]() is not None
+1510 |             or native_type(
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> src\trader\risk\paper_prepared.py:1548:101
+     |
+1546 |                     (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+1547 |                     is not (native_function := (lambda: None).__class__)
+1548 |                     or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+     |                                                                                                     ^^^^^^^^^^
+1549 |                     or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1550 |                     is not (native_tuple := ().__class__)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1551:53
+     |
+1549 |                     or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1550 |                     is not (native_tuple := ().__class__)
+1551 |                     or parent_metadata.__len__() != 7
+     |                                                     ^
+1552 |                     or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+1553 |                     or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> src\trader\risk\paper_prepared.py:1555:101
+     |
+1553 |                     or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+1554 |                     or parent_metadata[0].__dict__ is not parent_home
+1555 |                     or parent_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA") is not parent_metadata
+     |                                                                                                     ^^^^^^^^
+1556 |                     or parent_metadata[0] is not preparation_home.get("_operating_parent")
+1557 |                     or parent_home is not preparation_home.get("_operating_home")
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1559:56
+     |
+1557 |                     or parent_home is not preparation_home.get("_operating_home")
+1558 |                     or native_type(parent_metadata[5]) is not native_tuple
+1559 |                     or parent_metadata[5].__len__() != 2
+     |                                                        ^
+1560 |                     or native_type(parent_metadata[6]) is not native_tuple
+1561 |                     or parent_metadata[6].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1561:56
+     |
+1559 |                     or parent_metadata[5].__len__() != 2
+1560 |                     or native_type(parent_metadata[6]) is not native_tuple
+1561 |                     or parent_metadata[6].__len__() != 2
+     |                                                        ^
+1562 |                     or True in native_tuple(
+1563 |                         native_type(pair) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1564:46
+     |
+1562 |                     or True in native_tuple(
+1563 |                         native_type(pair) is not native_tuple
+1564 |                         or pair.__len__() != 2
+     |                                              ^
+1565 |                         or native_type(pair[0]) is not "".__class__
+1566 |                         or native_type(pair[1]) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1567:49
+     |
+1565 |                         or native_type(pair[0]) is not "".__class__
+1566 |                         or native_type(pair[1]) is not native_tuple
+1567 |                         or pair[1].__len__() != 8
+     |                                                 ^
+1568 |                         or parent_home.get(pair[0]) is not pair[1][0]
+1569 |                         for pair in parent_metadata[5]
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1575:46
+     |
+1573 |                     or True in native_tuple(
+1574 |                         native_type(role) is not native_tuple
+1575 |                         or role.__len__() != 8
+     |                                              ^
+1576 |                         or native_type(role[0]) is not native_function
+1577 |                         or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> src\trader\risk\paper_prepared.py:1593:101
+     |
+1591 |                         or native_type(role[7]) is not native_tuple
+1592 |                         or role[7].__len__() != 0
+1593 |                         for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+     |                                                                                                     ^^^^^^^^^
+1594 |                     )
+1595 |                     or (native_origin := parent_metadata[5][1][1][0]())
+     |
+
+line-too-long: Line too long (111 > 100)
+    --> src\trader\risk\paper_prepared.py:1598:101
+     |
+1596 |                     is not preparation_home.get("_operating_origin")
+1597 |                     or native_type(native_origin) is not parent_metadata[2]
+1598 |                     or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+     |                                                                                                     ^^^^^^^^^^^
+1599 |                     or native_type(native_home := native_origin[1]) is not {}.__class__
+1600 |                     or native_module.__dict__ is not native_home
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> src\trader\risk\paper_prepared.py:1602:101
+     |
+1600 |                     or native_module.__dict__ is not native_home
+1601 |                     or native_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN") is not native_origin
+1602 |                     or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+     |                                                                                                     ^^^^^^^
+1603 |                     or native_type(native_origin[3]) is not native_tuple
+1604 |                     or native_origin[3].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1604:54
+     |
+1602 |                     or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+1603 |                     or native_type(native_origin[3]) is not native_tuple
+1604 |                     or native_origin[3].__len__() != 2
+     |                                                      ^
+1605 |                     or True in native_tuple(
+1606 |                         native_type(role) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1607:46
+     |
+1605 |                     or True in native_tuple(
+1606 |                         native_type(role) is not native_tuple
+1607 |                         or role.__len__() != 8
+     |                                              ^
+1608 |                         or native_type(role[0]) is not native_function
+1609 |                         or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> src\trader\risk\paper_prepared.py:1628:101
+     |
+1626 |                     )
+1627 |                     or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+1628 |                     or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+     |                                                                                                     ^^^^^^^^^^
+1629 |                     or native_origin[3][0][0]() is not None
+1630 |                     or native_type(
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> src\trader\risk\paper_prepared.py:1668:101
+     |
+1666 |                         (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+1667 |                         is not (native_function := (lambda: None).__class__)
+1668 |                         or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+     |                                                                                                     ^^^^^^^^^^^^^^
+1669 |                         or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1670 |                         is not (native_tuple := ().__class__)
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:1669:101
+     |
+1667 |                         is not (native_function := (lambda: None).__class__)
+1668 |                         or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+1669 |                         or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+     |                                                                                                     ^^
+1670 |                         is not (native_tuple := ().__class__)
+1671 |                         or parent_metadata.__len__() != 7
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1671:57
+     |
+1669 |                         or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+1670 |                         is not (native_tuple := ().__class__)
+1671 |                         or parent_metadata.__len__() != 7
+     |                                                         ^
+1672 |                         or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+1673 |                         or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> src\trader\risk\paper_prepared.py:1675:101
+     |
+1673 |                         or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+1674 |                         or parent_metadata[0].__dict__ is not parent_home
+1675 |                         or parent_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA") is not parent_metadata
+     |                                                                                                     ^^^^^^^^^^^^
+1676 |                         or parent_metadata[0] is not preparation_home.get("_operating_parent")
+1677 |                         or parent_home is not preparation_home.get("_operating_home")
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1679:60
+     |
+1677 |                         or parent_home is not preparation_home.get("_operating_home")
+1678 |                         or native_type(parent_metadata[5]) is not native_tuple
+1679 |                         or parent_metadata[5].__len__() != 2
+     |                                                            ^
+1680 |                         or native_type(parent_metadata[6]) is not native_tuple
+1681 |                         or parent_metadata[6].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1681:60
+     |
+1679 |                         or parent_metadata[5].__len__() != 2
+1680 |                         or native_type(parent_metadata[6]) is not native_tuple
+1681 |                         or parent_metadata[6].__len__() != 2
+     |                                                            ^
+1682 |                         or True in native_tuple(
+1683 |                             native_type(pair) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1684:50
+     |
+1682 |                         or True in native_tuple(
+1683 |                             native_type(pair) is not native_tuple
+1684 |                             or pair.__len__() != 2
+     |                                                  ^
+1685 |                             or native_type(pair[0]) is not "".__class__
+1686 |                             or native_type(pair[1]) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1687:53
+     |
+1685 | …                     or native_type(pair[0]) is not "".__class__
+1686 | …                     or native_type(pair[1]) is not native_tuple
+1687 | …                     or pair[1].__len__() != 8
+     |                                               ^
+1688 | …                     or parent_home.get(pair[0]) is not pair[1][0]
+1689 | …                     for pair in parent_metadata[5]
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1695:50
+     |
+1693 |                         or True in native_tuple(
+1694 |                             native_type(role) is not native_tuple
+1695 |                             or role.__len__() != 8
+     |                                                  ^
+1696 |                             or native_type(role[0]) is not native_function
+1697 |                             or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> src\trader\risk\paper_prepared.py:1713:101
+     |
+1711 |                             or native_type(role[7]) is not native_tuple
+1712 |                             or role[7].__len__() != 0
+1713 |                             for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+     |                                                                                                     ^^^^^^^^^^^^^
+1714 |                         )
+1715 |                         or (native_origin := parent_metadata[5][1][1][0]())
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> src\trader\risk\paper_prepared.py:1718:101
+     |
+1716 |                         is not preparation_home.get("_operating_origin")
+1717 |                         or native_type(native_origin) is not parent_metadata[2]
+1718 |                         or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+     |                                                                                                     ^^^^^^^^^^^^^^^
+1719 |                         or native_type(native_home := native_origin[1]) is not {}.__class__
+1720 |                         or native_module.__dict__ is not native_home
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\paper_prepared.py:1721:101
+     |
+1719 |                         or native_type(native_home := native_origin[1]) is not {}.__class__
+1720 |                         or native_module.__dict__ is not native_home
+1721 |                         or native_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN") is not native_origin
+     |                                                                                                     ^
+1722 |                         or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+1723 |                         or native_type(native_origin[3]) is not native_tuple
+     |
+
+line-too-long: Line too long (111 > 100)
+    --> src\trader\risk\paper_prepared.py:1722:101
+     |
+1720 |                         or native_module.__dict__ is not native_home
+1721 |                         or native_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN") is not native_origin
+1722 |                         or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+     |                                                                                                     ^^^^^^^^^^^
+1723 |                         or native_type(native_origin[3]) is not native_tuple
+1724 |                         or native_origin[3].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1724:58
+     |
+1722 |                         or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+1723 |                         or native_type(native_origin[3]) is not native_tuple
+1724 |                         or native_origin[3].__len__() != 2
+     |                                                          ^
+1725 |                         or True in native_tuple(
+1726 |                             native_type(role) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:1727:50
+     |
+1725 |                         or True in native_tuple(
+1726 |                             native_type(role) is not native_tuple
+1727 |                             or role.__len__() != 8
+     |                                                  ^
+1728 |                             or native_type(role[0]) is not native_function
+1729 |                             or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\paper_prepared.py:1747:101
+     |
+1745 |                             for role in native_origin[3]
+1746 |                         )
+1747 |                         or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+     |                                                                                                     ^^^
+1748 |                         or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+1749 |                         or native_origin[3][0][0]() is not None
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> src\trader\risk\paper_prepared.py:1748:101
+     |
+1746 |                         )
+1747 |                         or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+1748 |                         or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+     |                                                                                                     ^^^^^^^^^^^^^^
+1749 |                         or native_origin[3][0][0]() is not None
+1750 |                         or native_type(
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:2000:101
+     |
+1998 |             (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+1999 |             is not (native_function := (lambda: None).__class__)
+2000 |             or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+     |                                                                                                     ^^
+2001 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+2002 |             is not (native_tuple := ().__class__)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2003:45
+     |
+2001 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+2002 |             is not (native_tuple := ().__class__)
+2003 |             or parent_metadata.__len__() != 7
+     |                                             ^
+2004 |             or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+2005 |             or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2011:48
+     |
+2009 |             or parent_home is not preparation_home.get("_operating_home")
+2010 |             or native_type(parent_metadata[5]) is not native_tuple
+2011 |             or parent_metadata[5].__len__() != 2
+     |                                                ^
+2012 |             or native_type(parent_metadata[6]) is not native_tuple
+2013 |             or parent_metadata[6].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2013:48
+     |
+2011 |             or parent_metadata[5].__len__() != 2
+2012 |             or native_type(parent_metadata[6]) is not native_tuple
+2013 |             or parent_metadata[6].__len__() != 2
+     |                                                ^
+2014 |             or True in native_tuple(
+2015 |                 native_type(pair) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2016:38
+     |
+2014 |             or True in native_tuple(
+2015 |                 native_type(pair) is not native_tuple
+2016 |                 or pair.__len__() != 2
+     |                                      ^
+2017 |                 or native_type(pair[0]) is not "".__class__
+2018 |                 or native_type(pair[1]) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2019:41
+     |
+2017 |                 or native_type(pair[0]) is not "".__class__
+2018 |                 or native_type(pair[1]) is not native_tuple
+2019 |                 or pair[1].__len__() != 8
+     |                                         ^
+2020 |                 or parent_home.get(pair[0]) is not pair[1][0]
+2021 |                 for pair in parent_metadata[5]
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2027:38
+     |
+2025 |             or True in native_tuple(
+2026 |                 native_type(role) is not native_tuple
+2027 |                 or role.__len__() != 8
+     |                                      ^
+2028 |                 or native_type(role[0]) is not native_function
+2029 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\paper_prepared.py:2045:101
+     |
+2043 |                 or native_type(role[7]) is not native_tuple
+2044 |                 or role[7].__len__() != 0
+2045 |                 for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+     |                                                                                                     ^
+2046 |             )
+2047 |             or (native_origin := parent_metadata[5][1][1][0]())
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\paper_prepared.py:2050:101
+     |
+2048 |             is not preparation_home.get("_operating_origin")
+2049 |             or native_type(native_origin) is not parent_metadata[2]
+2050 |             or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+     |                                                                                                     ^^^
+2051 |             or native_type(native_home := native_origin[1]) is not {}.__class__
+2052 |             or native_module.__dict__ is not native_home
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2056:46
+     |
+2054 |             or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+2055 |             or native_type(native_origin[3]) is not native_tuple
+2056 |             or native_origin[3].__len__() != 2
+     |                                              ^
+2057 |             or True in native_tuple(
+2058 |                 native_type(role) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2059:38
+     |
+2057 |             or True in native_tuple(
+2058 |                 native_type(role) is not native_tuple
+2059 |                 or role.__len__() != 8
+     |                                      ^
+2060 |                 or native_type(role[0]) is not native_function
+2061 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:2080:101
+     |
+2078 |             )
+2079 |             or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+2080 |             or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+     |                                                                                                     ^^
+2081 |             or native_origin[3][0][0]() is not None
+2082 |             or native_type(
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:2170:101
+     |
+2168 |             (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+2169 |             is not (native_function := (lambda: None).__class__)
+2170 |             or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+     |                                                                                                     ^^
+2171 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+2172 |             is not (native_tuple := ().__class__)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2173:45
+     |
+2171 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+2172 |             is not (native_tuple := ().__class__)
+2173 |             or parent_metadata.__len__() != 7
+     |                                             ^
+2174 |             or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+2175 |             or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2181:48
+     |
+2179 |             or parent_home is not preparation_home.get("_operating_home")
+2180 |             or native_type(parent_metadata[5]) is not native_tuple
+2181 |             or parent_metadata[5].__len__() != 2
+     |                                                ^
+2182 |             or native_type(parent_metadata[6]) is not native_tuple
+2183 |             or parent_metadata[6].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2183:48
+     |
+2181 |             or parent_metadata[5].__len__() != 2
+2182 |             or native_type(parent_metadata[6]) is not native_tuple
+2183 |             or parent_metadata[6].__len__() != 2
+     |                                                ^
+2184 |             or True in native_tuple(
+2185 |                 native_type(pair) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2186:38
+     |
+2184 |             or True in native_tuple(
+2185 |                 native_type(pair) is not native_tuple
+2186 |                 or pair.__len__() != 2
+     |                                      ^
+2187 |                 or native_type(pair[0]) is not "".__class__
+2188 |                 or native_type(pair[1]) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2189:41
+     |
+2187 |                 or native_type(pair[0]) is not "".__class__
+2188 |                 or native_type(pair[1]) is not native_tuple
+2189 |                 or pair[1].__len__() != 8
+     |                                         ^
+2190 |                 or parent_home.get(pair[0]) is not pair[1][0]
+2191 |                 for pair in parent_metadata[5]
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2197:38
+     |
+2195 |             or True in native_tuple(
+2196 |                 native_type(role) is not native_tuple
+2197 |                 or role.__len__() != 8
+     |                                      ^
+2198 |                 or native_type(role[0]) is not native_function
+2199 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\paper_prepared.py:2215:101
+     |
+2213 |                 or native_type(role[7]) is not native_tuple
+2214 |                 or role[7].__len__() != 0
+2215 |                 for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+     |                                                                                                     ^
+2216 |             )
+2217 |             or (native_origin := parent_metadata[5][1][1][0]())
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\paper_prepared.py:2220:101
+     |
+2218 |             is not preparation_home.get("_operating_origin")
+2219 |             or native_type(native_origin) is not parent_metadata[2]
+2220 |             or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+     |                                                                                                     ^^^
+2221 |             or native_type(native_home := native_origin[1]) is not {}.__class__
+2222 |             or native_module.__dict__ is not native_home
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2226:46
+     |
+2224 |             or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+2225 |             or native_type(native_origin[3]) is not native_tuple
+2226 |             or native_origin[3].__len__() != 2
+     |                                              ^
+2227 |             or True in native_tuple(
+2228 |                 native_type(role) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2229:38
+     |
+2227 |             or True in native_tuple(
+2228 |                 native_type(role) is not native_tuple
+2229 |                 or role.__len__() != 8
+     |                                      ^
+2230 |                 or native_type(role[0]) is not native_function
+2231 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:2250:101
+     |
+2248 |             )
+2249 |             or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+2250 |             or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+     |                                                                                                     ^^
+2251 |             or native_origin[3][0][0]() is not None
+2252 |             or native_type(
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:2348:101
+     |
+2346 |             (native_type := ().__class__.__class__)(_ENGINE_METADATA_CHECK)
+2347 |             is not (native_function := (lambda: None).__class__)
+2348 |             or native_type(preparation_home := _ENGINE_METADATA_CHECK.__globals__) is not {}.__class__
+     |                                                                                                     ^^
+2349 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+2350 |             is not (native_tuple := ().__class__)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2351:45
+     |
+2349 |             or native_type(parent_metadata := preparation_home.get("_operating_metadata"))
+2350 |             is not (native_tuple := ().__class__)
+2351 |             or parent_metadata.__len__() != 7
+     |                                             ^
+2352 |             or native_type(parent_metadata[0]) is not preparation_home.get("ModuleType")
+2353 |             or native_type(parent_home := parent_metadata[1]) is not {}.__class__
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2359:48
+     |
+2357 |             or parent_home is not preparation_home.get("_operating_home")
+2358 |             or native_type(parent_metadata[5]) is not native_tuple
+2359 |             or parent_metadata[5].__len__() != 2
+     |                                                ^
+2360 |             or native_type(parent_metadata[6]) is not native_tuple
+2361 |             or parent_metadata[6].__len__() != 2
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2361:48
+     |
+2359 |             or parent_metadata[5].__len__() != 2
+2360 |             or native_type(parent_metadata[6]) is not native_tuple
+2361 |             or parent_metadata[6].__len__() != 2
+     |                                                ^
+2362 |             or True in native_tuple(
+2363 |                 native_type(pair) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2364:38
+     |
+2362 |             or True in native_tuple(
+2363 |                 native_type(pair) is not native_tuple
+2364 |                 or pair.__len__() != 2
+     |                                      ^
+2365 |                 or native_type(pair[0]) is not "".__class__
+2366 |                 or native_type(pair[1]) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2367:41
+     |
+2365 |                 or native_type(pair[0]) is not "".__class__
+2366 |                 or native_type(pair[1]) is not native_tuple
+2367 |                 or pair[1].__len__() != 8
+     |                                         ^
+2368 |                 or parent_home.get(pair[0]) is not pair[1][0]
+2369 |                 for pair in parent_metadata[5]
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2375:38
+     |
+2373 |             or True in native_tuple(
+2374 |                 native_type(role) is not native_tuple
+2375 |                 or role.__len__() != 8
+     |                                      ^
+2376 |                 or native_type(role[0]) is not native_function
+2377 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\paper_prepared.py:2393:101
+     |
+2391 |                 or native_type(role[7]) is not native_tuple
+2392 |                 or role[7].__len__() != 0
+2393 |                 for role in native_tuple(pair[1] for pair in parent_metadata[5]) + parent_metadata[6]
+     |                                                                                                     ^
+2394 |             )
+2395 |             or (native_origin := parent_metadata[5][1][1][0]())
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\paper_prepared.py:2398:101
+     |
+2396 |             is not preparation_home.get("_operating_origin")
+2397 |             or native_type(native_origin) is not parent_metadata[2]
+2398 |             or native_type(native_module := native_origin[0]) is not preparation_home.get("ModuleType")
+     |                                                                                                     ^^^
+2399 |             or native_type(native_home := native_origin[1]) is not {}.__class__
+2400 |             or native_module.__dict__ is not native_home
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2404:46
+     |
+2402 |             or native_home.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not native_origin[2]
+2403 |             or native_type(native_origin[3]) is not native_tuple
+2404 |             or native_origin[3].__len__() != 2
+     |                                              ^
+2405 |             or True in native_tuple(
+2406 |                 native_type(role) is not native_tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable
+    --> src\trader\risk\paper_prepared.py:2407:38
+     |
+2405 |             or True in native_tuple(
+2406 |                 native_type(role) is not native_tuple
+2407 |                 or role.__len__() != 8
+     |                                      ^
+2408 |                 or native_type(role[0]) is not native_function
+2409 |                 or role[0].__code__ is not role[1]
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\paper_prepared.py:2428:101
+     |
+2426 |             )
+2427 |             or native_home.get("_system_execution_originals") is not native_origin[3][0][0]
+2428 |             or native_home.get("_require_native_paper_system_execution") is not native_origin[3][1][0]
+     |                                                                                                     ^^
+2429 |             or native_origin[3][0][0]() is not None
+2430 |             or native_type(
+     |
+
+Found 120 errors.
+[*] 1 fixable with the `--fix` option.

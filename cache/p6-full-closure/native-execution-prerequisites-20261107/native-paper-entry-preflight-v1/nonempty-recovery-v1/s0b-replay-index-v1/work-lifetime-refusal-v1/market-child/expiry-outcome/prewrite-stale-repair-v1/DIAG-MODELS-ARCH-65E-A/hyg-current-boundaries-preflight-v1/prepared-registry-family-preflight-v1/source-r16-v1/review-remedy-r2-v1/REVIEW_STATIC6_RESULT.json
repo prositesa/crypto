@@ -1,0 +1,43 @@
+{
+  "status": "CONFIGURED_STATIC_ONLY_NOT_RUNTIME_OR_READY",
+  "results": [
+    {
+      "logical": "src/trader/risk/engine.py",
+      "before": "ed77d80189a06a0340edd25565c26216ece369ccccbc1fb273e9635a03f73c4b",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/engine.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "ed77d80189a06a0340edd25565c26216ece369ccccbc1fb273e9635a03f73c4b",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/engine.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": "ed77d80189a06a0340edd25565c26216ece369ccccbc1fb273e9635a03f73c4b"
+    }
+  ],
+  "all_pass": true,
+  "mypy": "HOLD",
+  "runtime": "UNRUN"
+}

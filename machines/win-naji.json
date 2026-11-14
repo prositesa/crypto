@@ -1422,7 +1422,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "83c25b03829b6634f6c36c383b4270a1a3e49915",
+ "commit": "564f9b3f58e27fdc5cac368c9899d5ff9d57384a",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -8194,11 +8194,6 @@
    "bytes": 1667072,
    "path": "cache/claude-85437152/p5-primary-receiver/root-q7-source-v1/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 97466,
-   "path": "cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/ACTIONS_01A1D35D.jsonl",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 385024,
@@ -173701,6 +173696,121 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 7258,
+   "path": "cache/p5_hub_fixture_type9/context/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/p5_hub_fixture_type9/context/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p5_hub_fixture_type9/context/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p5_hub_fixture_type9/context/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p5_hub_fixture_type9/context/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/p5_hub_fixture_type9/context/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14037,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 57907,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p5_hub_fixture_type9/context/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 1064,
    "path": "cache/p6-brain-health/linux-gate/P6-B10-BRAIN-HEALTH-ARM-A/run-0001/router-result.json",
    "reason": "possible secret (secret assignment)"
@@ -192096,6 +192206,86 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 2539520,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2248704,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2756608,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2158592,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2101248,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2039808,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1875968,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2084864,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2719744,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3878912,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3772416,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2330624,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2621440,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2011136,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2494464,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2318336,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-http-actual2-integration-author-v1/mypy-source9/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 1110016,
    "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/framework-architecture2-repair-v1/mypy/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -193296,6 +193486,86 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 1273856,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1171456,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1683456,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 856064,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 716800,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1032192,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 815104,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 688128,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1216512,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2506752,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3084288,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1073152,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1277952,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 704512,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 978944,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 868352,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/actual-failed1-regex-repair-v1/static-001-1/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 2416640,
    "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/author-v1/clock-origin-repair-v1/static-001-3/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -194338,6 +194608,11 @@
   {
    "bytes": 16931,
    "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/productive-durable27-claim-v1/CLAIM.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 107169,
+   "path": "cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/version-runtime-next-v1/remaining153-affected-preparation-v1/OLD_READER_ROOT_NATIVE_QUALIFICATION.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -214606,14 +214881,164 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 96791,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/candidate/src/trader/risk/engine.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2404352,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 38664,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/candidate/tests/unit/risk/test_native_paper_prepared_entry.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2572288,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2686976,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2285568,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2109440,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2109440,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1908736,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2371584,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2560000,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3850240,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3801088,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2334720,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2641920,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2277376,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2695168,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2220032,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/implicit-subscription-remedy-r4-v1/private-mypy6-r16-r4-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2404352,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2568192,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2686976,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2285568,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2134016,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2109440,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1908736,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2371584,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2555904,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3870720,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3801088,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2334720,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2641920,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2277376,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2695168,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2220032,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/DIAG-MODELS-ARCH-65E-A/hyg-current-boundaries-preflight-v1/prepared-registry-family-preflight-v1/source-r16-v1/review-remedy-r2-v1/private-mypy5-r16-r2-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
   },
   {
    "bytes": 2469888,
@@ -215576,11 +216001,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 36722,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/candidate/tests/unit/marketdata/test_hub_quote_statistics_24h.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 2457600,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-8/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -215661,43 +216081,103 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 25912,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/BODY_AND_SCOPE_PROOF_FINAL.json",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2457600,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 68039,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/CONSUMER6_PRETYPE.patch",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2609152,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 97296,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/candidate/src/trader/risk/inputs.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2818048,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 60206,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/candidate/src/trader/sys/service/paper_service.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2342912,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 94276,
+   "bytes": 2195456,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2310144,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1945600,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2375680,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2637824,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3870720,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3903488,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2572288,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2748416,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2404352,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2805760,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2306048,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/actual-remaining84-fixture-remedy-v1/typing-r14-9/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 93898,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/candidate/src/trader/sys/service/runtime_inputs.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 108585,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/candidate/tests/unit/risk/test_collector.py",
+   "bytes": 21020,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-view-origin-counterpart-v1/candidate/src/trader/marketdata/__init__.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 48100,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/candidate/tests/unit/service/test_native_paper_service.py",
+   "bytes": 115075,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-view-origin-counterpart-v1/candidate/src/trader/marketdata/session.py",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 30947,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-v1/source-r14-v1/candidate/tests/unit/service/test_runtime_inputs.py",
+   "bytes": 42617,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/genuine-quote-statistics-producer-r14-v1/default-native-consumer-view-origin-counterpart-v1/candidate/tests/unit/marketdata/test_hub_quote_statistics_24h.py",
    "reason": "ChangedWhileReadingError"
   },
   {
@@ -294123,7 +294603,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "83c25b03829b6634f6c36c383b4270a1a3e49915",
+   "commit": "564f9b3f58e27fdc5cac368c9899d5ff9d57384a",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -295244,6 +295724,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-durable-metadata-frame"
   },
   {
+   "branch": "",
+   "commit": "e3b313616bf9550a769199be37ebb6511863efc1",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-e2-stats14-e3b313"
+  },
+  {
    "branch": "codex/p5-engine-async-composition",
    "commit": "c20b0053de2330c00c3c17d6b870d33850fac953",
    "dirty": false,
@@ -295266,6 +295752,12 @@
    "commit": "7b1620f4a8977ecd02f40e65e33504976fa9cc60",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-financial-owner-facade"
+  },
+  {
+   "branch": "",
+   "commit": "bc37cdbefa3cfcf15f66ea16b8c6a1406d5fb52e",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-fixture15-pg-bc37"
   },
   {
    "branch": "codex/p5-functional-guard-repair",
@@ -295587,6 +296079,18 @@
   },
   {
    "branch": "",
+   "commit": "bc37cdbefa3cfcf15f66ea16b8c6a1406d5fb52e",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stats-failed15-bc37"
+  },
+  {
+   "branch": "",
+   "commit": "bc37cdbefa3cfcf15f66ea16b8c6a1406d5fb52e",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stats-failed15c-bc37"
+  },
+  {
+   "branch": "",
    "commit": "e3b313616bf9550a769199be37ebb6511863efc1",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stats14-healthy2-e3b313"
@@ -295791,6 +296295,18 @@
   },
   {
    "branch": "",
+   "commit": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-actual2-default-pg-20261114"
+  },
+  {
+   "branch": "",
+   "commit": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-actual2-focused8-20261114"
+  },
+  {
+   "branch": "",
    "commit": "eac16910fcc11937737b91b04b05c3be77bc7161",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-final-doccarrier-pg"
@@ -295911,7 +296427,7 @@
   },
   {
    "branch": "codex/p6-portal-disable",
-   "commit": "7b5f8f3781aef7f4093ae1fe3a604a2908e9c81c",
+   "commit": "40c2c7a9603bd53464fc326a04c95eb7ef75c19b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-disable"
   },
@@ -295923,7 +296439,7 @@
   },
   {
    "branch": "codex/p6-portal-http-runtime",
-   "commit": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+   "commit": "52fda10bf9f501d35b5f0f4b73ccf8fd48f53662",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-http-runtime"
   },
@@ -296133,7 +296649,7 @@
   },
   {
    "branch": "codex/p6-version-durable-status",
-   "commit": "f1d71057136921371c1c96a6f0c71e50f2f72b14",
+   "commit": "98dcc81e5f5d0dbb6f66b8de572d91cf6cf145b0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status"
   },
@@ -297372,6 +297888,18 @@
    "commit": "c4cfe1240b2c5b312c74fb33971c76d1290e5776",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-postserve-c4-pg"
+  },
+  {
+   "branch": "",
+   "commit": "3d0c2fac8a08bac672aa61fac272b682c0cc98ac",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-version-clock2546-pg"
+  },
+  {
+   "branch": "",
+   "commit": "3d0c2fac8a08bac672aa61fac272b682c0cc98ac",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-version-healthy1-a"
   },
   {
    "branch": "",
@@ -300825,7 +301353,7 @@
   },
   {
    "branch": "claude/p5-primary-receiver",
-   "commit": "e3b313616bf9550a769199be37ebb6511863efc1",
+   "commit": "1bf511c17f70fd9e9367e8d20c40262564b37d1b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1"
   },

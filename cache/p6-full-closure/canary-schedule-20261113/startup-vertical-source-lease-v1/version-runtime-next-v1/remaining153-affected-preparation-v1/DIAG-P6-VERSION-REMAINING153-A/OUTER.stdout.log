@@ -1,0 +1,42 @@
+e),
+            ("source", "observation_max_age_ms", 0),
+            ("source", "boot_id", "unmeasured"),
+            ("source", "time_namespace", "caller-clock"),
+            ("release", "sv", "../unsafe"),
+            ("release", "seq", True),
+            ("release", "seq", 0),
+            ("release", "bundle_sha256", "A" * 64),
+            ("row", "runner_uid", True),
+            ("row", "cli_uid", 0),
+            ("row", "cli_version", "v" * 65),
+            ("row", "tree_pin_sha256", "0" * 64),
+            ("row", "measured_mono_ns", 1001),
+            ("row", "stdout_sha256", "G" * 64),
+        ],
+    )
+    def test_retained_source_rechecks_strict_native_structure_and_relations(
+        section: str, field: str, value: object
+    ) -> None:
+        source = old.installation_source()
+        row = cast("list[dict[str, object]]", source["observations"])[0]
+        release = cast("dict[str, object]", source["release"])
+        target = {"source": source, "release": release, "row": row}[section]
+        target[field] = value
+        if section == "release":
+            row[field] = value
+>       with pytest.raises(ValueError, match="installation"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'installation'
+E         Actual message: 'historical observation publication relation differs'
+
+tests/unit/domain/test_brain_records_installation.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]
+1 failed, 152 passed in 25.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T04:24:38.368372+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 195012, "steps": {"snapshot": {"exit": 0, "seconds": 28.2, "tail": "{\"files\": 2547, \"directories\": 204, \"skipped\": 0}", "files": 2547, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 27.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 152}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]", "kind": "failed", "fingerprint": "2deed410da1c68ffe6153effcc276b05a47f67c4d2a6494e359c7017b5dce26a", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'installation'", "E         Actual message: 'historical observation publication relation differs'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]
+RED DIAG-P6-VERSION-REMAINING153-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 3d0c2fac8 DIAG-P6-VERSION-REMAINING153-A (DIAGNOSTIC, not qualifying)

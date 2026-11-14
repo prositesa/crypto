@@ -1,0 +1,57 @@
+[
+  {
+    "old": "from trader.risk.inputs import RiskCollector\n",
+    "new": "from trader.risk.inputs import MarketQuote, RiskCollector\n",
+    "count": 1
+  },
+  {
+    "old": "from trader_domain.risk_codes import RiskCode\n",
+    "new": "from trader_domain.market_models import HubQuoteStatistics24hRead\nfrom trader_domain.risk_codes import RiskCode\n",
+    "count": 1
+  },
+  {
+    "old": "from trader_domain.venues import VenueId\n",
+    "new": "from trader_domain.venues import InstrumentKey, VenueId\n",
+    "count": 1
+  },
+  {
+    "old": "        self.task = self._actual_task()\n",
+    "new": "        self.task = self._actual_task()\n        self.quote_owner: object | None = None\n        self.quote_collector: object | None = None\n        risk, intent, _repository = expected\n        self.quote_key = intent.instrument_key if type(intent) is TradeIntent else None\n        if type(risk) is RiskEngine:\n            collector = risk._source\n            if type(collector) is RiskCollector:\n                self.quote_collector = collector\n                venue = collector._venues.get(VenueId.BINANCE)\n                self.quote_owner = None if venue is None else venue.quotes\n        self.quote_caller = RiskCollector._instrument.__code__\n",
+    "count": 1
+  },
+  {
+    "old": "            native_work.NativePaperRiskRepository._capture_root,\n",
+    "new": "            native_work.NativePaperRiskRepository._capture_root,\n            actor_cases._NativeHubReads.quote,\n",
+    "count": 2
+  },
+  {
+    "old": "    def _record(self, frame: FrameType, role: str, offset: int, value: object) -> None:\n",
+    "new": "    @staticmethod\n    def _quote_point(local: dict[str, object], receiver: actor_cases._NativeHubReads) -> dict[str, object]:\n        now, mono, reading = local.get(\"now\"), local.get(\"mono\"), local.get(\"reading\")\n        if not (type(now) is int and type(mono) is int and type(reading) is HubQuoteStatistics24hRead):\n            return {\"point_locals_complete\": False}\n        maximum = receiver.statistics_max_age_ns\n        event_age = now - reading.observation.statistics.close_ms * domain_clock.NS_PER_MS\n        receipt_age = mono - reading.observation.body_available_mono_ns\n        return {\n            \"point_locals_complete\": True,\n            \"original_max_age_ns\": maximum,\n            \"signed_event_age_ns\": event_age,\n            \"signed_receipt_age_ns\": receipt_age,\n            \"event_in_limit\": 0 <= event_age <= maximum,\n            \"receipt_in_limit\": 0 <= receipt_age <= maximum,\n        }\n\n    def _record_quote(self, frame: FrameType, offset: int, value: object) -> None:\n        local, parent = frame.f_locals, frame.f_back\n        receiver, key = local.get(\"self\"), local.get(\"key\")\n        if receiver is not self.quote_owner or type(receiver) is not actor_cases._NativeHubReads:\n            return\n        if type(key) is not InstrumentKey or self.quote_key is None or key != self.quote_key:\n            return\n        same_collector = (\n            parent is not None\n            and parent.f_code is self.quote_caller\n            and parent.f_locals.get(\"self\") is self.quote_collector\n        )\n        task = self._actual_task()\n        held = task is not None and task is self.task\n        row: dict[str, object] = {\n            \"role\": \"QUOTE\",\n            \"return_site\": frame.f_lineno,\n            \"offset\": offset,\n            \"same_quote_owner\": True,\n            \"same_collector\": same_collector,\n            \"validated_key_equal\": True,\n            \"actual_task_is_held\": held,\n            \"associated\": same_collector and held,\n            \"observed_present\": type(local.get(\"observed\")) is MarketQuote,\n            \"cache_present\": type(local.get(\"reading\")) is HubQuoteStatistics24hRead,\n            \"returned_quote_present\": type(value) is MarketQuote,\n        }\n        row.update(self._quote_point(local, receiver))\n        if type(value) is MarketQuote:\n            row.update({\n                \"returned_volume_present\": value.volume is not None,\n                \"returned_last_price_present\": value.last_price is not None,\n                \"returned_last_price_as_of_ns\": value.last_price_as_of_utc_ns,\n            })\n        self.rows.append(row)\n        self.unknown |= not same_collector or not held\n\n    def _packet_market(self, frame: FrameType) -> dict[str, object]:\n        packet = frame.f_locals.get(\"packet\")\n        if type(packet) is not risk_engine.PreviewPacket or packet.policy is None:\n            return {\"packet_market_unknown\": True}\n        market = next((value for value in packet.inputs.markets if value.key == self.quote_key), None)\n        if market is None:\n            return {\"packet_market_unknown\": True}\n        now, maximum = packet.inputs.now_utc_ns, packet.policy.book_terms.max_price_age_ns\n        liquidity = market.liquidity\n        volume, depth, top = liquidity.volume, liquidity.depth, liquidity.top\n        return {\n            \"packet_market_unknown\": False,\n            \"now_utc_ns\": now,\n            \"max_price_age_ns\": maximum,\n            \"liquidity_source\": liquidity.source.value,\n            \"volume_present\": volume is not None,\n            \"depth_present\": depth is not None,\n            \"top_present\": top is not None,\n            \"volume_signed_age_ns\": None if volume is None else now - volume.as_of_utc_ns,\n            \"depth_signed_age_ns\": None if depth is None else now - depth.as_of_utc_ns,\n            \"top_signed_age_ns\": None if top is None else now - top.as_of_utc_ns,\n            \"mark_signed_age_ns\": None if market.mark is None else now - market.mark.as_of_utc_ns,\n            \"last_price_present\": market.last_price is not None,\n            \"last_price_signed_age_ns\": None if market.last_price_as_of_utc_ns is None else now - market.last_price_as_of_utc_ns,\n            \"symbol_quality_state\": market.quality.state.value,\n            \"symbol_quality_codes\": tuple(code.value for code in market.quality.ntc_codes),\n            \"symbol_quality_signed_age_ns\": now - market.quality.as_of_utc_ns,\n            \"global_quality_state\": packet.inputs.global_quality.state.value,\n            \"global_quality_signed_age_ns\": now - packet.inputs.global_quality.as_of_utc_ns,\n        }\n\n    def _record(self, frame: FrameType, role: str, offset: int, value: object) -> None:\n",
+    "count": 1
+  },
+  {
+    "old": "        self.rows.append(row)\n        self.unknown |= (\n",
+    "new": "        if role == \"DECIDE\" and row[\"associated\"] is True:\n            row[\"packet_market\"] = self._packet_market(frame)\n        self.rows.append(row)\n        self.unknown |= (\n",
+    "count": 1
+  },
+  {
+    "old": "for code, label in zip(self.codes, (\"DECIDE\", \"COMMIT\", \"ROOT\"), strict=True)",
+    "new": "for code, label in zip(self.codes, (\"DECIDE\", \"COMMIT\", \"ROOT\", \"QUOTE\"), strict=True)",
+    "count": 1
+  },
+  {
+    "old": "            if role is not None:\n                self._record(sys._getframe(1), role, offset, value)\n",
+    "new": "            if role == \"QUOTE\":\n                self._record_quote(sys._getframe(1), offset, value)\n            elif role is not None:\n                self._record(sys._getframe(1), role, offset, value)\n",
+    "count": 1
+  },
+  {
+    "old": "        assert asyncio.current_task is self.lookup\n        self.retired = True\n",
+    "new": "        assert asyncio.current_task is self.lookup\n        assert RiskCollector._instrument.__code__ is self.quote_caller\n        self.retired = True\n",
+    "count": 1
+  },
+  {
+    "old": "            self.expected, self.task = None, None\n",
+    "new": "            self.expected, self.task = None, None\n            self.quote_owner, self.quote_collector, self.quote_key = None, None, None\n",
+    "count": 1
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "utc": "2026-11-14T04:43:43.797275+00:00",
+  "status": "READONLY_ADAPTER_GUARD_PREFLIGHT_REFUSAL_NOT_PRODUCT_OR_RUNTIME_FAILURE",
+  "adapter_sha256": "23020550720bb2fc0fcf0e99bcf69d1d1c203a67cbbce9903f61fc2e037bf63b",
+  "exact_source6308_decorator_sha256": "b9045e427e97a18e93e8dd321d73c7cfb8fafd8a0b76d2c95faf6db03459d541",
+  "actual_stdlib_refusal": {
+    "type": "ValueError",
+    "reason": "Full16 table contains ordinary BinOp string repetitions, which ast.literal_eval refuses",
+    "actual_exception": "malformed node or string on line 132"
+  },
+  "examples": [
+    "('release', 'bundle_sha256', 'A' * 64)",
+    "('row', 'cli_version', 'v' * 65)",
+    "('row', 'tree_pin_sha256', '0' * 64)",
+    "('row', 'stdout_sha256', 'G' * 64)"
+  ],
+  "bounded_correction_proposal": "Retain full decorator hash; require AST List16; find exactly one AST Tuple3 with all Constant exact selected nativeint tuple. No evaluation of unrelated string repetition rows, no guard waiver.",
+  "case_dispatch": "HOLD_FOR_ROOT_GUARD_ONLY_CORRECTION",
+  "PG": "May proceed independently under existing release",
+  "source_or_tool_edits": "NONE"
+}

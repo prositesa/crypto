@@ -1,0 +1,55 @@
+{
+ "label": "DIAG-P6-VERSION-REMAINING153-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]"
+ ],
+ "started_utc": "2026-11-14T04:24:38.368372+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 195012,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.2,
+   "tail": "{\"files\": 2547, \"directories\": 204, \"skipped\": 0}",
+   "files": 2547,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 27.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 152
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]",
+      "kind": "failed",
+      "fingerprint": "2deed410da1c68ffe6153effcc276b05a47f67c4d2a6494e359c7017b5dce26a",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'installation'",
+       "E         Actual message: 'historical observation publication relation differs'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

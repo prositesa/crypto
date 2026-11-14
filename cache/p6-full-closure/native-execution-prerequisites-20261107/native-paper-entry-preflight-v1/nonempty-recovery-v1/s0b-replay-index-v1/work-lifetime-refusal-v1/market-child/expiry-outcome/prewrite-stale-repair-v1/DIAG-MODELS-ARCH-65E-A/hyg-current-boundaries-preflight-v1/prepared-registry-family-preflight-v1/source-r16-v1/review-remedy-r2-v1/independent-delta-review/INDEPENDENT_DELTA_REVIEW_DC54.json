@@ -1,0 +1,115 @@
+{
+  "status": "INDEPENDENT_R16_R2_DELTA_REVIEW_COMPLETE_OPEN1_RUNTIME_UNRUN",
+  "reviewer": "/root/recovery_source nonauthor of R16 Source5",
+  "at": "2026-11-14T04:25:00.069815+00:00",
+  "source_freeze": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\SOURCE_FREEZE_PRETYPE_R2.json",
+    "sha256": "dc54ab06ed208a65fc9ea04b67c817fde28f1a3c3cf55a8ac4f836f5f38c2036"
+  },
+  "files": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "sha256": "4e6198457f020da4fc4474d1c7df4880e4632e4d638f660da025e262b0684bb9",
+      "bytes": 70904
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "sha256": "69aebe6645b956310120fddca95c211b6558e0c5c76c5604828e91eeabf34f01",
+      "bytes": 287333
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "sha256": "ed77d80189a06a0340edd25565c26216ece369ccccbc1fb273e9635a03f73c4b",
+      "bytes": 96777
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "sha256": "49a26997b76fdd757f1024fa8166ad891aaf8709fd3ec985f69c0bf25adee48d",
+      "bytes": 38718
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "sha256": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "bytes": 10249
+    }
+  ],
+  "previous_review_reused": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\independent-integrated-review-r16-v1\\INDEPENDENT_SOURCE_REVIEW_OPEN2.json",
+    "sha256": "2f983400fb2e2546687f46c1c85e9fd27b0ae016ac7dec05f4ded5c63da053e7"
+  },
+  "author_proof_read_reused": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\SOURCE_PROJECTION_AND_BYTE_INVERSE_R1.json",
+    "sha256": "42f6e06a84e420b7e6c53c05842101f7a358bd43987a84e3e50994589a0d1577"
+  },
+  "findings": [
+    {
+      "id": "R16-IR01",
+      "status": "OPEN",
+      "severity": "HIGH",
+      "title": "Native-function predicate is checked, but expected-record subscription and new public wrapper local records can still dispatch before earlier authority",
+      "subcases": [
+        {
+          "case": "SINGLE_SHAPE_CELL_IMPLICIT_GETITEM",
+          "file": "src/trader/risk/paper_prepared.py",
+          "actual_path": "genuine issued prepared.answer -> original _prepared_capture -> verifier_shape[0] before registry_current/Native preparation_current",
+          "cause": "verifier_shape is a captured cell. A donated object whose __getitem__ records then returns the original tuple item runs during first subscription. No fresh function, coherent pair or authority replacement required. Original later Native census may refuse, after donor already ran.",
+          "exact_prefix_lines": [
+            1081,
+            1113,
+            1143,
+            1173,
+            1415,
+            1495,
+            1583
+          ]
+        },
+        {
+          "case": "SINGLE_REGISTRY_ROLE_OR_CONTENTS_CELL_IMPLICIT_GETITEM",
+          "file": "src/trader/risk/paper_prepared.py",
+          "actual_path": "same original predicate invoked with donated registry_role expected record -> expected[0]/expected[4] -> contents[0]/contents[1:]",
+          "cause": "The predicate has no explicit CALL/global/freevars, yet subscription on expected or nested contents may invoke custom __getitem__. A real outer tuple with hostile item4 still defeats an outer-kind-only remedy."
+        },
+        {
+          "case": "COHERENT_ENGINE_CHECK_RECORD_NOT_ROOTED_BY_OLD_SURFACE3",
+          "file": "src/trader/risk/engine.py",
+          "actual_path": "real original engine public prepare_paper_entry -> captured check/check_record selfcomparison -> check(...) BEFORE guard and original context constructor",
+          "cause": "Replacing only that new public wrapper check and check_record with a compatible no-closure donor function/full7 record selfmatches and invokes it. Source _EngineMetadata origin still returns Surface+retained, and original Surface functionrow3 preserves Code/G only. Native preparation_current censes Source prepared family, not new public Engine wrapper closure values. Trust of the original first entry Code does not authenticate later changed closure records.",
+          "exact_prefix_lines": [
+            1869,
+            1923
+          ]
+        }
+      ],
+      "repair_boundary": "Before any role/content subscription use authenticated native kind/arity/tuple operations; root new public function full7 in the existing earlier Native/Source defining completion/census before predicate/constructor/delegate. Do not move a selfmatching function+record pair outward or add another caller-owned flag/table/authority. Root/author already own the finite repair.",
+      "controls_needed": "Same actual issued prepared/Engine contexts: hostile verifier_shape __getitem__, exacttuple with hostile contents, coherent public wrapper check+record; donor0+exact restore+healthy original context and map retirement. Controls are suggestions, NOT executed/new tests by reviewer.",
+      "impact_limit": "Execution before refusal/authentication; no financial grant, FULL, approved ENTRY, S9, runtime/performance or phase completion claim."
+    },
+    {
+      "id": "R16-IR02",
+      "status": "CLOSED_SOURCE_REVIEW",
+      "title": "Original checker kwdefault current=True contents now checked under original Native census",
+      "trace": "Existing _prepared_registry_current invokes authenticated Native preparation_current first; from its actual original row selects _check_native_paper_entry and checks nonNone dict, exactlen1 and actual current value IS originalTrue. Same-dict in-placeFalse no longer passes metadata. Explicit supported current=False path remains original body; new control reaches original unissued-loan refusal after healthy restoration.",
+      "native_row_abi": "Unchanged DATA9/issued10/operations4/namedFnrow8/Surface4/Fnrow3 per author inverse and exact native delta",
+      "runtime": "UNRUN"
+    }
+  ],
+  "checks": {
+    "identity": "exact5 before/after HELD",
+    "static": "Read author Ruff/format proof; no replay by reviewer",
+    "compile_disassembly": "ONLY predicate Code-object creation/static disassembly, no exec/import",
+    "engine_original_class": "AST exact independently observed; changed runtime replacement not mislabeled unchanged behavior",
+    "controls": "New sources read, all runtimeUNRUN",
+    "typing": "Author reported initialRED7 identitytrue, no independent PASS inferred"
+  },
+  "blocking_open_count": 1,
+  "source_closed": false,
+  "preparation_failure": "First bounded diff lookup used nonexistent E16/original/src/trader/risk/engine.py; FileNotFoundError exit1/no mutations. Corrected to actual physical original W engine only after exact ab9f hash verification. No empty inventory or false missing-source inference.",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "phase5": "OPEN",
+  "review_actions": "Read exact immutable delta5 +priorOPEN2, originalEngineclass, defining Native/Source route+Source proof+newcontrols; compile/disassemble predicate ONLY. Reviewer-only evidence writes in own folder; no Source edits/imports/Mypy/tests/Git/physical/native/API.",
+  "own_evidence_sha256": {
+    "PREDICATE_BYTECODE_STATIC.json": "84bfbffdf0d92571db37210b896e92e2946d28c83f61583d6a8fbf141abd61c3",
+    "EXACT_SOURCE_ANCHORS.json": "71424d985684afe0df5ad2f6779a6fcc738e4c5ff2553560e5a19f9fc547f7fa",
+    "ENGINE_ORIGINAL_CLASS_AND_ORIGIN.json": "f21f161bc4e1c8b4ceb6bfa5113c7d3f89990aa4c18dd685044f6522bfcb5c2a"
+  }
+}

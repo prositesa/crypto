@@ -1,0 +1,103 @@
+{
+  "status": "READONLY_PRECLAIM_PROPOSAL_NO_COUNTERPART_SOURCE_EDITS",
+  "owner": "/root/maintenance_recovery; same actualproducer owner; disjoint from consumer6",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "literal_smallest_files": [
+    "src/trader/marketdata/__init__.py",
+    "src/trader/marketdata/session.py",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py"
+  ],
+  "actual_source_pins": {
+    "src/trader/marketdata/__init__.py": "2c33ed735f743640c0b531f34e01b4d5c80d74cca6f463d88a586442b5b93a05",
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py": "5342984d6483d64ae5f2b17de796ffb9a5ad358a76e4213fb13d51c5eb720f87",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/health.py": "b7863521111454bcd406b0c510df0f8b21cb8228363144a9a3beaafa49c4f983",
+    "src/trader/marketdata/loopmon.py": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+    "src/trader/admin/ctl/market_source.py": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751"
+  },
+  "test_base_dependency": {
+    "currentphysical": "5342984d6483d64ae5f2b17de796ffb9a5ad358a76e4213fb13d51c5eb720f87",
+    "required_after_actualfixtureR2integration": "cfa4990df3fc6636b16a9ba0bfb191ee28b80b3ea4236fb86211662cb0cea4ad",
+    "fixture_scope": "Only base of same test; do not overwrite15repair or replay69+healthy2 passes"
+  },
+  "actual_positions": {
+    "MarketHub.__init__": [
+      567,
+      702
+    ],
+    "MarketHub.view": [
+      862,
+      864
+    ],
+    "MarketStateStore.__init__": [
+      312,
+      345
+    ],
+    "MarketStateStore.record": [
+      439,
+      441
+    ],
+    "MarketStateStore.snapshot": [
+      443,
+      445
+    ],
+    "MarketStateStore.stored_verdict": [
+      1012,
+      1015
+    ],
+    "MarketViewImpl.__init__": [
+      1033,
+      1045
+    ],
+    "MarketViewImpl.symbol": [
+      1047,
+      1049
+    ],
+    "MarketViewImpl.verdict": [
+      1059,
+      1083
+    ]
+  },
+  "cause": "Consumer currently snapshots class vars/viewfget/symbol/verdict before any Source instance and would adopt prior Code donors; existing Hub completion captures property pointer but excludes view.fget Code and state methods, and state has no earlierorigin. A donor metaclass can run during late vars before the existing Source context checks.",
+  "construction_plan": [
+    {
+      "file": "src/trader/marketdata/__init__.py",
+      "scope": "Existing _complete_native_paper_read_origins/_paper_read_parent_current earlier root only",
+      "change": "Load actual own-package state synchronously inside existing defining parent completion before that import can return to a consumer, retaining original State module/namespace, MarketViewImpl/MarketStateStore and selected direct DATA class layouts, actual selected method Fn7 plus immutable kwitems/direct consumed aliases. Put this fixed metadata directly in existing closed context tuple; no new registry/table nominations/public issuer/getter/operation. Existing four origin operation names/signatures, five helper names, origin record shape11 and downstream ABI remain unchanged. Parent current validates defining state class/alias identities BEFORE vars/getters and full metadata before any callback.",
+      "why_parent": "A state-local exported alias+matching snapshot first accepted by later session could be replaced before session/consumer import. Python own-package parent completion is earlier than an external state import return; parent-owned closure holds the original identities. This avoids modifying state.py or adding a third owner/registration API.",
+      "import_qualification": "AST read: state imports own health+loopmon; health imports feeds; no session/universe/parent-origin invocation identified in those direct paths. Own-package eager-definition import only, no jobs/Clock/HTTP reads; affected cold import architecture remains qualification debt for Root."
+    },
+    {
+      "file": "src/trader/marketdata/session.py",
+      "scope": "Existing _complete_native_paper_hub_reads/current/require plus only finite data checks",
+      "change": "Enroll actual MarketHub.view fget full7+kwitems at its defining completion, join imported State aliases against earlier parent origin before metadata lookup, and validate actual Hub view receiver class/native storage/same store+Clock/original configured verdict age/no own symbol/verdict shadows before consumer delegation. Keep all original view/symbol/verdict/store algorithms/publicAPIs unchanged. Existing _CONTRACT_SOURCE_CONTEXT_ROLE\u2192Hub require\u2192parent current rejects donated state before any consumer vars/lookup. No new consumer role getter needed.",
+      "direct_consumed_roles": [
+        "MarketViewImpl.symbol",
+        "MarketViewImpl.verdict",
+        "MarketStateStore.snapshot",
+        "MarketStateStore.record",
+        "MarketStateStore.stored_verdict",
+        "selected constructor/default/lookup metadata for configured view age and _PublishedQuality read",
+        "exact owned fallback helpers aggregate_symbol/excluded_verdict plus their directly consumed aliases/classes/properties; actual Clock callback custody reused from genuine stats Source path, no secondgetter/read"
+      ],
+      "data_container_checks": "Before delegated native dict.get, reject proxy/subclass container donors via exact original storage/type for actual records/snapshots/currentquality.verdicts; legitimate changing DATA values remain free. No strong issuedView/history/physicaldebt registry."
+    },
+    {
+      "file": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "scope": "Extend existing actual Hub control file only after repairedbase cfa isphysical; preserve all86cases and15repair",
+      "controls": "Original producer loaded before consumer firstcapture/import, actual viewfget/symbol/verdict Code donations and classalias hostile metaclass beforeconsumer vars, donor0+healthy restoration; original sameView symbol/verdict return identities/values, genuine staticmetadata once and normal TTL/fallback behavior unchanged. Cold import order may use isolated Linux test subprocess authored but never run onWindows. Use earlier root guard subject, not a fabricated Source or approvedmodel/financial grant."
+    }
+  ],
+  "consumer6_coordination": "Defer class/getter method capture from module completion until original Source context succeeds at actual source read, then select/use checked original refs; no vars on a candidate class/metaclass before this boundary. Existing context/read/check APIs remain. Owner recovery_source alone edits consumer6.",
+  "forbidden": [
+    "No new publicMarketView/Source/Root API or permission/financialREADY",
+    "No newregistry/owner/recorder/late matchingtable/caller suppliedchecker",
+    "No state/health body/classmath/TTL/age/clock readcount change",
+    "No IOrefresh/deadline/retry/cachegrant/other producer repair",
+    "No consumer6/R16 source edits, Windowsproductimports/tests/runtime/Git/router/APIcalls"
+  ],
+  "runtime": "UNRUN",
+  "source_authoring": "HOLD_UNTIL_ROOT_LITERAL_CLAIM_AND_RELEASE_AFTER_ACTUAL_RED15_PRIORITY",
+  "remaining_query_debt": "Actual e3 ONEQUERY0b167 firstUNIT staleMarket/calc/liquidityunknown then fundingage secondPLAIN remains OPEN; this source origin counterpart does not repair or relabel those outcomes."
+}

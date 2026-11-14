@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p6-version-regex-failed1-a",
+ "label": "DIAG-P6-VERSION-REGEX-FAILED1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-VERSION-REGEX-FAILED1-A",
+  "--",
+  "tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]"
+ ],
+ "before": {
+  "utc": "2026-11-14T04:52:19Z",
+  "head": "630893b1af1e4d9ecbb06c9d4fb40cf43fc5abc4",
+  "tree": "83fad4352f395bc5391ca38bdf88c8a558f50f59",
+  "status_porcelain": [],
+  "tracked_files": 2546,
+  "tracked_index_sha256": "e38249c70c482d4d1d3c613d87d207041e2c3cf944d139b14fe2a53e3854241e"
+ },
+ "after": {
+  "utc": "2026-11-14T04:52:51Z",
+  "head": "630893b1af1e4d9ecbb06c9d4fb40cf43fc5abc4",
+  "tree": "83fad4352f395bc5391ca38bdf88c8a558f50f59",
+  "status_porcelain": [],
+  "tracked_files": 2546,
+  "tracked_index_sha256": "e38249c70c482d4d1d3c613d87d207041e2c3cf944d139b14fe2a53e3854241e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-VERSION-REGEX-FAILED1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

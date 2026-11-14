@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_http_disable.py::test_paired_disable_uses_original_device_human_journal_and_current_noop tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+...                                                                      [100%]
+3 passed in 14.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T04:40:38.312910+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 229072, "steps": {"snapshot": {"exit": 0, "seconds": 25.8, "tail": "{\"files\": 2544, \"directories\": 204, \"skipped\": 0}", "files": 2544, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 16.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-DISABLE-COMPOSED3-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 40c2c7a96 DIAG-P6-DISABLE-COMPOSED3-A (DIAGNOSTIC, not qualifying)

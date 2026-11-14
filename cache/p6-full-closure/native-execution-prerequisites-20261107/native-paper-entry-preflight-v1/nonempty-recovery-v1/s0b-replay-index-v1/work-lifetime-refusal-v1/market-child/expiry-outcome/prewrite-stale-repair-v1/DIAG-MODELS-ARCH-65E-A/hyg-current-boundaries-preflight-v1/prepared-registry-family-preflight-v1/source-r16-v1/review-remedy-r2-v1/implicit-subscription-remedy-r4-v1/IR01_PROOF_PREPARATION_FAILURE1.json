@@ -1,0 +1,8 @@
+{
+  "status": "PROOF_REFUSED_NO_READINESS",
+  "exit_code": 1,
+  "actual_failed_assertion": "whole Native AST inverse",
+  "cause": "Proof inverse removed MethodType import globally; Native already had MethodType before this delta. Correct inverse must remove only genuinely new imports in prepared source/test, not delete an original Native import. No source changed by proof.",
+  "proof_sha256": "235e7684a06b45a470c01a431acbc3b8a446ff5b177de91aecd0c1094a268ec1",
+  "runtime": "UNRUN"
+}

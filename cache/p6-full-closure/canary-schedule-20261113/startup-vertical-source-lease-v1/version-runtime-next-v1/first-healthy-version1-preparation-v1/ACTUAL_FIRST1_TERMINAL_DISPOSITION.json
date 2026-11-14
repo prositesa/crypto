@@ -1,0 +1,38 @@
+{
+  "utc": "2026-11-14T04:11:58.537805+00:00",
+  "status": "ACTUAL_FIRST_HEALTHY1_PASS_CLEAN_ONLY",
+  "actual_result_sha256": "6f476fa4fedefe1f1b4e6417396e407576fd0f1c648f620d7454b710f5c699bb",
+  "head": "3d0c2fac8a08bac672aa61fac272b682c0cc98ac",
+  "tree": "a31efabcfef25aa4d1dee13fd8d528a3b6ce0c7d",
+  "count": 2546,
+  "outcomes": {
+    "passed": 1
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "deselected": 0,
+  "failures": [],
+  "skips": {},
+  "actual_pytest_seconds": 6.52,
+  "actual_step_seconds": 8.7,
+  "owned_label_absence": {
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P6-VERSION-HEALTHY1-A",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "all_public_RAW_and_Git_metadata_before_after_exact": true,
+  "receipt_sha256": "c6b950501c7ff8599690207ff7ab37acee3621836cda5765cfbab5572fd31828",
+  "raw_pytest_sha256": "7a145ba008aec17ad778f9033cca3a4e043d04993f24c99e10c929b96bece028",
+  "summary_sha256": "e551525ad30b9360fcae79f4d85d6055de9a46b219c9bc195e1be4bc492b0c3b",
+  "first1_only": "1PASS+153NEW_UNRUN",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING_NOT_FULL154_OR_PHASE6",
+  "installed_reader8_native_cohort_release": "STOP_UNQUALIFIED"
+}

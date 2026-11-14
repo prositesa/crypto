@@ -58,7 +58,7 @@ from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service import paper_financial_source, paper_service
+from trader.sys.service import paper_financial_source, paper_service, runtime_inputs
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
 from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -294,6 +294,18 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         market = service.market_runtime
                         assert market is not None
                         assert market.clock is rig.clock
+                        quotes = service.quote_inputs
+                        assert quotes is not None
+                        assert type(quotes) is runtime_inputs.NativeMarketQuotes
+                        assert quotes._source is market.native_source
+                        assert quotes._hub is market.hub
+                        assert quotes._repository is repository
+                        assert quotes._clock is rig.clock
+                        assert quotes._cache == {}
+                        assert quotes._pending == {}
+                        # DATA construction grants no market read, account or readiness.
+                        assert quotes.quote(BTC) is None
+                        assert quotes._cache == {}
                         # Consumer must perform its original listing/watch order.
                         assert not market.hub.running
                         census = await paper.owner.run(
@@ -311,6 +323,9 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         with _original_starts(retirement, closing=True):
                             await service.close()
                     assert runtime._job.physical_reaped
+                    assert quotes._closed
+                    assert quotes._cache == {}
+                    assert quotes._pending == {}
                     # Borrowed graph remains in its original owner's lifetime.
                     assert _original_paper_funding_transport_state(transport) == (rig.clock, False)
                     assert source._hub is not None

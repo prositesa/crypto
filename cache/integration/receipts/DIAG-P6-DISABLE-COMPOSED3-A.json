@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-disable-composed3-20261114",
+ "label": "DIAG-P6-DISABLE-COMPOSED3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-DISABLE-COMPOSED3-A",
+  "--",
+  "tests/unit/dash/test_http_disable.py::test_paired_disable_uses_original_device_human_journal_and_current_noop",
+  "tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans",
+  "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+ ],
+ "before": {
+  "utc": "2026-11-14T04:40:24Z",
+  "head": "40c2c7a9603bd53464fc326a04c95eb7ef75c19b",
+  "tree": "c4929b8191bc1f2862ea25edf59299b60b1698ec",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "855918fe932f1204bfaa04211b43ea0646f1798bb89c498893f76ebd79862429"
+ },
+ "after": {
+  "utc": "2026-11-14T04:41:23Z",
+  "head": "40c2c7a9603bd53464fc326a04c95eb7ef75c19b",
+  "tree": "c4929b8191bc1f2862ea25edf59299b60b1698ec",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "855918fe932f1204bfaa04211b43ea0646f1798bb89c498893f76ebd79862429"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-DISABLE-COMPOSED3-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

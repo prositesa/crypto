@@ -1,0 +1,79 @@
+{
+  "status": "RED",
+  "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+  "sha256": "fe2f8545b9eefd20240b89e5e6aa9a44f96937e6f3b4706f8500aed167349cee",
+  "messages": [
+    {
+      "cell": null,
+      "code": "B010",
+      "end_location": {
+        "column": 66,
+        "row": 1040
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\risk\\test_native_paper_prepared_entry.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "original_carrier.__self__ = ()",
+            "end_location": {
+              "column": 66,
+              "row": 1040
+            },
+            "location": {
+              "column": 25,
+              "row": 1040
+            }
+          }
+        ],
+        "message": "Replace `setattr` with assignment"
+      },
+      "location": {
+        "column": 25,
+        "row": 1040
+      },
+      "message": "Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.",
+      "name": "set-attr-with-constant",
+      "noqa_row": 1040,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/set-attr-with-constant"
+    },
+    {
+      "cell": null,
+      "code": "B010",
+      "end_location": {
+        "column": 93,
+        "row": 1042
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\risk\\test_native_paper_prepared_entry.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "original_carrier.__func__ = _prepared_verifier_code_donor",
+            "end_location": {
+              "column": 93,
+              "row": 1042
+            },
+            "location": {
+              "column": 25,
+              "row": 1042
+            }
+          }
+        ],
+        "message": "Replace `setattr` with assignment"
+      },
+      "location": {
+        "column": 25,
+        "row": 1042
+      },
+      "message": "Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.",
+      "name": "set-attr-with-constant",
+      "noqa_row": 1042,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/set-attr-with-constant"
+    }
+  ],
+  "runtime": "UNRUN_PENDING_LINUX",
+  "mypy": "UNRUN_SOURCE_REPAIR_WIP"
+}

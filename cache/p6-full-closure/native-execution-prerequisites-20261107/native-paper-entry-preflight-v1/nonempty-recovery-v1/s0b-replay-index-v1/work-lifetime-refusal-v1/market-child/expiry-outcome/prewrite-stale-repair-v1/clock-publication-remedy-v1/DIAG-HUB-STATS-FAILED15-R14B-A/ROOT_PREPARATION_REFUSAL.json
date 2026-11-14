@@ -1,0 +1,43 @@
+{
+  "utc": "2026-11-14T04:18:00.467635+00:00",
+  "status": "AST_PARAMETER_SELECTOR_PREPARATION_FAILURE_NO_PYTEST",
+  "wrapper_sha256": "9b3358b70121f3bf6cacc4776fe7cafb74674f462106325b74896037b2ec1254",
+  "failure": "Original exact15 selectors include11 Clock mode IDs, while wrapper specialhandling only supported2 supplier operation IDs; assert at95 before START/process/canonicalreceipt/testdispatch",
+  "test_source_unchanged": "cfa4990df3fc6636b16a9ba0bfb191ee28b80b3ea4236fb86211662cb0cea4ad",
+  "pytest_started": false,
+  "product_tests_run": 0,
+  "correction": "Three Clock functions each had every parameter fail; select wholefunctions only after exact frozenmodeAST expansions prove precisely same15 failedcaseIDs. Keep2 supplier-only IDs so2 already-passed monotonic cases stayexcluded. No wrapper/test/product/guard/PG changes.",
+  "grouped_selector_sha256": "4306184355fb354357ddabca620958494c361aee49515e0d7b2bd23bef6857e8",
+  "expansion_equals_original_failed15": true,
+  "selected_count": 7,
+  "expanded_literal_cases": 15,
+  "clock_AST_proof": {
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http": {
+      "modes": [
+        "slots",
+        "property_method",
+        "property_function",
+        "property_functor_method"
+      ],
+      "decorator_AST_sha256": "e4c49194262b1ade81a224bab49d27dd5ddf56519627b397393a49aca23f2115"
+    },
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use": {
+      "modes": [
+        "slots",
+        "property_method",
+        "property_function",
+        "property_functor_method"
+      ],
+      "decorator_AST_sha256": "e4c49194262b1ade81a224bab49d27dd5ddf56519627b397393a49aca23f2115"
+    },
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch": {
+      "modes": [
+        "property_method",
+        "property_function",
+        "property_functor_method"
+      ],
+      "decorator_AST_sha256": "5b65a2acfb2b7a60d94a203029f8e36dfdc248eac7ce6fecbe006f6e6428419f"
+    }
+  },
+  "next_label": "DIAG-HUB-STATS-FAILED15-R14C-A"
+}

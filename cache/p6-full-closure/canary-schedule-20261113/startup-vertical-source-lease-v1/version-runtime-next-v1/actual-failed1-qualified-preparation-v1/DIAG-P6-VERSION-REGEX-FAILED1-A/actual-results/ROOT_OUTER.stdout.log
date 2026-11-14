@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations[row-measured_mono_ns-1001]
+.                                                                        [100%]
+1 passed in 0.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T04:52:22.648480+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81404, "steps": {"snapshot": {"exit": 0, "seconds": 23.5, "tail": "{\"files\": 2547, \"directories\": 204, \"skipped\": 0}", "files": 2547, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-VERSION-REGEX-FAILED1-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 630893b1a DIAG-P6-VERSION-REGEX-FAILED1-A (DIAGNOSTIC, not qualifying)

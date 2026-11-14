@@ -1,0 +1,61 @@
+{
+  "status": "FROZEN_CACHE_SOURCE_CONTROLS_PRETYPE_UNQUALIFIED_ORIGIN_OPEN",
+  "owner": "/root/recovery_source under Root c068 lease",
+  "at": "2026-11-14T04:03:01.684121+00:00",
+  "claim_sha256": "c0682a73552d382f3553c0231a08ce241e7ba639bd5449946be2934ae4cb8447",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "candidate_schema": "delivery-pretype-s1/<logical6>",
+  "delivery": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\delivery-pretype-s1",
+  "files": {
+    "src/trader/risk/inputs.py": {
+      "before_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "candidate_sha256": "dfbf0406eb9778bf44edeee7a83fcc75d822034659c7bda3c1675b991ac97a52"
+    },
+    "src/trader/sys/service/runtime_inputs.py": {
+      "before_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "candidate_sha256": "dd987d488aea405ba6a9f52d30585ac63a0763b069e99937cbc69e137157e9a5"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "before_sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "candidate_sha256": "debcdac8dea9921179078cc985c08eb2226ed0364fc6eebd2b671bce0a24fdd7"
+    },
+    "tests/unit/risk/test_collector.py": {
+      "before_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+      "candidate_sha256": "df1644aa1df0fc06947a57215208ab69973c4cc10b6da6e7479ba0dd22ed5bbd"
+    },
+    "tests/unit/service/test_runtime_inputs.py": {
+      "before_sha256": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+      "candidate_sha256": "6649a1a23ac429f998af6345f16e25cec64d9398e2a088b4aaa5927574eb9721"
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "before_sha256": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4",
+      "candidate_sha256": "0378b6e33bd6f2d595c6c87b4a430f6f8ec37d00d2654dc6b18e0db0005146d4"
+    }
+  },
+  "artifact_sha256": {
+    "SOURCE_CONTROLS_STATIC17.json": "e915962914f93c1ca5f861b1dca3ab8e53d3055407cf121b85eaff3a1521f1e0",
+    "BODY_AND_SCOPE_PROOF_FINAL.json": "6c0e2d4b25ffc478e12d5e564f6bece20e9fbe4f61a99e2818530186f48e33da",
+    "BODY_PROOF_COMMAND_RESULT_FINAL.json": "ac9bb19d81fd4d7873c4f2cd6a8e2e2d3fd8027538fd7b62ce864e0cfb597041",
+    "WHOLE_RAW_INVERSE_FINAL.json": "ce7a1997824fb516a5eca1ba4cf2e3fe5d8ffcf914552b1e86f13f7f8f8c8d00",
+    "CONSUMER6_PRETYPE.patch": "6437d396c29de125625754fd3dd0f92207c4906ad74e4143d1e67362a1a6a6f3",
+    "UNIT_AND_TIME_CONTRACT.json": "e6ebba2af447b8fffff096edc92ca3427a93a65a28309fd3e8724dade11c11e2",
+    "ROOT_FACTORY_OWNERSHIP_DISPOSITION.json": "db09601d455a7c2cc5bdaa17219bb65646832da88ba03f5f3c63d8b74831f71a",
+    "INFLIGHT_TASK_LIFETIME.json": "fd6a14a6b5348794d683a2904912899bd21ffec0722dd6bfbf0384a31a8a0f73",
+    "RETIREMENT_CURRENTNESS_BOUNDARY.json": "cfb170955a5baa23c966711bd5eb5a8959f8863deb1ec340786a57849bf58fef",
+    "prove_consumer6_source.py": "cd7fa0c67efb114b29f5d3e80903fcabd466b60fe6e214401ade459d1f72fd21"
+  },
+  "literal_constructor_signatures": {
+    "RiskCollector": "self, repository: NativeRiskRepository, *, venues: Mapping[VenueId, VenueSources], operating: OperatingReader, clock: DecisionClock, terms: PolicyTerms, offline_limits: RiskLimitSet, guards: GuardSources | None=None, stage_a: Callable[[TradeIntent], NativeStageA] | None=None, outcomes: OutcomeReader | None=None, authorization: LiveAuthorizationSource | None=None, book_stage_a: Callable[[RiskBook], NativeStageA] | None=None, aggregate: AggregatePolicy | None=None, aggregate_facts: AggregateFactsReader | None=None, settlement: SettlementReader | None=None, native_paper: NativePaperReader | None=None, operating_guard: Callable[[OperatingReader], None] | None=None, quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None=None",
+    "RuntimeInputs": "self, settings: Settings, store: ExecutionStoreRuntime, bundle: DurableBinanceClockBundle, source: BinanceMarketSource, hub: MarketHub, *, configuration: NativeRuntimeConfiguration | None=None, registry_metadata: Mapping[VenueId, RegistryInput] | None=None, registry: VenueRegistry | None=None, venues: Mapping[VenueId, VenueSources] | None=None, guards: GuardSources | None=None, operating: OperatingReader | None=None, authorization: LiveAuthorizationSource | None=None, startup: VenueStart | None=None",
+    "NativePaperService": "self, settings: Settings, store: ExecutionStoreRuntime, *, public_source: BinanceMarketSource, public_parts: BinanceNativeClockParts, wiring: BinanceMarketWiring, keys: tuple[InstrumentKey, ...]"
+  },
+  "review_acceptance_debt": {
+    "early_rooted_view_callback_provenance": "OPEN_ASSIGNED_PRODUCER_OWNER_NO_LATE_SNAPSHOT_GRANT",
+    "genuine_nativePAPER_RiskCollector_production_factory": "ROOT_OWNED_OPEN_DIFFERENT_FROM_LEGACY_DURABLE_RUNTIME",
+    "independent_integrated_review": "OPEN",
+    "mypy": "UNRUN_ROOT_HOLD",
+    "runtime_all_new_and_affected": "UNRUN",
+    "phase5": "OPEN"
+  },
+  "limits": "No W/Git/runtime/API/router/financial authority changes; all original financial/root/age/horizon/deadline/reduction branches preserved. Snapshot as-reported closeTime, raw quoteasset units, actual receipt bracket, no parity/FX/trade-event/restamp/READY from DATA."
+}

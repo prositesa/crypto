@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-VERSION-HEALTHY1-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-14T04:09:53.147691+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 188592,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.1,
+   "tail": "{\"files\": 2547, \"directories\": 204, \"skipped\": 0}",
+   "files": 2547,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 8.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

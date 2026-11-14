@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-HUB-STATS-FAILED15-R14C-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-14T04:19:25.725656+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 269396,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.3,
+   "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}",
+   "files": 2591,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 189.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

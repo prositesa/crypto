@@ -29,7 +29,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow
 from fractions import Fraction
-from types import MappingProxyType
+from types import FunctionType, MappingProxyType, MethodType
 from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.risk.market_source import OwnedMarketController, _market_blocked
@@ -1534,7 +1534,40 @@ class RiskCollector:
         )
         self._operating = operating
         self._operating_guard = operating_guard
-        self._quote_refresh = quote_refresh
+        self._quote_refresh = self._quote_refresh_original = quote_refresh
+        refresh_function = (
+            quote_refresh.__func__ if type(quote_refresh) is MethodType else quote_refresh
+        )
+        if refresh_function is not None and type(refresh_function) is not FunctionType:
+            raise TypeError("quote refresh requires its original async function")
+        quote_function = (
+            None
+            if type(quote_refresh) is not MethodType
+            else vars(type(quote_refresh.__self__)).get("quote")
+        )
+        if quote_function is not None and type(quote_function) is not FunctionType:
+            raise TypeError("quote refresh requires its original quote function")
+        self._quote_refresh_roles = tuple(
+            (
+                fn,
+                fn.__code__,
+                fn.__globals__,
+                fn.__closure__,
+                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                fn.__defaults__,
+                fn.__kwdefaults__,
+            )
+            for fn in (
+                *(value for value in (refresh_function, quote_function) if value is not None),
+                *(
+                    cell.cell_contents
+                    for value in (refresh_function, quote_function)
+                    if value is not None
+                    for cell in value.__closure__ or ()
+                    if type(cell.cell_contents) is FunctionType
+                ),
+            )
+        )
         self._clock = clock
         self._terms = terms
         self._offline = offline_limits
@@ -2061,10 +2094,35 @@ class RiskCollector:
             and _of_key(funding, FundingSample, key),
             "a port answered another instrument",
         )
-        if self._quote_refresh is not None:
-            # The synchronous quote sees only a completed original public read.
-            # The INV-20 reduction branch returns before this market path.
-            await self._quote_refresh(key)
+        refresh = self._quote_refresh
+        if refresh is not None:
+            # Check the retained refresh and native quote callback before
+            # lookup and again after the actual asynchronous borrow completes.
+            for completed in (False, True):
+                if self._quote_refresh is not self._quote_refresh_original or any(
+                    fn.__code__ is not code
+                    or fn.__globals__ is not home
+                    or fn.__closure__ is not cells
+                    or len(fn.__closure__ or ()) != len(values)
+                    or any(
+                        cell.cell_contents is not value
+                        for cell, value in zip(fn.__closure__ or (), values, strict=True)
+                    )
+                    or fn.__defaults__ is not defaults
+                    or fn.__kwdefaults__ is not keywords
+                    for (
+                        fn,
+                        code,
+                        home,
+                        cells,
+                        values,
+                        defaults,
+                        keywords,
+                    ) in self._quote_refresh_roles
+                ):
+                    raise CollectorUnavailable("NATIVE_QUOTE_CALLBACK_CHANGED")
+                if not completed:
+                    await refresh(key)
         quote = sources.quotes.quote(key)
         if quote is None:
             return spec, tables, fees, None, funding  # no verdict: the market is unknown

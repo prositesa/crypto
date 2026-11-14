@@ -1,0 +1,7 @@
+{
+  "before": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+  "after": "8b6babae716f35117bf82c4f05daf8538b0cb7570f2408e26c5d60bcf984e17f",
+  "replace_exact_new_fragment": "    with pytest.raises(\n        ValueError,\n        match=(\n            \"historical observation publication relation differs\"\n            if (section, field, value) == (\"row\", \"measured_mono_ns\", 1001)\n            else \"installation\"\n        ),\n    ):\n",
+  "with_exact_old_fragment": "    with pytest.raises(ValueError, match=\"installation\"):\n",
+  "verified_wholebyte_inverse": true
+}

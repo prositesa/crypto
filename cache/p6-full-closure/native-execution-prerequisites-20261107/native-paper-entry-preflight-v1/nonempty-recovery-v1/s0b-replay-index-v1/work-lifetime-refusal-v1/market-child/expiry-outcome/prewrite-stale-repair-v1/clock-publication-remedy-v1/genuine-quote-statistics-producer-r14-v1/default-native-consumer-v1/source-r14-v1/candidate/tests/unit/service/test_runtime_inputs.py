@@ -4,14 +4,22 @@ The seed is a declared fixture, never account/slot/Guard or exchange authority.
 """
 
 import asyncio
+import inspect
+import threading
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
+from copy import copy
 from dataclasses import replace
 from decimal import Decimal
+from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.fake_exchange import json_reply
 from tests.unit.binance_read.scripted import ScriptedTransport
 from tests.unit.ctl.market_source_support import native_world
 from tests.unit.execution import test_plan as plan_data
@@ -28,6 +36,7 @@ from trader.admin.ctl.market_source import build_binance_market_source
 from trader.execution.intake import OccupiedInstruments
 from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
+from trader.risk.inputs import RiskCollector
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
@@ -37,14 +46,16 @@ from trader.sys.service.execution_bootstrap import restore_durable_binance_clock
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import (
     NativeBinanceProjection,
+    NativeQuoteInputs,
     RuntimeInputs,
     RuntimeInputsUnavailableError,
+    _native_market_quotes,
     _native_projection_segment,
     _origin_json,
 )
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.clock import ManualClock, SystemClock
+from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, Position, PositionSide
 from trader_domain.exec_plan import PlanFacts
@@ -54,7 +65,7 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import ConfigKind, VenueBalance, VenuePosition, VenueResult
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import InstrumentKey, VenueId
 
 
 def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows(
@@ -405,3 +416,300 @@ def test_native_projection_bridge_refuses_unbound_pass_and_foreign_result(tmp_pa
 
         asyncio.run(scenario())
         assert current.durable.repository.financial_snapshot() == before
+
+
+if TYPE_CHECKING:
+    from tests.unit.binance_read.fake_exchange import Recorded, Reply
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from tests.unit.service.test_native_paper_order_records import (
+        _ControlledManualChain,
+        _NativeHubReads,
+    )
+
+
+@pytest.fixture
+def native_quote_initial_inputs(tmp_path: Path) -> Iterator["InitialInputs"]:
+    """Use the original synchronous real Core fixture after module collection."""
+    original = import_module("tests.unit.service.test_native_paper_initial_state")
+    yield from inspect.unwrap(original.initial_inputs)(tmp_path)
+
+
+@asynccontextmanager
+async def _native_quote_case(
+    initial: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[tuple["_ControlledManualChain", "_NativeHubReads", NativeQuoteInputs]]:
+    """Use real producers to build the production cache, never the fixture quote adapter."""
+    producer = import_module("tests.unit.marketdata.test_hub_quote_statistics_24h")
+    async with producer._actual_statistics(initial, monkeypatch) as (original, reads):
+        case = original.active.case
+        quotes = _native_market_quotes(reads.statistics_source, reads.hub, case.owner, case.clock)
+        try:
+            yield original, reads, quotes
+        finally:
+            await quotes.quiesce()
+
+
+def test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication(
+    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real Source/Hub read -> production cache -> original collector, no approval claim."""
+
+    async def scenario() -> None:
+        actor = import_module("tests.unit.service.test_native_paper_order_records")
+        state = import_module("tests.unit.service.test_native_paper_initial_state")
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            reads,
+            quotes,
+        ):
+            case, key = original.active.case, original.intent.instrument_key
+            original_collector = original.risk._source
+            assert isinstance(original_collector, RiskCollector)
+            before = await state.physical_census(case)
+            financial = case.owner.financial_snapshot()
+            ports = dict(original_collector._venues)
+            ports[VenueId.BINANCE] = replace(ports[VenueId.BINANCE], quotes=quotes)
+            collector = RiskCollector(
+                case.owner,
+                venues=ports,
+                operating=original_collector._operating,
+                clock=original_collector._clock,
+                terms=original_collector._terms,
+                offline_limits=original_collector._offline,
+                guards=original_collector._guards,
+                stage_a=original_collector._stage_a,
+                book_stage_a=original_collector._book_stage_a,
+                outcomes=original_collector._outcomes,
+                authorization=original_collector._authorization,
+                operating_guard=original_collector._operating_guard,
+                quote_refresh=quotes.refresh,
+            )
+            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                facts = await collector._instrument(key)
+            market = facts[3]
+            assert market is not None
+            reading = quotes._cache[key.symbol]
+            reads.statistics_source._validate_quote_statistics_24h_read(reading)
+            statistics = reading.observation.statistics
+            assert market.liquidity.volume is not None
+            assert market.liquidity.volume.quote_volume_24h == statistics.quote_volume
+            assert market.liquidity.volume.as_of_utc_ns == statistics.close_ms * NS_PER_MS
+            assert market.last_price == statistics.last_price
+            assert market.last_price_as_of_utc_ns == statistics.close_ms * NS_PER_MS
+            # Raw quote units, never USDT/USD parity or an invented last-trade timestamp.
+            assert facts[0] is not None
+            assert facts[0].quote_asset == reads.hub.view.symbol(key.symbol).record.quote_asset
+            assert not case.owner._works
+            assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
+            assert case.owner.financial_snapshot() == financial
+            assert await state.physical_census(case) == before
+
+    asyncio.run(scenario())
+
+
+def test_native_cache_refuses_copied_same_hub_and_original_source_callback_donor_before_call(
+    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Malformed cached DATA and donated callback cannot replace original Hub issuance."""
+
+    async def scenario() -> None:
+        actor = import_module("tests.unit.service.test_native_paper_order_records")
+        source_module = import_module("trader.admin.ctl.market_source")
+        errors = import_module("trader.risk.memory_store")
+        ports = import_module("trader_domain.market_ports")
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            reads,
+            quotes,
+        ):
+            key = original.intent.instrument_key
+            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                await quotes.refresh(key)
+            genuine = quotes._cache[key.symbol]
+            assert quotes.quote(key) is not None
+            quotes._cache[key.symbol] = copy(genuine)
+            try:
+                with pytest.raises(ports.MarketRestError):
+                    quotes.quote(key)
+            finally:
+                quotes._cache[key.symbol] = genuine
+            calls: list[object] = []
+
+            def donor(*args: object) -> None:
+                calls.extend(args)
+                raise AssertionError("donated Source validator must not run")
+
+            with monkeypatch.context() as change:
+                change.setattr(
+                    source_module.BinanceMarketSource, "_validate_quote_statistics_24h_read", donor
+                )
+                with pytest.raises((RuntimeInputsUnavailableError, errors.InvalidCommit)):
+                    quotes.quote(key)
+                assert calls == []
+            reads.statistics_source._validate_quote_statistics_24h_read(genuine)
+            assert quotes.quote(key) is not None
+
+    asyncio.run(scenario())
+
+
+def test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh(
+    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        hubs = import_module("tests.unit.marketdata.hubrig")
+        actor = import_module("tests.unit.service.test_native_paper_order_records")
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            reads,
+            quotes,
+        ):
+            foreign = hubs.make_hub()
+            with pytest.raises(RuntimeInputsUnavailableError, match="NATIVE_QUOTES_OWNER_CHANGED"):
+                _native_market_quotes(
+                    reads.statistics_source,
+                    foreign.hub,
+                    original.active.case.owner,
+                    original.active.case.clock,
+                )
+            before = dict(quotes._cache)
+            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                await quotes.refresh(InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP"))
+            assert quotes._cache == before
+            assert quotes.quote(InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")) is None
+
+    asyncio.run(scenario())
+
+
+@contextmanager
+def _native_statistics_reply(
+    initial: "InitialInputs",
+    *,
+    close_ms: int | None = None,
+    entered: threading.Event | None = None,
+    release: threading.Event | None = None,
+    missing: bool = False,
+) -> Iterator[None]:
+    """Change only the declared external peer, preserving the actual HTTP/Hub producer."""
+    rig = initial[0]
+    path = "/fapi/v1/ticker/24hr"
+    previous = rig.futures.routes.get(path)
+
+    def reply(message: "Recorded") -> "Reply":
+        assert message.method == "GET"
+        assert message.query == {"symbol": "BTCUSDT"}
+        if entered is not None:
+            entered.set()
+        if release is not None:
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        at = rig.futures.server_time_ms() if close_ms is None else close_ms
+        payload = {
+            "symbol": "BTCUSDT",
+            "quoteVolume": "1192032000",
+            "lastPrice": "82750",
+            "openTime": at - 86400000,
+            "closeTime": at,
+        }
+        if missing:
+            del payload["quoteVolume"]
+        return json_reply(payload)
+
+    rig.futures.route(path, reply)
+    try:
+        yield
+    finally:
+        if previous is None:
+            rig.futures.routes.pop(path, None)
+        else:
+            rig.futures.routes[path] = previous
+
+
+def test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp(
+    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stale DATA keeps its actual time for original risk ages; future DATA is unavailable."""
+
+    async def scenario() -> None:
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            _reads,
+            quotes,
+        ):
+            key = original.intent.instrument_key
+            old = native_quote_initial_inputs[0].futures.server_time_ms() - 86_400_000
+            with _native_statistics_reply(native_quote_initial_inputs, close_ms=old):
+                await quotes.refresh(key)
+            quote = quotes.quote(key)
+            assert quote is not None
+            assert quote.volume is not None
+            assert quote.volume.as_of_utc_ns == old * NS_PER_MS
+            assert quote.last_price_as_of_utc_ns == old * NS_PER_MS
+            future = native_quote_initial_inputs[0].futures.server_time_ms() + 86_400_000
+            with _native_statistics_reply(native_quote_initial_inputs, close_ms=future):
+                await quotes.refresh(key)
+            assert quotes.quote(key) is None
+
+    asyncio.run(scenario())
+
+
+def test_cancelled_native_refresh_evicts_previous_cache_and_retires_actual_borrow(
+    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        actor = import_module("tests.unit.service.test_native_paper_order_records")
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            _reads,
+            quotes,
+        ):
+            key = original.intent.instrument_key
+            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                await quotes.refresh(key)
+            assert quotes.quote(key) is not None
+            entered, release = threading.Event(), threading.Event()
+            with _native_statistics_reply(
+                native_quote_initial_inputs, entered=entered, release=release
+            ):
+                task = asyncio.create_task(quotes.refresh(key))
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    task.cancel("actual native quote cancellation")
+                    with pytest.raises(asyncio.CancelledError) as caught:
+                        await task
+                    assert caught.value.args == ("actual native quote cancellation",)
+                finally:
+                    release.set()
+                    if not task.done():
+                        task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+            assert quotes._cache == {}
+            assert quotes._pending == {}
+            assert quotes.quote(key) is None
+
+    asyncio.run(scenario())
+
+
+def test_missing_actual_statistics_evicts_prior_read_without_favorable_fallback(
+    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        ports = import_module("trader_domain.market_ports")
+        actor = import_module("tests.unit.service.test_native_paper_order_records")
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            _reads,
+            quotes,
+        ):
+            key = original.intent.instrument_key
+            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                await quotes.refresh(key)
+            assert quotes.quote(key) is not None
+            with (
+                _native_statistics_reply(native_quote_initial_inputs, missing=True),
+                pytest.raises(ports.MarketRestError),
+            ):
+                await quotes.refresh(key)
+            assert quotes._cache == {}
+            assert quotes._pending == {}
+            assert quotes.quote(key) is None
+
+    asyncio.run(scenario())

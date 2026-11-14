@@ -1,0 +1,83 @@
+[
+  {
+    "cell": null,
+    "code": "TC004",
+    "end_location": {
+      "column": 51,
+      "row": 122
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from trader_domain.venues import InstrumentKey\n",
+          "end_location": {
+            "column": 1,
+            "row": 111
+          },
+          "location": {
+            "column": 1,
+            "row": 111
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 123
+          },
+          "location": {
+            "column": 1,
+            "row": 122
+          }
+        }
+      ],
+      "message": "Move out of type-checking block"
+    },
+    "location": {
+      "column": 38,
+      "row": 122
+    },
+    "message": "Move import `trader_domain.venues.InstrumentKey` out of type-checking block. Import is used for more than type hinting.",
+    "name": "runtime-import-in-type-checking-block",
+    "noqa_row": 122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/runtime-import-in-type-checking-block"
+  },
+  {
+    "cell": null,
+    "code": "F811",
+    "end_location": {
+      "column": 51,
+      "row": 122
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 123
+          },
+          "location": {
+            "column": 1,
+            "row": 122
+          }
+        }
+      ],
+      "message": "Remove definition: `InstrumentKey`"
+    },
+    "location": {
+      "column": 38,
+      "row": 122
+    },
+    "message": "Redefinition of unused `InstrumentKey` from line 110: `InstrumentKey` redefined here",
+    "name": "redefined-while-unused",
+    "noqa_row": 122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+  }
+]

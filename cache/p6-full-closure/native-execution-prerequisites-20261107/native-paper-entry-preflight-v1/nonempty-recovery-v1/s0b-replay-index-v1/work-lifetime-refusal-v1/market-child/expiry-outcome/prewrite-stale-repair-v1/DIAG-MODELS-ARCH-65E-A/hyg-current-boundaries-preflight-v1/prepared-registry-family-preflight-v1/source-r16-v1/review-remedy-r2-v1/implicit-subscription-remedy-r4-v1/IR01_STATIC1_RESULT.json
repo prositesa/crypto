@@ -1,0 +1,115 @@
+{
+  "status": "RED",
+  "results": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "sha256": "9304244d8e0327040a2223aadf979a47a3a5bb1b93cb16aef40cc59ba2f9ebdd",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/paper_prepared.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "de88943090581c42e2f34b9ccc211cac45b7569d1bcb78d113fdca2eaeb9553d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "format_bytes_equal": false
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/paper_prepared.py",
+            "-"
+          ],
+          "exit_code": 1,
+          "stdout_sha256": "63ef32e01963322e8bd9aaa3cd7b7d0017a247eab0964ad55e8490f3b72d03c2",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "format_bytes_equal": null
+        }
+      ]
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "sha256": "a7177d2811ba321c5efd7b28a787da37d921f92d8c0cbe3a4634181a6ce9d727",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/native_paper.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "a7177d2811ba321c5efd7b28a787da37d921f92d8c0cbe3a4634181a6ce9d727",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "format_bytes_equal": true
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/native_paper.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "format_bytes_equal": null
+        }
+      ]
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "sha256": "b5793e2d9590883c41876217706fafe4e870d79a92bd64876b1de262ebb2a661",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/engine.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "c648e409fa779d1bc2ca93a09cabf28b1f4c1ee924d9bdd1c123c2b73dd173c3",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "format_bytes_equal": false
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/engine.py",
+            "-"
+          ],
+          "exit_code": 1,
+          "stdout_sha256": "5429a575b2ec2e2360552dd091098b73c0373731d52747644f4ea1fcb88d722f",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "format_bytes_equal": null
+        }
+      ]
+    }
+  ],
+  "runtime": "UNRUN_PENDING_LINUX",
+  "mypy": "UNRUN_SOURCE_REPAIR_WIP"
+}

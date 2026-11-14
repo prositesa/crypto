@@ -1,0 +1,19 @@
+{
+  "status": "FINAL_SIGNATURES_SOURCE_FROZEN_TYPING_RUNTIME_HOLD",
+  "freeze": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\SOURCE_FREEZE_PRETYPE_S1.json",
+  "freeze_sha256": "d4224f3d52693e7f6fcae0b34e22b0ad8351601141aeefda759faf5e5bbee73f",
+  "source3_sha256": {
+    "src/trader/risk/inputs.py": "dfbf0406eb9778bf44edeee7a83fcc75d822034659c7bda3c1675b991ac97a52",
+    "src/trader/sys/service/runtime_inputs.py": "dd987d488aea405ba6a9f52d30585ac63a0763b069e99937cbc69e137157e9a5",
+    "src/trader/sys/service/paper_service.py": "debcdac8dea9921179078cc985c08eb2226ed0364fc6eebd2b671bce0a24fdd7"
+  },
+  "literal_constructor_signatures": {
+    "RiskCollector": "self, repository: NativeRiskRepository, *, venues: Mapping[VenueId, VenueSources], operating: OperatingReader, clock: DecisionClock, terms: PolicyTerms, offline_limits: RiskLimitSet, guards: GuardSources | None=None, stage_a: Callable[[TradeIntent], NativeStageA] | None=None, outcomes: OutcomeReader | None=None, authorization: LiveAuthorizationSource | None=None, book_stage_a: Callable[[RiskBook], NativeStageA] | None=None, aggregate: AggregatePolicy | None=None, aggregate_facts: AggregateFactsReader | None=None, settlement: SettlementReader | None=None, native_paper: NativePaperReader | None=None, operating_guard: Callable[[OperatingReader], None] | None=None, quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None=None",
+    "RuntimeInputs": "self, settings: Settings, store: ExecutionStoreRuntime, bundle: DurableBinanceClockBundle, source: BinanceMarketSource, hub: MarketHub, *, configuration: NativeRuntimeConfiguration | None=None, registry_metadata: Mapping[VenueId, RegistryInput] | None=None, registry: VenueRegistry | None=None, venues: Mapping[VenueId, VenueSources] | None=None, guards: GuardSources | None=None, operating: OperatingReader | None=None, authorization: LiveAuthorizationSource | None=None, startup: VenueStart | None=None",
+    "NativePaperService": "self, settings: Settings, store: ExecutionStoreRuntime, *, public_source: BinanceMarketSource, public_parts: BinanceNativeClockParts, wiring: BinanceMarketWiring, keys: tuple[InstrumentKey, ...]"
+  },
+  "ServiceOperations_new_last_field": "quote_inputs: Callable[[NativePaperService], NativeQuoteInputs | None]",
+  "bootstrap_hunk": "Existing actual original service operations -> ops.quote_inputs(actual_service) exposes that SAME nativePAPER Source/Hub/repository/clock cache. No code join into _restore_inputs DurableRoot is lawful. NativePAPER original RiskCollector factory is absent from this6, Root must own a separate real composition; then its original venues.BINANCE.quotes=actual_cache and RiskCollector quote_refresh=actual_cache.refresh. No alternative financial owner, new VA wrapper, READY/ENTRY from DATA.",
+  "retirement": "Service retains and joins actual quote Tasks/completion futures before original market/clock/runtime providers retire; RuntimeInputs closes its own separate same-world cache. No original waits/budgets changed.",
+  "origin_dependency": "Earlier retained Hub.view.fget and MarketViewImpl.symbol/verdict plus actual class/consumed operands before first consumer import. Current consumer snapshot remains UNQUALIFIED here until original rooted counterpart and join; no new metadata grant."
+}

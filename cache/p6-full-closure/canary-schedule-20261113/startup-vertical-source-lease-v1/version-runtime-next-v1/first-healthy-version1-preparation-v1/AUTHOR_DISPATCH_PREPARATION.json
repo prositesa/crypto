@@ -1,0 +1,41 @@
+{
+  "utc": "2026-11-14T04:08:46.100535+00:00",
+  "status": "EXACT_FIRST_HEALTHY1_DIAGNOSTIC_PREPARED_NO_RUN_YET",
+  "source": "3d0c2fac8a08bac672aa61fac272b682c0cc98ac",
+  "tree": "a31efabcfef25aa4d1dee13fd8d528a3b6ce0c7d",
+  "count": 2546,
+  "source29_held": true,
+  "source_C0_qualifier_sha256": "6217ed29ac67442ea5680a13cebd27a978e0eda6cea6ec7649bc0f84343f8770",
+  "source_CP_sha256": "513ad8daa82a3764d3a2e9026877366f2d83266e12213ca32e427ddc2b11d34e",
+  "currentPG_sha256": "e8274c95a5014b9256db5fabd975d92496927b0f3b33931f31e22abd465d45de",
+  "selector_sha256": "3fb52a3298bc056d81c5bd94ef39efcb5436c9e935d844d4dfdb0f0f0fb8093e",
+  "selectors": [
+    "tests/unit/service/test_brain_current_status_version.py::test_actual_core_hello_dispatches_one_version_check_only_after_durable_consumption"
+  ],
+  "literal_cases": 1,
+  "reserved_request_absent": true,
+  "tool_pins": {
+    "_wf/codex-01a187fc/run_image_failed2_bounded_20261113.py": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+    "_wf/codex-01a187fc/run_nohc_source_pregate_20261112.py": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+    "_wf/codex-01a187fc/archive_current_bounded_x86.py": "da27eddebb3d608ec231938683bfdec6d5cb5fc914c00f7bc3376583aafc407c",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "owned_label_absent_before": {
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P6-VERSION-HEALTHY1-A",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "scope": "FIRST_ONE_LINUX_DOCKER_A_DIAGNOSTIC_NOT_QUALIFYING_NO_REMAINING_OR_NATIVE8",
+  "actual_role_release_account_leaves": "DATA_NOT_NATIVE_COHORT",
+  "no_scope_timeout_tool_overrides": true
+}

@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-14T04:26:46.913486+00:00",
+  "source_head": "bc37cdbefa3cfcf15f66ea16b8c6a1406d5fb52e",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-HUB-STATS-FAILED15-R14C-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "passed": 15
+  },
+  "seconds": 189.5,
+  "pins": {
+    "receipt.json": {
+      "sha256": "697deb2694c310ec0f944ddf1c051334eb974698ecc04adeea6228c8c31e9cf5",
+      "bytes": 2075
+    },
+    "summary.json": {
+      "sha256": "00ce13659d51f3eddb26158751a336f12a4a9e416d878fed7013e030aa35017a",
+      "bytes": 761
+    },
+    "pytest-A.log": {
+      "sha256": "7c751bd1f8f526d1e86ceea565d3c376391717419d9c45e007dbaa08db0655a1",
+      "bytes": 1980
+    }
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-HUB-STATS-FAILED15-R14C-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

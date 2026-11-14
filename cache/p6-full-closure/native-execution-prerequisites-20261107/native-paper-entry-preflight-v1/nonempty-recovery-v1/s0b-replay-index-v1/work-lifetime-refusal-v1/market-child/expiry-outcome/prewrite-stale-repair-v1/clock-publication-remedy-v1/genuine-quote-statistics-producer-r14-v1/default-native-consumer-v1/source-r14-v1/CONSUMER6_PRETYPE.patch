@@ -1,0 +1,1695 @@
+--- a/src/trader/risk/inputs.py
++++ b/src/trader/risk/inputs.py
+@@ -25,11 +25,11 @@
+ scope, so every answer is the P4 answer byte for byte.
+ """
+ 
+-from collections.abc import Callable, Mapping
++from collections.abc import Awaitable, Callable, Mapping
+ from dataclasses import dataclass, replace
+ from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow
+ from fractions import Fraction
+-from types import MappingProxyType
++from types import FunctionType, MappingProxyType, MethodType
+ from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
+ 
+ from trader.risk.market_source import OwnedMarketController, _market_blocked
+@@ -1497,6 +1497,7 @@
+         settlement: SettlementReader | None = None,
+         native_paper: NativePaperReader | None = None,
+         operating_guard: Callable[[OperatingReader], None] | None = None,
++        quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None = None,
+     ) -> None:
+         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
+         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
+@@ -1523,6 +1524,7 @@
+             and (settlement is None or _serves(settlement, SettlementReader))
+             and (native_paper is None or _serves(native_paper, NativePaperReader))
+             and _callable_or_none(operating_guard)
++            and _callable_or_none(quote_refresh)
+         ):
+             raise TypeError("the collector's ports are the read ports their slots name")
+         self._repository = repository
+@@ -1532,6 +1534,40 @@
+         )
+         self._operating = operating
+         self._operating_guard = operating_guard
++        self._quote_refresh = self._quote_refresh_original = quote_refresh
++        refresh_function = (
++            quote_refresh.__func__ if type(quote_refresh) is MethodType else quote_refresh
++        )
++        if refresh_function is not None and type(refresh_function) is not FunctionType:
++            raise TypeError("quote refresh requires its original async function")
++        quote_function = (
++            None
++            if type(quote_refresh) is not MethodType
++            else vars(type(quote_refresh.__self__)).get("quote")
++        )
++        if quote_function is not None and type(quote_function) is not FunctionType:
++            raise TypeError("quote refresh requires its original quote function")
++        self._quote_refresh_roles = tuple(
++            (
++                fn,
++                fn.__code__,
++                fn.__globals__,
++                fn.__closure__,
++                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++                fn.__defaults__,
++                fn.__kwdefaults__,
++            )
++            for fn in (
++                *(value for value in (refresh_function, quote_function) if value is not None),
++                *(
++                    cell.cell_contents
++                    for value in (refresh_function, quote_function)
++                    if value is not None
++                    for cell in value.__closure__ or ()
++                    if type(cell.cell_contents) is FunctionType
++                ),
++            )
++        )
+         self._clock = clock
+         self._terms = terms
+         self._offline = offline_limits
+@@ -2058,6 +2094,35 @@
+             and _of_key(funding, FundingSample, key),
+             "a port answered another instrument",
+         )
++        refresh = self._quote_refresh
++        if refresh is not None:
++            # Check the retained refresh and native quote callback before
++            # lookup and again after the actual asynchronous borrow completes.
++            for completed in (False, True):
++                if self._quote_refresh is not self._quote_refresh_original or any(
++                    fn.__code__ is not code
++                    or fn.__globals__ is not home
++                    or fn.__closure__ is not cells
++                    or len(fn.__closure__ or ()) != len(values)
++                    or any(
++                        cell.cell_contents is not value
++                        for cell, value in zip(fn.__closure__ or (), values, strict=True)
++                    )
++                    or fn.__defaults__ is not defaults
++                    or fn.__kwdefaults__ is not keywords
++                    for (
++                        fn,
++                        code,
++                        home,
++                        cells,
++                        values,
++                        defaults,
++                        keywords,
++                    ) in self._quote_refresh_roles
++                ):
++                    raise CollectorUnavailable("NATIVE_QUOTE_CALLBACK_CHANGED")
++                if not completed:
++                    await refresh(key)
+         quote = sources.quotes.quote(key)
+         if quote is None:
+             return spec, tables, fees, None, funding  # no verdict: the market is unknown
+--- a/src/trader/sys/service/runtime_inputs.py
++++ b/src/trader/sys/service/runtime_inputs.py
+@@ -9,11 +9,11 @@
+ 
+ # ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
+ import asyncio
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from decimal import Context, Decimal, localcontext
+ from functools import partial
+ from types import CodeType, FunctionType, MappingProxyType
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, Protocol
+ from weakref import WeakKeyDictionary, WeakSet
+ 
+ from pydantic import TypeAdapter
+@@ -24,6 +24,7 @@
+ from trader.adapters.binance.trade_face import BinanceTradeFace
+ from trader.adapters.bybit.trade_face import BybitTradeFace
+ from trader.adapters.okx.trade_face import OkxTradeFace
++from trader.admin.ctl import market_source as native_market_source
+ from trader.admin.ctl.clock_service import DurableBinanceClockBundle
+ from trader.admin.ctl.market_source import BinanceMarketSource
+ from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
+@@ -39,6 +40,8 @@
+ from trader.execution.engine import ExecEngine, ExecTiming, PlanInputs
+ from trader.execution.intake import IntakeResult, IntentIntake
+ from trader.execution.protection import ProtectionDesk
++from trader.marketdata.session import MarketHub
++from trader.marketdata.state import MarketStateStore, MarketViewImpl
+ from trader.recon.recon import Recon
+ from trader.recon.repairs import RepairExecutor
+ from trader.risk.engine import RiskEngine
+@@ -47,6 +50,7 @@
+     _NATIVE_REPOSITORY_CLOCK_LAYOUT,
+     _NATIVE_REPOSITORY_CLOCK_METHODS,
+     GuardSources,
++    MarketQuote,
+     OperatingReader,
+     OwnedInstruments,
+     PolicyTerms,
+@@ -55,6 +59,7 @@
+     VenueSources,
+     read_guard,
+ )
++from trader.risk.paper_prepared import _surface
+ from trader.store.repos.execution import IntentRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.power.boot import read_boot_id
+@@ -83,6 +88,7 @@
+ from trader.sys.venues.start import ReconStartLane, VenueStart
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.clock import NS_PER_MS, Clock
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import (
+     AlgoStatus,
+     MarginType,
+@@ -106,7 +112,12 @@
+ from trader_domain.risk_inputs import (
+     HeldPosition,
+     InstrumentRiskSpec,
++    LiquiditySource,
++    MarkSample,
+     PoolBalance,
++    SymbolQuality,
++    TopSample,
++    VolumeSample,
+     WorkingEntry,
+     WorkingEntryState,
+ )
+@@ -122,16 +133,17 @@
+     VenueResult,
+     VenueScope,
+ )
+-from trader_domain.venues import VenueId, venue_of
++from trader_domain.venues import InstrumentKey, VenueId, venue_of
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Mapping
++    from collections.abc import Callable, Mapping
++    from typing import ClassVar
+ 
+     from trader.adapters.base.gate_face import GateFaceCore
+-    from trader.marketdata.session import MarketHub
+     from trader.risk.inputs import LiveAuthorizationSource
+-    from trader_domain.contract_family import ContractVenue
++    from trader.risk.memory_store import NativeRiskRepository
+     from trader_domain.exec_ids import DispatchKey
++    from trader_domain.market_models import HubQuoteStatistics24hRead
+     from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
+     from trader_domain.venue_ports import VenueWrites
+ 
+@@ -1108,6 +1120,685 @@
+     return tuple(entries)
+ 
+ 
++class NativeQuoteInputs(Protocol):
++    """Only public quote DATA and borrowed-read retirement; never entry permission."""
++
++    _source: BinanceMarketSource
++    _hub: MarketHub
++    _repository: NativeRiskRepository
++    _clock: Clock
++    _corrected: RepositoryClock
++    _cache: dict[str, HubQuoteStatistics24hRead]
++    _tickets: dict[str, int]
++    _refresh_sequence: int
++    _pending: dict[asyncio.Future[None], asyncio.Task[object]]
++    _closed: bool
++
++    def __init__(
++        self,
++        source: BinanceMarketSource,
++        hub: MarketHub | None,
++        repository: NativeRiskRepository,
++        clock: Clock,
++    ) -> None: ...
++    async def refresh(self, key: InstrumentKey) -> None: ...
++    def quote(self, key: InstrumentKey) -> MarketQuote | None: ...
++    def revoke(self) -> None: ...
++    async def quiesce(self) -> None: ...
++
++
++class _NativeQuoteConstructor(Protocol):
++    def __call__(
++        self,
++        source: BinanceMarketSource,
++        hub: MarketHub | None,
++        repository: NativeRiskRepository,
++        clock: Clock,
++    ) -> NativeQuoteInputs: ...
++
++
++def _native_quote_defined_function(candidate: object) -> FunctionType:
++    """Type-check only the defining completion's newly created Python functions."""
++    if type(candidate) is not FunctionType:
++        raise RuntimeInputsUnavailableError("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++    return candidate
++
++
++def _native_quote_sources(
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> tuple[FunctionType, ...]:
++    raw_type, raw_vars = type, vars
++    every, paired, size = all, zip, len
++    error = RuntimeInputsUnavailableError
++    source_kind, hub_kind, view_kind = BinanceMarketSource, MarketHub, MarketViewImpl
++    clock_kind, clock_layout, clock_methods = (
++        _NATIVE_REPOSITORY_CLOCK_CLASS,
++        _NATIVE_REPOSITORY_CLOCK_LAYOUT,
++        _NATIVE_REPOSITORY_CLOCK_METHODS,
++    )
++    context_role = native_market_source._CONTRACT_SOURCE_CONTEXT_ROLE
++    context = context_role[0]
++    read = raw_vars(source_kind)["quote_statistics_24h_snapshot"]
++    validate = raw_vars(source_kind)["_validate_quote_statistics_24h_read"]
++    view_property = raw_vars(hub_kind)["view"]
++    if raw_type(view_property) is not property:
++        raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++    view = view_property.fget
++    symbol = raw_vars(view_kind)["symbol"]
++    verdict = raw_vars(view_kind)["verdict"]
++    utc = raw_vars(RepositoryClock)["now_utc_ns"]
++    surfaces = tuple(
++        _surface(kind)
++        for kind in (
++            source_kind,
++            hub_kind,
++            view_kind,
++            MarketStateStore,
++            RepositoryClock,
++            MarketQuote,
++            MarkSample,
++            VolumeSample,
++            TopSample,
++            SymbolQuality,
++        )
++    )
++    functions = (context, read, validate, view, symbol, verdict, utc)
++    if not every(raw_type(fn) is FunctionType for fn in functions):
++        raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++    roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++
++    def originals() -> None:
++        for surface in surfaces:
++            surface.check()
++        if (
++            RepositoryClock is not clock_kind
++            or _NATIVE_REPOSITORY_CLOCK_CLASS is not clock_kind
++            or _NATIVE_REPOSITORY_CLOCK_LAYOUT is not clock_layout
++            or _NATIVE_REPOSITORY_CLOCK_METHODS is not clock_methods
++            or not every(
++                raw_vars(base).get(name) is value
++                for base, slots in clock_layout
++                for name, value in slots
++            )
++            or not every(
++                raw_vars(clock_kind).get(name) is fn
++                and fn.__code__ is code
++                and fn.__globals__ is home
++                for name, fn, code, home in clock_methods
++            )
++            or native_market_source._CONTRACT_SOURCE_CONTEXT_ROLE is not context_role
++            or native_market_source._CONTRACT_SOURCE_CONTEXT is not context
++            or raw_vars(source_kind).get("quote_statistics_24h_snapshot") is not read
++            or raw_vars(source_kind).get("_validate_quote_statistics_24h_read") is not validate
++            or raw_vars(hub_kind).get("view") is not view_property
++            or not every(
++                fn.__code__ is code
++                and fn.__globals__ is home
++                and fn.__closure__ is cells
++                and fn.__defaults__ is defaults
++                and fn.__kwdefaults__ is keywords
++                and size(fn.__closure__ or ()) == size(values)
++                and every(
++                    cell.cell_contents is value
++                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
++                )
++                for fn, code, home, cells, values, defaults, keywords in roles
++            )
++        ):
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++
++    return tuple(
++        defined(fn) for fn in (originals, context, read, validate, view, symbol, verdict, utc)
++    )
++
++
++def _native_quote_initializer(
++    originals: FunctionType,
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> FunctionType:
++    raw_type, raw_get = type, object.__getattribute__
++    source_kind, hub_kind, corrected_kind = BinanceMarketSource, MarketHub, RepositoryClock
++    error = RuntimeInputsUnavailableError
++
++    def initialize(
++        self: NativeQuoteInputs,
++        source: BinanceMarketSource,
++        hub: MarketHub | None,
++        repository: NativeRiskRepository,
++        clock: Clock,
++    ) -> None:
++        # Construction joins original owners only. It does not require a
++        # market publication or manufacture one before the Hub has started.
++        originals()
++        if raw_type(source) is not source_kind:
++            raise error("NATIVE_QUOTES_OWNER_CHANGED")
++        if hub is None:
++            hub = raw_get(source, "__dict__").get("_hub")
++        corrected = corrected_kind(repository)
++        if (
++            raw_type(source) is not source_kind
++            or raw_type(hub) is not hub_kind
++            or raw_get(source, "__dict__").get("_hub") is not hub
++            or raw_get(hub, "__dict__").get("_clock") is not clock
++            or raw_get(corrected, "__dict__").get("_clock") is not clock
++        ):
++            raise error("NATIVE_QUOTES_OWNER_CHANGED")
++        self._source, self._hub, self._repository, self._clock = source, hub, repository, clock
++        self._corrected = corrected
++        self._cache: dict[str, HubQuoteStatistics24hRead] = {}
++        self._tickets: dict[str, int] = {}
++        self._refresh_sequence = 0
++        self._pending: dict[asyncio.Future[None], asyncio.Task[object]] = {}
++        self._closed = False
++
++    return defined(initialize)
++
++
++def _native_quote_refresher(
++    current: FunctionType,
++    read: FunctionType,
++    validate: FunctionType,
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> FunctionType:
++    raw_type, every, paired = type, all, zip
++    key_kind, segment = InstrumentKey, ContractVenue.USD_M
++    error, loop, active_task = (
++        RuntimeInputsUnavailableError,
++        asyncio.get_running_loop,
++        asyncio.current_task,
++    )
++
++    async def refresh(self: NativeQuoteInputs, key: InstrumentKey) -> None:
++        if current(self, allow_closed=False) is None:
++            raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
++        if raw_type(key) is not key_kind:
++            raise error("NATIVE_QUOTES_INSTRUMENT_REQUIRED")
++        if key.segment is not segment:
++            return
++        name = key.symbol
++        source, tickets, cache = self._source, self._tickets, self._cache
++        self._refresh_sequence += 1
++        ticket = self._refresh_sequence
++        tickets[name] = ticket
++        cache.pop(name, None)
++        pending = self._pending
++        completed = loop().create_future()
++        task = active_task()
++        if task is None:
++            raise error("NATIVE_QUOTES_ACTUAL_ASYNC_TASK_REQUIRED")
++        pending[completed] = task
++        check = current
++        expected = (
++            check.__code__,
++            check.__globals__,
++            check.__closure__,
++            tuple(cell.cell_contents for cell in check.__closure__ or ()),
++            check.__defaults__,
++            check.__kwdefaults__,
++        )
++        try:
++            reading = await read(source, name)
++            if (
++                check.__code__ is not expected[0]
++                or check.__globals__ is not expected[1]
++                or check.__closure__ is not expected[2]
++                or not every(
++                    cell.cell_contents is value
++                    for cell, value in paired(check.__closure__ or (), expected[3], strict=True)
++                )
++                or check.__defaults__ is not expected[4]
++                or check.__kwdefaults__ is not expected[5]
++            ):
++                raise error("NATIVE_QUOTES_ORIGINAL_CHECK_REQUIRED")
++            if check(self, allow_closed=False) is None:
++                raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
++            validate(source, reading)
++            if tickets.get(name) != ticket:
++                raise error("NATIVE_QUOTES_REFRESH_SUPERSEDED")
++            statistics = reading.observation.statistics
++            if statistics.symbol != name or statistics.venue is not key.segment:
++                raise error("NATIVE_QUOTES_INSTRUMENT_CHANGED")
++            cache[name] = reading
++        finally:
++            pending.pop(completed, None)
++            if tickets.get(name) == ticket:
++                tickets.pop(name, None)
++            if not completed.done():
++                completed.set_result(None)
++
++    return defined(refresh)
++
++
++def _native_quote_reader(
++    current: FunctionType,
++    validate: FunctionType,
++    view: FunctionType,
++    symbol: FunctionType,
++    verdict: FunctionType,
++    utc: FunctionType,
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> FunctionType:
++    raw_type, key_kind, segment = type, InstrumentKey, ContractVenue.USD_M
++    factor = NS_PER_MS
++    quote_kind, mark_kind, volume_kind, top_kind = MarketQuote, MarkSample, VolumeSample, TopSample
++    quality_of, liquidity_source = SymbolQuality.of, LiquiditySource.MARKET_VIEW
++
++    def receipt_utc(now: int, after: int, received: int | None) -> int | None:
++        # The owned reading occurs no later than `after`: this is conservative,
++        # never a fresh-now timestamp or a younger receipt than the actual one.
++        if received is None or received < 0 or received > after:
++            return None
++        converted = now - (after - received)
++        return None if converted < 0 else converted
++
++    def quote(self: NativeQuoteInputs, key: InstrumentKey) -> MarketQuote | None:
++        if (
++            current(self, allow_closed=False) is None
++            or raw_type(key) is not key_kind
++            or key.segment is not segment
++        ):
++            return None
++        reading = self._cache.get(key.symbol)
++        if reading is None:
++            return None
++        validate(self._source, reading)
++        before = self._clock.monotonic_ns()
++        now = utc(self._corrected)
++        after = self._clock.monotonic_ns()
++        statistics = reading.observation.statistics
++        at = statistics.close_ms * factor
++        if (
++            now is None
++            or after < before
++            or reading.completed_mono_ns > before
++            or statistics.symbol != key.symbol
++            or statistics.venue is not key.segment
++            or at > now
++        ):
++            return None
++        actual_view = view(self._hub)
++        snapshot = symbol(actual_view, key.symbol)
++        quality = verdict(actual_view, key.symbol)
++        if (
++            snapshot is None
++            or snapshot.record.venue is not key.segment
++            or snapshot.record.symbol != key.symbol
++        ):
++            return None
++        quality_at = receipt_utc(now, after, quality.as_of_mono_ns)
++        if quality_at is None:
++            return None
++        mark_at = receipt_utc(now, after, snapshot.mark_received_mono_ns)
++        top_at = receipt_utc(now, after, snapshot.top_received_mono_ns)
++        mark, top = snapshot.mark, snapshot.top
++        return quote_kind(
++            mark=None
++            if mark is None or mark_at is None
++            else mark_kind(
++                mark_price=mark.mark,
++                index_price=mark.index,
++                funding_rate=mark.funding_rate,
++                next_funding_ms=mark.next_funding_ms,
++                as_of_utc_ns=mark_at,
++            ),
++            last_price=statistics.last_price,
++            last_price_as_of_utc_ns=at,
++            quality=quality_of(quality, venue=key.segment, as_of_utc_ns=quality_at),
++            source=liquidity_source,
++            volume=volume_kind(quote_volume_24h=statistics.quote_volume, as_of_utc_ns=at),
++            top=None
++            if top is None or top_at is None
++            else top_kind(best_bid=top.bid, best_ask=top.ask, as_of_utc_ns=top_at),
++            impact=None,
++        )
++
++    return defined(quote)
++
++
++def _native_quote_retirement(
++    current: FunctionType,
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> tuple[FunctionType, FunctionType]:
++    shield, gather, tuple_of = asyncio.shield, asyncio.gather, tuple
++
++    def revoke(self: NativeQuoteInputs) -> None:
++        current(self, allow_closed=True)
++        self._closed = True
++        self._cache.clear()
++
++    async def quiesce(self: NativeQuoteInputs) -> None:
++        current(self, allow_closed=True)
++        self._closed = True
++        self._cache.clear()
++        pending = tuple_of(self._pending)
++        if pending:
++            await shield(gather(*pending))
++        current(self, allow_closed=True)
++
++    return defined(revoke), defined(quiesce)
++
++
++def _native_quote_selector(
++    current: FunctionType,
++    current_role: tuple[object, ...],
++    kind: type[NativeQuoteInputs],
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> FunctionType:
++    raw_type, raw_vars, every, paired, function_kind = type, vars, all, zip, FunctionType
++    error = RuntimeInputsUnavailableError
++
++    def operation(owner: NativeQuoteInputs, name: str) -> FunctionType:
++        if (
++            current.__code__ is not current_role[0]
++            or current.__globals__ is not current_role[1]
++            or current.__closure__ is not current_role[2]
++            or not every(
++                cell.cell_contents is value
++                for cell, value in paired(current.__closure__ or (), current_role[3], strict=True)
++            )
++            or current.__defaults__ is not current_role[4]
++            or current.__kwdefaults__ is not current_role[5]
++        ):
++            raise error("NATIVE_QUOTES_ORIGINAL_CHECK_REQUIRED")
++        current(owner, allow_closed=name in ("revoke", "quiesce"))
++        if name not in ("refresh", "quote", "revoke", "quiesce"):
++            raise error("NATIVE_QUOTES_UNKNOWN_OPERATION")
++        selected: object = raw_vars(kind)[name]
++        if raw_type(selected) is not function_kind:
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        return selected
++
++    return defined(operation)
++
++
++def _native_quote_constructor(
++    kind: type[NativeQuoteInputs],
++    originals: FunctionType,
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> FunctionType:
++    raw_vars, every, paired, size = vars, all, zip, len
++    error, function_kind = RuntimeInputsUnavailableError, FunctionType
++    methods = tuple(
++        raw_vars(kind)[name] for name in ("__init__", "refresh", "quote", "revoke", "quiesce")
++    )
++    functions = (
++        originals,
++        *methods,
++        *(
++            cell.cell_contents
++            for method in methods
++            for cell in method.__closure__ or ()
++            if type(cell.cell_contents) is function_kind
++        ),
++    )
++    layout, mro = tuple(raw_vars(kind).items()), kind.__mro__
++    roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++
++    def construct(
++        source: BinanceMarketSource,
++        hub: MarketHub | None,
++        repository: NativeRiskRepository,
++        clock: Clock,
++    ) -> NativeQuoteInputs:
++        if (
++            kind.__mro__ != mro
++            or size(raw_vars(kind)) != size(layout)
++            or not every(raw_vars(kind).get(name) is value for name, value in layout)
++            or not every(
++                fn.__code__ is code
++                and fn.__globals__ is home
++                and fn.__closure__ is cells
++                and size(fn.__closure__ or ()) == size(values)
++                and every(
++                    cell.cell_contents is value
++                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
++                )
++                and fn.__defaults__ is defaults
++                and fn.__kwdefaults__ is keywords
++                for fn, code, home, cells, values, defaults, keywords in roles
++            )
++        ):
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        originals()
++        return kind(source, hub, repository, clock)
++
++    return defined(construct)
++
++
++def _native_quote_exports(
++    kind: type[NativeQuoteInputs],
++    current: FunctionType,
++    current_role: tuple[object, ...],
++    originals: FunctionType,
++    constructing: Callable[..., FunctionType] = _native_quote_constructor,
++    selecting: Callable[..., FunctionType] = _native_quote_selector,
++) -> tuple[FunctionType, FunctionType]:
++    """Complete the two fixed exports; builders are not live runtime dispatchers."""
++    select = selecting(current, current_role, kind)
++    return constructing(kind, originals), select
++
++
++def _complete_native_market_quotes(
++    capture: Callable[[], tuple[FunctionType, ...]] = _native_quote_sources,
++    initializing: Callable[[FunctionType], FunctionType] = _native_quote_initializer,
++    refreshing: Callable[
++        [FunctionType, FunctionType, FunctionType], FunctionType
++    ] = _native_quote_refresher,
++    quoting: Callable[..., FunctionType] = _native_quote_reader,
++    retiring: Callable[
++        [FunctionType], tuple[FunctionType, FunctionType]
++    ] = _native_quote_retirement,
++    exporting: Callable[..., tuple[FunctionType, FunctionType]] = _native_quote_exports,
++    defining: Callable[[object], FunctionType] = _native_quote_defined_function,
++) -> tuple[
++    type[NativeQuoteInputs],
++    _NativeQuoteConstructor,
++    Callable[[NativeQuoteInputs, str], FunctionType],
++]:
++    raw_type, raw_vars, every, paired, size = type, vars, all, zip, len
++    error = RuntimeInputsUnavailableError
++    originals, context, read, validate, view, symbol, verdict, utc = capture()
++    initialize = initializing(originals)
++
++    class NativeMarketQuotes:
++        """Actual Hub snapshot DATA, in the instrument's original quote currency.
++
++        closeTime is the exchange rolling-window end. The reported price does
++        not assert that a trade occurred at closeTime. Receipt ages retain the
++        actual Hub monotonic observations and the owned corrected UTC bracket.
++        """
++
++        __slotnames__: ClassVar[list[str]]
++        _source: BinanceMarketSource
++        _hub: MarketHub
++        _repository: NativeRiskRepository
++        _clock: Clock
++        _corrected: RepositoryClock
++        _cache: dict[str, HubQuoteStatistics24hRead]
++        _tickets: dict[str, int]
++        _refresh_sequence: int
++        _pending: dict[asyncio.Future[None], asyncio.Task[object]]
++        _closed: bool
++
++        __slots__ = (
++            "_cache",
++            "_clock",
++            "_closed",
++            "_corrected",
++            "_hub",
++            "_pending",
++            "_refresh_sequence",
++            "_repository",
++            "_source",
++            "_tickets",
++        )
++
++        def __init__(
++            self,
++            source: BinanceMarketSource,
++            hub: MarketHub | None,
++            repository: NativeRiskRepository,
++            clock: Clock,
++        ) -> None:
++            initialize(self, source, hub, repository, clock)
++
++        async def refresh(self, key: InstrumentKey) -> None:
++            current(self, allow_closed=False)
++            await refresh(self, key)
++
++        def quote(self, key: InstrumentKey) -> MarketQuote | None:
++            current(self, allow_closed=False)
++            result: MarketQuote | None = quote(self, key)
++            return result
++
++        def revoke(self) -> None:
++            revoke(self)
++
++        async def quiesce(self) -> None:
++            await quiesce(self)
++
++    kind = NativeMarketQuotes
++    originals_role = (
++        originals,
++        originals.__code__,
++        originals.__globals__,
++        originals.__closure__,
++        tuple(cell.cell_contents for cell in originals.__closure__ or ()),
++        originals.__defaults__,
++        originals.__kwdefaults__,
++    )
++
++    def current(owner: NativeQuoteInputs, *, allow_closed: bool = False) -> object:
++        # No owner fields or Source getters precede the original metadata fence.
++        for fn, code, home, cells, values, defaults, keywords in (
++            local_roles if allow_closed else roles
++        ):
++            if (
++                fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not cells
++                or fn.__defaults__ is not defaults
++                or fn.__kwdefaults__ is not keywords
++                or size(fn.__closure__ or ()) != size(values)
++                or not every(
++                    cell.cell_contents is value
++                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
++                )
++            ):
++                raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        if (
++            raw_type(owner) is not kind
++            or kind.__mro__ != mro
++            or size(raw_vars(kind)) != size(layout)
++            or not every(raw_vars(kind).get(name) is value for name, value in layout)
++        ):
++            raise error("NATIVE_QUOTES_ORIGINAL_OWNER_REQUIRED")
++        if allow_closed:
++            return None  # Retirement only joins original local borrows; no Source admission/read.
++        originals()
++        native: native_market_source._ContractSourceContext | None = context(owner._source)
++        world_changed = native is not None and (
++            native.repository_owner is not owner._repository
++            or native.source.get("_hub") is not owner._hub
++            or native.hub.get("_clock") is not owner._clock
++        )
++        if world_changed or owner._closed:
++            raise error(
++                "NATIVE_QUOTES_OWNER_CHANGED" if world_changed else "NATIVE_QUOTES_OWNER_CLOSED"
++            )
++        return native
++
++    current_function = defining(current)
++    refresh = refreshing(current_function, read, validate)
++    quote = quoting(current_function, validate, view, symbol, verdict, utc)
++    revoke, quiesce = retiring(current_function)
++    kind.__slotnames__ = list(kind.__slots__)
++    layout, mro = tuple(raw_vars(kind).items()), kind.__mro__
++    functions = (
++        initialize,
++        refresh,
++        quote,
++        revoke,
++        quiesce,
++        *(raw_vars(kind)[name] for name in ("__init__", "refresh", "quote", "revoke", "quiesce")),
++    )
++    local_roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++    roles = (
++        originals_role,
++        (
++            context,
++            context.__code__,
++            context.__globals__,
++            context.__closure__,
++            tuple(cell.cell_contents for cell in context.__closure__ or ()),
++            context.__defaults__,
++            context.__kwdefaults__,
++        ),
++        *local_roles,
++    )
++    current_role = (
++        current.__code__,
++        current.__globals__,
++        current.__closure__,
++        tuple(cell.cell_contents for cell in current.__closure__ or ()),
++        current.__defaults__,
++        current.__kwdefaults__,
++    )
++
++    construct, operation = exporting(kind, current_function, current_role, originals)
++    return kind, construct, operation
++
++
++NativeMarketQuotes, _native_market_quotes, _native_market_quote_operation = (
++    _complete_native_market_quotes()
++)
++del (
++    _complete_native_market_quotes,
++    _native_quote_sources,
++    _native_quote_initializer,
++    _native_quote_refresher,
++    _native_quote_reader,
++    _native_quote_retirement,
++    _native_quote_selector,
++    _native_quote_constructor,
++    _native_quote_defined_function,
++    _native_quote_exports,
++)
++
++
+ class RuntimeInputs:
+     """One service session's real restored owners, never a readiness DTO.
+ 
+@@ -1159,6 +1850,7 @@
+         financial = bundle.financial
+         if type(financial) is not DurableRiskPublication:
+             raise TypeError("NATIVE_RUNTIME_FINANCIAL_OWNER_REQUIRED")
++        self._quote_inputs = _native_market_quotes(source, hub, financial.repository, store.clock)
+         operating_port = _native_operating_port(
+             operating, hub, store.clock, financial.repository, store=store
+         )
+@@ -1190,7 +1882,14 @@
+         ):
+             raise ValueError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
+         self._startup = startup
+-        self._venues = MappingProxyType(dict(venues or {}))
++        self._venues = MappingProxyType(
++            {
++                venue: replace(ports, quotes=self._quote_inputs)
++                if venue is VenueId.BINANCE
++                else ports
++                for venue, ports in (venues or {}).items()
++            }
++        )
+         for venue, ports in self._venues.items():
+             if (
+                 registry is None
+@@ -1223,6 +1922,7 @@
+             guards=self._guards,
+             stage_a=source.collect_stage_a,
+             authorization=authorization,
++            quote_refresh=self._quote_inputs.refresh,
+         )
+         self.risk = RiskEngine(
+             self.financial.repository, collector, release_sha256=risk_release_sha256()
+@@ -1458,6 +2158,7 @@
+         await asyncio.shield(self._retiring)
+ 
+     async def _quiesce(self) -> None:
++        await _native_market_quote_operation(self._quote_inputs, "quiesce")(self._quote_inputs)
+         failures: list[BaseException] = []
+         if self._starting is not None:
+             try:
+@@ -1553,6 +2254,7 @@
+ 
+     def revoke(self) -> None:
+         self._closed = True
++        _native_market_quote_operation(self._quote_inputs, "revoke")(self._quote_inputs)
+         self._admission.close()
+         for projection in self._projections.values():
+             projection.close()
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -36,6 +36,11 @@
+     NativePaperFinancialUnavailableError,
+ )
+ from trader.sys.service.retained_job import RetainedJob
++from trader.sys.service.runtime_inputs import (
++    NativeQuoteInputs,
++    _native_market_quote_operation,
++    _native_market_quotes,
++)
+ from trader_domain.clock import NS_PER_MS, SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.paper_config import PaperConfigAvailability
+@@ -504,6 +509,7 @@
+         self._runtime: NativePaperRuntime | None = None
+         self._clock: NativePaperClockBundle | None = None
+         self._market: MarketRuntime | None = None
++        self._quote_inputs: NativeQuoteInputs | None = None
+         self._contexts = AsyncExitStack()
+         self._startup: asyncio.Task[NativePaperRuntime | None] | None = None
+         self._retirement: asyncio.Task[None] | None = None
+@@ -625,7 +631,11 @@
+         _runtime_operation(runtime, "bind_native_protection")(
+             runtime,
+             clock_bundle=self._clock,
+-            market=wiring.operations["native_source"](wiring.declaration, self._market),
++            market=_service_quote_inputs(
++                self,
++                repository,
++                wiring.operations["native_source"](wiring.declaration, self._market),
++            ),
+         )
+         self._current()
+         # Starting/watching the actual native Hub belongs to the production
+@@ -686,6 +696,16 @@
+             _clock_operation(self._clock, "require_current_metadata")(self._clock)
+         return self._market
+ 
++    @property
++    def quote_inputs(self) -> NativeQuoteInputs | None:
++        """The original native quote DATA owner; its existence grants no readiness."""
++        _service_inputs(self)
++        self._current()
++        quotes = self._quote_inputs
++        if quotes is not None:
++            _native_market_quote_operation(quotes, "refresh")
++        return quotes
++
+     async def _close_runtime(self, errors: list[BaseException]) -> None:
+         runtime = self._runtime
+         if runtime is None:
+@@ -724,6 +744,10 @@
+             # A failed drain keeps all borrowed clocks, contexts and HTTP alive.
+             await _source_operation("quiesce_economic")(self._financial)
+         try:
++            _service_inputs(self)
++            quotes = self._quote_inputs
++            if quotes is not None:
++                await _native_market_quote_operation(quotes, "quiesce")(quotes)
+             # This context owns Hub/streams and borrows the native Clock/Runtime.
+             # Retire those consumers before their borrowed providers.
+             await self._contexts.aclose()
+@@ -768,6 +792,21 @@
+         await asyncio.shield(self._retirement)
+ 
+ 
++def _service_quote_inputs(
++    owner: NativePaperService, repository: NativePaperRiskRepository, source: object
++) -> object:
++    """Retain the quote borrow while passing the exact existing Source to binding.
++
++    Construction publishes no reading and grants no readiness. Only the original
++    post-binding Source guard can later make a refresh usable.
++    """
++    inputs = _service_inputs(owner)
++    quotes = _native_market_quotes(source, None, repository, inputs.clock)
++    _service_inputs(owner)
++    _raw_storage(owner)["_quote_inputs"] = quotes
++    return source
++
++
+ def _complete_service_lifetime() -> tuple[
+     Callable[[NativePaperService, _Inputs], None],
+     Callable[..., _Inputs | None],
+@@ -785,6 +824,7 @@
+         "_runtime",
+         "_clock",
+         "_market",
++        "_quote_inputs",
+         "_contexts",
+         "_startup",
+         "_retirement",
+@@ -841,6 +881,23 @@
+         for method in (value.fget if type(value) is property else value,)
+         if type(method) is FunctionType
+     )
++    quote_bindings = (
++        ("_service_quote_inputs", _service_quote_inputs),
++        ("_native_market_quotes", _native_market_quotes),
++        ("_native_market_quote_operation", _native_market_quote_operation),
++    )
++    quote_roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for _name, fn in quote_bindings
++    )
+     origins: weakref.WeakKeyDictionary[NativePaperService, weakref.ReferenceType[_Inputs]] = (
+         weakref.WeakKeyDictionary()
+     )
+@@ -870,7 +927,21 @@
+     def original(owner: NativePaperService) -> dict[str, object]:
+         holders_current()
+         if (
+-            namespace.get("NativePaperService") is not kind
++            any(namespace.get(name) is not fn for name, fn in quote_bindings)
++            or any(
++                fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not cells
++                or len(fn.__closure__ or ()) != len(values)
++                or any(
++                    cell.cell_contents is not value
++                    for cell, value in zip(fn.__closure__ or (), values, strict=True)
++                )
++                or fn.__defaults__ is not defaults
++                or fn.__kwdefaults__ is not keywords
++                for fn, code, home, cells, values, defaults, keywords in quote_roles
++            )
++            or namespace.get("NativePaperService") is not kind
+             or namespace.get("_Inputs") is not inputs_kind
+             or type(owner) is not kind
+             or kind.__mro__ != mro
+@@ -935,6 +1006,7 @@
+     market_runtime: Callable[[NativePaperService], MarketRuntime | None]
+     construct_parts: Callable[..., BinanceNativeClockParts]
+     hub_reads: Callable[[MarketHub], NativePaperHubReads]
++    quote_inputs: Callable[[NativePaperService], NativeQuoteInputs | None]
+ 
+ 
+ class _NativePaperServiceCompletion(tuple[object, ...]):
+@@ -1191,6 +1263,9 @@
+         ("_construct_original_parts", _construct_original_parts),
+         ("_service_bridge_operation", _service_bridge_operation),
+         ("_service_hub_reads", _service_hub_reads),
++        ("_service_quote_inputs", _service_quote_inputs),
++        ("_native_market_quotes", _native_market_quotes),
++        ("_native_market_quote_operation", _native_market_quote_operation),
+         ("_service_read_origin", _service_read_origin),
+     )
+     functions = (
+@@ -1238,6 +1313,10 @@
+         ),
+         _construct_original_parts,
+         _service_hub_reads,
++        cast(
++            "Callable[[NativePaperService], NativeQuoteInputs | None]",
++            vars(kind)["quote_inputs"].fget,
++        ),
+     )
+     values = tuple(
+         (name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__
+--- a/tests/unit/risk/test_collector.py
++++ b/tests/unit/risk/test_collector.py
+@@ -14,7 +14,7 @@
+ 
+ import asyncio
+ import inspect
+-from collections.abc import Callable, Mapping
++from collections.abc import Awaitable, Callable, Mapping
+ from dataclasses import dataclass, field, fields, replace
+ from decimal import Decimal
+ from types import MappingProxyType
+@@ -82,6 +82,7 @@
+     GuardSources,
+     LeverageBoundSource,
+     LiveAuthorizationSource,
++    MarketQuote,
+     NativeStageA,
+     NativeStageAUnavailable,
+     OperatingReader,
+@@ -393,6 +394,7 @@
+     terms: PolicyTerms | None = None,
+     outcomes: OutcomeReader | None = None,
+     book_stage_a: Callable[[RiskBook], NativeStageA] | None = None,
++    quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None = None,
+ ) -> RiskCollector:
+     """The collector over the ports that answer ``case``'s facts (``book_stage_a``: the
+     statistics producer of collect_book, none unless given)."""
+@@ -411,6 +413,7 @@
+         outcomes=outcomes,
+         authorization=authorization,
+         book_stage_a=book_stage_a,
++        quote_refresh=quote_refresh,
+     )
+ 
+ 
+@@ -992,7 +995,11 @@
+ 
+ 
+ def _reducing_collector(
+-    repository: MemoryRiskRepository, case: FamilyCase, clock: DecisionClock
++    repository: MemoryRiskRepository,
++    case: FamilyCase,
++    clock: DecisionClock,
++    *,
++    quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None = None,
+ ) -> RiskCollector:
+     """The collector of a reduction whose every port but its own venue's account is forbidden,
+     with a second connected venue that must not be read at all."""
+@@ -1025,6 +1032,7 @@
+         stage_a=forbidden,
+         outcomes=forbidden,
+         authorization=forbidden,
++        quote_refresh=quote_refresh,
+     )
+ 
+ 
+@@ -2395,3 +2403,133 @@
+             facts=cast("Any", object()),
+         )
+     assert isinstance(FixedAggregateFacts(), AggregateFactsReader)
++
++
++@pytest.mark.parametrize("action", REDUCTIONS)
++@pytest.mark.parametrize("book", ALL_BOOKS)
++def test_native_quote_refresh_is_never_entered_for_any_reduction(
++    book: RiskBook, action: str
++) -> None:
++    """Collector MODEL seam: INV20 does not borrow any quote/Hub read."""
++    case = _reduction(book, action)
++    repository = _repository(case)
++    snapshot = repository.read(book)
++    assert snapshot is not None
++    calls: list[InstrumentKey] = []
++
++    async def forbidden(key: InstrumentKey) -> None:
++        calls.append(key)
++        raise AssertionError("INV20 must return before native refresh")
++
++    collector = _reducing_collector(
++        repository, case, FixedClock((NOW_UTC_NS,)), quote_refresh=forbidden
++    )
++    packet = asyncio.run(collector.collect(case[0], snapshot.stamp))
++    assert calls == []
++    assert packet.inputs.accounts == case[1].accounts
++    assert packet.inputs.markets == packet.inputs.instruments == ()
++    assert (packet.limits, packet.policy, packet.derived, packet.stage_a) == (None,) * 4
++
++
++@pytest.mark.parametrize("cancelled", [False, True], ids=["read-error", "cancelled"])
++def test_native_quote_refresh_failure_preserves_original_before_quote_or_depth(
++    cancelled: bool,
++) -> None:
++    """Collector MODEL seam: a failed awaited refresh never reads a favorable cache.
++
++    This controls sequencing and firstcause only; no MODEL callback issues a Hub
++    record or qualifies the native Source/financial graph.
++    """
++    case = _referenced(entry_case())
++    repository = _repository(case)
++    key = case[0].instrument_key
++    calls: list[object] = []
++    error = (
++        asyncio.CancelledError("original refresh cancellation")
++        if cancelled
++        else RuntimeError("original refresh failure")
++    )
++    original = venue_sources_of(case[1], BINANCE, case[5].funding)
++
++    class MustNotRead:
++        def quote(self, actual: InstrumentKey) -> MarketQuote | None:
++            calls.append(actual)
++            raise AssertionError("quote ran after failed refresh")
++
++    async def refresh(actual: InstrumentKey) -> None:
++        calls.append("refresh")
++        assert actual == key
++        raise error
++
++    collector = _collector(
++        repository,
++        case,
++        venues={BINANCE: replace(original, quotes=MustNotRead())},
++        quote_refresh=refresh,
++    )
++    with pytest.raises(type(error)) as caught:
++        asyncio.run(collector._instrument(key))
++    assert caught.value is error
++    assert calls == ["refresh"]
++
++
++def test_native_quote_refresh_finishes_before_original_quote_and_keeps_source_times() -> None:
++    """Collector MODEL seam: actual source fields are copied without restamping."""
++    case = _referenced(entry_case())
++    repository = _repository(case)
++    key = case[0].instrument_key
++    expected = quote_of(case[1].markets[0])
++    calls: list[str] = []
++    original = venue_sources_of(case[1], BINANCE, case[5].funding)
++
++    class CompletedQuote:
++        def quote(self, actual: InstrumentKey) -> MarketQuote:
++            assert actual == key
++            assert calls == ["refresh-enter", "refresh-complete"]
++            calls.append("quote")
++            return expected
++
++    async def refresh(actual: InstrumentKey) -> None:
++        assert actual == key
++        calls.append("refresh-enter")
++        await asyncio.sleep(0)
++        calls.append("refresh-complete")
++
++    collector = _collector(
++        repository,
++        case,
++        venues={BINANCE: replace(original, quotes=CompletedQuote())},
++        quote_refresh=refresh,
++    )
++    market = asyncio.run(collector._instrument(key))[3]
++    assert market is not None
++    assert market.last_price == expected.last_price
++    assert market.last_price_as_of_utc_ns == expected.last_price_as_of_utc_ns
++    assert market.liquidity.volume == expected.volume
++    assert calls == ["refresh-enter", "refresh-complete", "quote"]
++
++
++def test_new_refresh_function_code_donation_refuses_before_donor_and_restores() -> None:
++    """MODEL metadata control on the original collector seam, not Hub issuance."""
++    case = _referenced(entry_case())
++    repository = _repository(case)
++    key = case[0].instrument_key
++    calls: list[str] = []
++
++    async def refresh(_key: InstrumentKey) -> None:
++        calls.append("refresh")
++
++    async def donor(_key: InstrumentKey) -> None:
++        calls.append("donor")
++
++    collector = _collector(repository, case, quote_refresh=refresh)
++    code = refresh.__code__
++    try:
++        refresh.__code__ = donor.__code__
++        with pytest.raises(CollectorUnavailable, match="NATIVE_QUOTE_CALLBACK_CHANGED"):
++            asyncio.run(collector._instrument(key))
++        assert calls == []
++    finally:
++        refresh.__code__ = code
++    assert asyncio.run(collector._instrument(key))[3] is not None
++    assert calls == ["refresh"]
+--- a/tests/unit/service/test_runtime_inputs.py
++++ b/tests/unit/service/test_runtime_inputs.py
+@@ -4,14 +4,22 @@
+ """
+ 
+ import asyncio
++import inspect
++import threading
++from collections.abc import AsyncIterator, Iterator
++from contextlib import asynccontextmanager, contextmanager
++from copy import copy
+ from dataclasses import replace
+ from decimal import Decimal
++from importlib import import_module
+ from pathlib import Path
++from typing import TYPE_CHECKING
+ 
+ import pytest
+ from pydantic import TypeAdapter
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_read.fake_exchange import json_reply
+ from tests.unit.binance_read.scripted import ScriptedTransport
+ from tests.unit.ctl.market_source_support import native_world
+ from tests.unit.execution import test_plan as plan_data
+@@ -28,6 +36,7 @@
+ from trader.execution.intake import OccupiedInstruments
+ from trader.marketdata.session import MarketHub
+ from trader.risk.engine import RiskEngine
++from trader.risk.inputs import RiskCollector
+ from trader.store import core_database_settings
+ from trader.store.audit_db import AuditContext, AuditLog
+ from trader.store.connection import WriterConnection
+@@ -37,14 +46,16 @@
+ from trader.sys.service.risk_wiring import DurableRiskPublication
+ from trader.sys.service.runtime_inputs import (
+     NativeBinanceProjection,
++    NativeQuoteInputs,
+     RuntimeInputs,
+     RuntimeInputsUnavailableError,
++    _native_market_quotes,
+     _native_projection_segment,
+     _origin_json,
+ )
+ from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+-from trader_domain.clock import ManualClock, SystemClock
++from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import MarginType, Position, PositionSide
+ from trader_domain.exec_plan import PlanFacts
+@@ -54,7 +65,7 @@
+ from trader_domain.risk_reservations import empty_ledger
+ from trader_domain.risk_verdict import ApprovedOrderIntent
+ from trader_domain.venue_models import ConfigKind, VenueBalance, VenuePosition, VenueResult
+-from trader_domain.venues import InstrumentKey
++from trader_domain.venues import InstrumentKey, VenueId
+ 
+ 
+ def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows(
+@@ -405,3 +416,300 @@
+ 
+         asyncio.run(scenario())
+         assert current.durable.repository.financial_snapshot() == before
++
++
++if TYPE_CHECKING:
++    from tests.unit.binance_read.fake_exchange import Recorded, Reply
++    from tests.unit.service.test_native_paper_initial_state import InitialInputs
++    from tests.unit.service.test_native_paper_order_records import (
++        _ControlledManualChain,
++        _NativeHubReads,
++    )
++
++
++@pytest.fixture
++def native_quote_initial_inputs(tmp_path: Path) -> Iterator["InitialInputs"]:
++    """Use the original synchronous real Core fixture after module collection."""
++    original = import_module("tests.unit.service.test_native_paper_initial_state")
++    yield from inspect.unwrap(original.initial_inputs)(tmp_path)
++
++
++@asynccontextmanager
++async def _native_quote_case(
++    initial: "InitialInputs", monkeypatch: pytest.MonkeyPatch
++) -> AsyncIterator[tuple["_ControlledManualChain", "_NativeHubReads", NativeQuoteInputs]]:
++    """Use real producers to build the production cache, never the fixture quote adapter."""
++    producer = import_module("tests.unit.marketdata.test_hub_quote_statistics_24h")
++    async with producer._actual_statistics(initial, monkeypatch) as (original, reads):
++        case = original.active.case
++        quotes = _native_market_quotes(reads.statistics_source, reads.hub, case.owner, case.clock)
++        try:
++            yield original, reads, quotes
++        finally:
++            await quotes.quiesce()
++
++
++def test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication(
++    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Real Source/Hub read -> production cache -> original collector, no approval claim."""
++
++    async def scenario() -> None:
++        actor = import_module("tests.unit.service.test_native_paper_order_records")
++        state = import_module("tests.unit.service.test_native_paper_initial_state")
++        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
++            original,
++            reads,
++            quotes,
++        ):
++            case, key = original.active.case, original.intent.instrument_key
++            original_collector = original.risk._source
++            assert isinstance(original_collector, RiskCollector)
++            before = await state.physical_census(case)
++            financial = case.owner.financial_snapshot()
++            ports = dict(original_collector._venues)
++            ports[VenueId.BINANCE] = replace(ports[VenueId.BINANCE], quotes=quotes)
++            collector = RiskCollector(
++                case.owner,
++                venues=ports,
++                operating=original_collector._operating,
++                clock=original_collector._clock,
++                terms=original_collector._terms,
++                offline_limits=original_collector._offline,
++                guards=original_collector._guards,
++                stage_a=original_collector._stage_a,
++                book_stage_a=original_collector._book_stage_a,
++                outcomes=original_collector._outcomes,
++                authorization=original_collector._authorization,
++                operating_guard=original_collector._operating_guard,
++                quote_refresh=quotes.refresh,
++            )
++            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
++                facts = await collector._instrument(key)
++            market = facts[3]
++            assert market is not None
++            reading = quotes._cache[key.symbol]
++            reads.statistics_source._validate_quote_statistics_24h_read(reading)
++            statistics = reading.observation.statistics
++            assert market.liquidity.volume is not None
++            assert market.liquidity.volume.quote_volume_24h == statistics.quote_volume
++            assert market.liquidity.volume.as_of_utc_ns == statistics.close_ms * NS_PER_MS
++            assert market.last_price == statistics.last_price
++            assert market.last_price_as_of_utc_ns == statistics.close_ms * NS_PER_MS
++            # Raw quote units, never USDT/USD parity or an invented last-trade timestamp.
++            assert facts[0] is not None
++            assert facts[0].quote_asset == reads.hub.view.symbol(key.symbol).record.quote_asset
++            assert not case.owner._works
++            assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
++            assert case.owner.financial_snapshot() == financial
++            assert await state.physical_census(case) == before
++
++    asyncio.run(scenario())
++
++
++def test_native_cache_refuses_copied_same_hub_and_original_source_callback_donor_before_call(
++    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Malformed cached DATA and donated callback cannot replace original Hub issuance."""
++
++    async def scenario() -> None:
++        actor = import_module("tests.unit.service.test_native_paper_order_records")
++        source_module = import_module("trader.admin.ctl.market_source")
++        errors = import_module("trader.risk.memory_store")
++        ports = import_module("trader_domain.market_ports")
++        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
++            original,
++            reads,
++            quotes,
++        ):
++            key = original.intent.instrument_key
++            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
++                await quotes.refresh(key)
++            genuine = quotes._cache[key.symbol]
++            assert quotes.quote(key) is not None
++            quotes._cache[key.symbol] = copy(genuine)
++            try:
++                with pytest.raises(ports.MarketRestError):
++                    quotes.quote(key)
++            finally:
++                quotes._cache[key.symbol] = genuine
++            calls: list[object] = []
++
++            def donor(*args: object) -> None:
++                calls.extend(args)
++                raise AssertionError("donated Source validator must not run")
++
++            with monkeypatch.context() as change:
++                change.setattr(
++                    source_module.BinanceMarketSource, "_validate_quote_statistics_24h_read", donor
++                )
++                with pytest.raises((RuntimeInputsUnavailableError, errors.InvalidCommit)):
++                    quotes.quote(key)
++                assert calls == []
++            reads.statistics_source._validate_quote_statistics_24h_read(genuine)
++            assert quotes.quote(key) is not None
++
++    asyncio.run(scenario())
++
++
++def test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh(
++    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        hubs = import_module("tests.unit.marketdata.hubrig")
++        actor = import_module("tests.unit.service.test_native_paper_order_records")
++        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
++            original,
++            reads,
++            quotes,
++        ):
++            foreign = hubs.make_hub()
++            with pytest.raises(RuntimeInputsUnavailableError, match="NATIVE_QUOTES_OWNER_CHANGED"):
++                _native_market_quotes(
++                    reads.statistics_source,
++                    foreign.hub,
++                    original.active.case.owner,
++                    original.active.case.clock,
++                )
++            before = dict(quotes._cache)
++            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
++                await quotes.refresh(InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP"))
++            assert quotes._cache == before
++            assert quotes.quote(InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")) is None
++
++    asyncio.run(scenario())
++
++
++@contextmanager
++def _native_statistics_reply(
++    initial: "InitialInputs",
++    *,
++    close_ms: int | None = None,
++    entered: threading.Event | None = None,
++    release: threading.Event | None = None,
++    missing: bool = False,
++) -> Iterator[None]:
++    """Change only the declared external peer, preserving the actual HTTP/Hub producer."""
++    rig = initial[0]
++    path = "/fapi/v1/ticker/24hr"
++    previous = rig.futures.routes.get(path)
++
++    def reply(message: "Recorded") -> "Reply":
++        assert message.method == "GET"
++        assert message.query == {"symbol": "BTCUSDT"}
++        if entered is not None:
++            entered.set()
++        if release is not None:
++            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++        at = rig.futures.server_time_ms() if close_ms is None else close_ms
++        payload = {
++            "symbol": "BTCUSDT",
++            "quoteVolume": "1192032000",
++            "lastPrice": "82750",
++            "openTime": at - 86400000,
++            "closeTime": at,
++        }
++        if missing:
++            del payload["quoteVolume"]
++        return json_reply(payload)
++
++    rig.futures.route(path, reply)
++    try:
++        yield
++    finally:
++        if previous is None:
++            rig.futures.routes.pop(path, None)
++        else:
++            rig.futures.routes[path] = previous
++
++
++def test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp(
++    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Stale DATA keeps its actual time for original risk ages; future DATA is unavailable."""
++
++    async def scenario() -> None:
++        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
++            original,
++            _reads,
++            quotes,
++        ):
++            key = original.intent.instrument_key
++            old = native_quote_initial_inputs[0].futures.server_time_ms() - 86_400_000
++            with _native_statistics_reply(native_quote_initial_inputs, close_ms=old):
++                await quotes.refresh(key)
++            quote = quotes.quote(key)
++            assert quote is not None
++            assert quote.volume is not None
++            assert quote.volume.as_of_utc_ns == old * NS_PER_MS
++            assert quote.last_price_as_of_utc_ns == old * NS_PER_MS
++            future = native_quote_initial_inputs[0].futures.server_time_ms() + 86_400_000
++            with _native_statistics_reply(native_quote_initial_inputs, close_ms=future):
++                await quotes.refresh(key)
++            assert quotes.quote(key) is None
++
++    asyncio.run(scenario())
++
++
++def test_cancelled_native_refresh_evicts_previous_cache_and_retires_actual_borrow(
++    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        actor = import_module("tests.unit.service.test_native_paper_order_records")
++        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
++            original,
++            _reads,
++            quotes,
++        ):
++            key = original.intent.instrument_key
++            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
++                await quotes.refresh(key)
++            assert quotes.quote(key) is not None
++            entered, release = threading.Event(), threading.Event()
++            with _native_statistics_reply(
++                native_quote_initial_inputs, entered=entered, release=release
++            ):
++                task = asyncio.create_task(quotes.refresh(key))
++                try:
++                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    task.cancel("actual native quote cancellation")
++                    with pytest.raises(asyncio.CancelledError) as caught:
++                        await task
++                    assert caught.value.args == ("actual native quote cancellation",)
++                finally:
++                    release.set()
++                    if not task.done():
++                        task.cancel()
++                    await asyncio.gather(task, return_exceptions=True)
++            assert quotes._cache == {}
++            assert quotes._pending == {}
++            assert quotes.quote(key) is None
++
++    asyncio.run(scenario())
++
++
++def test_missing_actual_statistics_evicts_prior_read_without_favorable_fallback(
++    native_quote_initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        ports = import_module("trader_domain.market_ports")
++        actor = import_module("tests.unit.service.test_native_paper_order_records")
++        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
++            original,
++            _reads,
++            quotes,
++        ):
++            key = original.intent.instrument_key
++            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
++                await quotes.refresh(key)
++            assert quotes.quote(key) is not None
++            with (
++                _native_statistics_reply(native_quote_initial_inputs, missing=True),
++                pytest.raises(ports.MarketRestError),
++            ):
++                await quotes.refresh(key)
++            assert quotes._cache == {}
++            assert quotes._pending == {}
++            assert quotes.quote(key) is None
++
++    asyncio.run(scenario())
+--- a/tests/unit/service/test_native_paper_service.py
++++ b/tests/unit/service/test_native_paper_service.py
+@@ -58,7 +58,7 @@
+ from trader.store.audit_db import AuditLog
+ from trader.store.repos.paper import PaperRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+-from trader.sys.service import paper_financial_source, paper_service
++from trader.sys.service import paper_financial_source, paper_service, runtime_inputs
+ from trader.sys.service.paper_clock import NativePaperClockBundle
+ from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -294,6 +294,18 @@
+                         market = service.market_runtime
+                         assert market is not None
+                         assert market.clock is rig.clock
++                        quotes = service.quote_inputs
++                        assert quotes is not None
++                        assert type(quotes) is runtime_inputs.NativeMarketQuotes
++                        assert quotes._source is market.native_source
++                        assert quotes._hub is market.hub
++                        assert quotes._repository is repository
++                        assert quotes._clock is rig.clock
++                        assert quotes._cache == {}
++                        assert quotes._pending == {}
++                        # DATA construction grants no market read, account or readiness.
++                        assert quotes.quote(BTC) is None
++                        assert quotes._cache == {}
+                         # Consumer must perform its original listing/watch order.
+                         assert not market.hub.running
+                         census = await paper.owner.run(
+@@ -311,6 +323,9 @@
+                         with _original_starts(retirement, closing=True):
+                             await service.close()
+                     assert runtime._job.physical_reaped
++                    assert quotes._closed
++                    assert quotes._cache == {}
++                    assert quotes._pending == {}
+                     # Borrowed graph remains in its original owner's lifetime.
+                     assert _original_paper_funding_transport_state(transport) == (rig.clock, False)
+                     assert source._hub is not None

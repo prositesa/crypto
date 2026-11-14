@@ -1,0 +1,97 @@
+{
+  "status": "CLOSED1_OPEN0_FINITE_SOURCE_REVIEW_R2_RUNTIME_UNRUN",
+  "utc": "2026-11-14T07:40:56.247959+00:00",
+  "reviewer": "/root/postcommit_controls nonauthor",
+  "source_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\delivery-r2\\tests\\unit\\service\\test_native_paper_order_records.py",
+  "source_sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+  "freeze_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\SOURCE_FREEZE_R2.json",
+  "freeze_sha256": "d9581756a681987d2d2e2fcdac663e296c12a333692bff17d190484c85b0fc45",
+  "historical_R1_report_sha256": "46344fac0d6317e53a9a174716bf3b5d278e8222ee91388867351fa6af6cf463",
+  "finding": {
+    "id": "P5-R15F-IR01",
+    "severity": "BLOCKER",
+    "status": "CLOSED_SOURCE_R2",
+    "source_sha256": "4ebb59721a9726d4492432c9f341871096484d10b5c5b4a1b0de746139476408",
+    "site": "tests/unit/service/test_native_paper_order_records.py:770 _declared_peer_quiet",
+    "cause": "_Active.case is actualInitialCase (read_data41–42/initial_state80–90), whose fields peer_quiet/peer_emitting exist andemitting doesnot. _controlled_manual_chain2046 setspeer_quietFalse ->initialprobe987 ->frame936 ->newhelper770 reads missingattr ->AttributeError before newsource/socket work.",
+    "fix": "Use SAME actual original flag active.case.peer_emitting[0], no new flag/default/fallback.",
+    "runtime": "NOT_EXECUTED_BY_REVIEWER; Root confirmsnoPG/runtime on4ebb. Sourcefindingonly; oldRootIRe887/4ebb/facd mustremainUNQUALIFIED.",
+    "fixed_source_sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+    "closure": "IndependententireRAW R2->R1 inverse deletingonlypeer_ prefix fromthisone helperflag; actualdefiningInitialCase fieldsverified. ExistingoriginalBoolflagidentity preserved."
+  },
+  "boundaries": [
+    {
+      "name": "shared stable-book sequence/price joins",
+      "source": "_DeclaredNativeBook/_declared_native_book/_declared_native_bulk_route/_declared_native_streams.depth+frame",
+      "disposition": "No extra finding. Base=max(captured BTC RESTtop11781065283009,depth11781051798706)+1. One synchronous sharedrevision drives BTC RESTtop/RESTdepth/subscribedTOP/aggregateBTC; stablecaptured depthtouch matchesTOP. RESTreads do notmint newreceipts orincrementrevisions."
+    },
+    {
+      "name": "per-actual-socket depth and reconnect",
+      "source": "peer.frames840+; originalserve_peer119–137/synthetic_frames213–222; order_bookjoin_rule592–603/chained985–1003",
+      "disposition": "No extra finding. Eachactualcounters object isretained withits own depth_last; previous_depth chosenbefore synchronous originalframes. pu=previoussocketdepth, U=pu+1,u=currentsharedrevision spansintervening stablebookrevisions. Newsocketcursor resetsbut sharedrevision doesnot; actualLocalOrderBook admitsSTRADDLE/SUCCESSOR thenrequirespu chain. Noawait insidebatch meansnointerleaving corrupts sharedprevious_depth."
+    },
+    {
+      "name": "5s per-symbol cadence /unchanged3s decodedcanary",
+      "source": "aggregate_tops/expand_frames; originalPUSH_EVERY_S0.2; ingest._data314–319/_book_top251–267; LinkWatchcanary_seen440–443/facts457–464",
+      "disposition": "No extra finding. Existingrawpeer loops0.2s;61per-symbolphases spreadthrough5s, each emittedsymbol nextdue actualmono+5s. Globalcanary delivery canprogressbetween individual5s events; per-symbolBTC already-subscribedTOP isnowactuallyemitted. No consumerthreshold,decodedcanary rule,hysteresis orquiet timeout changed. This isdeclared fixtureDATA cadence, notvenueinterarrival/performance guarantee orpromiseofalwayshealthy duringpause/scheduling."
+    },
+    {
+      "name": "quiet/resume/sourceorigin",
+      "source": "R2quiethelper769–770; initial_stateperiod_frame430–445/InitialCase569–580; peer.frames/aggregate_tops",
+      "disposition": "IR01closedbyexactexistingpeer_emitting field. Bothactualflags suppressbookframes/revision; eachsocket resume=max(previousdeadline,resume+phase) neveraccelerates own5s interval; freshDATA regeneratedwhenemitted, notoldwire replay. Actualsocket/parser/Store receiptoriginalpath remains; no financialRoot/sourcegrant/clockresample/age restamp."
+    },
+    {
+      "name": "otherstreams /oracles /scope /cleanup",
+      "source": "wholeactualdiff andoriginal42namednodes/old10tests; authoritative sourceproofR251e3e612 reused",
+      "disposition": "No extra finding. Independentlyall42oldothernamedASTexact andwholemodule ASTinverse afteronly5newhelpers+authorizeddeclaredstreamfunction. MARKsameexisting expansion/due/counter/now path, unsupportedframe delegationandklinepayloadsame. Originalroute/patch yield+finallyrestoration andalloldtests/assertions/financialcensus/approval/receipt/intent/deadline/limits remain. No new publicprod API."
+    }
+  ],
+  "actual_background": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-E2-GATE-FACTS-R15E-A\\ROOT_ACTUAL_RESULT.json",
+    "sha256": "479e8b5b6573566632affd72c8a2106600e1615da9cd2f1727cdc83952ecedae",
+    "read": "complete18757-byteJSONparsed; originalactualobservations inspected",
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "failed_selector": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+    "complete_data": true,
+    "data_unknown": false,
+    "top_receipt_advanced": false,
+    "publicsilence_ms": 3198,
+    "limit_ms": 3000,
+    "breadth_bad": 61,
+    "time_phase": "actual30s manual-top/gatepreparation beforefundingapproval; notproductlatency/Sourcerepairmeasurement",
+    "last_Store_top_id": "notdumped; originalfixtureIDmismatch isSourcefact, notclaimedactualexactlastID"
+  },
+  "independent_source_identity": {
+    "R1immutable": true,
+    "R2immutable": true,
+    "R2_field_only_wholeRAW_inverse_toR1": true,
+    "old_other_namedAST_exact": 42,
+    "old_named_nodes": 43,
+    "old10test_AST_exact": true,
+    "wholemoduleAST_inverse": true
+  },
+  "inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_initial_state.py": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_market_loopback_hub.py": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\ingest.py": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\link.py": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\book_sync.py": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader_domain\\order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\SOURCE_FREEZE_R1.json": "facd26365e86a21b14e8bc452f9021697e19985b2edda3677a6a0c8513bb196e",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\ACTUAL_CAUSE_AND_REPAIR.json": "52bdf8f382543fae9693b193c43ffd4e79bbbfc530ec1f316976c11bb99a2a98",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\SOURCE_FREEZE_R2.json": "d9581756a681987d2d2e2fcdac663e296c12a333692bff17d190484c85b0fc45",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\FIELD_NAME_ONLY_R2.patch": "487ad81b3fb80cb1cc44dc8f7e6f7c3659c6c120fdad0bf4e09d3b05cb59b941",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\FIELD_NAME_ONLY_R2_PROOF.json": "c28df42a1957da73bce84e3557812644893c59d3cf4b7aae0a6cc1a7ef94f942",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\ACTUAL_INITIAL_CASE_FIELDS_AST_PROOF.json": "c5e23c171eec6b281aadc79758ceb81b5cf9f872841384a3fa5c1c3975c1a6b4",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\SOURCE_SCOPE_PROOF.json": "51e3e612a050dd6659ab24d46cf54bad3e07336558e96998fd0947b34d80225b",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\first-approval-quote-point-r15-v1\\actual-subscribed-top-producer-remedy-r15f-v1\\field-name-r2-v1\\STATIC4.json": "994c49c831aa104cdf69a5805c8b43f322f965f0aa36e058d5fcc3026286b849",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\P5_R15_ACTUAL_SUBSCRIBED_TOP_PRODUCER1_LEASE.json": "4d68ae34cd7f84aeec1f3449d0037fad1a11551d9522e4ae9e56f545145bd080"
+  },
+  "preparation_failure": "Finalreportfirstprep correctlyrefused mutableR1candidate now3896 againsthistorical4ebb beforeanyreportwritten; f3e74ff retained. FinalreviewpinsimmutableR1delivery4ebb andR2delivery3896, notchangedmutablepath.",
+  "static": "AuthorSTATIC4PASS1 receiptread/pinned; no static orqualifying gate rerunbyreviewer",
+  "no_operations": "No productimports/execution,Mypy/Ruff/pytest/jobs/native/SSH/Git/W/sourceedits. Read/hash/ASTreview+cacheevidenceonly.",
+  "remaining": "Rootcorrectedsource/currentheader deltaPG+meaningfuloriginalONE runtime; laterintegratedtrainreview/requiredgates/verifiedmerge/fullphaseacceptance. ComponentSourceclosure isnotruntimecure. No newper-sliceblockinggate.",
+  "phase5": "OPEN"
+}

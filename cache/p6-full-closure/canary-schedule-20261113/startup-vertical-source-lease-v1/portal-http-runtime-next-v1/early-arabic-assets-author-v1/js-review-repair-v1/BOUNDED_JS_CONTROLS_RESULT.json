@@ -1,0 +1,336 @@
+{
+  "at": "2026-11-14T08:00:11.536Z",
+  "status": "BOUNDED_ORIGINAL_JS_FUNCTION_BRANCH_INPUTSHAPE_DATA_CONTROLS_PASS",
+  "before_source_sha256": "1631765d6cfba92a3307e674af2b2e8efed27715d65dd8a3ecb124af631787d3",
+  "current_source_sha256": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642",
+  "node": "v26.5.1",
+  "controls": [
+    {
+      "scope": "prior-source-isolated-DATA",
+      "case": "journal_tip array coercion",
+      "accepted": true
+    },
+    {
+      "scope": "prior-source-isolated-DATA",
+      "case": "settings.sha256 array coercion",
+      "accepted": true
+    },
+    {
+      "scope": "prior-source-isolated-DATA",
+      "case": "genuine canonical acc_ ID",
+      "accepted": false
+    },
+    {
+      "scope": "prior-source-isolated-DATA",
+      "case": "CURRENT success",
+      "loads": 0,
+      "accepted": false
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "original empty native view",
+      "accepted": true,
+      "requests": 1,
+      "renders": 1
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "canonical native account view",
+      "accepted": true,
+      "requests": 1,
+      "renders": 1
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "journal_tip nonstring [\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "journal_tip nonstring {}",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "journal_tip nonstring 42",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "journal_tip nonstring true",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "journal_tip nonstring []",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "settings.sha256 nonstring [\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "settings.sha256 nonstring {}",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "settings.sha256 nonstring 42",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "settings.sha256 nonstring true",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "settings.sha256 nonstring []",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "accounts.account_id nonstring [\"acc_00000000000000000000000001\"]",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "accounts.account_id nonstring {}",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "accounts.account_id nonstring 42",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "accounts.account_id nonstring true",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "accounts.account_id nonstring []",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "active.account_id nonstring [\"acc_00000000000000000000000001\"]",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "active.account_id nonstring {}",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "active.account_id nonstring 42",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "active.account_id nonstring true",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "active.account_id nonstring []",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "cursor nonstring [\"acc_00000000000000000000000001\"]",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "cursor nonstring {}",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "cursor nonstring 42",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "cursor nonstring true",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "cursor nonstring []",
+      "accepted": false,
+      "retained": false,
+      "renders": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "accounts.account_id SHA is not AccountId",
+      "accepted": false
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "active.account_id SHA is not AccountId",
+      "accepted": false
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "cursor SHA is not AccountId",
+      "accepted": false
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "provider native type [\"codex_cli\"]",
+      "accepted": false,
+      "effects": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "provider native type {}",
+      "accepted": false,
+      "effects": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "provider native type 42",
+      "accepted": false,
+      "effects": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "provider native type null",
+      "accepted": false,
+      "effects": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "disable CURRENT",
+      "requests": 1,
+      "freshLoads": 1,
+      "noticeTruthful": true
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "disable APPLIED",
+      "requests": 1,
+      "freshLoads": 1,
+      "noticeTruthful": true
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "disable closed response {\"v\":1,\"state\":\"APPLIED\"}",
+      "accepted": false,
+      "freshLoads": 0,
+      "successNotices": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "disable closed response {\"v\":true,\"state\":\"CURRENT\"}",
+      "accepted": false,
+      "freshLoads": 0,
+      "successNotices": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "disable closed response {\"v\":2,\"state\":\"CURRENT_EXTRA\"}",
+      "accepted": false,
+      "freshLoads": 0,
+      "successNotices": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "disable closed response {\"v\":2,\"state\":[\"CURRENT\"]}",
+      "accepted": false,
+      "freshLoads": 0,
+      "successNotices": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "disable closed response {\"v\":2,\"state\":\"UNKNOWN\"}",
+      "accepted": false,
+      "freshLoads": 0,
+      "successNotices": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "original send primary",
+      "samePrimary": true,
+      "requests": 1,
+      "successNotices": 0
+    },
+    {
+      "scope": "current-source-isolated-DATA",
+      "case": "original read primary",
+      "samePrimary": true,
+      "requests": 1,
+      "successNotices": 0
+    }
+  ],
+  "control_count": 47,
+  "selected_function_hashes": {
+    "sha256": "ba6500b5382b6800bddb95607ee98d75485f98a67cacda235c90cc7ac4be7a00",
+    "accountId": "e71df4fc1c0b8750f113ef22a27ad4b6acc028fd6ec8fb07d0f4a8c2194757b2",
+    "privateView": "7b85ad137a2404f42d989163c401d441aed8c4fda9fa7769ffe2929054ae0787",
+    "loadView": "31b964a947b754fe7f5413ffc58fdb2c81645899663fb24430a038b8693e8a6b",
+    "selectProvider": "7da23b79145dff3706c80e9e1679ef28820a0ac5c0c7e50523504da265374df6"
+  },
+  "disable_callback_sha256": "72484d2afb0989a2d8176506f1c5faea0aed91cd95cae5784ebcf4119357f5ff",
+  "limits": [
+    "Only byte-extracted original selected JS functions/callback execute in isolated Node DATA context.",
+    "HTTP/DOM/render/jsonRequest/owner auth are bounded DATA observations, never native authority or browser acceptance.",
+    "No full app/IIFE, browser, network, backend, Python product import, package, Docker, router, paid, or new dependency runs.",
+    "Prior-source behaviors are isolated mechanics, not product runtime RED receipts; no CSRF or terminal-newline defect is alleged."
+  ]
+}

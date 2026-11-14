@@ -1,0 +1,7 @@
+{
+  "exit": 1,
+  "cause": "Source4 producer checkpoint uses a different key than prior source3; fixed sources lookup refused.",
+  "before_any_Docker_or_source_mutation": true,
+  "source_or_runtime_result": false,
+  "correction": "Read actual checkpoint schema then adapt metadata reader only, preserving exact CP hash and original scanner/tool/image/limits."
+}

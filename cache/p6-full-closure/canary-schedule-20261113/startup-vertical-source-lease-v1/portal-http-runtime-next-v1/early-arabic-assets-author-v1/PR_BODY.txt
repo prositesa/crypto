@@ -1,0 +1,5 @@
+The portal has private read/pair/disable endpoints but no local browser assets. This draft adds the minimum Arabic RTL page in the selected warm light style, with safe DOM rendering, explicit unavailable states, current-page-only CSRF, and the original same-origin request grammar. Noto Sans Arabic is bundled unchanged with its official OFL license and pinned provenance.
+
+Validation: Node syntax check; static HTML/labels/RTL/source-sink/local-route checks; CSS structure and declared contrast pairs; exact font/license/source verification. Browser/runtime and visual parity remain untested.
+
+This goal remains incomplete until the existing HTTP owner serves the assets with the original security policy, packages them, and qualifies actual ASGI/native Core and browser flows. The next dependency is #198; no backend/package/test source is changed in this asset slice. Phase17 migration, native/default acceptance, required gates, independent integrated review, verified merge and release remain open.

@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-14T07:48:42.322217+00:00",
+  "owner": "RootCodex01a1d35d-6f16 / original transport asset author / win-naji",
+  "task": "SAME199 minimum local Arabic asset source-review fixes",
+  "before_head": "ab4aa0b4cbd7330c8d07394f1815677dd1399a17",
+  "allowed": {
+    "src/trader_dash/static/app.js": "1631765d6cfba92a3307e674af2b2e8efed27715d65dd8a3ecb124af631787d3",
+    "src/trader_dash/static/PROVENANCE.json": "6f217cf7b70621f8db6f62c0d4b8d36be508296e74e6a427773eb2d23ae0b397"
+  },
+  "findings": [
+    {
+      "id": "ASSETS_01",
+      "severity": "MEDIUM",
+      "source_fact": "JS325 accepts only APPLIED but actual original AdminStateV2 successful HTTP200 includes CURRENT and APPLIED. CURRENT is rejected/cleared without fresh read.",
+      "fix": "Accept ONLY both exact original native states, preserve v2/other response checks, perform original fresh loadView. Use truthful CURRENT versus APPLIED notice; do not claim new journalling or physical process stop for CURRENT, no optimistic mutation/retry."
+    },
+    {
+      "id": "ASSETS_02",
+      "severity": "MEDIUM",
+      "source_fact": "RegExp.test coerces array[valid64hex] to a matching string; consumed settings/journal/account/active/cursor hash values lack a native-string check before retention/body formation.",
+      "fix": "Require native JS string before original exact alphabet/pattern checks on consumed deny-only IDs/hashes/cursors, fail closed before retention. Preserve canonical strings/payloads/routes/nonce and other guards.",
+      "withdrawn_unqualified": "Reviewer explicitly withdrew terminal-newline assertion: not independently established. CSRF already has typeofstring and no separate CSRF defect is claimed; do not treat either as an observed failure."
+    }
+  ],
+  "PROVENANCE_delta": "Only metadata/hash references required by the declared JS fix if present; preserve all unrelated font/license/provenance facts. Other four assets fixed; absent need keep PROVENANCE fixed too.",
+  "scope": "No old backend/policy/native/HTTPloader/package/test/source path expansion. Original font/OFL/HTML/CSS remain exact.",
+  "validation": "Appropriate existing Node syntax/static validation plus meaningful bounded actual function/branch checks where available; no invented browser/native outcome and no permanent implementation-mirroring tests. Full runtime/HTTP/package/sourceGoal remains UNHOOKED/open.",
+  "beforeedit": "Rootmain claim published -> author ownHF-only repair claim before source edit -> JS/provenance-only+HF source commit, static/inverse/checkpoint/push/cleanreturn.",
+  "phase6": "OPEN"
+}

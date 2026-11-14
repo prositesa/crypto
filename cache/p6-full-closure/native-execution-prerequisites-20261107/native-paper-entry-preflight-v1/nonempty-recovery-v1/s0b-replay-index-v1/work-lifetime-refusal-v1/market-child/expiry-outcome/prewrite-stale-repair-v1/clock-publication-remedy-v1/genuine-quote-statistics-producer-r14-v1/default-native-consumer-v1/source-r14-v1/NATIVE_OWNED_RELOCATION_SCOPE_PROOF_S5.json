@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "source_only": true,
+  "utc": "2026-11-14T07:36:38.993202+00:00",
+  "rows": [
+    {
+      "logical": "src/trader/risk/inputs.py",
+      "original_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "candidate_sha256": "0dddfba8604323c9510f45072e1507984af3e04fc4cb17d7720d2c6e957bc160",
+      "old_function_count": 89,
+      "old_functions_RAW_AST_exact": 88,
+      "explicit_changed_old_functions": [
+        "RiskCollector._instrument"
+      ],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 94999,
+      "changed": true
+    },
+    {
+      "logical": "src/trader/sys/service/runtime_inputs.py",
+      "original_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "candidate_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "old_function_count": 40,
+      "old_functions_RAW_AST_exact": 40,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 67608,
+      "changed": false
+    },
+    {
+      "logical": "src/trader/sys/service/paper_service.py",
+      "original_sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "candidate_sha256": "ad7d5a174b4daef8e9a70ed8583848a8f53a03b5eb050567bf8fe5c45a1799ed",
+      "old_function_count": 38,
+      "old_functions_RAW_AST_exact": 32,
+      "explicit_changed_old_functions": [
+        "NativePaperService.__init__",
+        "NativePaperService._start",
+        "NativePaperService._close",
+        "_complete_service_lifetime",
+        "_complete_service_lifetime.original",
+        "_complete_native_paper_service"
+      ],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 60678,
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/risk/test_collector.py",
+      "original_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+      "candidate_sha256": "93c7d821f182dcc8b1ec3ba1defca0edaf567403a548416c7630c060372b8f41",
+      "old_function_count": 142,
+      "old_functions_RAW_AST_exact": 142,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 105574,
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/service/test_runtime_inputs.py",
+      "original_sha256": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+      "candidate_sha256": "51520d322ca1bb5c56e62046a13daa806e5b45fed17308d441241084166bf326",
+      "old_function_count": 13,
+      "old_functions_RAW_AST_exact": 13,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 33906,
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_service.py",
+      "original_sha256": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4",
+      "candidate_sha256": "0378b6e33bd6f2d595c6c87b4a430f6f8ec37d00d2654dc6b18e0db0005146d4",
+      "old_function_count": 29,
+      "old_functions_RAW_AST_exact": 27,
+      "explicit_changed_old_functions": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph.scenario"
+      ],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 48100,
+      "changed": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "original_sha256": "ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94",
+      "candidate_sha256": "ab197f2901f3db5cb64440da07adbd784f3c0b3c088e4a2ac8eec306f98b9a1b",
+      "old_function_count": 218,
+      "old_functions_RAW_AST_exact": 218,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 338683,
+      "changed": true
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "original_sha256": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+      "candidate_sha256": "d8da7baa5f743bd0765ac65b5fc9f87f5a3b504e7be510649d2da605368df136",
+      "old_function_count": 182,
+      "old_functions_RAW_AST_exact": 181,
+      "explicit_changed_old_functions": [
+        "_make_system_execution_originals"
+      ],
+      "whole_original_RAW_inverse": true,
+      "no_added_suppressions": true,
+      "bytes": 308498,
+      "changed": true
+    }
+  ],
+  "old_functions_RAW_AST_exact": 741,
+  "failures": [],
+  "product_imports_runtime_Mypy_Ruff": 0,
+  "preparation_fail1": "2c1caecaa283c7693c0200e3a68f344131bde483c13000917bc4ba75d5d1a003; line ending mismatch corrected; all prior bytes retained",
+  "old_formatting_clock_origin": "Old class direct late-mutation surfaces; pre-first-PFS OLD MarketQuote/RepositoryClock origin remains explicit review debt, never a fresh-snapshot custody claim",
+  "pending_storage_debt": "Changed pending/cache/tickets refused after resume; no premature-quiesce acceptance from mutable own storage; genuine lifetime control/root integration pending"
+}

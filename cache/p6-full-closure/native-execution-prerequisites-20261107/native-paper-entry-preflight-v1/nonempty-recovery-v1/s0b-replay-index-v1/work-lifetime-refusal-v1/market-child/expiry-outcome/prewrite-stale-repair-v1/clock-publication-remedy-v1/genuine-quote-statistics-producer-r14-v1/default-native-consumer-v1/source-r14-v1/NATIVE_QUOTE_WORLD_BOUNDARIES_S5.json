@@ -1,0 +1,15 @@
+{
+  "status": "DURABLE_RESTORED_PAPER_FACTORY_OPEN",
+  "Durable_actual_sites": [
+    "RuntimeInputs.__init__: exact DurableBinanceClockBundle +exact DurableRiskPublication",
+    "DurableRiskPublication.__init__ risk_wiring28 constructs DurableRiskRepository",
+    "clock_service650 exact DurableRiskRepository"
+  ],
+  "Native_actual_sites": [
+    "NativePaperService opens NativePaperRuntime/NativePaperRiskRepository and original issued FinancialSource",
+    "Service-owned cache uses same current market Source/Hub/Clock/repository via genuine Native/PFS join"
+  ],
+  "RuntimeInputs_original_bytes_restored": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+  "test_runtime_inputs_new_cases": "Actual PAPER fixture constructs Native cache directly; no RuntimeInputs default wiring/real Durable admission is claimed",
+  "factory_debt": "Genuine production PAPER RiskCollector composition remains Root-owned; no Durable or foreign PAPER sharing"
+}

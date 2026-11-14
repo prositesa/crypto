@@ -1,0 +1,151 @@
+[
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 29,
+      "row": 92
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\tests\\unit\\dash\\test_http_healthz.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 92
+    },
+    "message": "Do not perform function call `Probe` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 92,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 339
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\tests\\unit\\dash\\test_http_healthz.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 339
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 339,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PT011",
+    "end_location": {
+      "column": 39,
+      "row": 654
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\tests\\unit\\dash\\test_http_healthz.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 654
+    },
+    "message": "`pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception",
+    "name": "pytest-raises-too-broad",
+    "noqa_row": 654,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+  },
+  {
+    "cell": null,
+    "code": "SIM117",
+    "end_location": {
+      "column": 69,
+      "row": 708
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\tests\\unit\\dash\\test_http_healthz.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 707
+    },
+    "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+    "name": "multiple-with-statements",
+    "noqa_row": 707,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-with-statements"
+  },
+  {
+    "cell": null,
+    "code": "Q001",
+    "end_location": {
+      "column": 4,
+      "row": 767
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\tests\\unit\\dash\\test_http_healthz.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "r\"\"\"\nimport asyncio\nimport json\nimport os\nfrom pathlib import Path\nimport sys\n\nsys.path.insert(0, sys.argv[1])\nfrom trader_domain import health_wire as wire\n\ntarget = sys.argv[3]\noriginal = getattr(wire, target)\ncalls = []\n\ndef foreign(*args, **kwargs):\n    calls.append(\"FOREIGN_BEFORE_CONSUMER_DATA\")\n    return \"RUNNING\"\n\nsetattr(wire, target, foreign)\nfrom trader_dash import core\n\n# Expected ordinary UID DATA only, never a1001/1002 role assertion.\ncore._PORTAL_UID = core._CORE_UID = os.geteuid()\nclient = core.PortalCoreClient(Path(sys.argv[2]))\nopened = []\nopen_code = core._Endpoint.open.__code__\n\ndef observe(frame, event, result):\n    if frame.f_code is open_code and event == \"call\":\n        opened.append(\"NATIVE_PATH_OPEN\")\n\nasync def run():\n    sys.setprofile(observe)\n    try:\n        try:\n            await client.health()\n        except ValueError:\n            pass\n        else:\n            raise AssertionError(\"changed defining source accepted\")\n    finally:\n        sys.setprofile(None)\n        setattr(wire, target, original)\n    assert calls == [] and opened == []\n    state = await client.health()\n    await client.close()\n    assert state == \"RUNNING\"\n    print(json.dumps({\"foreign_calls\": len(calls), \"opened_before_refusal\": len(opened), \"restored\": state}))\n\nasyncio.run(run())\n\"\"\"",
+          "end_location": {
+            "column": 4,
+            "row": 767
+          },
+          "location": {
+            "column": 18,
+            "row": 717
+          }
+        }
+      ],
+      "message": "Replace single multiline quotes with double quotes"
+    },
+    "location": {
+      "column": 18,
+      "row": 717
+    },
+    "message": "Single quote multiline found but double quotes preferred",
+    "name": "bad-quotes-multiline-string",
+    "noqa_row": 767,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/bad-quotes-multiline-string"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 764
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\tests\\unit\\dash\\test_http_healthz.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 764
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 767,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "ASYNC240",
+    "end_location": {
+      "column": 47,
+      "row": 787
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\tests\\unit\\dash\\test_http_healthz.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 787
+    },
+    "message": "Async functions should not perform blocking pathlib.Path operations",
+    "name": "blocking-path-method-in-async-function",
+    "noqa_row": 787,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blocking-path-method-in-async-function"
+  }
+]

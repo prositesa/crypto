@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "tests/unit/dash/test_http_reads.py": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+    "tests/unit/dash/test_http_disable.py": "fb8d331408e06163ba331c8b89f7011be651e352b7d4567b98b4f47d9fc146ec",
+    "tests/architecture/test_tripwires.py": "9f70d07797b8ba19bb4859e094c5c53344285a8cdf4d5e415d25d20cdc48c0c6"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 127692,
+      "exit": 1,
+      "stdout_sha256": "b7feeabf1e96d0f42db4eafff9f9916a0e8a23fffea95f031071e2227f0c2a12",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\architecture\\test_tripwires.py:5390:5\n     |\n5388 |     assert isinstance(health, ast.AsyncFunctionDef)\n5389 |     assert [arg.arg for arg in health.args.args] == [\"self\"]\n5390 |     assert not health.args.defaults and not health.args.kwonlyargs\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n5391 |     assert health.args.vararg is None and health.args.kwarg is None\n5392 |     _portal_core_statements(\n     |\nhelp: Break down assertion into multiple parts\n     |\n5389 |     assert [arg.arg for arg in health.args.args] == [\"self\"]\n     -     assert not health.args.defaults and not health.args.kwonlyargs\n5390 +     assert not health.args.defaults\n5391 +     assert not health.args.kwonlyargs\n5392 |     assert health.args.vararg is None and health.args.kwarg is None\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\architecture\\test_tripwires.py:5391:5\n     |\n5389 |     assert [arg.arg for arg in health.args.args] == [\"self\"]\n5390 |     assert not health.args.defaults and not health.args.kwonlyargs\n5391 |     assert health.args.vararg is None and health.args.kwarg is None\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n5392 |     _portal_core_statements(\n5393 |         health.body,\n     |\nhelp: Break down assertion into multiple parts\n     |\n5390 |     assert not health.args.defaults and not health.args.kwonlyargs\n     -     assert health.args.vararg is None and health.args.kwarg is None\n5391 +     assert health.args.vararg is None\n5392 +     assert health.args.kwarg is None\n5393 |     _portal_core_statements(\n     |\n\nline-too-long: Line too long (110 > 100)\n    --> tests\\architecture\\test_tripwires.py:5560:101\n     |\n5558 |         \"eof\": ('_require(condition=await reader.read(1) == b\"\")', \"_require(condition=True)\"),\n5559 |         \"late_peer\": (\n5560 |             \"                    _require(condition=_peer(writer, endpoint) == original)\\n            except\",\n     |                                                                                                     ^^^^^^^^^^\n5561 |             \"                    _require(condition=True)\\n            except\",\n5562 |         ),\n     |\n\nline-too-long: Line too long (145 > 100)\n    --> tests\\architecture\\test_tripwires.py:5577:101\n     |\n5575 | \u2026\n5576 | \u2026int)\\n            try:\",\n5577 | \u2026 body, request_id)\\n            await self._finish(writer, endpoint)\\n            try:\",\n     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n5578 | \u2026\n5579 | \u2026\n     |\n\nFound 4 errors.\n[*] 2 fixable with the `--fix` option.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 126188,
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 131304,
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

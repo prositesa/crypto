@@ -1,0 +1,30 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:5562:13
+     |
+5560 |           "eof": ('_require(condition=await reader.read(1) == b"")', "_require(condition=True)"),
+5561 |           "late_peer": (
+5562 | /             "                    _require(condition=_peer(writer, endpoint) == original)\n"
+5563 | |             "            except",
+     | |________________________________^
+5564 |               "                    _require(condition=True)\n            except",
+5565 |           ),
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:5580:13
+     |
+5578 |           "decode_before_cleanup": (
+5579 |               "            await self._finish(writer, endpoint)\n            try:",
+5580 | /             "            _HEALTH_ORIGINALS[2][0](header + body, request_id)\n"
+5581 | |             "            await self._finish(writer, endpoint)\n            try:",
+     | |________________________________________________________________________________^
+5582 |           ),
+5583 |       }
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 2 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

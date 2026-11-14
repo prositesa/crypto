@@ -1,0 +1,25 @@
+{
+  "actual_result_sha256": "479e8b5b6573566632affd72c8a2106600e1615da9cd2f1727cdc83952ecedae",
+  "actual_failure": "TOP receipt did not advance across actual30s; original public connection silence3198ms>3000ms; marketMARK/BOOK/CANDLES healthy; completeJSONtrue/dataUnknownfalse/samePublishedtrue",
+  "original_hard_mismatch": {
+    "BTC_captured_REST_lastUpdateId": 11781065283009,
+    "declared_WS_depth_baseline": 11781051798706,
+    "difference": 13484303,
+    "actual_State_rule": "new top.update_id<=last_top_id returns DUPLICATE/REGRESSION without new top receipt",
+    "source_causality_limit": "Pinned unconditional fixture mismatch proves refusal for each original generated WS ID below last; exact last applied Store value not dumped by R15E. No claim about all historical failures."
+  },
+  "public_canary": {
+    "route": "fstream/public",
+    "stream": "!bookTicker",
+    "original_fixture": "All61 symbols synchronized in one five-second batch",
+    "actual_canary_rule": "decoded matching stream, independently of APPLIED top outcome, updates LinkWatch.last_canary; LinkWatch.facts uses last_canary",
+    "missing_subscribed_stream": "btcusdt@bookTicker delegates through original peer to None",
+    "root_official_primary_docs": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/public",
+    "official_source_qualification": "Root verified primary docs; staggering is our declared healthy fixture model, never a guaranteed exchange-arrival claim."
+  },
+  "repair": "New stable-book base exceeds BOTH captured book IDs. Shared revision drives BTC REST bulk, REST depth snapshot, actual per-symbol TOP and aggregate BTC. Per-actual-socket depth pu/firstID spans to current common revision, all actual sockets retain independent cursors. Aggregate61 symbols have phases spread through5s and each symbol remains >=5s between emitted frames. Resume cannot shorten its prior due; new wire data uses original peer current time and original real socket/parser path.",
+  "unchanged": "ProductionSource; Source1 helper/wait/deadline; financial5/census/Root/approval/receipt; intent TTL/issuance; age3s/4s; canary silence3s; hysteresis; all other stream payloads/cadence/route restoration; old10 test IDs.",
+  "runtime": "UNRUN",
+  "typing": "UNRUN",
+  "phase5": "OPEN"
+}

@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-14T07:19:13.997063+00:00",
+  "source_before_after_exact": "3f5510c6348e822c31cd7a414f202cc4540621bc849f0e639092ba60487a95eb",
+  "target": "tests/unit/dash/test_http_healthz.py",
+  "configured_checks": [
+    {
+      "name": "ruff-check",
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/dash/test_http_healthz.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_http_healthz.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "strict-mypy",
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "pyproject.toml",
+        "tests/unit/dash/test_http_healthz.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "all_passed": true,
+  "runtime_or_product_import_by_author": false,
+  "qualification": "New target-only static; parent source8 evolves independently and requires its own coherent final static9 packet."
+}

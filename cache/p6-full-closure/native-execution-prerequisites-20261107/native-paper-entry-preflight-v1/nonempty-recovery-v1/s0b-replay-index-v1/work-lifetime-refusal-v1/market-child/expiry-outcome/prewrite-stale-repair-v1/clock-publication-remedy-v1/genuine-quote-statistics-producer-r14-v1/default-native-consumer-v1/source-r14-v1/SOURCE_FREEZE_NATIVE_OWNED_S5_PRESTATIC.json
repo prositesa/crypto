@@ -1,0 +1,97 @@
+{
+  "status": "IMMUTABLE_PRESTATIC_SOURCE_ONLY_WIP_NOT_READY",
+  "utc": "2026-11-14T07:39:29.282571+00:00",
+  "claim": "c0682a73552d382f3553c0231a08ce241e7ba639bd5449946be2934ae4cb8447",
+  "extra2_claim": "dc13df21427115c427220403c745ecf541393df52e7cf31956d6720455d76c4a",
+  "Native_base": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+  "proposal_sha256": "4beda00399a7c869ab9a7d55969918897fd24ba598520c64c98c0d2c3dc1d9a9",
+  "delivery": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\delivery-native-owned-source-s5",
+  "files": [
+    {
+      "logical": "src/trader/risk/inputs.py",
+      "sha256": "0dddfba8604323c9510f45072e1507984af3e04fc4cb17d7720d2c6e957bc160",
+      "original_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "changed": true
+    },
+    {
+      "logical": "src/trader/sys/service/runtime_inputs.py",
+      "sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "original_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "changed": false
+    },
+    {
+      "logical": "src/trader/sys/service/paper_service.py",
+      "sha256": "ad7d5a174b4daef8e9a70ed8583848a8f53a03b5eb050567bf8fe5c45a1799ed",
+      "original_sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/risk/test_collector.py",
+      "sha256": "93c7d821f182dcc8b1ec3ba1defca0edaf567403a548416c7630c060372b8f41",
+      "original_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/service/test_runtime_inputs.py",
+      "sha256": "51520d322ca1bb5c56e62046a13daa806e5b45fed17308d441241084166bf326",
+      "original_sha256": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "0378b6e33bd6f2d595c6c87b4a430f6f8ec37d00d2654dc6b18e0db0005146d4",
+      "original_sha256": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4",
+      "changed": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "ab197f2901f3db5cb64440da07adbd784f3c0b3c088e4a2ac8eec306f98b9a1b",
+      "original_sha256": "ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94",
+      "changed": true
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "sha256": "d8da7baa5f743bd0765ac65b5fc9f87f5a3b504e7be510649d2da605368df136",
+      "original_sha256": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+      "changed": true
+    }
+  ],
+  "proof_sha256": "d7372951f9240a5f5a507a3f1c7f191996bf104f226a88033cb4b9d18bf0056c",
+  "patch_sha256": "7f658ae5ce004868dfd353f584c4e074a30e8675d3632d39f8e16b64df58eae3",
+  "world_sha256": "0cf9ed77e348a5a63eb78b2de928d73bc76b12b91c32beab1ba3e74591cddc4c",
+  "exact_private_ABI": {
+    "gateway": "_native_quote_consumer_operation(repository,owner,name)->FunctionType",
+    "Source": "require_native_quote_consumer(self,repository,owner,name)->FunctionType",
+    "finite_Source_names": [
+      "refresh",
+      "quote"
+    ],
+    "refresh": "async def refresh(repository: NativePaperRiskRepository,owner: object,key:InstrumentKey)->HubQuoteStatistics24hRead",
+    "quote": "def quote(repository:NativePaperRiskRepository,owner:object,key:InstrumentKey)->MarketQuote|None",
+    "metadata_getter": "_native_quote_operation(name:str)->FunctionType; obtained ONLY from actual Store-canonical original Source5 row; authenticates existing Source readonly carrier/_economic_originals before original Native require",
+    "finite_metadata_names": [
+      "_native_market_quotes",
+      "_native_market_quote_operation"
+    ],
+    "constructor": "_native_market_quotes(source,hub|None,repository,clock)->NativeQuoteInputs",
+    "selector": "_native_market_quote_operation(repository|None,owner,name)->FunctionType; refresh/quote/revoke/quiesce; local retirement does not grant Source admission"
+  },
+  "origin": "Actual NEW kind/state/constructor/selector defined inside Native before SAME original Native system execution completion. No frame/loader/source-reading/first-PFS lower-class nomination. Inputs holds readonly imports/orchestration only. Source adapters original Fn7 and direct late-mutation operands held by original PFS completion before invocation.",
+  "Source_peer_dependency": "792635b9861ab3b58aa5faf2167b40a37230309a2afa5be1f342f11f8fd14d3a; actual validator not context-only reaches original Hub/state view bridge",
+  "preserved": "Old original constructor/all undeclared741 functions RAW+AST exact, Native D877/R16 four classifiers and financial Source5/journal4/economic5/Native9-10-4-8 unchanged widths/old fields; entire Durable RuntimeInputs restored",
+  "still_OPEN": [
+    "Configured Ruff/format and new style corrections; no jobs yet on this draft",
+    "Mypy/runtime/genuine acceptance unrun",
+    "OLD MarketQuote/RepositoryClock pre-first-PFS defining origin not inferred from fresh snapshots",
+    "Strong borrow mutable own-storage/quiesce refusal needs actual control; only after-resume identity check authored",
+    "NEW original Native-kind/constructor/getter donor controls and prior integration cases need actual source review and Linux run",
+    "Production PAPER collector factory Root-owned and absent"
+  ],
+  "historical_preserved": [
+    "S3 immutable81e0",
+    "Native4f31 immutable historical-native-gateway-s4",
+    "Frame proposal2dab never implemented; superseded prospective mechanism only",
+    "Preparation line-ending proof FAIL1 preserved2c1c; final whole proof PASSd737"
+  ],
+  "actions": "Cache-only source writes/standard-library AST+compile+whole RAW inverse; no W/Git/product import/API/Router/Mypy/runtime or additional acceptance job"
+}

@@ -1,0 +1,179 @@
+{
+  "format": "p6.early-arabic-assets6.source-review.v1",
+  "at": "2026-11-14T07:50:55.011147+00:00",
+  "reviewer": "/root/p6_disable_role_review",
+  "status": "OPEN2_SOURCE_ONLY",
+  "source_head": "ab4aa0b4cbd7330c8d07394f1815677dd1399a17",
+  "source_tree": "bc12575d2bcb5cff1b32a08e00f95c6f7faef6e9",
+  "actual_direct_parent": "0685606e1c221c2e685dc09372e7fdacac1d03f3",
+  "task_reference_base_full": "03f7e539c7ea5eeb6714d3ed790bf7017d6cfc08",
+  "source_count_METADATA_ONLY": 2549,
+  "checkpoint_sha256": "58360f48981ea9bf4c6f441935799bc8cbe2ed29f942e4b4bf0a7b3d207413f8",
+  "sources6_before_after_exact": {
+    "src/trader_dash/static/index.html": "9d48f9955267361b7d43747d7a96b7b5a74e4b60145c2a81d5b764c39f4bd2b0",
+    "src/trader_dash/static/app.css": "6f3fd81b7a8235e41b01eba657d27e5314e634693b6b9c1acb1a6e4c4d3a1d4f",
+    "src/trader_dash/static/app.js": "1631765d6cfba92a3307e674af2b2e8efed27715d65dd8a3ecb124af631787d3",
+    "src/trader_dash/static/fonts/ArabicSans.woff2": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+    "src/trader_dash/static/fonts/OFL.txt": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+    "src/trader_dash/static/PROVENANCE.json": "6f217cf7b70621f8db6f62c0d4b8d36be508296e74e6a427773eb2d23ae0b397"
+  },
+  "findings": [
+    {
+      "id": "ARABIC_ASSETS_01",
+      "severity": "MEDIUM",
+      "path": "src/trader_dash/static/app.js",
+      "line": 325,
+      "title": "Genuine CURRENT disable reply is treated as an unconfirmed mutation",
+      "source_cause": "Submit accepts only reply.state APPLIED. Original AdminStateV2 closes state to CURRENT|APPLIED and original HTTP disable returns both as200. The existing already-disabled no-op is therefore rejected, private view cleared, and required reread skipped.",
+      "concrete_subject": "Disable a provider already disabled in the genuinely read current settings; original Core returns200/CURRENT without another journal change.",
+      "required_delta": "Accept exactly both original successful states, retain originalv2/closed reply checks and fresh reread. CURRENT notice must state already-current settings, not claim a new journalled request. Preserve no optimistic physical stop/READY and no automatic mutation retry.",
+      "scope": "Existing app.js consumer plus qualified PROVENANCE asset hash/size companion; no backend permission/protocol/product limit change.",
+      "evidence": "Source inspection against native AdminStateV2 and unchanged _HTTP._disable; no runtime failure measured."
+    },
+    {
+      "id": "ARABIC_ASSETS_02",
+      "severity": "MEDIUM",
+      "path": "src/trader_dash/static/app.js",
+      "lines": [
+        140,
+        141,
+        142,
+        145,
+        147,
+        153,
+        165,
+        166
+      ],
+      "title": "Consumed hash and ID fields are regex-coerced instead of requiring native strings",
+      "source_cause": "RegExp.test coerces its argument to a string. For an otherwise genuine payload, settings.sha256=[valid64hex] passes current test and is retained as an array, then serialized as an invalid if_settings_sha256 body. Equivalent coercion exists for journal/account/active/cursor fields.",
+      "concrete_subject": "Replace only a genuine settings.sha256 string with a one-element JSON array containing that exact string; current privateView accepts and retains the wrong native type. Backend still refuses its later malformed write, so no native authorization bypass is claimed.",
+      "required_delta": "Require native string and original closed SHA grammar before retaining each consumed hash/ID/cursor; preserve finite fields/deny-only scopes and source limits. No separate CSRF defect: CSRF already checks typeof string.",
+      "scope": "Existing app.js finite consumed-field validator plus qualified PROVENANCE companion.",
+      "evidence": "Source/language-semantic inspection; no JS/browser execution or measured runtime failure."
+    }
+  ],
+  "open_findings": 2,
+  "independently_qualified": {
+    "only_changes_from_direct_parent": [
+      "M\tdocs/HANDOFF.md",
+      "A\tsrc/trader_dash/static/PROVENANCE.json",
+      "A\tsrc/trader_dash/static/app.css",
+      "A\tsrc/trader_dash/static/app.js",
+      "A\tsrc/trader_dash/static/fonts/ArabicSans.woff2",
+      "A\tsrc/trader_dash/static/fonts/OFL.txt",
+      "A\tsrc/trader_dash/static/index.html"
+    ],
+    "source6_git_blob_and_physical_hashes_exact": true,
+    "backend_API_input_pins_exact": {
+      "src/trader_dash/app.py": "7af7409cadc5283a083b44868e7ef7eb4ae72a0b7c5d04fb6ed0827a08488847",
+      "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+      "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+      "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+      "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b"
+    },
+    "observed_current198_old_method_AST_equal": [
+      {
+        "path": "src/trader_dash/app.py",
+        "owner": "_HTTP",
+        "name": "_get",
+        "AST_sha256": "eef719dfba545722bd8665cd20f54ad389c626f2da777a687648732b484fd938"
+      },
+      {
+        "path": "src/trader_dash/app.py",
+        "owner": "_HTTP",
+        "name": "_pair",
+        "AST_sha256": "e71480b90dbddf8dca04248b55e301348bc7972245faaafdffb7bcb968862978"
+      },
+      {
+        "path": "src/trader_dash/app.py",
+        "owner": "_HTTP",
+        "name": "_disable",
+        "AST_sha256": "6275419d89145c0a3cf48acf987f61965b5bee9eede8329d7dd166a4f6e3c9c0"
+      },
+      {
+        "path": "src/trader_dash/app.py",
+        "owner": null,
+        "name": "_query",
+        "AST_sha256": "69ea5ebaf3185e804af798ed7bcc9928ce521e616b8a1db47cd506b7329b3bb2"
+      },
+      {
+        "path": "src/trader_dash/core.py",
+        "owner": "PortalCoreClient",
+        "name": "read",
+        "AST_sha256": "32ca51a00c8ea3638b7b4f4c170f005da4f493a2da0f69a578fd9df1ca0fbcee"
+      },
+      {
+        "path": "src/trader_dash/core.py",
+        "owner": "PortalCoreClient",
+        "name": "disable",
+        "AST_sha256": "bd781d01e3b99898a5e5fd0cdbc41c4b77d7a84d975ba35ff46ea1ac066ec16b"
+      },
+      {
+        "path": "src/trader_dash/security.py",
+        "owner": "PortalSecurity",
+        "name": "paired_read",
+        "AST_sha256": "e80a06e42fba4a1d6752c9dcb80cea0a9a40e6d263e203c13bfba1005b4399a2"
+      },
+      {
+        "path": "src/trader_dash/security.py",
+        "owner": "PortalSecurity",
+        "name": "paired_write",
+        "AST_sha256": "216274ef5ca3d82bc44fe80acaa2bca90bb9d3f6119986bb2b3b879699b4d950"
+      },
+      {
+        "path": "src/trader_dash/security.py",
+        "owner": "PortalSecurity",
+        "name": "initial_pair",
+        "AST_sha256": "7b0cce474507b3d6bd6125d2a665985009b930e2bf2f8f46a0c5db76d788c24d"
+      }
+    ],
+    "safe_DOM": "Only textContent/createElement/Option/replaceChildren/properties for consumed data; no HTML/eval/storage/cookie reader/logging/external runtime endpoints. Names/tags/classes are source literals.",
+    "native_HTTP_grammar": "Pair POST {code}->csrf/cookie; readonly GET with account/cursor+tip; disable POST {if_settings_sha256} with ephemeral CSRF. Finding01 closes the omitted CURRENT branch; Finding02 closes string shape. Native nonces remain original backend-owned, no caller-selected nonce is added.",
+    "async_scope": "One perform operation guarded busy, provider/account controls disabled during it, AbortController attached to fetch and aborted on completion/pagehide. Pagehide clears CSRF/private view. Cursor binds the previous native journal tip and cannot combine account filter with after cursor. No mutation retries. Actual browser cancellation/stale-event/keyboard/mobile behavior remains unexecuted.",
+    "honest_states": "No synthetic balance/prices/quota/activity; absent financial/activity data explicit unknown. Dispatch remains UNVERIFIED, last state/activation do not claim readiness, disable does not claim physical stopped state.",
+    "HTML_CSS_source": {
+      "lang": "ar",
+      "dir": "rtl",
+      "unique_ids": 44,
+      "local_assets": [
+        "/static/app.css",
+        "/static/app.js"
+      ],
+      "inline_handler_or_style_attrs": false,
+      "font_urls": [
+        "./fonts/ArabicSans.woff2"
+      ],
+      "style": "Warm light offwhite/white cards, RTL right navigation, local Sans/system-serif display, provider tiles, honest empty activity, optional local dark mode/focus/reduced-motion CSS. Render/contrast/accessibility are not certified."
+    },
+    "font": {
+      "actual_woff2_sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "actual_OFL_sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "exact_official_saved_artifact_and_OFL_bytes": true,
+      "format_header": "wOF2/21tables/165960bytes",
+      "font_version_from_qualified_inspection": "2.012, not WOFF2 container1.0",
+      "OFL_copyright_and_full_license_present": true,
+      "font_qualification_sha256": "c8b35e1279d16eb786821da71c94b29ff23c92d2cba91239bc2d886d249d75c3",
+      "inspection_sha256": "b5dcabd7c353f6fdd53148f4bb29c57b89dd39d657244bb3cb92f4882d643f37",
+      "coverage_report_semantics_checked": "Qualified report ranges expand exactly1226 codepoints and cover required Arabic letters/marks/digits/punctuation; Latin/Western digits require declared system fallback. Parser/decompression was not rerun.",
+      "official_saved_source_hashes_match_provenance": true,
+      "actual_shaping_browser_or_selected_font_face": "UNRUN_NOT_ACCEPTED"
+    },
+    "PROVENANCE_LF_CRLF_exact_inverse": true
+  },
+  "reused_static": {
+    "sha256": "68ab6850aaf4b8dfec56d80f30cdc602f0b1826c62c80a1bde09cd74d2c0f85d",
+    "limit": "Original static pass remains its original source/metadata check. It does not establish successful CURRENT consumption or native hash types and does not close these source findings. No prior Node/font/browser/runtime checks rerun."
+  },
+  "workflow_notes": [
+    "Initial read-only Git diff with short03f7 was refused as ambiguous. Resolved exact03f7e539 commit and used actual frozen direct parent0685606e for full comparison; no mutation or source result arose from refusal.",
+    "A provisional review message about JavaScript dollar-anchor terminal-newline behavior was withdrawn as unqualified. It is excluded from findings. The concrete string-coercion finding stands; no additional CSRF defect claimed."
+  ],
+  "limits": [
+    "Assets6 remain UNHOOKED. Actual static HTTP loader/package-data/bounds/contenttypes/CSP integration and ordinary qualified upstream198 merge remain mandatory.",
+    "No source/Git/index/HANDOFF/runtime/browser edits by reviewer; only this named JSON evidence. No product imports or test/browser execution.",
+    "No browser rendering/contrast/keyboard/mobile/RTL visual-parity certification. System-serif display face remains declared debt.",
+    "Native/default/TLS/SSE/account/signin/required gates/integrated phase review/verified merge/release/deploy/full6 acceptance remain OPEN.",
+    "Protected deploy/router/bootstrap.toml was never constructed, statted, read or hashed; Git tree/name metadata only and explicit allowed source/evidence paths used."
+  ],
+  "next": "Root assigns the two finite source fixes on existing199 under owner claim, preserves this original OPEN2 finding, then reviewer qualifies exact source/PROVENANCE delta. No full acceptance from source assets."
+}

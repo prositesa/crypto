@@ -1,0 +1,28 @@
+{
+  "source_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_initial_state.py": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692"
+  },
+  "exact_InitialCase_fields": {
+    "runtime": "NativePaperRuntime",
+    "owner": "NativePaperRiskRepository",
+    "paper": "PaperRepository",
+    "financial": "NativePaperFinancialSource",
+    "clock": "NativePaperClockBundle",
+    "wiring": "BinanceMarketWiring",
+    "public_source": "BinanceMarketSource",
+    "public_funding": "NativePaperFunding",
+    "peer_emitting": "list[bool]",
+    "peer_quiet": "list[bool]",
+    "close_error": "BaseException | None"
+  },
+  "Active_case_annotation": "InitialCase",
+  "Active_InitialCase_import": "tests.unit.service.test_native_paper_initial_state",
+  "new_guard_actual_case_members": [
+    "peer_emitting",
+    "peer_quiet"
+  ],
+  "all_consumed_case_fields_exist": true,
+  "all_consumed_flag_types": "list[bool]",
+  "no_product_import_or_execution": true
+}

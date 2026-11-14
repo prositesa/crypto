@@ -1,0 +1,174 @@
+[
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_unpaired_watchdog_health_reaches_real_current_core_without_effects",
+    "cases": 2,
+    "literal_parameters": [
+      {
+        "names": [
+          "method"
+        ],
+        "literal_count": 2
+      }
+    ],
+    "AST_sha256": "10e2a69bebdb7c11a24cdbb745ebd0140e0ee88e55aa6de6c431ecb8ce715daa"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_each_probe_rereads_original_lifecycle_without_caching_running",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "1f3ed9c8ef6b1feac47e421b22ef459813dde2b6a29baf6a902b94b0596f9a1d"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable",
+    "cases": 2,
+    "literal_parameters": [
+      {
+        "names": [
+          "client"
+        ],
+        "literal_count": 2
+      }
+    ],
+    "AST_sha256": "5d03b6e41376ca10b2879dbf1e283d84ce0611cc69f4073a5f6bd1979c9c4046"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation",
+    "cases": 12,
+    "literal_parameters": [
+      {
+        "names": [
+          "fault",
+          "status"
+        ],
+        "literal_count": 12
+      }
+    ],
+    "AST_sha256": "b36808b5962ede33b0f1df62990df15ef50bba3a91c23731f4703e44b2bf6186"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success",
+    "cases": 8,
+    "literal_parameters": [
+      {
+        "names": [
+          "fault"
+        ],
+        "literal_count": 8
+      }
+    ],
+    "AST_sha256": "af8ea6c4392475ea2d3a4a6db3a9f0de8e363d582b641958f9fd3dff9b915687"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_real_health_producer_error_is_empty503_and_genuine_producer_restores",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "0877ad1ad1da253d717236ef31036816378145f4f2fd15455282e284fb53b27a"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_changed_defining_health_source_refuses_with_zero_foreign_calls_then_restores",
+    "cases": 3,
+    "literal_parameters": [
+      {
+        "names": [
+          "target"
+        ],
+        "literal_count": 3
+      }
+    ],
+    "AST_sha256": "b2587921d2f1385d297fa3acb324b1ce2cf4c2ae172f60ac75d37406b2a76ee5"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_same_adapter_cannot_execute_replaced_native_validator_before_source_refusal",
+    "cases": 2,
+    "literal_parameters": [
+      {
+        "names": [
+          "adapter_kind"
+        ],
+        "literal_count": 2
+      }
+    ],
+    "AST_sha256": "fac7f4d804fce282f56490e10ae1105457ba3d6da8f1ccc2fc81ebc1d8c61bee"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_inherited_model_constructor_sources_refuse_before_donor_and_restore_original",
+    "cases": 3,
+    "literal_parameters": [
+      {
+        "names": [
+          "target"
+        ],
+        "literal_count": 3
+      }
+    ],
+    "AST_sha256": "4d0c30253f66ba03d88a844c7deff26c484a4f888e0b6525568c03b5d85adbf4"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_source_changed_after_original_cleanup_never_calls_foreign_state_decoder",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "970650145fb76913665a012228e686638cf7e507a404a9e88faef900115550a0"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+    "cases": 2,
+    "literal_parameters": [
+      {
+        "names": [
+          "target"
+        ],
+        "literal_count": 2
+      }
+    ],
+    "AST_sha256": "a42d90901c4e591afd9be6982b2f3503df49033bc036c1aec03dcb4017668d8e"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "ffc2f4dec72901db24b7fc87ef969dc7848a0ce6c6adcfc339755d0ecad9cf81"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_cancellation_after_actual_health_read_joins_owned_cleanup_and_restores",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "92242735bf64f23d336de3a6ca3ca9cd8adeb471484de96f867409c8b70b2f6f"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_closed_health_owner_never_reuses_previous_running_result",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "23ee00fa4377ec0425eed69caab1615ee23df152f0379c95618ac473680c16f4"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_transport_primary_retains_cleanup_secondary_and_unknown_debt",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "8639ec5902d3d42744a3cf62ffea071b48dd85ad9084e81ef622ede1e357c0fd"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_disconnect_before_empty_body_finishes_never_reaches_core",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "b3d48f4dab91b1d2dcd418dca5c8d1c14d709cfa5312bb3d5ec6de5b2d0e5d26"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_health_role_expectation_refuses_before_native_path_without_uid_credit",
+    "cases": 1,
+    "literal_parameters": [],
+    "AST_sha256": "54b802fb3b7bc09a476ca2a3227a48a701ec68e87cae11e9a549fbef26585e45"
+  },
+  {
+    "selector": "tests/unit/dash/test_http_healthz.py::test_declaring_source_changed_before_fresh_consumer_import_never_executes_donor",
+    "cases": 3,
+    "literal_parameters": [
+      {
+        "names": [
+          "target"
+        ],
+        "literal_count": 3
+      }
+    ],
+    "AST_sha256": "5c3241f9cf4daf57f49f575a93aa05be44b1f0cf268a780eecf4d73ba59bcd45"
+  }
+]

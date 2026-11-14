@@ -1,0 +1,88 @@
+{
+  "scope": "READONLY_CAUSAL_SOURCE_PREFLIGHT_NOT_RUNTIME_REPLAY",
+  "actual_result_sha256": "813f53fc896081f04858c4a3f1580ea11209e27f058509bd7269dbef481fbad9",
+  "actual_runtime_head": "191a30d05ae35e36a789d83f4f87a6b187c021ca",
+  "frozen_runtime_copy": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-top-producer-one-r15f-a",
+  "actual_first_decide": {
+    "association": true,
+    "actual_task_is_held": true,
+    "kind": "UNIT",
+    "site": 1395,
+    "reason_codes": [
+      "RISK.CALC_FAILURE"
+    ],
+    "packet_market": {
+      "depth_present": true,
+      "depth_signed_age_ns": 997472572,
+      "global_quality_signed_age_ns": 996669597,
+      "global_quality_state": "DEGRADED",
+      "last_price_present": true,
+      "last_price_signed_age_ns": 1015023262,
+      "liquidity_source": "MARKET_VIEW",
+      "mark_signed_age_ns": 1916938428,
+      "max_price_age_ns": 4000000000,
+      "now_utc_ns": 1794642427431023262,
+      "packet_market_unknown": false,
+      "symbol_quality_codes": [],
+      "symbol_quality_signed_age_ns": 996662926,
+      "symbol_quality_state": "FRESH",
+      "top_present": true,
+      "top_signed_age_ns": 1676773722,
+      "volume_present": true,
+      "volume_signed_age_ns": 1015023262
+    },
+    "root_rows_all_same": true
+  },
+  "proven_phase_limits": [
+    "UNIT at original_decide1395 means _judge returned _unit; _judge exceptions/_evaluate_fault return PLAIN, not this first UNIT.",
+    "Original evaluator can return CALC_FAILURE as a rejection without throwing to _decide: gate rejection; missing limits/state/policy/derived; caught arithmetic/type/value/key/attribute error during L0 entry; coded sizing/book/stats errors.",
+    "Actual secondcollection funding age failure is separately observed, never establishes firstUNIT cause."
+  ],
+  "concrete_committed_financial_time_path": {
+    "collector": "inputs1797\u20131806 NativeRepo.capture_source_async obtains original same-task committed source",
+    "store": "paper3238\u20133285 _capture_native_work passes self._financial_cut to journal.capture_source; no fresh valuation",
+    "journal": "paper_risk3419\u20133447 doc explicitly no fresh valuation; embeds encode_financial(cut) unchanged in NativePaperSourceV2",
+    "account": "paper_financial2111\u20132179 projects account.as_of_utc_ns=cut.inputs.utc_ns",
+    "guard": "risk_ceilings1532\u20131595 projects as_of_ns=account_graph.as_of_ns, same committed economic cut",
+    "limits": "keys recon.account_max_age_ms10000; risk.guard.facts_max_age_ms3000; risk_evaluate1334\u20131337 and1653\u20131655 compare original point against these actual ages",
+    "fixture": "system_journal518\u2013559 constructs/binds setting coordinator but performs NO setting/economic FULL. Original quote/funding helper preserves physical financialcut and only refreshes real market DATA.",
+    "producer_availability": "NativePaperFinancialSource.refresh_market2109 exists but refuses flat first ENTRY when machine.orders empty2130; cannot be reused here by bypassing its original guard.",
+    "actual_813_missing": "First account/GR1 signed ages and gate report codes/notes are not emitted. Staleness at first point remains unmeasured. Structural missing flat current-valuation producer is real; not yet sole813 cause."
+  },
+  "second_narrow_path": {
+    "collector": "inputs1933\u20131940 catches NativeStageAUnavailable and returns None; PreviewPacket derived=None1686; retained StageA supplies derived via engine631\u2013651 only when present",
+    "evaluator": "_evaluate_increasing1196 calls _present(derived); None becomes CALC_FAILURE inside actual evaluator and still returns a UNIT rejection from _judge",
+    "preflight_limit": "No unconditional StageA refusal proven. Original source supports actual nativePAPER clock/config/account branches; no legacy-virtual fallback proposed."
+  },
+  "ruled_out_static_default": {
+    "integrity": "virtual_account.D13_INTEGRITY_ENABLED=False; no missing-integrity default adjustment permitted",
+    "missing_state": "Native genesis installs own BINANCE venue and aggregate state; original active fixture restores both. No state fabrication proposed."
+  },
+  "minimal_if_actual_dimension_disambiguation_required": "Reuse existing associated DECIDE return row and already-held packet/answer only: exact gate-code tuple; gate.open boolean; StageA/derived-hash presence; original account/GR1 signed age and in-limit boolean vs already-held packet.now. No new Clock/producer/Root/getter/capture/tool/event/attempt, no financial raw values or arbitrary exception text. Root must approve exact source delta before authoring.",
+  "source_pins_frozen_191a": {
+    "src/trader/risk/engine.py": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader_domain/risk_evaluate.py": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+    "src/trader_domain/risk_ceilings.py": "44b9eed5915083c4ffdc3927eba8941d41db69e5e8191d0979622c14c51e34dd",
+    "src/trader_domain/paper_financial.py": "0febf178f84419834d45ad06a0c13931eb48797d64677fa768c7184b76800c8e",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "src/trader/store/repos/paper.py": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+    "src/trader/store/repos/paper_risk.py": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+    "src/trader/sys/service/paper_financial_source.py": "ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94",
+    "src/trader/admin/ctl/market_source.py": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+    "src/trader/admin/ctl/virtual_account.py": "c246737f0282c91f36086c97ab19138dcb356f0f9f0c053c099c3fdd3552b148",
+    "src/trader/config/keys.py": "d141ba529a5a129cf1c8614e39a26bb04bd6accce5b8e1e00c826e546efa8f7b",
+    "tests/unit/service/test_native_paper_order_records.py": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+    "tests/unit/service/test_native_paper_initial_state.py": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+    "tests/unit/service/test_native_paper_read_data.py": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0"
+  },
+  "current_engine_business_AST_equal_to_frozen_191a": [
+    "_decide",
+    "_judge",
+    "_unit",
+    "_increase"
+  ],
+  "no_source_changes_or_new_jobs": true,
+  "phase5": "OPEN"
+}

@@ -1,0 +1,138 @@
+[
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "sha256": "57a6b3e89d25cab367bdd6e852e0bbc3e2190aaff280be1d0f8bc799be8b7f75",
+    "exit": 0,
+    "stdout": null,
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "sha256": "57a6b3e89d25cab367bdd6e852e0bbc3e2190aaff280be1d0f8bc799be8b7f75",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "sha256": "bb476800e5de44673e9221f9ea62b17c4ab1d48c79810b55fbc409057626202a",
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "sha256": "bd1edc23eb2fbc5ea9736ce6631872d7092321df13d11abaa4cb4719a1868f8e",
+    "exit": 0,
+    "stdout": null,
+    "stderr": "Found 1 error (1 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "sha256": "55bc863a028a38c2250258400334bc0d589d054103b308d452531c77e2f8905e",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "sha256": "48bd40a4cc4e7def98110dfc5e390ddd548b2aa5902bb91eb0bb1a67a3181df7",
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 104,\n      \"row\": 792\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p8-gemini\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 792\n    },\n    \"message\": \"Line too long (103 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 792,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"RUF043\",\n    \"end_location\": {\n      \"column\": 96,\n      \"row\": 824\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p8-gemini\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 60,\n      \"row\": 824\n    },\n    \"message\": \"Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\",\n    \"name\": \"pytest-raises-ambiguous-pattern\",\n    \"noqa_row\": 824,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 60,\n      \"row\": 838\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p8-gemini\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"            assert caller is not None\\n            assert not caller.done()\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 839\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 838\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 838\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 838,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"RUF043\",\n    \"end_location\": {\n      \"column\": 90,\n      \"row\": 875\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p8-gemini\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 35,\n      \"row\": 875\n    },\n    \"message\": \"Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\",\n    \"name\": \"pytest-raises-ambiguous-pattern\",\n    \"noqa_row\": 875,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"RUF043\",\n    \"end_location\": {\n      \"column\": 76,\n      \"row\": 880\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p8-gemini\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 35,\n      \"row\": 880\n    },\n    \"message\": \"Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\",\n    \"name\": \"pytest-raises-ambiguous-pattern\",\n    \"noqa_row\": 880,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-raises-ambiguous-pattern\"\n  }\n]",
+    "stderr": ""
+  }
+]

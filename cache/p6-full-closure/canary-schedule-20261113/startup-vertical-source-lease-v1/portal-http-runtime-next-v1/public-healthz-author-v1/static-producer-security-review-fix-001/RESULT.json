@@ -1,0 +1,54 @@
+{
+  "sources": {
+    "src/trader_domain/health_wire.py": "3f15ab4484f10d5555e75cdb69ac22420aedf389d5620242b9dbe832f0dd2275",
+    "src/trader_dash/security.py": "a6ae1c9e65fbbdb20cd766df90a84aae7840087289bb1d48d3bf3af9cc1a63f4"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 135728,
+      "exit": 1,
+      "stdout_sha256": "a7e6ae969bd74c140745e757a33db43393a4c0f48a21610095fff452ab430cbf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "complex-structure: `health_http_check` is too complex (19 > 12)\n   --> src\\trader_domain\\health_wire.py:256:5\n    |\n256 | def health_http_check() -> None:\n    |     ^^^^^^^^^^^^^^^^^\n257 |     \"\"\"Authenticate the defining health sources before a consumer invokes them.\"\"\"\n258 |     if HEALTH_HTTP_ORIGINALS is not _HEALTH_HTTP_ORIGINALS:\n    |\n\ntoo-many-branches: Too many branches (18 > 12)\n   --> src\\trader_domain\\health_wire.py:256:5\n    |\n256 | def health_http_check() -> None:\n    |     ^^^^^^^^^^^^^^^^^\n257 |     \"\"\"Authenticate the defining health sources before a consumer invokes them.\"\"\"\n258 |     if HEALTH_HTTP_ORIGINALS is not _HEALTH_HTTP_ORIGINALS:\n    |\n\nzip-without-explicit-strict: `zip()` without an explicit `strict=` parameter\n   --> src\\trader_domain\\health_wire.py:264:63\n    |\n262 |         if type(owner) is not metaclass or len(actual_mro) != len(original_mro):\n263 |             raise _HEALTH_HTTP_ERROR(\"invalid message\")\n264 |         if any(actual is not original for actual, original in zip(actual_mro, original_mro)):\n    |                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n265 |             raise _HEALTH_HTTP_ERROR(\"invalid message\")\n266 |         namespace = type.__getattribute__(owner, \"__dict__\")\n    |\nhelp: Add explicit value for parameter `strict=`\n\nFound 3 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 124128,
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 133792,
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 2 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

@@ -1,0 +1,201 @@
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -751,8 +751,49 @@
+         for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex"))
+     }
+     captured = json.loads(raw_body("depth_btcusdt_l100.json"))
+-    baseline = int(captured["lastUpdateId"])
+-    depth_counter = [0]
++    captured_tops = json.loads(raw_body("book_tickers_fapi.json"))
++    captured_btc = next(row for row in captured_tops if row["symbol"] == "BTCUSDT")
++    baseline = max(int(captured["lastUpdateId"]), int(captured_btc["lastUpdateId"])) + 1
++    depth_counter, previous_depth = [0], [0]
++
++    def top_payload(now_ms: int) -> dict[str, object]:
++        return {
++            "e": "bookTicker",
++            "u": baseline + depth_counter[0],
++            "s": "BTCUSDT",
++            "ps": "BTCUSDT",
++            "b": captured["bids"][0][0],
++            "B": captured["bids"][0][1],
++            "a": captured["asks"][0][0],
++            "A": captured["asks"][0][1],
++            "T": now_ms,
++            "E": now_ms,
++            "st": 1,
++        }
++
++    def bulk_top(message: Recorded) -> Reply:
++        assert message.method == "GET"
++        now_ms = rig.futures.server_time_ms()
++        rows = _declared_universe_rest_rows(
++            captured_tops, universe, 1, "top", wire_counter[0], now_ms
++        )
++        top = top_payload(now_ms)
++        return json_reply(
++            [
++                {
++                    **row,
++                    "bidPrice": top["b"],
++                    "bidQty": top["B"],
++                    "askPrice": top["a"],
++                    "askQty": top["A"],
++                    "time": now_ms,
++                    "lastUpdateId": top["u"],
++                }
++                if row["symbol"] == "BTCUSDT"
++                else row
++                for row in rows
++            ]
++        )
+ 
+     def depth(message: Recorded) -> Reply:
+         assert message.method == "GET"
+@@ -770,35 +811,24 @@
+         )
+ 
+     def frame(name: str, now_ms: int, counter: int) -> str | None:
+-        if name not in ("!bookTicker", "btcusdt@depth@100ms", "btcusdt@kline_1m"):
++        if name not in (
++            "!bookTicker", "btcusdt@bookTicker", "btcusdt@depth@100ms", "btcusdt@kline_1m"
++        ):
+             return original_frame(name, now_ms, counter)
+-        if active.case.peer_quiet[0]:
++        if active.case.peer_quiet[0] or not active.case.emitting[0]:
+             return None
+-        if name == "!bookTicker":
+-            data: dict[str, object] = {
+-                "e": "bookTicker",
+-                "u": baseline + counter,
+-                "s": "BTCUSDT",
+-                "ps": "BTCUSDT",
+-                "b": captured["bids"][0][0],
+-                "B": captured["bids"][0][1],
+-                "a": captured["asks"][0][0],
+-                "A": captured["asks"][0][1],
+-                "T": now_ms,
+-                "E": now_ms,
+-                "st": 1,
+-            }
++        if name in ("!bookTicker", "btcusdt@bookTicker"):
++            data = top_payload(now_ms)
+         elif name == "btcusdt@depth@100ms":
+-            depth_counter[0] = max(depth_counter[0], counter)
+             data = {
+                 "e": "depthUpdate",
+                 "E": now_ms,
+                 "T": now_ms,
+                 "s": "BTCUSDT",
+                 "ps": "BTCUSDT",
+-                "U": baseline + counter,
+-                "u": baseline + counter,
+-                "pu": baseline + counter - 1,
++                "U": baseline + previous_depth[0] + 1,
++                "u": baseline + depth_counter[0],
++                "pu": baseline + previous_depth[0],
+                 "b": [],
+                 "a": [],
+                 "st": 1,
+@@ -833,21 +863,79 @@
+             }
+         return json.dumps({"stream": name, "data": data})
+ 
++    def aggregate_tops(
++        wire: str, now_ms: int, now_mono_ns: int, due: dict[str, int]
++    ) -> list[str]:
++        # An aggregate topic carries individual symbol events, not a synchronized
++        # five-second batch. This declared peer staggers one event per symbol
++        # across that interval; the original public canary sees those actual bytes.
++        top = cast("dict[str, object]", json.loads(wire)["data"])
++        epoch = due.setdefault("top_epoch", now_mono_ns)
++        resumed = due.pop("top_resumed", None)
++        rows = (top, *(row for row, _mark in universe.values()))
++        output: list[str] = []
++        for index, row in enumerate(rows):
++            key = f"top:{index}"
++            phase = index * 5 * NS_PER_S // len(rows)
++            if resumed is not None:
++                due[key] = max(due.get(key, 0), resumed + phase)
++            deadline = due.setdefault(key, epoch + phase)
++            if now_mono_ns < deadline:
++                continue
++            due[key] = now_mono_ns + 5 * NS_PER_S
++            update_id = (
++                baseline + depth_counter[0]
++                if index == 0
++                else cast("int", row["u"]) + wire_counter[0]
++            )
++            output.append(
++                json.dumps(
++                    {
++                        "stream": "!bookTicker",
++                        "data": {**row, "u": update_id, "E": now_ms, "T": now_ms},
++                    }
++                )
++            )
++        return output
++
++    def expand_frames(
++        wires: list[str], now_ms: int, now_mono_ns: int, due: dict[str, int]
++    ) -> list[str]:
++        output: list[str] = []
++        for wire in wires:
++            if json.loads(wire)["stream"] == "!bookTicker":
++                output.extend(aggregate_tops(wire, now_ms, now_mono_ns, due))
++            else:
++                output.extend(
++                    _expanded_universe_frames(
++                        [wire], now_ms, wire_counter[0], universe,
++                        now_mono_ns=now_mono_ns, due=due,
++                    )
++                )
++        return output
++
+     def frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
++        # The connection keeps its own delivery cursor. All actual sockets read
++        # one declared stable exchange book, including its REST snapshot and TOP.
++        _identity, due = peer_state[1].setdefault(id(counters), (counters, {}))
++        quiet = active.case.peer_quiet[0] or not active.case.emitting[0]
++        previous_depth[0] = due.get("depth_last", 0)
++        if not quiet and any(
++            name in names
++            for name in ("!bookTicker", "btcusdt@bookTicker", "btcusdt@depth@100ms")
++        ):
++            depth_counter[0] += 1
+         before = counters.get("!bookTicker", 0)
+         wires = original_frames(names, now_ms, counters)
+         wire_counter[0] += counters.get("!bookTicker", 0) - before
+-        # serve_peer owns a separate sequence dictionary for each actual socket.
+-        # Retain that dictionary identity until this fixture context ends, so a
+-        # reconnect cannot borrow another connection's due times (or reuse its id).
+-        return _expanded_universe_frames(
+-            wires,
+-            now_ms,
+-            wire_counter[0],
+-            universe,
+-            now_mono_ns=peer_state[0].monotonic_ns(),
+-            due=peer_state[1].setdefault(id(counters), (counters, {}))[1],
+-        )
++        if not quiet and "btcusdt@depth@100ms" in names:
++            due["depth_last"] = depth_counter[0]
++        now_mono_ns = peer_state[0].monotonic_ns()
++        if quiet:
++            due["top_quiet"] = 1
++        elif due.pop("top_quiet", 0):
++            due["top_resumed"] = now_mono_ns
++        return expand_frames(wires, now_ms, now_mono_ns, due)
+ 
+     # Schema/data preflight only: these bytes are never installed in a Store or
+     # offered as a native reception. Actual delivery below remains real I/O.
+@@ -866,7 +954,9 @@
+             for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex")):
+                 fake.route(
+                     f"/{label}/v1/{endpoint}",
+-                    _declared_universe_bulk_route(
++                    bulk_top
++                    if (label, kind) == ("fapi", "top")
++                    else _declared_universe_bulk_route(
+                         initial, label, tag, kind, universe, wire_counter
+                     ),
+                 )

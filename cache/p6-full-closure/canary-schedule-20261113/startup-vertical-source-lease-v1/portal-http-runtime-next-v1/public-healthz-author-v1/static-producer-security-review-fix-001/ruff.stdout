@@ -1,0 +1,32 @@
+complex-structure: `health_http_check` is too complex (19 > 12)
+   --> src\trader_domain\health_wire.py:256:5
+    |
+256 | def health_http_check() -> None:
+    |     ^^^^^^^^^^^^^^^^^
+257 |     """Authenticate the defining health sources before a consumer invokes them."""
+258 |     if HEALTH_HTTP_ORIGINALS is not _HEALTH_HTTP_ORIGINALS:
+    |
+
+too-many-branches: Too many branches (18 > 12)
+   --> src\trader_domain\health_wire.py:256:5
+    |
+256 | def health_http_check() -> None:
+    |     ^^^^^^^^^^^^^^^^^
+257 |     """Authenticate the defining health sources before a consumer invokes them."""
+258 |     if HEALTH_HTTP_ORIGINALS is not _HEALTH_HTTP_ORIGINALS:
+    |
+
+zip-without-explicit-strict: `zip()` without an explicit `strict=` parameter
+   --> src\trader_domain\health_wire.py:264:63
+    |
+262 |         if type(owner) is not metaclass or len(actual_mro) != len(original_mro):
+263 |             raise _HEALTH_HTTP_ERROR("invalid message")
+264 |         if any(actual is not original for actual, original in zip(actual_mro, original_mro)):
+    |                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+265 |             raise _HEALTH_HTTP_ERROR("invalid message")
+266 |         namespace = type.__getattribute__(owner, "__dict__")
+    |
+help: Add explicit value for parameter `strict=`
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

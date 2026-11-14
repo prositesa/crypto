@@ -1,0 +1,26 @@
+{
+  "before_sha256": "b18fb70813d378befd7c1e541d2ffa0282e80d8ab631f5c18e3aaf67097f0db0",
+  "candidate_sha256": "c06d92343c26aa7c00dea1bcf590b1f597bba2648c68d592a97702717538d28a",
+  "ast_compile": true,
+  "steps": [
+    {
+      "tool": "format",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "tool": "ruff",
+      "exit_code": 1,
+      "stdout": "complex-structure: `_declared_native_streams` is too complex (25 > 12)\n   --> tests\\unit\\service\\test_native_paper_order_records.py:735:5\n    |\n734 | @contextmanager\n735 | def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^\n736 |     \"\"\"All sixty-one declared contracts through the original socket/parser path.\"\"\"\n737 |     rig = initial[0]\n    |\n\ntoo-many-statements: Too many statements (91 > 50)\n   --> tests\\unit\\service\\test_native_paper_order_records.py:735:5\n    |\n734 | @contextmanager\n735 | def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^\n736 |     \"\"\"All sixty-one declared contracts through the original socket/parser path.\"\"\"\n737 |     rig = initial[0]\n    |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "tool": "format_check",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "status": "RED",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,29 @@
+{
+  "scope": "ONE_EXACT_FIXTURE_MEMBER_CORRECTION_ONLY_AFTER_INDEPENDENT_FINDING",
+  "original_lease_sha256": "4d68ae34cd7f84aeec1f3449d0037fad1a11551d9522e4ae9e56f545145bd080",
+  "old_4ebb_delivery": "Preserved immutable D/delivery-r1; UNQUALIFIED source-only, neverPG/runtime",
+  "old_facd_freeze": "Preserved immutable D/SOURCE_FREEZE_R1.json; superseded by actual finding",
+  "old521d_metadata": "Preserved immutable D/orchestration-r15f-v1; obsolete Source4ebb guard, NEVER_STARTED",
+  "source": {
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "original_sha256": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+      "R1_sha256": "4ebb59721a9726d4492432c9f341871096484d10b5c5b4a1b0de746139476408",
+      "R2_sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+      "delivery_sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53"
+    }
+  },
+  "artifacts": {
+    "FIELD_NAME_ONLY_R2.patch": "487ad81b3fb80cb1cc44dc8f7e6f7c3659c6c120fdad0bf4e09d3b05cb59b941",
+    "FIELD_NAME_ONLY_R2_PROOF.json": "c28df42a1957da73bce84e3557812644893c59d3cf4b7aae0a6cc1a7ef94f942",
+    "ACTUAL_INITIAL_CASE_FIELDS_AST_PROOF.json": "c5e23c171eec6b281aadc79758ceb81b5cf9f872841384a3fa5c1c3975c1a6b4",
+    "STATIC4.json": "994c49c831aa104cdf69a5805c8b43f322f965f0aa36e058d5fcc3026286b849",
+    "SOURCE_SCOPE_PROOF.json": "51e3e612a050dd6659ab24d46cf54bad3e07336558e96998fd0947b34d80225b",
+    "SOURCE.patch": "3d432c942b3bff79c422d1142b7a7b58202170a2d4775bd5994407c598792464",
+    "ACTION_LEDGER_R2.json": "2a97bc588b369fcf16039a7a1f219458fba32359bfc5bfc9569aa2b6952da35a"
+  },
+  "static": "PASS1 changedfile configured Ruff+format+compile, no Mypy/type claim",
+  "source_delta": "only emitting ->peer_emitting member in new private _declared_peer_quiet helper; actual InitialCase/_Active defining AST verified",
+  "runtime": "UNRUN",
+  "Root_next": "Integrate3896 exact; send freshHEAD/TREE then metadata-only newtargetSHA/header/label freeze; canonicaldeltaPG default, original affectedONE afterRootrelease",
+  "phase5": "OPEN"
+}

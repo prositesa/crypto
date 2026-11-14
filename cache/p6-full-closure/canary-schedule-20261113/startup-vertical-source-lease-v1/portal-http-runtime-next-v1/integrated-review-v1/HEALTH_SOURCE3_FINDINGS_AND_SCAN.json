@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-14T07:32:13.793927+00:00",
+  "status": "SOURCE_REVIEW_FINDINGS_IMPLEMENTED_BY_OWNER_PENDING_FINAL9_DELTA_QUALIFICATION",
+  "scope": "Original immutable source3 and source4, not final9/whole/runtime acceptance",
+  "source3_checkpoint_sha256": "93224f576b352f6532baad4d356a9406b7efc7a65b1ffcad869cd15c9ebeb6a7",
+  "source4_checkpoint_sha256": "38fa732c16d7f7ff40a24f1e242bba873e97f06bcfb3fbe1b2d1ea038661c3e2",
+  "findings": [
+    {
+      "id": "HEALTH_01_ADAPTER_STORAGE",
+      "severity": "HIGH",
+      "observed_by": "Root independent source review",
+      "evidence": "Original _decode225 dispatches adapter.validate_json; primary TypeAdapter method delegates to self.validator.validate_json. Retaining adapter identity/method code does not authenticate mutable validator storage or a replaced getter. Initial health check did not seal raw _REQUEST/_REPLY instance storage.",
+      "owner_disposition": "Owner reports original raw storage/native validator/serializer and declaring class/MRO namespace retention, sourcefix static98f7; new delegating validator zero-donor controls authored. Final exact delta/runtime still pending.",
+      "related_owner_refinement": "Wrong-family original CoreReply union can invoke unowned market validators before final HealthReply type check; owner adds purpose-tag JSON precheck before original decoder plus one new valid SnapshotReply donor0/restoration case, original wire prefix unchanged."
+    },
+    {
+      "id": "HEALTH_02_INHERITED_CONSTRUCTOR",
+      "severity": "HIGH",
+      "observed_by": "Owner self-observation independently confirmed by Root source trace",
+      "evidence": "HealthRequest construction consumes inherited BaseModel.__init__; original finite method row captured only model_dump, and model namespaces alone omit inherited getter/metaclass dispatch. A same original model type is insufficient before construction.",
+      "owner_disposition": "Owner reports finite constructor code and actual base/metaclass namespace/MRO path retention, static98f7; new constructor/getter/metaclass zero-donor controls authored. Final exact delta/runtime pending."
+    },
+    {
+      "id": "HEALTH_03_GENERATOR_RESUME",
+      "severity": "HIGH",
+      "observed_by": "New test author source review, Root confirmed original security snapshot",
+      "evidence": "Original healthz generator resumed after awaited response delivery and directly resolved self._health_current before caller postcheck. Replaced method could run foreign code first.",
+      "owner_disposition": "Owner retains original _HTTP_HEALTH_CURRENT before yield and checks declaration before each current.function dispatch, static98f7; actual response.start mutation control authored without impossible retroactive503 requirement. Final exact delta/runtime pending."
+    }
+  ],
+  "primary_local_source_qualification": "Read only pydantic source files (type_adapter.py hash4f4e60f1, main.py35b842cf), no imports/execution. Confirms code path; no native/package/gate/runtime proof inferred.",
+  "actual_original_scanner": {
+    "sha256": "705255ce4c0dad9e1c086ae75a859689e1732eeb98108190caa762f47824086d",
+    "raw_count": 13,
+    "extra_vs_prior12": "Only third owned Core open_unix_connection at health method; no other new NET/STREAM/PROCESS finding",
+    "scanner_modified": false,
+    "full_conftest": true,
+    "image": "sha256:d91606a560efe3c4bcbb520caf2a32bfbf815255ec4d563f9faab4e96cec201d",
+    "uid": 1000,
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "product_imports_tests_or_grants": false
+  },
+  "architecture_input_disposition": "Already claimed architecture purpose3; owner beforeedit HF91a/33b and exact proposal372f narrow7 import/context/counter-input changes. Raw13 is now measured on immutable4; keep old payloads/oracles/table identity/POST4 and exact three owners. Final raw equivalence after security/wire source fixes must be qualified; no general grant/waiver.",
+  "AGENTS_companion": "User existing errors-become-rules applies: owner may add exactly one short section4 lesson before section5 in same source9 fix commit about native delegate storage/inherited origins and before-dispatch generator checks; no other AGENTS change. Source9 count excludes this documentation companion/HF.",
+  "runtime": "ALL newly authored health controls UNRUN; no final sourceC0 or phase acceptance"
+}

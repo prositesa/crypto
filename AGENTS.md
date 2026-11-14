@@ -845,12 +845,12 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - External-wire negative fixtures for forbidden scalars use independent input encoding. Build the frame before the expected protocol-error scope so only the actual decoder supplies refusal; keep the original scalar payload and oracle unchanged. A fixture serialization failure is not decoder rejection or a product fault. Preserve its original result and qualify only the previously unreached case.
 
+- Native installation fixtures prepare release/catalog DATA before the first ACCEPTED baseline, reuse the original bound owner, and detach synthetic sessions through the original Runtime. Never rebind a second owner, invent native registry membership or replace accepted history to make a fixture pass.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
 `sync`. Uncommitted work is still saved as a `sync-wip` snapshot, but a commit is clearer.
-
-- Native installation fixtures prepare release/catalog DATA before the first ACCEPTED baseline, reuse the original bound owner, and detach synthetic sessions through the original Runtime. Never rebind a second owner, invent native registry membership or replace accepted history to make a fixture pass.
 
 ## Mandatory external-component phase-exit checklist (user 2026-11-08)
 

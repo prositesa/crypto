@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stats14-healthy2-e3b313",
+ "label": "DIAG-HUB-STATS-HEALTHY2-R14-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HUB-STATS-HEALTHY2-R14-A",
+  "--",
+  "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_is_one_unsigned_usdm_get_with_original_receipts",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_http_statistics_reach_same_hub_quote_without_financial_publication"
+ ],
+ "before": {
+  "utc": "2026-11-14T03:22:51Z",
+  "head": "e3b313616bf9550a769199be37ebb6511863efc1",
+  "tree": "6ac19ac071afb8eec6fef7057e8aa3fa5586a445",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "dbf1b4f629609e8ad6427092d6bfd216fea8bc1400368f5582b80af1902b8807"
+ },
+ "after": {
+  "utc": "2026-11-14T03:23:59Z",
+  "head": "e3b313616bf9550a769199be37ebb6511863efc1",
+  "tree": "6ac19ac071afb8eec6fef7057e8aa3fa5586a445",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "dbf1b4f629609e8ad6427092d6bfd216fea8bc1400368f5582b80af1902b8807"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HUB-STATS-HEALTHY2-R14-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

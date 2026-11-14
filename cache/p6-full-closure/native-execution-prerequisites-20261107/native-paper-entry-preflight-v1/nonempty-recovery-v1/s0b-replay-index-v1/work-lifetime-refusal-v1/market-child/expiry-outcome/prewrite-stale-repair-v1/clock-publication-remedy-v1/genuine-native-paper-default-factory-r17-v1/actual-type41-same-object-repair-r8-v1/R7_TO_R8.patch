@@ -1,0 +1,362 @@
+--- r7/src/trader/sys/service/paper_inputs.py
++++ r8/src/trader/sys/service/paper_inputs.py
+@@ -158,15 +158,15 @@
+     ):
+         raise CollectorUnavailable("PAPER_INPUTS_SAME_CONFIGURATION_REQUIRED")
+     fn, code, home = vars(market_source)["_CONTRACT_SOURCE_CONTEXT_ROLE"]
++    original_context: FunctionType = fn
+     if (
+-        not isinstance(fn, FunctionType)
+-        or type(fn) is not FunctionType
++        type(fn) is not FunctionType
+         or vars(market_source).get("_CONTRACT_SOURCE_CONTEXT") is not fn
+-        or fn.__code__ is not code
+-        or fn.__globals__ is not home
++        or original_context.__code__ is not code
++        or original_context.__globals__ is not home
+     ):
+         raise CollectorUnavailable("PAPER_INPUTS_ORIGINAL_SOURCE_REQUIRED")
+-    context = fn(parts.market)
++    context = original_context(parts.market)
+     if (
+         context is None
+         or context.repository_owner
+@@ -284,13 +284,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -376,13 +376,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -435,13 +435,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -507,13 +507,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -569,13 +569,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -630,13 +630,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -691,13 +691,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -750,13 +750,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -812,13 +812,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -892,13 +892,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -956,13 +956,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1049,13 +1049,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1130,13 +1130,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1159,7 +1159,7 @@
+                 )
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge(declaration)
+         _service, state, _entry_current = core_guard(self)
+         state.require(state.repository is repository, "native PAPER collector owner changed")
+@@ -1224,13 +1224,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1376,13 +1376,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1448,13 +1448,13 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if (
+-            not isinstance(checker, FunctionType)
+-            or type(checker) is not FunctionType
++        retained_checker: FunctionType = checker
++        if (
++            type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-        checker(declaration)
++        retained_checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+@@ -1519,13 +1519,13 @@
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     checker = checker_role[0]
++    retained_checker: FunctionType = checker
+     if (
+-        not isinstance(checker, FunctionType)
+-        or type(checker) is not FunctionType
++        type(checker) is not FunctionType
+         or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+     ):
+         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+-    checker(declaration)
++    retained_checker(declaration)
+     require_bridge = next(role[0] for name, role in rows if name == "require")
+     operations = require_bridge(declaration)
+     core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
+--- r7/src/trader/sys/service/paper_service.py
++++ r8/src/trader/sys/service/paper_service.py
+@@ -959,8 +959,9 @@
+     )
+ 
+     def entry_current(state: object | None) -> None:
+-        if not isinstance(funding_fields, dict) or type(funding_fields) is not dict:
++        if type(funding_fields) is not dict:
+             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
++        retained_fields: dict[str, FunctionType] = funding_fields
+         if (
+             any(input_home.get(name) is not fn for name, fn in entry_bindings)
+             or any(
+@@ -972,9 +973,9 @@
+             or not _native_input_functions_current(funding_roles)
+             or vars(paper_financial_source).get("NativePaperFunding") is not funding_kind
+             or vars(paper_financial_source).get("_FUNDING") is not funding_fields
+-            or len(funding_fields) != len(funding_items)
++            or len(retained_fields) != len(funding_items)
+             or any(
+-                funding_fields.get(name) is not fn or vars(funding_kind).get(name) is not fn
++                retained_fields.get(name) is not fn or vars(funding_kind).get(name) is not fn
+                 for name, fn in funding_items
+             )
+         ):

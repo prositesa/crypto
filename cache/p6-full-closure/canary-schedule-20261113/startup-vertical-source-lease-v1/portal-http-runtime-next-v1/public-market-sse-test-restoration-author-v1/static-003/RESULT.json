@@ -1,0 +1,52 @@
+{
+  "source1": {
+    "tests/unit/dash/test_core_market.py": "c78ab990734e800db270c6384a1958009bc05d369027d301e1e3d7be5db50ba9"
+  },
+  "source_before_after_exact": true,
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "86766ea5e3386480fa570241f4bbf0507251223f65be66569efba76d5a983552",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "assignment-in-assert: Avoid assignment expressions in `assert` statements\n   --> tests\\unit\\dash\\test_core_market.py:611:36\n    |\n609 |             before = _effects(value)\n610 |             original_send = value.service._send\n611 |             assert \"_send\" not in (service_namespace := vars(value.service))\n    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n612 |\n613 |             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:\n    |\n\nassignment-in-assert: Avoid assignment expressions in `assert` statements\n   --> tests\\unit\\dash\\test_core_market.py:671:36\n    |\n669 |             before = _effects(value)\n670 |             original_send = value.service._send\n671 |             assert \"_send\" not in (service_namespace := vars(value.service))\n    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n672 |             entered, release = asyncio.Event(), asyncio.Event()\n    |\n\nassignment-in-assert: Avoid assignment expressions in `assert` statements\n   --> tests\\unit\\dash\\test_core_market.py:814:36\n    |\n812 |             await _healthy(value, rig)\n813 |             original_send = value.service._send\n814 |             assert \"_send\" not in (service_namespace := vars(value.service))\n    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n815 |\n816 |             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:\n    |\n\nassignment-in-assert: Avoid assignment expressions in `assert` statements\n   --> tests\\unit\\dash\\test_core_market.py:867:36\n    |\n865 |             await _healthy(value, rig)\n866 |             original_send = value.service._send\n867 |             assert \"_send\" not in (service_namespace := vars(value.service))\n    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n868 |             entered, release = asyncio.Event(), asyncio.Event()\n    |\n\nassignment-in-assert: Avoid assignment expressions in `assert` statements\n   --> tests\\unit\\dash\\test_core_market.py:945:36\n    |\n943 |             await _healthy(value, rig)\n944 |             original_send = value.service._send\n945 |             assert \"_send\" not in (service_namespace := vars(value.service))\n    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n946 |             entered, release = asyncio.Event(), asyncio.Event()\n    |\n\nassignment-in-assert: Avoid assignment expressions in `assert` statements\n    --> tests\\unit\\dash\\test_core_market.py:1003:50\n     |\n1001 |                     assert writer is not None\n1002 |                     original_wait = writer.wait_closed\n1003 |                     assert \"wait_closed\" not in (writer_namespace := vars(writer))\n     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1004 |\n1005 |                     async def fail_after_actual_close() -> None:\n     |\n\nassignment-in-assert: Avoid assignment expressions in `assert` statements\n    --> tests\\unit\\dash\\test_core_market.py:1054:36\n     |\n1052 |             await _healthy(value, rig)\n1053 |             original_send = value.service._send\n1054 |             assert \"_send\" not in (service_namespace := vars(value.service))\n     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1055 |             seen = 0\n     |\n\nFound 7 errors.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-test-restoration-author-v1\\mypy",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  },
+  "AST_compile": "PASS",
+  "reserved_request_preflight": "PASS",
+  "runtime_or_product_imports": false,
+  "preserved_static_reds": [
+    "fbb02f10c3b894bd364bc0d254970503713fc90f7771cfde0e4e585e3a42c28f",
+    "72523c2ab2206a8e837b28e48d17fe3e6b672a44b4519e519ba602fc943d0686"
+  ]
+}

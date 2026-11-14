@@ -1,0 +1,754 @@
+{
+  "format": "p6.market-cache10-open1-source-proof.v1",
+  "at_utc": "2026-11-14T13:25:26.100056+00:00",
+  "source1_checkpoint_sha256": "fa066b6e6e79650443e94b09977a1fd106fd60925209e6f7b721a9c4b3c0c705",
+  "source1_proof_sha256": "ce50ce1e19196b866c394a9a6c72b799515be166935a84f306f06de14af01894",
+  "Root_beforeedit_claim_sha256": "a08de8376509f396da75a2f32a054652041dc71a25dbbd09ad9401dba6cecfc7",
+  "author_beforeedit_claim_sha256": "a07abc2eb999d4d0959d8dbdddfa7fcabc01bd7ac2658d1ae1804e8930b0a2ab",
+  "physical_original7_new3_absence": {
+    "docs/ARCHITECTURE.md": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+    "src/trader/store/migrations/0005_market.sql": "ABSENT_NEW_PATH",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "tests/unit/store/test_e4_migrate.py": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+    "src/trader/store/market_schema.py": "ABSENT_NEW_PATH",
+    "src/trader/store/runtime.py": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+    "src/trader/sys/service/app.py": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+    "tests/unit/store/test_market_schema.py": "ABSENT_NEW_PATH",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/service/test_app.py": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566"
+  },
+  "physical_original7_new3_absence_held": true,
+  "source1_candidate10": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "src/trader/store/market_schema.py": "5ee030904714933855b30de2c489d80729b0e546d1235d5810ae941872bfce40",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_market_schema.py": "7b751c28c2c7c28138a637fb201870f62026d483e31d7e331059b881d2bfc9b5",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+  },
+  "candidate10_sha256": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "src/trader/store/market_schema.py": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_market_schema.py": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+  },
+  "only_source2_changed_other8_byteheld": true,
+  "definition_guards": {
+    "tests/unit/store/test_market_schema.py": {
+      "changed_old_exact_allowlist": [],
+      "all_other_old_definition_bytes_AST_exact": true,
+      "held_definitions": [
+        "test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file",
+        "test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+        "test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema.observe",
+        "test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store",
+        "test_market_owner_keeps_exact_native_normal_market_settings",
+        "test_market_startup_requires_original_recovery_wait_then_genuine_restoration",
+        "test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption",
+        "test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup",
+        "test_market_normal_lifetime_holds_original_single_writer_lock",
+        "test_actual_native_market_history_and_registered_layout_refuse_tampering",
+        "test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration",
+        "test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner",
+        "test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner.close_then_fail",
+        "_blocked_original_reader",
+        "_blocked_original_reader.observe",
+        "test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact",
+        "test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption",
+        "test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption.observe",
+        "_delayed_original_callback_profiles",
+        "_delayed_original_callback_profiles.worker",
+        "_delayed_original_callback_profiles.caller",
+        "test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback"
+      ],
+      "new_definitions": [
+        "_FinalCallerClockFault",
+        "_FinalCallerClockFault.__init__",
+        "_FinalCallerClockFault.assert_completed_result",
+        "_FinalCallerClockFault.assert_retired",
+        "_FinalCallerClockFault.caller",
+        "_FinalCallerClockFault.monotonic_ns",
+        "_FinalCallerClockFault.now_utc",
+        "_FinalCallerClockFault.now_utc_ns",
+        "_FinalCallerClockFault.worker",
+        "test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection"
+      ]
+    },
+    "src/trader/store/market_schema.py": {
+      "changed_old_exact_allowlist": [
+        "MarketSchemaOwner",
+        "MarketSchemaOwner._call"
+      ],
+      "all_other_old_definition_bytes_AST_exact": true,
+      "held_definitions": [
+        "MarketSchemaError",
+        "_Failures",
+        "_Failures.__init__",
+        "_Failures.record",
+        "_Failures.capture",
+        "_Failures.finish",
+        "_Capture",
+        "_Capture.__init__",
+        "_Capture.__enter__",
+        "_Capture.__exit__",
+        "validate_market_settings",
+        "_schema_key",
+        "_metadata_layout",
+        "MarketSchemaOwner.__init__",
+        "MarketSchemaOwner.closed",
+        "MarketSchemaOwner._thread",
+        "MarketSchemaOwner._check",
+        "MarketSchemaOwner._work",
+        "MarketSchemaOwner._work.check",
+        "MarketSchemaOwner._call.finished",
+        "MarketSchemaOwner._reconcile_completed",
+        "MarketSchemaOwner._result_current",
+        "MarketSchemaOwner.open",
+        "MarketSchemaOwner.schema_fact",
+        "MarketSchemaOwner._close_store",
+        "MarketSchemaOwner._provision_close",
+        "MarketSchemaOwner._open",
+        "MarketSchemaOwner._normal_check",
+        "MarketSchemaOwner._read_fact",
+        "MarketSchemaOwner._observe",
+        "MarketSchemaOwner._retire",
+        "MarketSchemaOwner.close",
+        "MarketSchemaOwner.__enter__",
+        "MarketSchemaOwner.__exit__"
+      ],
+      "new_definitions": []
+    }
+  },
+  "producer_whole_byte_AST_inverse": true,
+  "producer_exact_delta": "Only the existing final Clock/currentness two statements move immediately after actual Future.result within the same existing job-result error capture. No extra Clock call, result guard deletion, budget refresh, validation relaxation or retirement edit.",
+  "test_whole_byte_prefix_and_AST_inverse": true,
+  "test_exact_delta": "One TYPE_CHECKING datetime import + append private initial delegating Clock/profile/assertion rig + one genuine Store/Future final-caller fault test. All source1 old test/helper definition bytes/AST, 23fn45 payloads/oracles/limits held.",
+  "full_original10_patch_inverses": {
+    "docs/ARCHITECTURE.md": {
+      "before_sha256": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+      "after_sha256": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+      "patch_sha256": "0b473416f8cbc8f4f15a13f5eaba284998d73681c9879e0146ad94ded1aba53e",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+      "patch_sha256": "4a10d340e6ae42e3a19e28cd7d6137b2944cdb59da2278605d701f5fe6a9179e",
+      "forward_reverse_byte_exact": true,
+      "before_absent": true
+    },
+    "src/trader/store/migrate.py": {
+      "before_sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+      "after_sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+      "patch_sha256": "a70855816e9d18a8cd1d303b79c1da40867313a85e2d77dd739af2ea7e858b9a",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "before_sha256": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+      "after_sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+      "patch_sha256": "4c2bfd74480c86088693cebce547706d1061c0f6a2c7c5a9e90e8ca3a1bf21b0",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/store/market_schema.py": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+      "patch_sha256": "f8c48038141b764abfce60deeeee0eeb7210a3666a0dc87f0ccb55ec92417ba0",
+      "forward_reverse_byte_exact": true,
+      "before_absent": true
+    },
+    "src/trader/store/runtime.py": {
+      "before_sha256": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+      "after_sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+      "patch_sha256": "3a6735bed0274790fc1f44e0f9632a911be642215d4a6a2f2da3253d2bfa41da",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/sys/service/app.py": {
+      "before_sha256": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+      "after_sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+      "patch_sha256": "163503fbdd4fb8e211c206ce5a4f0421a694feeef54632806ffcf48a66b88d2b",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4",
+      "patch_sha256": "4513b9db78789360cc337f988d5947de00aa37ab11ecafc333bfe9db5ce2291b",
+      "forward_reverse_byte_exact": true,
+      "before_absent": true
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "before_sha256": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+      "after_sha256": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+      "patch_sha256": "da7340e5a38b4c294706afc86673052becef7027a5fd8606966e27210f681b9d",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "tests/unit/service/test_app.py": {
+      "before_sha256": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566",
+      "after_sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+      "patch_sha256": "7e4f54763c78da687bb656ecdecdecdbe9afd2d537f48262eee138d3ed0ba07c",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    }
+  },
+  "source1_to_source2_delta_inverses": {
+    "docs/ARCHITECTURE.md": {
+      "before_sha256": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+      "after_sha256": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "before_sha256": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+      "after_sha256": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/store/migrate.py": {
+      "before_sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+      "after_sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "before_sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+      "after_sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/store/market_schema.py": {
+      "before_sha256": "5ee030904714933855b30de2c489d80729b0e546d1235d5810ae941872bfce40",
+      "after_sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+      "patch_sha256": "7d3930af1b0088df6bfa41b1be97e94fe0ec9eb3aebbc2a4aa087e14e999ef90",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/store/runtime.py": {
+      "before_sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+      "after_sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "src/trader/sys/service/app.py": {
+      "before_sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+      "after_sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "before_sha256": "7b751c28c2c7c28138a637fb201870f62026d483e31d7e331059b881d2bfc9b5",
+      "after_sha256": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4",
+      "patch_sha256": "b75c797af70d5a1c1a1b94ad8fbb651e2b8acd0caebf699e61e9d0049803e47d",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "before_sha256": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+      "after_sha256": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    },
+    "tests/unit/service/test_app.py": {
+      "before_sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+      "after_sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true,
+      "before_absent": false
+    }
+  },
+  "whole_original_inverses_reused": "Original source1 whole module/SQL/architecture inverses ce50ce1e retained for exact unchanged8; changed2 are physically absent new modules, full /dev/null patches proven. Source1->repair whole byte/AST inverses for changed2 above.",
+  "new_test_census": [
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_arbitrary_unregistered_database_keeps_original_no_migration_refusal",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "cdf151072b7cb956a4e64c506d4e3d61a88db5590864156691db674e0520b7cb"
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_actual_market_migration_contains_only_original_strict_append_only_metadata",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "851c0ec834b99f316cf87c757cb8ed12048ac9a56fbe1ef2e00662a70741b9cb"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "359f68c6de24c46b6b48d07da892706784896cc51ee79439faa4aa4140a66770"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "805a60f82bf048a6d13c2f73ce9d0522679c25a00a1dcb682728b5938b53834e"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store",
+      "cases": 6,
+      "parametrize": [
+        {
+          "names": [
+            "budget"
+          ],
+          "literal_rows": 6,
+          "payload_AST_sha256": "916528b9064f5fc65cc70e7a6bd9e576b2afbfcb06c3c22909d4ec06723bd784"
+        }
+      ],
+      "definition_sha256": "46be656d495a622b1c4588aa492e2600de65cb109ffb75be0ede784db472e88b"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_keeps_exact_native_normal_market_settings",
+      "cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "basename",
+            "mode"
+          ],
+          "literal_rows": 4,
+          "payload_AST_sha256": "3a6f2511dc778cc8475ffd647d5e32fa9d234c38c4746c5dfecef071297378ee"
+        }
+      ],
+      "definition_sha256": "79e7349fa081b29e9a663fe6f3e78160f54e206d1e067019dabdb356fd0d5e30"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_startup_requires_original_recovery_wait_then_genuine_restoration",
+      "cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "wait"
+          ],
+          "literal_rows": 4,
+          "payload_AST_sha256": "e0a93e0299cf28ede5b1f9796d925cd3d3d1c465145648ed1d410feacb7b3d2e"
+        }
+      ],
+      "definition_sha256": "68555308d5d5adb2ecdef039abdba017b09b0da8c9e0d9986a6ae972e1ef2e39"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "942aff718aaf32397fd0e7cc76d7f39125e551630b1bdeb5f7a636ae59496312"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "d09d621ef8e39ed10f629b3f2987f60ec5e81fb3ac081903e1b5e4bf5bedad85"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_lifetime_holds_original_single_writer_lock",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "67730bc5e575f93de492c2cc402199352b8f37f1c3163958a723d7a88b5cd243"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_native_market_history_and_registered_layout_refuse_tampering",
+      "cases": 5,
+      "parametrize": [
+        {
+          "names": [
+            "damage"
+          ],
+          "literal_rows": 5,
+          "payload_AST_sha256": "e08c86774074937e657afb9d75fc55ece58e04a7b9a2fa3b5778878cf9a00503"
+        }
+      ],
+      "definition_sha256": "5201f67d546de6d8d5f69e6b414d71a6a541c46e15e3a8a86b14aa769132c107"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "c0d5108a0467ba5b7d04a39dd7cc5a357a9edefec4b37b436c87444d40873895"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "99a608f5132650650284d0124999dcd4e6289d6f7531c80acbe2d87140b1d16c"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact",
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "action"
+          ],
+          "literal_rows": 2,
+          "payload_AST_sha256": "3cb20313fa3fa2997cf0d23fe220176b0df53cdf959e03890efda5d0ec7c3574"
+        }
+      ],
+      "definition_sha256": "7400e8f72ce77c284005c863e4dbf3679226d0e3c9fc608b7071b3df9fa38fd6"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption",
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "change"
+          ],
+          "literal_rows": 2,
+          "payload_AST_sha256": "56a092a61014651cdca5e8600f1d9314ed8432946078403ec6edad07fb73cffc"
+        }
+      ],
+      "definition_sha256": "154ba2201c7a11ba4d78362595c386c76b546ce4409495712d9e5df0062ad9c5"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "f9047f40fcbed2ec1948ae6e9f1914c3a3be3417c93f0e24fd814d8d23e6d5a8"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "3f80a91f22beb45aacdb67fde5b30818ae1268e4e3d6d76271fbbcd9f784163c"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "8b7764309fe12eed5657cca907f4a21896fae5f13ee70d6344419786bc861b07"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_foreign_home_refuses_before_any_new_file",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "b4a462dde8e555a78ebe6d0d69211fba9c81c815d878025105e846ada453db3e"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal",
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "wait"
+          ],
+          "literal_rows": 3,
+          "payload_AST_sha256": "efd7f1d1321073217aae3ef69a2f4d04d0612594d35bd7f36fe0431b2002e0ab"
+        }
+      ],
+      "definition_sha256": "625eb70b695437b69689bcc196077ef2e267b35e3344c71aeba8bc93e7055d4c"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "80edfea1fb6c43166424a63cd8d15544816ab6af16d804411db615c4bf2f67af"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry",
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 3,
+          "payload_AST_sha256": "0fa98ff5317e251a016cf0652f2a360bfd95a696532b8d157e7ba9d8bc026612"
+        }
+      ],
+      "definition_sha256": "47eeee11cdbeee7fbe541fcfd1ffcfd033b0ccc50ad6f06ed709676693a3058c"
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_opens_and_observes_market_metadata_before_server_and_running",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "b73c795af0cec5b41240e09432639ae3478656b096ca7510e6f24c2af7311d58"
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running",
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "cleanup_failure"
+          ],
+          "literal_rows": 2,
+          "payload_AST_sha256": "8de87f0f69759cd66871bbd17aaf10d4444d6174b954f7fc192dec798e33a9b4"
+        }
+      ],
+      "definition_sha256": "4dd8681b5145953e28ae630b05313a9c72aea73613684534b195c1d4ecc4f60e"
+    }
+  ],
+  "old23fn45_held": [
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_arbitrary_unregistered_database_keeps_original_no_migration_refusal",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "cdf151072b7cb956a4e64c506d4e3d61a88db5590864156691db674e0520b7cb"
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_actual_market_migration_contains_only_original_strict_append_only_metadata",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "851c0ec834b99f316cf87c757cb8ed12048ac9a56fbe1ef2e00662a70741b9cb"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "359f68c6de24c46b6b48d07da892706784896cc51ee79439faa4aa4140a66770"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "805a60f82bf048a6d13c2f73ce9d0522679c25a00a1dcb682728b5938b53834e"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store",
+      "cases": 6,
+      "parametrize": [
+        {
+          "names": [
+            "budget"
+          ],
+          "literal_rows": 6,
+          "payload_AST_sha256": "916528b9064f5fc65cc70e7a6bd9e576b2afbfcb06c3c22909d4ec06723bd784"
+        }
+      ],
+      "definition_sha256": "46be656d495a622b1c4588aa492e2600de65cb109ffb75be0ede784db472e88b"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_keeps_exact_native_normal_market_settings",
+      "cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "basename",
+            "mode"
+          ],
+          "literal_rows": 4,
+          "payload_AST_sha256": "3a6f2511dc778cc8475ffd647d5e32fa9d234c38c4746c5dfecef071297378ee"
+        }
+      ],
+      "definition_sha256": "79e7349fa081b29e9a663fe6f3e78160f54e206d1e067019dabdb356fd0d5e30"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_startup_requires_original_recovery_wait_then_genuine_restoration",
+      "cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "wait"
+          ],
+          "literal_rows": 4,
+          "payload_AST_sha256": "e0a93e0299cf28ede5b1f9796d925cd3d3d1c465145648ed1d410feacb7b3d2e"
+        }
+      ],
+      "definition_sha256": "68555308d5d5adb2ecdef039abdba017b09b0da8c9e0d9986a6ae972e1ef2e39"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "942aff718aaf32397fd0e7cc76d7f39125e551630b1bdeb5f7a636ae59496312"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "d09d621ef8e39ed10f629b3f2987f60ec5e81fb3ac081903e1b5e4bf5bedad85"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_lifetime_holds_original_single_writer_lock",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "67730bc5e575f93de492c2cc402199352b8f37f1c3163958a723d7a88b5cd243"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_native_market_history_and_registered_layout_refuse_tampering",
+      "cases": 5,
+      "parametrize": [
+        {
+          "names": [
+            "damage"
+          ],
+          "literal_rows": 5,
+          "payload_AST_sha256": "e08c86774074937e657afb9d75fc55ece58e04a7b9a2fa3b5778878cf9a00503"
+        }
+      ],
+      "definition_sha256": "5201f67d546de6d8d5f69e6b414d71a6a541c46e15e3a8a86b14aa769132c107"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "c0d5108a0467ba5b7d04a39dd7cc5a357a9edefec4b37b436c87444d40873895"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "99a608f5132650650284d0124999dcd4e6289d6f7531c80acbe2d87140b1d16c"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact",
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "action"
+          ],
+          "literal_rows": 2,
+          "payload_AST_sha256": "3cb20313fa3fa2997cf0d23fe220176b0df53cdf959e03890efda5d0ec7c3574"
+        }
+      ],
+      "definition_sha256": "7400e8f72ce77c284005c863e4dbf3679226d0e3c9fc608b7071b3df9fa38fd6"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption",
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "change"
+          ],
+          "literal_rows": 2,
+          "payload_AST_sha256": "56a092a61014651cdca5e8600f1d9314ed8432946078403ec6edad07fb73cffc"
+        }
+      ],
+      "definition_sha256": "154ba2201c7a11ba4d78362595c386c76b546ce4409495712d9e5df0062ad9c5"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "f9047f40fcbed2ec1948ae6e9f1914c3a3be3417c93f0e24fd814d8d23e6d5a8"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "8b7764309fe12eed5657cca907f4a21896fae5f13ee70d6344419786bc861b07"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_foreign_home_refuses_before_any_new_file",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "b4a462dde8e555a78ebe6d0d69211fba9c81c815d878025105e846ada453db3e"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal",
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "wait"
+          ],
+          "literal_rows": 3,
+          "payload_AST_sha256": "efd7f1d1321073217aae3ef69a2f4d04d0612594d35bd7f36fe0431b2002e0ab"
+        }
+      ],
+      "definition_sha256": "625eb70b695437b69689bcc196077ef2e267b35e3344c71aeba8bc93e7055d4c"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "80edfea1fb6c43166424a63cd8d15544816ab6af16d804411db615c4bf2f67af"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry",
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 3,
+          "payload_AST_sha256": "0fa98ff5317e251a016cf0652f2a360bfd95a696532b8d157e7ba9d8bc026612"
+        }
+      ],
+      "definition_sha256": "47eeee11cdbeee7fbe541fcfd1ffcfd033b0ccc50ad6f06ed709676693a3058c"
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_opens_and_observes_market_metadata_before_server_and_running",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "b73c795af0cec5b41240e09432639ae3478656b096ca7510e6f24c2af7311d58"
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running",
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "cleanup_failure"
+          ],
+          "literal_rows": 2,
+          "payload_AST_sha256": "8de87f0f69759cd66871bbd17aaf10d4444d6174b954f7fc192dec798e33a9b4"
+        }
+      ],
+      "definition_sha256": "4dd8681b5145953e28ae630b05313a9c72aea73613684534b195c1d4ecc4f60e"
+    }
+  ],
+  "new_delta_census": [
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+      "cases": 1,
+      "parametrize": [],
+      "definition_sha256": "3f80a91f22beb45aacdb67fde5b30818ae1268e4e3d6d76271fbbcd9f784163c"
+    }
+  ],
+  "counts": {
+    "new_total_functions": 24,
+    "new_total_literal_cases": 46,
+    "delta_functions": 1,
+    "delta_literal_cases": 1
+  },
+  "all_literal_parametrize_names_no_reserved_request": true,
+  "all8_AST_compile_only": true,
+  "effective_plans_master": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+  },
+  "fixed_Core_Paper_Store_Reader_Writer_selfcheck_manifest_inputs": {
+    "src/trader/store/settings.py": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/connection.py": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+    "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+    "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/store/migrations/0003_risk_publication.sql": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+    "src/trader/store/migrations/0004_dispatch_order_guards.sql": "54b4fb1c8a9be8917fc0facbbb16f4179a7f95cd5baa9ff4241e1ba62dd12139",
+    "src/trader/sys/service/selfcheck.py": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "clock_declaring_source_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+  "runtime": "UNRUN. Source proof is author evidence, not independent C0 or collection/native acceptance."
+}

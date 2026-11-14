@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-14T14:01:27.662256+00:00",
+  "status": "PASS_STATIC_METADATA_ONLY",
+  "patch_sha256": "2dd0b49b63040508620266d54434cdb5c55459d4356f555b33909b1aa1243550",
+  "whole_RAW_patch_forward_and_reverse": [
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "direction": "forward",
+      "whole_RAW_equal": true,
+      "sha256": "98c457736f93c9fc709f669edf26177d673c4f249dcd86f8c40375b05736083b"
+    },
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "direction": "reverse",
+      "whole_RAW_equal": true,
+      "sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa"
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "direction": "forward",
+      "whole_RAW_equal": true,
+      "sha256": "48915af6cb2adcf77f5d0f37e0596ff89c1ecfefbdeb47f6186bb6df74cbb06d"
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "direction": "reverse",
+      "whole_RAW_equal": true,
+      "sha256": "924b9311e5367f9020e9a33fa636db062118b47c42ec072a351b0bcc7a5a8788"
+    }
+  ],
+  "all_old_rule_function_RAW_exact_except_two_explicit_hooks": 9,
+  "fixture_sources_AST_parse_compile_only": 34,
+  "single_operational_state_case": "Ordinary new test AST compiled in STATIC3; no checker/test execution",
+  "source_and_freeze_bytes_unchanged": true
+}

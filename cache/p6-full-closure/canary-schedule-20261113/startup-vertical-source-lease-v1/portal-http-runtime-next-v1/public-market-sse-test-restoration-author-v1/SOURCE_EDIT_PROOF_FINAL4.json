@@ -1,0 +1,159 @@
+{
+  "source_before_sha256": "21eff551faeb1a8074d4865b0c3bfba39e8f01b7c669e6ae0c4fa329290165c8",
+  "source_after_sha256": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+  "changes": [
+    {
+      "function": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+      "before_sha256": "05d6417eabd32be5ad8cd159490a0e4dce8a084801bd8678d8c5fa52f041014c",
+      "after_sha256": "381e5418dd31d70686c4751f55067805ffd6db6b1be5e38c10f883a4ca1b8212",
+      "exact_byte_inverse": true,
+      "edits": [
+        {
+          "old": "            original_send = value.service._send\n",
+          "new": "            original_send, service_namespace = value.service._send, vars(value.service)\n            assert \"_send\" not in service_namespace\n"
+        },
+        {
+          "old": "                mutation.setattr(value.service, \"_send\", changed)\n",
+          "new": "                mutation.setitem(service_namespace, \"_send\", changed)\n"
+        },
+        {
+          "old": "            assert _effects(value) == before\n",
+          "new": "            assert vars(value.service) is service_namespace\n            assert \"_send\" not in service_namespace\n            assert _effects(value) == before\n"
+        }
+      ]
+    },
+    {
+      "function": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+      "before_sha256": "8db407f4d1e88943a7d2a20bc1568ca6593807ab5a877d378e73aa9b3049c442",
+      "after_sha256": "b109b646f94dcb908c553da1fc34c810bb13aaa8d4a960523e67e22358056f71",
+      "exact_byte_inverse": true,
+      "edits": [
+        {
+          "old": "            original_send = value.service._send\n",
+          "new": "            original_send, service_namespace = value.service._send, vars(value.service)\n            assert \"_send\" not in service_namespace\n"
+        },
+        {
+          "old": "                mutation.setattr(value.service, \"_send\", pause)\n",
+          "new": "                mutation.setitem(service_namespace, \"_send\", pause)\n"
+        },
+        {
+          "old": "            assert _effects(value) == before\n",
+          "new": "            assert vars(value.service) is service_namespace\n            assert \"_send\" not in service_namespace\n            assert _effects(value) == before\n"
+        }
+      ]
+    },
+    {
+      "function": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+      "before_sha256": "4ff9a9941bdf5f3e874ba1a9d7b1680f9fc57ae6b183927bd4766fd1f9aa1fb9",
+      "after_sha256": "9e43721be591a9abd3322061e64e9d2cb0887d5d6dd0abc5db66d657daffe030",
+      "exact_byte_inverse": true,
+      "edits": [
+        {
+          "old": "            original_send = value.service._send\n",
+          "new": "            original_send, service_namespace = value.service._send, vars(value.service)\n            assert \"_send\" not in service_namespace\n"
+        },
+        {
+          "old": "                mutation.setattr(value.service, \"_send\", changed)\n",
+          "new": "                mutation.setitem(service_namespace, \"_send\", changed)\n"
+        },
+        {
+          "old": "            await _healthy(value, rig)\n",
+          "new": "            assert vars(value.service) is service_namespace\n            assert \"_send\" not in service_namespace\n            await _healthy(value, rig)\n",
+          "last_occurrence": true
+        }
+      ]
+    },
+    {
+      "function": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+      "before_sha256": "55f842c59361909576cdd2d95d5726f4e031e6a0bd7e51cf230a179bfd7a2e0b",
+      "after_sha256": "893fa13031bb9791c2a761560ebe2d698ae5ce58d28183194dd6c76f1a263f4b",
+      "exact_byte_inverse": true,
+      "edits": [
+        {
+          "old": "            original_send = value.service._send\n",
+          "new": "            original_send, service_namespace = value.service._send, vars(value.service)\n            assert \"_send\" not in service_namespace\n"
+        },
+        {
+          "old": "                mutation.setattr(value.service, \"_send\", pause)\n",
+          "new": "                mutation.setitem(service_namespace, \"_send\", pause)\n"
+        },
+        {
+          "old": "                assert value.service.active_clients == 0\n",
+          "new": "                assert value.service.active_clients == 0\n            assert vars(value.service) is service_namespace\n            assert \"_send\" not in service_namespace\n"
+        }
+      ]
+    },
+    {
+      "function": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+      "before_sha256": "4d28dddbbd0750dd9046728f6a1b6a60b65fc10c6864a3e7d33603d97d1dd6c5",
+      "after_sha256": "478407011bb63702abbbdd61219c4eff4f3057eda5315ece8adc82d84f1c7bf8",
+      "exact_byte_inverse": true,
+      "edits": [
+        {
+          "old": "            original_send = value.service._send\n",
+          "new": "            original_send, service_namespace = value.service._send, vars(value.service)\n            assert \"_send\" not in service_namespace\n"
+        },
+        {
+          "old": "                mutation.setattr(value.service, \"_send\", partial)\n",
+          "new": "                mutation.setitem(service_namespace, \"_send\", partial)\n"
+        },
+        {
+          "old": "            await _healthy(value, rig)\n",
+          "new": "            assert vars(value.service) is service_namespace\n            assert \"_send\" not in service_namespace\n            await _healthy(value, rig)\n",
+          "last_occurrence": true
+        }
+      ]
+    },
+    {
+      "function": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+      "before_sha256": "08cab7095528f651782853bc3c263bbb7199c317bfeaba645cff55bd3fc7dacd",
+      "after_sha256": "3003421cea91d5be9cc68c0a6bd76ae4a872f47d601160ffafcee7914ec5b4df",
+      "exact_byte_inverse": true,
+      "edits": [
+        {
+          "old": "            descriptors: tuple[int, ...] = ()\n",
+          "new": "            descriptors: tuple[int, ...] = ()\n            writer_namespace: dict[str, object] | None = None\n"
+        },
+        {
+          "old": "                nonlocal descriptors\n",
+          "new": "                nonlocal descriptors, writer_namespace\n"
+        },
+        {
+          "old": "                    original_wait = writer.wait_closed\n",
+          "new": "                    original_wait, writer_namespace = writer.wait_closed, vars(writer)\n                    assert \"wait_closed\" not in writer_namespace\n"
+        },
+        {
+          "old": "                    mutation.setattr(writer, \"wait_closed\", fail_after_actual_close)\n",
+          "new": "                    mutation.setitem(writer_namespace, \"wait_closed\", fail_after_actual_close)\n"
+        },
+        {
+          "old": "            # Restoring a callable does not erase an already failed cleanup task.\n",
+          "new": "            assert vars(writer) is writer_namespace\n            assert \"wait_closed\" not in vars(writer)\n            # Restoring a callable does not erase an already failed cleanup task.\n"
+        }
+      ]
+    },
+    {
+      "function": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+      "before_sha256": "2c04afc2231994b01bad20f54b19de3de5ddc369371747b46bd9b1da42fa60e3",
+      "after_sha256": "63d84fa562a1383ec85ffd8d686141253618b62a7b0a2425139f2885e065ffcc",
+      "exact_byte_inverse": true,
+      "edits": [
+        {
+          "old": "            original_send = value.service._send\n",
+          "new": "            original_send, service_namespace = value.service._send, vars(value.service)\n            assert \"_send\" not in service_namespace\n"
+        },
+        {
+          "old": "                mutation.setattr(value.service, \"_send\", changed)\n",
+          "new": "                mutation.setitem(service_namespace, \"_send\", changed)\n"
+        },
+        {
+          "old": "            await _healthy(value, rig)\n",
+          "new": "            assert vars(value.service) is service_namespace\n            assert \"_send\" not in service_namespace\n            await _healthy(value, rig)\n",
+          "last_occurrence": true
+        }
+      ]
+    }
+  ],
+  "scope": "7 hooks and exact namespace restoration witnesses only; no executed tests",
+  "witness_binding": "Plain tuple assignment retains original bound callable then rawnamespace in same evaluation order before mutation. Separate beforeabsence, afteridentity, afterabsence assertions. Writer identity alone proves captured namespace notNone; absence consumes asserted sameoriginal vars(writer). No assert sideeffects/composite assertions/lintwaiver."
+}

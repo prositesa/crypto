@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-14T13:37:28.932729+00:00",
+  "before": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+  "after": "f0f3cba30b28ce1402422ada97fd46b8f6f6dbcc62b2d3f5c4fb7e14d502ee7a",
+  "whole_byte_inverse": true,
+  "whole_AST_inverse": true,
+  "all_source9_held": true,
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-kernel-pin-companion-claim-v1\\mypy-cache",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "runtime": "UNRUN; prior nativeCLOCK proofs not requalified",
+  "status": "STATIC_PASS_ONLY"
+}

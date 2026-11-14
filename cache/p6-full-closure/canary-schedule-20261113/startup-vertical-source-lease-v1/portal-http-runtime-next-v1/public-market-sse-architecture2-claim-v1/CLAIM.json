@@ -1,0 +1,76 @@
+{
+  "at": "2026-11-14T13:28:06.832603+00:00",
+  "owner": "RootP6Codex01a1d35d-6f16 / p6_market_architecture source2+ownHF / win-naji",
+  "status": "BEFORE_SOURCE_ARCHITECTURE2_EDIT_SAME200",
+  "head": "726d8618d1a31d5a2bf252a9e76de4cee048a3e4",
+  "tree": "24181657c0b482395c8de0d5cd518df3a571eb2d",
+  "count": 2545,
+  "before2": {
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "effective6": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "actual_original_rawscan_sha256": "0e364c3cf070918951a9d88e6772733fa7aeed45cdbdc1b89652b480fef90345",
+  "test52_delta_review_sha256": "9cd698dbb71ae05ad3aaf9f43ee65993ee5ce076da05a3c9a4e130b59eb57570",
+  "raw_findings": [
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 14,
+      "rule": "SCOPE-NET",
+      "detail": "imports socket"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 296,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 356,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 360,
+      "rule": "SCOPE-STREAM",
+      "detail": "identifier POST"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 426,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "line": 855,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "line": 652,
+      "rule": "SCOPE-TRADE",
+      "detail": "defines withdrawal_disabled"
+    }
+  ],
+  "invariants": [
+    "Exactly sameidentity2PORTAL_CORE_GRANTS rows and scanner; amend purpose3to4ownedcallsite only no broadNET/STREAM/TRADE grant",
+    "Original read/disable/health endpoint UID/source/peer-beforebytes/frame/EOF/oracles andalloldnegative controls held. Fourthpurpose oneSubscribe1..64nativeACK/futureupdates no snapshots/retry/auth/HTTP",
+    "Exactnew declaredimport bindings sys/MethodType/TYPE_CHECKING Awaitable/Callable/TracebackType/Self qualify onlysourcecontext; originalnativepolicy/scanner/grants genericdecoratorrules unchanged",
+    "Fourthcallpath _MarketChannel._open selectedself._path limit=hw.MAX_FRAME_BYTES+FRAME_HEADER_BYTES inside original5s connect-ACK; sourceFDretainedbeforepostawaitcurrent checks/endpointbeforeIO/nativepeerbeforefixedframe/drain/correlatedACK; finiteexact guards/order/count/ownercontext",
+    "Originalidle firstbyte outside5s; boundedframeheader/body startsafterfirstbyte; originaldecoder/cap/seq1then+1/nativecountersnondecreasing; originalonechannelowner/taskbeforeawait/retainedcleanupprimary-debt-noRetry/no newdispatcher",
+    "Addcausal same-rawscanner negativeASTmutants to actual4thchannel connection/peer/bound/caps/ACK/order/frame/idle/sequence/ownedcancelcleanup. Unmutated original/reformatted passes, mutated rawfindings grantedremain same original scope but selectedcontext fails. No fullbodyhash/pasted algorithm/fakefunction or loose countreplacement",
+    "Onlysource2+ownHFcurrentNow-row-Arabic; production6 andunitTEST1 exactfixed37/all52UNRUN, no otherfile edits. rootcanonicalHFcustody; no sourceimport/Docker/pytest/native/build whileP5windowheld. OriginalAST/Ruff/Mypy2staticallowed",
+    "Freezeallsource9/wholeoldpredicate inverses exceptnecessary4call/import/list/context companions+newfinitepredicates-mutants, literalselectors/census/staticresults/failures. OriginalcurrentPG/actualfocusedarchitecture+52/runtime/native/HTTP/fullpayload/full6OPEN; no mainmerge/auto"
+  ]
+}

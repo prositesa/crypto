@@ -1,0 +1,54 @@
+{
+  "status": "AST_COMPILE_ONLY_NO_IMPORT_RUNTIME",
+  "changed_old4": [
+    "_assert_portal_core_bindings",
+    "_assert_portal_core_exchange",
+    "_assert_portal_core_network_context",
+    "test_portal_core_network_grants_are_exact_live_and_context_bounded"
+  ],
+  "held_old_other_functions": 171,
+  "new_functions": [
+    "_portal_market_method",
+    "_portal_market_sequence",
+    "_portal_market_deadline",
+    "_assert_portal_market_reservation",
+    "_assert_portal_market_open",
+    "_assert_portal_market_frame",
+    "_portal_market_owned_try",
+    "_assert_portal_market_updates",
+    "_assert_portal_market_entry",
+    "_assert_portal_market_retirement",
+    "_assert_portal_market_exit",
+    "_assert_portal_market_context",
+    "test_portal_market_fourth_owned_channel_context_is_closed",
+    "test_portal_market_fourth_channel_refuses_same_raw_mutants"
+  ],
+  "literal_parametrize": [
+    {
+      "function": "test_portal_market_fourth_channel_refuses_same_raw_mutants",
+      "names": [
+        "owner",
+        "method",
+        "before",
+        "after"
+      ],
+      "rows": 31
+    }
+  ],
+  "reserved_request_absent": true,
+  "before9": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "new2": {
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "d77b2b4f72c7a76b3c012048cedcf34065db0967b5f05f7c60a50c8df7add671"
+  }
+}

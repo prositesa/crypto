@@ -1,0 +1,161 @@
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> src\trader_dash\app.py:64:9
+   |
+62 | _STATIC_ROUTES: Final = frozenset(
+63 |     {
+64 |         '/',
+   |         ^^^
+65 |         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+66 |         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+   |
+help: Replace single quotes with double quotes
+   |
+63 |     {
+   -         '/',
+64 +         "/",
+65 |         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> src\trader_dash\app.py:65:9
+   |
+63 |     {
+64 |         '/',
+65 |         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66 |         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+67 |         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+   |
+help: Replace single quotes with double quotes
+   |
+64 |         '/',
+   -         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+65 +         "/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css",
+66 |         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> src\trader_dash\app.py:66:9
+   |
+64 |         '/',
+65 |         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+66 |         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+67 |         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+68 |         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+   |
+help: Replace single quotes with double quotes
+   |
+65 |         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+   -         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+66 +         "/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js",
+67 |         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> src\trader_dash\app.py:67:9
+   |
+65 |         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+66 |         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+67 |         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+68 |         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+69 |         '/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json',
+   |
+help: Replace single quotes with double quotes
+   |
+66 |         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+   -         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+67 +         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+68 |         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> src\trader_dash\app.py:68:9
+   |
+66 |         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+67 |         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+68 |         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |         '/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json',
+70 |     }
+   |
+help: Replace single quotes with double quotes
+   |
+67 |         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+   -         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+68 +         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+69 |         '/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json',
+   |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+  --> src\trader_dash\app.py:69:9
+   |
+67 |         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+68 |         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+69 |         '/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json',
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+70 |     }
+71 | )
+   |
+help: Replace single quotes with double quotes
+   |
+68 |         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+   -         '/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json',
+69 +         "/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json",
+70 |     }
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+   --> src\trader_dash\app.py:387:70
+    |
+385 |     async def _static_send(self, value: _Input, reply: _Reply, send: Send) -> None:
+386 |         asset = self._static_select(value)
+387 |         _held(condition=reply.body is asset.body and reply.status == 200 and reply.pair is None)
+    |                                                                      ^^^
+388 |         headers = [
+389 |             (key.lower().encode("ascii"), item.encode("ascii"))
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_dash\app.py:609:101
+    |
+607 |                 _HTTP_PUBLIC_REFUSED.original()(self, scope, send, error.event.status),
+608 |             )
+609 |         except (PortalHTTPHeldError, PortalAssetsHeldError, CustodyHeldError, PortalCoreRefusedError):
+    |                                                                                                     ^^
+610 |             if started:
+611 |                 raise
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader_dash\security.py:626:101
+    |
+624 |         if (
+625 |             len(actual_mro) != len(original_mro)
+626 |             or any(actual is not original for actual, original in zip(actual_mro, original_mro, strict=True))
+    |                                                                                                     ^^^^^^^^^
+627 |             or len(namespace) != len(bindings)
+628 |             or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+    |
+
+complex-structure: `http_source_declarations` is too complex (14 > 12)
+   --> src\trader_dash\security.py:888:5
+    |
+888 | def http_source_declarations() -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+889 |     """Reject changed finite metadata/body sources; this grants no admission."""
+890 |     try:
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_dash\security.py:888:5
+    |
+888 | def http_source_declarations() -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+889 |     """Reject changed finite metadata/body sources; this grants no admission."""
+890 |     try:
+    |
+
+Found 11 errors.
+[*] 6 fixable with the `--fix` option.

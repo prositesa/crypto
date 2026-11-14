@@ -1,0 +1,53 @@
+{
+  "at_utc": "2026-11-14T13:25:26.100056+00:00",
+  "prior_source1_checkpoint": "fa066b6e6e79650443e94b09977a1fd106fd60925209e6f7b721a9c4b3c0c705",
+  "prior_review_OPEN1_sha256": "c63117081b4f63c9b9e1d484724884ff8017cc474f9d693478d060741dc82ef1",
+  "receipts": [
+    {
+      "path": "../STATIC_TOOL_SETUP_REFUSAL.json",
+      "sha256": "8e666fafd880e31cedda989b1dc3ea5c1fd7e35f035e5852bb8c6626e155f514"
+    },
+    {
+      "path": "../SOURCE2_WORKING_CHECKPOINT.json",
+      "sha256": "9586d3614af943ebbd40c88dabcc4f0ba9370d625f70057ea42c7aa00f7413e3"
+    },
+    {
+      "path": "../SOURCE2_STATIC_FIRST.json",
+      "sha256": "fcfe5b9ca2ee01981e54138d90af3723de3ba8cc0c2299fa3df67a94f885d71a"
+    },
+    {
+      "path": "../SOURCE8_MYPY_FIRST.json",
+      "sha256": "399cbe66c829e6f6e038b5aff2e898c6eaec8a544a4d898206a4a47899009866",
+      "exit_code": 1,
+      "identity_held": true,
+      "errors": [
+        "tests\\unit\\store\\test_market_schema.py:626: error: Right operand of \"and\" is never evaluated  [unreachable]",
+        "tests\\unit\\store\\test_market_schema.py:627: error: Statement is unreachable  [unreachable]"
+      ]
+    },
+    {
+      "path": "../SOURCE2_STATIC_SECOND.json",
+      "sha256": "9d2b8387f9c4f17b82d3c3789df0f85e15c4997ca95c397ef48df49853697471"
+    },
+    {
+      "path": "../SOURCE8_MYPY_SECOND.json",
+      "sha256": "cbfea91ae99144af2aba029ead63b64d9054b5784e066b82a8e49a7aa3120b45",
+      "exit_code": 0,
+      "identity_held": true,
+      "errors": []
+    },
+    {
+      "path": "../SOURCE2_STATIC_FINAL.json",
+      "sha256": "10fdbf337ed81c30641aa3e7ae609d0a8bb31bb7592bf01093d15ece3c8f348b"
+    },
+    {
+      "path": "../SOURCE8_MYPY_FINAL.json",
+      "sha256": "6809475cbd6cb069f475cabac5116b91843f0856ffce8012e320c6178759b23e",
+      "exit_code": 0,
+      "identity_held": true,
+      "errors": []
+    }
+  ],
+  "source1_history_sha256": "08c4fbc5b690b3dd843193c6e6ce9c8a9403aaba8b90eff04663cd4dae79d925",
+  "qualification": "Original source1/OPEN1/RED receipts retained unchanged; earlier static failures have no runtime or gate credit. First Ruff51stat/product+test53stat/composite assertions and first Mypy test stale mutable narrowing preserved. Corrected with exact two-statement producer move, split NEW assertion/helper scopes, no old oracle or flags waived. Setup guard failure occurred before Mypy tool write, preserved without static credit."
+}

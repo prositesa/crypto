@@ -1,0 +1,49 @@
+{
+  "source1": {
+    "tests/unit/dash/test_core_market.py": "a9f7e295b11613a8e8193efaf2dd22e68126353ac7ff7be2f51041b9b0773808"
+  },
+  "source_before_after_exact": true,
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "d3bf09a3005aaf1c09cc0b3e699ac733d54cc2964af22d5014445b3f67fc8e6c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:654:13\n    |\n652 |                 _closed(channel, descriptors)\n653 |                 assert len(subscriptions) == 1\n654 |             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n655 |             assert _effects(value) == before\n656 |             await _healthy(value, rig)\n    |\nhelp: Break down assertion into multiple parts\n    |\n653 |                 assert len(subscriptions) == 1\n    -             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n654 +             assert vars(value.service) is service_namespace\n655 +             assert \"_send\" not in service_namespace\n656 |             assert _effects(value) == before\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:706:13\n    |\n704 |                         release.set()\n705 |                 _closed(channel, descriptors)\n706 |             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n707 |             assert _effects(value) == before\n    |\nhelp: Break down assertion into multiple parts\n    |\n705 |                 _closed(channel, descriptors)\n    -             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n706 +             assert vars(value.service) is service_namespace\n707 +             assert \"_send\" not in service_namespace\n708 |             assert _effects(value) == before\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:852:13\n    |\n850 |                 _closed(channel, ())\n851 |                 assert len(subscriptions) == 1\n852 |             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n853 |             await _healthy(value, rig)\n    |\nhelp: Break down assertion into multiple parts\n    |\n851 |                 assert len(subscriptions) == 1\n    -             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n852 +             assert vars(value.service) is service_namespace\n853 +             assert \"_send\" not in service_namespace\n854 |             await _healthy(value, rig)\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:899:13\n    |\n897 |                 assert subscriptions[0].closed\n898 |                 assert value.service.active_clients == 0\n899 |             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n900 |\n901 |     hubrig.run_hub(rig, scenario)\n    |\nhelp: Break down assertion into multiple parts\n    |\n898 |                 assert value.service.active_clients == 0\n    -             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n899 +             assert vars(value.service) is service_namespace\n900 +             assert \"_send\" not in service_namespace\n901 |\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:974:13\n    |\n972 |                     release.set()\n973 |                     await channel.close()\n974 |             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n975 |             await _healthy(value, rig)\n    |\nhelp: Break down assertion into multiple parts\n    |\n973 |                     await channel.close()\n    -             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n974 +             assert vars(value.service) is service_namespace\n975 +             assert \"_send\" not in service_namespace\n976 |             await _healthy(value, rig)\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\dash\\test_core_market.py:1032:13\n     |\n1030 |                       with pytest.raises(OSError, match=rf\"\\[Errno {errno.EBADF}\\]\"):\n1031 |                           os.fstat(descriptor)\n1032 | /             assert (\n1033 | |                 writer_namespace is not None\n1034 | |                 and vars(writer) is writer_namespace\n1035 | |                 and \"wait_closed\" not in writer_namespace\n1036 | |             )\n     | |_____________^\n1037 |               # Restoring a callable does not erase an already failed cleanup task.\n1038 |               with pytest.raises(OSError, match=\"after real native wait_closed DATA\") as debt:\n     |\nhelp: Break down assertion into multiple parts\n     |\n1034 |                 and vars(writer) is writer_namespace\n     -                 and \"wait_closed\" not in writer_namespace\n1035 |             )\n1036 +             assert (\n1037 +                 \"wait_closed\" not in writer_namespace\n1038 +             )\n1039 |             # Restoring a callable does not erase an already failed cleanup task.\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\dash\\test_core_market.py:1092:13\n     |\n1090 |                         await channel.next()\n1091 |                 _closed(channel, descriptors)\n1092 |             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1093 |             await _healthy(value, rig)\n     |\nhelp: Break down assertion into multiple parts\n     |\n1091 |                 _closed(channel, descriptors)\n     -             assert vars(value.service) is service_namespace and \"_send\" not in service_namespace\n1092 +             assert vars(value.service) is service_namespace\n1093 +             assert \"_send\" not in service_namespace\n1094 |             await _healthy(value, rig)\n     |\n\nFound 7 errors.\n[*] 7 fixable with the `--fix` option.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-test-restoration-author-v1\\mypy",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  },
+  "AST_compile": "PASS",
+  "reserved_request_preflight": "PASS",
+  "runtime_or_product_imports": false,
+  "preserved_first_static_red2": "fbb02f10c3b894bd364bc0d254970503713fc90f7771cfde0e4e585e3a42c28f"
+}

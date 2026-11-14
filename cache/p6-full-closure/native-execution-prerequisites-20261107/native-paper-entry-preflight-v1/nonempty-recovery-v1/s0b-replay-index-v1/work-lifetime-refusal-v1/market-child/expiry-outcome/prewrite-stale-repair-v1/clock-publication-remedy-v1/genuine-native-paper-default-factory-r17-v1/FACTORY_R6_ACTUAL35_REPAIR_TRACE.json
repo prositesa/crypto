@@ -1,0 +1,263 @@
+{
+  "status": "AUTHOR_TYPE_REPAIR_SOURCE_TRACE_ONLY; NO_MYPY_RERUN_OR_INDEPENDENT_REVIEW_CREDIT",
+  "actual_R5_type_result_sha256": "da8964df169065da428dda51b1fe34471ff13d8de16aff823e222ec432f994be",
+  "actual_stdout_sha256": "c804cb00c67395b4ce644666923f60772422498109098c5fe0a85b3756ec3fdd",
+  "actual_errors": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 156,
+      "message": "Item \"None\" of \"Any | None\" has no attribute \"__code__\"",
+      "code": "union-attr"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 157,
+      "message": "Item \"None\" of \"Any | None\" has no attribute \"__globals__\"",
+      "code": "union-attr"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 160,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 280,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 367,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 421,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 488,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 496,
+      "message": "Returning Any from function declared to return \"DepthSample | None\"",
+      "code": "no-any-return"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 545,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 601,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 657,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 711,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 768,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 843,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 902,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 927,
+      "message": "\"object\" has no attribute \"core\"",
+      "code": "attr-defined"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 990,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1066,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1088,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1103,
+      "message": "Returning Any from function declared to return \"PaperNativeProjection | None\"",
+      "code": "no-any-return"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1155,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1248,
+      "message": "Argument 14 to \"NativePaperInputState\" has incompatible type \"Callable[[NativePaperSource | NativePaperSourceV2], PaperNativeProjection]\"; expected \"FunctionType\"",
+      "code": "arg-type"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1302,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1369,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 1435,
+      "message": "\"None\" not callable",
+      "code": "misc"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 864,
+      "message": "Argument 1 to \"require_native_paper_inputs\" has incompatible type \"object\"; expected \"NativePaperInputs\"",
+      "code": "arg-type"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 969,
+      "message": "Argument 1 to \"len\" has incompatible type \"Any | None\"; expected \"Sized\"",
+      "code": "arg-type"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 971,
+      "message": "Item \"None\" of \"Any | None\" has no attribute \"get\"",
+      "code": "union-attr"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 1228,
+      "message": "Redundant cast to \"NativePaperInputs\"",
+      "code": "redundant-cast"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 1415,
+      "message": "Incompatible types in assignment (expression has type \"tuple[tuple[str, Callable[[NativePaperService, NativePaperRiskRepository, object, NativePaperRuntime], NativePaperRuntime]], tuple[str, Callable[[NativePaperInputParts], NativePaperInputs]], tuple[str, Callable[[NativePaperService], Coroutine[Any, Any, None]]], tuple[str, Callable[[NativePaperInputs, object, object], None]], tuple[str, Callable[..., object]], tuple[str, Callable[..., object]], tuple[str, Callable[[NativePaperService], NativePaperInputs | None]]]\", variable has type \"tuple[tuple[str, Callable[[NativePaperService, NativePaperRiskRepository, object, NativePaperRuntime], NativePaperRuntime]], tuple[str, Callable[[NativePaperInputParts], NativePaperInputs]], tuple[str, Callable[[NativePaperService], Coroutine[Any, Any, None]]], tuple[str, Callable[[NativePaperInputs, object, object], None]]]\")",
+      "code": "assignment"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 1421,
+      "message": "Generator has incompatible item type \"Callable[[NativePaperService, NativePaperRiskRepository, object, NativePaperRuntime], NativePaperRuntime] | Callable[[NativePaperInputParts], NativePaperInputs] | Callable[[NativePaperService], Coroutine[Any, Any, None]] | Callable[[NativePaperInputs, object, object], None]\"; expected \"FunctionType\"",
+      "code": "misc"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "line": 74,
+      "message": "Argument 2 to \"actual_core\" has incompatible type \"Clock\"; expected \"SystemClock\"",
+      "code": "arg-type"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "line": 157,
+      "message": "Non-overlapping identity check (left operand type: \"RiskLimitSet | None\", right operand type: \"EvaluationPolicy | None\")",
+      "code": "comparison-overlap"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "line": 157,
+      "message": "Non-overlapping identity check (left operand type: \"EvaluationPolicy | None\", right operand type: \"NativeStageA | None\")",
+      "code": "comparison-overlap"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "line": 587,
+      "message": "Module \"trader.sys.service.paper_financial_source\" does not explicitly export attribute \"NativePaperFunding\"",
+      "code": "attr-defined"
+    }
+  ],
+  "fixes": [
+    {
+      "error_scope": "Inputs156/157/160",
+      "repair": "Exact FunctionType guard before existing Source context code/globals/alias checks and call; no checker replacement."
+    },
+    {
+      "error_scope": "Inputs18 nullable canonical callbacks incl postcapture1088",
+      "repair": "Exact FunctionType guard precedes existing original canonical alias identity. Same checker/role/callback order retained; no entry graph before classification."
+    },
+    {
+      "error_scope": "Inputs496/1103/1248",
+      "repair": "Actual Service-root State is explicitly typed; original pure projection function has its real Callable signature. Typed depth/projection returns retain actual values; no cast or default."
+    },
+    {
+      "error_scope": "Inputs927",
+      "repair": "Authenticated _financial_owner return names actual existing _SourceOrigin type; same source/core/runtime/store checks and body."
+    },
+    {
+      "error_scope": "Service864/1415/1421",
+      "repair": "Private lifetime constructor return names actual NativePaperInputs, finite quote tuple annotated; role builder exact-kind-refuses and retains every Fn7 row in original order, never silently filters."
+    },
+    {
+      "error_scope": "Service969/971/1228",
+      "repair": "Exact dict refusal before Funding map access, all original alias/Fn7/items checks retained; one redundant cast removed after existing exact kind."
+    },
+    {
+      "error_scope": "Tests74/157/587",
+      "repair": "Same original rig.clock narrowed by actual SystemClock assertion; three explicit is-None checks logically equal original all-None chain; actual defining Funding import and same PFS alias identity operand."
+    }
+  ],
+  "preserved": [
+    "All original lower files RAW",
+    "Single native capture and immediate postawait root check",
+    "Original mandatory core/classifier and genuine service lifetime registry",
+    "Original pending dict and actual scope Futures; no borrowed caller Task wait",
+    "Borrowed Source Funding never closed by factory",
+    "Existing SourceOrigin.core bind and exact same Runtime/Store/Clock",
+    "External capsules and ServiceOperations shape",
+    "Whole NativeInputs constructor body, Service ctor/close and issued-preview drain AST unchanged from R5",
+    "No new helpers/classes/functions or relocation in R6",
+    "No new Any/cast/ignore/waiver; one cast removed"
+  ],
+  "unchanged_serviceTest_context_sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+  "serviceTest_reuse": "R5 actual target produced no error; byte identity and unchanged test/helper bodies. No blanket runtime acceptance inferred. Next type target list only failed3; original configured import processing remains enabled.",
+  "static_scope": "Full configured Ruff+format only changed3 after41b4 immutable prestaticfreeze; allPASS. No Mypy by author.",
+  "type_runtime_independent_phase_acceptance": false
+}

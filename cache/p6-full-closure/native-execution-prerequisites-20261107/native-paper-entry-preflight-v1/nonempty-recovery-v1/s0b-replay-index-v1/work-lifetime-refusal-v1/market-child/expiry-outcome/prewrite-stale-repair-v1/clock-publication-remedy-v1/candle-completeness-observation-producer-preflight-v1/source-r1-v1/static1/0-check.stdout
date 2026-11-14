@@ -1,0 +1,315 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\candle_store.py:50:1
+   |
+48 |   """
+49 |
+50 | / import sys
+51 | | from collections.abc import Callable, Iterable, Iterator, Sequence
+52 | | from dataclasses import dataclass, field, replace
+53 | | from decimal import Decimal
+54 | | from enum import StrEnum
+55 | | from types import CellType, CodeType, FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType, ModuleType
+56 | | from typing import Any, Final, Protocol, cast
+57 | |
+58 | | from trader.marketdata.candle_series import GapState, PackedSeries, sync_gap_states
+59 | | from trader.marketdata.health import SampleTally
+60 | | from trader.marketdata.state import Receipt
+61 | | from trader_domain.candles import (
+62 | |     PAGE_LIMIT,
+63 | |     TIMEFRAMES,
+64 | |     Candle,
+65 | |     CandleGap,
+66 | |     CandleKind,
+67 | |     CandleSource,
+68 | |     Timeframe,
+69 | |     aggregate_candles,
+70 | |     bar_close_ms,
+71 | |     bucket_open_ms,
+72 | |     is_bar_closed,
+73 | |     kline_weight,
+74 | |     last_closed_open_ms,
+75 | |     merge_candles,
+76 | |     pages_for_days,
+77 | |     parse_timeframe,
+78 | | )
+79 | | from trader_domain.clock import NS_PER_S, Clock, ClockBracketRead, ClockOffsetSnapshot
+80 | | from trader_domain.contract_family import ContractVenue
+81 | | from trader_domain.market_models import KlinePage
+82 | | from trader_domain.market_ports import KlineEvent, MarketRestError, MarketRestFault
+83 | | from trader_domain.market_quality import CRITICAL_TIMEFRAMES, BarLookup, QualityPolicy, SeriesFacts
+84 | | from trader_domain.market_source import (
+85 | |     _CONTRACT_DATA_ROLES,
+86 | |     _CONTRACT_NATIVE_SOURCE_READ_ROLE,
+87 | |     _CONTRACT_SOURCE_OPERATIONS,
+88 | |     _CONTRACT_VALUE_ROLES,
+89 | |     MarketControlKind,
+90 | |     MarketSourcePublishStatus,
+91 | |     OwnedContractPrice,
+92 | |     OwnedSeries,
+93 | |     _ProducerInvocation,
+94 | |     _SourceFamily,
+95 | |     _SourceOperations,
+96 | | )
+97 | | from trader_domain.venues import InstrumentKey
+   | |______________________________________________^
+98 |
+99 |   M1_CAPACITY: Final = 1_500
+   |
+help: Organize imports
+   |
+54 | from enum import StrEnum
+   - from types import CellType, CodeType, FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType, ModuleType
+55 + from types import (
+56 +     CellType,
+57 +     CodeType,
+58 +     FunctionType,
+59 +     GetSetDescriptorType,
+60 +     MemberDescriptorType,
+61 +     MethodType,
+62 +     ModuleType,
+63 + )
+64 | from typing import Any, Final, Protocol, cast
+   |
+
+line-too-long: Line too long (118 > 100)
+  --> src\trader\marketdata\candle_store.py:55:101
+   |
+53 | from decimal import Decimal
+54 | from enum import StrEnum
+55 | from types import CellType, CodeType, FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType, ModuleType
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^
+56 | from typing import Any, Final, Protocol, cast
+   |
+
+undefined-name: Undefined name `_SeriesObservation`
+   --> src\trader\marketdata\candle_store.py:375:18
+    |
+373 |     pending_verify: dict[int, int] = field(default_factory=dict)
+374 |     retries: dict[TaskKind, _Retry] = field(default_factory=dict)
+375 |     observation: _SeriesObservation | None = None
+    |                  ^^^^^^^^^^^^^^^^^^
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> src\trader\marketdata\candle_store.py:553:74
+    |
+551 |             return None
+552 |         held = self._symbols[symbol].frames[timeframe].observation
+553 |         if held is None or type(held[2]) is not tuple or len(held[2]) != 3:
+    |                                                                          ^
+554 |             return None
+555 |         snapshot, corrected, published = held[2]
+    |
+
+unused-private-type-alias: Private TypeAlias `_SeriesObservation` is never used
+    --> src\trader\marketdata\candle_store.py:1319:6
+     |
+1317 | ]
+1318 | type _SeriesMapping = tuple[ClockOffsetSnapshot, int, OwnedSeries]
+1319 | type _SeriesObservation = tuple[_SeriesBody, ClockBracketRead, _SeriesMapping | None]
+     |      ^^^^^^^^^^^^^^^^^^
+1320 | type _SeriesFunction = tuple[
+1321 |     FunctionType, CodeType, dict[str, Any], tuple[CellType, ...] | None,
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable
+    --> src\trader\marketdata\candle_store.py:1351:50
+     |
+1350 | def _series_function_current(image: _SeriesFunction) -> bool:
+1351 |     if type(image) is not tuple or len(image) != 10 or type(image[4]) is not tuple:
+     |                                                  ^^
+1352 |         return False
+1353 |     function = image[0]
+     |
+
+line-too-long: Line too long (124 > 100)
+    --> src\trader\marketdata\candle_store.py:1361:101
+     |
+1359 |         and function.__kwdefaults__ is image[6]
+1360 |         and len(function.__closure__ or ()) == len(image[4])
+1361 |         and all(cell.cell_contents is original for cell, original in zip(function.__closure__ or (), image[4], strict=True))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+1362 |         and len(function.__kwdefaults__ or {}) == len(image[7])
+1363 |         and all((function.__kwdefaults__ or {}).get(name) is original for name, original in image[7])
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\marketdata\candle_store.py:1363:101
+     |
+1361 |         and all(cell.cell_contents is original for cell, original in zip(function.__closure__ or (), image[4], strict=True))
+1362 |         and len(function.__kwdefaults__ or {}) == len(image[7])
+1363 |         and all((function.__kwdefaults__ or {}).get(name) is original for name, original in image[7])
+     |                                                                                                     ^
+1364 |         and all(function.__globals__.get(name) is original for name, original in image[8])
+1365 |         and all(vars(module).get(name) is original for module, rows in image[9] for name, original in rows)
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> src\trader\marketdata\candle_store.py:1365:101
+     |
+1363 |         and all((function.__kwdefaults__ or {}).get(name) is original for name, original in image[7])
+1364 |         and all(function.__globals__.get(name) is original for name, original in image[8])
+1365 |         and all(vars(module).get(name) is original for module, rows in image[9] for name, original in rows)
+     |                                                                                                     ^^^^^^^
+1366 |     )
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\marketdata\candle_store.py:1408:101
+     |
+1406 |     names = ("__getattribute__", "__getattr__", "__dict__", "monotonic_ns", "now_utc_ns")
+1407 |     lineage = type(clock).__mro__
+1408 |     layout = tuple((base, tuple((name, vars(base).get(name)) for name in names)) for base in lineage)
+     |                                                                                                     ^
+1409 |     getters = tuple(
+1410 |         value.fget for _base, rows in layout for _name, value in rows
+     |
+
+collection-literal-concatenation: Consider `(*names, "__call__")` instead of concatenation
+    --> src\trader\marketdata\candle_store.py:1421:63
+     |
+1419 |     subjects = (*_series_callback_subjects(mono), *_series_callback_subjects(utc))
+1420 |     layout += tuple(
+1421 |         (base, tuple((name, vars(base).get(name)) for name in names + ("__call__",)))
+     |                                                               ^^^^^^^^^^^^^^^^^^^^^
+1422 |         for subject in subjects for base in type(subject).__mro__
+1423 |     )
+     |
+help: Replace with `(*names, "__call__")`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+    --> src\trader\marketdata\candle_store.py:1431:52
+     |
+1430 | def _series_clock_current(clock: Clock, origin: _SeriesClock) -> None:
+1431 |     if type(origin) is not tuple or len(origin) != 7 or origin[0] is not clock:
+     |                                                    ^
+1432 |         raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
+1433 |     _clock, lineage, layout, images, mono, utc, links = origin
+     |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+    --> src\trader\marketdata\candle_store.py:1448:9
+     |
+1446 |     # Avoid a second property lookup: the already-captured original callbacks are consumed below.
+1447 |     if not callable(mono) or not callable(utc):
+1448 |         raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+private-member-access: Private member accessed: `_observation_clock`
+    --> src\trader\marketdata\candle_store.py:1452:14
+     |
+1451 | def _series_reading(store: CandleStore) -> ClockBracketRead:
+1452 |     origin = store._observation_clock
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^
+1453 |     _series_clock_current(store._clock, origin)
+1454 |     mono, utc = origin[4], origin[5]
+     |
+
+private-member-access: Private member accessed: `_clock`
+    --> src\trader\marketdata\candle_store.py:1453:27
+     |
+1451 | def _series_reading(store: CandleStore) -> ClockBracketRead:
+1452 |     origin = store._observation_clock
+1453 |     _series_clock_current(store._clock, origin)
+     |                           ^^^^^^^^^^^^
+1454 |     mono, utc = origin[4], origin[5]
+1455 |     first = mono()
+     |
+
+private-member-access: Private member accessed: `_clock`
+    --> src\trader\marketdata\candle_store.py:1456:27
+     |
+1454 |     mono, utc = origin[4], origin[5]
+1455 |     first = mono()
+1456 |     _series_clock_current(store._clock, origin)
+     |                           ^^^^^^^^^^^^
+1457 |     host = utc()
+1458 |     _series_clock_current(store._clock, origin)
+     |
+
+private-member-access: Private member accessed: `_clock`
+    --> src\trader\marketdata\candle_store.py:1458:27
+     |
+1456 |     _series_clock_current(store._clock, origin)
+1457 |     host = utc()
+1458 |     _series_clock_current(store._clock, origin)
+     |                           ^^^^^^^^^^^^
+1459 |     last = mono()
+1460 |     _series_clock_current(store._clock, origin)
+     |
+
+private-member-access: Private member accessed: `_clock`
+    --> src\trader\marketdata\candle_store.py:1460:27
+     |
+1458 |     _series_clock_current(store._clock, origin)
+1459 |     last = mono()
+1460 |     _series_clock_current(store._clock, origin)
+     |                           ^^^^^^^^^^^^
+1461 |     if any(type(value) is not int for value in (first, host, last)) or not 0 <= first <= last:
+1462 |         raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
+     |
+
+private-member-access: Private member accessed: `_symbols`
+    --> src\trader\marketdata\candle_store.py:1467:11
+     |
+1466 | def _series_body(store: CandleStore, symbol: str, timeframe: Timeframe) -> _SeriesBody | None:
+1467 |     sym = store._symbols.get(symbol)
+     |           ^^^^^^^^^^^^^^
+1468 |     if sym is None:
+1469 |         return None
+     |
+
+private-member-access: Private member accessed: `_clock`
+    --> src\trader\marketdata\candle_store.py:1475:28
+     |
+1473 |     frame = sym.frames[timeframe]
+1474 |     return (
+1475 |         store, sym, frame, store._clock, sym.venue, symbol, timeframe,
+     |                            ^^^^^^^^^^^^
+1476 |         store.closed(symbol, timeframe), coverage,
+1477 |         next(row for row in facts if row.timeframe is timeframe),
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+    --> src\trader\marketdata\candle_store.py:1507:48
+     |
+1505 |         return None
+1506 |     held = body[2].observation
+1507 |     if type(held) is not tuple or len(held) != 3 or type(held[0]) is not tuple:
+     |                                                ^
+1508 |         return None
+1509 |     if held[0] != body:
+     |
+
+private-member-access: Private member accessed: `_clock`
+    --> src\trader\marketdata\candle_store.py:1514:27
+     |
+1512 |     if type(reading) is not ClockBracketRead:
+1513 |         return None
+1514 |     _series_clock_current(store._clock, store._observation_clock)
+     |                           ^^^^^^^^^^^^
+1515 |     return reading
+     |
+
+private-member-access: Private member accessed: `_observation_clock`
+    --> src\trader\marketdata\candle_store.py:1514:41
+     |
+1512 |     if type(reading) is not ClockBracketRead:
+1513 |         return None
+1514 |     _series_clock_current(store._clock, store._observation_clock)
+     |                                         ^^^^^^^^^^^^^^^^^^^^^^^^
+1515 |     return reading
+     |
+
+line-too-long: Line too long (139 > 100)
+    --> src\trader\marketdata\candle_store.py:1600:101
+     |
+1598 | …
+1599 | …))
+1600 | …ts", "venue_of", "_facts_of", "series_observation", "series_observation_publication")
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1601 | …
+1602 | …
+     |
+
+Found 24 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,61 @@
+{
+  "selector_entry_count": 3,
+  "expanded_cases": 35,
+  "reserved_request_count": 0,
+  "selectors": [
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_proven_native_local_definition_effects_are_not_runtime_work",
+      "literal_ids": [
+        "own-function-cleanup",
+        "own-code-retained-guard-cleanup",
+        "own-plain-class-cleanup",
+        "native-definition-tuple-extension",
+        "finite-own-function-metadata-loop",
+        "uninvoked-runtime-body-is-a-definition"
+      ],
+      "expanded_cases": 6
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_definition_proof_refuses_unseen_effects_and_matching_metadata",
+      "literal_ids": [
+        "unknown-direct-callback",
+        "unknown-prefix-cannot-regrant-fresh-name",
+        "duplicate-cleanup-is-not-defined",
+        "callback-cannot-hide-in-assignment",
+        "callback-cannot-hide-in-module-annotation",
+        "builtin-error-donation-prefix",
+        "function-default-donation",
+        "weak-finalizer-before-cleanup",
+        "eager-annotation-invalidates-prior-facts",
+        "decorator-is-not-original-function",
+        "unknown-default-is-not-native-data",
+        "custom-metaclass-is-not-own-native-kind",
+        "attribute-delete-is-an-effect",
+        "item-delete-is-an-effect",
+        "foreign-iterator",
+        "loop-callback",
+        "loop-external-write",
+        "arbitrary-scalar-loop",
+        "opaque-equality-can-delegate",
+        "arbitrary-function-dict-is-not-fixed-metadata",
+        "foreign-error-constructor",
+        "error-argument-callback",
+        "error-cause-is-not-fixed-data",
+        "unproven-item-access",
+        "foreign-addition-can-delegate",
+        "addition-callback",
+        "full-shape-does-not-prove-call-purity",
+        "shadowed-type-is-not-an-intrinsic"
+      ],
+      "expanded_cases": 28
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_definition_cleanup_does_not_approve_operational_mutable_state",
+      "literal_ids": [],
+      "expanded_cases": 1
+    }
+  ],
+  "negative_causality": "Hostile inputs require HYG1 on the exact last causal guard/loop/delete/call line; earlier unrelated findings cannot satisfy assertion",
+  "runtime": "UNRUN",
+  "original_HYG_cases": "All old lists/tests byte-exact, still required on governed nativeLinux after typing/source qualification"
+}

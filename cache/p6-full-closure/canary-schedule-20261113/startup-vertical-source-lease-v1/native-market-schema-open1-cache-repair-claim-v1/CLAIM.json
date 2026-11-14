@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-14T13:09:58.483170+00:00",
+  "status": "BEFORE_CACHE_EDIT_ONLY_NO_PHYSICAL_SOURCE_HANDOVER",
+  "owner": "RootP6Codex01a1d35d-6f16 / originalauthor p6_disable_role_review / win-naji",
+  "source_checkpoint_sha256": "fa066b6e6e79650443e94b09977a1fd106fd60925209e6f7b721a9c4b3c0c705",
+  "review_sha256": "c63117081b4f63c9b9e1d484724884ff8017cc474f9d693478d060741dc82ef1",
+  "source2_before": {
+    "src/trader/store/market_schema.py": "5ee030904714933855b30de2c489d80729b0e546d1235d5810ae941872bfce40",
+    "tests/unit/store/test_market_schema.py": "7b751c28c2c7c28138a637fb201870f62026d483e31d7e331059b881d2bfc9b5"
+  },
+  "other8_held": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+  },
+  "finding": {
+    "id": "MARKET_SCHEMA_01_RESULT_CLOCK_FAILURE_NOT_LATCHED",
+    "priority": "MEDIUM",
+    "status": "OPEN_SOURCE_ONLY_UNRUN",
+    "path": "src/trader/store/market_schema.py",
+    "source_refs": [
+      "module contract:5-7 cancellation/failure poisons owner",
+      "MarketSchemaOwner._call:255-263 captured future result failure poisons and cancels",
+      "MarketSchemaOwner._call:264 final original clock.monotonic_ns outside error fence",
+      "MarketSchemaOwner._call:265-277 result/type/time refusal branches latch only after successful clock call",
+      "MarketSchemaOwner.schema_fact:323-327 refuses only closed/failed/missing schema"
+    ],
+    "cause": "After a genuine original Future has completed successfully, the final caller-side clock observation is outside the result failure/poison fence. If that actual clock.monotonic_ns call raises, _call propagates it before cancelled.set/_failed=True. The original successful done callback may already have cleared _active/_active_cancel, while _schema and NORMAL owner remain healthy-looking. A later schema_fact can admit a new read after clock restoration, contrary to the selected owner contract that a failed completed-call lifetime stays poisoned.",
+    "concrete_causal_path": "Open a genuine original market Store owner, then make only the selected final caller-thread monotonic observation for a subsequent actual observe job raise original error A after Future.result returned. The worker snapshot and future are real. Current source escapes A with _failed stillFalse; restore the same original Clock behaviour and schema_fact can submit another job/return a fact. This is not a claim of wrong SQL version, native exploit or measured runtime failure.",
+    "minimal_boundary": "Include the final original Clock/result-currentness consumption in the same per-call error fence: on unexpected failure set this actual cancellation event and latch _failed under _state, retain the exact primary, keep actual jobs/Stores/FD debt until normal once-only close. Do not convert unknown Clock errors to a success/None or refresh the budget. No new path/API/Store method/SQL/policy is required.",
+    "future_control": "A genuine Store FULL→NORMAL healthy owner first; use a legitimate initial Clock DATA fault control that delegates original Clock and raises once only at the actual final caller observation after original Future.result. Capture exact primary identity, worker/future completion, later admission/fact outcome and physical Store/FD retirement before final oracles. After restoring Clock, require poisoned owner returns no new fact and original close attempts once; new fresh healthy owner remains the causal control. No canned SchemaFact/alternate Future or production native approval."
+  },
+  "constraints": [
+    "Only final result Clock and associated currentness inside original per-call poison/error fence; exact primary/cancellation/state-latch/once-close debt, no successconversion/budgetrefresh",
+    "Append genuine original Store owner/actualFuturejob one-shot final caller Clock failure with healthy-before/restored refusal/once-retirement/freshhealthy controls; old23fn45payload/oracle/limits unchanged",
+    "Allphysical10 remain original P5 ownership; no module imports/Docker/DB/pytest/native/branches/Git/HF edits; source-text static8 and AST/literal selectors/inverses allowed",
+    "New immutable checkpoint source10/finalproof/static/checkselect/ABI; retain original fa066 and c631 OPEN1 evidence; originalindependentTEST4 review stillfrozen45 not newcontrol review",
+    "No Rootnativeexport/provisioningAPI/config/SQL/StoreRuntime/publicmethod or ABI scope expansion; currentdefault/native/gates/P6 OPEN"
+  ]
+}

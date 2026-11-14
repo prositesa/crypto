@@ -1,0 +1,600 @@
+{
+  "format": "p6.market200-architecture2-independent-source-review.v1",
+  "at_utc": "2026-11-14T14:06:55.702614+00:00",
+  "reviewer": "/root/p6_disable_role_review; no authorship of reviewed SSE architecture2, held production6 or test1",
+  "status": "C0_ARCHITECTURE2_DELTA_SOURCE_ONLY",
+  "findings": [],
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-architecture2-author-v1\\checkpoint-002-final-source2\\CHECKPOINT.json",
+    "checkpoint_sha256": "72ec03138c07e9824c79b75d82b9ae81642f74371b09d692131ba22bd75b266f",
+    "Root_beforeedit_claim_sha256": "5475f0df7813cb7022a99dfa50f62a529462a80860b50c3f1cca2f1f2ec526d1",
+    "author_claim_sha256": "941aca8c7a1a1acbde97dfc258e53fa008a74b9d86174a628009fc2eca928819",
+    "sourceproof_sha256": "06bbc74152979fbfbb02a8cf7a8c77dac35cf85d668a9bf4366a244fad8b1965",
+    "static_sha256": "a2e17c773ae0ee5e80cfbfb58425b1dc312e593f7a6a86ee99f3b8d9326973cc",
+    "selectors_sha256": "ba5ea78ba43fa6eb8bcc73c0db1047fefc7bc910eb130da056b2b8a38213f3ac",
+    "census_sha256": "ddb4180fde9527a6a915a9cc836a618de14cf29443be6829c21fdf068fe6f7f3",
+    "history_sha256": "2a7e31418c5e08e595d1399dbc73202a914c88fc036bcdd950b381dcc650ff4c",
+    "source_identity_receipt_sha256": "87e7902cca79b7c9a2f1d618f11d2bc9110467aa9c7956c15c04bbde934d379a",
+    "raw_scan_sha256": "0e364c3cf070918951a9d88e6772733fa7aeed45cdbdc1b89652b480fef90345",
+    "raw_findings_sha256": "bc2dd0917dc557641536a7e2e4d4ac3b418ae4722a11f6ef9efeb771977f8060",
+    "literal_preflight_sha256": "0eb0d2202fff57b4dff53e89c0a98abb04633fbeb1726756cfb03682f5ca8ce0"
+  },
+  "Git_identity_qualification": {
+    "head": "21ef142bdbc4403ba51702fe0c3f59ed7d1e7906",
+    "tree": "13899bb0de25f15830aefd5664abf3c1f5fe7282",
+    "count": 2545,
+    "remote": "21ef142bdbc4403ba51702fe0c3f59ed7d1e7906",
+    "qualification": "Read exact Root/author publication receipt; no reviewer Git/network commands or independent GitHub verification. Frozen source9 bytes independently hashchecked."
+  },
+  "before9": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "after9": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "78f0625a2cb16bb56ceb442430af8205de41255c9feb2159177928c58280266c"
+  },
+  "effective6_actual_before_after_held": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "reviewed_delta2": [
+    "tests/architecture/rules/scope_portal.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "unchanged_scope_reuse": {
+    "production6": "Exact6 equal prior 0e29cb5b production source C0; read selected Core/wire only to trace new architecture guards, no repeated production review.",
+    "production_review_sha256": "0e29cb5ba32f14f98c5f1a70a319da05bd4837e90c780942208ce24bcd21d6ff",
+    "test1": "Exact unit test37d2ea41 equals prior 9cd698db closed restoration review; contents/test52 not re-reviewed.",
+    "unit_review_sha256": "9cd698dbb71ae05ad3aaf9f43ee65993ee5ce076da05a3c9a4e130b59eb57570",
+    "unit52": "ALL_UNRUN"
+  },
+  "grant_delta_disposition": {
+    "exact_original_rows": 2,
+    "first_row": "BYTE/AST-held original socket SO_PEERCRED purpose",
+    "second_row": "Same declaration/path/rule/detail/document; only original reason amended three->four same endpoint purposes, plus adjacent purpose comment. No row/selector/identity/matches/scanner/generic NET/STREAM/TRADE relaxation.",
+    "whole_module_byte_AST_inverse": true,
+    "identity_runtime_limit": "Original declaration identity/cardinality tests remain required; this review does not execute grant object identity/matches.",
+    "expected_NET_findings": 5,
+    "expected_per_row_counts": [
+      1,
+      4
+    ],
+    "original_actual_scan": {
+      "source6_and_helpers": {
+        "targets": 6,
+        "helpers": 22,
+        "total": 28,
+        "all_frozen_input_bytes_and_recorded_before_after_exact": true
+      },
+      "python": "3.14.8",
+      "uid": 1000,
+      "machine": "x86_64",
+      "all_actual_findings": [
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 14,
+          "rule": "SCOPE-NET",
+          "detail": "imports socket"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 296,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 356,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 360,
+          "rule": "SCOPE-STREAM",
+          "detail": "identifier POST"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 426,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 855,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        },
+        {
+          "path": "src/trader_domain/exchange_models.py",
+          "line": 652,
+          "rule": "SCOPE-TRADE",
+          "detail": "defines withdrawal_disabled"
+        }
+      ],
+      "NET_rows": [
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 14,
+          "rule": "SCOPE-NET",
+          "detail": "imports socket"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 296,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 356,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 426,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "line": 855,
+          "rule": "SCOPE-NET",
+          "detail": "calls open_unix_connection"
+        }
+      ],
+      "limit": "Original raw scanner ran earlier with no grants/product imports/tests. Receipt reused; no scanner rerun or mutant raw equivalence claimed as measured here."
+    }
+  },
+  "old_companion_dispositions": [
+    {
+      "function": "_assert_portal_core_bindings",
+      "change": "Only actual sys/MethodType plus Awaitable/Callable/TracebackType/Self annotation imports added to exact binding set; original CodeType retained. Entire original TYPE_CHECKING block required as a direct exact AST statement; protected aliases, no Store/Del/argument/function/class shadow, and exact two socket constants checks held.",
+      "refs": "test_tripwires.py:4080-4153; actual Core imports:11-37"
+    },
+    {
+      "function": "_assert_portal_core_exchange",
+      "change": "Exact 4 total calls; add selected _MarketChannel._open same path with original bounded limit. Actual breadth-first ast.walk order is market/read/disable/health, independently observed below. Every original private-read deadline/endpoint/peer/frame/decode/correlation/EOF/check-before-return/write-count guard byteheld after finite list amendment.",
+      "refs": "test_tripwires.py:4355-4422"
+    },
+    {
+      "function": "_assert_portal_core_network_context",
+      "change": "Append only _assert_portal_market_context after all original read/disable/health checks; original helpers/oracles remain required.",
+      "refs": "test_tripwires.py:4470-4485"
+    },
+    {
+      "function": "test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "change": "Only expected actual finding count4->5 and original call grant count3->4; exact 2 triples, fresh/unformatted context check, unused/restricted/owned-identity/document assertions held.",
+      "refs": "test_tripwires.py:4488-4520"
+    }
+  ],
+  "actual_ast_walk_connection_order": [
+    {
+      "owner": "_MarketChannel._open",
+      "line": 855,
+      "call": "asyncio.open_unix_connection(self._path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)"
+    },
+    {
+      "owner": "PortalCoreClient.read",
+      "line": 296,
+      "call": "asyncio.open_unix_connection(self._path)"
+    },
+    {
+      "owner": "PortalCoreClient.disable",
+      "line": 356,
+      "call": "asyncio.open_unix_connection(self._path)"
+    },
+    {
+      "owner": "PortalCoreClient.health",
+      "line": 426,
+      "call": "asyncio.open_unix_connection(self._path)"
+    }
+  ],
+  "independent_old_definition_and_whole_inverse": {
+    "old_top_functions": 175,
+    "changed_exact4": [
+      "_assert_portal_core_bindings",
+      "_assert_portal_core_exchange",
+      "_assert_portal_core_network_context",
+      "test_portal_core_network_grants_are_exact_live_and_context_bounded"
+    ],
+    "all_other_old171_bytes_AST_exact": true,
+    "new_top_functions": [
+      "_assert_portal_market_context",
+      "_assert_portal_market_entry",
+      "_assert_portal_market_exit",
+      "_assert_portal_market_frame",
+      "_assert_portal_market_open",
+      "_assert_portal_market_reservation",
+      "_assert_portal_market_retirement",
+      "_assert_portal_market_updates",
+      "_portal_market_deadline",
+      "_portal_market_method",
+      "_portal_market_owned_try",
+      "_portal_market_sequence",
+      "test_portal_market_annotation_bindings_cannot_move_into_runtime",
+      "test_portal_market_fourth_channel_refuses_same_raw_mutants",
+      "test_portal_market_fourth_owned_channel_context_is_closed"
+    ],
+    "new_helper_functions": 12,
+    "new_test_functions": 3,
+    "whole_test_module_byte_AST_inverse": true,
+    "scope_grant_module_byte_AST_inverse": true,
+    "original_read_disable_health_contexts": "Original helper bodies held; finite dependency companions explicitly qualified. No unmodified-helper-equals-behavior shortcut used."
+  },
+  "new_finite_guard_trace": [
+    {
+      "boundary": "reservation/current owner",
+      "refs": "tripwires5855-5890; Core460-473,775-828; health_wire55,101-118,632-639",
+      "finding": "Require original source gate then one unclosed parent reservation, native parent type/path and request-id/frame provenance, no preexisting channel; finite current original portal UID/parent/channel/path check. 1..64 native symbol bounds remain actual original wire schema, no additional request/HTTP authority."
+    },
+    {
+      "boundary": "connect and ACK",
+      "refs": "tripwires5893-5938; Core848-871; wire642-672",
+      "finding": "Exact selected endpoint open and one original bounded Unix connection inside original5s, actual returned reader/writer retained before source recheck, genuine endpoint/native peer before fixed Subscribe bytes, awaited drain, original correlated exact Subscribed ACK and post-await current checks. Count/order/adjacency plus terminal return prevent selected retry/foreign path variants."
+    },
+    {
+      "boundary": "idle and partial frame",
+      "refs": "tripwires5941-5973; Core830-846; wire210-217",
+      "finding": "Initial actual read(1) and EOF/current check remain outside partial-frame timer. Only after the first byte, original5s owns remaining header/cap-before-body/body checks; exact three reads and original frame_length retained. No idle timer refresh/size surrogate introduced."
+    },
+    {
+      "boundary": "owned operation and continuity",
+      "refs": "tripwires5976-6052; Core873-899,937-976; wire173-190,675-680",
+      "finding": "Entry/next retain operation task before await, recheck after original task result, fixed decoder/request-id, +1 native sequence and nondecreasing dropped/conflated/rejected counters. Closed exception handlers preserve original refusal/primary plus secondary cleanup. Operation clears only if original task completed; EOF closes before StopAsyncIteration."
+    },
+    {
+      "boundary": "retained cleanup and primary/debt",
+      "refs": "tripwires6055-6135; Core601-621,751-769,901-935,978-1020",
+      "finding": "Cleanup uses retained cleanup-only source guard independent of active owner revocation, cancel/await-join actual operation, one retained cleanup task carrying actual writer/endpoint, awaited shield, ownership cleared only after successful un-cancelled cleanup, original writer close/wait calls and endpoint retirement on both branches. Exit authenticates retained closer code/globals/closure and preserves actual primary through secondary. These are finite selected source guards, not a whole-body or exhaustive runtime proof."
+    }
+  ],
+  "new33_source_test_disposition": {
+    "total_cases": 33,
+    "positive_cases": 1,
+    "negative_cases": 32,
+    "negative_split": "31 literal actual-Core mutations + one TYPE_CHECKING True relocation mutation",
+    "all_cases": "UNRUN",
+    "healthy_control": "First unmodified original source, then ast.unparse(ast.parse(original)) passes by required test source; not executed by reviewer. Each mutant test checks original context first and requires same raw rule/detail list and exact existing grants still absorb raw rows before selected context must refuse.",
+    "causal_raw_limit": "Grant.matches is exact path/rule/detail and ignores line. Mutating peer/frame/await/lifetime retains raw NET occurrence details; the new context checks are the causal oracle, not a new grant or canned mini-function. Actual scanner/mutant/refusal outcomes remain unmeasured.",
+    "TYPE_CHECKING_control": "Original exact annotation block checked first; changing only its condition to True retains imports/raw shape but must fail exact original TYPE_CHECKING context. No generic decorator/annotation waiver.",
+    "literal_parameters": [
+      "owner",
+      "method",
+      "before",
+      "after"
+    ],
+    "reserved_request_absent": true,
+    "31_controls": [
+      {
+        "row": 1,
+        "owner": "PortalCoreClient",
+        "method": "subscribe",
+        "before": "self._market_channel is None",
+        "after": "True",
+        "causal_guard": "single parent reservation",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 2,
+        "owner": "_MarketChannel",
+        "method": "__init__",
+        "before": "symbols, self._request_id",
+        "after": "symbols, \"foreign\"",
+        "causal_guard": "original request-id in fixed Subscribe frame",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 3,
+        "owner": "_MarketChannel",
+        "method": "_current",
+        "before": "os.geteuid() == _PORTAL_UID",
+        "after": "os.geteuid() == _CORE_UID",
+        "causal_guard": "actual portal UID in current owner",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 4,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "endpoint = _market_endpoint(self)",
+        "after": "endpoint = self._endpoint",
+        "causal_guard": "genuine retained endpoint lookup",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 5,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "_MARKET_ENDPOINT_FUNCTIONS[0](endpoint)",
+        "after": "pass",
+        "causal_guard": "native endpoint open before connection",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 6,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "self._path, limit=",
+        "after": "Path(\"/run/foreign.sock\"), limit=",
+        "causal_guard": "same selected native path",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 7,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES",
+        "after": "limit=hw.MAX_FRAME_BYTES * 2",
+        "causal_guard": "original bounded connection reader limit",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 8,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "asyncio.timeout(_TIMEOUT_S)",
+        "after": "asyncio.timeout(_TIMEOUT_S + 1)",
+        "causal_guard": "original connect/ACK timeout expression",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 9,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "storage[\"_reader\"], storage[\"_writer\"] = reader, writer\n            sources()",
+        "after": "sources()\n            storage[\"_reader\"], storage[\"_writer\"] = reader, writer",
+        "causal_guard": "actual reader/writer retained before post-await source check",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 10,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "self._peer_identity = _peer(writer, self._endpoint)",
+        "after": "self._peer_identity = None",
+        "causal_guard": "original native peer capture",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 11,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "writer.write(self._frame)",
+        "after": "writer.write(b\"FOREIGN\")",
+        "causal_guard": "fixed owned Subscribe bytes",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 12,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "await writer.drain()",
+        "after": "writer.drain()",
+        "causal_guard": "await original drain",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 13,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "_MARKET_WIRE_ORIGINALS[2][0](frame, self._request_id)",
+        "after": "_MARKET_WIRE_ORIGINALS[2][0](frame, \"foreign\")",
+        "causal_guard": "original request-id in exact ACK",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 14,
+        "owner": "_MarketChannel",
+        "method": "_open",
+        "before": "return None",
+        "after": "return await self._open()",
+        "causal_guard": "no recursive retry from open",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 15,
+        "owner": "_MarketChannel",
+        "method": "_frame_read",
+        "before": "        first = await reader.read(1)",
+        "after": "        async with asyncio.timeout(_TIMEOUT_S):\n            first = await reader.read(1)",
+        "causal_guard": "idle first byte remains outside partial-frame deadline",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 16,
+        "owner": "_MarketChannel",
+        "method": "_frame_read",
+        "before": "asyncio.timeout(_TIMEOUT_S)",
+        "after": "asyncio.timeout(_TIMEOUT_S + 1)",
+        "causal_guard": "original partial-frame deadline expression",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 17,
+        "owner": "_MarketChannel",
+        "method": "_frame_read",
+        "before": "FRAME_HEADER_BYTES - 1",
+        "after": "FRAME_HEADER_BYTES",
+        "causal_guard": "remaining native header width",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 18,
+        "owner": "_MarketChannel",
+        "method": "_frame_read",
+        "before": "_MARKET_WIRE_ORIGINALS[4][0](header)",
+        "after": "hw.MAX_FRAME_BYTES",
+        "causal_guard": "original cap function before body read",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 19,
+        "owner": "_MarketChannel",
+        "method": "__aenter__",
+        "before": "task = self._operation = asyncio.create_task(self._open())",
+        "after": "task = asyncio.create_task(self._open())",
+        "causal_guard": "entry owns actual operation task before await",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 20,
+        "owner": "_MarketChannel",
+        "method": "next",
+        "before": "self._sequence + 1",
+        "after": "self._sequence + 0",
+        "causal_guard": "strict +1 sequence continuity",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 21,
+        "owner": "_MarketChannel",
+        "method": "next",
+        "before": "current >= old",
+        "after": "current >= 0",
+        "causal_guard": "nondecreasing original loss counters",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 22,
+        "owner": "_MarketChannel",
+        "method": "next",
+        "before": "_MARKET_WIRE_ORIGINALS[3][0](frame, self._request_id)",
+        "after": "_MARKET_WIRE_ORIGINALS[3][0](frame, \"foreign\")",
+        "causal_guard": "original request-id in update decoder",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 23,
+        "owner": "_MarketChannel",
+        "method": "next",
+        "before": "if task.done():",
+        "after": "if True:",
+        "causal_guard": "clear operation only after actual task.done",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 24,
+        "owner": "_MarketChannel",
+        "method": "close",
+        "before": "task.cancel()",
+        "after": "pass",
+        "causal_guard": "cancel original active task",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 25,
+        "owner": "_MarketChannel",
+        "method": "close",
+        "before": "await asyncio.gather(task, return_exceptions=True)",
+        "after": "asyncio.gather(task, return_exceptions=True)",
+        "causal_guard": "await original gather/join",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 26,
+        "owner": "_MarketChannel",
+        "method": "close",
+        "before": "_market_close_exchange(self._writer, endpoint)",
+        "after": "_market_close_exchange(None, endpoint)",
+        "causal_guard": "cleanup receives actual owned writer",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 27,
+        "owner": "_MarketChannel",
+        "method": "close",
+        "before": "        try:\n            await asyncio.shield(cleanup)\n            check()",
+        "after": "        try:\n            asyncio.shield(cleanup)\n            check()",
+        "causal_guard": "await original shielded retained cleanup",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 28,
+        "owner": "_MarketChannel",
+        "method": "close",
+        "before": "if not cleanup.cancelled() and cleanup.exception() is None:",
+        "after": "if True:",
+        "causal_guard": "clear ownership only after successful cleanup",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 29,
+        "owner": "_MarketChannel",
+        "method": "close",
+        "before": "check = _market_cleanup_scope()",
+        "after": "check, _close, _sources = _market_scope(self)",
+        "causal_guard": "cleanup source guard independent of revoked active scope",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 30,
+        "owner": "_MarketChannel",
+        "method": "__aexit__",
+        "before": "and close.__code__ is code",
+        "after": "and code is code",
+        "causal_guard": "retained exit closer code identity",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      },
+      {
+        "row": 31,
+        "owner": "module",
+        "method": "_market_close_exchange",
+        "before": "raise primary from secondary",
+        "after": "raise secondary from primary",
+        "causal_guard": "preserve actual primary over secondary retirement error",
+        "runtime": "UNRUN; semantic source review only, predicate never called"
+      }
+    ],
+    "prior_literal_AST_preflight": "0eb0d220 original31 unique spans/inverses/changed AST parses reused; not rerun."
+  },
+  "static_receipt_reused": {
+    "sha256": "a2e17c773ae0ee5e80cfbfb58425b1dc312e593f7a6a86ee99f3b8d9326973cc",
+    "all_exit_zero": true,
+    "checks": [
+      {
+        "name": "ruff",
+        "exit": 0
+      },
+      {
+        "name": "format-check",
+        "exit": 0
+      },
+      {
+        "name": "mypy",
+        "exit": 0
+      }
+    ],
+    "source2_before_after_exact": true,
+    "qualification": "Ruff/format/strict Mypy source receipt qualified against exact final source2 and unchanged pyproject. Reviewer did not rerun static tools."
+  },
+  "no_product_algorithm_pasting_or_general_waiver": "Selected AST fragments are finite role/endpoint/frame/currentness/ownership/cleanup steps in actual declaring blocks. No full-file/function digest used as runtime guard; no implementation is pasted into a test execution module or alternative scanner/transport/dispatcher. Old generic decorator/scanner policy unchanged.",
+  "limits_and_debt": [
+    "No test imports, test functions, AST predicates, scanner/grant functions, pytest/collection, static reruns, Docker/native/build/network/Git/HANDOFF/source/credentials/bootstrap operations by reviewer. Only source/AST/metadata/hash reads and this one ignored JSON write.",
+    "All33 new architecture cases and52 unit cases are UNRUN; pure source disposition C0 does not certify predicate baseline execution, actual raw equivalence under mutation, runtime cleanup/cancellation, UID/peer, native target, defaults or complete source gate.",
+    "Root still owns current original PG, affected architecture/hardening and governed meaningful unit/new scope runtime, dependency integration/source identity, native/default/cohort/HTTP STREAM/SSE formatting/redaction/idle revocation/fullL12 payload, authoritative gates/verified merge/release/deploy/fullPhase6.",
+    "Original raw scan7 findings, prior prod/test reviews, static REDs/history and original failures preserved; source2 review does not relabel them or infer full runtime/gate GREEN."
+  ],
+  "operations": "PURE_SOURCE_ONLY; write ONLY MARKET200_ARCHITECTURE2_SOURCE_REVIEW.json; no source edits or execution."
+}

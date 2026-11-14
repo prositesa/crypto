@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-14T13:08:18.574724+00:00",
+  "owner": "RootP6Codex01a1d35d-6f16 / p6_http_source exclusive4+ownHF / win-naji",
+  "status": "BEFORE_SOURCE_EDIT_CLAIM_SAME199",
+  "head": "32fa7b78c5bc15234f41eafc89393f1648e9aec3",
+  "tree": "a49b5313b4b4cf0d541661fd3d0069dde46c7494",
+  "count": 2552,
+  "before4": {
+    "src/trader_dash/app.py": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+    "src/trader_dash/security.py": "994de31cd3b029048d4c4d003084e78c063d3a8147e991b6be8ba4315a6c57be",
+    "tests/unit/dash/test_http_static.py": "ABSENT_NEW",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "proposal_sha256": "401b79bd1bf946d730c5706ebd42ce071415cef4eb572ebf3176fbeb0143d4dc",
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "contract": {
+    "static_request": "Exact known route -> genuine RequestKind.STATIC, not HEALTHZ. GET/HEAD, native TLS/Host+client allowlist original check_request, body0/queryempty/duplicate header rules before resource lookup and before/after actual sends. No cookie/CSRF/activity or fake paired flag. Original READ/WRITE Origin/CSRF/auth semantics unmodified; STATIC does not inherit HEALTHZ client allowlist exemption.",
+    "cache_headers": "Existing SHELL no-store only entryHTML; HASHED_STATIC immutable only actual contenthash-named URLs. Retain exact original CSP/nosniff/CORP/COOP/noCORS/noHSTS policy, fixed MIME/length; HEAD headers match resource length and bodyempty.",
+    "ownership": "Same original _HTTP/_Runtime owns each accepted ASGI task before firstawait to physicalfinish, checks original bundle/security/custody/client joins, stops/joins original request before closing custody, preserves primary/no second response start. Assets immutable in-memory with no held file handles afterconstructor; no new lifecycle task/queue/server.",
+    "availability": "Static shell does not invoke Core health/read/disable or fabricate readiness. Core unavailable does not make staticbytes a fake health response; production native runtime/custody binding and failure/closing still hold.",
+    "existing_tests": "Existing resource_runtime test_app.py40-49 calls original _HTTP constructor (no __new__ adoption); keep signatures and bodies initially. Old app/reads/disable/health are concretely affected inputs to qualify later, not automatically source edits or blanket replays."
+  },
+  "edges": [
+    "Closed exact route constants from genuine declared6 select STATIC at original _Input.of; metadata admission Host/client/GETHEAD/body0/queryempty/duplicateTLS before asset select. Unknown routes retain original route policy; no generic path join/mount/HEALTHZ alias.",
+    "Keep original _HTTP(security,client) constructor signature. Original _HTTP constructs and retains one genuine PortalAssets and exact original ownership; no asset/type/opener/auth flag injection seam. Original select/check/class source methods and bundle join before dispatch and after awaits. No heldFD after construction.",
+    "Add separate PortalSecurity STATIC current/context enforcing actual check_request(...,None) on genuine RequestKind.STATIC; no cookie/activity/revoke lookup. Retain finite original verifier/error/instance joins BEFORE protected await, learned H5 rules, no late first-use origins. HEALTHZ and old READ/WRITE untouched.",
+    "Only known static branch at request/admit/send; optional ownedasset reply carries sameexact selectedbody/MIME/length/kind. HEAD contentlength same and emptybody. Original response_headers(SHELL/HASHED_STATIC) preserves CSP/nosniff/CORP/COOP/noCORS/noHSTS. All otherreplypaths retain API headers.",
+    "Fresh actual security+bundle/lifetime checks before and after each send, same original operation owner and cancellation/cleanup; no extra task/queue/server. New static write stage bounded by existing5second envelope, not a global timeout increase. Preserve exact primary/no secondstart if send or postcheck fails.",
+    "Existing _Runtime request ownedbefore firstawait and shutdown joins beforecustody. No Core read/health/disable IO forstatic; original source/custody/runtime still healthy-required. Coreunavailable never becomes a fake health/read response.",
+    "Narrow architecture expected rows/statements updated only for actual newlydeclared STATIC methods/routes, preserving generic decorator/grant/capability rules and exact HEALTHZ/disable assertions; new same-raw mutants for actual new boundary, no replacement of assertions by loose counts."
+  ],
+  "controls": [
+    "Original ASGI exact6 GET/HEAD with real PortalAssets and genuine native DATAcustody/clientfixtures; source bytes/hash/MIME/length/exactheaders/emptyHEAD; noCoreIO/cookie/activity.",
+    "Real original policy exactHost/client/method/TLS/duplicatebody/query/traversal/unknownroute; STATIC client denied where HEALTHZ allows, no exposurebeforeadmission.",
+    "Actualsend suspension changes native policy/source/ownedbundle/entry or beginsclose; zero foreigndispatch/no secondstart/primary retained/actual FD and ownedtask cleanup afterjoin, restore exactownnamespace absence.",
+    "Original native _Runtime/static request lifecycle/cancel/close using actualowners, not __new__adoption/fakehealthy flags; exact wheel/extractedproducer test reused qualified only unchangedbytes.",
+    "Changed app/security inputs qualify old pairedread/disable/publichealth/resourcearchitecture tests, focused current checks first; no blanket oldGREEN retest without dependencycause."
+  ],
+  "held": "assets.py producer bytes, six publicfiles+pyproject, Core/wire/domain policy/DeviceCustody/native launcher/Root/config/other existing tests, no new source grant waiver",
+  "runtime_window": "Root14only; authorNO_DOCKER/native/import/pytest/build; staticAST/Ruff/Mypy only",
+  "review": "source author never claims independentC0; batch review/gates/default/native remainOPEN",
+  "ownership": "author4+own taskHF afterRootdispatch; Root holds canonicalHF and allotherbranches; snapshot/freezebeforeindependentreview; no main code merge"
+}

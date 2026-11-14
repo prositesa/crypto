@@ -1,0 +1,93 @@
+{
+  "at": "2026-11-14T13:44:57.960877+00:00",
+  "status": "STATIC_ONLY_NO_IMPORT_RUNTIME",
+  "before2": {
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "3ac9319d723e3a2ae542594e7362a27e717d73ab8fb5422cb7ab3c8df9462999"
+  },
+  "source2": {
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "3ac9319d723e3a2ae542594e7362a27e717d73ab8fb5422cb7ab3c8df9462999"
+  },
+  "after2": {
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "3ac9319d723e3a2ae542594e7362a27e717d73ab8fb5422cb7ab3c8df9462999"
+  },
+  "checks": [
+    {
+      "name": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "43affe539ba0ae8b202b306a3294d04f3b7fc062316c1c825399076d966c8f2d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "2 files left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "0d652324c0aef43ccaf93bf7bcd9b827e6961f90fc72e4799c6c456a594a1b1d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "boolean-positional-value-in-call: Boolean positional value in function call\n    --> tests\\architecture\\test_tripwires.py:6166:35\n     |\n6164 |     assert len(blocks) == 1\n6165 |     original = scan_scope_law(tree, \"src/trader_dash/core.py\")\n6166 |     blocks[0].test = ast.Constant(True)\n     |                                   ^^^^\n6167 |     findings = scan_scope_law(tree, \"src/trader_dash/core.py\")\n6168 |     assert [(row.rule, row.detail) for row in findings] == [\n     |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "name": "format-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--strict",
+        "--config-file",
+        "pyproject.toml",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "all_exit_zero": false,
+  "change_since_static002": "Precisely TYPE_CHECKING import-container guard +same-raw TYPE_CHECKING->True causal control; prior4b51 staticPASS remains source-specific"
+}

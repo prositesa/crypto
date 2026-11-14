@@ -1,0 +1,519 @@
+--- r5/src/trader/sys/service/paper_inputs.py
++++ r6/src/trader/sys/service/paper_inputs.py
+@@ -58,11 +58,17 @@
+     from trader.risk.inputs import MarketQuote, _Read
+     from trader.risk.memory_store import AdmissionStamp
+     from trader.risk.native_paper import NativePaperRiskRepository, NativeQuoteInputs
++    from trader.sys.service.paper_financial_source import _SourceOrigin
+     from trader.sys.service.paper_runtime import NativePaperRuntime
+     from trader_domain.candles import Candle, Timeframe
+     from trader_domain.clock import SystemClock
+     from trader_domain.guard_wire import CeilingView
+-    from trader_domain.paper_financial import PaperFinancialPolicy, PaperNativeProjection
++    from trader_domain.paper_financial import (
++        NativePaperSource,
++        NativePaperSourceV2,
++        PaperFinancialPolicy,
++        PaperNativeProjection,
++    )
+     from trader_domain.risk_inputs import AccountState, DepthSample, SeriesCompleteness
+     from trader_domain.risk_intent import TradeIntent
+ 
+@@ -96,7 +102,7 @@
+     funding_methods: Mapping[str, FunctionType]
+     capture_source: FunctionType
+     read_repository: FunctionType
+-    project_source: FunctionType
++    project_source: Callable[[NativePaperSource | NativePaperSourceV2], PaperNativeProjection]
+     require: FunctionType
+     original_read: FunctionType
+     original_collect: FunctionType
+@@ -152,7 +158,8 @@
+         raise CollectorUnavailable("PAPER_INPUTS_SAME_CONFIGURATION_REQUIRED")
+     fn, code, home = vars(market_source)["_CONTRACT_SOURCE_CONTEXT_ROLE"]
+     if (
+-        vars(market_source).get("_CONTRACT_SOURCE_CONTEXT") is not fn
++        type(fn) is not FunctionType
++        or vars(market_source).get("_CONTRACT_SOURCE_CONTEXT") is not fn
+         or fn.__code__ is not code
+         or fn.__globals__ is not home
+     ):
+@@ -172,7 +179,7 @@
+ 
+ def _financial_owner(
+     parts: NativePaperInputParts,
+-) -> tuple[object, object, object, Mapping[str, FunctionType]]:
++) -> tuple[object, _SourceOrigin, object, Mapping[str, FunctionType]]:
+     _context(parts)
+     ports = vars(paper_financial_source)["_NATIVE_FLAT_SOURCE_PORTS"]
+     _NATIVE_FLAT_PORTS_CANONICAL(ports)
+@@ -275,12 +282,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -362,12 +373,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -416,12 +431,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         age = policy_terms_from_settings(state.parts.settings).max_guard_age_ns
+@@ -483,12 +502,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -540,12 +563,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -596,12 +623,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -652,12 +683,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -706,12 +741,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -763,12 +802,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -838,12 +881,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -897,12 +944,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -985,12 +1036,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         parts = state.parts
+@@ -1061,12 +1116,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, _entry_current = core_guard(self)
+         if book is not RiskBook.PAPER:
+             return None
+@@ -1150,12 +1209,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, entry_current = core_guard(self)
+         entry_current(state)
+         ports = state.ports
+@@ -1297,12 +1360,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, _entry_current = core_guard(self)
+         if state.closed[0] or asyncio.get_running_loop() is not state.loop:
+             raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
+@@ -1364,12 +1431,16 @@
+             ):
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+-        if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++        if (
++            type(checker) is not FunctionType
++            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++        ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker(declaration)
+         require_bridge = next(role[0] for name, role in rows if name == "require")
+         operations = require_bridge(declaration)
+         core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++        state: NativePaperInputState
+         _service, state, _entry_current = core_guard(self)
+         if asyncio.get_running_loop() is not state.loop:
+             raise CollectorUnavailable("PAPER_INPUTS_LOOP_CHANGED")
+@@ -1430,12 +1501,16 @@
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     checker = checker_role[0]
+-    if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
++    if (
++        type(checker) is not FunctionType
++        or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
++    ):
+         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     checker(declaration)
+     require_bridge = next(role[0] for name, role in rows if name == "require")
+     operations = require_bridge(declaration)
+     core_guard = operations.constructor.__globals__["_native_inputs_core_current"]
++    state: NativePaperInputState
+     _service, state, _entry_current = core_guard(owner)
+     if state.parts.runtime is not runtime or state.parts.quotes is not quotes:
+         raise CollectorUnavailable("PAPER_INPUTS_SAME_SERVICE_OWNER_REQUIRED")
+--- r5/src/trader/sys/service/paper_service.py
++++ r6/src/trader/sys/service/paper_service.py
+@@ -878,20 +878,24 @@
+ 
+ 
+ def _native_input_roles(
+-    functions: tuple[FunctionType, ...],
++    functions: tuple[Callable[..., object], ...],
+ ) -> tuple[_NativeInputFunctionRole, ...]:
+-    return tuple(
+-        (
+-            fn,
+-            fn.__code__,
+-            fn.__globals__,
+-            fn.__closure__,
+-            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+-            fn.__defaults__,
+-            fn.__kwdefaults__,
+-        )
+-        for fn in functions
+-    )
++    roles: list[_NativeInputFunctionRole] = []
++    for fn in functions:
++        if type(fn) is not FunctionType:
++            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_DEFINITION_REQUIRED")
++        roles.append(
++            (
++                fn,
++                fn.__code__,
++                fn.__globals__,
++                fn.__closure__,
++                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++                fn.__defaults__,
++                fn.__kwdefaults__,
++            )
++        )
++    return tuple(roles)
+ 
+ 
+ def _native_input_functions_current(roles: tuple[_NativeInputFunctionRole, ...]) -> bool:
+@@ -955,6 +959,8 @@
+     )
+ 
+     def entry_current(state: object | None) -> None:
++        if type(funding_fields) is not dict:
++            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+         if (
+             any(input_home.get(name) is not fn for name, fn in entry_bindings)
+             or any(
+@@ -1065,7 +1071,9 @@
+     ],
+     owned: Callable[..., object],
+     original: Callable[..., dict[str, object]],
+-) -> tuple[Callable[..., object], Callable[..., object]]:
++) -> tuple[
++    Callable[..., object], Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs]
++]:
+     absent = object()
+     input_home = vars(paper_inputs)
+     preview_kind, parts_kind, state_kind = (
+@@ -1225,7 +1233,7 @@
+         preview = reference()
+         if type(preview) is not NativePaperInputs:
+             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+-        return cast("NativePaperInputs", preview)
++        return preview
+ 
+     return preview_owned
+ 
+@@ -1235,7 +1243,7 @@
+     Callable[..., _Inputs | None],
+     Callable[[], None],
+     Callable[..., object],
+-    Callable[..., object],
++    Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
+     Callable[[NativePaperService], NativePaperInputs | None],
+ ]:
+     """This class's constructor identity; it confers no financial permission."""
+@@ -1312,7 +1320,7 @@
+         for method in (value.fget if type(value) is property else value,)
+         if type(method) is FunctionType
+     )
+-    quote_bindings = (
++    quote_bindings: tuple[tuple[str, Callable[..., object]], ...] = (
+         ("_service_quote_inputs", _service_quote_inputs),
+         ("construct_native_paper_inputs", construct_native_paper_inputs),
+         ("_quiesce_service_preview_inputs", _quiesce_service_preview_inputs),
+--- r5/tests/unit/service/test_native_paper_inputs.py
++++ r6/tests/unit/service/test_native_paper_inputs.py
+@@ -27,9 +27,11 @@
+ from trader.risk.native_paper import NativeMarketQuotes
+ from trader.store.repos.paper import PaperRepository
+ from trader.sys.service import paper_financial_source, paper_inputs, paper_service
++from trader.sys.service.paper_funding import NativePaperFunding
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+ from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
+ from trader_domain.candles import Timeframe
++from trader_domain.clock import SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.paper_financial import native_paper_projection
+ from trader_domain.risk_inputs import ReconciliationStatus
+@@ -71,23 +73,25 @@
+     with (
+         loopback_rig() as rig,
+         peer.LoopbackStreams() as streams,
+-        actual_core(tmp_path, rig.clock) as (settings, store, _core),
+     ):
+-        async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
+-            service = NativePaperService(
+-                settings,
+-                store,
+-                public_source=source,
+-                public_parts=parts,
+-                wiring=wiring,
+-                keys=(service_cases.BTC,),
+-            )
+-            try:
+-                with _note_original_funding_pair_failure(), observe_original_setup_failure():
+-                    assert type(await service.start()) is NativePaperRuntime
+-                yield service
+-            finally:
+-                await service.close()
++        clock = rig.clock
++        assert type(clock) is SystemClock
++        with actual_core(tmp_path, clock) as (settings, store, _core):
++            async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
++                service = NativePaperService(
++                    settings,
++                    store,
++                    public_source=source,
++                    public_parts=parts,
++                    wiring=wiring,
++                    keys=(service_cases.BTC,),
++                )
++                try:
++                    with _note_original_funding_pair_failure(), observe_original_setup_failure():
++                        assert type(await service.start()) is NativePaperRuntime
++                    yield service
++                finally:
++                    await service.close()
+ 
+ 
+ async def _wait_subject_event[T](event: asyncio.Event, subject: asyncio.Task[T]) -> None:
+@@ -154,7 +158,9 @@
+                 packet = await preview.collect(_closing_intent(), snapshot.stamp)
+             assert rows == [paper_inputs._RefreshingCollector._capture_native_paper.__code__]
+             assert packet.inputs.native_paper is not None
+-            assert packet.limits is packet.policy is packet.stage_a is None
++            assert packet.limits is None
++            assert packet.policy is None
++            assert packet.stage_a is None
+             assert preview._pending == {}
+             assert preview.parts.quotes._cache == {}
+             assert await paper.native_flat_history() == before
+@@ -584,7 +590,8 @@
+         async with _factory_case(tmp_path, monkeypatch) as service:
+             preview = service.preview_inputs
+             assert preview is not None
+-            original = paper_financial_source.NativePaperFunding
++            original = vars(paper_financial_source)["NativePaperFunding"]
++            assert original is NativePaperFunding
+             calls: list[object] = []
+ 
+             def donor(*args: object, **kwargs: object) -> object:

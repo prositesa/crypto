@@ -1,0 +1,151 @@
+{
+  "format": "p6.native-market-schema-open1-corrected-source2-independent-delta-review.v1",
+  "at_utc": "2026-11-14T13:32:24.576842+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; authored neither producer delta nor new causal control",
+  "status": "CLOSED1_OPEN0_SOURCE2_ONLY",
+  "open_findings": [],
+  "closed_findings": [
+    {
+      "id": "MARKET_SCHEMA_01_RESULT_CLOCK_FAILURE_NOT_LATCHED",
+      "prior_review_sha256": "c63117081b4f63c9b9e1d484724884ff8017cc474f9d693478d060741dc82ef1",
+      "disposition": "CLOSED_BY_EXACT_SOURCE_DELTA_ONLY; no runtime RED/cure claimed",
+      "source_refs": [
+        "src/trader/store/market_schema.py:255-265",
+        "src/trader/store/market_schema.py:299-308",
+        "src/trader/store/market_schema.py:323-327"
+      ],
+      "reason": "The same two original final Clock/currentness statements now immediately follow successful original Future.result inside the existing job-result failure capture. If either throws, the existing branch sets that call cancellation Event and latches _failed under _state before failures.finish raises the exact primary object. The unchanged result/time/type refusal path remains after the capture. No extra Clock read, fresh budget, validation relaxation, alternate Store/Future/fact, or retirement change.",
+      "retirement": "Actual Store/handle/debt references remain held for unchanged once-only original close; no result failure marks native retirement complete or retries an uncertain close."
+    }
+  ],
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-open1-cache-repair-author-v1\\checkpoint-001-final-source2\\CHECKPOINT.json",
+    "checkpoint_sha256": "7a41b94f9efe955a60873cab20c6264c7b7d3bdbfb047c07d8b6681d8b6e210e",
+    "source_proof_sha256": "65f304d50be2d05155e38c66c75e2362be081809981b3b99c0a683f3feeb8a1a",
+    "static_sha256": "6dc6f51ae532f75be5145c9f35153caf8d8970dea80525353d9fbbaef9033d91",
+    "ABI_debt_sha256": "b14140e4a2b0cad81eeb4c31dca6c108dc6dc5d26523b262e3a3538a7d70efcc",
+    "Root_beforeedit_repair_claim_sha256": "a08de8376509f396da75a2f32a054652041dc71a25dbbd09ad9401dba6cecfc7",
+    "author_beforeedit_repair_claim_sha256": "a07abc2eb999d4d0959d8dbdddfa7fcabc01bd7ac2658d1ae1804e8930b0a2ab",
+    "prior_source1_checkpoint_sha256": "fa066b6e6e79650443e94b09977a1fd106fd60925209e6f7b721a9c4b3c0c705",
+    "prior_production6_review_sha256": "c63117081b4f63c9b9e1d484724884ff8017cc474f9d693478d060741dc82ef1",
+    "static_receipt_qualification": "Supplied exact-source configured static receipt only read/hashed, never rerun here. Prior original TEST4 independent review remains Root-owned and covers old45 only; this review adds new1 control source assessment."
+  },
+  "source1_candidate10_before": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "src/trader/store/market_schema.py": "5ee030904714933855b30de2c489d80729b0e546d1235d5810ae941872bfce40",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_market_schema.py": "7b751c28c2c7c28138a637fb201870f62026d483e31d7e331059b881d2bfc9b5",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+  },
+  "candidate10_after": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "src/trader/store/market_schema.py": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_market_schema.py": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+  },
+  "physical_original10": {
+    "docs/ARCHITECTURE.md": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+    "src/trader/store/migrations/0005_market.sql": "ABSENT_NEW_PATH",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "tests/unit/store/test_e4_migrate.py": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+    "src/trader/store/market_schema.py": "ABSENT_NEW_PATH",
+    "src/trader/store/runtime.py": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+    "src/trader/sys/service/app.py": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+    "tests/unit/store/test_market_schema.py": "ABSENT_NEW_PATH",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/service/test_app.py": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566"
+  },
+  "independent_inverses": {
+    "changed_paths": [
+      "src/trader/store/market_schema.py",
+      "tests/unit/store/test_market_schema.py"
+    ],
+    "other8_candidates_byte_exact": true,
+    "producer_whole_byte_inverse": true,
+    "producer_restored_sha256": "5ee030904714933855b30de2c489d80729b0e546d1235d5810ae941872bfce40",
+    "producer_delta": "Only indent/move two existing statements into same Future.result capture; whole module byte inverse exact.",
+    "test_whole_byte_inverse": true,
+    "test_restored_sha256": "7b751c28c2c7c28138a637fb201870f62026d483e31d7e331059b881d2bfc9b5",
+    "test_whole_AST_inverse": true,
+    "test_delta": "One datetime TYPE_CHECKING import, one private delegating Clock/profile/assertion class, one plain causal test appended; old test/helper bodies/parameters/payloads/oracles exact.",
+    "proof_recipe_note": "An initial review-only prefix reconstruction added an extra trailing newline and reported false; corrected exact append boundary has old whole byte SHA. No source writes or acceptance from that preliminary recipe."
+  },
+  "new_control_source_review": {
+    "selector": "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+    "functions": 1,
+    "literal_cases": 1,
+    "parametrize": null,
+    "setup_refs": [
+      "tests/unit/store/test_market_schema.py:525-584",
+      "tests/unit/store/test_market_schema.py:613-634"
+    ],
+    "assertion_refs": [
+      "tests/unit/store/test_market_schema.py:586-610",
+      "tests/unit/store/test_market_schema.py:635-665"
+    ],
+    "assessment": "C0_SOURCE_ONLY_UNRUN",
+    "causality": [
+      "Initial Clock DATA wrapper delegates original ManualClock now_utc_ns/now_utc/monotonic reads; production Clock/library unchanged. Original ManualClock declaration hash independently exact.",
+      "Real MarketSchemaOwner and original Store FULL-to-NORMAL owner open healthy first; original schema_fact observes healthy before arming. No fake SchemaFact/alternate Future/executor/producer/SQL fact is injected.",
+      "Caller profile only arms after exact original Future.result code returns successfully into original MarketSchemaOwner._call with same owner/operation observe; it asserts actual same Future, done/not cancelled/no exception, actual SchemaFact and actual cancellation Event. Worker profile records original _work/_retire and actual Store.close, without replacing them.",
+      "Only next caller-thread Clock observation raises retained one-shot OSError. Test requires exact primary identity and successful real Future result+fresh observed UTC/checksum; actual cancellation Event is set and _failed latches.",
+      "Same restored Clock remains usable while same poisoned owner returns no new fact, open refuses, and observed original jobs stay exactly open/observe/observe. Actual NORMAL Store/writer remain owned until explicit close.",
+      "Repeated original close plus context exit must retire once; all observed original Stores/writer are closed, native cleanup debt empty and executor threads joined. Profiles restore in finally even on refusal/assertion failure.",
+      "After completed original cleanup, a fresh actual owner of same file/Clock opens and observes healthy with UTC advance/checksum relation; no production/native privilege approval inferred."
+    ],
+    "restoration_limits": "Profile restoration uses saved original caller/thread profiles in finally. The one-shot initial Clock DATA fault is disarmed naturally and verified; no original production Clock/Store/Future code or global binding is modified. Passing runtime/physical FD behavior is not claimed before actual execution."
+  },
+  "joined_review_status": {
+    "production6": "SOURCE_ONLY_C0 joins prior c631 review of unchanged other5 production paths plus exact repaired producer delta; original OPEN1 remains immutable historical.",
+    "new_control": "SOURCE_ONLY_C0 for appended1 only; prior old45 test-body acceptance is not re-performed or enlarged.",
+    "new_catalogue": "24 functions/46 literal cases ALL_UNRUN; not collected/run in this review."
+  },
+  "identity_checks": {
+    "candidate10_before_and_after_exact": true,
+    "prior_source1_candidate10_exact": true,
+    "physical_original7_held_new3_absent_before_and_after": true,
+    "effective_plans_master_before_and_after_exact": {
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+    },
+    "fixed_Core_Paper_Store_Reader_Writer_selfcheck_manifest_inputs_exact": {
+      "src/trader/store/settings.py": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "src/trader/store/connection.py": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+      "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+      "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+      "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+      "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+      "src/trader/store/migrations/0003_risk_publication.sql": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+      "src/trader/store/migrations/0004_dispatch_order_guards.sql": "54b4fb1c8a9be8917fc0facbbb16f4179a7f95cd5baa9ff4241e1ba62dd12139",
+      "src/trader/sys/service/selfcheck.py": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+    },
+    "clock_declaring_source_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  "debt": [
+    "All46 new runtime controls UNRUN; no imports, collection, DB opens, native acceptance or gates here.",
+    "Root original TEST4 review remains reusable only within its old45 source boundary; this delta review does not claim whole runtime acceptance.",
+    "All physical10 remain original7/new3 absent and P5-held; cache source C0 is not physical handover/current dependency integration.",
+    "Core SchemaFact Root export/native binding/current P5 Store/health/PAPER/R17 qualification remain separate; metadata facts alone cannot certify complete core.db+market.db PlatformFacts.",
+    "Actual S1/default/install/rollback/Root cohort/merge/deployment/full Phase5/6 acceptance remain OPEN."
+  ],
+  "operations": "Read exact immutable source/metadata/plans/Clock declaration and stdlib AST/hash only; wrote ONLY this unique review JSON. No source/Git/HF/import/static/DB/pytest/Docker/build/native/router/private credential operations."
+}

@@ -1,0 +1,102 @@
+{
+  "at_utc": "2026-11-14T13:25:26.100056+00:00",
+  "status": "CONFIGURED_STATIC8_PASS0_SOURCE_TEXT_ONLY",
+  "configured_Ruff_format_AST_compile8": [
+    {
+      "path": "src/trader/store/migrate.py",
+      "sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    },
+    {
+      "path": "tests/unit/store/test_e4_migrate.py",
+      "sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "Ruff_stderr": "",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    },
+    {
+      "path": "tests/unit/store/test_market_schema.py",
+      "sha256": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "Ruff_stderr": "",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    },
+    {
+      "path": "tests/unit/store/test_execution_runtime.py",
+      "sha256": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4",
+      "Ruff_exit": 0,
+      "Ruff_stdout": "[]",
+      "format_exit": 0,
+      "format_bytes_exact": true,
+      "AST_compile": true
+    }
+  ],
+  "Ruff_format_qualification": "Changed2 actually rerun; unchanged6 reuse exact source1 static receipt and pyproject identity. All8 AST/compile parsed again without imports.",
+  "changed2_receipt_sha256": "10fdbf337ed81c30641aa3e7ae609d0a8bb31bb7592bf01093d15ece3c8f348b",
+  "unchanged6_source1_static_sha256": "5b8194b069dba12912915bdc2b9ae063eef2dc59f40eb8b8d99d694208a82b84",
+  "strict_Mypy8": {
+    "receipt": "../SOURCE8_MYPY_FINAL.json",
+    "sha256": "6809475cbd6cb069f475cabac5116b91843f0856ffce8012e320c6178759b23e",
+    "exit_code": 0,
+    "identity_held": true,
+    "effective_strict_options": {
+      "disallow_untyped_defs": true,
+      "disallow_incomplete_defs": true,
+      "check_untyped_defs": true,
+      "warn_return_any": true,
+      "warn_unused_ignores": true,
+      "implicit_optional": false,
+      "strict_equality": true
+    },
+    "input_qualification": "Original installed Mypy standard process_options/build; existing6 ordinary shadows + physically absent new2 BuildSource exact text/module/logical paths. No config/strictness waiver or product/test imports."
+  },
+  "Mypy_tool_sha256": "b9ad8c6167184cb22d697b0b1d65f79b60bc4d4501e3fd714058c7e844df4dd4",
+  "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,21 @@
+too-many-statements: Too many statements (54 > 50)
+   --> tests\unit\ctl\test_stage_a_wiring.py:326:5
+    |
+326 | def test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation() -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+327 |     world = _world()
+328 |     repository = world.repository
+    |
+
+line-too-long: Line too long (111 > 100)
+    --> tests\unit\ctl\test_stage_a_wiring.py:1199:101
+     |
+1197 |     snapshot, corrected, published = mapping
+1198 |     if damage == "future":
+1199 |         reading = replace(reading, monotonic_after_ns=world.runtime.clock_bundle._clock.monotonic_ns() + 10**9)
+     |                                                                                                     ^^^^^^^^^^^
+1200 |     elif damage == "reversed":
+1201 |         reading = replace(reading, monotonic_before_ns=reading.monotonic_after_ns + 1)
+     |
+
+Found 2 errors.

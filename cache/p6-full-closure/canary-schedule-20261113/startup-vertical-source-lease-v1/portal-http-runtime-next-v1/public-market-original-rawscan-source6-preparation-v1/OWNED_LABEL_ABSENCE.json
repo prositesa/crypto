@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-14T13:18:25.564101+00:00",
+  "command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.p6.scope-static=DIAG-P6-MARKET-RAW6",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "owned_label_absent": true,
+  "no_other_container_mutation": true
+}

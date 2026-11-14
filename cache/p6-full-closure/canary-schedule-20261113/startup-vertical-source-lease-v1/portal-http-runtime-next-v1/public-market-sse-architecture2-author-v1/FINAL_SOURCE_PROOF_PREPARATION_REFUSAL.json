@@ -1,0 +1,11 @@
+{
+  "status": "FINAL_PROOF_PREFLIGHT_REFUSAL_BEFORE_PROOF_OR_CHECKPOINT_WRITE_NO_SOURCE_CHANGE",
+  "failed_original": "AssertionError at stdin23, toolrecord retained",
+  "old_module_inverse_exact": true,
+  "forward_prefix_exact": true,
+  "attempted_trimmed_append_join_exact": false,
+  "actual_prefix_has_normalized_length": true,
+  "actual_join_with_retained_prefix_exact": true,
+  "tail_prefix": "'ed))\\n\\n\\ndef _p'",
+  "correction": "Retain exact append span relative to the byte-exact prefix, rather than trimming its original final newline. Source/product/statics unchanged; do not infer runtime."
+}

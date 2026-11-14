@@ -1,0 +1,137 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:654:13
+    |
+652 |                 _closed(channel, descriptors)
+653 |                 assert len(subscriptions) == 1
+654 |             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+655 |             assert _effects(value) == before
+656 |             await _healthy(value, rig)
+    |
+help: Break down assertion into multiple parts
+    |
+653 |                 assert len(subscriptions) == 1
+    -             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+654 +             assert vars(value.service) is service_namespace
+655 +             assert "_send" not in service_namespace
+656 |             assert _effects(value) == before
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:706:13
+    |
+704 |                         release.set()
+705 |                 _closed(channel, descriptors)
+706 |             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+707 |             assert _effects(value) == before
+    |
+help: Break down assertion into multiple parts
+    |
+705 |                 _closed(channel, descriptors)
+    -             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+706 +             assert vars(value.service) is service_namespace
+707 +             assert "_send" not in service_namespace
+708 |             assert _effects(value) == before
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:852:13
+    |
+850 |                 _closed(channel, ())
+851 |                 assert len(subscriptions) == 1
+852 |             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+853 |             await _healthy(value, rig)
+    |
+help: Break down assertion into multiple parts
+    |
+851 |                 assert len(subscriptions) == 1
+    -             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+852 +             assert vars(value.service) is service_namespace
+853 +             assert "_send" not in service_namespace
+854 |             await _healthy(value, rig)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:899:13
+    |
+897 |                 assert subscriptions[0].closed
+898 |                 assert value.service.active_clients == 0
+899 |             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+900 |
+901 |     hubrig.run_hub(rig, scenario)
+    |
+help: Break down assertion into multiple parts
+    |
+898 |                 assert value.service.active_clients == 0
+    -             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+899 +             assert vars(value.service) is service_namespace
+900 +             assert "_send" not in service_namespace
+901 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:974:13
+    |
+972 |                     release.set()
+973 |                     await channel.close()
+974 |             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+975 |             await _healthy(value, rig)
+    |
+help: Break down assertion into multiple parts
+    |
+973 |                     await channel.close()
+    -             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+974 +             assert vars(value.service) is service_namespace
+975 +             assert "_send" not in service_namespace
+976 |             await _healthy(value, rig)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\dash\test_core_market.py:1032:13
+     |
+1030 |                       with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
+1031 |                           os.fstat(descriptor)
+1032 | /             assert (
+1033 | |                 writer_namespace is not None
+1034 | |                 and vars(writer) is writer_namespace
+1035 | |                 and "wait_closed" not in writer_namespace
+1036 | |             )
+     | |_____________^
+1037 |               # Restoring a callable does not erase an already failed cleanup task.
+1038 |               with pytest.raises(OSError, match="after real native wait_closed DATA") as debt:
+     |
+help: Break down assertion into multiple parts
+     |
+1034 |                 and vars(writer) is writer_namespace
+     -                 and "wait_closed" not in writer_namespace
+1035 |             )
+1036 +             assert (
+1037 +                 "wait_closed" not in writer_namespace
+1038 +             )
+1039 |             # Restoring a callable does not erase an already failed cleanup task.
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\dash\test_core_market.py:1092:13
+     |
+1090 |                         await channel.next()
+1091 |                 _closed(channel, descriptors)
+1092 |             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1093 |             await _healthy(value, rig)
+     |
+help: Break down assertion into multiple parts
+     |
+1091 |                 _closed(channel, descriptors)
+     -             assert vars(value.service) is service_namespace and "_send" not in service_namespace
+1092 +             assert vars(value.service) is service_namespace
+1093 +             assert "_send" not in service_namespace
+1094 |             await _healthy(value, rig)
+     |
+
+Found 7 errors.
+[*] 7 fixable with the `--fix` option.

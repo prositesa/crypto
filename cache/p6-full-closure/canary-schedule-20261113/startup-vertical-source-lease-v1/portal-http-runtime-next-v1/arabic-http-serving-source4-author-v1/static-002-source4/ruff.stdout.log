@@ -1,0 +1,328 @@
+complex-structure: `__call__` is too complex (13 > 12)
+   --> src\trader_dash\app.py:607:15
+    |
+605 |             raise
+606 |
+607 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+608 |         if scope["type"] != "http":
+609 |             raise PortalHTTPHeldError
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_dash\app.py:607:15
+    |
+605 |             raise
+606 |
+607 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+608 |         if scope["type"] != "http":
+609 |             raise PortalHTTPHeldError
+    |
+
+line-too-long: Line too long (126 > 100)
+    --> tests\architecture\test_tripwires.py:5173:101
+     |
+5171 |                 "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
+5172 |                 'for name in ("_check", "_metadata", "_read_body", '
+5173 |                 '"_ordinary", "_cookie", "_call", "paired_write", "_health_current", "healthz", "_static_current", "static"))'
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+5174 |             ),
+5175 |         ),
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:5809:5
+     |
+5807 |     assert len(routes) == 1
+5808 |     value = routes[0].value
+5809 |     assert isinstance(value, ast.Call) and ast.unparse(value.func) == "frozenset"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5810 |     assert len(value.args) == 1 and not value.keywords
+5811 |     actual = ast.literal_eval(value.args[0])
+     |
+help: Break down assertion into multiple parts
+     |
+5808 |     value = routes[0].value
+     -     assert isinstance(value, ast.Call) and ast.unparse(value.func) == "frozenset"
+5809 +     assert isinstance(value, ast.Call)
+5810 +     assert ast.unparse(value.func) == "frozenset"
+5811 |     assert len(value.args) == 1 and not value.keywords
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:5810:5
+     |
+5808 |     value = routes[0].value
+5809 |     assert isinstance(value, ast.Call) and ast.unparse(value.func) == "frozenset"
+5810 |     assert len(value.args) == 1 and not value.keywords
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5811 |     actual = ast.literal_eval(value.args[0])
+5812 |     specs = [
+     |
+help: Break down assertion into multiple parts
+     |
+5809 |     assert isinstance(value, ast.Call) and ast.unparse(value.func) == "frozenset"
+     -     assert len(value.args) == 1 and not value.keywords
+5810 +     assert len(value.args) == 1
+5811 +     assert not value.keywords
+5812 |     actual = ast.literal_eval(value.args[0])
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:5819:5
+     |
+5817 |         and node.target.id == "_SPECS"
+5818 |     ]
+5819 |     assert len(specs) == 1 and isinstance(specs[0].value, ast.Tuple)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5820 |     expected: set[str] = set()
+5821 |     for spec in specs[0].value.elts:
+     |
+help: Break down assertion into multiple parts
+     |
+5818 |     ]
+     -     assert len(specs) == 1 and isinstance(specs[0].value, ast.Tuple)
+5819 +     assert len(specs) == 1
+5820 +     assert isinstance(specs[0].value, ast.Tuple)
+5821 |     expected: set[str] = set()
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:5822:9
+     |
+5820 |     expected: set[str] = set()
+5821 |     for spec in specs[0].value.elts:
+5822 |         assert isinstance(spec, ast.Call) and ast.unparse(spec.func) == "_Spec"
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5823 |         route, digest = ast.literal_eval(spec.args[1]), ast.literal_eval(spec.args[2])
+5824 |         assert type(route) is str and type(digest) is str
+     |
+help: Break down assertion into multiple parts
+     |
+5821 |     for spec in specs[0].value.elts:
+     -         assert isinstance(spec, ast.Call) and ast.unparse(spec.func) == "_Spec"
+5822 +         assert isinstance(spec, ast.Call)
+5823 +         assert ast.unparse(spec.func) == "_Spec"
+5824 |         route, digest = ast.literal_eval(spec.args[1]), ast.literal_eval(spec.args[2])
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:5824:9
+     |
+5822 |         assert isinstance(spec, ast.Call) and ast.unparse(spec.func) == "_Spec"
+5823 |         route, digest = ast.literal_eval(spec.args[1]), ast.literal_eval(spec.args[2])
+5824 |         assert type(route) is str and type(digest) is str
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5825 |         if route == "/":
+5826 |             assert ast.unparse(spec.args[5]) == "ResponseKind.SHELL"
+     |
+help: Break down assertion into multiple parts
+     |
+5823 |         route, digest = ast.literal_eval(spec.args[1]), ast.literal_eval(spec.args[2])
+     -         assert type(route) is str and type(digest) is str
+5824 +         assert type(route) is str
+5825 +         assert type(digest) is str
+5826 |         if route == "/":
+     |
+
+too-many-statements: Too many statements (56 > 50)
+    --> tests\architecture\test_tripwires.py:5835:5
+     |
+5835 | def _assert_portal_static_app(source: str, asset_source: str) -> None:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+5836 |     tree = ast.parse(source)
+5837 |     _portal_static_routes(tree, ast.parse(asset_source))
+     |
+
+line-too-long: Line too long (129 > 100)
+    --> tests\architecture\test_tripwires.py:6003:101
+     |
+6001 |         "or function.__globals__ is not namespace "
+6002 |         "or any(namespace.get(key, _ABSENT) is not value for key, value in definition.bindings) "
+6003 |         "or (definition.owner is PortalSecurity and inspect.getattr_static(security, definition.name, _ABSENT) is not function) "
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6004 |         "or function.__closure__ is not closure):\\n"
+6005 |         '    raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")',
+     |
+
+line-too-long: Line too long (133 > 100)
+    --> tests\architecture\test_tripwires.py:6011:101
+     |
+6009 |         tree.body,
+6010 |         "_HTTP_STATIC_PATH: Final = tuple("
+6011 |         "(definition, definition.function.__closure__, tuple(cell.cell_contents for cell in definition.function.__closure__ or ())) "
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6012 |         "for definition in (_HTTP_STATIC_CURRENT, "
+6013 |         '_Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), '
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> tests\architecture\test_tripwires.py:6015:101
+     |
+6013 |         '_Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), '
+6014 |         '_Definition.of(_Definition, "check"), '
+6015 |         '_Definition(None, "_status", cast("FunctionType", _status), _status.__code__, _status.__globals__, '
+     |                                                                                                     ^^^^^^^^^
+6016 |         "tuple((key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names)), "
+6017 |         '_Definition.of(SecurityEvent, "__init__"), _Definition.of(AdmissionRefusedError, "__init__"), '
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> tests\architecture\test_tripwires.py:6016:101
+     |
+6014 |         '_Definition.of(_Definition, "check"), '
+6015 |         '_Definition(None, "_status", cast("FunctionType", _status), _status.__code__, _status.__globals__, '
+6016 |         "tuple((key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names)), "
+     |                                                                                                     ^
+6017 |         '_Definition.of(SecurityEvent, "__init__"), _Definition.of(AdmissionRefusedError, "__init__"), '
+6018 |         '_Definition.of(_SourceHeldError, "__init__"), _Definition.of(PortalSecurity, "static"), '
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_tripwires.py:6017:101
+     |
+6015 |         '_Definition(None, "_status", cast("FunctionType", _status), _status.__code__, _status.__globals__, '
+6016 |         "tuple((key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names)), "
+6017 |         '_Definition.of(SecurityEvent, "__init__"), _Definition.of(AdmissionRefusedError, "__init__"), '
+     |                                                                                                     ^^^^
+6018 |         '_Definition.of(_SourceHeldError, "__init__"), _Definition.of(PortalSecurity, "static"), '
+6019 |         '_Definition.of(PortalSecurity.static, "__wrapped__")))',
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\architecture\test_tripwires.py:6059:52
+     |
+6057 |             current, "_held(condition=bundle is None or self._assets is bundle)"
+6058 |         )[0]
+6059 |         predicate.keywords[0].value = ast.Constant(True)
+     |                                                    ^^^^
+6060 |     elif fault == "lookup-order":
+6061 |         selection = _portal_core_function(http, "_static_select")
+     |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> tests\unit\dash\test_http_static.py:102:17
+    |
+100 | def descriptors() -> dict[int, tuple[int, int, int, str]]:
+101 |     rows: dict[int, tuple[int, int, int, str]] = {}
+102 |     for name in os.listdir("/proc/self/fd"):
+    |                 ^^^^^^^^^^
+103 |         descriptor = int(name)
+104 |         try:
+    |
+help: Replace with `Path(...).iterdir()`
+
+os-readlink: `os.readlink()` should be replaced by `Path.readlink()`
+   --> tests\unit\dash\test_http_static.py:106:22
+    |
+104 |         try:
+105 |             info = os.fstat(descriptor)
+106 |             target = os.readlink("/proc/self/fd/" + name)
+    |                      ^^^^^^^^^^^
+107 |         except OSError:
+108 |             continue  # The original directory iterator's temporary descriptor.
+    |
+help: Replace with `Path(...).readlink()`
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_http_static.py:182:13
+    |
+180 |             observed = value.observation(), descriptors(), tuple(value.security.events())
+181 |             exact_asset(reply, route, method)
+182 |             assert calls and set(calls) == {"asset_select"}
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+183 |             assert observed == (before, fds, ())
+184 |             assert not owner(value)._busy
+    |
+help: Break down assertion into multiple parts
+    |
+181 |             exact_asset(reply, route, method)
+    -             assert calls and set(calls) == {"asset_select"}
+182 +             assert calls
+183 +             assert set(calls) == {"asset_select"}
+184 |             assert observed == (before, fds, ())
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_http_static.py:259:13
+    |
+257 |                 reply = await probe(value.application)
+258 |             exact_asset(reply, "/", "GET")
+259 |             assert calls and set(calls) == {"asset_select"}
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+260 |             assert value.observation() == before
+261 |             assert descriptors() == fds
+    |
+help: Break down assertion into multiple parts
+    |
+258 |             exact_asset(reply, "/", "GET")
+    -             assert calls and set(calls) == {"asset_select"}
+259 +             assert calls
+260 +             assert set(calls) == {"asset_select"}
+261 |             assert value.observation() == before
+    |
+
+too-many-statements: Too many statements (57 > 50)
+   --> tests\unit\dash\test_http_static.py:269:5
+    |
+267 |     "fault", ["policy", "bundle", "entry", "instance-current", "guard-code", "select-code"]
+268 | )
+269 | def test_actual_send_resumption_rejects_changed_selected_originals_without_second_start(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+271 | ) -> None:
+    |
+
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\dash\test_http_static.py:272:15
+    |
+270 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+271 | ) -> None:
+272 |     async def run() -> None:
+    |               ^^^
+273 |         async with reads.http_data(tmp_path, monkeypatch) as value:
+274 |             http = owner(value)
+    |
+
+unused-function-argument: Unused function argument: `self`
+   --> tests\unit\dash\test_http_static.py:288:27
+    |
+286 |                 foreign.append("called")
+287 |
+288 |             def forbidden(self: object, path: str) -> None:
+    |                           ^^^^
+289 |                 raise AssertionError("foreign selected code must never execute")
+    |
+
+unused-function-argument: Unused function argument: `path`
+   --> tests\unit\dash\test_http_static.py:288:41
+    |
+286 |                 foreign.append("called")
+287 |
+288 |             def forbidden(self: object, path: str) -> None:
+    |                                         ^^^^
+289 |                 raise AssertionError("foreign selected code must never execute")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_http_static.py:464:13
+    |
+462 |                 await runtime.close()
+463 |             assert observations == [(True, False), (True, False)]
+464 |             assert len(result) == 1 and isinstance(result[0], asyncio.CancelledError)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+465 |             assert observed == (True, None, True, True, True, True, True)
+466 |         assert descriptors() == before
+    |
+help: Break down assertion into multiple parts
+    |
+463 |             assert observations == [(True, False), (True, False)]
+    -             assert len(result) == 1 and isinstance(result[0], asyncio.CancelledError)
+464 +             assert len(result) == 1
+465 +             assert isinstance(result[0], asyncio.CancelledError)
+466 |             assert observed == (True, None, True, True, True, True, True)
+    |
+
+Found 24 errors.
+[*] 8 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,6 @@
+{
+  "at_utc": "2026-11-14T13:18:45.936573+00:00",
+  "status": "WORKFLOW_ASSERTION_REFUSED_BEFORE_TOOL_WRITE_NO_STATIC_CREDIT",
+  "cause": "Setup guard compared a full absolute q path to a helper that intentionally composes r / relative path. No Mypy call or product/test import, no candidate edit.",
+  "correction": "Verify exact one original relative a binding replaced with exact new relative a binding; keep all original configured options/tool semantics."
+}

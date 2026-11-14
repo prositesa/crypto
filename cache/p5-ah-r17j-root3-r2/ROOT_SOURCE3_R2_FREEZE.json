@@ -1,0 +1,97 @@
+{
+  "PFS_guard": "SEPARATE_ORIGINAL_OWNER_REPAIR_PENDING",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\market_endpoints.py",
+        "-"
+      ],
+      "exit": 0,
+      "logical_name": "src/trader/adapters/binance/market_endpoints.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader_domain\\market_models.py",
+        "-"
+      ],
+      "exit": 0,
+      "logical_name": "src/trader_domain/market_models.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/test_venue_static.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+      "exit": 0,
+      "source_sha256": "16f32a4b99226ea30b73f870b328a0523e8e6e0b75c8c44153270885ae602b14",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    }
+  ],
+  "claim_sha256": "0d8b6441c27ff68e0e79c7351dc5d3202265065050fa7bb01388bc8e61dd287f",
+  "files": {
+    "src/trader/adapters/binance/market_endpoints.py": {
+      "after_sha256": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+      "before_sha256": "d4de27b8d593e71a76f1a8c5a0f80cb95f34fd391ebb05c29e0bf68bb76affa0",
+      "delivery_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-ah-r17j-root3-r2\\src\\trader\\adapters\\binance\\market_endpoints.py"
+    },
+    "src/trader_domain/market_models.py": {
+      "after_sha256": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+      "before_sha256": "3f11cfe22344bc3cacb053b4f2d8e4981263f913ba4bc26f74e450152bb5960a",
+      "delivery_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-ah-r17j-root3-r2\\src\\trader_domain\\market_models.py"
+    },
+    "tests/architecture/test_venue_static.py": {
+      "after_sha256": "16f32a4b99226ea30b73f870b328a0523e8e6e0b75c8c44153270885ae602b14",
+      "before_sha256": "6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584",
+      "delivery_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-ah-r17j-root3-r2\\tests\\architecture\\test_venue_static.py"
+    }
+  },
+  "original_failures_preserved": [
+    "RUFF_FORMAT3_FIRST.json",
+    "STATIC_CHECK_REFUSAL.json"
+  ],
+  "phase5": "OPEN",
+  "runtime_acceptance": false,
+  "scanner_algorithm_changed": false,
+  "scope": "URL provenance in true module documentation; actual guard before both DTO segment branches with original ValueError/message/order; three exact guarded-site rows, 21 additional causal model cases via existing parametrization",
+  "source_head": "cdae8ce6922270d5574cba0fad74aa0abee2676d",
+  "status": "CACHE_SOURCE3_CONFIGURED_RUFF3_PASS_FORMAT2_REPAIRED_REVIEW_PENDING"
+}

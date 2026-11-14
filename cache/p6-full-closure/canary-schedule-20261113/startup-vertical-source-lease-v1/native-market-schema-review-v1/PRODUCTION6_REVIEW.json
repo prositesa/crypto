@@ -1,0 +1,163 @@
+{
+  "format": "p6.native-market-schema-cache-production6-independent-review.v1",
+  "at_utc": "2026-11-14T13:06:39.115442+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; no authorship of metadata6 or cache tests",
+  "status": "OPEN1_PRODUCTION6_SOURCE_ONLY",
+  "open_findings": [
+    {
+      "id": "MARKET_SCHEMA_01_RESULT_CLOCK_FAILURE_NOT_LATCHED",
+      "priority": "MEDIUM",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "path": "src/trader/store/market_schema.py",
+      "source_refs": [
+        "module contract:5-7 cancellation/failure poisons owner",
+        "MarketSchemaOwner._call:255-263 captured future result failure poisons and cancels",
+        "MarketSchemaOwner._call:264 final original clock.monotonic_ns outside error fence",
+        "MarketSchemaOwner._call:265-277 result/type/time refusal branches latch only after successful clock call",
+        "MarketSchemaOwner.schema_fact:323-327 refuses only closed/failed/missing schema"
+      ],
+      "cause": "After a genuine original Future has completed successfully, the final caller-side clock observation is outside the result failure/poison fence. If that actual clock.monotonic_ns call raises, _call propagates it before cancelled.set/_failed=True. The original successful done callback may already have cleared _active/_active_cancel, while _schema and NORMAL owner remain healthy-looking. A later schema_fact can admit a new read after clock restoration, contrary to the selected owner contract that a failed completed-call lifetime stays poisoned.",
+      "concrete_causal_path": "Open a genuine original market Store owner, then make only the selected final caller-thread monotonic observation for a subsequent actual observe job raise original error A after Future.result returned. The worker snapshot and future are real. Current source escapes A with _failed stillFalse; restore the same original Clock behaviour and schema_fact can submit another job/return a fact. This is not a claim of wrong SQL version, native exploit or measured runtime failure.",
+      "minimal_boundary": "Include the final original Clock/result-currentness consumption in the same per-call error fence: on unexpected failure set this actual cancellation event and latch _failed under _state, retain the exact primary, keep actual jobs/Stores/FD debt until normal once-only close. Do not convert unknown Clock errors to a success/None or refresh the budget. No new path/API/Store method/SQL/policy is required.",
+      "future_control": "A genuine Store FULL→NORMAL healthy owner first; use a legitimate initial Clock DATA fault control that delegates original Clock and raises once only at the actual final caller observation after original Future.result. Capture exact primary identity, worker/future completion, later admission/fact outcome and physical Store/FD retirement before final oracles. After restoring Clock, require poisoned owner returns no new fact and original close attempts once; new fresh healthy owner remains the causal control. No canned SchemaFact/alternate Future or production native approval."
+    }
+  ],
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-cache-author-v1\\checkpoint-003-final-source1\\CHECKPOINT.json",
+    "checkpoint_sha256": "fa066b6e6e79650443e94b09977a1fd106fd60925209e6f7b721a9c4b3c0c705",
+    "source_proof_sha256": "ce50ce1e19196b866c394a9a6c72b799515be166935a84f306f06de14af01894",
+    "static_sha256": "5b8194b069dba12912915bdc2b9ae063eef2dc59f40eb8b8d99d694208a82b84",
+    "ABI_debt_sha256": "0f2fab58167a2892f11c9939af9b66d33ed46fd29a0c5246c9d294fceaa4590d",
+    "Root_claim_sha256": "91465099664deaca88fc531ec7b57a1fe55fd36c503f29ad2b2aac46690185cb",
+    "author_claim_sha256": "54663347f02705c4863618bc12101d0bae0641d80a1da3758546687f19b0680e",
+    "P5_grant_sha256": "391deda829023903926c073c0d3b99e43fb5a5366de72739e0dff6e7064a86ae",
+    "preflight_sha256": "51a8e60aa160c0a2013dc9f6d9c99c846834a5301be9911b7024c62b8a918981",
+    "source_proposal_sha256": "245d9aaa358dfdd4d90c3da10b244a2eb903f574f33cadd75da967110804b344"
+  },
+  "reviewed_production6": [
+    "docs/ARCHITECTURE.md",
+    "src/trader/store/migrations/0005_market.sql",
+    "src/trader/store/migrate.py",
+    "src/trader/store/market_schema.py",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/app.py"
+  ],
+  "excluded_test_contents": [
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_market_schema.py",
+    "tests/unit/store/test_execution_runtime.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "before10": {
+    "docs/ARCHITECTURE.md": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+    "src/trader/store/migrations/0005_market.sql": "ABSENT_NEW_PATH",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "tests/unit/store/test_e4_migrate.py": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+    "src/trader/store/market_schema.py": "ABSENT_NEW_PATH",
+    "src/trader/store/runtime.py": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+    "src/trader/sys/service/app.py": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+    "tests/unit/store/test_market_schema.py": "ABSENT_NEW_PATH",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/service/test_app.py": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566"
+  },
+  "candidate10_after": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "src/trader/store/market_schema.py": "5ee030904714933855b30de2c489d80729b0e546d1235d5810ae941872bfce40",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_market_schema.py": "7b751c28c2c7c28138a637fb201870f62026d483e31d7e331059b881d2bfc9b5",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+  },
+  "physical_original7_and_new3_absence": "Independently hashchecked actual original7 + absence of source3 paths before/after; no physical source edits.",
+  "effective_plans_before_after_exact": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "fixed_old_inputs_before_after_exact": {
+    "src/trader/store/settings.py": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/connection.py": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+    "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+    "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/store/migrations/0003_risk_publication.sql": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+    "src/trader/store/migrations/0004_dispatch_order_guards.sql": "54b4fb1c8a9be8917fc0facbbb16f4179a7f95cd5baa9ff4241e1ba62dd12139",
+    "src/trader/sys/service/selfcheck.py": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "independent_finite_AST_delta": {
+    "src/trader/store/migrate.py": {
+      "old_definitions": 14,
+      "changed_old_definitions": [
+        "SchemaKind"
+      ],
+      "unchanged_old_definitions": 13,
+      "new_definitions": []
+    },
+    "src/trader/store/runtime.py": {
+      "old_definitions": 32,
+      "changed_old_definitions": [
+        "ExecutionStoreRuntime",
+        "ExecutionStoreRuntime.__init__",
+        "ExecutionStoreRuntime.market_schema_fact",
+        "ExecutionStoreRuntime.close"
+      ],
+      "unchanged_old_definitions": 28,
+      "new_definitions": [
+        "ExecutionStoreRuntime.open_market_schema"
+      ]
+    },
+    "src/trader/sys/service/app.py": {
+      "old_definitions": 57,
+      "changed_old_definitions": [
+        "StorePort",
+        "run_service"
+      ],
+      "unchanged_old_definitions": 55,
+      "new_definitions": [
+        "StorePort.open_market_schema",
+        "_ServicePrimary",
+        "_ServicePrimary.__init__",
+        "_ServicePrimary.__enter__",
+        "_ServicePrimary.__exit__"
+      ]
+    }
+  },
+  "preserved_contracts_observed": [
+    "Architecture adds explicit per-file metadata ledger registration only; D24 memory-only payload and unfinished AR-S14/15 obligations remain explicit. No new business market persistence claimed.",
+    "Migration5 is only actual STRICT ledger+append-only triggers. migrate keeps original function bodies/FULL native PRAGMA/Clock/per-script transaction/checksum/history/schema digest/STRICT/FK checks. Core/Paper scripts/registered rows are unchanged; no unversioned adoption/rebuild/PRAGMA-surrogate/max-version fact.",
+    "New owner has one fixed nonfinancial executor and only internal open/observe/retire operations; no Store factory/fact callback/financial WriterThread/audit-token or arbitrary operation port. Fact data is produced through original Store handles and actual original migrate/observe_schema, not a supplied DTO.",
+    "Explicit startup opens FULL original Store, actually migrates/checks ledger/known DDL, retains DatabaseFile identity, completes provisioning close, revalidates gap, then opens NORMAL writer and fresh read-only original snapshot. Getter never creates/migrates and checks current lock/path/pragmas/grade/registered layout before and after observation.",
+    "Original Future FINISHED admission is reconciled before resubmission without depending on delayed done callback; the old callback cannot clear another active Future because both Future/Event identities are compared. Failure/cancel/result time/type paths already latch except the exact uncaptured final Clock exception above.",
+    "Retirement submits once, cancels admitted work, joins actual original queued work/executor, attempts independent Store resources, retains actual Store/handle/first+secondary/unknown-close debt, and does not resubmit native unknown closes or mark retired on failure.",
+    "Runtime Core-only startup still leaves market unavailable until explicit new same-home market open. Runtime close attempts old Paper/new Market/old Core independently, keeps prior market startup-retirement debt without retry, and revokes future jobs before native waits.",
+    "S1 calls actual market startup only after Core startup and before execution/Hub/server/RUNNING; selfcheck and old financial methods are not moved. Service body primary is retained through original shutdown failure. Existing resource-close supervision/to_thread/shield code remains unchanged.",
+    "No Root export/endpoint/provision flag/credentials/bootstrap read, no complete PlatformFacts/LIVE/default/financial/phase authority is added."
+  ],
+  "direct_existing_owner_read_bounds": [
+    "src/trader/store/store.py:102-284 original open/close ownership",
+    "src/trader/store/connection.py:621-727 original readonly snapshot/close",
+    "src/trader/store/database_file.py:211-244 original native identity",
+    "src/trader/store/__init__.py original Store export"
+  ],
+  "not_a_generic_source_memory_audit": "Named imported original Store/handle algorithms and fixed source byte ownership were checked for this actual path. No recursive library/heap/callback framework or new runtime threat model is introduced; no alternate fact source was accepted.",
+  "debt": [
+    "Root independent all4 tests review, allnew45 runtime cases UNRUN.",
+    "Actual P5 physical source handover and current Store/PAPER/R17/health/source integration still required; metadata cache proposal alone is not executable current default.",
+    "Core SchemaFact Root-export/native binding remains separate missing owner contract; exact core.db+market.db native pair cannot be fabricated by this producer.",
+    "Actual collection/current gates/native S1/Root cohort/default/install/rollback/release/merge/deploy/fullPhase5/6 remain OPEN."
+  ],
+  "operations": "Only exact source/plans/metadata/AST/hash reads plus this unique ignored evidence JSON. No product/test import, static rerun/pytest/SQLite/DB/build/Docker/native/router/Git/HANDOFF/source/private credential operations.",
+  "read_workflow_refusal": "A bounded PowerShell rg call using POSIX brace paths was refused by parser before execution; retried with exact explicit filenames. No source/operation effects.",
+  "after_identity_recheck": "All10 candidates/all7 originals+new3absence/fixed inputs/effective plans still exact; source not written."
+}

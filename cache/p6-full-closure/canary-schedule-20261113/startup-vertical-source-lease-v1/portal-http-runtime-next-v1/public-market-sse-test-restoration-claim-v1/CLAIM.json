@@ -1,0 +1,95 @@
+{
+  "at": "2026-11-14T13:12:29.464551+00:00",
+  "owner": "RootP6Codex01a1d35d-6f16 / p6_sse_fixture_fix exclusive test1+ownHF / win-naji",
+  "status": "BEFORE_SOURCE_EDIT_SAME200",
+  "head": "aeb06c8c1ae79771e3b3101ec4f86648072ade17",
+  "source7_before": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "21eff551faeb1a8074d4865b0c3bfba39e8f01b7c669e6ae0c4fa329290165c8"
+  },
+  "review_sha256": "122dc41fe147bc6a5e073e00789ea51b491fa63be125d566f89e87d10ebbb688",
+  "source1": [
+    "tests/unit/dash/test_core_market.py"
+  ],
+  "finding": {
+    "id": "MARKET200_TEST01_INHERITED_INSTANCE_METHOD_UNDO_LEAVES_OWN_ALIAS",
+    "priority": "MEDIUM",
+    "classification": "Predictable test restoration gap, source-only; not an executed RED or product vulnerability.",
+    "paths": [
+      "tests/unit/dash/test_core_market.py"
+    ],
+    "affected": [
+      {
+        "function": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+        "call_lines": [
+          642
+        ],
+        "cases": 8
+      },
+      {
+        "function": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+        "call_lines": [
+          677
+        ],
+        "cases": 1
+      },
+      {
+        "function": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+        "call_lines": [
+          837
+        ],
+        "cases": 5
+      },
+      {
+        "function": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+        "call_lines": [
+          867
+        ],
+        "cases": 1
+      },
+      {
+        "function": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+        "call_lines": [
+          945
+        ],
+        "cases": 1
+      },
+      {
+        "function": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+        "call_lines": [
+          993
+        ],
+        "cases": 1
+      },
+      {
+        "function": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+        "call_lines": [
+          1053
+        ],
+        "cases": 2
+      }
+    ],
+    "case_membership": 19,
+    "exact_cause": "These hooks use MonkeyPatch.setattr on original instances whose selected _send/wait_closed methods are inherited. Pytest9.1.1 saves getattr(instance,name), and undo setattr restores that bound method as an own dictionary key. It does not remove the originally absent key. The subsequent healthy _send control therefore runs with an own alias left by the attack fixture instead of the original instance namespace. The cleanup-secondary test likewise calls its callable restored but leaves a new own wait_closed key on the retained writer.",
+    "source_relations": [
+      "Original CoreServer.__init__ server.py141-181 has no own _send; _send is class-defined at452. portal_case74-116 constructs that genuine CoreServer and does not assign _send.",
+      "Matching pytest9.1.1 monkeypatch.py240-248 saves getattr for an instance; only classes use their own dictionary. undo407-411 writes saved nonmissing value with setattr.",
+      "Calls at test_core_market.py642/677/837/867/945/1053 hook _send; line993 hooks writer.wait_closed.",
+      "Existing AGENTS inherited-instance restoration lesson requires restoring an originally absent key through the actual owner namespace."
+    ],
+    "bounded_remedy": "Use original instance namespace setitem hooks for these seven selected overrides, preserving original callback bodies, scalar arguments, frames/payloads, decorators/IDs, assertions and deadlines. Retain namespace identity/absent-key witnesses as needed before mutation, then prove exact namespace restoration before the existing healthy original call. Preserve the known failed-cleanup Task debt; removing a test shadow does not clear it. No production/role/grant/runner change or new fake owner.",
+    "causal_qualification": "Static cause from actual declared constructors plus matching pytest semantics; no class/instance or native experiment run. A namespace observation after context can distinguish original absence from restored bound alias without invoking a donor. Existing true transport/refusal paths remain useful, but their exact-restoration claim is not closed until this narrow companion is corrected."
+  },
+  "invariants": [
+    "Only actual7 instance hooks mapping.setitem(vars(originalowner), key, same donor) with exact original ownnamespace identity/absence-value restoration witness before healthy; no shadowleftbehind",
+    "All7payloads/decorators/IDs/oracles/frames/timing/debt and other11fn33cases held; may add exactrestorationoracles not remove them",
+    "Allproduction6/Rootarch2/grants/App/security/roleDATA/functioncensus18fn52held. No new AGENTS lessonduplicate. No businesscode/gate/config/runner/APIchange",
+    "No productimport/Docker/pytest/native/build; originalAST/Ruff/Mypy for test1 allowed. Frozenwholeoldbodyinverse except7hooks/witnesses; literalcaseIDs/census unchanged; checkpoint source7/statics/proof; runtime52UNRUN",
+    "OwnHFonly currentMARKER P6-MARKET-CORE-TRANSPORT CURRENT/row P6 original Core market subscription transport +Arabic; RootcanonicalHFcustody; ordinarycommitpushverify, Draft200 noauto/mainmerge"
+  ]
+}

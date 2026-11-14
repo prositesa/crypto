@@ -1,0 +1,12 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\architecture\test_tripwires.py:6166:35
+     |
+6164 |     assert len(blocks) == 1
+6165 |     original = scan_scope_law(tree, "src/trader_dash/core.py")
+6166 |     blocks[0].test = ast.Constant(True)
+     |                                   ^^^^
+6167 |     findings = scan_scope_law(tree, "src/trader_dash/core.py")
+6168 |     assert [(row.rule, row.detail) for row in findings] == [
+     |
+
+Found 1 error.

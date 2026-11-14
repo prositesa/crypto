@@ -1,0 +1,7 @@
+tests\architecture\test_tripwires.py:6129: error: List comprehension has incompatible type List[Compare]; expected List[Attribute]  [misc]
+tests\architecture\test_tripwires.py:6135: error: "Attribute" has no attribute "comparators"  [attr-defined]
+tests\architecture\test_tripwires.py:6140: error: List comprehension has incompatible type List[Compare]; expected List[Attribute]  [misc]
+tests\architecture\test_tripwires.py:6146: error: "Attribute" has no attribute "comparators"  [attr-defined]
+tests\unit\dash\test_http_static.py:321: error: Module "trader_dash.security" does not explicitly export attribute "CustodyHeldError"  [attr-defined]
+tests\unit\dash\test_http_static.py:464: error: Left operand of "and" is always true  [redundant-expr]
+Found 6 errors in 2 files (checked 4 source files)

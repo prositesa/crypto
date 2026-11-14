@@ -1,0 +1,76 @@
+{
+  "at": "2026-11-14T13:58:24.033024+00:00",
+  "scope": "Ruff/format/stdlib parse+compile only; no source/scanner/test execution",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "unchanged_tripwire_static_reused": "STATIC1 PASS with exact RAW identity",
+  "results": [
+    {
+      "logical_path": "tests/architecture/rules/hygiene.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "98c457736f93c9fc709f669edf26177d673c4f249dcd86f8c40375b05736083b"
+    },
+    {
+      "logical_path": "tests/architecture/rules/hygiene.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "98c457736f93c9fc709f669edf26177d673c4f249dcd86f8c40375b05736083b"
+    },
+    {
+      "logical_path": "tests/unit/boundary/test_hygiene_rule.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "48915af6cb2adcf77f5d0f37e0596ff89c1ecfefbdeb47f6186bb6df74cbb06d"
+    },
+    {
+      "logical_path": "tests/unit/boundary/test_hygiene_rule.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "48915af6cb2adcf77f5d0f37e0596ff89c1ecfefbdeb47f6186bb6df74cbb06d"
+    }
+  ]
+}

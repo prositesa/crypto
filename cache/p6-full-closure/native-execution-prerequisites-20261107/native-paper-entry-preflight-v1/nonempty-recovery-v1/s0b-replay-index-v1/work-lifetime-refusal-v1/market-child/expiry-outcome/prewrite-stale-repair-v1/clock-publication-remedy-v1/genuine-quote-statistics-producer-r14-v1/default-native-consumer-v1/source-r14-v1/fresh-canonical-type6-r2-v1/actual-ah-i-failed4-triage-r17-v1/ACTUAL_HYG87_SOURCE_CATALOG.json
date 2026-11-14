@@ -1,0 +1,1235 @@
+{
+  "schema": "ACTUAL_AH_I_HYG_FINDING_SOURCE_CATALOG_V1",
+  "basis": "Actual archived full log, literal decoded with stdlib ast.literal_eval; no product/scanner import or execution. Source nodes inspected from frozen AH_I worktree only. This catalog does not approve findings or change scanner.",
+  "actual_log_sha256": "0e18939d21b63b06b8b80d025908573ede3c9429c81d9701458530af63c1c0dc",
+  "source_head": "cdae8ce6922270d5574cba0fad74aa0abee2676d",
+  "findings": [
+    {
+      "path": "src/trader/adapters/paper/state.py",
+      "line": 203,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "78566ce1a6a031fe69f659b1c4afdc0ea808e702b5f3052038e9d37c7135277f",
+      "statement_sha256": "397751e7d03c5509815224f97a1d012756cfe79df31fad5887320abd85289bb8",
+      "detail": {
+        "targets": [
+          "_complete_native_paper_operation_clock"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2421,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_sha256": "468002b103322a59e279ff0a8888dc4acf9f694f2c557d08eb5308a35261b0b0",
+      "detail": {
+        "expression": "_complete_clock_provider()"
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2422,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_sha256": "7e3543c02a353f545ea81cbae394fe7a003b881d9aec0ddce0de3c82d4cbd64f",
+      "detail": {
+        "targets": [
+          "_provider_session_values",
+          "_provider_session_guard",
+          "_provider_session_close"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2423,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_sha256": "a5d176b01d7778b6e3bf1f7358217ccac40be3c69565ac823f7de19339d2a3d0",
+      "detail": {
+        "targets": [
+          "_complete_clock_provider"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2424,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_sha256": "cbaa9dfdf557ee42668a86dc3c2a14236a2095c9084af6244b2d11056526b296",
+      "detail": {
+        "targets": [
+          "(_provider_base_values, _provider_make_read, _provider_build_carrier, _provider_build_originals, _provider_build_guard, _provider_build_issued, _provider_build_checked_callbacks, _provider_build_bound, _provider_build_operation_row, _provider_build_service_origin, _provider_build_client_get, _provider_build_sync_read, _provider_build_construct, _provider_build_bind, _provider_build_reject, _provider_build_begin, _provider_build_activate, _provider_build_pause, _provider_build_end, _provider_build_server, _provider_build_construct_service, _provider_build_calibrate)"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "line": 1504,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "c246737f0282c91f36086c97ab19138dcb356f0f9f0c053c099c3fdd3552b148",
+      "statement_sha256": "ba87875a6dfa173b6a4735f4041c2948d48d332001d7b66ceff2fed892f23aa9",
+      "detail": {
+        "exception": "PaperConfigurationUnavailable('native original segment dependencies required')"
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "line": 1564,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "c246737f0282c91f36086c97ab19138dcb356f0f9f0c053c099c3fdd3552b148",
+      "statement_sha256": "eba66c58d6561032ccf64b170937063683e6bc1cfa7b3501d7fe17201803d91e",
+      "detail": {
+        "targets": [
+          "_paper_segment_rows",
+          "_paper_segment_home",
+          "_paper_segment_builtins",
+          "_paper_segment_functions"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "line": 2832,
+      "rule": "HYG-1",
+      "node_kind": "AugAssign",
+      "reason": "AugAssign at module level",
+      "source_sha256": "c246737f0282c91f36086c97ab19138dcb356f0f9f0c053c099c3fdd3552b148",
+      "statement_sha256": "cfc683991eae15d69ef8c5519a1da3c3fd66d00137b849bd8e8d4adaa9e2ee03",
+      "detail": {
+        "target": "_LOCAL_FUNCTIONS",
+        "op": "Add",
+        "value": "(('_PAPER_SEGMENT_EARLY', _PAPER_SEGMENT_EARLY), ('_PAPER_SEGMENT_ROOT', _PAPER_SEGMENT_ROOT))"
+      }
+    },
+    {
+      "path": "src/trader/execution/settings_writes.py",
+      "line": 441,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "0843afd0e966635aa000cf55fb0a7804cf2e2d72512f5a865e911086e4b0f15c",
+      "statement_sha256": "0f2dc39c19190eafcf4a66b41262f203ede6ddf270e82f626e216a57f1c3ed4a",
+      "detail": {
+        "targets": [
+          "_complete_native_paper_settings_writer"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/execution/settings_writes.py",
+      "line": 495,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "0843afd0e966635aa000cf55fb0a7804cf2e2d72512f5a865e911086e4b0f15c",
+      "statement_sha256": "54d3acd0285dce06e6f77e962e044bae8bc87732616117f315c4be7db70d53ac",
+      "detail": {
+        "targets": [
+          "_issue_native_paper_setting_writer_completion"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "line": 1996,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+      "statement_sha256": "7b12fab8de82f6ce6b4e1c66750399ea97bd569a2ad8fcf49385bb5f7707490e",
+      "detail": {
+        "exception": "RuntimeError('24h statistics defining Python verifier required')"
+      }
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "line": 2651,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+      "statement_sha256": "bbbd4f5236e31db4eaf7eddc4f1f5bd8f51a76a7e376262a26a272797e393fc2",
+      "detail": {
+        "targets": [
+          "(_build_quote_statistics_create, _build_quote_statistics_require, _build_quote_statistics_fingerprint, _build_quote_statistics_quote_statistics_24h_snapshot, _build_quote_statistics_quote_statistics_24h_metadata, _build_quote_statistics_validate_quote_statistics_24h_read, _complete_quote_statistics_origins, _quote_statistics_complete_seal, _declared_quote_statistics_verifier, _quote_statistics_verifier)"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "line": 2669,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+      "statement_sha256": "ecf047a79becb3aba00b8206e9a3f45692dc031f7d17763155812cce93c39102",
+      "detail": {
+        "expression": "_paper_hub_origin('_declare_native_paper_hub_read_origin')"
+      }
+    },
+    {
+      "path": "src/trader/marketdata/universe.py",
+      "line": 731,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+      "statement_sha256": "7b2b120cc1fbac2f30589ea46e7a9a82693e70162cafc35a019e17287b75a2d6",
+      "detail": {
+        "expression": "_paper_universe_origin('_declare_native_paper_universe_read_origin')"
+      }
+    },
+    {
+      "path": "src/trader/recon/recovery.py",
+      "line": 886,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "67335db65c4c774a7ecc016fd7199d98b8605c7c38ade0b246805347c1073274",
+      "statement_sha256": "e081311860aeeb82c2d3d252aeedb08202f2d57e5821e103737cac9aaf3dce9b",
+      "detail": {
+        "targets": [
+          "_complete_native_paper_recovery_math"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/__init__.py",
+      "line": 128,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "df326b0f94909d0ce17d215ce82df9f61193461911e6a34494017c7885af02be",
+      "statement_sha256": "a2b9967f0248da109cbbb78a724d7efc5d1a1cde8e27deadb9fc68503ae390df",
+      "detail": {
+        "targets": [
+          "_complete_native_operating_execution_origin"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "line": 2493,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+      "statement_sha256": "909a893b2b5d5c46cc0f42b17204502baa888906ef5aee6930029386d09965e3",
+      "detail": {
+        "targets": [
+          "_build_native_paper_preparation_body",
+          "_build_native_paper_preparation_entry"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "line": 2680,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+      "statement_sha256": "b066cf7a46f09117772b40fde6c36dcd2380aee465f8ef0df0f61ba135d8c0c0",
+      "detail": {
+        "targets": [
+          "_complete_native_paper_setting_read"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "line": 2718,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+      "statement_sha256": "6f70524f2464ffe28e834d851946202dfe2b3be9a921436a076e3ba2e923faaa",
+      "detail": {
+        "targets": [
+          "_issue_native_paper_setting_read_completion"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "line": 3168,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+      "statement_sha256": "d8e72314ed2093d368603a159b53a38e38676be1233c08d1c2c434e083c139fd",
+      "detail": {
+        "targets": [
+          "_complete_owned_clock_publications"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "line": 3169,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+      "statement_sha256": "43cdea0a18a4fd081bf638ec0b1cb02841edd885282ae4d527a6a1916aef2cc4",
+      "detail": {
+        "targets": [
+          "(_build_owned_clock_issued, _build_owned_clock_capture, _build_owned_clock_require, _build_owned_clock_constructor, _build_owned_clock_probe_once, _build_owned_clock_invalidate, _build_owned_clock_controller_check)"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 953,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "0ccea08538668c97b73f6e21729a71953bd65eec950b4aadd00d02167995501f",
+      "detail": {
+        "target": "_system_data_kind",
+        "iter": "(_NativePaperSystemInput, PaperSystemCalculation)",
+        "body_kinds": [
+          "Expr"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2218,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "5cd7955e95effc5c2a80804403c97ed6cd790162012001118d8d38941982a183",
+      "detail": {
+        "expression": "vars(copyreg)['_slotnames'](NativePaperSystemCommitReceipt)"
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 3382,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "43b3147cf3974e98784e36a653d740426a1d58904519e960120eab7d49e0db21",
+      "detail": {
+        "targets": [
+          "_make_operating_runtime_declaration"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5648,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "9ebaa77ae9b5608bcdc1325ff3e4285db3fb53c696c53a9c9241bd1ea40b1c1a",
+      "detail": {
+        "exception": "InvalidCommit('native PAPER original READ definitions required')"
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5939,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "cb71290c82a94d68b4245dc0b8400882176b48e1b7481efc453c926ca7efd4c2",
+      "detail": {
+        "targets": [
+          "_make_native_quote_consumer_gateway"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6056,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "39d147e061c87c7c05c30cee786cb16d8dcdd9923d62d6cf4c02379cf205c489",
+      "detail": {
+        "targets": [
+          "_make_native_quote_segment_guard",
+          "_native_quote_segment_definition"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6633,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "b72dfaf5f629b54819eb2f562d1ef7c0caa7c6b2b4d20ebfa1959dd63a988565",
+      "detail": {
+        "targets": [
+          "(_complete_native_market_quotes, _native_quote_sources, _native_quote_initializer, _native_quote_refresher, _native_quote_reader, _native_quote_retirement, _native_quote_scope_joiner, _native_quote_selector, _native_quote_constructor, _native_quote_defined_function, _native_quote_exports)"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6695,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "e855a64c12cec901a601cb32d9bdc69253795ef44f641d01da0e6735dbe2c080",
+      "detail": {
+        "expression": "vars(copyreg)['_slotnames'](_NativePaperQueryInput)"
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 7376,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "f9c4071074df361a74cbaa2c73a91d18ad685423e512548513d09feb113ace6d",
+      "detail": {
+        "targets": [
+          "_make_system_execution_originals"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 7382,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "9505763391d4e21ada1964bba3156ded4b42df1ada6ed99c4448636070ca3aa3",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 7388,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "9505763391d4e21ada1964bba3156ded4b42df1ada6ed99c4448636070ca3aa3",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 7401,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "9505763391d4e21ada1964bba3156ded4b42df1ada6ed99c4448636070ca3aa3",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 7402,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "0e3f6704daaf73e9aa6a06a4a5caf4ab04c09e2e7a835a465b114a624ea17360",
+      "detail": {
+        "target": "(_operating_name, _operating_role)",
+        "iter": "_operating_metadata[5]",
+        "body_kinds": [
+          "If"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 7406,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "c034ca640b08f74a08b425f04a4cf47daf14fa81fc1fccbcce57c472b852e67f",
+      "detail": {
+        "target": "_operating_role",
+        "iter": "(*(_role for _name, _role in _operating_metadata[5]), *_operating_metadata[6])",
+        "body_kinds": [
+          "Assign",
+          "If"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 7431,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "442a84a6b550dc490e9ca84e01adf360ce9b3d3818ccc574cd09d81af4f8b28c",
+      "detail": {
+        "targets": [
+          "(_operating_parent, _operating_home, _operating_metadata, _operating_name, _operating_role, _operating_function)"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1483,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "8090b16ef8d32a0b9737d1afa6615a8edf093a149a7c201de0c9afe4cb427005",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1494,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "4697d3facc984cef4408148428c9dd794e81b973ff3ca64d59a7f30188123fbc",
+      "detail": {
+        "targets": [
+          "_prepared_verifier_candidate"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1591,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "9505763391d4e21ada1964bba3156ded4b42df1ada6ed99c4448636070ca3aa3",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1597,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "9505763391d4e21ada1964bba3156ded4b42df1ada6ed99c4448636070ca3aa3",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1610,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "9505763391d4e21ada1964bba3156ded4b42df1ada6ed99c4448636070ca3aa3",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1611,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "0e3f6704daaf73e9aa6a06a4a5caf4ab04c09e2e7a835a465b114a624ea17360",
+      "detail": {
+        "target": "(_operating_name, _operating_role)",
+        "iter": "_operating_metadata[5]",
+        "body_kinds": [
+          "If"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1615,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "c034ca640b08f74a08b425f04a4cf47daf14fa81fc1fccbcce57c472b852e67f",
+      "detail": {
+        "target": "_operating_role",
+        "iter": "(*(_role for _name, _role in _operating_metadata[5]), *_operating_metadata[6])",
+        "body_kinds": [
+          "Assign",
+          "If"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1644,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "9505763391d4e21ada1964bba3156ded4b42df1ada6ed99c4448636070ca3aa3",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1652,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "2204af90b998efd0edc4aee6e168e1e4170db38e1eb5d461233dd653723df874",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1660,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "2204af90b998efd0edc4aee6e168e1e4170db38e1eb5d461233dd653723df874",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1661,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "4cb144cee7e31988a6183c733607cecbb32a42f9b730537a7e97336dbc2f535b",
+      "detail": {
+        "target": "(_operating_name, _operating_role)",
+        "iter": "zip(('_system_execution_originals', '_require_native_paper_system_execution'), _operating_origin[3], strict=True)",
+        "body_kinds": [
+          "Assign",
+          "If"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1686,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "85e8e6e8e93bf229406bbe6be8b6b80b4797216830350e8dcf64e800871a95d7",
+      "detail": {
+        "expression": "_operating_origin[3][0][0]()"
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 1690,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "4a5630a2a6234bc79a99f1b0f04101e3c890b4b07842ef38a277f990cab9305c",
+      "detail": {
+        "targets": [
+          "_make_prepared_registry_current"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 2946,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "4fa8c2fc7e78eb0a3c2eb8dba2f7ab8f59c3ec948aed7fabc7d8991f257b1804",
+      "detail": {
+        "targets": [
+          "_complete_prepared_registry",
+          "_build_prepared_capture",
+          "_build_prepared_observation"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 4111,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "06437f283a0dde19b77c89101a00c9db990309280ac66dc2a846ebfdbd2fbbda",
+      "detail": {
+        "targets": [
+          "_complete_entry_registries",
+          "_build_entry_claim",
+          "_build_entry_check",
+          "_build_entry_finish"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 4112,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "8545e35774c6bcbfd7734a8479bd9b37b9bb57ecfae7ff4a8277aacd00ccfe49",
+      "detail": {
+        "targets": [
+          "_single_use_prepared_builder"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "line": 4166,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "statement_sha256": "2f13d2970f59cf49b127a25b054619238ac95b34185559ace5aa743499b6feba",
+      "detail": {
+        "targets": [
+          "_operating_name",
+          "_operating_role",
+          "_operating_function"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 880,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "statement_sha256": "927b9d73e3d03f77703dd13c1dc44d813f2ec2a842059fe62c90296139a76b09",
+      "detail": {
+        "targets": [
+          "_make_native_operating_recovery_completion"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6326,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "statement_sha256": "00d572214f706718b02c0976ec1c51d5ce4b3e546022a6d584bd9e7cf2f29e3f",
+      "detail": {
+        "targets": [
+          "_make_primary_query_completion_family"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6327,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "statement_sha256": "9cacf39eb7ee43975c73cd39d0e57fa0c9ff57a37827d5b815129402b7408df0",
+      "detail": {
+        "targets": [
+          "_make_primary_query_completion_guard"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6328,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "statement_sha256": "18dee67c11cad8e45ceafcbb172413ee56b68566d18d3d6452c39cc032d7380e",
+      "detail": {
+        "targets": [
+          "(_build_primary_query_validate, _build_primary_query_issue, _build_primary_query_native_query_completion_inputs, _build_primary_query_complete_primary_effects_with_query, _build_primary_query_release, _build_primary_query_publish_native_primary_query)"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6389,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "statement_sha256": "e792d53bc52b58206c8ee1a7095a4aa770bb66a598a376e40b9e5d0b4eb8009d",
+      "detail": {
+        "expression": "_DECLARE_PRIMARY_EFFECT_REPLAY()"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 1979,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "9de31741fa2882799ff6e8ec6ce12a47071e050c7059948b8cd3382ad49da5d9",
+      "statement_sha256": "5c00fece56d5829ebbf61e3429d68b221a9a06bfdaad640c284a21d04f34cd33",
+      "detail": {
+        "targets": [
+          "_make_primary_query_completion_access"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "line": 757,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "a021fdd97e683cdf430d2446f83aafdc8f2866d408673468a0c0cb1e71ef39b7",
+      "statement_sha256": "be8e9bf7d9c9797b6915d7dd6328df54ad64bee656a6e8bfc6a06ba7825d0ca0",
+      "detail": {
+        "target": "_original_kind",
+        "iter": "(NativePaperClockBundle, _ExchangeReader, _ClockService, _RetainedClockService, _BinanceClockService, _SessionLoan)",
+        "body_kinds": [
+          "Expr"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "line": 950,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "a021fdd97e683cdf430d2446f83aafdc8f2866d408673468a0c0cb1e71ef39b7",
+      "statement_sha256": "4a2ab71281eb5c453e192e001547d5383185eb7821798034d5bcd97edb00c3f6",
+      "detail": {
+        "targets": [
+          "_complete_session_loan_originals"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 45,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "statement_sha256": "814cf220b688e4c60eb5bb5b4bec196536af62955936a98ca80684f4163f9718",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_ENTRY_ORIGINAL_RUNTIME_METADATA_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 46,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "statement_sha256": "7a6f2dcc7a33ab0de18242427164e6362c3923420b748f4093d0e908d9ac9d9c",
+      "detail": {
+        "expression": "_RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 49,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "statement_sha256": "1ed84d3f893bebb43db2109ace889a5aa713ade10818d541bd1e42805b964a65",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_ENTRY_ORIGINAL_RISK_METADATA_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 252,
+      "rule": "HYG-2",
+      "node_kind": "Assign",
+      "reason": "mutable global _FUNDING",
+      "source_sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "statement_sha256": "ff329a17546ca0c2824409504ca49de9ebc681f4acf5a8b1b11c5d894b32ab9c",
+      "detail": {
+        "statement": "_FUNDING = dict(_OWNER_METHODS)"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 255,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "statement_sha256": "a1ce1c2cf201a9b7530cdac354388a401e0b5d8edf81c7fab162c76e28186076",
+      "detail": {
+        "exception": "NativePaperFinancialUnavailableError('PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 257,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "statement_sha256": "178a8809182bdc498f25b7d2d423bab48af3866180c9317180305f98be987fce",
+      "detail": {
+        "targets": [
+          "_guard_profile_candidate"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 477,
+      "rule": "HYG-2",
+      "node_kind": "AnnAssign",
+      "reason": "mutable global _PRIMARY_QUERY_CAPTURES",
+      "source_sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "statement_sha256": "19caa945363250695f02f6a9dcb767ca1e41f66ff1328659fc2528761e2243ab",
+      "detail": {
+        "statement": "_PRIMARY_QUERY_CAPTURES: dict[int, tuple[object, ...]] = {}"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 7697,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "statement_sha256": "d819adb39388d6e96c39a99f36adae6bdf3eba3dcaab544d6ed096782b4896e6",
+      "detail": {
+        "targets": [
+          "(_make_native_quote_consumer_carrier, _native_quote_consumer_functions, _native_quote_consumer_function, _native_quote_actual_adapter, _native_quote_refresh_adapter, _native_quote_quote_adapter)"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 104,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "statement_sha256": "c759de20b330f71de3ebac235bb74edf5b537e702fedd4e5e181ea92ae0bc19b",
+      "detail": {
+        "exception": "InvalidCommit('PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 105,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "statement_sha256": "7a6f2dcc7a33ab0de18242427164e6362c3923420b748f4093d0e908d9ac9d9c",
+      "detail": {
+        "expression": "_RuntimeMetadata.check(_NATIVE_PAPER_PREPARATION_METADATA)"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 1359,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "statement_sha256": "8ed130b1861bc5b411f8888afde245f4e9e9cc42f32480a02c10dcc161c984fc",
+      "detail": {
+        "targets": [
+          "_issue_native_paper_setting_parent_completion"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 159,
+      "rule": "HYG-2",
+      "node_kind": "AnnAssign",
+      "reason": "mutable global _ORIGINS",
+      "source_sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "statement_sha256": "256b8a4e14eb659eb4faaf66f8cb2e90bbca3afc3b7a2784a3e3a855e81e4a2c",
+      "detail": {
+        "statement": "_ORIGINS: dict[int, tuple[PaperProtectionOrigin, _ProtectionBinding, asyncio.Task[object]]] = {}"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 160,
+      "rule": "HYG-2",
+      "node_kind": "AnnAssign",
+      "reason": "mutable global _STAGES",
+      "source_sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "statement_sha256": "697ee159459ca1597f4300ab64365dd0885a19bd65227ac5b6f0b242a2806c04",
+      "detail": {
+        "statement": "_STAGES: dict[int, tuple[object, ...]] = {}"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "line": 1450,
+      "rule": "HYG-2",
+      "node_kind": "AnnAssign",
+      "reason": "mutable global _RECEIVER_QUERIES",
+      "source_sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "statement_sha256": "a79ea4e61e25f1feeab1d2c612fc104f248685630db6cfb08f829a962ac42036",
+      "detail": {
+        "statement": "_RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "line": 1000,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38",
+      "statement_sha256": "decaf4c8ec93e4638199a517bddfa6637ccb72e0289c172d12963b7697a85c5d",
+      "detail": {
+        "expression": "_economic_backend_originals()"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "line": 1008,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38",
+      "statement_sha256": "20bbd119271d3e324e1da1bd13fd419f27dff5fa7200bd1ef8f56b4ab60a9e8c",
+      "detail": {
+        "targets": [
+          "_recovery_declaration_issuer",
+          "_recovery_declaration"
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "line": 1048,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+      "statement_sha256": "1fb086a841168b450ceeabff55f744e03ed7242dcc253dcc481f37ba2e279447",
+      "detail": {
+        "expression": "_require_native_paper_system_execution(_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, '_operating_preparation_current')()"
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 1371,
+      "rule": "HYG-1",
+      "node_kind": "Expr",
+      "reason": "statement runs at import",
+      "source_sha256": "2b76491095c51a53d5abb197325e6767a3fad2e55eba83d0a8679147b34b7511",
+      "statement_sha256": "49313673db0fda284a846ad08976687562596b99532d490d852edc0dd9167d22",
+      "detail": {
+        "expression": "_service_bridge_operation('declare')()"
+      }
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "line": 900,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "1e33f10a22f4cd5137a3ea9e6340578f024e90caded127e5f91cc19d8e16488f",
+      "statement_sha256": "181f075321b22b92244e58c2d6824883e17a86ae3079d608c8a59de89ebd594e",
+      "detail": {
+        "targets": [
+          "_complete_native_paper_setting_envelope"
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "line": 940,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "1e33f10a22f4cd5137a3ea9e6340578f024e90caded127e5f91cc19d8e16488f",
+      "statement_sha256": "f2f374b437f3af040dcd1c38cc74d893219e3988a9d991ff773ea6f4df10f902",
+      "detail": {
+        "targets": [
+          "_issue_native_paper_setting_envelope_completion"
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "line": 1779,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+      "statement_sha256": "223384d38eef7cefc5e6cc1b10b13f79883cdb2b64c72696a7d133c6aec77c82",
+      "detail": {
+        "exception": "TypeError('QUALITY_COPY_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "line": 1782,
+      "rule": "HYG-1",
+      "node_kind": "For",
+      "reason": "For at module level",
+      "source_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+      "statement_sha256": "15acfa5a30b1b393ef1047f73687214fa4cb03f1ee27d0837ab0218ef1ca4789",
+      "detail": {
+        "target": "(_quality_table_name, _quality_names)",
+        "iter": "(('_QUALITY_COPY_ORIGIN_OPERATIONS', {'_declare_quality_copy_origin', '_require_quality_copy_origin'}), ('_QUALITY_COPY_ORIGIN_DEFINITIONS', {'_quality_copy_function_role', '_quality_copy_check_role', '_quality_copy_parent_current', '_quality_copy_declare', '_quality_copy_require'}))",
+        "body_kinds": [
+          "Assign",
+          "If",
+          "Assign",
+          "For"
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "line": 1853,
+      "rule": "HYG-1",
+      "node_kind": "Raise",
+      "reason": "Raise at module level",
+      "source_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e",
+      "statement_sha256": "223384d38eef7cefc5e6cc1b10b13f79883cdb2b64c72696a7d133c6aec77c82",
+      "detail": {
+        "exception": "TypeError('QUALITY_COPY_DEFINING_ORIGIN_REQUIRED')"
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 4211,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+      "statement_sha256": "cab41ece25e086257c6cdcc6fe1e90bea9f34eff68d2e4d049f0da3e96dd5e5c",
+      "detail": {
+        "targets": [
+          "_complete_native_paper_setting_check"
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "line": 4251,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+      "statement_sha256": "4f11b28b4fed682e3a752ee796ab2e62d8f4e8f0e7ddcfd562b7eff1a2f1d67c",
+      "detail": {
+        "targets": [
+          "_issue_native_paper_setting_check_completion"
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/venues.py",
+      "line": 721,
+      "rule": "HYG-1",
+      "node_kind": "Delete",
+      "reason": "Delete at module level",
+      "source_sha256": "fc2611f61d3ce1a91b042e911655890aa20e86ca11eb21ec86e082cd5504d8d2",
+      "statement_sha256": "12460aa03fc65f3afd898d0c47c9456774c924ceee86caf75a6584b98fd2d4bb",
+      "detail": {
+        "targets": [
+          "(_complete_native_segment_supplier, _complete_native_segment_enum_checks, _native_segment_enum_snapshot, _native_segment_member_snapshot)"
+        ]
+      }
+    }
+  ],
+  "counts": {
+    "total": 87,
+    "by_rule": {
+      "HYG-1": 82,
+      "HYG-2": 5
+    },
+    "by_node_kind": {
+      "Delete": 42,
+      "Expr": 12,
+      "Raise": 19,
+      "AugAssign": 1,
+      "For": 8,
+      "Assign": 1,
+      "AnnAssign": 4
+    },
+    "by_path": {
+      "src/trader/adapters/paper/state.py": 1,
+      "src/trader/admin/ctl/clock_service.py": 4,
+      "src/trader/admin/ctl/virtual_account.py": 3,
+      "src/trader/execution/settings_writes.py": 2,
+      "src/trader/marketdata/session.py": 3,
+      "src/trader/marketdata/universe.py": 1,
+      "src/trader/recon/recovery.py": 1,
+      "src/trader/risk/__init__.py": 1,
+      "src/trader/risk/engine.py": 3,
+      "src/trader/risk/memory_store.py": 2,
+      "src/trader/risk/native_paper.py": 15,
+      "src/trader/risk/paper_prepared.py": 17,
+      "src/trader/store/repos/paper.py": 5,
+      "src/trader/store/repos/paper_risk.py": 1,
+      "src/trader/sys/service/paper_clock.py": 2,
+      "src/trader/sys/service/paper_entry_publication.py": 3,
+      "src/trader/sys/service/paper_financial_source.py": 5,
+      "src/trader/sys/service/paper_plans.py": 3,
+      "src/trader/sys/service/paper_protection_source.py": 3,
+      "src/trader/sys/service/paper_recovery.py": 2,
+      "src/trader/sys/service/paper_runtime.py": 1,
+      "src/trader/sys/service/paper_service.py": 1,
+      "src/trader_domain/exec_plan.py": 2,
+      "src/trader_domain/market_source.py": 3,
+      "src/trader_domain/risk_evaluate.py": 2,
+      "src/trader_domain/venues.py": 1
+    }
+  }
+}

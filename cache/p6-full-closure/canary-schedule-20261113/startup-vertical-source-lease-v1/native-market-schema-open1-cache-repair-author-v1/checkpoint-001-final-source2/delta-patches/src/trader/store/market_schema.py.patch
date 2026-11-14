@@ -1,0 +1,18 @@
+--- a/src/trader/store/market_schema.py
++++ b/src/trader/store/market_schema.py
+@@ -256,13 +256,13 @@
+         result: SchemaFact | None = None
+         with failures.capture("job result"):
+             result = future.result(timeout=budget / 1000)
++            now = clock.monotonic_ns()
++            refused = not self._result_current(settings, clock)
+         if failures.primary is not None:
+             cancelled.set()
+             with self._state:
+                 self._failed = True
+             failures.finish()
+-        now = clock.monotonic_ns()
+-        refused = not self._result_current(settings, clock)
+         if (
+             refused
+             or type(now) is not int

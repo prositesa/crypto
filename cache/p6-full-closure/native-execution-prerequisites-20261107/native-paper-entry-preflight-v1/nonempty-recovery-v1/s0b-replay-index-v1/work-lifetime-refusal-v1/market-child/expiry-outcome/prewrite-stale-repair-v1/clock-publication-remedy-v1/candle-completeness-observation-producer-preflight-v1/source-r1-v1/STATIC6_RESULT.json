@@ -1,0 +1,153 @@
+{
+  "scope": "Configured full Ruff/format exact4 only; source held after each check",
+  "rows": [
+    {
+      "source": "src/trader/marketdata/candle_store.py",
+      "mode": "check",
+      "exit": 0,
+      "source_sha256": "0901250c9a7660d8ea4917ea94f224141d44c1526dafa96deb02bae9ff267085",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/marketdata/candle_store.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "0901250c9a7660d8ea4917ea94f224141d44c1526dafa96deb02bae9ff267085",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "mode": "check",
+      "exit": 1,
+      "source_sha256": "72e0fec14bb78cf8c5117b69b1d795d8ec5bd83cbe8b377784247edc59304f1f",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "stdout": "raise-within-try: Abstract `raise` to an inner function\n    --> src\\trader\\admin\\ctl\\market_source.py:2253:13\n     |\n2251 |         context, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE\n2252 |         if context.__code__ is not code or context.__globals__ is not home:\n2253 |             raise NativeStageAUnavailable(\"native candle Source completion changed\")\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2254 |         context(source)\n2255 |         return _collect_native_stage_a(source, intent)\n     |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "72e0fec14bb78cf8c5117b69b1d795d8ec5bd83cbe8b377784247edc59304f1f",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/marketdata/test_candle_store_stream.py",
+      "mode": "check",
+      "exit": 0,
+      "source_sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+        "-"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/marketdata/test_candle_store_stream.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "mode": "check",
+      "exit": 0,
+      "source_sha256": "c87486a5b98fee027f16816451c877d2e0b59248d3c0de08ec5894285bb22cce",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "c87486a5b98fee027f16816451c877d2e0b59248d3c0de08ec5894285bb22cce",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

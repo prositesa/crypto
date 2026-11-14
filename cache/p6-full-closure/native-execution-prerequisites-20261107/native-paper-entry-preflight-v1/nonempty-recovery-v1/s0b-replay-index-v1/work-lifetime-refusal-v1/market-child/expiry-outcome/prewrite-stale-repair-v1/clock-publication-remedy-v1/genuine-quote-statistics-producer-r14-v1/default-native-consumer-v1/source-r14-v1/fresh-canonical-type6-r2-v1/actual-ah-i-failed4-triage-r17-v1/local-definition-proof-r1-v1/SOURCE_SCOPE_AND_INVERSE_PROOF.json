@@ -1,0 +1,20 @@
+{
+  "status": "PASS_STATIC_SOURCE_SCOPE_ONLY",
+  "old_rule_explicit_function_changes": [
+    "_statement_findings",
+    "scan_import_time_state"
+  ],
+  "all_other_old_rule_functions_AST_exact": 9,
+  "whole_old_rule_module_AST_restored_after_explicit_helpers_imports_doc_two_function_projection": true,
+  "unit_whole_RAW_restored_after_one_import_and_appended_models_removed": true,
+  "tripwire_whole_RAW_exact": true,
+  "all_original_unit_lists_tests_oracles_RAW_exact": true,
+  "all_three_physical_originals_held": true,
+  "added_noqas": 0,
+  "original_noqas_unchanged": true,
+  "patch_sha256": "2dd0b49b63040508620266d54434cdb5c55459d4356f555b33909b1aa1243550",
+  "preparation_failures": [
+    "Inverse1 added one extra newline; fail-fast, strip corrected, no candidate changes",
+    "Inverse2 incorrectly demanded zero old tripwire noqa comments; fail-fast, corrected to exact original comment equality, no candidate changes"
+  ]
+}

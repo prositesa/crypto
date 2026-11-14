@@ -1,0 +1,115 @@
+{
+  "status": "READ_ONLY_FINITE_SOURCE_PREFLIGHT; NO_CACHE_CODE_OR_PHYSICAL_EDITS; AWAIT_ROOT_INTERNAL_RELEASE",
+  "claim_sha256": "0d8b6441c27ff68e0e79c7351dc5d3202265065050fa7bb01388bc8e61dd287f",
+  "phase_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_scope": "Existing P5 E17/E19 prerequisite under AMENDMENT5; actual AH_I HYG2 five tables and PFS VEN segment guard only. No Core private exchange writes, new issuer/registry, old method relocation, scanner exemption or budget change.",
+  "original_source_pins": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "bytes": 345532
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "bytes": 74400
+    },
+    "tests/unit/service/test_native_paper_protection.py": {
+      "sha256": "a4c9f9229fe874ece0f1a987ddce7c7de168801c1f40a1a3e672576879553188",
+      "bytes": 24644
+    },
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "sha256": "7ee352201d44f36c2d4bc588930c2e4ed1bbc09660cd04aa4b2028ed081a61a6",
+      "bytes": 162027
+    }
+  },
+  "factory_R8_dependency": {
+    "service_sha256": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+    "type2_PASS_result_sha256": "a29f3099089b1f7b70ad26ab9759f07a26460288e7ad923e832f00950db0f218",
+    "current_expected_FUNDING_kind": "exact dict, with retained same-object dict local before nullable alias comparison",
+    "planned_producer_kind": "exact MappingProxyType over NEW private dict(_OWNER_METHODS)",
+    "required_consumer_delta": "Only after joint producer release: exact MappingProxyType kind refusal + same original map identity/Fn7/items/class-method checks. Retain same-object typed MappingProxyType local for len/get; do not broaden to Mapping, cast or suppress. paper_inputs _financial_owner uses MappingProxyType(dict(methods)) and already accepts read-only Mapping; no code change needed there.",
+    "qualification": "Current R8 type evidence remains bounded to Source8eff dict. MappingProxy producer + changed Service consumer require new full-current input qualification and affected type/runtime checks; no automatic reuse credit."
+  },
+  "tables": [
+    {
+      "name": "PFS _FUNDING",
+      "original_line": 252,
+      "kind": "immutable defining function table",
+      "minimum_fix": "MappingProxyType(dict(_OWNER_METHODS)); private underlying dict never exported/mutated, original FunctionType operands/order unchanged. Import MappingProxyType from types. No mutable alias to new backing dict.",
+      "lifetime": "Original defining module completion and original NativePaperFunding method identities, not operational state."
+    },
+    {
+      "name": "PFS _PRIMARY_QUERY_CAPTURES",
+      "original_line": 477,
+      "actual_owner": "Existing original _SourceOrigin, sealed at Source constructor/load completion",
+      "minimum_fix": "Add per-Source primary_query_captures dict field to existing frozen SourceOrigin. Extend existing _make_source_factory completed entry from origin weakref to (origin weakref, actual original captures dict) so _CHECK_SOURCE refuses replacement before using it. No new registry. Publish/read/pop same members at original write/capture/check/retirement sites using this genuine Source owner.",
+      "why_not_key_capture_alone": "Original independent map witness must not collapse into handle.capture self-match; retain separate owned map and held actual-map identity in SAME existing Source completion.",
+      "admission": "Use _CHECK_SOURCE before owned-map access with allow_closed=True only for existing cleanup/current=False path; preserve key kind/task/lifecycle/repository checks and all original 13-member tuple fields. Outstanding owned capture ledger prevents new stage reuse and Source final binding release.",
+      "retirement": "Original physical Paper barrier, Native retirement proof, resource closure and query disposition release remain before map pop and key.capture=None. Any error retains owned map/debt. No GC/weak-map removal is cleanup.",
+      "original_sites": [
+        1498,
+        1570,
+        1802,
+        1823
+      ],
+      "global_rebinding": "Remove obsolete global table. Existing Source check boundary explicitly rejects reintroduction of _PRIMARY_QUERY_CAPTURES NAME, while continuing identity checks of original receiver/read-loan registries. No inert authority alias."
+    },
+    {
+      "name": "PPS _ORIGINS and _STAGES",
+      "original_lines": [
+        159,
+        160
+      ],
+      "actual_owner": "ONE immutable private owned scope record created by existing bind_protection for each genuine Source/VenueScope binding",
+      "minimum_fix": "Keep existing _BINDINGS as the ORIGINAL constructor registry; its per-scope value becomes a frozen private record containing actual _ProtectionBinding plus per-binding issued-origins dict and stage-witness dict. No second registry/global state. Public bind_protection still returns same actual Binding. All existing loops project record.binding. Tables are allocated once by actual binding constructor, never helper first-use/default state.",
+      "custody": "Record is registered only after original Source/runtime/Store/market/venue checks. Root original EOF _SURFACES censes the added record kind/slots. A finite read-only lookup resolves actual record by binding IS from existing issued registry; it does not accept caller checker, derive new approval, create a map, or expose a world table.",
+      "stage_refusal_order": "After existing _originals/_STAGE_SURFACE/type(stage) fences, lookup actual record using stage.binding identity WITHOUT candidate binding getters/callbacks; missing record yields fixed=None and original STAGE_DELIVERY_CHANGED path. Original fixed tuple/member order, delivery checks and downstream binding/desk/caller checks remain unchanged.",
+      "origin_admission": "read_origin/_market_origin register only post actual same-Writer admission+root/machine/deadline/caller checks. begin_stage consumes only that original binding/caller origin and registers same immutable stage member tuple.",
+      "retirement": "retire_stage uses this record only, pops witness after original operations/issued/captures/barrier proof. Unused origins retired only for original caller+binding. quiesce/has_pending inspect real per-binding ledgers and retain original unreaped debt; registry entry removed only after all original scope debts clear.",
+      "global_rebinding": "Existing PFS protection EOF completion removes the three obsolete names from fixed values and explicitly requires their continued ABSENCE at the same original operation boundary. Reintroducing _ORIGINS/_STAGES/_RECEIVER_QUERIES refuses before callback. Existing _BINDINGS/_PENDING/_CHECKPOINTS/_OUTCOMES and original function/surface identities remain checked."
+    },
+    {
+      "name": "PPS _RECEIVER_QUERIES",
+      "original_line": 1450,
+      "actual_owner": "Existing Source-issued _PrimaryKey for the ONE genuine _PrimaryReadLoan invocation",
+      "minimum_fix": "Add active_receiver_scope: object|None to existing _PrimaryKey (not immutable loan fields). PPS resolves the same genuine key through EXISTING _require_primary_read_loan, retains current loan/source/task checks, enforces one used/reads/active scope, sets key slot before actual read and clears exact same scope in original finally. query_current resolves same actual loan/key slot.",
+      "ABI": "No PrimaryReadLoan field/witness tuple change; Source5/journal4/economic5/Native9-10-4-8 unchanged. PrimaryKey is internal existing operational owner and censed by original holder Surface.",
+      "retirement": "Require slot empty before key resource/disposition retirement and stage reuse; Source close retains binding when active scope remains. Never clear a corrupted scope merely because task completed or loan weakref died. Original _query_exit/_query_scope_closed first-error and error.add_note behavior retained.",
+      "why_not_new_weakmap": "The actual Source key already owns task, loan, deadline, resources and failure state. Active read is per-key lifetime, not another global or weak-GC ledger."
+    }
+  ],
+  "VEN_pool_guard": {
+    "path": "src/trader/sys/service/paper_financial_source.py",
+    "method": "NativePaperFinancialSource._check_flat_market_source",
+    "original_lines": [
+      2293,
+      2316,
+      2317,
+      2333
+    ],
+    "minimum_fix": "After existing _economic_originals, authenticate original self via existing _CHECK_SOURCE metadata before obtaining retained bound _segment_guard. Bind require_binance_segment once. Replace ONLY the old pool.segment comparison operand with require_binance_segment(pool.segment) is not ContractVenue.USD_M inside the SAME original any generator. Keep machine/orders/dispatch/publication/ledger/flows/state checks, pool asset/margin checks and original complete-empty-cut refusal order. No eager pool scan before earlier OR operands.",
+    "scope": "PFS only; Root owns declaration/domain/endpoint edits and static recognizer. Actual retained helper and Source method/instance fences must precede callback; no new VEN allowlist."
+  },
+  "minimum_write_lease_needed": [
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "src/trader/sys/service/paper_service.py (existing factory lease, explicit immutable-funding dependency handoff)",
+    "tests/unit/service/test_native_paper_protection.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "required_controls": [
+    "Genuine Source capture publishes same 13-member query tuple, Native journal acceptance and physical cleanup; owned ledger empty ONLY after original barrier/disposition. Swapped owned map refused by original completed Source identity; restored map healthy.",
+    "Two genuine bindings/callers cannot consume/retire each other origins or stage witnesses; retained original task survives observer cancellation. Real physical debt keeps quiesce/has_pending busy; no weak-GC success.",
+    "ONE actual receiver query scope per issued loan/key; duplicate use refused, wrong key/source/scope refused, normal finally clears exact owned slot; cleanup failure preserves physical/active debt and first error.",
+    "Reintroduced obsolete global names and donor record/class/method rebinding refuse before callbacks; healthy restoration remains required.",
+    "Change existing protection test lines365/373 from world-table snapshot to actual registered producer binding owned-origin ledger observation, preserving original no-issued-loan/no-write assertion.",
+    "Immutable Funding mapping refuses item mutation, retains original exact methods and no owner construction/close in factory borrower; genuine factory healthy+CLOSE and current original lifetime tests qualified on new joint producer+consumer.",
+    "VEN rejection controls preserve earlier empty-cut predicates before pool guard callback; genuine USD_M projection remains original. No price/time/financial math/budget/oracle changes."
+  ],
+  "not_done": [
+    "No source candidate authored",
+    "No test/product imports, checks, Mypy, PG or runtime",
+    "No claimed SOURCE closure or phase acceptance",
+    "No scanner-agent/Candle-author files touched"
+  ],
+  "next": "Root reviews the concrete ownership/identity/admission/retirement mechanism and records source+consumer+test write lease BEFORE authoring. Author then implements only released cache scope."
+}

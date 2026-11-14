@@ -1,0 +1,39 @@
+{
+  "status": "PARTIAL_LOCAL_DEFINITION_PROOF_SOURCE_FREEZE_RUNTIME_UNRUN",
+  "at": "2026-11-14T14:00:24.580540+00:00",
+  "claim_sha256": "0d8b6441c27ff68e0e79c7351dc5d3202265065050fa7bb01388bc8e61dd287f",
+  "test_lease_sha256": "8a48f6d2a7f5b0f61325ea7e4a0325ba9ec75a029d09025a79f34aeb921b5622",
+  "files": {
+    "tests/architecture/rules/hygiene.py": {
+      "before_sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "after_sha256": "98c457736f93c9fc709f669edf26177d673c4f249dcd86f8c40375b05736083b",
+      "changed": true,
+      "delivery_path": "delivery-local-r1/tests/architecture/rules/hygiene.py"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "after_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "changed": false,
+      "delivery_path": "delivery-local-r1/tests/architecture/test_tripwires.py"
+    },
+    "tests/unit/boundary/test_hygiene_rule.py": {
+      "before_sha256": "924b9311e5367f9020e9a33fa636db062118b47c42ec072a351b0bcc7a5a8788",
+      "after_sha256": "48915af6cb2adcf77f5d0f37e0596ff89c1ecfefbdeb47f6186bb6df74cbb06d",
+      "changed": true,
+      "delivery_path": "delivery-local-r1/tests/unit/boundary/test_hygiene_rule.py"
+    }
+  },
+  "static3_sha256": "5f14b0da7f5becbce45fac22d32ffa681e481520b33c4027daa9558d3eba84c1",
+  "scope_inverse_proof_sha256": "c64be0c23060b8094b68985036bd30c927448caee9ba4078e340769accb6377c",
+  "selectors_ast_sha256": "114a0b9d3506a5f1e8f0646a3cd48d1f631601829d2b5edfeb3caaf8431dc7e4",
+  "patch_sha256": "2dd0b49b63040508620266d54434cdb5c55459d4356f555b33909b1aa1243550",
+  "acceptance_limit": "Only finite native-local definition prefix proven. Unknown eager work/import is an irreversible barrier; no cross-source AST map/declaration-call effect contract is implemented. Metadata equality alone never approves a callback/getter/iterator/operator. HYG2/HYG3/HYG4 logic unchanged.",
+  "actual_AH87": "Still UNRESOLVED: imported production sealing tails and five mutable tables remain rejected, no scanner execution/count-upgrade claim.",
+  "static_history": [
+    "STATIC1 RED10 plus format failures retained",
+    "STATIC2 PASS2 historical",
+    "STATIC3 PASS2 current; unchanged tripwire PASS/RAW reused"
+  ],
+  "no_actions": "No W/Git/source-runtime/Mypy/product or scanner import/pytest/Docker/router/gate; only cache AST/Ruff/format/compile",
+  "next": "Root review/type qualification and original+35 causal source-MODEL Linux cases; then prove reached original cross-source definition effects before approving them. Phase5/AH/runtime19 stay OPEN."
+}

@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-14T13:27:02.964006+00:00",
+  "status": "SOURCE_ONLY_COHERENT_SOURCE4_INITIAL_STATIC",
+  "paths": {
+    "src/trader_dash/app.py": "9eb0440ec4869d2e0dd3b22a56c94dab7b57194d4ad0162c6ccac591bfed79fa",
+    "src/trader_dash/security.py": "299c7a1b733d3cdfc88cb078f24f3a5e23a52f891befb0c0deafa244305b6d0d",
+    "tests/unit/dash/test_http_static.py": "4fc77fe5f886909ba3e6ef81a2b78791ee1905c814e6ade917f5c6b7a6ef4077",
+    "tests/architecture/test_tripwires.py": "276355f66d741c2d40b3523304966ddaecdaa1ca9ba77cb9c033ec113a427c6d"
+  },
+  "results": [
+    {
+      "tool": "ruff",
+      "exit": 1,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "630c6d5c9de08da68fa6981050b9ff52188061dd1e991139d115a1dc6a0f7943",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tool": "mypy",
+      "exit": 1,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "af69804f0a44e616ea82c72bb75e2e8c3166f626fa25bccfb41aef6a48a8a2e6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,47 @@
+{
+  "status": "AUTHORING_WIP_NO_STATIC_OR_RUNTIME_QUALIFICATION",
+  "actual_source": {
+    "src/trader/marketdata/candle_store.py": {
+      "sha256": "3708a261f99f3d32e921265e229c6225f5fa46886c3ae72326595c979da0dfb6",
+      "bytes": 85326,
+      "ast_parse": true,
+      "new_test_functions": []
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "3b215d24d8a21f33de7fc4eb99de20edff17692b73632d67b6cab3dbfed6faf8",
+      "bytes": 171233,
+      "ast_parse": true,
+      "new_test_functions": []
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "sha256": "585d304eb77f857994dbf15c769fd8e27b99b9d6957e7e222af875c6bb35506f",
+      "bytes": 23455,
+      "ast_parse": true,
+      "new_test_functions": [
+        "test_the_facts_of_a_tracked_symbol_cover_the_eight_frames_in_order",
+        "test_the_store_holds_the_whole_universe_of_the_bootstrap_with_room_to_spare",
+        "test_original_series_observation_is_recorded_by_production_and_never_refreshed_by_getters",
+        "test_original_series_observation_preserves_gap_and_records_real_rest_repair",
+        "test_original_history_verification_can_observe_unchanged_series_again",
+        "test_original_series_observation_cannot_be_borrowed_by_another_series",
+        "test_original_series_producer_refuses_actual_same_function_code_donation"
+      ]
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "sha256": "9fdf7a6281bfd392f1995ef626e635dee277050210683737420c9045687eed44",
+      "bytes": 51702,
+      "ast_parse": true,
+      "new_test_functions": [
+        "test_native_stage_a_keeps_original_final_reader_when_module_alias_changes",
+        "test_native_stage_a_refuses_consumed_method_key_before_hash_or_equality_callbacks",
+        "test_native_stage_a_refuses_owner_storage_key_before_hash_or_equality_callbacks",
+        "test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks",
+        "test_native_stage_a_refuses_changed_association_slot_without_descriptor_dispatch",
+        "test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+        "test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original"
+      ]
+    }
+  },
+  "scope": "Source2+test2 only; optional PAGE pin still unmodified; no W edits/type/tests/jobs",
+  "mapping": "Original actual post-CAS Source publication maps retained producer bracket through invocation.expected_root.clock.snapshot. Latest Frame witness keeps mapping; StageA reprojects stored snapshot/bracket and requires exact published row identity, original chronology and content, so unrelated later Clock publication retains time."
+}

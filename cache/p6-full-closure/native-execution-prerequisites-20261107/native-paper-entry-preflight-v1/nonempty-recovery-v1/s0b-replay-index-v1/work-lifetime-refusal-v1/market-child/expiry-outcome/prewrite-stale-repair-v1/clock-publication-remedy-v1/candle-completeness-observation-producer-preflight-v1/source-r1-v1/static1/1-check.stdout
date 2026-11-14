@@ -1,0 +1,337 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\admin\ctl\market_source.py:8:1
+    |
+  6 |   """
+  7 |
+  8 | / import sys as _quality_sys
+  9 | | from _thread import LockType
+ 10 | | from collections import deque as _nq_deque
+ 11 | | from collections.abc import Callable, Mapping
+ 12 | | from dataclasses import dataclass, replace
+ 13 | | from math import isfinite as _nq_isfinite
+ 14 | | from types import (
+ 15 | |     FunctionType,
+ 16 | |     GetSetDescriptorType,
+ 17 | |     MappingProxyType,
+ 18 | |     MemberDescriptorType,
+ 19 | |     MethodType,
+ 20 | |     ModuleType,
+ 21 | | )
+ 22 | | from typing import TYPE_CHECKING, Any, Final, Protocol, cast
+ 23 | |
+ 24 | | from pydantic import BaseModel
+ 25 | |
+ 26 | | import trader_domain as _quality_parent
+ 27 | | from trader.adapters.binance import market_client as _quote_statistics_client_module
+ 28 | | from trader.adapters.binance.client import ReadClient
+ 29 | | from trader.adapters.binance.market_client import BinanceMarketClient
+ 30 | | from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h
+ 31 | | from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
+ 32 | | from trader.admin.ctl.paper_clock_binding import (
+ 33 | |     _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,
+ 34 | | )
+ 35 | | from trader.admin.ctl.paper_clock_binding import (
+ 36 | |     NativePaperMarketBundle,
+ 37 | | )
+ 38 | | from trader.admin.ctl.paper_clock_binding import (
+ 39 | |     _original_is_native_paper_market_bundle as is_native_paper_market_bundle,
+ 40 | | )
+ 41 | | from trader.admin.ctl.paper_clock_binding import (
+ 42 | |     _original_native_paper_market_bundle_values as native_paper_market_bundle_values,
+ 43 | | )
+ 44 | | from trader.config import keys
+ 45 | | from trader.config.settings import Settings
+ 46 | | from trader.marketdata import session as _quote_statistics_hub_module
+ 47 | | from trader.marketdata.book_sync import BookSynchroniser
+ 48 | | from trader.marketdata.book_sync import (
+ 49 | |     BookTarget as _NQTarget,
+ 50 | | )
+ 51 | | from trader.marketdata.book_sync import (
+ 52 | |     _Build as _NQBuild,
+ 53 | | )
+ 54 | | from trader.marketdata.book_sync import (
+ 55 | |     _Entry as _NQEntry,
+ 56 | | )
+ 57 | | from trader.marketdata.book_sync import (
+ 58 | |     _Generation as _NQGeneration,
+ 59 | | )
+ 60 | | from trader.marketdata.candle_keeper import CandleKeeper
+ 61 | | from trader.marketdata.candle_store import (
+ 62 | |     _CONTRACT_CANDLE_DICT,
+ 63 | |     _CONTRACT_CANDLE_READ_ROLE,
+ 64 | |     _CONTRACT_CANDLE_ROLES,
+ 65 | |     _Frame as _ObservedCandleFrame,
+ 66 | |     CandleStore,
+ 67 | | )
+ 68 | | from trader.marketdata.ingest import (
+ 69 | |     _NATIVE_CONTRACT_INGEST_DICT,
+ 70 | |     _NATIVE_CONTRACT_INGEST_ROLES,
+ 71 | |     FrameIngest,
+ 72 | |     IngestSource,
+ 73 | | )
+ 74 | | from trader.marketdata.link import (
+ 75 | |     MAX_RECONNECT_LOG,
+ 76 | | )
+ 77 | | from trader.marketdata.link import (
+ 78 | |     ConnectionWatch as _NQWatch,
+ 79 | | )
+ 80 | | from trader.marketdata.link import (
+ 81 | |     LinkPolicy as _NQLinkPolicy,
+ 82 | | )
+ 83 | | from trader.marketdata.loopmon import LagMonitor as _NQLag
+ 84 | | from trader.marketdata.loopmon import LoopLagMonitor as _NQLoop
+ 85 | | from trader.marketdata.publisher import UNIVERSE_MARK_LINK, UNIVERSE_TOP_LINK, VerdictPublisher
+ 86 | | from trader.marketdata.reconcile import ProofLedger as _NQLedger
+ 87 | | from trader.marketdata.reconcile import Reconciler
+ 88 | | from trader.marketdata.reconcile import RestRow as _NQRestRow
+ 89 | | from trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher
+ 90 | | from trader.marketdata.resync import ResyncPolicy as _NQResync
+ 91 | | from trader.marketdata.resync import ResyncSettings as _NQResyncSettings
+ 92 | | from trader.marketdata.session import MarketHub, _CandleLinks
+ 93 | | from trader.marketdata.session import _Books as _NQBooks
+ 94 | | from trader.marketdata.state import MarketStateStore
+ 95 | | from trader.marketdata.state import _Meta as _NQMeta
+ 96 | | from trader.marketdata.subscriptions import ConnectionKey as _NQKey
+ 97 | | from trader.marketdata.supervisor import ConnectionSupervisor, SupervisorParts
+ 98 | | from trader.marketdata.supervisor import _Connection as _ContractConnection
+ 99 | | from trader.marketdata.supervisor import _LinkRunner as _NQRunner
+100 | | from trader.marketdata.supervisor import _Shared as _ContractShared
+101 | | from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck
+102 | | from trader.marketdata.universe import UniverseTracker
+103 | | from trader.risk.durable_repository import DurableRiskRepository
+104 | | from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
+105 | | from trader.risk.market_source import (
+106 | |     _CONTRACT_CONTROLLER_ROLES,
+107 | |     _CONTRACT_REDUCER_ROLES,
+108 | |     OwnedMarketController,
+109 | |     _market_blocked,
+110 | | )
+111 | | from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository, _Root
+112 | | from trader.risk.native_paper import NativePaperRiskRepository
+113 | | from trader.risk.paper_config import (
+114 | |     _NATIVE_PAPER_ACCOUNT_KEYS,
+115 | |     _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION,
+116 | |     NativePaperConfigurationOwner,
+117 | |     PaperConfigurationOwner,
+118 | |     PaperConfigurationUnavailable,
+119 | |     _ConfigActive,
+120 | | )
+121 | | from trader.risk.stage_a import _decision_rows, _series
+122 | | from trader.risk.virtual_account import _OwnedVirtual
+123 | | from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe
+124 | | from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetSnapshot, ClockOffsetState, SystemClock
+125 | | from trader_domain.clock_plan import (
+126 | |     ClockDependency,
+127 | |     ClockMismatch,
+128 | |     CompiledClockPlan,
+129 | |     check_clock_plan,
+130 | |     compile_clock_plan,
+131 | | )
+132 | | from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map
+133 | | from trader_domain.contract_family import ContractRecord, ContractVenue
+134 | | from trader_domain.market_models import (
+135 | |     BookTop,
+136 | |     DataSource,
+137 | |     HubQuoteStatistics24hRead,
+138 | |     SymbolSnapshot,
+139 | | )
+140 | | from trader_domain.market_models import StreamHost as _NQHost
+141 | | from trader_domain.market_quality import (
+142 | |     BASELINE_STEP_NS,
+143 | |     MAX_LAG_SAMPLES,
+144 | |     MAX_REST_HOSTS,
+145 | |     REST_RTT_SAMPLES,
+146 | |     BookFacts,
+147 | |     BookPolicy,
+148 | |     ConnectionFacts,
+149 | |     LinkPhase,
+150 | |     QualityPolicy,
+151 | |     RestProof,
+152 | | )
+153 | | from trader_domain.market_quality import (
+154 | |     ActivityRate as _NQActivity,
+155 | | )
+156 | | from trader_domain.market_quality import (
+157 | |     LatencyTracker as _NQLatency,
+158 | | )
+159 | | from trader_domain.market_quality import (
+160 | |     RestRttWindow as _NQRtt,
+161 | | )
+162 | | from trader_domain.market_quality import (
+163 | |     SampleWindow as _NQWindow,
+164 | | )
+165 | | from trader_domain.market_source import (
+166 | |     _BIND_NATIVE_QUALITY_OPERATIONS,
+167 | |     MarketControlKind,
+168 | |     MarketQualityPass,
+169 | |     MarketSeriesSource,
+170 | |     MarketSourceFrame,
+171 | |     MarketSourcePublishStatus,
+172 | |     MarketSourceRead,
+173 | |     MarketSourceWriter,
+174 | |     OriginalTimeBasis,
+175 | |     OwnedBook,
+176 | |     OwnedConnection,
+177 | |     OwnedInstrument,
+178 | |     OwnedInvalidation,
+179 | |     OwnedListing,
+180 | |     OwnedRiskListing,
+181 | |     OwnedSchedule,
+182 | |     OwnedSeries,
+183 | |     OwnedSession,
+184 | |     _BookUpdate,
+185 | |     _ConnectionUpdate,
+186 | |     _copy_market_value,
+187 | |     _InstrumentUpdate,
+188 | |     _InvalidationUpdate,
+189 | |     _ListingUpdate,
+190 | |     _MarketDelta,
+191 | |     _MarketUpdate,
+192 | |     _NativeOperationLease,
+193 | |     _NativeQualityLease,
+194 | |     _NativeQualityRun,
+195 | |     _NativeQualityUpdate,
+196 | |     _NativeQualityValidate,
+197 | |     _ProducerCompletion,
+198 | |     _ProducerInvocation,
+199 | |     _ProducerSlot,
+200 | |     _QualityPassOperations,
+201 | |     _RiskListingUpdate,
+202 | |     _SeriesBindingUpdate,
+203 | |     _SeriesContractPriceUpdate,
+204 | |     _SeriesUpdate,
+205 | |     _SourceFamily,
+206 | |     _SourceOperations,
+207 | |     _WatchUpdate,
+208 | | )
+209 | | from trader_domain.order_book import BookState
+210 | | from trader_domain.order_book import LocalOrderBook as _NQBook
+211 | | from trader_domain.paper_config import PaperRiskSelection, _same_risk_native
+212 | | from trader_domain.quality_publication import (
+213 | |     NativeQualityPassPublication,
+214 | |     NativeQualityTime,
+215 | |     NativeQualityUnavailableError,
+216 | |     _copy_native_history,
+217 | |     _NativeQualityRaw,
+218 | |     _NativeSymbolRaw,
+219 | |     _NativeWindow,
+220 | |     _snapshot,
+221 | |     copy_native_quality_pass,
+222 | | )
+223 | | from trader_domain.risk_evaluate import derive_inputs
+224 | | from trader_domain.risk_inputs import (
+225 | |     CoinMappingFacts,
+226 | |     CoinMatch,
+227 | |     InstrumentRiskListing,
+228 | |     SeriesCompleteness,
+229 | | )
+230 | | from trader_domain.risk_intent import RiskBook, TradeIntent
+231 | | from trader_domain.risk_limits import RiskMethod
+232 | | from trader_domain.risk_stats import BarClock, CoinSeries
+233 | | from trader_domain.stream_seam import StreamRoute as _NQRoute
+234 | | from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
+    | |_________________________________________________________________________^
+235 |
+236 |   if TYPE_CHECKING:
+    |
+help: Organize imports
+    |
+64  |     _CONTRACT_CANDLE_ROLES,
+65  +     CandleStore,
+66  + )
+67  + from trader.marketdata.candle_store import (
+68  |     _Frame as _ObservedCandleFrame,
+    -     CandleStore,
+69  | )
+--------------------------------------------------------------------------------
+125 | from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe
+    - from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetSnapshot, ClockOffsetState, SystemClock
+126 + from trader_domain.clock import (
+127 +     NS_PER_MS,
+128 +     ClockBracketRead,
+129 +     ClockOffsetSnapshot,
+130 +     ClockOffsetState,
+131 +     SystemClock,
+132 + )
+133 | from trader_domain.clock_plan import (
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\admin\ctl\market_source.py:124:101
+    |
+122 | from trader.risk.virtual_account import _OwnedVirtual
+123 | from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe
+124 | from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetSnapshot, ClockOffsetState, SystemClock
+    |                                                                                                     ^^^^^^^^^^^
+125 | from trader_domain.clock_plan import (
+126 |     ClockDependency,
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\admin\ctl\market_source.py:823:101
+    |
+821 |             coverage.incomplete,
+822 |             fact,
+823 |             None if (observed := store.series_observation(symbol, timeframe)) is None else observed.monotonic_after_ns,
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+824 |             price,
+825 |         )
+    |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\admin\ctl\market_source.py:1251:101
+     |
+1249 |             return MarketSourcePublishStatus.STALE
+1250 |         result = self._consume(invocation.operations, invocation.family, invocation.key)
+1251 |         if result is MarketSourcePublishStatus.PUBLISHED and invocation.family is _SourceFamily.SERIES:
+     |                                                                                                     ^^^
+1252 |             _map_published_candle_observations(self, invocation)
+1253 |         return result
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\admin\ctl\market_source.py:1957:56
+     |
+1955 |     terminal = store._source_series_terminal  # noqa: SLF001 - actual synchronous completion
+1956 |     expected = invocation.expected_root
+1957 |     if type(terminal) is not tuple or len(terminal) != 2 or terminal[0] is not invocation or type(expected) is not _Root:
+     |                                                        ^
+1958 |         return
+1959 |     current = source._bundle.repository._capture_root()  # noqa: SLF001 - actual installed publication
+     |
+
+line-too-long: Line too long (121 > 100)
+    --> src\trader\admin\ctl\market_source.py:1957:101
+     |
+1955 |     terminal = store._source_series_terminal  # noqa: SLF001 - actual synchronous completion
+1956 |     expected = invocation.expected_root
+1957 |     if type(terminal) is not tuple or len(terminal) != 2 or terminal[0] is not invocation or type(expected) is not _Root:
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+1958 |         return
+1959 |     current = source._bundle.repository._capture_root()  # noqa: SLF001 - actual installed publication
+     |
+
+line-too-long: Line too long (136 > 100)
+    --> src\trader\admin\ctl\market_source.py:1972:101
+     |
+1970 | …
+1971 | …
+1972 | …s.get((InstrumentKey(held[0][4], symbol), timeframe)) if held is not None else None
+     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1973 | …
+1974 | …
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> src\trader\admin\ctl\market_source.py:2001:101
+     |
+1999 |             published is not root.market.observations.series.get(identity)
+2000 |             or row.original_observed_mono_ns != reading.monotonic_after_ns
+2001 |             or not 0 <= reading.monotonic_before_ns <= reading.monotonic_after_ns <= first.monotonic_before_ns
+     |                                                                                                     ^^^^^^^^^^
+2002 |             or _candle_observation_utc(snapshot, reading) != corrected
+2003 |         ):
+     |
+
+Found 8 errors.
+[*] 1 fixable with the `--fix` option.

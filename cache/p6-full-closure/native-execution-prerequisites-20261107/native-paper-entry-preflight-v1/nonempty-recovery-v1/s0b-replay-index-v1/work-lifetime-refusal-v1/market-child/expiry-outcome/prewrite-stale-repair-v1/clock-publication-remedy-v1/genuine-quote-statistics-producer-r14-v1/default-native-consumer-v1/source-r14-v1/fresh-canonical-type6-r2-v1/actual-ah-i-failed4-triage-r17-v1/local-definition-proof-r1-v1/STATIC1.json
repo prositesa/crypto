@@ -1,0 +1,109 @@
+{
+  "at": "2026-11-14T13:52:25.717394+00:00",
+  "scope": "configured Ruff/format +stdlib parse/compile only; no scanner/product/test execution",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "results": [
+    {
+      "logical_path": "tests/architecture/rules/hygiene.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "too-many-return-statements: Too many return statements (8 > 6)\n   --> tests\\architecture\\rules\\hygiene.py:220:9\n    |\n218 |         return result\n219 |\n220 |     def value(self, node: ast.expr) -> _DefinitionValue | None:\n    |         ^^^^^\n221 |         if isinstance(node, ast.Constant):\n222 |             return _DefinitionValue(type(node.value).__name__, node.value)\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests\\architecture\\rules\\hygiene.py:349:28\n    |\n347 |             return False\n348 |         self.bindings[node.target.id] = _DefinitionValue(\n349 |             \"tuple\", node, True, left.items + right.items\n    |                            ^^^^\n350 |         )\n351 |         return True\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\architecture\\rules\\hygiene.py:367:101\n    |\n365 |         for value in values.items:\n366 |             trial.bindings[node.target.id] = value\n367 |             if not all(isinstance(statement, ast.If) and trial.guard(statement) for statement in node.body):\n    |                                                                                                     ^^^^^^^^\n368 |                 return False\n369 |         self.bindings.update(trial.bindings)\n    |\n\nline-too-long: Line too long (112 > 100)\n   --> tests\\architecture\\rules\\hygiene.py:408:101\n    |\n407 |     def _class(self, node: ast.ClassDef) -> bool:\n408 |         if not self.builtins_original or node.decorator_list or node.bases or node.keywords or node.type_params:\n    |                                                                                                     ^^^^^^^^^^^^\n409 |             return False\n410 |         return all(\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\architecture\\rules\\hygiene.py:413:101\n    |\n411 |             isinstance(statement, ast.Pass)\n412 |             or (isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant))\n413 |             or (isinstance(statement, ast.FunctionDef | ast.AsyncFunctionDef) and self._function(statement))\n    |                                                                                                     ^^^^^^^^\n414 |             for statement in node.body\n415 |         )\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests\\architecture\\rules\\hygiene.py:423:75\n    |\n421 |             return\n422 |         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and self._function(node):\n423 |             self.bindings[node.name] = _DefinitionValue(\"function\", node, True)\n    |                                                                           ^^^^\n424 |             return\n425 |         if isinstance(node, ast.ClassDef) and self._class(node):\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests\\architecture\\rules\\hygiene.py:426:72\n    |\n424 |             return\n425 |         if isinstance(node, ast.ClassDef) and self._class(node):\n426 |             self.bindings[node.name] = _DefinitionValue(\"class\", node, True)\n    |                                                                        ^^^^\n427 |             return\n428 |         if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\architecture\\rules\\hygiene.py:433:101\n    |\n431 |                 self.bindings.update({t.id: value for t in node.targets if isinstance(t, ast.Name)})\n432 |                 return\n433 |         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None:\n    |                                                                                                     ^^^^^^^^\n434 |             value = self.value(node.value)\n435 |             if value is not None:\n    |\n\nFound 8 errors.\n",
+      "stderr": "",
+      "source_sha256": "5f384e7fccca49858f715151596352c64a9941d623f4265059c3f1d4f2caecae"
+    },
+    {
+      "logical_path": "tests/architecture/rules/hygiene.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "5f384e7fccca49858f715151596352c64a9941d623f4265059c3f1d4f2caecae"
+    },
+    {
+      "logical_path": "tests/architecture/test_tripwires.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/test_tripwires.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42"
+    },
+    {
+      "logical_path": "tests/architecture/test_tripwires.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/test_tripwires.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42"
+    },
+    {
+      "logical_path": "tests/unit/boundary/test_hygiene_rule.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:156:9\n    |\n154 |           \"del build.__defaults__\\n\",\n155 |           \"del ROLE[0]\\n\",\n156 | /         \"for operation in foreign:\\n    if operation is not build:\\n\"\n157 | |         \"        raise RuntimeError('changed')\\n\",\n    | |_________________________________________________^\n158 |           \"for operation in (build,):\\n    print(operation)\\n\",\n159 |           \"for operation in (build,):\\n    GLOBAL[0] = operation\\n\",\n    |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nimplicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:170:9\n    |\n168 |           \"ROLE += (donor(),)\\n\",\n169 |           \"ROLE = (build, build.__code__)\\nROLE[0]()\\n\",\n170 | /         \"type = donor\\nif type(build) is not type(ROLE[0]):\\n\"\n171 | |         \"    raise RuntimeError('changed')\\n\",\n    | |_____________________________________________^\n172 |       ],\n173 |       ids=[\n    |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": "",
+      "source_sha256": "0e54002c6f272a0d94827e950fe37aba909d5fca46b32b60d0573e45d8d0489f"
+    },
+    {
+      "logical_path": "tests/unit/boundary/test_hygiene_rule.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "0e54002c6f272a0d94827e950fe37aba909d5fca46b32b60d0573e45d8d0489f"
+    }
+  ]
+}

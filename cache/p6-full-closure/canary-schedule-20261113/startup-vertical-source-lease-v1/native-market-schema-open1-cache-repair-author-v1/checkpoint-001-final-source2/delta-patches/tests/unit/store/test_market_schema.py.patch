@@ -1,0 +1,157 @@
+--- a/tests/unit/store/test_market_schema.py
++++ b/tests/unit/store/test_market_schema.py
+@@ -30,6 +30,7 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator
++    from datetime import datetime
+     from pathlib import Path
+     from types import FrameType
+ 
+@@ -519,3 +520,146 @@
+         threading.setprofile(original_thread_profile)
+     assert owner.closed
+     assert all(not thread.is_alive() for thread in owner._executor._threads)
++
++
++class _FinalCallerClockFault:
++    """Initial Clock DATA delegates real readings; only an original result arms its one fault."""
++
++    def __init__(self, original: ManualClock) -> None:
++        self.original = original
++        self.owner: MarketSchemaOwner | None = None
++        self.caller_id = threading.get_ident()
++        self.enabled = self.armed = False
++        self.error = OSError("one-shot final caller Clock observation failed")
++        self.failures = self.retirements = 0
++        self.completed: list[tuple[Future[SchemaFact], SchemaFact, threading.Event]] = []
++        self.operations: list[str] = []
++        self.store_closes: list[Store] = []
++
++    def now_utc_ns(self) -> int:
++        return self.original.now_utc_ns()
++
++    def now_utc(self) -> datetime:
++        return self.original.now_utc()
++
++    def monotonic_ns(self) -> int:
++        reading = self.original.monotonic_ns()
++        if self.armed and threading.get_ident() == self.caller_id:
++            self.armed = False
++            self.failures += 1
++            raise self.error
++        return reading
++
++    def caller(self, frame: FrameType, event: str, argument: object) -> None:
++        caller = frame.f_back
++        if (
++            self.enabled
++            and event == "return"
++            and frame.f_code is Future.result.__code__
++            and caller is not None
++            and caller.f_code is MarketSchemaOwner._call.__code__
++            and caller.f_locals.get("self") is self.owner
++            and caller.f_locals.get("operation") == "observe"
++        ):
++            future, cancelled = frame.f_locals["self"], caller.f_locals["cancelled"]
++            assert type(future) is Future
++            assert future is caller.f_locals["future"]
++            assert future.done()
++            assert not future.cancelled()
++            assert future.exception() is None
++            assert type(argument) is SchemaFact
++            assert type(cancelled) is threading.Event
++            self.completed.append((future, argument, cancelled))
++            self.enabled, self.armed = False, True
++
++    def worker(self, frame: FrameType, event: str, _argument: object) -> None:
++        if event != "call":
++            return
++        if frame.f_locals.get("self") is self.owner:
++            if frame.f_code is MarketSchemaOwner._work.__code__:
++                self.operations.append(frame.f_locals["operation"])
++            elif frame.f_code is MarketSchemaOwner._retire.__code__:
++                self.retirements += 1
++        if frame.f_code is Store.close.__code__:
++            self.store_closes.append(frame.f_locals["self"])
++
++    def assert_completed_result(self, before: SchemaFact) -> SchemaFact:
++        assert self.failures == 1
++        assert not self.armed
++        assert not self.enabled
++        assert len(self.completed) == 1
++        future, actual, cancelled = self.completed[0]
++        assert type(future) is Future
++        assert future.done()
++        assert future.exception() is None
++        assert actual.observed_utc_ns == before.observed_utc_ns + 17
++        assert actual.checksum == before.checksum
++        assert cancelled.is_set()
++        return actual
++
++    def assert_retired(self, normal: Store, writer: WriterConnection) -> None:
++        assert self.owner is not None
++        assert self.owner.closed
++        assert normal.closed
++        assert writer.closed
++        assert self.retirements == 1
++        assert sum(store is normal for store in self.store_closes) == 1
++        assert all(store.closed for store in self.store_closes)
++        assert not self.owner._cleanup_debt
++        assert all(not thread.is_alive() for thread in self.owner._executor._threads)
++        assert self.owner.schema_fact() is None
++
++
++def test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection(
++    market_settings: DatabaseSettings, clock: ManualClock
++) -> None:
++    fault = _FinalCallerClockFault(clock)
++    owner = MarketSchemaOwner(market_settings, fault, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    fault.owner = owner
++    previous_worker, previous_caller = threading.getprofile(), sys.getprofile()
++    threading.setprofile(fault.worker)
++    sys.setprofile(fault.caller)
++    try:
++        with owner:
++            first = owner.open(wait_for_dead_holder=True)
++            before = owner.schema_fact()
++            assert before is not None
++            assert before.checksum == first.checksum
++            normal, writer = owner._store, owner._writer
++            assert normal is not None
++            assert writer is not None
++            clock.step_utc_ns(17)
++            fault.enabled = True
++            with pytest.raises(OSError, match="final caller Clock observation") as refused:
++                owner.schema_fact()
++            assert refused.value is fault.error
++            actual = fault.assert_completed_result(before)
++            assert owner._failed
++            assert not normal.closed
++            assert not writer.closed
++            assert owner._store is normal
++            assert owner._writer is writer
++            # The same initial Clock is healthy again; the failed lifetime admits no new work.
++            assert fault.monotonic_ns() == clock.monotonic_ns()
++            assert fault.operations == ["open", "observe", "observe"]
++            assert owner.schema_fact() is None
++            with pytest.raises(MarketSchemaError, match="UNAVAILABLE"):
++                owner.open(wait_for_dead_holder=True)
++            assert fault.operations == ["open", "observe", "observe"]
++            owner.close()
++            owner.close()
++    finally:
++        sys.setprofile(previous_caller)
++        threading.setprofile(previous_worker)
++    fault.assert_retired(normal, writer)
++    clock.step_utc_ns(19)
++    with MarketSchemaOwner(
++        market_settings, fault, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    ) as fresh:
++        restored = fresh.open(wait_for_dead_holder=True)
++        assert restored.observed_utc_ns == actual.observed_utc_ns + 19
++        assert restored.checksum == before.checksum
++        assert fresh.schema_fact() is not None
++    assert fresh.closed
++    assert fault.failures == 1
++    assert all(not thread.is_alive() for thread in fresh._executor._threads)

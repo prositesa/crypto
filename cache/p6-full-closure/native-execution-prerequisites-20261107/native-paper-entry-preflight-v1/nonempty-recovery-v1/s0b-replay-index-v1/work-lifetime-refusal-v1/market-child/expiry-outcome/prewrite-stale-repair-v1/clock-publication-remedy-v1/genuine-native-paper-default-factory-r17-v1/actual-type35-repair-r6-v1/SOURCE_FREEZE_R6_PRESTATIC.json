@@ -1,0 +1,43 @@
+{
+  "status": "FROZEN_BEFORE_CONFIGURED_STATIC; TYPE_AND_SOURCE_REVIEW_OPEN",
+  "R5_freeze_sha256": "1855fc989e118b0f20dbeb1641826e3adb88d85e2886c88af445177cc5174899",
+  "actual_mypy4_RED_result_sha256": "da8964df169065da428dda51b1fe34471ff13d8de16aff823e222ec432f994be",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "d17884691689c85ccf7dab91a9ad933f8e09abf174c2210dbbb41515e42d2dd3",
+      "bytes": 76027,
+      "R5_sha256": "0071997ef3c351388b987fb270493324c1b44c09dc37dc51276f0ee5f9abf9aa",
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "b20c791bc7c90a37d2281db8b64f4b2881a2bc8f6c441b2cd57df03e79a104c7",
+      "bytes": 80013,
+      "R5_sha256": "59220970b39f0bab0792388c6a02996ceb6049f5c08d287dbe6f7295b7d32c79",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+      "bytes": 30215,
+      "R5_sha256": "ae62336937b07ab2cedf55add801a8027c10b0ec1537079ca19ee6148530d03e",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "R5_sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "changed": false
+    }
+  ],
+  "changed_paths": [
+    "src/trader/sys/service/paper_inputs.py",
+    "src/trader/sys/service/paper_service.py",
+    "tests/unit/service/test_native_paper_inputs.py"
+  ],
+  "new_Any_cast_ignore_waiver": false,
+  "mypy_by_author": false,
+  "physical_edits": false
+}

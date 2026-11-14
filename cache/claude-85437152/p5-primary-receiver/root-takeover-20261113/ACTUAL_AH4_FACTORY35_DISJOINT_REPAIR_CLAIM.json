@@ -1,0 +1,32 @@
+{
+  "actual_ah_result_sha256": "126c97d2631d916b0fb5b7b8c6276732a494288adb9c4195f35d13245ae3799e",
+  "actual_mypy4_result_sha256": "da8964df169065da428dda51b1fe34471ff13d8de16aff823e222ec432f994be",
+  "at": "2026-11-14T13:33:37.061690+00:00",
+  "effective_owner": "P5 d89 E17/E19 prerequisite; actual AH_I four failures; no capability expansion",
+  "limits": [
+    "No blanket HYG or VEN exemptions",
+    "No concealment of operational mutable state",
+    "HYG metadata recognition must be narrowly proven and mutation-tested",
+    "Source5/journal4/economic5/Native9-10-4-8 ABI fixed",
+    "Original callbacks, limits, guards, ownership and retirement preserved",
+    "No product imports/runtime by authors; no physical source integration before Root review"
+  ],
+  "owner": "RootCodex01a1d35d / win-naji / same PR181",
+  "phase5": "OPEN",
+  "scope": {
+    "native_quote_integrated_review_readonly_preflight": [
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_protection_source.py"
+    ],
+    "recovery_source_cache_only": [
+      "tests/architecture/rules/hygiene.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "root": [
+      "src/trader/adapters/binance/market_endpoints.py",
+      "src/trader_domain/market_models.py",
+      "tests/architecture/test_venue_static.py"
+    ]
+  },
+  "source_head": "cdae8ce6922270d5574cba0fad74aa0abee2676d"
+}

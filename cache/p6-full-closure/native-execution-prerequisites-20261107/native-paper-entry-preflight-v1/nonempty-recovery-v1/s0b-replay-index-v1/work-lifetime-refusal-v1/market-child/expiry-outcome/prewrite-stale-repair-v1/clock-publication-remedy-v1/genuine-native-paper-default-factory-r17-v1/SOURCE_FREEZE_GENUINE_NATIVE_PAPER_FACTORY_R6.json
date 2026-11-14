@@ -1,0 +1,51 @@
+{
+  "status": "CACHE_SOURCE_TYPE_REPAIR_FROZEN_CONFIGURED_STATIC3_PASS; TYPE_RECHECK_AND_INDEPENDENT_REVIEW_OPEN",
+  "R5_freeze_sha256": "1855fc989e118b0f20dbeb1641826e3adb88d85e2886c88af445177cc5174899",
+  "actual_R5_type_RED35_result_sha256": "da8964df169065da428dda51b1fe34471ff13d8de16aff823e222ec432f994be",
+  "lease_sha256": "4e53ede859cf4618649fea6652ba4dbb12f6e82f6ec91b2a271040dac04a9e14",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "d17884691689c85ccf7dab91a9ad933f8e09abf174c2210dbbb41515e42d2dd3",
+      "bytes": 76027,
+      "R5_sha256": "0071997ef3c351388b987fb270493324c1b44c09dc37dc51276f0ee5f9abf9aa",
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "b20c791bc7c90a37d2281db8b64f4b2881a2bc8f6c441b2cd57df03e79a104c7",
+      "bytes": 80013,
+      "R5_sha256": "59220970b39f0bab0792388c6a02996ceb6049f5c08d287dbe6f7295b7d32c79",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+      "bytes": 30215,
+      "R5_sha256": "ae62336937b07ab2cedf55add801a8027c10b0ec1537079ca19ee6148530d03e",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "R5_sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "changed": false
+    }
+  ],
+  "changed_paths": [
+    "src/trader/sys/service/paper_inputs.py",
+    "src/trader/sys/service/paper_service.py",
+    "tests/unit/service/test_native_paper_inputs.py"
+  ],
+  "delta_sha256": "db185c2e54bfee2fa67096a4596d426c57d9264dafc79519219a9663e8afcfdc",
+  "full_patch_sha256": "805123066bd9bab1b83ae69d72750f10be3398f0214e5e3c76744c3e7dabb463",
+  "RAW_inverse_sha256": "456f3b2837429ecec6f96e8e1d3605e64234c6ffac91aa8b177c702220223780",
+  "repair_trace_sha256": "9d55eacd61a75821f98cb2de41f17465023713b41abee0596dbfc33d7048deae",
+  "prestatic_freeze_sha256": "41b4d965c2a464710e7ed576501b2f4e3c657473d96c5b32635c22893754ec68",
+  "static_changed3_sha256": "f79b6c5c1f88d01514d69e1de2cf2c5a18a6db1f7443bba846e02fd33a9fd9df",
+  "serviceTest23bc_unchanged_actual_R5_type_no_error": true,
+  "no_mypy_rerun_by_author": true,
+  "no_physical_source_edits": true,
+  "phase5_closed": false
+}

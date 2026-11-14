@@ -1,0 +1,212 @@
+--- r6/src/trader/sys/service/paper_inputs.py
++++ r7/src/trader/sys/service/paper_inputs.py
+@@ -63,13 +63,14 @@
+     from trader_domain.candles import Candle, Timeframe
+     from trader_domain.clock import SystemClock
+     from trader_domain.guard_wire import CeilingView
+-    from trader_domain.paper_financial import (
++    from trader_domain.paper_financial import PaperFinancialPolicy, PaperNativeProjection
++    from trader_domain.risk_inputs import (
++        AccountState,
++        DepthSample,
+         NativePaperSource,
+         NativePaperSourceV2,
+-        PaperFinancialPolicy,
+-        PaperNativeProjection,
++        SeriesCompleteness,
+     )
+-    from trader_domain.risk_inputs import AccountState, DepthSample, SeriesCompleteness
+     from trader_domain.risk_intent import TradeIntent
+ 
+ 
+@@ -158,7 +159,8 @@
+         raise CollectorUnavailable("PAPER_INPUTS_SAME_CONFIGURATION_REQUIRED")
+     fn, code, home = vars(market_source)["_CONTRACT_SOURCE_CONTEXT_ROLE"]
+     if (
+-        type(fn) is not FunctionType
++        not isinstance(fn, FunctionType)
++        or type(fn) is not FunctionType
+         or vars(market_source).get("_CONTRACT_SOURCE_CONTEXT") is not fn
+         or fn.__code__ is not code
+         or fn.__globals__ is not home
+@@ -283,7 +285,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -374,7 +377,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -432,7 +436,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -503,7 +508,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -564,7 +570,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -624,7 +631,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -684,7 +692,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -742,7 +751,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -803,7 +813,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -882,7 +893,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -945,7 +957,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -1037,7 +1050,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -1117,7 +1131,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -1210,7 +1225,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -1361,7 +1377,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -1432,7 +1449,8 @@
+                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+         checker = checker_role[0]
+         if (
+-            type(checker) is not FunctionType
++            not isinstance(checker, FunctionType)
++            or type(checker) is not FunctionType
+             or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+         ):
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+@@ -1502,7 +1520,8 @@
+             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     checker = checker_role[0]
+     if (
+-        type(checker) is not FunctionType
++        not isinstance(checker, FunctionType)
++        or type(checker) is not FunctionType
+         or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker
+     ):
+         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+--- r6/src/trader/sys/service/paper_service.py
++++ r7/src/trader/sys/service/paper_service.py
+@@ -959,7 +959,7 @@
+     )
+ 
+     def entry_current(state: object | None) -> None:
+-        if type(funding_fields) is not dict:
++        if not isinstance(funding_fields, dict) or type(funding_fields) is not dict:
+             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+         if (
+             any(input_home.get(name) is not fn for name, fn in entry_bindings)

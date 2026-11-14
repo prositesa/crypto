@@ -1,0 +1,227 @@
+{
+  "functions": 18,
+  "literal_cases": 52,
+  "unchanged_decorators_values_ids": true,
+  "held11fn33cases": [
+    "test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+    "test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open",
+    "test_unrelated_business_source_refusal_cannot_skip_original_native_retirement",
+    "test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires",
+    "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+    "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+    "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+    "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+    "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+    "test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+    "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable"
+  ],
+  "changed7fn19cases": [
+    "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+    "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+    "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+    "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+    "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+    "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+    "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap"
+  ],
+  "all_runtime": "UNRUN",
+  "reserved_request_absent": true,
+  "nodes": [
+    {
+      "function": "test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+      "selector": "tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open",
+      "selector": "tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open",
+      "literal_cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "values_ast": "List(elts=[Constant(value='open'), Constant(value='check'), Constant(value='bound_other_open'), Constant(value='bound_other_check'), Constant(value='raw_storage')], ctx=Load())",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "function": "test_unrelated_business_source_refusal_cannot_skip_original_native_retirement",
+      "selector": "tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement",
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "binding"
+          ],
+          "values_ast": "List(elts=[Constant(value='next'), Constant(value='subscribe')], ctx=Load())",
+          "count": 2
+        },
+        {
+          "names": [
+            "exit_owner"
+          ],
+          "values_ast": "List(elts=[Constant(value='parent'), Constant(value='context')], ctx=Load())",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "function": "test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires",
+      "selector": "tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "body_primary"
+          ],
+          "values_ast": "List(elts=[Constant(value=False), Constant(value=True)], ctx=Load())",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "function": "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+      "selector": "tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+      "literal_cases": 9,
+      "parameters": [
+        {
+          "names": [
+            "symbols"
+          ],
+          "values_ast": "List(elts=[Tuple(ctx=Load()), Tuple(elts=[Constant(value='BTCUSDT'), Constant(value='BTCUSDT')], ctx=Load()), Tuple(elts=[Constant(value='')], ctx=Load()), Tuple(elts=[Constant(value='has space')], ctx=Load()), Tuple(elts=[Constant(value='\u00e9')], ctx=Load()), Tuple(elts=[BinOp(left=Constant(value='X'), op=Mult(), right=Constant(value=129))], ctx=Load()), Call(func=Name(id='tuple', ctx=Load()), args=[GeneratorExp(elt=JoinedStr(values=[Constant(value='S'), FormattedValue(value=Name(id='i', ctx=Load()), conversion=-1)]), generators=[comprehension(target=Name(id='i', ctx=Store()), iter=Call(func=Name(id='range', ctx=Load()), args=[Constant(value=65)]), is_async=0)])]), List(elts=[Constant(value='BTCUSDT')], ctx=Load()), Tuple(elts=[Constant(value=1)], ctx=Load())], ctx=Load())",
+          "count": 9
+        }
+      ]
+    },
+    {
+      "function": "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+      "selector": "tests/unit/dash/test_core_market.py::test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+      "selector": "tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "action"
+          ],
+          "values_ast": "List(elts=[Constant(value='cancel_next'), Constant(value='channel_close'), Constant(value='parent_close')], ctx=Load())",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "function": "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+      "selector": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+      "selector": "tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+      "literal_cases": 8,
+      "parameters": [
+        {
+          "names": [
+            "attack"
+          ],
+          "values_ast": "List(elts=[Constant(value='request_id'), Constant(value='version'), Constant(value='sequence'), Constant(value='negative_loss'), Constant(value='duplicate_ack'), Constant(value='oversize'), Constant(value='partial_header'), Constant(value='partial_body')], ctx=Load())",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "function": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+      "selector": "tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+      "selector": "tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values_ast": "List(elts=[Constant(value='alias'), Constant(value='same_object_code'), Constant(value='reply_validator')], ctx=Load())",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "function": "test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+      "selector": "tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "values_ast": "List(elts=[Constant(value='instance'), Constant(value='class'), Constant(value='same_object_code')], ctx=Load())",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "function": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+      "selector": "tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+      "literal_cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "attack"
+          ],
+          "values_ast": "List(elts=[Constant(value='request_id'), Constant(value='version'), Constant(value='error'), Constant(value='partial'), Constant(value='eof')], ctx=Load())",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "function": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+      "selector": "tests/unit/dash/test_core_market.py::test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+      "selector": "tests/unit/dash/test_core_market.py::test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+      "selector": "tests/unit/dash/test_core_market.py::test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+      "selector": "tests/unit/dash/test_core_market.py::test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "function": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+      "selector": "tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "attack"
+          ],
+          "values_ast": "List(elts=[Constant(value='sequence_repeat'), Constant(value='loss_decrease')], ctx=Load())",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "row_census_method": "Original List/Tuple AST row count; no payload evaluation/import."
+}

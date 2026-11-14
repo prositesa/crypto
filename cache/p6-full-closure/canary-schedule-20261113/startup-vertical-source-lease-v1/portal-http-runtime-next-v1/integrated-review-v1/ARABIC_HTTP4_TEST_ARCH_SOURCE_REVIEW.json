@@ -1,0 +1,280 @@
+{
+  "format": "p6.arabic-http4-test1-architecture1-independent-source-review.v1",
+  "at_utc": "2026-11-14T13:49:56.543526+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; authored neither new HTTP test nor architecture delta",
+  "status": "C0_TEST1_ARCH1_SOURCE_ONLY",
+  "open_findings": [],
+  "scope": {
+    "reviewed": [
+      "tests/unit/dash/test_http_static.py WHOLE new9fn40cases",
+      "tests/architecture/test_tripwires.py append3fn13cases+4guard helpers and one declared literal companion"
+    ],
+    "trace_only": [
+      "src/trader_dash/app.py _Input/_HTTP static/admit/execute/error and original Runtime request retirement",
+      "src/trader_dash/security.py static/current/context and original policy request/response call"
+    ],
+    "excluded": "Production2 disposition belongs to other independent reviewer; no whole source4 production/runtime approval and no old asset producer/generic market audit."
+  },
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\arabic-http-serving-source4-author-v1\\checkpoint-002-current-source4\\CHECKPOINT.json",
+    "checkpoint_sha256": "de67a9b027cb4e9e3a1fe8969825a5bf7b773fbf1a07a48d922e031db53b1776",
+    "source_proof_sha256": "d409aa0ceeee65d8cc0592cb8eac3f5ff743a06d29ae086496f93dfa7c448567",
+    "static003_sha256": "667b86d54ab6a4c3e4483633b927390b71c5554bad7a8191eb91992f2281126b",
+    "claim_sha256": "33970854368157bf19333ecccc7e97e6958daec78491c4e915c4ad932f2882ef",
+    "proposal_sha256": "401b79bd1bf946d730c5706ebd42ce071415cef4eb572ebf3176fbeb0143d4dc",
+    "source_head": "7775d3f9866b06c63e6f81ad785d965e80a8c603",
+    "source_tree": "79ba6bec50b8ea5572e64aaa5569724115da13af",
+    "tracked_count_declared": 2553,
+    "doc_carrier": "ac7619a878367215af3ac722bf002f80ee9f5ca0",
+    "doc_carrier_evidence_sha256": "1eaeb7a967f52a2dd70afa43b4f2ddfa0d92752389769cb628503f09e099722e",
+    "Git_identity_limit": "Saved Root/author identity metadata read; no Git command or independently synthesized merge/current-clean assertion."
+  },
+  "before4": {
+    "src/trader_dash/app.py": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+    "src/trader_dash/security.py": "994de31cd3b029048d4c4d003084e78c063d3a8147e991b6be8ba4315a6c57be",
+    "tests/unit/dash/test_http_static.py": "ABSENT_NEW",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "after4": {
+    "src/trader_dash/app.py": "e14454cd17dab09f8108ddf9aaefdcd42ffb91f42685c938ef0abc837d38d62a",
+    "src/trader_dash/security.py": "299c7a1b733d3cdfc88cb078f24f3a5e23a52f891befb0c0deafa244305b6d0d",
+    "tests/unit/dash/test_http_static.py": "ea43bf58b2cd3d2d05789c0a92a311158e0bb59358a1e3753d7a44ecf68a700a",
+    "tests/architecture/test_tripwires.py": "a2c2a95bdbf65d9c9562e79f7688b6c9b0fe995320d943cc963afb4c1c26255a"
+  },
+  "actual_subject_and_fixture_assessment": [
+    "probe constructs complete HTTP ASGI scope and awaits original FastAPI root Mount with actual receive/send; no HTTP client stub or hand-built healthy reply.",
+    "reads.http_data uses original CoreServer/BrainAdmin/BrainPortalProjection/PortalCoreClient, DeviceCustody.create_owned, PortalSecurity and original compose_http_app/_HTTP constructor. Ordinary local UID role leaves are explicit DATA; native SO_PEERCRED/path/codec mechanics remain original.",
+    "Existing _http_role_sources derives only three role bindings from saved original Operation capsules, retaining exact owner/raw/function/code and all other namespace operands; it does not recapture arbitrary current sources or grant production1002/1003 authority. http_data restores original capsule and checks sources in finally.",
+    "resource_runtime explicitly constructs original Runtime, original PairingServer and original HTTP around the same real custody/client, seals exact joins, and asserts PairUnix was not started. Its one test measures resource retirement only, not production factory/PairUnix admission; there is no __new__ adoption or fake healthy flag.",
+    "calls_to_original_io profiles real select/native Core open/read/disable/health code and restores the previous profile; healthy STATIC requires only asset_select calls and no Core dispatch."
+  ],
+  "test1_assessment": [
+    {
+      "refs": "test_http_static.py:138-188",
+      "result": "All exact six literal routes match actual app route set and producer _SPECS. GET/HEAD traverse actual ASGI; assertions compare actual packaged public bytes/hash/size, original response_headers(kind), MIME/Content-Length, HEAD empty body, no cookie/CORS/HSTS and exact one start/body. Observation and native FD identities captured before final assertions; no custody/journal/settings/outbox/budget/entropy mutation."
+    },
+    {
+      "refs": "test_http_static.py:191-247",
+      "result": "Twelve real scope/body metadata cases preserve method/Host/client/TLS/duplicate-cookie+Host/content-length/transfer-encoding/query/body refusal before select/Core IO; query/traversal/unknown paths retain old policy and no broad file/path lookup. Exact native fixture pair occurs before unknown-path baseline, not an injected paired flag."
+    },
+    {
+      "refs": "test_http_static.py:250-266",
+      "result": "Original closed Core client still permits local STATIC while resources/source owners remain bound; this proves no Core liveness work only within ordinary fixture, not portal readiness."
+    },
+    {
+      "refs": "test_http_static.py:269-350",
+      "result": "Actual response.start delivery changes policy/bundle/entry/instance namespace/guard code/select code. After resumed send, original subject must refuse, emit no second start/body, call no substituted donor, preserve native observation/FD census, clear busy, restore exact own namespace identity/absence and original code/policy/entry, then complete genuine healthy ASGI again. Mutations are not installed as accepted source authority."
+    },
+    {
+      "refs": "test_http_static.py:353-385",
+      "result": "Exact LookupError from actual send survives with/without simultaneous policy drift; error object identity, one attempted start, original busy/FD/state cleanup and drift note are asserted after captures; policy restores in finally and healthy request follows."
+    },
+    {
+      "refs": "test_http_static.py:388-471",
+      "result": "Real suspended send cancellation joins actual task before final oracles and restores healthy request. Real Runtime body suspension sees same task retained and custody open on both receive entry/finally; original close cancels/joins actual request then client/pair/custody cleanup, with task cancellation/cleanup completion/FD identity assertions. Saved profiles are not bypassed; no PairUnix production start claimed."
+    },
+    {
+      "refs": "test_http_static.py:474-502",
+      "result": "An actual send blocks on Event with no timeout monkeypatch; original five-second timeout must release its original operation before outer eight-second guard. Task is joined in finally and exact primary TimeoutError/one-start/no-state-FD change/busy reset/restored healthy are asserted. This is source design only; wall timing/native pass unmeasured."
+    }
+  ],
+  "architecture_assessment": [
+    "Positive guard reads actual source and normalized AST source; six route table and original asset-kind/hash-named URL relation must match. New guard checks mandatory constructor/declaring origin, HTTPS parser kind, exact empty metadata/body sequence before lookup, original bundle/entry ownership, before-and-after-send source/security checks, original timeout, original HEAD body, headers/MIME/length and no Core health/read/disable call.",
+    "Security positive guard checks genuine STATIC RequestFacts/check_request(...,None), no cookie/device lookup/CSRF path, exactly declared contextmanager and three current guard branches, original class/instance/code/globals/closure/selected operand identity, and fixed original current function dispatch.",
+    "Six app context mutants alter actual route-kind/local-bundle/lookup-order/post-send/HEAD/deadline while asserting same raw scope findings and unchanged original finite grants; strengthened new guard must reject.",
+    "Six security context mutants alter actual kind/guard-code/instance target/defining-code/closure/original dispatch with same raw scanner findings and unchanged grants; new guard must reject. These are causal source-context controls, not new permissions or replacement scanner.",
+    "Only old _assert_portal_disable_origins literal expected method tuple adds _static_current/static at EOF of original prefix. Whole old architecture bytes restored exactly after removing explicit suffix and undoing that single literal stanza; 174 other old top-level definitions AST exact, generic grants/decorator ban/health/disable guard bodies retained."
+  ],
+  "independent_proof": {
+    "architecture_whole_byte_AST_inverse_exact": true,
+    "architecture_restored_sha256": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80",
+    "old_top_level_definitions": 175,
+    "old_unchanged_definitions": 174,
+    "changed_old_definition": "_assert_portal_disable_origins literal-only companion",
+    "new_guard_helpers": 4,
+    "new_test_file_before": "ABSENT_NEW",
+    "new_selectors_match_frozen_AST": true,
+    "reserved_request_absent": true,
+    "exact6_route_sets_match": true,
+    "census": [
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_real_six_assets_use_exact_static_headers_and_original_package_bytes_without_pairing",
+        "cases": 12,
+        "parameters": [
+          {
+            "names": [
+              "route"
+            ],
+            "literal_rows": 6
+          },
+          {
+            "names": [
+              "method"
+            ],
+            "literal_rows": 2
+          }
+        ],
+        "line": 173,
+        "end_line": 188
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_original_metadata_and_zero_body_refuse_before_asset_lookup",
+        "cases": 12,
+        "parameters": [
+          {
+            "names": [
+              "options",
+              "status"
+            ],
+            "literal_rows": 12
+          }
+        ],
+        "line": 208,
+        "end_line": 224
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_unknown_and_traversal_paths_do_not_select_assets_or_escape_existing_route_policy",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "target"
+            ],
+            "literal_rows": 4
+          }
+        ],
+        "line": 230,
+        "end_line": 247
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+        "cases": 1,
+        "parameters": [],
+        "line": 250,
+        "end_line": 266
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_actual_send_resumption_rejects_changed_selected_originals_without_second_start",
+        "cases": 6,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_rows": 6
+          }
+        ],
+        "line": 272,
+        "end_line": 350
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_actual_send_primary_is_preserved_under_static_postcheck_refusal",
+        "cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "drift"
+            ],
+            "literal_rows": 2
+          }
+        ],
+        "line": 354,
+        "end_line": 385
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_cancelled_actual_static_send_releases_the_same_owned_http_operation",
+        "cases": 1,
+        "parameters": [],
+        "line": 388,
+        "end_line": 418
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custody_close",
+        "cases": 1,
+        "parameters": [],
+        "line": 421,
+        "end_line": 471
+      },
+      {
+        "selector": "tests/unit/dash/test_http_static.py::test_static_send_uses_the_original_five_second_deadline_and_retires_its_operation",
+        "cases": 1,
+        "parameters": [],
+        "line": 474,
+        "end_line": 502
+      },
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_static_http_has_original_six_routes_admission_headers_and_lifetime",
+        "cases": 1,
+        "parameters": [],
+        "line": 6040,
+        "end_line": 6047
+      },
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants",
+        "cases": 6,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_rows": 6
+          }
+        ],
+        "line": 6054,
+        "end_line": 6101
+      },
+      {
+        "selector": "tests/architecture/test_tripwires.py::test_static_resumed_security_refuses_same_raw_delegate_mutants",
+        "cases": 6,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_rows": 6
+          }
+        ],
+        "line": 6107,
+        "end_line": 6172
+      }
+    ],
+    "ASGI_functions": 9,
+    "ASGI_cases": 40,
+    "architecture_functions": 3,
+    "architecture_cases": 13,
+    "all_functions": 12,
+    "all_literal_cases": 53
+  },
+  "dependency_read_bounds": {
+    "hashes": {
+      "tests/unit/dash/test_http_reads.py": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+      "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+      "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+      "src/trader_dash/assets.py": "9b3bff643246e91eed1b4b0edb8a13b52e60cef8ff0179686ea4f923d2e5fb5c",
+      "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+    },
+    "limits": "Only existing fixture constructor/source-role adapter/resource lifetime/Result observations and actual producer route table/policy call contract read for subject tracing. No old test replay or old completed producer re-review."
+  },
+  "identity": {
+    "snapshot4_and_physical4_before_after_exact": true,
+    "effective_plan_hashes_before_after_exact": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+      ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    "base3_inverse_snapshot_hashes_match_before_claim": true,
+    "static_receipt_read_only": "Exact configured Ruff/format/strictMypy PASS receipt 667b86 read/hashed, no rerun or runtime credit."
+  },
+  "runtime": "ALL9_ASGI40_PLUS3_ARCH13_EQUALS53_UNRUN; no collection or actual tests executed here.",
+  "remaining_debt": [
+    "Other reviewer production2 integrated disposition remains separate; this artifact cannot close whole HTTP4 by itself.",
+    "Actual current source-identity pre-gate/affected Linux and native ordinary-role checks, changed old app/read/disable/health dependency qualification remain Root controlled.",
+    "Production TLS/native UID1002/1003/PairUnix/default/provision/launcher/install/release/rollback and P5 PAPER/current whole required acceptance gates/full Phase6 remain OPEN.",
+    "Earlier assets/runtime passes stay attached to their original source/scope; this review does not retag any old pass or claim physical/global cleanup before execution."
+  ],
+  "operations": "Only explicit immutable/current dependency source, metadata, stdlib AST/hash reads and this one unique ignored evidence JSON. No source/Git/HF/import/static/test/Docker/native/build/router/DB/private credential operations."
+}

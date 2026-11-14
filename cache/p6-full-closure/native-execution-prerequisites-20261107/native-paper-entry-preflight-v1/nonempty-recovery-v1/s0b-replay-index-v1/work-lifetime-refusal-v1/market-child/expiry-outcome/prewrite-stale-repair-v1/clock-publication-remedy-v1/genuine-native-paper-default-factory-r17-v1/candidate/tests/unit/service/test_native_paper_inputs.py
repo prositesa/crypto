@@ -22,13 +22,16 @@ from tests.unit.service import test_native_paper_service as service_cases
 from tests.unit.service.test_native_paper_financial_source import actual_core
 from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure
 from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
-from trader.risk.inputs import CollectorUnavailable, RiskCollector
+from trader.risk import inputs as risk_inputs
+from trader.risk.inputs import CollectorUnavailable
 from trader.risk.native_paper import NativeMarketQuotes
 from trader.store.repos.paper import PaperRepository
-from trader.sys.service import paper_inputs
+from trader.sys.service import paper_financial_source, paper_inputs, paper_service
+from trader.sys.service.paper_funding import NativePaperFunding
 from trader.sys.service.paper_runtime import NativePaperRuntime
-from trader.sys.service.paper_service import NativePaperService
+from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
 from trader_domain.candles import Timeframe
+from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import ReconciliationStatus
@@ -70,23 +73,25 @@ async def _factory_case(
     with (
         loopback_rig() as rig,
         peer.LoopbackStreams() as streams,
-        actual_core(tmp_path, rig.clock) as (settings, store, _core),
     ):
-        async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
-            service = NativePaperService(
-                settings,
-                store,
-                public_source=source,
-                public_parts=parts,
-                wiring=wiring,
-                keys=(service_cases.BTC,),
-            )
-            try:
-                with _note_original_funding_pair_failure(), observe_original_setup_failure():
-                    assert type(await service.start()) is NativePaperRuntime
-                yield service
-            finally:
-                await service.close()
+        clock = rig.clock
+        assert type(clock) is SystemClock
+        with actual_core(tmp_path, clock) as (settings, store, _core):
+            async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
+                service = NativePaperService(
+                    settings,
+                    store,
+                    public_source=source,
+                    public_parts=parts,
+                    wiring=wiring,
+                    keys=(service_cases.BTC,),
+                )
+                try:
+                    with _note_original_funding_pair_failure(), observe_original_setup_failure():
+                        assert type(await service.start()) is NativePaperRuntime
+                    yield service
+                finally:
+                    await service.close()
 
 
 async def _wait_subject_event[T](event: asyncio.Event, subject: asyncio.Task[T]) -> None:
@@ -108,7 +113,7 @@ async def _wait_subject_event[T](event: asyncio.Event, subject: asyncio.Task[T])
 @contextmanager
 def _count_original_reads(extra: tuple[CodeType, ...] = ()) -> Iterator[list[CodeType]]:
     codes = (
-        RiskCollector._capture_native_paper.__code__,
+        paper_inputs._RefreshingCollector._capture_native_paper.__code__,
         paper_inputs._NativePorts.refresh.__code__,
         *extra,
     )
@@ -151,9 +156,11 @@ def test_real_factory_reduction_captures_once_without_public_reads_or_financial_
             before = await paper.native_flat_history()
             with _count_original_reads() as rows:
                 packet = await preview.collect(_closing_intent(), snapshot.stamp)
-            assert rows == [RiskCollector._capture_native_paper.__code__]
+            assert rows == [paper_inputs._RefreshingCollector._capture_native_paper.__code__]
             assert packet.inputs.native_paper is not None
-            assert packet.limits is packet.policy is packet.stage_a is None
+            assert packet.limits is None
+            assert packet.policy is None
+            assert packet.stage_a is None
             assert preview._pending == {}
             assert preview.parts.quotes._cache == {}
             assert await paper.native_flat_history() == before
@@ -218,16 +225,19 @@ def test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close(
                 with (
                     _count_original_reads() as rows,
                     pytest.raises(
-                        CollectorUnavailable, match="PAPER_INPUTS_ORIGINAL_DEFINITION_REQUIRED"
+                        NativePaperServiceUnavailableError,
+                        match="PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED",
                     ),
                 ):
                     await preview.collect(on_book(entry_case(), RiskBook.PAPER)[0], snapshot.stamp)
                 assert calls == []
-                assert rows == [RiskCollector._capture_native_paper.__code__]
+                assert rows == [paper_inputs._RefreshingCollector._capture_native_paper.__code__]
                 with _count_original_reads() as reduction_rows:
                     reduced = await preview.collect(_closing_intent(), snapshot.stamp)
                 assert reduced.policy is None
-                assert reduction_rows == [RiskCollector._capture_native_paper.__code__]
+                assert reduction_rows == [
+                    paper_inputs._RefreshingCollector._capture_native_paper.__code__
+                ]
                 assert calls == []
             finally:
                 monkeypatch.setattr(paper_inputs._NativePorts, "refresh", original)
@@ -290,7 +300,7 @@ def test_factory_rejects_nonparts_before_reading_donated_attributes() -> None:
 def _collection_and_drain_entered() -> Iterator[tuple[asyncio.Event, asyncio.Event]]:
     events = (asyncio.Event(), asyncio.Event())
     codes = (
-        RiskCollector._capture_native_paper.__code__,
+        paper_inputs._RefreshingCollector._capture_native_paper.__code__,
         paper_inputs.NativePaperInputs.quiesce.__code__,
     )
     monitor = sys.monitoring
@@ -352,6 +362,8 @@ def test_real_factory_cancelled_observer_retains_collection_until_original_read_
                     )
                     await _wait_subject_event(collect_entered, collect)
                     assert preview._pending
+                    issued_pending = preview._pending
+                    object.__setattr__(preview, "_pending", {})
 
                     observing = asyncio.Event()
 
@@ -365,14 +377,16 @@ def test_real_factory_cancelled_observer_retains_collection_until_original_read_
                     with pytest.raises(asyncio.CancelledError):
                         await observer
                     assert not collect.done()
-                    assert preview._pending
+                    assert issued_pending
+                    assert preview._pending == {}
                     drain = asyncio.create_task(preview.quiesce())
                     await _wait_subject_event(drain_entered, drain)
                     assert not drain.done()
-                    assert preview._pending
+                    assert issued_pending
                 packet = await collect
                 await drain
                 assert packet.policy is None
+                assert issued_pending == {}
                 assert preview._pending == {}
 
     run_async(scenario())
@@ -412,5 +426,287 @@ def test_real_factory_censuses_every_book_key_before_any_public_refresh(
             ):
                 paper_inputs.construct_native_paper_inputs(nominated)
             assert calls == []
+
+    run_async(scenario())
+
+
+@pytest.mark.parametrize("target", ["_require", "classify_effect"])
+def test_real_factory_capture_return_reauthenticates_before_original_callbacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            repository = runtime.require_started_repository()
+            snapshot = repository.read(RiskBook.PAPER)
+            assert snapshot is not None
+            original = vars(risk_inputs)[target]
+            calls: list[object] = []
+            returned: list[object] = []
+
+            def donor(*args: object) -> None:
+                calls.extend(args)
+                raise AssertionError("a donated post-capture callback ran")
+
+            code = type(repository).capture_source_async.__code__
+            monitor = sys.monitoring
+            before = tuple(monitor.get_tool(index) for index in range(6))
+            tool = next(index for index, name in enumerate(before) if name is None)
+            monitor.use_tool_id(tool, "native-paper-factory-capture-return")
+
+            def completed(_code: CodeType, _offset: int, value: object) -> None:
+                returned.append(value)
+                monkeypatch.setattr(risk_inputs, target, donor)
+
+            previous = monitor.register_callback(tool, monitor.events.PY_RETURN, completed)
+            try:
+                monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+                with pytest.raises(
+                    NativePaperServiceUnavailableError,
+                    match="PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+                ):
+                    await preview.collect(_closing_intent(), snapshot.stamp)
+                assert len(returned) == 1
+                assert calls == []
+                assert preview._pending == {}
+                assert repository._works == {}
+            finally:
+                monitor.set_local_events(tool, code, 0)
+                monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+                monitor.free_tool_id(tool)
+                monkeypatch.setattr(risk_inputs, target, original)
+                assert tuple(monitor.get_tool(index) for index in range(6)) == before
+            assert (await preview.collect(_closing_intent(), snapshot.stamp)).policy is None
+
+    run_async(scenario())
+
+
+def test_real_factory_core_operation_alias_refuses_before_scope_or_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            original = paper_service._native_inputs_core_current
+            calls: list[object] = []
+
+            def donor(*args: object) -> None:
+                calls.extend(args)
+                raise AssertionError("a donated core operation ran")
+
+            try:
+                monkeypatch.setattr(paper_service, "_native_inputs_core_current", donor)
+                with (
+                    _count_original_reads() as rows,
+                    pytest.raises(NativePaperServiceUnavailableError),
+                ):
+                    await preview.collect(_closing_intent(), snapshot.stamp)
+                assert calls == []
+                assert rows == []
+                assert preview._pending == {}
+            finally:
+                monkeypatch.setattr(paper_service, "_native_inputs_core_current", original)
+            assert (await preview.collect(_closing_intent(), snapshot.stamp)).policy is None
+
+    run_async(scenario())
+
+
+def test_real_factory_rejects_replaced_parts_before_their_runtime_getter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            original = preview.parts
+            calls: list[str] = []
+
+            class Donor:
+                @property
+                def runtime(self) -> object:
+                    calls.append("runtime")
+                    raise AssertionError("an unissued parts getter ran")
+
+            try:
+                preview.parts = cast("paper_inputs.NativePaperInputParts", Donor())
+                with pytest.raises(
+                    NativePaperServiceUnavailableError, match="PAPER_INPUTS_ISSUED_PARTS_REQUIRED"
+                ):
+                    await preview.collect(_closing_intent(), snapshot.stamp)
+                assert calls == []
+                assert preview._pending == {}
+            finally:
+                preview.parts = original
+            assert (await preview.collect(_closing_intent(), snapshot.stamp)).policy is None
+
+    run_async(scenario())
+
+
+def test_real_factory_rejects_changed_owner_lookup_before_original_body_self_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            collect = preview.collect
+            calls: list[str] = []
+
+            def donor(owner: object, name: str) -> object:
+                calls.append(name)
+                return object.__getattribute__(owner, name)
+
+            try:
+                monkeypatch.setattr(paper_inputs.NativePaperInputs, "__getattribute__", donor)
+                with pytest.raises(
+                    NativePaperServiceUnavailableError,
+                    match="PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+                ):
+                    await collect(_closing_intent(), snapshot.stamp)
+                assert calls == []
+            finally:
+                monkeypatch.delattr(paper_inputs.NativePaperInputs, "__getattribute__")
+            assert (await preview.collect(_closing_intent(), snapshot.stamp)).policy is None
+
+    run_async(scenario())
+
+
+def test_real_factory_duplicate_construction_never_calls_donated_funding_constructor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview = service.preview_inputs
+            assert preview is not None
+            original = vars(paper_financial_source)["NativePaperFunding"]
+            assert original is NativePaperFunding
+            calls: list[object] = []
+
+            def donor(*args: object, **kwargs: object) -> object:
+                calls.extend((*args, kwargs))
+                raise AssertionError("a donated Funding constructor ran")
+
+            try:
+                monkeypatch.setattr(paper_financial_source, "NativePaperFunding", donor)
+                with pytest.raises(
+                    NativePaperServiceUnavailableError,
+                    match="PAPER_INPUTS_SERVICE_CONSTRUCTION_ONCE",
+                ):
+                    paper_service._native_inputs_construct(service, preview.parts)
+                assert calls == []
+            finally:
+                monkeypatch.setattr(paper_financial_source, "NativePaperFunding", original)
+            preview = service.preview_inputs
+            assert preview is not None
+            assert preview.ports.funding(service_cases.BTC) is not None
+
+    run_async(scenario())
+
+
+def test_real_factory_uses_original_source_funding_instead_of_donated_owner_map(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview = service.preview_inputs
+            assert preview is not None
+            calls: list[str] = []
+
+            class Donor:
+                def __getattr__(self, name: str) -> object:
+                    calls.append(name)
+                    raise AssertionError("a donated funding owner was consulted")
+
+            object.__setattr__(preview.ports, "funding_owners", {service_cases.BTC: Donor()})
+            sample = preview.ports.funding(service_cases.BTC)
+            assert sample is not None
+            assert sample.symbol == service_cases.BTC.symbol
+            assert calls == []
+            await preview.quiesce()
+            assert calls == []
+
+    run_async(scenario())
+
+
+def test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            operating = preview.collector._operating
+            assert type(operating) is paper_inputs._Operating
+            facts = operating.operating()
+            assert facts is not None
+            assert facts.db_ok is True
+            assert facts.audit_ok is True
+            assert facts.ai_available is facts.malformed_ai_response is None
+            store = runtime.require_configuration_store()
+            original = store._core
+            assert original is not None
+            donor_directory = tmp_path / "same-clock-other-core"
+            donor_directory.mkdir()
+            with actual_core(donor_directory, preview.parts.clock) as (_, _, other_core):
+                assert other_core is not original
+                try:
+                    store._core = other_core
+                    with pytest.raises(
+                        paper_financial_source.NativePaperFinancialUnavailableError,
+                        match="PAPER_FINANCIAL_ORIGINAL_CORE_LIFETIME_CHANGED",
+                    ):
+                        operating.operating()
+                finally:
+                    store._core = original
+            restored = operating.operating()
+            assert restored is not None
+            assert restored.db_ok is restored.audit_ok is True
+
+    run_async(scenario())
+
+
+def test_real_service_close_drains_issued_scope_after_preview_field_replacement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            issued_pending = preview._pending
+            with _collection_and_drain_entered() as (collect_entered, drain_entered):
+                async with _held_actual_paper_writer(runtime):
+                    collect = asyncio.create_task(
+                        preview.collect(_closing_intent(), snapshot.stamp)
+                    )
+                    await _wait_subject_event(collect_entered, collect)
+                    assert issued_pending
+                    object.__setattr__(preview, "_pending", {})
+                    service._preview_inputs = None
+                    closing = asyncio.create_task(service.close())
+                    await _wait_subject_event(drain_entered, closing)
+                    assert not closing.done()
+                    assert issued_pending
+                packet = await collect
+                await closing
+            assert packet.policy is None
+            assert issued_pending == {}
+            assert service._runtime is None
+            assert service._closed
 
     run_async(scenario())

@@ -1,0 +1,58 @@
+{
+  "schema": "ACTUAL_FAILED4_AST_V1",
+  "source_head": "cdae8ce6922270d5574cba0fad74aa0abee2676d",
+  "source_tree": "72d4eccb6f620494efead9e8d653fcf81939762c",
+  "actual_result_sha256": "126c97d2631d916b0fb5b7b8c6276732a494288adb9c4195f35d13245ae3799e",
+  "actual_log_sha256": "0e18939d21b63b06b8b80d025908573ede3c9429c81d9701458530af63c1c0dc",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin"
+  ],
+  "selector_entry_count": 4,
+  "literal_parametrize_request_count": 0,
+  "records": [
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "path": "tests/architecture/test_tripwires.py",
+      "source_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "function_line": 336,
+      "function_end_line": 346,
+      "literal_parametrize_names": [],
+      "reserved_request": false,
+      "scope": "actual failed test only; AST validation does not execute or collect pytest"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "path": "tests/architecture/test_tripwires.py",
+      "source_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "function_line": 1265,
+      "function_end_line": 1266,
+      "literal_parametrize_names": [],
+      "reserved_request": false,
+      "scope": "actual failed test only; AST validation does not execute or collect pytest"
+    },
+    {
+      "selector": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "path": "tests/architecture/test_venue_static.py",
+      "source_sha256": "6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584",
+      "function_line": 1092,
+      "function_end_line": 1093,
+      "literal_parametrize_names": [],
+      "reserved_request": false,
+      "scope": "actual failed test only; AST validation does not execute or collect pytest"
+    },
+    {
+      "selector": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+      "path": "tests/hardening/h3/test_tripwire_mutations.py",
+      "source_sha256": "30044d148f38d3eadd655006e2675efb83eaa8a164370878c51dccb4e4659aa2",
+      "function_line": 294,
+      "function_end_line": 306,
+      "literal_parametrize_names": [],
+      "reserved_request": false,
+      "scope": "actual failed test only; AST validation does not execute or collect pytest"
+    }
+  ],
+  "not_executed": true
+}

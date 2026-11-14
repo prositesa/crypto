@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-14T13:56:19.612197+00:00",
+  "status": "BEFORE_SOURCE_EDIT_HTTP4_OPEN2_REPAIR_SAME199",
+  "owner": "RootP6Codex01a1d35d-6f16 / originalauthor p6_http_source exclusive4+ownHF / win-naji",
+  "beforehead": "ac7619a878367215af3ac722bf002f80ee9f5ca0",
+  "source4_before": {
+    "src/trader_dash/app.py": "e14454cd17dab09f8108ddf9aaefdcd42ffb91f42685c938ef0abc837d38d62a",
+    "src/trader_dash/security.py": "299c7a1b733d3cdfc88cb078f24f3a5e23a52f891befb0c0deafa244305b6d0d",
+    "tests/unit/dash/test_http_static.py": "ea43bf58b2cd3d2d05789c0a92a311158e0bb59358a1e3753d7a44ecf68a700a",
+    "tests/architecture/test_tripwires.py": "a2c2a95bdbf65d9c9562e79f7688b6c9b0fe995320d943cc963afb4c1c26255a"
+  },
+  "source_checkpoint_sha256": "de67a9b027cb4e9e3a1fe8969825a5bf7b773fbf1a07a48d922e031db53b1776",
+  "review_sha256": "6979b349901faa70168bd27595a57af28ea375627396c2a1ffc50e5445bcc1ba",
+  "old_test_arch_C0_sha256": "37cf6d6657c4d833fa3b3c44f4c8b40d3940d5845d3cf3f119d889639d0f0683",
+  "findings": [
+    {
+      "id": "ARABIC_HTTP4_01_STATIC_SOURCE_HOLD_REDISPATCHES_CHANGED_HEADER_PRODUCER",
+      "priority": "HIGH",
+      "paths": [
+        "src/trader_dash/app.py"
+      ],
+      "source_refs": [
+        "app.py400-407 _static awaits actualbody before selectedassetlookup",
+        "app.py363-379 _static_check ->original_sources ->http_source_check detects changed retainedpolicy response_headers",
+        "app.py639-647 typedHOLD beforefirstresponse ->_HTTP_PUBLIC_REFUSED.original",
+        "app.py482-486 nonhealthpublic refusal calls _error",
+        "app.py667-679 _error calls current policy.response_headers despite that producer now revoked"
+      ],
+      "cause": "A source refusal in the new STATIC path doesnot select the retained safeAPI operands. Before firstresponse, _HTTP handles CustodyHeldError/PortalHTTPHeldError through original _public_refused; for anynonhealth path it calls _error, which dynamically invokes policy.response_headers. If this exact policycallback changed during actual bodyreceive suspension, the resumed sourceguard correctly rejects it and then the refusalhandler dispatches that changed callback. The unchangedRuntime safefallback cannot prevent a donor call already made inside theHTTP handler.",
+      "concrete_causal_path": "Use genuine currentRuntime/HTTP/custody/PortalAssets staticGET, originalhealthy first. Suspend actual receive for zero-body request before lookup; replace only retainedpolicy.response_headers binding or same-functionCode with recording donor, then resume originalemptybody. _static_select/_static_check reaches originalgrammar source check and typedHOLD; started isFalse. _public_refused enters _error and executes donor once, which mayreturn alteredCSP/cacheheaders. No arbitrarylibrary replacement/fakeowner/pairedflag or directDTO invocation required.",
+      "minimal_fix": "BeforefirstSTATIC response, source-HOLD/refusal must consume already retained original safeAPI header/body operands through an authenticated fixed sender, independent of the revoked headerproducer. Reuse current _SAFE_RESPONSE/retainedoperands rather than re-resolving live policy in this new fallback. Preserve originalprimary, status/securityevent and no secondstart after started; do not broaden publicroute/auth or suppress unknown failure. Root must explicitly map any necessary oldshared _public_refused companion under sameapp source ownership.",
+      "future_control": "Actual original ASGI/nativeDATAowner healthy ->bodywait exactpolicyalias/sameCode drift ->capture donor count, messages/headers/securityevents/nativeCoreIO/state/custody/task/FD effects BEFORE zeroForeign/refusal oracles and restoration. Require zero donor call and originalfixed API headers/no-store, no selectedasset or CoreIO. Restore exact source and healthy originalstatic; pair actualsendprimary+postchecksourcefailure and already-started path to preserve primary/no retransmit. All native role/default acceptance remains separate."
+    },
+    {
+      "id": "ARABIC_HTTP4_02_STATIC_HELD_ERROR_CONSTRUCTOR_RUNS_BEFORE_ITS_ORIGIN_CHECK",
+      "priority": "HIGH",
+      "paths": [
+        "src/trader_dash/security.py"
+      ],
+      "source_refs": [
+        "security.py428-429 constructs CustodyHeldError before staticguard authenticity check or _static_scope",
+        "security.py625-639 _static_scope onlylatercompares _HTTP_STATIC_ERRORS, and rejection constructs same liveCustodyHeldError",
+        "security.py814-825 selectederror origins retain classMRO/dict values; CustodyHeldError constructor is not preauthenticated here",
+        "fixed _device_files.py51 CustodyHeldError directlyinheritsRuntimeError, noownconstructor"
+      ],
+      "cause": "The new STATIC scope eagerly calls a selected exception class before checking its captured classorigin. Adding only an own __init__ to original CustodyHeldError leaves every PortalSecurity function/code/globalobject binding unchanged, so appsource declaration checks do not prevent entry. static() invokes the foreignconstructor at429 first; later _static_scope may notice the new classdict but its own refusal at639 invokes the same foreignconstructor again. Capturing theclassdict is insufficient if the selectedconstructor runs before authentication and isusedagain toreport its own drift.",
+      "concrete_causal_path": "After genuine original ASGI/runtime creation and healthy staticresponse, add only a recording own CustodyHeldError.__init__ on that existing originalclass (delegate nativeRuntimeError.__init__ if needed). Submit another exactvalid STATIC request. The original _admit with originalsecurity.static enters originalcontextmanager body andconstructs held_error beforeguard; donor executes even though noassetselection/CoreIO/admissionauthority changed. This is the explicitly consumed fixederror producer, not an allheap/library threat. Source-only call-order diagnosis; no execution/exploit is claimed.",
+      "minimal_fix": "Retain/authenticate this finite errorproduction boundary before the first constructorcall and use a genuine already retained typedHOLD when the errorclass itself is no longer authentic. Apply the same discipline to _static_scope refusal: detecting errorclassdrift must never instantiate the nowchangedclass. A bounded originalerror instance/callable captured under trusteddeclaringinitialization or equivalently precheckedoriginalnativeconstructor suffices; no genericheapguard/newAPI/grant or lateadoption.",
+      "future_control": "Genuine original ASGI nativeDATAowner healthy ->selected CustodyHeldError constructorclass drift beforeSTATICentry ->capture actualcallback count/response/events/state/CoreIO/tasks/FDs beforeoracles. Require zero foreignconstructor calls, fixed typedHOLD/safeheaders and cleanup, restore exact originalownnamespace absence then healthy. A duringawait variant should use the already retained originaltypederror andpreserve original primary. Never use ctypes/native slotreset/reload or claim a fakeREADY/native1002 result."
+    }
+  ],
+  "constraints": [
+    "Fixexact2 selectedboundaryfindings; no broaderfeature/API/Core/grant/helperframework expansion",
+    "STATIC prestartsourceHOLD mustchoose original fixedretained APIresponse operands withoutdispatching changedpolicy.response_headers callback; retain primary/no secondstart/normalCSPstatus/HEAD semantics andactualsameRuntime taskcleanup",
+    "AuthenticateactualCustodyHeldError definingconstructor/classorigin before anyconstruction; its own invalidity mustuse fixedheldtypedexception path withoutinvoking the changedclass. No latefirstconsumer donor adoption. Reuseactualdeclaringoriginalcapsules; if absent requestexactextra definingmodule companion BEFORE edit, do notmodifyheldmodules",
+    "Keepold _request/_send/_health/_health_send/_public_refused/_error/read/write bodies held where possible. Explicitly permit only minimumoriginalPortalSecurity.__init__ companion if a per-owner authenticatedheldexception is required; retain constructor signature, sourceguard beforefields/nativeeffects, no injectseam/healthflag. Record exactinverse and consumedorigin",
+    "AppendgenuineASGI originalbody-suspension->responseheaderdelegate drift and preentrystaticErrorconstructor mutation controls; captureactualforeigncalls/responseheaders/startedstate/primary/task-FDcleanup beforeoracles, strictownnamespace restoration andnewhealthy control. Do notrepeatknownCPythoninherited__new__pollution; isolateactualclassmutationinboundedchildifneeded; no Cslotrepair",
+    "Allold53payloads/IDs/decorators/oracles/timing/5slimits andoutsideclaimednecessarycompanions held. New ARCH finitepredicate companion ONLY if actualchanged staticguard shape needsit; allotherold174 helpers/grants/genericdecoratorrules held",
+    "Originalassets.py/static6/pyproject/Core/wire/domain/DeviceCustody/productionruntimewindows held. P5Dockerwindow returned; no authorDocker/import/productpytest/native/build; originalAST/Ruff/Mypy4 allowed",
+    "PreserveinitialCPde67/reviewOPEN2/oldstaticfailures andoldTESTARCHC0source53; source4newfreeze/allinverses/census/selectors/static+ABI/HFsamecommit/pushverify; newindependentdelta beforemerge. CurrentPG/runtime/native/default/full6OPEN"
+  ]
+}

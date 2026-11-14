@@ -1,0 +1,74 @@
+--- v1/RUN_MYPY3_R6_ROOT_ONLY.py
++++ short-v2/RUN_MYPY3_R6_ROOT_ONLY.py
+@@ -7,8 +7,8 @@
+ import time
+ import traceback
+ 
+-D = Path("C:/Users/NSDAA/CRYPTO/.cache/p5-factory-r5-type4/r6-failed3-v1")
+-MANIFEST_SHA = "0650f2eb9d788f4b854743238231b09ebb10114d7a6d922d6b30b23bb09c5250"
++D = Path("C:/Users/NSDAA/CRYPTO/.cache/p5-factory-r5-type4/r6-failed3-short-v2")
++MANIFEST_SHA = "2133fe52f88e401ade0b1da6e4a5d831c49389fa6ab40ce95da5909bf4ccd59f"
+ PROTECTED = "deploy/router/bootstrap.toml"
+ 
+ def digest(raw: bytes) -> str:
+@@ -43,27 +43,31 @@
+     base_rows = public_rows(Path(base["source"]), base["files"])
+     effective = dict(physical)
+     shadows = {}
++    original_deliveries = {}
+     for name, row in sorted(manifest["shadows"].items()):
+         assert name != PROTECTED
+         raw = xp(Path(row["delivery_path"])).read_bytes()
+         shadows[name] = {"sha256": digest(raw), "bytes": len(raw)}
+         effective[name] = shadows[name]
++        original = xp(Path(row["original_delivery_path"])).read_bytes()
++        original_deliveries[name] = {"sha256": digest(original), "bytes": len(original)}
+     tool_rows = {}
+     for path in sorted(tools["files"]):
+         raw = Path(path).read_bytes()
+         tool_rows[path] = {"sha256": digest(raw), "bytes": len(raw)}
+     metadata = {}
+-    for label, path in (("manifest", D / "R6_EFFECTIVE_INPUT_MANIFEST_2112.json"), ("base_manifest", Path(manifest["base_manifest_path"])), ("tool_manifest", Path(manifest["tool_manifest_path"])), ("R5_manifest", Path(manifest["R5_manifest_path"])), ("R5_result", Path(manifest["R5_actual_RED_result_path"])), ("R5_after", Path(manifest["R5_actual_after_path"])), ("R6_freeze", Path(manifest["R6_freeze_path"])), ("PG_result", Path(base["PG_result_path"])), ("PG_inputs", Path(base["PG_inputs_path"]))):
++    for label, path in (("manifest", D / "R6_EFFECTIVE_INPUT_MANIFEST_2112.json"), ("base_manifest", Path(manifest["base_manifest_path"])), ("tool_manifest", Path(manifest["tool_manifest_path"])), ("R5_manifest", Path(manifest["R5_manifest_path"])), ("R5_result", Path(manifest["R5_actual_RED_result_path"])), ("R5_after", Path(manifest["R5_actual_after_path"])), ("R6_freeze", Path(manifest["R6_freeze_path"])), ("prior_read_failure", Path(manifest["prior_read_failure_path"])), ("PG_result", Path(base["PG_result_path"])), ("PG_inputs", Path(base["PG_inputs_path"]))):
+         metadata[label] = digest(xp(path).read_bytes())
+-    return {"physical_R5_2112": physical, "effective_R6_2112": effective, "base_PGF2110": base_rows, "shadow3": shadows, "tools": tool_rows, "metadata": metadata, "runner_sha256": digest(Path(__file__).read_bytes())}
++    return {"physical_R5_2112": physical, "effective_R6_2112": effective, "base_PGF2110": base_rows, "shadow3": shadows, "original_long_delivery3": original_deliveries, "tools": tool_rows, "metadata": metadata, "runner_sha256": digest(Path(__file__).read_bytes())}
+ 
+ def expected(rows: dict[str, object], manifest: dict[str, object], base: dict[str, object], tools: dict[str, object]) -> bool:
+     return (rows["physical_R5_2112"] == manifest["physical_files"]
+         and rows["effective_R6_2112"] == manifest["effective_files"]
+         and rows["base_PGF2110"] == base["files"]
+         and rows["shadow3"] == {name: row["R6"] for name, row in manifest["shadows"].items()}
++        and rows["original_long_delivery3"] == {name: row["R6"] for name, row in manifest["shadows"].items()}
+         and rows["tools"] == tools["files"]
+-        and rows["metadata"] == {"manifest": MANIFEST_SHA, "base_manifest": manifest["base_manifest_sha256"], "tool_manifest": manifest["tool_manifest_sha256"], "R5_manifest": manifest["R5_manifest_sha256"], "R5_result": manifest["R5_actual_RED_result_sha256"], "R5_after": manifest["R5_actual_after_sha256"], "R6_freeze": manifest["R6_freeze_sha256"], "PG_result": base["PG_result_sha256"], "PG_inputs": base["PG_inputs_sha256"]})
++        and rows["metadata"] == {"manifest": MANIFEST_SHA, "base_manifest": manifest["base_manifest_sha256"], "tool_manifest": manifest["tool_manifest_sha256"], "R5_manifest": manifest["R5_manifest_sha256"], "R5_result": manifest["R5_actual_RED_result_sha256"], "R5_after": manifest["R5_actual_after_sha256"], "R6_freeze": manifest["R6_freeze_sha256"], "prior_read_failure": manifest["prior_read_failure_sha256"], "PG_result": base["PG_result_sha256"], "PG_inputs": base["PG_inputs_sha256"]})
+ 
+ def main() -> int:
+     if sys.argv[1:] != ["--root-execute"]:
+@@ -75,6 +79,7 @@
+     tools = pinned(Path(manifest["tool_manifest_path"]), manifest["tool_manifest_sha256"])
+     targets = ["src/trader/sys/service/paper_inputs.py", "src/trader/sys/service/paper_service.py", "tests/unit/service/test_native_paper_inputs.py"]
+     assert manifest["targets"] == targets and len(manifest["shadows"]) == 3
++    assert all(len(row["delivery_path"]) < 200 for row in manifest["shadows"].values())
+     assert manifest["counts"] == {"all_static": 2112, "python": 2101, "py_typed": 8, "deploy_python": 15, "locks": 2, "pyproject": 1}
+     assert len(base["markers"]) == 8 and len(base["deploy_python"]) == 15
+     before = capture(manifest, base, tools)
+@@ -88,7 +93,7 @@
+         row = manifest["shadows"][name]
+         argv.extend(("--shadow-file", row["physical_R5_path"], row["delivery_path"]))
+     argv.extend(str(snapshot / name) for name in targets)
+-    start = {"status": "RUNNING_R6_ACTUAL_FAILED3_STRICT_MYPY_ONLY", "argv": argv, "cwd": str(snapshot), "runner_sha256": before["runner_sha256"], "before_sha256": before_sha, "manifest_sha256": MANIFEST_SHA, "started_unix": started, "original_config_strict": True, "serviceTest23bc_not_retargeted": True, "runtime_acceptance": False}
++    start = {"status": "RUNNING_R6_FAILED3_SHORT_SHADOW_STRICT_MYPY_ONLY", "argv": argv, "cwd": str(snapshot), "runner_sha256": before["runner_sha256"], "before_sha256": before_sha, "manifest_sha256": MANIFEST_SHA, "started_unix": started, "original_config_strict": True, "serviceTest23bc_not_retargeted": True, "runtime_acceptance": False}
+     start_sha = save("MYPY3_START.json", start)
+     stdout_path, stderr_path = D / "MYPY3.stdout.txt", D / "MYPY3.stderr.txt"
+     with stdout_path.open("xb") as out, stderr_path.open("xb") as err:
+@@ -98,7 +103,7 @@
+     after = capture(manifest, base, tools)
+     after_sha = save("MYPY3_INPUTS_AFTER.json", after)
+     identity = before == after and expected(after, manifest, base, tools)
+-    result = {"status": "PASS" if code == 0 and identity else "RED" if identity else "UNQUALIFIED_IDENTITY_FAILURE", "process_exit": code, "all_input_identity": identity, "before_sha256": before_sha, "after_sha256": after_sha, "target_count": 3, "shadow_count": 3, "effective_static_input_count": 2112, "physical_snapshot2112_unchanged": True, "deploy_python_count": 15, "marker_count": 8, "pyproject_sha256": manifest["pyproject_sha256"], "tool_manifest_sha256": manifest["tool_manifest_sha256"], "R6_freeze_sha256": manifest["R6_freeze_sha256"], "runner_sha256": start["runner_sha256"], "stdout_sha256": digest(stdout_path.read_bytes()), "stderr_sha256": digest(stderr_path.read_bytes()), "stdout_bytes": stdout_path.stat().st_size, "stderr_bytes": stderr_path.stat().st_size, "elapsed_seconds": round(time.time()-started, 3), "full_stdout_retained": str(stdout_path), "full_stderr_retained": str(stderr_path), "prior_R5_RED35_preserved": True, "serviceTest23bc_no_error_scope_reused": True, "runtime_acceptance": False, "independent_source_review": "OPEN", "phase5_closed": False}
++    result = {"status": "PASS" if code == 0 and identity else "RED" if identity else "UNQUALIFIED_IDENTITY_FAILURE", "process_exit": code, "all_input_identity": identity, "before_sha256": before_sha, "after_sha256": after_sha, "target_count": 3, "shadow_count": 3, "effective_static_input_count": 2112, "physical_snapshot2112_unchanged": True, "deploy_python_count": 15, "marker_count": 8, "pyproject_sha256": manifest["pyproject_sha256"], "tool_manifest_sha256": manifest["tool_manifest_sha256"], "R6_freeze_sha256": manifest["R6_freeze_sha256"], "runner_sha256": start["runner_sha256"], "stdout_sha256": digest(stdout_path.read_bytes()), "stderr_sha256": digest(stderr_path.read_bytes()), "stdout_bytes": stdout_path.stat().st_size, "stderr_bytes": stderr_path.stat().st_size, "elapsed_seconds": round(time.time()-started, 3), "full_stdout_retained": str(stdout_path), "full_stderr_retained": str(stderr_path), "prior_R5_RED35_preserved": True, "prior_exit2_long_shadow_read_failure_preserved": True, "prior_read_failure_sha256": manifest["prior_read_failure_sha256"], "original_long_and_short_shadow_identity": True, "serviceTest23bc_no_error_scope_reused": True, "runtime_acceptance": False, "independent_source_review": "OPEN", "phase5_closed": False}
+     result_sha = save("MYPY3_RESULT.json", result)
+     print(json.dumps({"status": result["status"], "process_exit": code, "result_sha256": result_sha, "stdout": str(stdout_path), "stderr": str(stderr_path)}), flush=True)
+     return 0 if code == 0 and identity else 1

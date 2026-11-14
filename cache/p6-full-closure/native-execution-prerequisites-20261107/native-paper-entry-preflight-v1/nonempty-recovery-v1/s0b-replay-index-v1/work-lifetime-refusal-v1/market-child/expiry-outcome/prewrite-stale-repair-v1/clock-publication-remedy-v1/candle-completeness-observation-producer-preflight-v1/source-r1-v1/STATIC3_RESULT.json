@@ -1,0 +1,153 @@
+{
+  "scope": "Configured full Ruff/format exact4 only; earlier STATIC1/2 preserved",
+  "rows": [
+    {
+      "source": "src/trader/marketdata/candle_store.py",
+      "mode": "check",
+      "exit": 1,
+      "source_sha256": "7e1682fb6d74578a6d7b980ff48ef022482bab20bd8be5e319c67d55d41a4318",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "stdout": "get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n    --> src\\trader\\marketdata\\candle_store.py:1503:13\n     |\n1502 | def _series_builtins(function: FunctionType) -> dict[str, Any]:\n1503 |     value = getattr(function, \"__builtins__\")\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1504 |     if type(value) is not dict:\n1505 |         raise TypeError(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n     |\nhelp: Replace `getattr` with attribute access\n     |\n1502 | def _series_builtins(function: FunctionType) -> dict[str, Any]:\n     -     value = getattr(function, \"__builtins__\")\n1503 +     value = function.__builtins__\n1504 |     if type(value) is not dict:\n     |\n\nglobal-statement: Using the global statement to update `_SERIES_OBSERVATION_SEAL` is discouraged\n    --> src\\trader\\marketdata\\candle_store.py:1853:12\n     |\n1851 |         observation_sealed = True\n1852 |\n1853 |     global _SERIES_OBSERVATION_SEAL\n     |            ^^^^^^^^^^^^^^^^^^^^^^^^\n1854 |     _SERIES_OBSERVATION_SEAL = seal_observation_methods\n1855 |     observation_data = tuple(\n     |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/marketdata/candle_store.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "7e1682fb6d74578a6d7b980ff48ef022482bab20bd8be5e319c67d55d41a4318",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "mode": "check",
+      "exit": 1,
+      "source_sha256": "b2de1201092518d51c9abda5fb49742c71e87cff31fb4510783b4cef4b80a3b2",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "stdout": "camelcase-imported-as-constant: Camelcase `InvalidCommit` imported as constant `_CANDLE_CLOCK_REFUSAL`\n   --> src\\trader\\admin\\ctl\\market_source.py:114:5\n    |\n112 | )\n113 | from trader.risk.memory_store import (\n114 |     InvalidCommit as _CANDLE_CLOCK_REFUSAL,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n115 | )\n116 | from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository, _Root\n    |\n\nlowercase-imported-as-non-lowercase: Lowercase `_require_owned_clock_controller` imported as non-lowercase `_CANDLE_CLOCK_CONTROLLER_ORIGINAL`\n   --> src\\trader\\admin\\ctl\\market_source.py:118:5\n    |\n116 | from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository, _Root\n117 | from trader.risk.memory_store import (\n118 |     _require_owned_clock_controller as _CANDLE_CLOCK_CONTROLLER_ORIGINAL,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n119 | )\n120 | from trader.risk.native_paper import NativePaperRiskRepository\n    |\n\nline-too-long: Line too long (118 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3472:101\n     |\n3470 |                 (function.__kwdefaults__ or {}).get(key) is not original for key, original in items\n3471 |             )\n3472 |             for name, function, code, home, closure, contents, defaults, keywords, items in candle_observation_helpers\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^\n3473 |         ):\n3474 |             raise ValueError(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n     |\n\nFound 3 errors.\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "b2de1201092518d51c9abda5fb49742c71e87cff31fb4510783b4cef4b80a3b2",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/marketdata/test_candle_store_stream.py",
+      "mode": "check",
+      "exit": 1,
+      "source_sha256": "764a546444ffe63796a4ec2b6dbff16ec1b6470ccd08fd23d6b85f8622a4abf1",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+        "-"
+      ],
+      "stdout": "pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n   --> tests\\unit\\marketdata\\test_candle_store_stream.py:588:9\n    |\n586 |       with monkeypatch.context() as patch:\n587 |           patch.setattr(ClockBracketRead, \"__getattribute__\", donor)\n588 | /         with pytest.raises(ValueError, match=\"PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED\"):\n589 | |             if operation == \"read\":\n590 | |                 rig.store.series_observation(SYMBOL, Timeframe.M1)\n591 | |             else:\n592 | |                 rig.store.on_kline(stream_event(Q + 3 * MINUTE), receipt)\n    | |_________________________________________________________________________^\n593 |       if operation == \"read\":\n594 |           assert rig.store.series_observation(SYMBOL, Timeframe.M1) is original\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/marketdata/test_candle_store_stream.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "764a546444ffe63796a4ec2b6dbff16ec1b6470ccd08fd23d6b85f8622a4abf1",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "mode": "check",
+      "exit": 0,
+      "source_sha256": "96e1dc5d439401cf1d2628f65387ae947358e96e1aef8be5cb6ac134174be310",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "mode": "format",
+      "exit": 0,
+      "source_sha256": "96e1dc5d439401cf1d2628f65387ae947358e96e1aef8be5cb6ac134174be310",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

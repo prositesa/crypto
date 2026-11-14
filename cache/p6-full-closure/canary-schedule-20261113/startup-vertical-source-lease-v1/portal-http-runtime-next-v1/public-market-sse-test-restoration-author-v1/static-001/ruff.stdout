@@ -1,0 +1,21 @@
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\dash\test_core_market.py:601:5
+    |
+599 |     ],
+600 | )
+601 | def test_changed_real_update_frames_refuse_and_close_before_healthy_restoration(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+602 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, attack: str
+603 | ) -> None:
+    |
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\dash\test_core_market.py:985:5
+    |
+985 | def test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+986 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+987 | ) -> None:
+    |
+
+Found 2 errors.

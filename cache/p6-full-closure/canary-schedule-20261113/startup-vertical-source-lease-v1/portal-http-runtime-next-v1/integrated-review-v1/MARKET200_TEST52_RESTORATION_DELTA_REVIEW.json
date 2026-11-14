@@ -1,0 +1,270 @@
+{
+  "at": "2026-11-14T13:25:43.089606+00:00",
+  "reviewer": "/root/p6_transport_continuation original nonauthor reviewer of122dc; no SSEsource/test authorship",
+  "status": "CLOSED1_OPEN0_DELTA_SOURCE_ONLY",
+  "findings": [],
+  "disposition": {
+    "id": "MARKET200_TEST01_INHERITED_INSTANCE_METHOD_UNDO_LEAVES_OWN_ALIAS",
+    "previous_review_sha256": "122dc41fe147bc6a5e073e00789ea51b491fa63be125d566f89e87d10ebbb688",
+    "previous_status": "OPEN1_TEST_RESTORATION_SOURCE_ONLY",
+    "current": "CLOSED_SOURCE_ONLY",
+    "reason": "All six original _send instance hooks and one wait_closed hook now modify the original own namespace via original MonkeyPatch.setitem. Beforeabsence + same namespace identity and afterabsence witnesses establish exact original method lookup after context exit, with all original callbacks, DATAframes, errors, deadlines, cleanupdebt and oracles held."
+  },
+  "scope": {
+    "only": "Exact seveninstancehooks+namespace witnesses/restoration delta vsimmutable21eff; original whole52review remains reusable within its original boundary.",
+    "excluded": "No production6 re-review, architecture2 admission, new source/gates/static reruns, imports/test/DB/runtime/Docker/Git/HF/source edits; only this requested evidenceJSON written.",
+    "provided_frozen_identity": {
+      "head": "726d8618d1a31d5a2bf252a9e76de4cee048a3e4",
+      "tree": "24181657c0b482395c8de0d5cd518df3a571eb2d",
+      "tracked_count": 2545,
+      "origin": "Root published source assignment, not freshly queried Git/native identity."
+    }
+  },
+  "inputs": {
+    "checkpoint": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-test-restoration-author-v1\\checkpoint-004-final-source1\\CHECKPOINT.json",
+      "sha256": "9628fe70047ffee546f54cd9bc0c1f371a91f178c932021427454f85a48646f9"
+    },
+    "test": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-test-restoration-author-v1\\checkpoint-004-final-source1\\tests\\unit\\dash\\test_core_market.py",
+      "sha256": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4"
+    },
+    "before_test_sha256": "21eff551faeb1a8074d4865b0c3bfba39e8f01b7c669e6ae0c4fa329290165c8",
+    "source_proof_sha256": "6d5523da6cf3dec7a929cd884a04c5e40bc1c1d298cd8898aa6e3bff571d0989",
+    "source_edit_proof_sha256": "0ead37f377aa0eecedee069f48fe527db270e022b2d899205154cb29563b1204",
+    "static_source_only_sha256": "402e30ec250151443370f03beea0290cfc3347c8e54bcbe81395c35e808f550d",
+    "Rootclaim_sha256": "8849123bf038bbf7c925d55385f3d5d20b5a6c90c42408c6856c45dbab8b5eca",
+    "old_whole52_review": "122dc41fe147bc6a5e073e00789ea51b491fa63be125d566f89e87d10ebbb688"
+  },
+  "independent_proofs": {
+    "wholemodule_byte_inverse_only_seven_functionsegments": true,
+    "per_function_reverse_exact_declared_literal_edits": true,
+    "all_other_definitions_AST_exact": [
+      "_role_rows",
+      "_role_guard",
+      "_role_companion",
+      "_subscriptions",
+      "_idle_suspension",
+      "_waiting_next",
+      "_market_case",
+      "_effects",
+      "_descriptors",
+      "_closed",
+      "_retired_service_clients",
+      "_healthy",
+      "test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+      "test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open",
+      "test_unrelated_business_source_refusal_cannot_skip_original_native_retirement",
+      "_cleanup_check_donor",
+      "test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires",
+      "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+      "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+      "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+      "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+      "_foreign_message",
+      "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+      "test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+      "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable"
+    ],
+    "all_decorator_ID_payload_AST_exact": true,
+    "imports_and_module_nonfunction_statements_held_by_wholebyte_inverse": true,
+    "functions": 18,
+    "literal_cases": 52,
+    "changed_functions": 7,
+    "changed_cases": 19,
+    "held_functions": 11,
+    "held_cases": 33,
+    "reserved_request_absent": true,
+    "hooks": [
+      {
+        "function": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+        "line": 643,
+        "key": "_send",
+        "namespace": "Name(id='service_namespace', ctx=Load())"
+      },
+      {
+        "function": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+        "line": 681,
+        "key": "_send",
+        "namespace": "Name(id='service_namespace', ctx=Load())"
+      },
+      {
+        "function": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+        "line": 844,
+        "key": "_send",
+        "namespace": "Name(id='service_namespace', ctx=Load())"
+      },
+      {
+        "function": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+        "line": 877,
+        "key": "_send",
+        "namespace": "Name(id='service_namespace', ctx=Load())"
+      },
+      {
+        "function": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+        "line": 958,
+        "key": "_send",
+        "namespace": "Name(id='service_namespace', ctx=Load())"
+      },
+      {
+        "function": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+        "line": 1010,
+        "key": "wait_closed",
+        "namespace": "Name(id='writer_namespace', ctx=Load())"
+      },
+      {
+        "function": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+        "line": 1073,
+        "key": "_send",
+        "namespace": "Name(id='service_namespace', ctx=Load())"
+      }
+    ],
+    "census": [
+      {
+        "function": "test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+        "literal_cases": 1,
+        "changed": false,
+        "line": 256
+      },
+      {
+        "function": "test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open",
+        "literal_cases": 5,
+        "changed": false,
+        "line": 301
+      },
+      {
+        "function": "test_unrelated_business_source_refusal_cannot_skip_original_native_retirement",
+        "literal_cases": 4,
+        "changed": false,
+        "line": 354
+      },
+      {
+        "function": "test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires",
+        "literal_cases": 2,
+        "changed": false,
+        "line": 416
+      },
+      {
+        "function": "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+        "literal_cases": 9,
+        "changed": false,
+        "line": 484
+      },
+      {
+        "function": "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+        "literal_cases": 1,
+        "changed": false,
+        "line": 506
+      },
+      {
+        "function": "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+        "literal_cases": 3,
+        "changed": false,
+        "line": 525
+      },
+      {
+        "function": "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+        "literal_cases": 1,
+        "changed": false,
+        "line": 564
+      },
+      {
+        "function": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+        "literal_cases": 8,
+        "changed": true,
+        "line": 601
+      },
+      {
+        "function": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+        "literal_cases": 1,
+        "changed": true,
+        "line": 661
+      },
+      {
+        "function": "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+        "literal_cases": 3,
+        "changed": false,
+        "line": 718
+      },
+      {
+        "function": "test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+        "literal_cases": 3,
+        "changed": false,
+        "line": 756
+      },
+      {
+        "function": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+        "literal_cases": 5,
+        "changed": true,
+        "line": 805
+      },
+      {
+        "function": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+        "literal_cases": 1,
+        "changed": true,
+        "line": 858
+      },
+      {
+        "function": "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+        "literal_cases": 1,
+        "changed": false,
+        "line": 904
+      },
+      {
+        "function": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+        "literal_cases": 1,
+        "changed": true,
+        "line": 936
+      },
+      {
+        "function": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+        "literal_cases": 1,
+        "changed": true,
+        "line": 980
+      },
+      {
+        "function": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+        "literal_cases": 2,
+        "changed": true,
+        "line": 1045
+      }
+    ]
+  },
+  "causal_assessment": {
+    "evaluation_order": "Plaintuple RHS evaluates original bound service._send/writer.wait_closed first, then vars of the same actualowner, before tupletarget assignment ormutation. It adds no await/callback/authorityreseal. Beforeabsence assertion cannot itself insert a key.",
+    "namespace_cleanup": "Setitem records the original missingkey and contextundo removes it. Same-dict identity and noownkey are asserted outside mutationcontext, before actualhealthy read or retaineddebt close as applicable; no staleboundmethod remains.",
+    "writer_not_none": "Original writer is captured from genuine channel inside original asynccontext and retains the existing nonNone oracle. Captured dict stored in nonlocal slot; aftercontext vars(writer)iswriter_namespace means it is actual originaldict, so following noownwait_closed check observes that same dict. No defaultvalue or copiednamespace adoption.",
+    "cleanup_debt": "Existing original_wait call precedes injectedsecondary, exactprimary/cause and once-onlyattempts, physicalsocket/directory/FD assertions and failed originalcleanupTask/parentpointer checks are unchanged. Namespace restoration occurs before extra.close but doesnoterase debt orresubmitcleanup; same secondary muststillescape, with attempts unchanged.",
+    "normal_paths_and_parameters": "Six original native real-Core reply callbacks, allframe/error payloads, cases, delay/5spartial bounds, genuineHub order, ACK/drop256/sequence/counter/nativepeerDATA inputs unchanged. Other11fn33 and allhelpers/imports exact, so oldwhole52 source review is reused rather than repeated.",
+    "runtime_limit": "All52UNRUN on this correctedsource; sourceclosure doesnotprove physicalrole1001/1002, production/default/HTTP/SSE/fullL12 or whole6 acceptance."
+  },
+  "physical_before": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "physical_after": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "37d2ea413484604c80e83dc768b40ca566e4e5f4fd5c4bdc27111f8a532b05b4",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "source7_and_Rootarch2_held": true,
+  "preparation_refusal": "Initial exact name SOURCE_PROOF.json was absent; listed checkpointnames then read actual SOURCE_PROOF_FINAL.json matching suppliedSHA. No directory treated empty/no source, import or dependent execution effects.",
+  "remaining_debts": [
+    "Root exact original rawscanner/fourthpurpose architecture/currentpreGate",
+    "Meaningful currentLinux qualification of52; no priorruntime transferred",
+    "Native role/default/cohort, pairedHTTPSTREAM/revocation/fullL12, gates/merge/release/full6 OPEN"
+  ]
+}

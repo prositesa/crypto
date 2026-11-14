@@ -1,0 +1,42 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\app.py:64:9
+    |
+63  |     {
+    -         '/',
+    -         '/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css',
+    -         '/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js',
+    -         '/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2',
+    -         '/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt',
+    -         '/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json',
+64  +         "/",
+65  +         "/static/app.d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da.css",
+66  +         "/static/app.ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642.js",
+67  +         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+68  +         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+69  +         "/static/PROVENANCE.2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776.json",
+70  |     }
+--------------------------------------------------------------------------------
+608 |             )
+    -         except (PortalHTTPHeldError, PortalAssetsHeldError, CustodyHeldError, PortalCoreRefusedError):
+609 +         except (
+610 +             PortalHTTPHeldError,
+611 +             PortalAssetsHeldError,
+612 +             CustodyHeldError,
+613 +             PortalCoreRefusedError,
+614 +         ):
+615 |             if started:
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_dash\security.py:626:20
+    |
+625 |             len(actual_mro) != len(original_mro)
+    -             or any(actual is not original for actual, original in zip(actual_mro, original_mro, strict=True))
+626 +             or any(
+627 +                 actual is not original
+628 +                 for actual, original in zip(actual_mro, original_mro, strict=True)
+629 +             )
+630 |             or len(namespace) != len(bindings)
+    |
+
+2 files would be reformatted

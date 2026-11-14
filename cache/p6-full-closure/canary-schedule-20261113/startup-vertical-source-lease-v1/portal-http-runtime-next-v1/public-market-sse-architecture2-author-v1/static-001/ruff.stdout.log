@@ -1,0 +1,57 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:5906:13
+     |
+5904 |               "endpoint = _market_endpoint(self)",
+5905 |               "_MARKET_ENDPOINT_FUNCTIONS[0](endpoint)",
+5906 | /             "reader, writer = await asyncio.open_unix_connection("
+5907 | |             "self._path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)",
+     | |________________________________________________________________________^
+5908 |               'storage["_reader"], storage["_writer"] = reader, writer',
+5909 |               "sources()",
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6022:13
+     |
+6020 |               "check()",
+6021 |               "counts = (update.dropped, update.conflated, update.rejected)",
+6022 | /             "_require(condition=update.sequence == self._sequence + 1 and all("
+6023 | |             "current >= old for current, old in zip(counts, self._loss, strict=True)))",
+     | |_______________________________________________________________________________________^
+6024 |               "self._sequence, self._loss = update.sequence, counts",
+6025 |           ),
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6108:13
+     |
+6106 |               "check()",
+6107 |               "close, code, namespace, closure, contents = self._closer_origin",
+6108 | /             "valid = (self._closer is close and close.__code__ is code "
+6109 | |             "and close.__globals__ is namespace and close.__closure__ is closure "
+6110 | |             "and all(cell.cell_contents is value "
+6111 | |             "for cell, value in zip(closure or (), contents, strict=True)))",
+     | |____________________________________________________________________________^
+6112 |           ),
+6113 |       )
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_tripwires.py:6194:101
+     |
+6192 |             "_frame_read",
+6193 |             "        first = await reader.read(1)",
+6194 |             "        async with asyncio.timeout(_TIMEOUT_S):\n            first = await reader.read(1)",
+     |                                                                                                     ^^^^
+6195 |         ),
+6196 |         (
+     |
+
+Found 4 errors.
+No fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,74 @@
+assignment-in-assert: Avoid assignment expressions in `assert` statements
+   --> tests\unit\dash\test_core_market.py:611:36
+    |
+609 |             before = _effects(value)
+610 |             original_send = value.service._send
+611 |             assert "_send" not in (service_namespace := vars(value.service))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+612 |
+613 |             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
+    |
+
+assignment-in-assert: Avoid assignment expressions in `assert` statements
+   --> tests\unit\dash\test_core_market.py:671:36
+    |
+669 |             before = _effects(value)
+670 |             original_send = value.service._send
+671 |             assert "_send" not in (service_namespace := vars(value.service))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+672 |             entered, release = asyncio.Event(), asyncio.Event()
+    |
+
+assignment-in-assert: Avoid assignment expressions in `assert` statements
+   --> tests\unit\dash\test_core_market.py:814:36
+    |
+812 |             await _healthy(value, rig)
+813 |             original_send = value.service._send
+814 |             assert "_send" not in (service_namespace := vars(value.service))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+815 |
+816 |             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
+    |
+
+assignment-in-assert: Avoid assignment expressions in `assert` statements
+   --> tests\unit\dash\test_core_market.py:867:36
+    |
+865 |             await _healthy(value, rig)
+866 |             original_send = value.service._send
+867 |             assert "_send" not in (service_namespace := vars(value.service))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+868 |             entered, release = asyncio.Event(), asyncio.Event()
+    |
+
+assignment-in-assert: Avoid assignment expressions in `assert` statements
+   --> tests\unit\dash\test_core_market.py:945:36
+    |
+943 |             await _healthy(value, rig)
+944 |             original_send = value.service._send
+945 |             assert "_send" not in (service_namespace := vars(value.service))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+946 |             entered, release = asyncio.Event(), asyncio.Event()
+    |
+
+assignment-in-assert: Avoid assignment expressions in `assert` statements
+    --> tests\unit\dash\test_core_market.py:1003:50
+     |
+1001 |                     assert writer is not None
+1002 |                     original_wait = writer.wait_closed
+1003 |                     assert "wait_closed" not in (writer_namespace := vars(writer))
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1004 |
+1005 |                     async def fail_after_actual_close() -> None:
+     |
+
+assignment-in-assert: Avoid assignment expressions in `assert` statements
+    --> tests\unit\dash\test_core_market.py:1054:36
+     |
+1052 |             await _healthy(value, rig)
+1053 |             original_send = value.service._send
+1054 |             assert "_send" not in (service_namespace := vars(value.service))
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1055 |             seen = 0
+     |
+
+Found 7 errors.

@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-14T14:14:10.979581+00:00",
+  "disposition": "Frozen e03b remains cache-only UNQUALIFIED; author repairs after integrated factory review. Unknown imported production tails and five actual mutable tables remain RED; no actual87 finding removed or pass claimed.",
+  "findings": [
+    {
+      "cause": "Unknown If.test executes before branch; Try body executes before except/finally. New proof passes precondition/preTry facts into branches and may suppress a nested Raise after arbitrary eager effects.",
+      "id": "HYG-R1",
+      "minimal_control": "owned function; unknown probe in If.test; nested owned metadata predicate then builtin Raise. Target that exact Raise, not an unrelated finding.",
+      "scope": "_statement_findings facts propagation"
+    },
+    {
+      "cause": "_ModuleBindings ignores ExceptHandler.name and other string binders; exception alias RuntimeError may be a caller callable, while new guard treats it as the unshadowed native exception constructor.",
+      "id": "HYG-R2",
+      "minimal_control": "two owned functions, unknown RHS in try, except BaseException as RuntimeError, owned is-not predicate then raise RuntimeError. Also MATCH/capture and finally contexts."
+    }
+  ],
+  "phase5": "OPEN",
+  "reviewer": "RootCodex01a1d35d",
+  "source_freeze_sha256": "e03b47e1eca14dd75387a4f516f9ddf6d90ced95a34db62a9173558ccded676b",
+  "status": "OPEN2_SOURCE_ONLY_NO_CHECKER_OR_TEST_EXECUTION"
+}

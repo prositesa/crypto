@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-14T13:14:14.296887+00:00",
+  "status": "SOURCE_ONLY_INITIAL_STATIC",
+  "paths": {
+    "src/trader_dash/app.py": "e0d4ccced42699a5b00510d8cef6a2b32df2f6ae05ef07ee536c67bc987e652d",
+    "src/trader_dash/security.py": "6820a10ee23840951b6aee9fdb44afd41f8d41e3dd1ed510554e87c4765d16d7"
+  },
+  "results": [
+    {
+      "tool": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py"
+      ],
+      "exit": 1,
+      "stdout": "bb77e521fadf8e3b2538a61f6365318f9a5651d40d09e95867043d92769ce656",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tool": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py"
+      ],
+      "exit": 1,
+      "stdout": "ecdf239a75b7b74719ec306ae9f1fbfe1702dd0664fe423de08023c2c411fbcc",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "tool": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py"
+      ],
+      "exit": 0,
+      "stdout": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime": "UNRUN"
+}

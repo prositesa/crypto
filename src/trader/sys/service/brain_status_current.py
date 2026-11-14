@@ -312,10 +312,14 @@ class CoreStatusCurrentProducer:
         )
 
     def _observe_version(
-        self, session: Session, history: NativeHistory, transition: VersionTransitionData,
+        self,
+        session: Session,
+        history: NativeHistory,
+        transition: VersionTransitionData,
     ) -> VersionStatusSeed:
         if (
-            type(history) is not NativeHistory or type(transition) is not VersionTransitionData
+            type(history) is not NativeHistory
+            or type(transition) is not VersionTransitionData
             or history.runtime is not self._runtime
             or NativeHistory.source_transition(history, session.provider_id) != transition
         ):
@@ -326,12 +330,20 @@ class CoreStatusCurrentProducer:
         if NativeHistory.source_transition(history, session.provider_id) != transition:
             raise StatusCurrentUnavailableError
         return VersionStatusSeed(
-            original.session, replace(original.operation, purpose="VERIFIED_VERSION"),
-            original.release, original.observed_data, original.measured_mono_ns, history, transition,
+            original.session,
+            replace(original.operation, purpose="VERIFIED_VERSION"),
+            original.release,
+            original.observed_data,
+            original.measured_mono_ns,
+            history,
+            transition,
         )
 
     def prepare_version(
-        self, session: Session, history: NativeHistory, transition: VersionTransitionData,
+        self,
+        session: Session,
+        history: NativeHistory,
+        transition: VersionTransitionData,
     ) -> VersionStatusSeed:
         if NativeHistory.transition(history, session.provider_id) != transition:
             raise StatusCurrentUnavailableError
@@ -351,8 +363,11 @@ class CoreStatusCurrentProducer:
     def _check_version_intent(self, session: Session, intent: CurrentStatusIntent) -> None:
         row = self._startup_bound.get(intent.operation_id)
         if (
-            row is None or type(row.seed) is not VersionStatusSeed or row.completed
-            or row.intent is not intent or row.seed.session is not session
+            row is None
+            or type(row.seed) is not VersionStatusSeed
+            or row.completed
+            or row.intent is not intent
+            or row.seed.session is not session
             or self._observe_version(session, row.seed.history, row.seed.transition) != row.seed
         ):
             raise StatusCurrentUnavailableError
@@ -485,6 +500,7 @@ class CoreStatusCurrentProducer:
             or row.seed.session is not session
         ):
             raise StatusCurrentUnavailableError
+        current: StartupStatusSeed
         if type(row.seed) is VersionStatusSeed:
             NativeHistory.check_operation(row.seed.history, intent)
             current = self._observe_version(session, row.seed.history, row.seed.transition)

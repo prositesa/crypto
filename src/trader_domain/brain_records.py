@@ -83,8 +83,8 @@ from pydantic import (
 from trader_domain.brain_calibration import CalibrationSnapshot
 from trader_domain.brain_catalog import (
     API_KEY_PROVIDERS,
-    UID_OF,
     PLANS_OF,
+    UID_OF,
     ProviderId,
     Role,
     TermsStatus,
@@ -107,8 +107,8 @@ from trader_domain.brain_ids import (
     MAX_INT64,
     SHA256_PATTERN,
     AccountId,
-    CycleId,
     CurrentStatusOperationData,
+    CycleId,
     DecisionId,
     EpisodeId,
     LabelId,
@@ -803,18 +803,45 @@ class InstallationSourceData:
 
 _INSTALLATION_SOURCE_MAX_BYTES: Final = 65536
 _INSTALLATION_ROW_MAX_BYTES: Final = 4096
-_INSTALLATION_PROJECTION_FIELDS: Final = frozenset({
-    "format", "boot_id", "time_namespace", "published_mono_ns",
-    "observation_max_age_ms", "release", "observations",
-})
-_INSTALLATION_RELEASE_FIELDS: Final = frozenset({
-    "sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256",
-})
-_INSTALLATION_OBSERVATION_FIELDS: Final = frozenset({
-    "format", "provider_id", "runner_uid", "cli_uid", "sv", "seq",
-    "bundle_sha256", "table_sha256", "receipt_sha256", "tree_pin_sha256",
-    "tree_sha256", "cli_version", "stdout_sha256", "stderr_sha256", "measured_mono_ns",
-})
+_INSTALLATION_PROJECTION_FIELDS: Final = frozenset(
+    {
+        "format",
+        "boot_id",
+        "time_namespace",
+        "published_mono_ns",
+        "observation_max_age_ms",
+        "release",
+        "observations",
+    }
+)
+_INSTALLATION_RELEASE_FIELDS: Final = frozenset(
+    {
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+    }
+)
+_INSTALLATION_OBSERVATION_FIELDS: Final = frozenset(
+    {
+        "format",
+        "provider_id",
+        "runner_uid",
+        "cli_uid",
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+        "tree_pin_sha256",
+        "tree_sha256",
+        "cli_version",
+        "stdout_sha256",
+        "stderr_sha256",
+        "measured_mono_ns",
+    }
+)
 
 
 def _installation_object(value: object, fields: frozenset[str]) -> dict[str, object]:
@@ -851,7 +878,8 @@ def _installation_row(value: object, release: dict[str, object]) -> dict[str, ob
     provider_text = _installation_text(row["provider_id"], r"[a-z][a-z0-9_]*")
     provider = ProviderId(provider_text)
     if (
-        provider not in SPECS or row["format"] != "brain.startup.v1"
+        provider not in SPECS
+        or row["format"] != "brain.startup.v1"
         or _installation_int(row["runner_uid"]) != UID_OF[provider] + 30
         or _installation_int(row["cli_uid"]) != UID_OF[provider]
         or any(type(row[k]) is not type(v) or row[k] != v for k, v in release.items())
@@ -877,7 +905,9 @@ def installation_source_data(source_json: str, provider: ProviderId) -> Installa
     if canonical_bytes(value) + b"\n" != data or value["format"] != "brain.installation.v1":
         raise ValueError("closed canonical installation source required")
     boot = _installation_text(value["boot_id"], r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-    domain = _installation_text(value["time_namespace"], r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+    domain = _installation_text(
+        value["time_namespace"], r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)"
+    )
     published = _installation_int(value["published_mono_ns"])
     age_ms = _installation_int(value["observation_max_age_ms"], positive=True)
     release = _installation_release(value["release"])
@@ -888,19 +918,29 @@ def installation_source_data(source_json: str, provider: ProviderId) -> Installa
     names = [cast("str", row["provider_id"]) for row in observed]
     if names != sorted(set(names)):
         raise ValueError("sorted unique installation observations required")
-    if any(not 0 <= published - cast("int", row["measured_mono_ns"]) <= age_ms * 1000000 for row in observed):
+    if any(
+        not 0 <= published - cast("int", row["measured_mono_ns"]) <= age_ms * 1000000
+        for row in observed
+    ):
         raise ValueError("historical observation publication relation differs")
     selected = [row for row in observed if row["provider_id"] == provider.value]
     if len(selected) != 1:
         raise ValueError("one installation provider required")
     row = selected[0]
     return InstallationSourceData(
-        canonical_sha256({
-            "format": "brain.current-status-installation/v1", "release": release,
-            "provider_id": provider.value, "runner_uid": row["runner_uid"],
-            "cli_version": row["cli_version"], "tree_sha256": row["tree_sha256"],
-        }),
-        cast("str", row["cli_version"]), boot, domain,
+        canonical_sha256(
+            {
+                "format": "brain.current-status-installation/v1",
+                "release": release,
+                "provider_id": provider.value,
+                "runner_uid": row["runner_uid"],
+                "cli_version": row["cli_version"],
+                "tree_sha256": row["tree_sha256"],
+            }
+        ),
+        cast("str", row["cli_version"]),
+        boot,
+        domain,
     )
 
 
@@ -932,8 +972,10 @@ class InstallationObservationRecordV1(JournalRecord):
                 raise ValueError("installation source hash differs")
             installation_source_data(self.source_json, self.provider_id)
         elif (
-            self.source_json is not None or self.source_sha256 is not None
-            or self.previous_accepted_record_hash is not None or self.accepted_record_hash is None
+            self.source_json is not None
+            or self.source_sha256 is not None
+            or self.previous_accepted_record_hash is not None
+            or self.accepted_record_hash is None
         ):
             raise ValueError("retired exact accepted reference required")
         return self
@@ -954,11 +996,15 @@ class VersionTransitionData:
         if type(self) is not VersionTransitionData or type(self.provider_id) is not ProviderId:
             raise ValueError("native version transition DATA required")
         fields = {
-            "format": "brain.current-status-version-event/v1", "provider_id": self.provider_id.value,
+            "format": "brain.current-status-version-event/v1",
+            "provider_id": self.provider_id.value,
         }
         for name in (
-            "previous_installation_sha256", "stable_installation_sha256",
-            "old_accepted_record_hash", "old_retired_record_hash", "new_accepted_record_hash",
+            "previous_installation_sha256",
+            "stable_installation_sha256",
+            "old_accepted_record_hash",
+            "old_retired_record_hash",
+            "new_accepted_record_hash",
         ):
             value = getattr(self, name)
             if type(value) is not str or _SHA256.fullmatch(value) is None:
@@ -1004,17 +1050,26 @@ class VersionStatusConsumptionRecordV1(JournalRecord):
     @model_validator(mode="after")
     def _relation(self) -> Self:
         operation = CurrentStatusOperationData(
-            purpose=self.purpose, provider=self.provider_id, account_id=self.account_id,
+            purpose=self.purpose,
+            provider=self.provider_id,
+            account_id=self.account_id,
             account_add_record_hash=self.account_add_record_hash,
-            activation_record_hash=self.activation_record_hash, context_generation=self.context_generation,
-            start_nonce=self.start_nonce, boot_id=self.boot_id, time_namespace=self.time_namespace,
+            activation_record_hash=self.activation_record_hash,
+            context_generation=self.context_generation,
+            start_nonce=self.start_nonce,
+            boot_id=self.boot_id,
+            time_namespace=self.time_namespace,
             stable_installation_sha256=self.stable_installation_sha256,
         )
         if current_status_operation_id_of(operation) != self.operation_id:
             raise ValueError("current operation hash differs")
         transition = VersionTransitionData(
-            self.provider_id, self.previous_installation_sha256, self.stable_installation_sha256,
-            self.old_accepted_record_hash, self.old_retired_record_hash, self.new_accepted_record_hash,
+            self.provider_id,
+            self.previous_installation_sha256,
+            self.stable_installation_sha256,
+            self.old_accepted_record_hash,
+            self.old_retired_record_hash,
+            self.new_accepted_record_hash,
         )
         if self.source_event_id != transition.event_id():
             raise ValueError("original version event hash differs")
@@ -1025,13 +1080,19 @@ class VersionStatusConsumptionRecordV1(JournalRecord):
         ):
             raise ValueError("current context reference/window differs")
         document = {
-            "format": "brain.account-current-status-context.v1", "purpose": self.purpose,
-            "provider_id": self.provider_id.value, "runner_uid": UID_OF[self.provider_id] + 30,
-            "account_id": self.account_id, "account_add_record_hash": self.account_add_record_hash,
+            "format": "brain.account-current-status-context.v1",
+            "purpose": self.purpose,
+            "provider_id": self.provider_id.value,
+            "runner_uid": UID_OF[self.provider_id] + 30,
+            "account_id": self.account_id,
+            "account_add_record_hash": self.account_add_record_hash,
             "activation_record_hash": self.activation_record_hash,
-            "context_generation": self.context_generation, "start_nonce": self.start_nonce,
-            "boot_id": self.boot_id, "time_namespace": self.time_namespace,
-            "issued_mono_ns": self.issued_mono_ns, "expires_mono_ns": self.expires_mono_ns,
+            "context_generation": self.context_generation,
+            "start_nonce": self.start_nonce,
+            "boot_id": self.boot_id,
+            "time_namespace": self.time_namespace,
+            "issued_mono_ns": self.issued_mono_ns,
+            "expires_mono_ns": self.expires_mono_ns,
             "stable_installation_sha256": self.stable_installation_sha256,
             "observed_installation_sha256": self.observed_installation_sha256,
             "operation_id": self.operation_id,

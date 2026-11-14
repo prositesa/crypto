@@ -199,6 +199,23 @@ def _enable_startup_provider(
         assert AccountBook.of(runtime.journal).current(P, runtime.clock.now_utc_ns()) is None
 
 
+async def _native_history_data(
+    runtime: BrainRuntime,
+    server: BrainServer,
+    contexts: AccountContextPublisher,
+    *,
+    spec_data: ProviderSpec | None,
+) -> brain._InstallationOwner:
+    native_owner = brain._bind_installation_owner(runtime, server, Log())
+    operations = operation_source.AccountOperationOwner(runtime, contexts)
+    runtime.bind_account_operation_retirement(operations)
+    operations.recover()
+    restored = await native_owner.refresh()
+    if spec_data is None:
+        assert restored  # Native mechanics with ordinary UID/reader DATA, not role approval.
+    return native_owner
+
+
 @asynccontextmanager
 async def startup_data(
     tmp_path: Path,
@@ -244,13 +261,7 @@ async def startup_data(
         producer = listener.producer
         server = BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=0)
         installation = InstallationData(tmp_path / "startup-installation-DATA.json", clock, patch)
-        native_owner = brain._bind_installation_owner(runtime, server, Log())
-        operations = operation_source.AccountOperationOwner(runtime, contexts)
-        runtime.bind_account_operation_retirement(operations)
-        operations.recover()
-        restored = await native_owner.refresh()
-        if spec_data is None:
-            assert restored  # Actual original native owner, ordinary UID/reader IO leaves DATA.
+        native_owner = await _native_history_data(runtime, server, contexts, spec_data=spec_data)
         history = native_owner._history
         assert history is not None
         owner = brain._bind_current_status(server, files, contexts, listener, history)

@@ -496,6 +496,44 @@ class _HTTP:
             except BaseException as secondary:
                 raise primary from secondary
 
+    async def _static_refused(self, send: Send, status: int) -> None:
+        function, code, headers, body = _SAFE_RESPONSE
+        if function.__code__ is not code:
+            raise PortalHTTPHeldError
+        await cast("Awaitable[None]", function(send, status, headers, body))
+
+    async def _request_refused(self, scope: Scope, send: Send, status: int) -> None:
+        if scope.get("path") in _STATIC_ROUTES:
+            await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, status))
+        else:
+            await cast(
+                "Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, status)
+            )
+
+    async def _request_failed(
+        self, scope: Scope, send: Send, primary: BaseException, *, started: bool
+    ) -> None:
+        if scope.get("path") not in _STATIC_ROUTES:
+            await cast(
+                "Awaitable[None]",
+                _HTTP_PUBLIC_FAILED.original()(self, scope, send, primary, started=started),
+            )
+            return
+        if started:
+            return
+        try:
+            try:
+                _SAFE_REFUSAL.original()(self._security, AdmissionReason.OWNER_HELD)
+            except AdmissionRefusedError:
+                pass
+            except PortalHTTPHeldError:
+                BaseException.add_note(primary, "PORTAL_SECURITY_EVENT_SOURCE_HELD")
+            await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, 503))
+        except BaseException as secondary:
+            if secondary is not primary:
+                raise primary from secondary
+            raise
+
     async def _disable(self, value: _Input, receive: Receive) -> _Reply:
         with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
             if value.query:
@@ -634,7 +672,7 @@ class _HTTP:
                 raise
             await cast(
                 "Awaitable[None]",
-                _HTTP_PUBLIC_REFUSED.original()(self, scope, send, error.event.status),
+                _HTTP_REQUEST_REFUSED.original()(self, scope, send, error.event.status),
             )
         except (
             PortalHTTPHeldError,
@@ -644,7 +682,7 @@ class _HTTP:
         ):
             if started:
                 raise
-            await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, 503))
+            await cast("Awaitable[None]", _HTTP_REQUEST_REFUSED.original()(self, scope, send, 503))
         except (ValueError, TypeError, UnicodeError, TimeoutError):
             if started:
                 raise
@@ -656,7 +694,7 @@ class _HTTP:
         except BaseException as primary:
             await cast(
                 "Awaitable[None]",
-                _HTTP_PUBLIC_FAILED.original()(self, scope, send, primary, started=started),
+                _HTTP_REQUEST_FAILED.original()(self, scope, send, primary, started=started),
             )
             raise
         finally:
@@ -1124,6 +1162,9 @@ _SAFE_REFUSAL: Final = _Operation.of(PortalSecurity, "_refuse")
 _RUNTIME_REFUSED: Final = _Operation.of(_Runtime, "_refused")
 _RUNTIME_HEALTH_REFUSED: Final = _Operation.of(_Runtime, "_health_refused")
 _HTTP_HEALTH_REFUSED: Final = _Operation.of(_HTTP, "_health_refused")
+_HTTP_STATIC_REFUSED: Final = _Operation.of(_HTTP, "_static_refused")
+_HTTP_REQUEST_REFUSED: Final = _Operation.of(_HTTP, "_request_refused")
+_HTTP_REQUEST_FAILED: Final = _Operation.of(_HTTP, "_request_failed")
 _HTTP_PUBLIC_REFUSED: Final = _Operation.of(_HTTP, "_public_refused")
 _HTTP_PUBLIC_FAILED: Final = _Operation.of(_HTTP, "_public_failed")
 _HTTP_ADMIT: Final = _Operation.of(_HTTP, "_admit")
@@ -1174,6 +1215,7 @@ _SOURCES: Final = tuple(
                 "_refuse",
                 "_static_current",
                 "static",
+                "_static_error_current",
             ),
         ),
         (PortalSecurity.paired_read, ("__wrapped__",)),
@@ -1214,6 +1256,9 @@ _SOURCES: Final = tuple(
                 "_static_select",
                 "_static_send",
                 "_execute",
+                "_static_refused",
+                "_request_refused",
+                "_request_failed",
             ),
         ),
         (_Owned, ("__init__", "check")),

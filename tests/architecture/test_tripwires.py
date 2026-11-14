@@ -5171,7 +5171,7 @@ def _assert_portal_disable_origins(core_source: str, security_source: str) -> No
                 "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
                 'for name in ("_check", "_metadata", "_read_body", '
                 '"_ordinary", "_cookie", "_call", "paired_write", "_health_curr'
-                'ent", "healthz", "_static_current", "static"))'
+                'ent", "healthz", "_static_current", "static", "_static_error_current"))'
             ),
         ),
     ):
@@ -5985,7 +5985,7 @@ def _assert_portal_static_security(source: str) -> None:
     _portal_core_statements(
         context.body, "guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD"
     )
-    _portal_core_calls(context, "guard(self, facts)", 3)
+    _portal_core_calls(context, "guard(self, facts, held_error)", 3)
     guard_source = (
         "if (guard is not _static_scope or guard.__code__ is not code "
         "or guard.__globals__ is not namespace or guard.__closure__ is not closure "
@@ -6008,31 +6008,12 @@ def _assert_portal_static_security(source: str) -> None:
     assert ast.unparse(origins.iter) == "_HTTP_STATIC_PATH"
     _portal_core_statements(
         origins.body,
-        "if (original is not function or function.__code__ is not definition.code "
-        "or function.__globals__ is not namespace "
-        "or any(namespace.get(key, _ABSENT) is not value for key, value in definition.bindings) "
-        "or (definition.owner is PortalSecurity and inspect.getattr_sta"
-        "tic(security, definition.name, _ABSENT) is not function) "
-        "or function.__closure__ is not closure):\n"
-        '    raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")',
+        "if (original is not function or function.__code__ is not definition.code or function.__globals__ is not namespace or any(namespace.get(key, _ABSENT) is not value for key, value in definition.bindings) or (definition.owner is PortalSecurity and inspect.getattr_static(security, definition.name, _ABSENT) is not function) or function.__closure__ is not closure):\n    raise held_error",
     )
     _portal_core_calls(scope, "_HTTP_STATIC_CURRENT.function(security, facts)")
     path = _portal_core_statements(
         tree.body,
-        "_HTTP_STATIC_PATH: Final = tuple("
-        "(definition, definition.function.__closure__, tuple(cell.cell_"
-        "contents for cell in definition.function.__closure__ or ())) "
-        "for definition in (_HTTP_STATIC_CURRENT, "
-        '_Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), '
-        '_Definition.of(_Definition, "check"), '
-        '_Definition(None, "_status", cast("FunctionType", _status), _s'
-        "tatus.__code__, _status.__globals__, "
-        "tuple((key, _status.__globals__.get(key, _ABSENT)) for key in "
-        "_status.__code__.co_names)), "
-        '_Definition.of(SecurityEvent, "__init__"), _Definition.of(Admi'
-        'ssionRefusedError, "__init__"), '
-        '_Definition.of(_SourceHeldError, "__init__"), _Definition.of(PortalSecurity, "static"), '
-        '_Definition.of(PortalSecurity.static, "__wrapped__")))',
+        '_HTTP_STATIC_PATH: Final = tuple((definition, definition.function.__closure__, tuple(cell.cell_contents for cell in definition.function.__closure__ or ())) for definition in (_HTTP_STATIC_CURRENT, _Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), _Definition.of(_Definition, "check"), _Definition(None, "_status", cast("FunctionType", _status), _status.__code__, _status.__globals__, tuple((key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names)), _Definition.of(SecurityEvent, "__init__"), _Definition.of(AdmissionRefusedError, "__init__"), _Definition.of(_SourceHeldError, "__init__"), _Definition.of(PortalSecurity, "static"), _Definition.of(PortalSecurity.static, "__wrapped__"), _HTTP_STATIC_ERROR_CURRENT))',
     )
     assert len(path) == 1
 
@@ -6170,3 +6151,182 @@ def test_static_resumed_security_refuses_same_raw_delegate_mutants(fault: str) -
     assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_static_security(changed)
+
+
+def _assert_static_fixed_failure_sender(source: str) -> None:
+    tree = ast.parse(source)
+    http = _portal_core_class(tree, "_HTTP")
+    sender = _portal_core_function(http, "_static_refused")
+    _portal_core_statements(sender.body, "function, code, headers, body = _SAFE_RESPONSE")
+    _portal_core_statements(
+        sender.body, "if function.__code__ is not code:\n    raise PortalHTTPHeldError"
+    )
+    _portal_core_calls(sender, "function(send, status, headers, body)")
+    assert not any(
+        isinstance(node, ast.Attribute) and node.attr == "response_headers"
+        for node in ast.walk(sender)
+    )
+    refused = _portal_core_function(http, "_request_refused")
+    _portal_core_statements(
+        refused.body,
+        'if scope.get("path") in _STATIC_ROUTES:\n'
+        '    await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, status))\n'
+        "else:\n"
+        '    await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, status))',
+    )
+    failed = _portal_core_function(http, "_request_failed")
+    _portal_core_calls(failed, "_HTTP_STATIC_REFUSED.original()(self, send, 503)")
+    _portal_core_statements(failed.body, "if started:\n    return")
+    assert not any(isinstance(node, ast.Name) and node.id == "_error" for node in ast.walk(failed))
+    dispatch = _portal_core_function(http, "__call__")
+    _portal_core_calls(
+        dispatch, "_HTTP_REQUEST_REFUSED.original()(self, scope, send, error.event.status)"
+    )
+    _portal_core_calls(dispatch, "_HTTP_REQUEST_REFUSED.original()(self, scope, send, 503)")
+    _portal_core_calls(
+        dispatch, "_HTTP_REQUEST_FAILED.original()(self, scope, send, primary, started=started)"
+    )
+
+
+def _assert_static_native_held_error(source: str) -> None:
+    tree = ast.parse(source)
+    owner = _portal_core_class(tree, "PortalSecurity")
+    ctor = _portal_core_function(owner, "__init__")
+    _portal_core_statements(tree.body, "_NATIVE_ERROR_NEW: Final = RuntimeError.__new__")
+    _portal_core_statements(tree.body, "_NATIVE_ERROR_INIT: Final = BaseException.__init__")
+    allocation = _portal_core_statements(
+        ctor.body, 'static_held = _NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")'
+    )[0]
+    initialize = _portal_core_statements(
+        ctor.body, '_NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")'
+    )[0]
+    binding = _portal_core_statements(
+        ctor.body, "self._static_held = self._original_static_held = static_held"
+    )[0]
+    guards = [
+        node
+        for node in ctor.body
+        if isinstance(node, ast.If) and "_NATIVE_ERROR_NEW" in ast.unparse(node.test)
+    ]
+    assert len(guards) == 1
+    assert ctor.body.index(guards[0]) < ctor.body.index(allocation) < ctor.body.index(initialize)
+    assert ctor.body.index(initialize) < ctor.body.index(binding)
+    for expression in [
+        "CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]",
+        "type(CustodyHeldError) is not type",
+        "_NATIVE_ERROR_NEW is not RuntimeError.__new__",
+        "_NATIVE_ERROR_INIT is not BaseException.__init__",
+        'type.__getattribute__(CustodyHeldError, "__mro__") != (CustodyHeldError, RuntimeError, Exception, BaseException, object)',
+        'any(name in type.__getattribute__(CustodyHeldError, "__dict__") for name in ("__new__", "__init__"))',
+    ]:
+        assert any(
+            ast.dump(node) == ast.dump(ast.parse(expression, mode="eval").body)
+            for node in ast.walk(guards[0].test)
+        )
+    current = _portal_core_function(owner, "_static_error_current")
+    _portal_core_statements(
+        current.body, 'held = inspect.getattr_static(self, "_original_static_held", _ABSENT)'
+    )
+    _portal_core_calls(current, 'cast("CustodyHeldError", held)')
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "CustodyHeldError"
+        for node in ast.walk(current)
+    )
+    scope = _portal_core_function(tree, "_static_scope")
+    assert [arg.arg for arg in scope.args.args] == ["security", "facts", "held_error"]
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "CustodyHeldError"
+        for node in ast.walk(scope)
+    )
+    checker = _portal_core_function(tree, "http_source_check")
+    assert ast.dump(checker.body[1]) == ast.dump(
+        ast.parse("_HTTP_STATIC_ERROR_CURRENT.check()").body[0]
+    )
+    assert ast.dump(checker.body[2]) == ast.dump(
+        ast.parse("_HTTP_STATIC_ERROR_CURRENT.function(security)").body[0]
+    )
+    assert ast.dump(checker.body[3]) == ast.dump(ast.parse("http_source_declarations()").body[0])
+
+
+def test_static_failure_producers_keep_fixed_operands_and_native_constructor_origin() -> None:
+    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    for source in (app_source, ast.unparse(ast.parse(app_source))):
+        _assert_static_fixed_failure_sender(source)
+    for source in (security_source, ast.unparse(ast.parse(security_source))):
+        _assert_static_native_held_error(source)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "live-header",
+        "sender-code",
+        "late-ctor-guard",
+        "live-ctor",
+        "missing-native-init",
+    ],
+)
+def test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants(fault: str) -> None:
+    relative = (
+        "trader_dash/app.py"
+        if fault in {"live-header", "sender-code"}
+        else "trader_dash/security.py"
+    )
+    source = (SRC_ROOT / relative).read_text(encoding="utf-8")
+    check = (
+        _assert_static_fixed_failure_sender
+        if relative.endswith("app.py")
+        else _assert_static_native_held_error
+    )
+    check(source)
+    tree = ast.parse(source)
+    original = scan_scope_law(tree, "src/" + relative)
+    if fault in {"live-header", "sender-code"}:
+        sender = _portal_core_function(_portal_core_class(tree, "_HTTP"), "_static_refused")
+        if fault == "live-header":
+            call = _portal_core_calls(sender, "function(send, status, headers, body)")[0]
+            call.func = ast.Name("_error", ast.Load())
+            call.args = call.args[:2]
+        else:
+            guards = [node for node in sender.body if isinstance(node, ast.If)]
+            assert len(guards) == 1
+            guards[0].test = ast.Constant(value=False)
+    else:
+        ctor = _portal_core_function(_portal_core_class(tree, "PortalSecurity"), "__init__")
+        allocation = _portal_core_statements(
+            ctor.body,
+            'static_held = _NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")',
+        )[0]
+        if fault == "late-ctor-guard":
+            guards = [
+                node
+                for node in ctor.body
+                if isinstance(node, ast.If) and "_NATIVE_ERROR_NEW" in ast.unparse(node.test)
+            ]
+            assert len(guards) == 1
+            ctor.body.remove(guards[0])
+            ctor.body.insert(ctor.body.index(allocation) + 1, guards[0])
+        elif fault == "live-ctor":
+            calls = _portal_core_calls(
+                ctor, '_NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")'
+            )
+            calls[0].func = ast.Name("CustodyHeldError", ast.Load())
+            calls[0].args = calls[0].args[1:]
+        else:
+            calls = _portal_core_calls(
+                ctor, '_NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")'
+            )
+            calls[0].func = ast.Name("foreign_init", ast.Load())
+    changed = ast.unparse(ast.fix_missing_locations(tree))
+    findings = scan_scope_law(ast.parse(changed), "src/" + relative)
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
+    with pytest.raises(AssertionError):
+        check(changed)

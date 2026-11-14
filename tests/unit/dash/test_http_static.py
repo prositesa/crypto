@@ -500,3 +500,259 @@ def test_static_send_uses_the_original_five_second_deadline_and_retires_its_oper
             exact_asset(await probe(value.application), "/", "GET")
 
     asyncio.run(run())
+
+
+_HTTP4_DONOR_CALLS: list[str]
+_HTTP4_DONOR_HEADERS: dict[policy.ResponseKind, tuple[tuple[str, str], ...]]
+
+
+def header_code_donor(kind: policy.ResponseKind) -> tuple[tuple[str, str], ...]:
+    _HTTP4_DONOR_CALLS.append("header-code")
+    return _HTTP4_DONOR_HEADERS[kind]
+
+
+@contextmanager
+def header_drift(patch: pytest.MonkeyPatch, placement: str, foreign: list[str]) -> Iterator[None]:
+    original = policy.response_headers
+    original_code = original.__code__
+    declared = {kind: original(kind) for kind in policy.ResponseKind}
+
+    def alias_donor(kind: policy.ResponseKind) -> tuple[tuple[str, str], ...]:
+        foreign.append("header-alias")
+        return declared[kind]
+
+    namespace = vars(policy)
+    before = dict(namespace)
+    with patch.context() as mutation:
+        if placement == "alias":
+            mutation.setattr(policy, "response_headers", alias_donor)
+        else:
+            mutation.setitem(namespace, "_HTTP4_DONOR_CALLS", foreign)
+            mutation.setitem(namespace, "_HTTP4_DONOR_HEADERS", declared)
+            mutation.setattr(original, "__code__", header_code_donor.__code__)
+        yield
+    assert policy.response_headers is original
+    assert original.__code__ is original_code
+    assert namespace.keys() == before.keys()
+    assert all(namespace[key] is value for key, value in before.items())
+
+
+def fixed_api_refusal(sent: list[Message]) -> None:
+    reply = reads.Result(sent)
+    assert reply.status == 503
+    assert reply.body == b'{"code":"PORTAL_REQUEST_REFUSED"}'
+    expected = {
+        key.lower().encode("ascii"): value.encode("ascii")
+        for key, value in policy.response_headers(policy.ResponseKind.API)
+    }
+    expected[b"content-type"] = b"application/json"
+    expected[b"content-length"] = str(len(reply.body)).encode("ascii")
+    assert reply.headers == expected
+    assert [row["type"] for row in sent] == ["http.response.start", "http.response.body"]
+
+
+@pytest.mark.parametrize("placement", ["alias", "code"])
+@pytest.mark.parametrize("body_primary", [False, True])
+def test_body_wait_header_source_hold_uses_retained_api_operands_without_foreign_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            runtime = resource_runtime(value)
+            application = app._framework(runtime)
+            exact_asset(await probe(application), "/", "GET")
+            before, fds = value.observation(), descriptors()
+            entered, release = asyncio.Event(), asyncio.Event()
+            primary = LookupError("original suspended body DATA")
+            foreign: list[str] = []
+            sent: list[Message] = []
+            ownership: list[tuple[bool, bool]] = []
+
+            async def receive() -> Message:
+                ownership.append(
+                    (runtime._operation is asyncio.current_task(), value.custody._closed)
+                )
+                entered.set()
+                await release.wait()
+                if body_primary:
+                    raise primary
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def delivery(message: Message) -> None:
+                sent.append(message)
+
+            task = asyncio.create_task(probe(application, receiver=receive, delivery=delivery))
+            try:
+                async with asyncio.timeout(3):
+                    await entered.wait()
+                with calls_to_original_io() as calls, header_drift(monkeypatch, placement, foreign):
+                    release.set()
+                    async with asyncio.timeout(3):
+                        result = await asyncio.gather(task, return_exceptions=True)
+                    observed = (
+                        tuple(foreign),
+                        tuple(calls),
+                        value.observation(),
+                        descriptors(),
+                        task.done(),
+                        runtime._operation,
+                        runtime._http is not None and runtime._http._busy,
+                        tuple(value.security.events()),
+                    )
+                assert observed[:7] == ((), (), before, fds, True, None, False)
+                assert ownership == [(True, False)]
+                assert len(result) == 1
+                if body_primary:
+                    assert result[0] is primary
+                    assert observed[7][-1].code is security.AdmissionReason.OWNER_HELD
+                else:
+                    assert isinstance(result[0], (CustodyHeldError, app.PortalHTTPHeldError))
+                fixed_api_refusal(sent)
+                exact_asset(await probe(application), "/", "GET")
+            finally:
+                release.set()
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+@contextmanager
+def held_constructor_drift(patch: pytest.MonkeyPatch, foreign: list[str]) -> Iterator[None]:
+    namespace = type.__getattribute__(CustodyHeldError, "__dict__")
+    before = dict(namespace)
+    assert "__init__" not in before
+    assert "__new__" not in before
+
+    def donor(instance: CustodyHeldError, *arguments: object) -> None:
+        foreign.append("held-init")
+        RuntimeError.__init__(instance, *arguments)
+
+    with patch.context() as mutation:
+        mutation.setattr(CustodyHeldError, "__init__", donor, raising=False)
+        yield
+    current = type.__getattribute__(CustodyHeldError, "__dict__")
+    assert current.keys() == before.keys()
+    assert all(current[key] is value for key, value in before.items())
+    # This restores the original namespace. No native-slot-reset assertion is made.
+
+
+@pytest.mark.parametrize("placement", ["pre-entry", "body", "send"])
+@pytest.mark.parametrize("body_primary", [False, True])
+def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, placement: str, *, body_primary: bool
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            runtime = resource_runtime(value)
+            application = app._framework(runtime)
+            exact_asset(await probe(application), "/", "GET")
+            before, fds = value.observation(), descriptors()
+            entered, release = asyncio.Event(), asyncio.Event()
+            primary = LookupError("actual body or send primary DATA")
+            foreign: list[str] = []
+            sent: list[Message] = []
+            held = value.security._original_static_held
+
+            async def receive() -> Message:
+                if placement == "body":
+                    entered.set()
+                    await release.wait()
+                    if body_primary:
+                        raise primary
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def delivery(message: Message) -> None:
+                sent.append(message)
+                if placement == "send" and message["type"] == "http.response.start":
+                    entered.set()
+                    await release.wait()
+                    if body_primary:
+                        raise primary
+
+            task: asyncio.Task[reads.Result] | None = None
+            try:
+                if placement == "pre-entry":
+                    with (
+                        held_constructor_drift(monkeypatch, foreign),
+                        calls_to_original_io() as calls,
+                    ):
+                        task = asyncio.create_task(
+                            probe(application, receiver=receive, delivery=delivery)
+                        )
+                        async with asyncio.timeout(3):
+                            result = await asyncio.gather(task, return_exceptions=True)
+                        observed = tuple(foreign), tuple(calls), value.observation(), descriptors()
+                else:
+                    task = asyncio.create_task(
+                        probe(application, receiver=receive, delivery=delivery)
+                    )
+                    async with asyncio.timeout(3):
+                        await entered.wait()
+                    with (
+                        held_constructor_drift(monkeypatch, foreign),
+                        calls_to_original_io() as calls,
+                    ):
+                        release.set()
+                        async with asyncio.timeout(3):
+                            result = await asyncio.gather(task, return_exceptions=True)
+                        observed = tuple(foreign), tuple(calls), value.observation(), descriptors()
+                assert observed == ((), (), before, fds)
+                assert len(result) == 1
+                if body_primary and placement != "pre-entry":
+                    assert result[0] is primary
+                else:
+                    assert result[0] is held
+                if placement == "send":
+                    assert [row["type"] for row in sent] == ["http.response.start"]
+                else:
+                    fixed_api_refusal(sent)
+                assert task.done()
+                assert runtime._operation is None
+                exact_asset(await probe(application), "/", "GET")
+            finally:
+                release.set()
+                if task is not None:
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+def test_native_held_constructor_is_qualified_before_any_new_security_owner_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            exact_asset(await probe(value.application), "/", "GET")
+            before, fds = value.observation(), descriptors()
+            foreign: list[str] = []
+            previous = sys.getprofile()
+            original_code = security.PortalSecurity.__init__.__code__
+            owners: list[tuple[str, ...]] = []
+
+            def observe(frame: FrameType, event: str, _argument: object) -> None:
+                if event == "return" and frame.f_code is original_code:
+                    new_owner = frame.f_locals.get("self")
+                    assert type(new_owner) is security.PortalSecurity
+                    owners.append(tuple(vars(new_owner)))
+
+            try:
+                with held_constructor_drift(monkeypatch, foreign):
+                    sys.setprofile(observe)
+                    with pytest.raises(security._SourceHeldError):
+                        security.PortalSecurity(value.custody)
+                    observed = tuple(foreign), value.observation(), descriptors(), tuple(owners)
+            finally:
+                sys.setprofile(previous)
+            assert observed == ((), before, fds, ((),))
+            assert sys.getprofile() is previous
+            # A new genuine constructor after exact namespace restoration is a native control,
+            # not proof that any C slot was reset.
+            fresh = security.PortalSecurity(value.custody)
+            assert type(fresh._original_static_held) is CustodyHeldError
+            exact_asset(await probe(value.application), "/", "GET")
+
+    asyncio.run(run())

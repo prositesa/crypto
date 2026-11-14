@@ -43,6 +43,10 @@ _ABSENT: Final = object()
 _CUSTODY: Final = DeviceCustody
 _POLICY: Final = retained.PortalRequestPolicy
 _FACTS: Final = retained.RequestFacts
+# Immutable builtin constructors are independent of mutable exception-subclass storage.
+_NATIVE_ERROR_BASE: Final = RuntimeError
+_NATIVE_ERROR_NEW: Final = RuntimeError.__new__
+_NATIVE_ERROR_INIT: Final = BaseException.__init__
 
 
 class AdmissionReason(StrEnum):
@@ -221,10 +225,27 @@ class PortalSecurity:
             definition.check()
         if retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS:
             raise _SourceHeldError
+        if (
+            CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]
+            or type(CustodyHeldError) is not type
+            or _NATIVE_ERROR_BASE is not RuntimeError
+            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
+            or _NATIVE_ERROR_INIT is not BaseException.__init__
+            or type.__getattribute__(CustodyHeldError, "__mro__")
+            != (CustodyHeldError, RuntimeError, Exception, BaseException, object)
+            or any(
+                name in type.__getattribute__(CustodyHeldError, "__dict__")
+                for name in ("__new__", "__init__")
+            )
+        ):
+            raise _SourceHeldError
+        static_held = _NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")
+        _NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")
         try:
             native_policy = _POLICY(policy.host, policy.allowed_clients)
         except (ValueError, TypeError):
             raise _SourceHeldError from None
+        self._static_held = self._original_static_held = static_held
         self._custody = self._original_custody = custody
         self._policy = self._original_policy = native_policy
         self._policy_values = (native_policy.host, native_policy.allowed_clients)
@@ -409,6 +430,30 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             hold()
 
+    def _static_error_current(self) -> CustodyHeldError:
+        if type(self) is not PortalSecurity:
+            raise _SourceHeldError
+        held = inspect.getattr_static(self, "_original_static_held", _ABSENT)
+        if type(held) is not _HTTP_STATIC_ERRORS[-1][0]:
+            raise _SourceHeldError
+        held_error = cast("CustodyHeldError", held)
+        if (
+            inspect.getattr_static(self, "_static_held", _ABSENT) is not held_error
+            or CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]
+            or type(CustodyHeldError) is not type
+            or _NATIVE_ERROR_BASE is not RuntimeError
+            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
+            or _NATIVE_ERROR_INIT is not BaseException.__init__
+            or type.__getattribute__(CustodyHeldError, "__mro__")
+            != (CustodyHeldError, RuntimeError, Exception, BaseException, object)
+            or any(
+                name in type.__getattribute__(CustodyHeldError, "__dict__")
+                for name in ("__new__", "__init__")
+            )
+        ):
+            raise held_error
+        return held_error
+
     def _static_current(self, facts: retained.RequestFacts) -> None:
         self._check()
         if type(facts) is not _FACTS or facts.kind is not retained.RequestKind.STATIC:
@@ -426,7 +471,8 @@ class PortalSecurity:
     def static(self, facts: retained.RequestFacts) -> Iterator[None]:
         """Original STATIC metadata on both sides of one actual consumption."""
         guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD
-        held_error = CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
+        _HTTP_STATIC_ERROR_CURRENT.check()
+        held_error = _HTTP_STATIC_ERROR_CURRENT.function(self)
         if (
             guard is not _static_scope
             or guard.__code__ is not code
@@ -436,7 +482,7 @@ class PortalSecurity:
         ):
             raise held_error
         try:
-            guard(self, facts)
+            guard(self, facts, held_error)
         except _EXPECTED_SOURCE:
             raise held_error from None
         try:
@@ -451,7 +497,7 @@ class PortalSecurity:
                     or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
                 ):
                     raise held_error
-                guard(self, facts)
+                guard(self, facts, held_error)
             except (AdmissionRefusedError, *_EXPECTED_SOURCE):
                 BaseException.add_note(primary, "PORTAL_STATIC_POSTCHECK_REFUSED_OR_HELD")
             raise
@@ -464,7 +510,7 @@ class PortalSecurity:
         ):
             raise held_error
         try:
-            guard(self, facts)
+            guard(self, facts, held_error)
         except _EXPECTED_SOURCE:
             raise held_error from None
 
@@ -622,7 +668,9 @@ class PortalSecurity:
         return changed
 
 
-def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> None:
+def _static_scope(
+    security: PortalSecurity, facts: retained.RequestFacts, held_error: CustodyHeldError
+) -> None:
     """Authenticate only original STATIC delegates before invoking the current check."""
     for error_class, original_mro, bindings in _HTTP_STATIC_ERRORS:
         actual_mro = type.__getattribute__(error_class, "__mro__")
@@ -636,7 +684,7 @@ def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> Non
             or len(namespace) != len(bindings)
             or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
         ):
-            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
+            raise held_error
     for definition, closure, contents in _HTTP_STATIC_PATH:
         function = definition.function
         namespace = definition.namespace
@@ -656,7 +704,7 @@ def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> Non
             )
             or function.__closure__ is not closure
         ):
-            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
+            raise held_error
         cells = function.__closure__ or ()
         try:
             authentic = len(cells) == len(contents) and all(
@@ -665,7 +713,7 @@ def _static_scope(security: PortalSecurity, facts: retained.RequestFacts) -> Non
         except ValueError:
             authentic = False
         if not authentic:
-            raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")
+            raise held_error
     _HTTP_STATIC_CURRENT.function(security, facts)
 
 
@@ -813,6 +861,7 @@ _HTTP_HEALTH_FACTORY: Final = (
     ),
     _health_scope.__closure__,
 )
+_HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
 _HTTP_STATIC_CURRENT: Final = _Definition.of(PortalSecurity, "_static_current")
 _HTTP_STATIC_ERRORS: Final = tuple(
     (
@@ -848,6 +897,7 @@ _HTTP_STATIC_PATH: Final = tuple(
         _Definition.of(_SourceHeldError, "__init__"),
         _Definition.of(PortalSecurity, "static"),
         _Definition.of(PortalSecurity.static, "__wrapped__"),
+        _HTTP_STATIC_ERROR_CURRENT,
     )
 )
 _HTTP_STATIC_GUARD: Final = (
@@ -874,6 +924,7 @@ _HTTP_METHOD_SOURCES: Final = tuple(
         "healthz",
         "_static_current",
         "static",
+        "_static_error_current",
     )
 )
 _HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")
@@ -944,6 +995,8 @@ def http_source_declarations() -> None:
 
 def http_source_check(security: PortalSecurity) -> None:
     """Same actual owner/delegates, not a cached paired or metadata verdict."""
+    _HTTP_STATIC_ERROR_CURRENT.check()
+    _HTTP_STATIC_ERROR_CURRENT.function(security)
     http_source_declarations()
     _HTTP_STATIC_BODY.check()
     if (

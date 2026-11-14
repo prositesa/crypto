@@ -78,6 +78,7 @@ def synthetic(monkeypatch: pytest.MonkeyPatch) -> SyntheticData:
         "deploy/router/" + name: ("synthetic " + name + "\n").encode("ascii")
         for name in build.ROUTER_FILES
     }
+    source["deploy/router/Dockerfile"] = b'LABEL org.opencontainers.image.version="0.2.1"\n'
     source["scripts/deploy/build_sbox_bootstrap.py"] = b"# synthetic builder DATA\n"
     source.update(
         {
@@ -203,10 +204,11 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "sshd_config",
         "supervisor.py",
         "supervisor_image.py",
+        "trader_release.py",
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 21
+    assert len(router) == 22
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
@@ -214,7 +216,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "sbox-bootstrap/source.json",
         build.CORE_SUBSETS,
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 30
+    assert len(output) == 31
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]
@@ -760,3 +762,94 @@ def test_windows_reader_refuses_changed_native_birth_write_change_or_attributes(
     assert len(opened) == 1
     with pytest.raises(OSError, match=r"\[Errno 9\]"):
         os.fstat(opened[0])
+
+
+def test_image_manifest_binds_original_declared_version_target_and_receiver_bytes(
+    synthetic: SyntheticData,
+) -> None:
+    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    document = json.loads(output[build.MANIFEST])
+    assert document["image"] == {"version": "0.2.1"}
+    assert document["target"] == {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
+    assert set(document) == {"format", "image", "target", "source", "lock_sha256", "files"}
+    receiver = synthetic.source["deploy/router/trader_release.py"]
+    assert output["trader_release.py"] == receiver
+    assert document["files"]["trader_release.py"] == {
+        "sha256": rm.digest(receiver),
+        "size": len(receiver),
+    }
+    changed = dict(synthetic.source)
+    changed["deploy/router/trader_release.py"] = receiver + b"# changed receiver DATA\n"
+    altered = build.context_files(changed, synthetic.wheels, TARGET, source_head=HEAD)
+    altered_document = json.loads(altered[build.MANIFEST])
+    assert altered_document["image"] == document["image"]
+    assert altered_document["files"]["trader_release.py"] != document["files"]["trader_release.py"]
+    assert altered_document["source"]["inventory_sha256"] != document["source"]["inventory_sha256"]
+
+
+@pytest.mark.parametrize(
+    "dockerfile",
+    [
+        b"# no declared image version\n",
+        (
+            b'LABEL org.opencontainers.image.version="0.2.1"\n'
+            b'LABEL org.opencontainers.image.version="0.2.1"\n'
+        ),
+        b'LABEL org.opencontainers.image.version="0.2.0"\n',
+        b'LABEL org.opencontainers.image.version="0.2.1" extra="foreign"\n',
+        b"LABEL org.opencontainers.image.version='0.2.1'\n",
+        b'# org.opencontainers.image.version="0.2.1"\n',
+        b'RUN echo org.opencontainers.image.version="0.2.1"\n',
+        b'LABEL org.opencontainers.image.version="0.2.1 "\n',
+    ],
+)
+def test_image_version_fault_refuses_before_context_identity_can_be_published(
+    synthetic: SyntheticData, dockerfile: bytes
+) -> None:
+    healthy = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert json.loads(healthy[build.MANIFEST])["image"] == {"version": "0.2.1"}
+    source = dict(synthetic.source)
+    source["deploy/router/Dockerfile"] = dockerfile
+    with pytest.raises(build.ContextError, match="image version declaration"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    restored = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert restored == healthy
+
+
+@pytest.mark.parametrize("dockerfile", ["0.2.1", bytearray(b"0.2.1"), None])
+def test_image_version_requires_original_native_bytes(dockerfile: object) -> None:
+    assert build._image_version(b'LABEL org.opencontainers.image.version="0.2.1"\n') == "0.2.1"
+    with pytest.raises(build.ContextError, match="Dockerfile bytes"):
+        build._image_version(cast("bytes", dockerfile))
+
+
+def test_release_receiver_cannot_be_omitted_from_image_context(synthetic: SyntheticData) -> None:
+    healthy = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert "trader_release.py" in healthy
+    missing = dict(synthetic.source)
+    del missing["deploy/router/trader_release.py"]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(missing, synthetic.wheels, TARGET, source_head=HEAD)
+    assert (
+        build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD) == healthy
+    )
+
+
+def test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace() -> None:
+    dockerfile = (PROJECT_ROOT / "deploy/router/Dockerfile").read_bytes()
+    assert build._image_version(dockerfile) == "0.2.1"
+    text = dockerfile.decode("utf-8")
+    assert (
+        "COPY --chown=0:0 --chmod=0444 context-manifest.json /opt/trader/context-manifest.json"
+        in text
+    )
+    assert (
+        "COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py "
+        "/usr/local/lib/trader-vps/" in text
+    )
+    assert (
+        "COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py "
+        "/usr/local/lib/python3.14/site-packages/deploy/router/" in text
+    )
+    assert "COPY --chown=0:0 --chmod=0755 trader_release.py /usr/local/sbin/trader-release" in text
+    assert "COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release" not in text

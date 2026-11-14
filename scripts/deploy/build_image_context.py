@@ -34,6 +34,7 @@ from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution
 
 SAFEBOX_LOCK: Final = "deps/locks/safebox.lock"
 PRODUCT_PLATFORM: Final = "manylinux_2_41_aarch64"
+IMAGE_VERSION: Final = "0.2.1"
 SAFEBOX_LOCK_SHA256 = "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
 SAFEBOX_REQUIREMENTS: Final = (
     ("cffi", "2.1.1", None),
@@ -62,6 +63,7 @@ ROUTER_FILES: Final = (
     "sshd_config",
     "supervisor.py",
     "supervisor_image.py",
+    "trader_release.py",
     "wrappers.sh",
 )
 MANIFEST: Final = "context-manifest.json"
@@ -262,6 +264,27 @@ def _locked_wheels(lock: bytes, wheels: Mapping[str, bytes], target: rm.Target) 
         raise ContextError("SafeBox wheel closure incomplete")
 
 
+def _image_version(dockerfile: bytes) -> str:
+    """Bind build identity to the one frozen Dockerfile version declaration.
+
+    This is closed build DATA, never a claim about a running image or its DBs.
+    A changed version requires an explicit source amendment of both declarations.
+    """
+    if type(dockerfile) is not bytes:
+        raise ContextError("image Dockerfile bytes required")
+    marker = b"org.opencontainers.image.version="
+    rows = [line.strip() for line in dockerfile.splitlines() if marker in line]
+    if len(rows) != 1:
+        raise ContextError("image version declaration refused")
+    row = rows[0].removesuffix(b"\\").rstrip()
+    if row.startswith(b"LABEL "):
+        row = row.removeprefix(b"LABEL ")
+    expected = marker + b'"' + IMAGE_VERSION.encode("ascii") + b'"'
+    if row != expected:
+        raise ContextError("image version declaration refused")
+    return IMAGE_VERSION
+
+
 def context_files(
     source: Mapping[str, bytes], wheels: Mapping[str, bytes], target: rm.Target, *, source_head: str
 ) -> dict[str, bytes]:
@@ -276,6 +299,7 @@ def context_files(
     }
     if not required <= set(held_source):
         raise ContextError("tracked router input or SafeBox lock missing")
+    image_version = _image_version(held_source["deploy/router/Dockerfile"])
     lock = held_source[SAFEBOX_LOCK]
     _locked_wheels(lock, held_wheels, target)
     output = {name: held_source["deploy/router/" + name] for name in ROUTER_FILES}
@@ -289,6 +313,7 @@ def context_files(
     output[MANIFEST] = _canonical(
         {
             "format": "trader.image-context.v1",
+            "image": {"version": image_version},
             "target": {"python": target.python, "platform": target.platform},
             "source": {
                 "head": source_head,

@@ -12,6 +12,7 @@
   const PAIR_ROUTE = "/api/v1/devices/pair";
   const BRAINS_ROUTE = "/api/v1/brains/";
   const SHA256 = /^[a-f0-9]{64}$/;
+  const ACCOUNT_ID = /^acc_[0-9A-HJKMNP-TV-Z]{26}$/;
   const CSRF = /^[A-Za-z0-9_-]{43}$/;
   const FRAME_BYTES = 256 * 1024;
   const PAGE_ROWS = 128;
@@ -33,6 +34,14 @@
       super("PORTAL_REQUEST_UNCONFIRMED");
       this.status = status;
     }
+  }
+
+  function sha256(value) {
+    return typeof value === "string" && SHA256.test(value);
+  }
+
+  function accountId(value) {
+    return typeof value === "string" && ACCOUNT_ID.test(value);
   }
 
   function text(value) {
@@ -85,7 +94,7 @@
   }
 
   function selectProvider(provider) {
-    if (!Object.hasOwn(PROVIDERS, provider)) throw new RequestRefused();
+    if (typeof provider !== "string" || !Object.hasOwn(PROVIDERS, provider)) throw new RequestRefused();
     state.provider = provider;
     state.account = "";
     elements["provider-select"].value = provider;
@@ -138,19 +147,19 @@
 
   function privateView(value) {
     if (!value || value.schema_version !== 1 || value.provider_id !== state.provider
-        || value.dispatch_capability !== "UNVERIFIED" || !SHA256.test(value.journal_tip)
-        || !value.settings || !SHA256.test(value.settings.sha256)
+        || value.dispatch_capability !== "UNVERIFIED" || !sha256(value.journal_tip)
+        || !value.settings || !sha256(value.settings.sha256)
         || !Array.isArray(value.accounts) || value.accounts.length > PAGE_ROWS
         || !value.models || !Number.isInteger(value.total_accounts) || value.total_accounts < 0
-        || (value.active !== null && !SHA256.test(value.active?.account_id))
+        || (value.active !== null && !accountId(value.active?.account_id))
         || (value.signin !== null && typeof value.signin?.state !== "string")
         || (value.next_after_account_id !== null
-          && !SHA256.test(value.next_after_account_id))) throw new RequestRefused();
+          && !accountId(value.next_after_account_id))) throw new RequestRefused();
     for (const role of ["forecaster", "advisor", "final"]) {
       if (value.models[role] !== null && typeof value.models[role] !== "string") throw new RequestRefused();
     }
     for (const account of value.accounts) {
-      if (!account || account.provider_id !== state.provider || !SHA256.test(account.account_id)
+      if (!account || account.provider_id !== state.provider || !accountId(account.account_id)
           || !account.terms || account.identity?.email_state !== "UNKNOWN"
           || account.identity?.reason !== "NO_OBSERVATION"
           || (account.plan !== null && typeof account.plan !== "string")
@@ -322,9 +331,13 @@
       }
       const reply = await jsonRequest(BRAINS_ROUTE + target.provider + "/disable", "POST",
         JSON.stringify({ if_settings_sha256: target.sha }));
-      if (!reply || reply.v !== 2 || reply.state !== "APPLIED") throw new RequestRefused();
+      if (!reply || reply.v !== 2 || (reply.state !== "APPLIED" && reply.state !== "CURRENT")) {
+        throw new RequestRefused();
+      }
       await loadView();
-      notice("سُجّل طلب التعطيل وحُدّث العرض. لا يُستنتج توقف العمل الجاري من تسجيل الطلب.");
+      notice(reply.state === "CURRENT"
+        ? "التعطيل يطابق الإعدادات الحالية؛ لم يُسجّل تغيير جديد. حُدّث العرض، ولا يُستنتج توقف العمل الجاري من هذه النتيجة."
+        : "سُجّل طلب التعطيل وحُدّث العرض. لا يُستنتج توقف العمل الجاري من تسجيل الطلب.");
     }, true);
   });
   elements["disable-confirm"].addEventListener("input", () => elements["disable-confirm"].setCustomValidity(""));

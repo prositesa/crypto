@@ -2585,11 +2585,12 @@ def market_market_quality_check() -> None:
         ):
             raise _MARKET_MARKET_QUALITY_ERROR("MARKET_SOURCE_REFUSED")
         function()
-    for owner, metaclass, mro, bindings in _MARKET_MARKET_QUALITY_CLASSES:
+    for name, owner, metaclass, mro, bindings in _MARKET_MARKET_QUALITY_CLASSES:
         current_mro = type.__getattribute__(owner, "__mro__")
         current = type.__getattribute__(owner, "__dict__")
         if (
-            type(owner) is not metaclass
+            _MARKET_MARKET_QUALITY_NAMESPACE.get(name, _MARKET_MARKET_QUALITY_ABSENT) is not owner
+            or type(owner) is not metaclass
             or len(current_mro) != len(mro)
             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
             or len(current) != len(bindings)
@@ -2622,9 +2623,11 @@ def market_market_quality_check() -> None:
 
 _MARKET_MARKET_QUALITY_ABSENT: Final = object()
 _MARKET_MARKET_QUALITY_ERROR: Final = ValueError
+_MARKET_MARKET_QUALITY_NAMESPACE: Final = globals()
 _MARKET_MARKET_QUALITY_DEPENDENCIES: Final = (MARKET_MARKET_MODELS_ORIGINALS,)
 _MARKET_MARKET_QUALITY_CLASSES: Final = tuple(
     (
+        owner.__name__,
         owner,
         type(owner),
         type.__getattribute__(owner, "__mro__"),

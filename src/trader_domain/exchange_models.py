@@ -845,11 +845,12 @@ class BookTickers(ExchangeModel):
 # Original market-channel callbacks are retained by their defining producer.
 def market_exchange_models_check() -> None:
     """Authenticate only the project callbacks consumed by the native market wire."""
-    for owner, metaclass, mro, bindings in _MARKET_EXCHANGE_MODELS_CLASSES:
+    for name, owner, metaclass, mro, bindings in _MARKET_EXCHANGE_MODELS_CLASSES:
         current_mro = type.__getattribute__(owner, "__mro__")
         current = type.__getattribute__(owner, "__dict__")
         if (
-            type(owner) is not metaclass
+            _MARKET_EXCHANGE_MODELS_NAMESPACE.get(name, _MARKET_EXCHANGE_MODELS_ABSENT) is not owner
+            or type(owner) is not metaclass
             or len(current_mro) != len(mro)
             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
             or len(current) != len(bindings)
@@ -882,9 +883,11 @@ def market_exchange_models_check() -> None:
 
 _MARKET_EXCHANGE_MODELS_ABSENT: Final = object()
 _MARKET_EXCHANGE_MODELS_ERROR: Final = ValueError
+_MARKET_EXCHANGE_MODELS_NAMESPACE: Final = globals()
 _MARKET_EXCHANGE_MODELS_DEPENDENCIES: Final = ()
 _MARKET_EXCHANGE_MODELS_CLASSES: Final = tuple(
     (
+        owner.__name__,
         owner,
         type(owner),
         type.__getattribute__(owner, "__mro__"),

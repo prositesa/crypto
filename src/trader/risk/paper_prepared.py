@@ -4163,13 +4163,4 @@ _complete_native_paper_entry_engine, _engine_metadata_origin = _make_engine_comp
 _NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_origin[3][1][0](
     _operating_origin[2], "_declare_operating_preparation"
 )()
-del (
-    _operating_parent,
-    _operating_home,
-    _operating_metadata,
-    _operating_name,
-    _operating_role,
-    _operating_function,
-    _operating_native_module,
-    _operating_origin,
-)
+del _operating_name, _operating_role, _operating_function

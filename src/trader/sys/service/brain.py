@@ -740,6 +740,13 @@ def _bind_installation_owner(
             or getattr(source, "__code__", None) is not operation_code
         ):
             raise InstallationHeldError
+    declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN
+    if (
+        getattr_static(declaring, "clock", None) is not descriptor
+        or descriptor.fget is not getter
+        or getter.__code__ is not getter_code
+    ):
+        raise InstallationHeldError
     owner = _InstallationOwner(runtime, server, log)
     runtime._bind_installation(owner)  # noqa: SLF001 -- Original privileged composition before tasks or sessions.
     server.bind_installation(owner)
@@ -920,6 +927,16 @@ _INSTALLATION_DEFINITIONS = tuple(
 )
 
 
+# Retain the declaring property without evaluating a getter at bind time.
+_INSTALLATION_CLOCK_DESCRIPTOR = vars(_InstallationOwner)["clock"]
+_INSTALLATION_CLOCK_GETTER = _INSTALLATION_CLOCK_DESCRIPTOR.fget
+_INSTALLATION_CLOCK_ORIGIN = (
+    _InstallationOwner,
+    _INSTALLATION_CLOCK_DESCRIPTOR,
+    _INSTALLATION_CLOCK_GETTER,
+    _INSTALLATION_CLOCK_GETTER.__code__,
+)
+
 _INSTALLATION_OPERATION_CLASS = AccountOperationOwner
 
 _INSTALLATION_FUNCTIONS = tuple(
@@ -932,6 +949,7 @@ _INSTALLATION_FUNCTIONS = tuple(
         "BrainServer",
         "AccountOperationOwner",
         "_INSTALLATION_OPERATION_CLASS",
+        "_INSTALLATION_CLOCK_ORIGIN",
         "SPECS",
         "_bind_installation_owner",
     )

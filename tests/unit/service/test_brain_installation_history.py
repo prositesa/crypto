@@ -12,6 +12,8 @@ import hashlib
 import sys
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from inspect import getattr_static
+from types import FunctionType
 from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
@@ -23,7 +25,7 @@ from tests.unit.service import test_brain_installation_factory as factory_data
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Original complete protected-file DATA fixture.
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
-from trader.agent.brain.runtime import InstallationHeldError
+from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError
 from trader.sys.service import brain
 from trader.sys.service import brain_installation as reader
 from trader.sys.service import brain_installation_history as history_source
@@ -32,6 +34,7 @@ from trader.sys.service.brain_installation_history import (
     NativeHistory,
     _replay,
 )
+from trader.sys.service.server import BrainServer
 from trader_domain import brain_records as codec_source
 from trader_domain.brain_records import (
     InstallationObservationRecordV1,
@@ -45,6 +48,8 @@ if TYPE_CHECKING:
     from datetime import datetime
     from pathlib import Path
     from types import FrameType
+
+    from trader_domain.clock import Clock
 
 HistoryCase = Literal["none", "closed-DATA", "orphan-DATA", "older-orphan-DATA", "metadata-DATA"]
 P = factory_data._P
@@ -453,5 +458,196 @@ def test_declaring_semantic_and_parser_helpers_refuse_before_foreign_call_or_app
             assert effects == ((), before, (), ())
             assert type(caught) is InstallationHistoryError
             assert not value.service.runtime._pending
+
+    asyncio.run(run())
+
+
+def _clock_donor(owner: brain._InstallationOwner) -> Clock:
+    """A foreign getter that returns the SAME real Clock; never legitimate authority."""
+    return owner.runtime.clock
+
+
+class _ClockOriginMutation:
+    """Observe actual defining operations; no native frame/owner/Clock substitution."""
+
+    def __init__(self, replacement: str, *, prebind: bool) -> None:
+        descriptor = getattr_static(brain._InstallationOwner, "clock")
+        assert type(descriptor) is property
+        getter = descriptor.fget
+        assert type(getter) is FunctionType
+        self.descriptor, self.getter, self.code = descriptor, getter, getter.__code__
+        self.replacement, self.prebind = replacement, prebind
+        self.patch = pytest.MonkeyPatch()
+        self.applied = False
+        self.applications = 0
+        self.foreign: list[str] = []
+        self.effects: list[str] = []
+        self.runtime: BrainRuntime | None = None
+        self.server: BrainServer | None = None
+        self.bind_code = brain._bind_installation_owner.__code__
+        self.native_bind_code = BrainRuntime._bind_installation.__code__
+        self.snapshot_code = reader.installed_snapshot.__code__
+        self.append_code = BrainJournal.append.__code__
+
+    def apply(self) -> None:
+        self.applied = True
+        self.applications += 1
+        if self.replacement == "descriptor":
+            self.patch.setattr(brain._InstallationOwner, "clock", property(_clock_donor))
+        else:
+            assert self.replacement == "same_fget_code"
+            self.getter.__code__ = _clock_donor.__code__
+
+    def restore(self) -> None:
+        self.getter.__code__ = self.code
+        self.patch.undo()
+        self.applied = False
+
+    def observe(self, frame: FrameType, event: str, _arg: object) -> None:
+        if event != "call":
+            return
+        if frame.f_code is _clock_donor.__code__:
+            self.foreign.append("foreign-getter")
+        if self.prebind and not self.applications and frame.f_code is self.bind_code:
+            runtime, server = frame.f_locals.get("runtime"), frame.f_locals.get("server")
+            assert type(runtime) is BrainRuntime
+            assert type(server) is BrainServer
+            self.runtime, self.server = runtime, server
+            self.apply()  # At the original binder entry, before its first native getter.
+        if self.applied:
+            for code, effect in (
+                (self.native_bind_code, "native-bind"),
+                (self.snapshot_code, "native-snapshot"),
+                (self.append_code, "journal-append"),
+            ):
+                if frame.f_code is code:
+                    self.effects.append(effect)
+
+
+async def _healthy_clock_factory_control(
+    leaf: Path,
+    root: Path,
+    patch: pytest.MonkeyPatch,
+) -> None:
+    with patch.context() as data:
+        async with native_history_service(leaf, root, data) as value:
+            owner = value.service._installation
+            assert owner is not None
+            owner.check(P)
+            assert owner.clock is value.service.runtime.clock is value.clock
+            assert value.history.owner is owner
+            assert P in value.history._active
+            assert not value.service.runtime._current_status_pending
+            assert not value.service.runtime._outbox
+
+
+async def _clock_factory_attempt(
+    leaf: Path,
+    root: Path,
+    patch: pytest.MonkeyPatch,
+    mutation: _ClockOriginMutation,
+) -> Exception | None:
+    caught: Exception | None = None
+    with patch.context() as data:
+        assert sys.getprofile() is None
+        try:
+            sys.setprofile(mutation.observe)
+            try:
+                async with native_history_service(leaf, root, data):
+                    # On an unfixed source preserve original resource cleanup too.
+                    mutation.restore()
+            except Exception as error:  # noqa: BLE001 -- Capture actual constructor outcome, then compare the exact refusal after original cleanup/restoration.
+                caught = error
+        finally:
+            mutation.restore()
+            sys.setprofile(None)
+    return caught
+
+
+@pytest.mark.parametrize("replacement", ["descriptor", "same_fget_code"])
+def test_clock_declaring_origin_refuses_before_original_native_bind_and_first_getter(
+    tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    replacement: str,
+) -> None:
+    for name in ("healthy", "changed", "restored"):
+        (tmp_path / name).mkdir()
+
+    async def run() -> None:
+        await _healthy_clock_factory_control(tmp_path / "healthy", owned_status_files, monkeypatch)
+        mutation = _ClockOriginMutation(replacement, prebind=True)
+        caught = await _clock_factory_attempt(
+            tmp_path / "changed",
+            owned_status_files,
+            monkeypatch,
+            mutation,
+        )
+        runtime, server = mutation.runtime, mutation.server
+        assert runtime is not None
+        assert server is not None
+        effects = (
+            tuple(mutation.foreign),
+            tuple(mutation.effects),
+            runtime._installation_owner,
+            server._installation,
+            tuple(runtime.journal._entries),
+            runtime.journal._closed,
+            tuple(runtime._current_status_pending),
+            tuple(runtime._outbox),
+            tuple(runtime._sessions),
+        )
+        await _healthy_clock_factory_control(tmp_path / "restored", owned_status_files, monkeypatch)
+        assert getattr_static(brain._InstallationOwner, "clock") is mutation.descriptor
+        assert mutation.getter.__code__ is mutation.code
+        assert mutation.applications == 1
+        assert type(caught) is InstallationHeldError
+        assert effects == ((), (), None, None, (), True, (), (), ())
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("replacement", ["descriptor", "same_fget_code"])
+def test_clock_declaring_origin_refuses_after_bind_before_later_native_snapshot_then_restores(
+    tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    replacement: str,
+) -> None:
+    async def run() -> None:
+        async with native_history_service(tmp_path, owned_status_files, monkeypatch) as value:
+            owner = value.service._installation
+            assert owner is not None
+            owner.check(P)
+            before, active = value.service.runtime.journal.replay(), value.history._active[P]
+            mutation = _ClockOriginMutation(replacement, prebind=False)
+            caught: Exception | None = None
+            assert sys.getprofile() is None
+            try:
+                sys.setprofile(mutation.observe)
+                mutation.apply()
+                try:
+                    owner.check(P)
+                except Exception as error:  # noqa: BLE001 -- Capture the actual source-HOLD without replacing its type or claiming runtime success.
+                    caught = error
+                effects = (
+                    tuple(mutation.foreign),
+                    tuple(mutation.effects),
+                    value.service.runtime.journal.replay(),
+                    value.history._active[P],
+                    tuple(value.service.runtime._current_status_pending),
+                    tuple(value.service.runtime._outbox),
+                )
+            finally:
+                mutation.restore()
+                sys.setprofile(None)
+            owner.check(P)
+            assert owner.clock is value.clock
+            assert value.history._active[P] is active
+            assert P not in value.service.runtime._installation_holds
+            assert getattr_static(brain._InstallationOwner, "clock") is mutation.descriptor
+            assert mutation.getter.__code__ is mutation.code
+            assert effects == ((), (), before, active, (), ())
+            assert type(caught) is InstallationHeldError
 
     asyncio.run(run())

@@ -220,6 +220,7 @@ class NativeHistory:
 
     def check_binding(self) -> None:
         from trader.sys.service.brain import (  # noqa: PLC0415 -- Read original declaring capsules after the private service cycle initializes.
+            _INSTALLATION_CLOCK_ORIGIN,
             _INSTALLATION_DEFINITIONS,
             _INSTALLATION_FUNCTIONS,
             _InstallationOwner,
@@ -230,6 +231,13 @@ class NativeHistory:
             if globals().get(name) is not source or getattr(source, "__code__", None) is not code:
                 raise InstallationHistoryError
         _check_global_sources(_INSTALLATION_FUNCTIONS)
+        declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN
+        if (
+            getattr_static(declaring, "clock", None) is not descriptor
+            or descriptor.fget is not getter
+            or getter.__code__ is not getter_code
+        ):
+            raise InstallationHistoryError
         for defining, name, source, code in (*_DEFINITIONS, *_INSTALLATION_DEFINITIONS):
             if getattr_static(defining, name, None) is not source or source.__code__ is not code:
                 raise InstallationHistoryError

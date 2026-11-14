@@ -375,8 +375,10 @@ class PortalSecurity:
     @contextmanager
     def healthz(self, facts: retained.RequestFacts) -> Iterator[None]:
         """Fresh public watchdog metadata only; no cookie, CSRF or activity."""
+        current = _HTTP_HEALTH_CURRENT
         try:
-            self._health_current(facts)
+            current.check()
+            current.function(self, facts)
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
         try:
@@ -385,7 +387,8 @@ class PortalSecurity:
             raise
         except BaseException as primary:
             try:
-                self._health_current(facts)
+                current.check()
+                current.function(self, facts)
             except AdmissionRefusedError:
                 BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_REFUSED")
             except _EXPECTED_SOURCE:
@@ -395,7 +398,8 @@ class PortalSecurity:
                     BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_HELD")
             raise
         try:
-            self._health_current(facts)
+            current.check()
+            current.function(self, facts)
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
 
@@ -578,6 +582,7 @@ _READ_SOURCES: Final = tuple(
 
 # Finite directly consumed HTTP parser/delegate origins. Old WRITE/bootstrap
 # methods stay byte-exact; the native adapter checks these before consuming them.
+_HTTP_HEALTH_CURRENT: Final = _Definition.of(PortalSecurity, "_health_current")
 _HTTP_METHOD_SOURCES: Final = tuple(
     _Definition.of(PortalSecurity, name)
     for name in (

@@ -253,6 +253,37 @@ def decode_reply(frame: bytes) -> CoreReply:
     return _decode(frame, _REPLY)
 
 
+def _health_http_storage_check() -> None:
+    """Check only the original constructor/adapter dispatch and raw storage paths."""
+    for owner, metaclass, original_mro, class_bindings in _HEALTH_HTTP_CLASS_PATHS:
+        actual_mro = type.__getattribute__(owner, "__mro__")
+        if type(owner) is not metaclass or len(actual_mro) != len(original_mro):
+            raise _HEALTH_HTTP_ERROR("invalid message")
+        if any(
+            actual is not original
+            for actual, original in zip(actual_mro, original_mro, strict=True)
+        ):
+            raise _HEALTH_HTTP_ERROR("invalid message")
+        namespace = type.__getattribute__(owner, "__dict__")
+        if len(namespace) != len(class_bindings) or any(
+            namespace.get(key, _HEALTH_HTTP_ABSENT) is not value for key, value in class_bindings
+        ):
+            raise _HEALTH_HTTP_ERROR("invalid message")
+    for adapter_name, adapter, original_type, adapter_bindings in _HEALTH_HTTP_ADAPTERS:
+        if (
+            _HEALTH_HTTP_NAMESPACE.get(adapter_name) is not adapter
+            or type(adapter) is not original_type
+        ):
+            raise _HEALTH_HTTP_ERROR("invalid message")
+        storage = object.__getattribute__(adapter, "__dict__")
+        if type(storage) is not dict or len(storage) != len(adapter_bindings):
+            raise _HEALTH_HTTP_ERROR("invalid message")
+        if any(
+            storage.get(key, _HEALTH_HTTP_ABSENT) is not value for key, value in adapter_bindings
+        ):
+            raise _HEALTH_HTTP_ERROR("invalid message")
+
+
 def health_http_check() -> None:
     """Authenticate the defining health sources before a consumer invokes them."""
     if HEALTH_HTTP_ORIGINALS is not _HEALTH_HTTP_ORIGINALS:
@@ -288,6 +319,7 @@ def health_http_check() -> None:
             )
         ):
             raise _HEALTH_HTTP_ERROR("invalid message")
+    _health_http_storage_check()
 
 
 def health_http_request(request_id: str) -> bytes:
@@ -299,6 +331,18 @@ def health_http_request(request_id: str) -> bytes:
 def health_http_state(frame: bytes, request_id: str) -> str:
     """Read the closed original reply after all transport/cleanup suspension."""
     health_http_check()
+    # The original shared adapter also owns market families. Refuse those native
+    # JSON tags before their unrelated model validators could be dispatched.
+    size = frame_length(frame[:FRAME_HEADER_BYTES])
+    if len(frame) != FRAME_HEADER_BYTES + size:
+        raise _HEALTH_HTTP_ERROR("invalid message")
+    payload = loads_strict(frame[FRAME_HEADER_BYTES:])
+    if (
+        type(payload) is not dict
+        or type(payload.get("verb")) is not str
+        or payload["verb"] not in ("health", "error")
+    ):
+        raise _HEALTH_HTTP_ERROR("invalid message")
     value = decode_reply(frame)
     health_http_check()
     if type(value) is not HealthReply:
@@ -333,6 +377,37 @@ def health_http_state(frame: bytes, request_id: str) -> str:
 _HEALTH_HTTP_ABSENT: Final = object()
 _HEALTH_HTTP_ERROR: Final = ValueError
 _HEALTH_HTTP_NAMESPACE: Final = health_http_check.__globals__
+_HEALTH_HTTP_ADAPTERS: Final = tuple(
+    (name, adapter, type(adapter), tuple(object.__getattribute__(adapter, "__dict__").items()))
+    for name, adapter in (("_REQUEST", _REQUEST), ("_REPLY", _REPLY))
+)
+_HEALTH_HTTP_CLASS_PATHS: Final = tuple(
+    (
+        owner,
+        type(owner),
+        type.__getattribute__(owner, "__mro__"),
+        tuple(type.__getattribute__(owner, "__dict__").items()),
+    )
+    for subject in (
+        _Wire,
+        HealthRequest,
+        HealthReply,
+        CoreHealth,
+        MarketHealth,
+        ErrorReply,
+        TypeAdapter,
+        *(
+            type(value)
+            for _, adapter, _, _ in _HEALTH_HTTP_ADAPTERS
+            for key, value in object.__getattribute__(adapter, "__dict__").items()
+            if key in ("validator", "serializer")
+        ),
+    )
+    for owner in (
+        *type.__getattribute__(subject, "__mro__"),
+        *type.__getattribute__(type(subject), "__mro__"),
+    )
+)
 _HEALTH_HTTP_MODELS: Final = tuple(
     (name, model, tuple(type.__getattribute__(model, "__dict__").items()))
     for name, model in (
@@ -360,7 +435,7 @@ _HEALTH_HTTP_METHODS: Final = tuple(
     )
     for owner, names in (
         (_Wire, ("native_version",)),
-        (BaseModel, ("model_dump",)),
+        (BaseModel, ("__init__", "model_dump")),
         (TypeAdapter, ("validate_python", "validate_json")),
     )
     for name in names
@@ -389,6 +464,7 @@ _HEALTH_HTTP_FUNCTIONS: Final = tuple(
         ("canonical_bytes", canonical_bytes),
         ("loads_strict", loads_strict),
         ("health_http_check", health_http_check),
+        ("_health_http_storage_check", _health_http_storage_check),
         ("health_http_request", health_http_request),
         ("health_http_state", health_http_state),
     )

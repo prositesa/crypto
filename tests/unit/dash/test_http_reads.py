@@ -51,7 +51,7 @@ _HTTP_NATIVE_GETEUID = os.geteuid if sys.platform == "linux" else None
 
 
 def _http_role_sources() -> tuple[app._Operation, ...]:
-    """Adapt only original read/disable roles; this is not native authority proof."""
+    """Adapt only original read/disable/health roles; not native authority proof."""
     assert _HTTP_NATIVE_GETEUID is not None
     assert os.geteuid is _HTTP_NATIVE_GETEUID
     role_data = core_module._PORTAL_UID
@@ -61,9 +61,9 @@ def _http_role_sources() -> tuple[app._Operation, ...]:
     operations = [
         row
         for row in _HTTP_ORIGINAL_SOURCES
-        if row.owner is PortalCoreClient and row.name in ("read", "disable")
+        if row.owner is PortalCoreClient and row.name in ("read", "disable", "health")
     ]
-    assert [row.name for row in operations] == ["read", "disable"]
+    assert [row.name for row in operations] == ["read", "disable", "health"]
     adapted: dict[str, app._Operation] = {}
     for original in operations:
         role_bindings = [value for key, value in original.bindings if key == "_PORTAL_UID"]

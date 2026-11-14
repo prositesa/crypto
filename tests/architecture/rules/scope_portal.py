@@ -84,7 +84,7 @@ EARLY_PORTAL_GRANTS: tuple[Grant, ...] = (
 )
 
 
-# L12/B11: original private read, one HUMAN disable, and fresh public health.
+# L12/B11: original private read, HUMAN disable, public health and one market channel.
 # Identity/count, endpoint, peer-before-bytes, frame/EOF and cleanup guards are
 # mandatory in test_tripwires; the socket import grants no second transport.
 PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
@@ -101,11 +101,14 @@ PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
         "SCOPE-NET",
         "calls open_unix_connection",
         EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
-        "Exactly three owned callsites to the same selected protected native Core endpoint: "
+        "Exactly four owned callsites to the same selected protected native Core endpoint: "
         "original private-portal/v1 read, one original AdminWriteV2 provider.disable, and "
-        "one fresh original HealthRequest/HealthReply v1 public liveness exchange only; "
+        "one fresh original HealthRequest/HealthReply v1 public liveness exchange, plus one "
+        "original Subscribe/Subscribed future-market channel for 1..64 symbols only; "
         "fresh original device/hash-CSRF after peer await, no-await to its fixed frame, "
-        "correlation, EOF, peer rechecks, owned cleanup and no retry.",
+        "correlation, EOF for scalar exchanges, peer rechecks and owned cleanup. The market "
+        "channel retains native peer/source/FD ownership, bounded frames, exact ACK and "
+        "sequence/loss continuity; no snapshot, retry, HTTP auth or write authority.",
     ),
 )
 

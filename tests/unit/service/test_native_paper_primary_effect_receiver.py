@@ -71,7 +71,7 @@ from trader.risk import engine as risk_engine
 from trader.risk import memory_store as clock_owner
 from trader.risk import native_paper as native_work
 from trader.risk.engine import RiskEngine
-from trader.risk.inputs import MarketQuote, RiskCollector
+from trader.risk.inputs import MarketQuote, NativeStageA, RiskCollector
 from trader.risk.memory_store import CashBudgetRejected, Committed, InvalidCommit, Stale, _Root
 from trader.risk.native_paper import (
     NativePaperWork,
@@ -104,10 +104,12 @@ from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import EffectKind, OrderState
 from trader_domain.market_models import HubQuoteStatistics24hRead
+from trader_domain.risk_ceilings import PaperNativeGuardFacts
 from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import AccountState, PaperAccountState
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import canonical_json
-from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.risk_verdict import GateReport, VerdictDecision
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
@@ -2395,6 +2397,142 @@ class _OriginalReturnCause:
         self.rows.append(row)
         self.unknown |= not same_collector or not held
 
+    @staticmethod
+    def _calc_age(now: object, at: object, maximum: object) -> dict[str, object]:
+        if not (
+            type(now) is int
+            and type(at) is int
+            and type(maximum) is int
+            and 0 <= maximum < (1 << 63)
+            and -(1 << 63) <= now - at < (1 << 63)
+        ):
+            return {
+                "point_values_complete": False,
+                "signed_age_ns": None,
+                "maximum_ns": maximum
+                if type(maximum) is int and 0 <= maximum < (1 << 63)
+                else None,
+                "in_limit": None,
+            }
+        age = now - at
+        return {
+            "point_values_complete": True,
+            "signed_age_ns": age,
+            "maximum_ns": maximum,
+            "in_limit": 0 <= age <= maximum,
+        }
+
+    @staticmethod
+    def _calc_gate_data(value: object) -> dict[str, object]:
+        if type(value) is risk_engine._Unit or type(value) is risk_engine._Plain:
+            answer = value.answer
+        else:
+            return {"decision_data_unknown": True}
+        verdict = answer.verdict
+        projected: tuple[object, ...] = (verdict.gates,)
+        gates = projected[0]
+        result: dict[str, object] = {
+            "decision_data_unknown": False,
+            "gate_report_present": gates is not None,
+            "limit_set_hash_present": verdict.limit_set_hash is not None,
+            "policy_hash_present": verdict.policy_hash is not None,
+            "derived_hash_present": verdict.derived_hash is not None,
+        }
+        if gates is None:
+            return result
+        if type(gates) is not GateReport:
+            return {**result, "decision_data_unknown": True}
+        codes, notes = gates.codes, gates.notes
+        if len(codes) > 32 or any(type(code) is not RiskCode for code in codes):
+            return {**result, "decision_data_unknown": True}
+        invalid_note = "INVALID_RISK_INPUTS: fault identity hash; raw snapshot is invalid"
+        note_codes = {
+            invalid_note: "INVALID_RISK_INPUTS",
+            "gate policy: UNKNOWN": "GATE_POLICY_UNKNOWN",
+            "gate inputs or policy: INVALID": "GATE_INPUTS_OR_POLICY_INVALID",
+            "gate policy or dependency: INVALID": "GATE_POLICY_OR_DEPENDENCY_INVALID",
+            "guard source: UNKNOWN": "GUARD_SOURCE_UNKNOWN",
+            "guard facts: PAPER": "GUARD_FACTS_PAPER",
+            "guard facts: PAPER (sbox unavailable)": "GUARD_PAPER_SBOX_UNAVAILABLE",
+            "market integrity: INACTIVE (explicit HUMAN policy)": "INTEGRITY_EXPLICITLY_INACTIVE",
+        }
+        # GateReport.open is exactly not codes; no computed property is invoked.
+        return {
+            **result,
+            "gate_open": not codes,
+            "gate_codes": tuple(code.value for code in codes),
+            "gate_note_codes": tuple(note_codes[note] for note in notes[:32] if note in note_codes),
+            "gate_notes_overflow": len(notes) > 32,
+            "unclassified_note_count": sum(note not in note_codes for note in notes[:32]),
+        }
+
+    @staticmethod
+    def _calc_accounts(packet: risk_engine.PreviewPacket) -> dict[str, object]:
+        rows: tuple[object, ...] = packet.inputs.accounts
+        policy = packet.policy
+        if policy is None:
+            return {"account_data_unknown": True}
+        maximum = policy.book_terms.max_account_age_ns
+        output: list[dict[str, object]] = []
+        for account in rows[:8]:
+            if type(account) is not AccountState and type(account) is not PaperAccountState:
+                return {"account_data_unknown": True}
+            output.append(
+                {
+                    "venue": account.venue_id.value,
+                    **_OriginalReturnCause._calc_age(
+                        packet.inputs.now_utc_ns, account.as_of_utc_ns, maximum
+                    ),
+                }
+            )
+        return {
+            "account_data_unknown": False,
+            "account_rows": output,
+            "accounts_overflow": len(rows) > 8,
+        }
+
+    def _packet_calc(self, frame: FrameType, value: object) -> dict[str, object]:
+        try:
+            return self._packet_calc_data(frame, value)
+        except Exception:  # noqa: BLE001 -- New DATA must preserve the original row and exception.
+            return {"packet_calc_unknown": True}
+
+    def _packet_calc_data(self, frame: FrameType, value: object) -> dict[str, object]:
+        result = self._calc_gate_data(value)
+        packet = frame.f_locals.get("packet")
+        if type(packet) is not risk_engine.PreviewPacket:
+            return {**result, "packet_calc_unknown": True}
+        policy = packet.policy
+        result.update(
+            {
+                "packet_calc_unknown": False,
+                "packet_limits_present": packet.limits is not None,
+                "packet_policy_present": policy is not None,
+                "packet_derived_present": packet.derived is not None,
+                "stage_a_present": packet.stage_a is not None,
+                "stage_a_exact": type(packet.stage_a) is NativeStageA,
+            }
+        )
+        if policy is None:
+            return result
+        guard = policy.guard
+        result.update(
+            {
+                "policy_gate_present": policy.gate_policy is not None,
+                "policy_gate_codes": tuple(code.value for code in policy.gate_codes[:32]),
+                "policy_gate_codes_overflow": len(policy.gate_codes) > 32,
+                "guard_present": guard is not None,
+                "native_paper_guard_exact": type(guard) is PaperNativeGuardFacts,
+                "guard_age": self._calc_age(
+                    packet.inputs.now_utc_ns,
+                    guard.as_of_ns if type(guard) is PaperNativeGuardFacts else None,
+                    policy.max_guard_age_ns,
+                ),
+                **self._calc_accounts(packet),
+            }
+        )
+        return result
+
     def _packet_market(self, frame: FrameType) -> dict[str, object]:
         packet = frame.f_locals.get("packet")
         if type(packet) is not risk_engine.PreviewPacket or packet.policy is None:
@@ -2453,6 +2591,7 @@ class _OriginalReturnCause:
             row["kind"] = self._decide_kind(value) if role == "DECIDE" else self._commit_kind(value)
         if role == "DECIDE" and row["associated"] is True:
             row["packet_market"] = self._packet_market(frame)
+            row["packet_calc"] = self._packet_calc(frame, value)
         self.rows.append(row)
         self.unknown |= (
             row.get("kind") == "UNKNOWN"

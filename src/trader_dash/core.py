@@ -16,10 +16,12 @@ import stat
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import FunctionType
 from typing import TYPE_CHECKING, Final, cast
 
 from trader_dash.security import PortalSecurity, http_source_check
 from trader_domain import brain_adminwire as aw
+from trader_domain import health_wire as hw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import BrainPortalView, PortalRead
 from trader_domain.brain_records import AdminVerb
@@ -29,7 +31,7 @@ from trader_domain.portal_http_prelude import WriteMethod
 from trader_domain.portal_security import RequestFacts
 
 if TYPE_CHECKING:
-    from types import FunctionType
+    from types import CodeType
 
 _ABSENT: Final = object()
 _CORE_UID: Final = 1001
@@ -77,6 +79,24 @@ def _disable_sources() -> None:
             and function.__code__ is code
             and all(function.__globals__.get(key, _ABSENT) is value for key, value in bindings)
         )
+
+
+_HEALTH_ORIGINALS: Final = hw._HEALTH_HTTP_ORIGINALS  # noqa: SLF001 -- The defining producer retains these originals before any consumer import.
+
+
+def _health_sources() -> None:
+    _require(condition=_HEALTH_ORIGINALS is hw._HEALTH_HTTP_ORIGINALS)  # noqa: SLF001 -- Compare the defining retained tuple, never adopt live aliases.
+    for function, code, namespace, bindings, missing in _HEALTH_ORIGINALS:
+        if type(function) is not FunctionType:
+            raise PortalCoreRefusedError
+        original_code: CodeType = function.__code__
+        _require(
+            condition=original_code is code
+            and function.__globals__ is namespace
+            and type(namespace) is dict
+            and all(namespace.get(key, missing) is value for key, value in bindings)
+        )
+    _HEALTH_ORIGINALS[0][0]()
 
 
 def _identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
@@ -378,6 +398,55 @@ class PortalCoreClient:
             await self._finish(writer, endpoint)
             _disable_sources()
             return reply
+        finally:
+            self._busy, self._operation = False, None
+
+    async def health(self) -> str:
+        """One fresh original public health exchange over the selected native owner."""
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+        )
+        _health_sources()
+        request_id = os.urandom(16).hex()
+        frame = _HEALTH_ORIGINALS[1][0](request_id)
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    _health_sources()
+                    _require(condition=not self._closed)
+                    writer.write(frame)
+                    await writer.drain()
+                    _require(condition=_peer(writer, endpoint) == original)
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    _health_sources()
+                    body = await reader.readexactly(_HEALTH_ORIGINALS[3][0](header))
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            try:
+                _require(condition=not self._closed)
+                _health_sources()
+                return _HEALTH_ORIGINALS[2][0](header + body, request_id)
+            except (WireError, ValueError):
+                raise PortalCoreRefusedError from None
         finally:
             self._busy, self._operation = False, None
 

@@ -4094,9 +4094,11 @@ def _assert_portal_core_bindings(tree: ast.Module) -> None:
         (0, "typing", "TYPE_CHECKING", None),
         (0, "typing", "cast", None),
         (0, "types", "FunctionType", None),
+        (0, "types", "CodeType", None),
         (0, "trader_dash.security", "PortalSecurity", None),
         (0, "trader_dash.security", "http_source_check", None),
         (0, "trader_domain", "brain_adminwire", "aw"),
+        (0, "trader_domain", "health_wire", "hw"),
         (0, "trader_domain.brain_catalog", "ProviderId", None),
         (0, "trader_domain.brain_portal_view", "BrainPortalView", None),
         (0, "trader_domain.brain_portal_view", "PortalRead", None),
@@ -4347,10 +4349,12 @@ def _assert_portal_core_exchange(tree: ast.Module, read: ast.AsyncFunctionDef) -
     ]
     client = _portal_core_class(tree, "PortalCoreClient")
     disable = _portal_core_function(client, "disable")
-    assert len(connections) == 2
+    health = _portal_core_function(client, "health")
+    assert len(connections) == 3
     assert connections == (
         _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
         + _portal_core_calls(disable, "asyncio.open_unix_connection(self._path)")
+        + _portal_core_calls(health, "asyncio.open_unix_connection(self._path)")
     )
     deadline = _portal_core_calls(read, "asyncio.timeout(_TIMEOUT_S)")[0]
     protected = [
@@ -4457,6 +4461,7 @@ def _assert_portal_core_network_context(source: str) -> None:
     _assert_portal_core_exchange(tree, read)
     _assert_portal_core_cleanup(tree, client, read)
     _assert_portal_disable_exchange(tree, client)
+    _assert_portal_health_exchange(tree, client)
 
 
 def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None:
@@ -4472,10 +4477,10 @@ def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None
         ("src/trader_dash/core.py", "SCOPE-NET", "imports socket"),
         ("src/trader_dash/core.py", "SCOPE-NET", "calls open_unix_connection"),
     ]
-    assert len(findings) == 3
+    assert len(findings) == 4
     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_CORE_GRANTS] == [
         1,
-        2,
+        3,
     ]
     assert apply_grants(findings, PORTAL_CORE_GRANTS) == []
     assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_CORE_GRANTS) == []
@@ -5165,7 +5170,7 @@ def _assert_portal_disable_origins(core_source: str, security_source: str) -> No
             (
                 "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
                 'for name in ("_check", "_metadata", "_read_body", '
-                '"_ordinary", "_cookie", "_call", "paired_write"))'
+                '"_ordinary", "_cookie", "_call", "paired_write", "_health_current", "healthz"))'
             ),
         ),
     ):
@@ -5241,7 +5246,7 @@ def test_portal_disable_method_rows_and_all_original_raw_findings_are_closed() -
     for path in ("trader_dash/app.py", "trader_dash/core.py", "trader_dash/security.py"):
         source = (SRC_ROOT / path).read_text(encoding="utf-8")
         findings.extend(scan_scope_law(ast.parse(source), "src/" + path))
-    assert len(findings) == 12
+    assert len(findings) == 13
     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [
         3,
         1,
@@ -5317,7 +5322,7 @@ def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: s
         changed = source.replace(before, after, 1)
     assert changed != source
     findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
-    assert len(findings) == 4
+    assert len(findings) == 5
     assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_core_network_context(changed)
@@ -5339,7 +5344,7 @@ def test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings(fa
     _assert_portal_core_network_context(source)
     _assert_portal_core_network_context(ast.unparse(ast.parse(source)))
     original = scan_scope_law(ast.parse(source), "src/trader_dash/core.py")
-    assert len(original) == 4
+    assert len(original) == 5
     assert apply_grants(original, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
 
     tree = ast.parse(source)
@@ -5381,3 +5386,411 @@ def test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings(fa
     assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_core_network_context(changed)
+
+
+def _assert_portal_health_exchange(tree: ast.Module, client: ast.ClassDef) -> None:
+    health = _portal_core_function(client, "health")
+    assert isinstance(health, ast.AsyncFunctionDef)
+    assert [arg.arg for arg in health.args.args] == ["self"]
+    assert not health.args.defaults
+    assert not health.args.kwonlyargs
+    assert health.args.vararg is None
+    assert health.args.kwarg is None
+    _portal_core_statements(
+        health.body,
+        "_require(condition=not self._closed and not self._busy and self._cleanup is None "
+        "and os.geteuid() == _PORTAL_UID)",
+    )
+    request_check = _portal_core_statements(health.body, "_health_sources()")[0]
+    request_id = _portal_core_statements(health.body, "request_id = os.urandom(16).hex()")[0]
+    frame = _portal_core_statements(health.body, "frame = _HEALTH_ORIGINALS[1][0](request_id)")[0]
+    assert health.body.index(request_check) + 1 == health.body.index(request_id)
+    assert health.body.index(request_id) + 1 == health.body.index(frame)
+    _portal_core_single_local_binding(tree, health, "request_id", ast.unparse(request_id))
+    _portal_core_single_local_binding(tree, health, "frame", ast.unparse(frame))
+    _portal_core_statements(health.body, "endpoint = _Endpoint(self._path)")
+    deadline = _portal_core_calls(health, "asyncio.timeout(_TIMEOUT_S)")[0]
+    scopes = [
+        node
+        for node in ast.walk(health)
+        if isinstance(node, ast.AsyncWith) and node.items[0].context_expr is deadline
+    ]
+    assert len(scopes) == 1
+    expected = ast.parse(
+        "endpoint.open()\n"
+        "reader, writer = await asyncio.open_unix_connection(self._path)\n"
+        "original = _peer(writer, endpoint)\n"
+        "_health_sources()\n"
+        "_require(condition=not self._closed)\n"
+        "writer.write(frame)\n"
+        "await writer.drain()\n"
+        "_require(condition=_peer(writer, endpoint) == original)\n"
+        "header = await reader.readexactly(FRAME_HEADER_BYTES)\n"
+        "_health_sources()\n"
+        "body = await reader.readexactly(_HEALTH_ORIGINALS[3][0](header))\n"
+        '_require(condition=await reader.read(1) == b"")\n'
+        "_require(condition=_peer(writer, endpoint) == original)\n"
+    ).body
+    assert [ast.dump(node) for node in scopes[0].body] == [ast.dump(node) for node in expected]
+    # Only this owned frame/channel can consume the third Unix callsite.
+    channel_calls = [
+        node
+        for node in ast.walk(health)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id in {"reader", "writer"}
+    ]
+    assert len(channel_calls) == 5
+    assert {ast.unparse(node) for node in channel_calls} == {
+        "writer.write(frame)",
+        "writer.drain()",
+        "reader.readexactly(FRAME_HEADER_BYTES)",
+        "reader.readexactly(_HEALTH_ORIGINALS[3][0](header))",
+        "reader.read(1)",
+    }
+    _portal_core_calls(health, "_health_sources()", 4)
+    _portal_core_calls(health, "_peer(writer, endpoint)", 3)
+    _portal_core_calls(health, "endpoint.open()")
+    owned = [node for node in health.body if isinstance(node, ast.Try)]
+    assert len(owned) == 1
+    failure = ast.parse(
+        "try:\n    pass\nexcept BaseException as primary:\n"
+        "    try:\n        await self._finish(writer, endpoint)\n"
+        "    except BaseException as secondary:\n        raise primary from secondary\n"
+        "    raise\n"
+    ).body[0]
+    assert isinstance(failure, ast.Try)
+    assert len(owned[0].handlers) == 1
+    assert ast.dump(owned[0].handlers[0]) == ast.dump(failure.handlers[0])
+    expected_success = ast.parse(
+        "await self._finish(writer, endpoint)\n"
+        "try:\n"
+        "    _require(condition=not self._closed)\n"
+        "    _health_sources()\n"
+        "    return _HEALTH_ORIGINALS[2][0](header + body, request_id)\n"
+        "except (WireError, ValueError):\n    raise PortalCoreRefusedError from None\n"
+    ).body
+    assert [ast.dump(node) for node in owned[0].orelse] == [
+        ast.dump(node) for node in expected_success
+    ]
+    _portal_core_statements(owned[0].finalbody, "self._busy, self._operation = False, None")
+
+
+def _assert_portal_health_app(source: str, security_source: str) -> None:
+    tree = ast.parse(source)
+    http = _portal_core_class(tree, "_HTTP")
+    health = _portal_core_function(http, "_health")
+    _portal_core_calls(health, "self._security.healthz(value.facts)")
+    _portal_core_calls(health, "_body(receive, 0)")
+    _portal_core_calls(health, "self._client.health()")
+    _portal_core_calls(health, "self._health_check()")
+    _portal_core_calls(health, '_Reply(b"", status=200 if state == "RUNNING" else 503)')
+    assert not any(
+        isinstance(node, ast.Attribute) and node.attr in {"paired_read", "paired_write"}
+        for node in ast.walk(health)
+    )
+    send = _portal_core_function(http, "_health_send")
+    loops = [node for node in send.body if isinstance(node, ast.For)]
+    assert len(loops) == 1
+    expected = ast.parse(
+        "self._health_check()\n"
+        "with self._security.healthz(value.facts):\n"
+        "    await send(cast('Message', message))\n"
+        "self._health_check()\n"
+    ).body
+    assert [ast.dump(node) for node in loops[0].body] == [ast.dump(node) for node in expected]
+    security = ast.parse(security_source)
+    current = _portal_core_function(
+        _portal_core_class(security, "PortalSecurity"), "_health_current"
+    )
+    _portal_core_calls(current, "self._check()", 2)
+    _portal_core_calls(current, "retained.check_request(native, self._policy, None)")
+    assert not any(
+        isinstance(node, ast.Attribute)
+        and node.attr in {"lookup", "paired_read", "paired_write", "_cookie", "_ordinary"}
+        for node in ast.walk(current)
+    )
+    _assert_portal_health_delegates(security)
+
+
+def _portal_health_context(tree: ast.Module) -> ast.FunctionDef:
+    owner = _portal_core_class(tree, "PortalSecurity")
+    matches = [
+        node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == "healthz"
+    ]
+    assert len(matches) == 1
+    context = matches[0]
+    assert [ast.dump(node) for node in context.decorator_list] == [
+        ast.dump(ast.Name("contextmanager", ast.Load()))
+    ]
+    imports = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "contextlib"
+    ]
+    assert len(imports) == 1
+    assert ast.dump(imports[0]) == ast.dump(
+        ast.parse("from contextlib import contextmanager").body[0]
+    )
+    return context
+
+
+def _portal_health_local(owner: ast.FunctionDef, name: str) -> ast.FunctionDef:
+    matches = [
+        node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == name
+    ]
+    assert len(matches) == 1
+    assert not matches[0].decorator_list
+    return matches[0]
+
+
+def _assert_portal_health_delegates(tree: ast.Module) -> None:
+    context = _portal_health_context(tree)
+    capture = _portal_core_statements(
+        context.body, "factory, code, namespace, bindings, closure = _HTTP_HEALTH_FACTORY"
+    )[0]
+    guard = _portal_core_statements(
+        context.body,
+        "if (factory is not _health_scope or factory.__code__ is not code "
+        "or factory.__globals__ is not namespace or factory.__closure__ is not closure "
+        "or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)):\n"
+        '    raise CustodyHeldError("PORTAL_HEALTH_SOURCE_HELD")',
+    )[0]
+    consume = _portal_core_statements(context.body, "current, hold = factory(self, facts)")[0]
+    position = context.body.index(capture)
+    assert context.body[position + 1] is guard
+    assert context.body[position + 2] is consume
+    _portal_core_calls(context, "current()", 3)
+    _portal_core_calls(context, "hold()", 3)
+    assert not any(
+        isinstance(node, ast.Attribute) and node.attr in {"_check", "_refuse", "_health_current"}
+        for node in ast.walk(context)
+    )
+    _assert_portal_health_origin_path(tree)
+    scope = _portal_core_function(tree, "_health_scope")
+    assert isinstance(scope, ast.FunctionDef)
+    _portal_core_statements(scope.body, "origins = _HTTP_HEALTH_PATH")
+    _portal_core_statements(scope.body, "error_origins = _HTTP_HEALTH_ERRORS")
+    _portal_core_statements(
+        scope.body, 'held_error = CustodyHeldError("PORTAL_HEALTH_SOURCE_HELD")'
+    )
+    _portal_core_statements(scope.body, "current_definition = origins[0][0]")
+    _portal_core_statements(scope.body, "refusal_definition = origins[2][0]")
+    current = _portal_health_local(scope, "current")
+    expected_current = ast.parse(
+        "if not errors_authentic() or not all(authentic(*origin) for origin in origins):\n"
+        "    raise held_error\n"
+        "current_definition.function(security, facts)\n"
+    ).body
+    assert [ast.dump(node) for node in current.body] == [
+        ast.dump(node) for node in expected_current
+    ]
+    hold = _portal_health_local(scope, "hold")
+    expected_hold = ast.parse(
+        "if not errors_authentic() or not all(authentic(*origin) for origin in origins[2:]):\n"
+        "    raise held_error\n"
+        "refusal_definition.function(security, held_reason)\n"
+        "raise held_error\n"
+    ).body
+    assert [ast.dump(node) for node in hold.body] == [ast.dump(node) for node in expected_hold]
+    _assert_portal_health_authentic(_portal_health_local(scope, "authentic"))
+
+
+def _assert_portal_health_origin_path(tree: ast.Module) -> None:
+    expected = (
+        "_HTTP_HEALTH_PATH: Final = tuple("
+        "(definition, definition.function.__closure__, "
+        "tuple(cell.cell_contents for cell in definition.function.__closure__ or ())) "
+        "for definition in (_HTTP_HEALTH_CURRENT, "
+        '_Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), '
+        '_Definition.of(_Definition, "check"), '
+        '_Definition(None, "_status", cast("FunctionType", _status), _status.__code__, '
+        "_status.__globals__, tuple((key, _status.__globals__.get(key, _ABSENT)) "
+        "for key in _status.__code__.co_names)), "
+        '_Definition.of(SecurityEvent, "__init__"), '
+        '_Definition.of(AdmissionRefusedError, "__init__"), '
+        '_Definition.of(_SourceHeldError, "__init__")))'
+    )
+    _portal_core_statements(tree.body, expected)
+
+
+def _assert_portal_health_authentic(authentic: ast.FunctionDef) -> None:
+    _portal_core_statements(authentic.body, "function = definition.function")
+    _portal_core_statements(authentic.body, "namespace = definition.namespace")
+    _portal_core_statements(
+        authentic.body,
+        "original = (namespace.get(definition.name, missing) if definition.owner is None "
+        "else static(definition.owner, definition.name, missing))",
+    )
+    _portal_core_statements(
+        authentic.body,
+        "if (original is not function or function.__code__ is not definition.code "
+        "or function.__globals__ is not namespace "
+        "or any(namespace.get(key, missing) is not value for key, value in definition.bindings) "
+        "or (definition.owner is original_type "
+        "and static(security, definition.name, missing) is not function)):\n    return False",
+    )
+    _portal_core_statements(authentic.body, "actual_closure = function.__closure__")
+    _portal_core_statements(authentic.body, "if actual_closure is not closure:\n    return False")
+    _portal_core_statements(authentic.body, "cells = actual_closure or ()")
+    _portal_core_statements(
+        authentic.body,
+        "try:\n    return len(cells) == len(contents) and all("
+        "cell.cell_contents is value for cell, value in "
+        "zip(cells, contents, strict=True))\n"
+        "except ValueError:\n    return False",
+    )
+
+
+def test_portal_health_transport_and_public_watchdog_context_are_closed() -> None:
+    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+    for text in (source, ast.unparse(ast.parse(source))):
+        tree = ast.parse(text)
+        _assert_portal_health_exchange(tree, _portal_core_class(tree, "PortalCoreClient"))
+    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    _assert_portal_health_app(app_source, security_source)
+    _assert_portal_health_app(
+        ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(security_source))
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "path",
+        "prepeer",
+        "prewrite_source",
+        "closed_owner",
+        "frame",
+        "cap",
+        "eof",
+        "late_peer",
+        "cleanup",
+        "late_source",
+        "correlation",
+        "decode_before_cleanup",
+    ],
+)
+def test_portal_health_third_owned_channel_refuses_same_raw_mutants(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    client = _portal_core_class(tree, "PortalCoreClient")
+    health = _portal_core_function(client, "health")
+    assert isinstance(health, ast.AsyncFunctionDef)
+    _assert_portal_health_exchange(tree, client)
+    assert health.end_lineno is not None
+    lines = source.splitlines(keepends=True)
+    span = "".join(lines[health.lineno - 1 : health.end_lineno])
+    replacements = {
+        "path": (
+            "asyncio.open_unix_connection(self._path)",
+            'asyncio.open_unix_connection(Path("/run/foreign.sock"))',
+        ),
+        "prepeer": ("original = _peer(writer, endpoint)", "original = None"),
+        "prewrite_source": (
+            "                    _health_sources()\n                    _require",
+            "                    pass\n                    _require",
+        ),
+        "closed_owner": ("_require(condition=not self._closed)", "_require(condition=True)"),
+        "frame": ("writer.write(frame)", 'writer.write(b"FOREIGN")'),
+        "cap": ("_HEALTH_ORIGINALS[3][0](header)", "256 * 1024"),
+        "eof": ('_require(condition=await reader.read(1) == b"")', "_require(condition=True)"),
+        "late_peer": (
+            (
+                "                    _require(condition=_peer(writer, endpoint) == original)\n"
+                "            except"
+            ),
+            "                    _require(condition=True)\n            except",
+        ),
+        "cleanup": (
+            "            await self._finish(writer, endpoint)\n            try:",
+            "            self._finish(writer, endpoint)\n            try:",
+        ),
+        "late_source": (
+            "                _health_sources()\n                return",
+            "                pass\n                return",
+        ),
+        "correlation": (
+            "_HEALTH_ORIGINALS[2][0](header + body, request_id)",
+            '_HEALTH_ORIGINALS[2][0](header + body, "other")',
+        ),
+        "decode_before_cleanup": (
+            "            await self._finish(writer, endpoint)\n            try:",
+            (
+                "            _HEALTH_ORIGINALS[2][0](header + body, request_id)\n"
+                "            await self._finish(writer, endpoint)\n            try:"
+            ),
+        ),
+    }
+    before, after = replacements[fault]
+    assert span.count(before) == (2 if fault == "closed_owner" else 1)
+    changed_span = span.replace(before, after, 1)
+    assert changed_span.replace(after, before, 1) == span
+    changed = (
+        "".join(lines[: health.lineno - 1]) + changed_span + "".join(lines[health.end_lineno :])
+    )
+    original = scan_scope_law(tree, "src/trader_dash/core.py")
+    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    changed_tree = ast.parse(changed)
+    with pytest.raises(AssertionError):
+        _assert_portal_health_exchange(
+            changed_tree, _portal_core_class(changed_tree, "PortalCoreClient")
+        )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["check_missing", "refuse_missing", "instance_bypass", "late_current_guard", "unchecked_hold"],
+)
+def test_health_resumed_delegate_guard_refuses_same_raw_origin_mutants(fault: str) -> None:
+    source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    _assert_portal_health_delegates(tree)
+    original = scan_scope_law(tree, "src/trader_dash/security.py")
+    if fault in {"check_missing", "refuse_missing"}:
+        declarations = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "_HTTP_HEALTH_PATH"
+        ]
+        assert len(declarations) == 1
+        value = declarations[0].value
+        assert isinstance(value, ast.Call)
+        generator = value.args[0]
+        assert isinstance(generator, ast.GeneratorExp)
+        origins = generator.generators[0].iter
+        assert isinstance(origins, ast.Tuple)
+        assert len(origins.elts) == 8
+        origins.elts[1 if fault == "check_missing" else 2] = ast.Name(
+            "_HTTP_HEALTH_CURRENT", ast.Load()
+        )
+    else:
+        scope = _portal_core_function(tree, "_health_scope")
+        assert isinstance(scope, ast.FunctionDef)
+        if fault == "late_current_guard":
+            current = _portal_health_local(scope, "current")
+            assert len(current.body) == 2
+            current.body[0], current.body[1] = current.body[1], current.body[0]
+        elif fault == "unchecked_hold":
+            _portal_health_local(scope, "hold").body[0] = ast.Pass()
+        else:
+            assert fault == "instance_bypass"
+            authentic = _portal_health_local(scope, "authentic")
+            calls = _portal_core_calls(authentic, "static(security, definition.name, missing)")
+            calls[0].args[0] = ast.Name("original_type", ast.Load())
+    changed = ast.unparse(tree)
+    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/security.py")
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_portal_health_delegates(ast.parse(changed))

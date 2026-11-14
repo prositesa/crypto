@@ -861,6 +861,15 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - A hostile inherited `__new__` fixture may leave CPython's native constructor slot changed after the Python attribute is removed. Isolate that real class mutation in an original bounded child, retain its refusal/effect/FD observations, and keep healthy-before/after controls in the pristine parent. Namespace restoration is not a native-slot-reset proof; never repair C memory, reload product definitions or weaken the source guard to make the fixture pass.
 
+- Negative HUMAN fixtures follow the actual Admin account prerequisites: an inactive account may lawfully refuse provider enable, and that is a joint-prerequisite control rather than an isolated activation proof. Restore an originally absent instance-method key through the original namespace mapping, not a bound-method setattr undo. Read a genuine automatic job from its actual automatic owner, keeping manual HUMAN TEST ownership separate; preserve the original command payloads and accounting assertions.
+
+- Retaining an adapter object does not authenticate its mutable validator/serializer storage or inherited dispatch descriptors. Check those finite defining originals before codec dispatch. After a context manager resumes across an await, authenticate the original owner method before looking it up or calling it; a later caller check cannot undo a foreign callback. Preserve donor0/restoration controls and distinguish source closure from unexecuted runtime acceptance.
+
+- Retain the actual project callback's CodeType, globals and closure contents at its defining producer; its unchanged function object alone is insufficient. Qualify the installed dispatch path before adding a mutable-code control: a native descriptor has no Python code cell. Scope a shared ABC callback fault to the synchronous health guard and restore it before unrelated ASGI work; never claim an all-library guarantee or runtime acceptance from source checks.
+
+- A resumed context must authenticate the nested delegates its original body calls, including class and instance shadows, before dispatch. A held-source fallback uses only a reauthenticated original refusal path or its pre-await fixed held exception; it never invokes the changed delegate. AST guards for a specific contextmanager validate that exact decorator without relaxing the generic decorator ban. Changed finite source-table inputs keep their original prefix/order and gain only the owned suffix.
+
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
@@ -956,8 +965,6 @@ PR prose newline custody (2026-11-14): normalize API-provided CRLF prose to LF b
 - A private reader's captured class methods do not rule out instance shadows: validate every actual consumed instance delegate statically before bound lookup, including staticmethod handling. Direct module-owned field helpers use code and selected namespace anchors declared by their producer at module initialization; capturing whatever code is present at binding is not original-source proof. Test pre-constructor/binding and post-binding code changes, preserve actual outcome/currentness/accounting before zero-foreign-call oracles, and restore exact source before the genuine read. This is a finite declared surface, never an all-heap guarantee.
 
 - A finite capability's AST guard must bind actual control flow and consumed values, not merely find the original statements somewhere. Keep the fail-closed predicate complete, prove the private request/frame has one defining assignment and no later rebinding, and require awaited cleanup in the actual failure handler. Exercise direct guard neutralization, frame replacement and dropped-await mutants through the same original scanner and context predicate; static callbacks are not whole-gate or native-UID acceptance.
-
-- Negative HUMAN fixtures follow the actual Admin account prerequisites: an inactive account may lawfully refuse provider enable, and that is a joint-prerequisite control rather than an isolated activation proof. Restore an originally absent instance-method key through the original namespace mapping, not a bound-method setattr undo. Read a genuine automatic job from its actual automatic owner, keeping manual HUMAN TEST ownership separate; preserve the original command payloads and accounting assertions.
 
 2026-11-13 pipe-reader fixture cleanup: retire only the original untransferred stdin writer before awaiting its reader peer; the reader closes its own descriptor. Preserve the first subject failure through secondary cleanup and always join retained tasks. Fixture-induced EOF never proves native helper completion or clears production debt; prove this with a real-pipe control and keep original timeouts/assertions.
 

@@ -1,0 +1,57 @@
+{
+  "all2593metadata2592public_RAW_before_after_exact": true,
+  "at": "2026-11-14T16:50:22.353199+00:00",
+  "implementation": "cpython",
+  "label_absence_sha256": "98db1123cd4474907a02071f9fae951208dae32fe52bef3e62c3f35339dbf2f7",
+  "limits": [
+    "Actual x86_64 CPython3.14.8 only, not ARM or host3.14.6",
+    "Source/export DATA availability is not an import/callee effect-purity proof",
+    "No product/scanner/test imports/execution, no network call, no financial/phase authority",
+    "Hashes identify actual immutable input; no module/path/hash acceptance whitelist"
+  ],
+  "machine": "x86_64",
+  "native_export_identity_observations": {
+    "CodeType_is_lambda_code_type": true,
+    "FunctionType_is_lambda_type": true,
+    "ModuleType_is_sys_type": true,
+    "builtin_type_is_literal_metaclass": true
+  },
+  "original_run_artifacts": {
+    "receipt.json": {
+      "bytes": 2409,
+      "sha256": "0fee0a96424d71a01585ddd7c41db9aca3613f666a00d816f56949a1bc408aa1"
+    },
+    "run.log": {
+      "bytes": 26967,
+      "sha256": "2a77dfd3cc68e26deda21fe3fdc941d744d0581e007ecc1711ae45dc9170863a"
+    },
+    "summary.json": {
+      "bytes": 576,
+      "sha256": "adf67111308905f0af22a850dcb1f124683ad05ce1abe529f0221e7fcf534524"
+    }
+  },
+  "outer_result_sha256": "36aa4504c136d66da058db4ff1d409fdb3d9bd63a66516f217a6f424fed34ee6",
+  "phase5": "OPEN",
+  "python": [
+    3,
+    14,
+    8
+  ],
+  "source_files": {
+    "copyreg": {
+      "bytes": 7716,
+      "original_path": "/usr/local/lib/python3.14/copyreg.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-stdlib3148-input\\DIAG-P5-STDLIB3148-INPUT-A\\actual-stdlib\\copyreg.py",
+      "sha256": "6376eb5722806396f5842997ac18add369ea9ac3ff4fcfe1460c41a088cac425"
+    },
+    "types": {
+      "bytes": 11464,
+      "original_path": "/usr/local/lib/python3.14/types.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-stdlib3148-input\\DIAG-P5-STDLIB3148-INPUT-A\\actual-stdlib\\types.py",
+      "sha256": "8c54d3d5ffc1d1204237e6c69b25c27c7b05b483128f185eeed9ba7ef2229ac2"
+    }
+  },
+  "source_head": "e9c1083dcebcb079fac68d96f582122b54e0ee4b",
+  "source_tree": "e3645c91ec5fa29f9ca2c4ddc269f28dc6b9c87d",
+  "status": "ACTUAL_GOVERNED_LINUX_STDLIB_SOURCE_DATA_ONLY"
+}

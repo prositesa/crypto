@@ -1,0 +1,39 @@
+b/python3.14/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/venv/lib/python3.14/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/venv/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/routing.py:676: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/fastapi/routing.py:2786: in app
+    await route.handle(scope, receive, send)
+/opt/venv/lib/python3.14/site-packages/starlette/routing.py:457: in handle
+    await self.app(scope, receive, send)
+src/trader_dash/app.py:685: in __call__
+    await cast("Awaitable[None]", _HTTP_REQUEST_REFUSED.original()(self, scope, send, 503))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = _Operation(owner=<class 'trader_dash.app._HTTP'>, name='_request_refused')
+
+    def original(self) -> FunctionType:
+        if self.function.__code__ is not self.code or any(
+            self.function.__globals__.get(key, _ABSENT) is not value for key, value in self.bindings
+        ):
+>           raise PortalHTTPHeldError
+E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+
+src/trader_dash/app.py:138: PortalHTTPHeldError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed
+1 failed in 6.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T16:34:54.886338+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 211056, "steps": {"snapshot": {"exit": 0, "seconds": 36.9, "tail": "{\"files\": 2554, \"directories\": 206, \"skipped\": 0}", "files": 2554, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 8.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed", "kind": "failed", "fingerprint": "bdcad740b4ea4bfc0c6e32c52bf17188e22dfcca4a59ad6122ec757fe3670609", "lines": ["E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD", "E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed
+RED DIAG-P6-ARABIC-HTTP-FIRST1-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED f3da10206 DIAG-P6-ARABIC-HTTP-FIRST1-A (DIAGNOSTIC, not qualifying)

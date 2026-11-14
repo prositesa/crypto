@@ -766,6 +766,10 @@ class CandleStore:
                 "_series_clock_current",
                 "_series_clock_callbacks",
                 "_series_callback_matches",
+                "_series_native_function",
+                "_series_native_pairs",
+                "_series_image_shape",
+                "_series_clock_shape",
             )
         )
         require_originals = _series_observation_fence(functions)
@@ -1523,8 +1527,82 @@ def _series_builtins(function: FunctionType) -> dict[str, Any]:
     return original
 
 
+def _series_native_function(function: object) -> bool:
+    if type(function) is not FunctionType:
+        return False
+    namespace = function.__globals__
+    builtins = object.__getattribute__(function, "__builtins__")
+    keywords = function.__kwdefaults__
+    return (
+        type(namespace) is dict
+        and all(type(name) is str for name in namespace)
+        and type(builtins) is dict
+        and all(type(name) is str for name in builtins)
+        and (function.__defaults__ is None or type(function.__defaults__) is tuple)
+        and (
+            keywords is None
+            or (type(keywords) is dict and all(type(name) is str for name in keywords))
+        )
+    )
+
+
+def _series_native_pairs(value: object) -> bool:
+    return type(value) is tuple and all(
+        type(row) is tuple and len(row) == len(("name", "value")) and type(row[0]) is str
+        for row in value
+    )
+
+
+def _series_image_shape(image: object) -> bool:
+    if type(image) is not tuple or len(image) != _SERIES_FUNCTION_ARITY:
+        return False
+    if not _series_native_function(image[0]) or type(image[4]) is not tuple:
+        return False
+    if not _series_native_pairs(image[7]) or not _series_native_pairs(image[8]):
+        return False
+    if type(image[9]) is not tuple:
+        return False
+    return all(
+        type(row) is tuple
+        and len(row) == len(("name", "value"))
+        and type(row[0]) is ModuleType
+        and all(type(name) is str for name in vars(row[0]))
+        and _series_native_pairs(row[1])
+        for row in image[9]
+    )
+
+
+def _series_clock_shape(origin: object) -> bool:
+    if type(origin) is not tuple or len(origin) != _SERIES_CLOCK_ARITY:
+        return False
+    _clock, lineage, layout, images, _mono, _utc, links = origin
+    if (
+        type(lineage) is not tuple
+        or type(layout) is not tuple
+        or not layout
+        or type(images) is not tuple
+        or type(links) is not tuple
+        or not links
+    ):
+        return False
+    if not all(
+        type(row) is tuple
+        and len(row) == len(("name", "value"))
+        and issubclass(type(row[0]), type)
+        and _series_native_pairs(row[1])
+        for row in layout
+    ):
+        return False
+    return all(_series_image_shape(image) for image in images) and all(
+        type(row) is tuple and len(row) == len(("name", "value")) and _series_native_pairs(row[1])
+        for row in links
+    )
+
+
 def _series_function_image(function: object) -> _SeriesFunction:
     if type(function) is not FunctionType:
+        raise TypeError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+    if not _series_native_function(function):
         raise TypeError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
     return (
         function,
@@ -1553,6 +1631,8 @@ def _series_function_current(image: object) -> bool:
         or len(image) != _SERIES_FUNCTION_ARITY
         or type(image[4]) is not tuple
     ):
+        return False
+    if not _series_image_shape(image):
         return False
     function = image[0]
     if type(function) is not FunctionType:
@@ -1608,8 +1688,8 @@ def _series_callback_subjects(value: object) -> tuple[object, ...]:
 def _series_clock_links(value: object) -> tuple[tuple[str, object], ...]:
     """Read native storage only, never a configured Clock/property callback."""
     fields: dict[str, object] = {}
-    for base in type.__getattribute__(type(value), "__mro__"):
-        for name, descriptor in type.__getattribute__(base, "__dict__").items():
+    for base in type.__dict__["__mro__"].__get__(type(value)):
+        for name, descriptor in type.__dict__["__dict__"].__get__(base).items():
             if type(descriptor) is GetSetDescriptorType and name == "__dict__":
                 raw = descriptor.__get__(value, type(value))
                 if type(raw) is not dict or any(type(key) is not str for key in raw):
@@ -1674,23 +1754,29 @@ def _series_callback_matches(retained: object, actual: object) -> bool:
         )
     if type(retained) is FunctionType and type(actual) is FunctionType:
         return (
-            retained.__code__ is actual.__code__
-            and retained.__globals__ is actual.__globals__
-            and len(retained.__defaults__ or ()) == len(actual.__defaults__ or ())
-            and all(
-                a is b
-                for a, b in zip(retained.__defaults__ or (), actual.__defaults__ or (), strict=True)
-            )
-            and len(retained.__kwdefaults__ or {}) == len(actual.__kwdefaults__ or {})
-            and all(
-                type(name) is str and (actual.__kwdefaults__ or {}).get(name) is value
-                for name, value in (retained.__kwdefaults__ or {}).items()
-            )
-            and len(retained.__closure__ or ()) == len(actual.__closure__ or ())
-            and all(
-                left.cell_contents is right.cell_contents
-                for left, right in zip(
-                    retained.__closure__ or (), actual.__closure__ or (), strict=True
+            _series_native_function(retained)
+            and _series_native_function(actual)
+            and (
+                retained.__code__ is actual.__code__
+                and retained.__globals__ is actual.__globals__
+                and len(retained.__defaults__ or ()) == len(actual.__defaults__ or ())
+                and all(
+                    a is b
+                    for a, b in zip(
+                        retained.__defaults__ or (), actual.__defaults__ or (), strict=True
+                    )
+                )
+                and len(retained.__kwdefaults__ or {}) == len(actual.__kwdefaults__ or {})
+                and all(
+                    type(name) is str and (actual.__kwdefaults__ or {}).get(name) is value
+                    for name, value in (retained.__kwdefaults__ or {}).items()
+                )
+                and len(retained.__closure__ or ()) == len(actual.__closure__ or ())
+                and all(
+                    left.cell_contents is right.cell_contents
+                    for left, right in zip(
+                        retained.__closure__ or (), actual.__closure__ or (), strict=True
+                    )
                 )
             )
         )
@@ -1795,9 +1881,13 @@ def _series_clock_callbacks(
 def _series_clock_current(clock: Clock, origin: object) -> None:
     if type(origin) is not tuple or len(origin) != _SERIES_CLOCK_ARITY or origin[0] is not clock:
         raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
+    if not _series_clock_shape(origin):
+        raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
     _clock, lineage, layout, images, mono, utc, links = origin
+    actual_lineage = type.__dict__["__mro__"].__get__(type(clock))
     if (
-        type.__getattribute__(type(clock), "__mro__") != lineage
+        len(actual_lineage) != len(lineage)
+        or any(a is not b for a, b in zip(actual_lineage, lineage, strict=True))
         or type(layout) is not tuple
         or type(images) is not tuple
         or not layout
@@ -1806,7 +1896,7 @@ def _series_clock_current(clock: Clock, origin: object) -> None:
     ):
         raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
     if any(
-        type.__getattribute__(base, "__dict__").get(name) is not value
+        type.__dict__["__dict__"].__get__(base).get(name) is not value
         for base, rows in layout
         for name, value in rows
     ):
@@ -1917,6 +2007,10 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
             "_series_clock_current",
             "_series_clock_callbacks",
             "_series_callback_matches",
+            "_series_native_function",
+            "_series_native_pairs",
+            "_series_image_shape",
+            "_series_clock_shape",
         )
     )
 

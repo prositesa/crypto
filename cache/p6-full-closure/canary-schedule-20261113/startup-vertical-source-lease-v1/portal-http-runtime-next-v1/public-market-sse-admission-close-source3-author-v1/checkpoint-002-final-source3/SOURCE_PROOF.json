@@ -1,0 +1,413 @@
+{
+  "at": "2026-11-14T16:31:13.977347+00:00",
+  "Root_beforeclaim_sha256": "4efc8aa0435e0032997061c45ed671809251fe5e0ee5f065a3be74a1031b358d",
+  "author_beforeclaim_sha256": "6d8cc9a7d25e12724a9e579c8522ceeeab3260a25c2844304c4cd7b1a92cc0c2",
+  "before_source9": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742"
+  },
+  "after_source9": {
+    "src/trader_dash/core.py": "07739027bca0ee9003b9536be97fed8bef6967341b1008ae85e5662500d1176f",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "5f78e13bab48246125ca87b02052294ef0652df0436e9e6ae894cae30fed64d5",
+    "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+    "tests/architecture/test_tripwires.py": "9f09352222465cc067792b0eba9abaa61a74bb57c88e1f5acf2ba2587b3dfcd6"
+  },
+  "effective6": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "other6_Domain5_scopegrant_raw_exact": true,
+  "Core_only_changed_definitions_including_enclosing_class": [
+    "_MarketChannel",
+    "_MarketChannel.next"
+  ],
+  "Core_whole_module_byte_AST_inverse": true,
+  "Core_all_other_original_definitions_bytes_AST_exact": 43,
+  "Core_semantics": "Trusted scope acquisition outside error-owned try; original exclusive admission check outside cleanup preserves existing read. Native currentness inside original try before actual task creation; nullable real-task local before try and nonNone/done finally. Original handlers/result/decode/counter/EOF/retained close body held. No endpoint/peer/source/UID/frame/5s/grant or retry change.",
+  "unit_original_other17tests51_and_role_helpers_bytes_AST_exact": true,
+  "unit_whole_module_AST_inverse": true,
+  "unit_changed_old_case": {
+    "old": "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+    "new": "Real Core close/unlink -> fixed typed native-currentness refusal + actual once owned retirement, no read/reconnect",
+    "old_oracle": "Unqualified under original current endpoint contract",
+    "functional_wait": "Only this changed oldfailed case uses existing FUNCTIONAL_JOURNAL_WAIT_MS instead of old3s functional scheduling wait; product5s and old51 limits exact."
+  },
+  "unit_new_defs": [
+    "_ChannelTrace",
+    "_assert_admission_cleanup_debt",
+    "_channel_trace",
+    "_restored_admission_debt",
+    "test_concurrent_next_refusal_preserves_the_healthy_original_owned_read",
+    "test_initial_currentness_refusal_keeps_native_cleanup_secondary_and_once_debt",
+    "test_original_subscription_eof_requires_current_listener_and_real_empty_read",
+    "test_real_core_unlink_before_next_refuses_currentness_and_retires_without_reconnect",
+    "test_real_core_unlink_during_idle_read_refuses_after_empty_bytes_and_retires"
+  ],
+  "new_genuine_controls": [
+    "Original observed EventSubscription close with listener/path current; actual empty-read task must complete successfully before EOF accepted, original delivered counter bounds/drains complete frames",
+    "Idle actual pathname unlink BEFORE real server close to make currentness revocation precede EOF wakeup deterministically; true empty-read candidate plus FileNotFound task failure refuses",
+    "Illegal concurrent next refuses without cancelling original healthy read; actual later genuine update and normal retirement",
+    "Actual renamed native socket path triggers initial refusal; original writer.wait_closed delegates real close then raises secondary; mapped refusal/actual consumer primary+once held debt, exact source/path restoration and fresh original health"
+  ],
+  "ARCH_changed_old_functions": [
+    "_portal_market_owned_try",
+    "_assert_portal_market_updates",
+    "test_portal_market_fourth_channel_refuses_same_raw_mutants"
+  ],
+  "ARCH_all_other187_defs_bytes_AST_exact": true,
+  "ARCH_whole_module_byte_AST_inverse": true,
+  "ARCH_legacy31_literal_companion_only": [
+    [
+      22,
+      [
+        "_MarketChannel",
+        "next",
+        "if task.done():",
+        "if True:"
+      ],
+      [
+        "_MarketChannel",
+        "next",
+        "if task is not None and task.done():",
+        "if True:"
+      ]
+    ]
+  ],
+  "ARCH_mutant_literal_preflight41": [
+    {
+      "group": "existing31",
+      "owner": "PortalCoreClient",
+      "method": "subscribe",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "__init__",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_current",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_open",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_frame_read",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_frame_read",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_frame_read",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "_frame_read",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "__aenter__",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "close",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "close",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "close",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "close",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "close",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "close",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "_MarketChannel",
+      "method": "__aexit__",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "existing31",
+      "owner": "module",
+      "method": "_market_close_exchange",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    },
+    {
+      "group": "new10",
+      "owner": "_MarketChannel",
+      "method": "next",
+      "unique_span_inverse_parses": true
+    }
+  ],
+  "no_predicate_scanner_or_runtime_execution": true,
+  "docs2_before_claim": "8f301a94c5e0a8a6b94c6bdddef0573d35cea23250e68fa38049feec521d623e",
+  "docs2_before_edit_claim_commit": "ba15c72933f00f0bda2182d37b6b962c4a8708c9",
+  "docs2_exact_insert_append_inverse": true,
+  "all_source9_docs2_full_byte_patch_inverses": {
+    "src/trader_dash/core.py": {
+      "before": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+      "after": "07739027bca0ee9003b9536be97fed8bef6967341b1008ae85e5662500d1176f",
+      "patch_sha256": "8e531ab8b48ccf61e8956c127b94e65f2333ef406be7aeb1d085eb8b68d6fc5c",
+      "forward_reverse_byte_exact": true
+    },
+    "src/trader_domain/health_wire.py": {
+      "before": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+      "after": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true
+    },
+    "src/trader_domain/exchange_models.py": {
+      "before": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+      "after": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true
+    },
+    "src/trader_domain/contract_family.py": {
+      "before": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+      "after": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true
+    },
+    "src/trader_domain/market_models.py": {
+      "before": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+      "after": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true
+    },
+    "src/trader_domain/market_quality.py": {
+      "before": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+      "after": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true
+    },
+    "tests/unit/dash/test_core_market.py": {
+      "before": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+      "after": "5f78e13bab48246125ca87b02052294ef0652df0436e9e6ae894cae30fed64d5",
+      "patch_sha256": "49edddf76f6ee82ea6cd5b10db8ac61ef8f25ba620e46273410774b1008818c5",
+      "forward_reverse_byte_exact": true
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "before": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+      "after": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "forward_reverse_byte_exact": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742",
+      "after": "9f09352222465cc067792b0eba9abaa61a74bb57c88e1f5acf2ba2587b3dfcd6",
+      "patch_sha256": "be44c0590318bf95140d078c058f088ee6005af2b2907b555990bf94734edd6f",
+      "forward_reverse_byte_exact": true
+    },
+    "AGENTS.md": {
+      "before": "12d270b0204a7770041b5481c77ca872417509b2f73adc299f7aa97ed083d3d6",
+      "after": "9653368a6f2eff79126a63ed034cc42cc1a62d6e5ac18f6839f246ef9938628e",
+      "patch_sha256": "dbb95038e7c98e371e850d17235f41e7ce403324dab9bc68b1d7cefd47fe7763",
+      "forward_reverse_byte_exact": true
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "before": "0dd4b4147e19d5ebf7202535183c85c6885016e67cca40557a826f8fbd479ac5",
+      "after": "66886e423c84c0ccdea7aa9148924052aec47e95750c93cd1e0e4a8d65113081",
+      "patch_sha256": "9b8b9b457628e143a30e15fc42663fb3807c7045e52a205ca0e254115c39b6d8",
+      "forward_reverse_byte_exact": true
+    }
+  },
+  "runtime": "Author source proof only; independent review/actual tests remain OPEN, no self-C0."
+}

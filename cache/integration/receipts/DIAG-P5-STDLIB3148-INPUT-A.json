@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stdlib3148-input-a",
+ "label": "DIAG-P5-STDLIB3148-INPUT-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "run",
+  "--label",
+  "DIAG-P5-STDLIB3148-INPUT-A",
+  "--",
+  "python",
+  "-I",
+  "-c",
+  "import ast,base64,builtins,copyreg,hashlib,json,platform,sys,sysconfig,types\nfrom pathlib import Path\nassert sys.version_info[:3]==(3,14,8)\nassert sys.implementation.name=='cpython' and platform.machine()=='x86_64'\nroot=Path(sysconfig.get_path('stdlib')).resolve()\nmodules={}\nfor name,module in (('types',types),('copyreg',copyreg)):\n p=Path(module.__file__).resolve()\n assert p.parent==root and p.name==name+'.py'\n raw=p.read_bytes();ast.parse(raw.decode('utf-8'),filename=str(p))\n modules[name]={'original_path':str(p),'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'utf8_base64':base64.b64encode(raw).decode('ascii')}\nfacts={'FunctionType_is_lambda_type':types.FunctionType is (lambda:None).__class__,'builtin_type_is_literal_metaclass':builtins.type is ().__class__.__class__,'ModuleType_is_sys_type':types.ModuleType is sys.__class__,'CodeType_is_lambda_code_type':types.CodeType is (lambda:None).__code__.__class__}\nassert all(facts.values())\nprint('STDLIB_SOURCE_DATA '+json.dumps({'python':list(sys.version_info[:3]),'implementation':sys.implementation.name,'machine':platform.machine(),'stdlib_root':str(root),'sources':modules,'native_export_identity_observations':facts,'limits':'Actual x86_64 Linux3.14.8 source DATA only; not ARM/source-effect purity/financial authority/phase acceptance'},sort_keys=True))\n"
+ ],
+ "before": {
+  "utc": "2026-11-14T16:47:02Z",
+  "head": "e9c1083dcebcb079fac68d96f582122b54e0ee4b",
+  "tree": "e3645c91ec5fa29f9ca2c4ddc269f28dc6b9c87d",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "5391947857bcd582946381d27b38b765b9a62c7a3ded2d4bf6f9849ec4dd5e07"
+ },
+ "after": {
+  "utc": "2026-11-14T16:47:50Z",
+  "head": "e9c1083dcebcb079fac68d96f582122b54e0ee4b",
+  "tree": "e3645c91ec5fa29f9ca2c4ddc269f28dc6b9c87d",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "5391947857bcd582946381d27b38b765b9a62c7a3ded2d4bf6f9849ec4dd5e07"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-STDLIB3148-INPUT-A: run"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-14T16:41:43.572362+00:00",
+  "status": "BEFORE_OLD_ENTRY_IMMUTABLE_SOURCE_REPAIR",
+  "owner": "same p6_sse_fixture_fix exact3 e188/cf4a",
+  "before3": {
+    "scripts/linux_gate.py": "2a563ef90c2c1c3181e16872eab09fd88f4c82ad26dded2a6ba93c1360d9ab10",
+    "scripts/linux_si9_root_control.py": "3a0683fa68d415cc0c17208c94ac37a17111990fadd5c5778255415bb52a9ca5",
+    "tests/unit/scaffold/test_linux_gate_router.py": "af5a61007061bde909db7834d2b4deb4a57c6472b6ae09e89feb66b76f4cff31"
+  },
+  "finding": "Frozen Stage1 e882/ce08 OPEN: old entry discards metadata seal and reads mutable ROOT via write_pack/venv_key and finalphysicalrecapture; HEAD/index/publicalias race can reach forbidden content before later guard. Stage1 source2 is UNQUALIFIED_FOR_ACCEPTANCE at this edge; DATA20 is bounded only.",
+  "repair": "Both old entirely-public and new filtered-public routes use immutable admitted OIDs -> fresh public-only snapshot -> original unchanged write_pack and venv_key(snapshot); no physical ROOT source fallback/read. Old all-public v2 fullZIP/count/hash semantics unchanged. Finally immutable-OID/source metadata proof only.",
+  "controls": "Artificial metadata/HEAD/index change before loader and denied OID aliases, zero deniedblob/path-content/stat/archive; never create protected testfile.",
+  "all_runtime": "UNRUN"
+}

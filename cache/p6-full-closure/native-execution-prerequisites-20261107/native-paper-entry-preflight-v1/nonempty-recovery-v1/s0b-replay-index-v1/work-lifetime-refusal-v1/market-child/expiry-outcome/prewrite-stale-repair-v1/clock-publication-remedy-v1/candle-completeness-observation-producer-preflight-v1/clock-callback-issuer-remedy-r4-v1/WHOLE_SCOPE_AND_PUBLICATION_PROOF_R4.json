@@ -1,0 +1,130 @@
+{
+  "scope": "AST_COMPILE_AND_BYTES_ONLY_NO_PRODUCT_IMPORT_OR_EXECUTION",
+  "files": {
+    "src/trader/marketdata/candle_store.py": {
+      "old_sha256": "5af8eebe522fc94d9c353ea8bd721522544a62ff898dc574c0f8afdbcbf58c18",
+      "new_sha256": "b8ea8f466d9a362732c26fa9b235bc8a14f7033bc6ac7c257211850a9f0c4f70",
+      "changed_original_functions": [
+        "CandleStore._observation_reading",
+        "_make_contract_candle_ports",
+        "_series_clock_current",
+        "_series_clock_links",
+        "_series_clock_origin",
+        "_series_function_current",
+        "_series_function_image"
+      ],
+      "unchanged_original_function_count": 78,
+      "all_old_asserts_exact": true,
+      "old_assert_count_including_nested_walks": 0,
+      "compile_only": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "old_sha256": "4996594e2a2b65e9a6f30eaec09d85899f319de732fa6dfb7052c618a0f48522",
+      "new_sha256": "3e279cf18a5f2d4fb2434815f0ac2e39177d18ef90af09816be08ad58e241b83",
+      "changed_original_functions": [
+        "BinanceMarketSource._complete_observed_series",
+        "_make_contract_source_context",
+        "_make_contract_source_context.context",
+        "_map_published_candle_observations"
+      ],
+      "unchanged_original_function_count": 143,
+      "all_old_asserts_exact": true,
+      "old_assert_count_including_nested_walks": 0,
+      "compile_only": true
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "old_sha256": "a4776ec8d0c3e151fe57fcee2402701f3fff23178b6172c9cc0acd87072b55b3",
+      "new_sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "changed_original_functions": [],
+      "unchanged_original_function_count": 43,
+      "all_old_asserts_exact": true,
+      "old_assert_count_including_nested_walks": 149,
+      "compile_only": true
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "old_sha256": "9703bbc9ee2be43fb0ff6ec8618d56c2659104930ac1bb4b6284eeb6fab85506",
+      "new_sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "changed_original_functions": [],
+      "unchanged_original_function_count": 86,
+      "all_old_asserts_exact": true,
+      "old_assert_count_including_nested_walks": 349,
+      "compile_only": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "old_sha256": "598607473dc8181fea49e2a6ea4fb584af73e88940442e3a3dada177bad05432",
+      "new_sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+      "changed_original_functions": [
+        "_OriginalHttpObservation.page_configuration"
+      ],
+      "unchanged_original_function_count": 107,
+      "all_old_asserts_exact": true,
+      "old_assert_count_including_nested_walks": 361,
+      "compile_only": true
+    }
+  },
+  "physical_before": {
+    "src/trader/marketdata/candle_store.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+      "sha256": "d7bb488c4fe4e731b0d9669b85416b3baa00d8947eb09e744dee7d0b384aa2cf",
+      "bytes": 71279
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+      "sha256": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "bytes": 166396
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+      "sha256": "f58c29e9d33c4e0c1409bf234a126c94a473217d472926fcdca82532c2ef09b5",
+      "bytes": 18485
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+      "sha256": "c8034e93c6bfe6af45964de4527ba6f9bc3c82e283d7777c32fe4acb02854660",
+      "bytes": 48563
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+      "sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+      "bytes": 122459
+    }
+  },
+  "PAGE_only_literal_changes": [
+    [
+      1007,
+      1027
+    ],
+    [
+      872,
+      892
+    ]
+  ],
+  "PAGE_actual_compile_pins": {
+    "CandleStore._complete_source_series": 892,
+    "CandleStore.add_history": 1027,
+    "_SourceOperations._complete": 803,
+    "domain_sha256": "3615980f5150700ae6901a24f98e317d175a1446c43b4c84868c416ef17c381e"
+  },
+  "static7_exact5_configured_Ruff_format_PASS": true,
+  "construction_order": {
+    "original_context_class_row": "Code/G3 as actually implemented; no false classFn8 claim",
+    "sequence": [
+      "create bounded completed holder before three entry closures",
+      "install actual two new class functions and StageA function",
+      "original Context snapshots installed function Code/G and StageA full8",
+      "create original Context and original public Role3",
+      "one-shot seal appends originalContext full8 into SAME holder object",
+      "delete seal and both construction functions"
+    ],
+    "no_captured_cell_value_rebinding": true,
+    "scope": "AST dataflow and actual compile names, not runtime acceptance",
+    "direct_entry_boundary": "Original defining entry Code and defining-completion retention; arbitrary coherent rewriting of entry closures/Code is not an added direct-DATA sandbox guarantee",
+    "actual_global_pair_donation": "Refuses against retained defining Context before live Role3 unpack/callback",
+    "holder_graph": "Collectible metadata-only function/closure cycle; holder stores no Runtime/Task/intent/financial debt instance and has no weakref GC callback"
+  },
+  "original_business_scope": "All pre-existing joined function/assert AST exact except enumerated NEW producer/metadata guards; prior R1/R2/R3 exact before/inverse proofs remain required composition provenance. No old financial math/body policy changed.",
+  "private_ABI_exceptions": [
+    "NEW construction factory parameter carries genuine defining maker once before deletion",
+    "NEW bounded Context full8 holder is construction metadata, public ContextRole3 and callback3/terminal2/OwnedSeries ABI unchanged"
+  ]
+}

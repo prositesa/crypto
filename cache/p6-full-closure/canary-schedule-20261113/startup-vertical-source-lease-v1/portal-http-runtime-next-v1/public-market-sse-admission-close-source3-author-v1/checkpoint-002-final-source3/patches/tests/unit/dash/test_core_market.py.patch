@@ -1,0 +1,332 @@
+--- a/tests/unit/dash/test_core_market.py
++++ b/tests/unit/dash/test_core_market.py
+@@ -20,6 +20,7 @@
+ 
+ import pytest
+ 
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.dash import test_core as native_core
+ from tests.unit.marketdata import hubrig
+ from trader.marketdata.events import EventBroker, EventSubscription
+@@ -46,6 +47,7 @@
+ _BROKER_SUBSCRIBE_CODE = EventBroker.subscribe.__code__
+ _FRAME_READ_CODE = core._MarketChannel._frame_read.__code__
+ _STREAM_FOREIGN_CALLS: list[str] = []
++_ADMISSION_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+ 
+ 
+ def _role_rows(roles: tuple[int, int]) -> tuple[tuple[Any, ...], ...]:
+@@ -566,7 +568,7 @@
+     hubrig.run_hub(rig, scenario)
+ 
+ 
+-def test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay(
++def test_real_core_unlink_before_next_refuses_currentness_and_retires_without_reconnect(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     rig = hubrig.make_hub()
+@@ -579,15 +581,69 @@
+                 await channel.__aenter__()
+                 descriptors = _descriptors(channel)
+                 await value.service.close()
+-                with pytest.raises(StopAsyncIteration):
+-                    async with asyncio.timeout(3):
++                assert not value.path.exists()
++                with (
++                    _channel_trace(channel) as trace,
++                    pytest.raises(core.PortalCoreRefusedError, match=r"^PORTAL_CORE_READ_REFUSED$"),
++                ):
++                    async with asyncio.timeout(_ADMISSION_WAIT_S):
+                         await channel.next()
+-                _closed(channel, descriptors)
++                trace.assert_retired(descriptors)
++                assert trace.reads == []
+                 assert len(subscriptions) == 1
+                 assert subscriptions[0].closed
+                 assert value.service.active_clients == 0
+ 
+     hubrig.run_hub(rig, scenario)
++
++
++class _ChannelTrace:
++    """Passive original coroutine/task witnesses; empty-read candidates need real task success."""
++
++    def __init__(self, channel: core._MarketChannel) -> None:
++        self.channel = channel
++        self.reads: list[asyncio.Task[Any]] = []
++        self.empty_reads: list[asyncio.Task[Any]] = []
++        self.closes: list[asyncio.Task[Any]] = []
++        self.connections = 0
++
++    def __call__(self, frame: FrameType, event: str, _result: object) -> None:
++        if frame.f_code is asyncio.open_unix_connection.__code__ and event == "call":
++            self.connections += 1
++        if frame.f_code is _FRAME_READ_CODE and frame.f_locals.get("self") is self.channel:
++            task = asyncio.current_task()
++            assert task is not None
++            if event == "call" and "check" not in frame.f_locals:
++                self.reads.append(task)
++            if event == "return" and frame.f_locals.get("first") == b"":
++                self.empty_reads.append(task)
++        if (
++            event == "call"
++            and frame.f_code is core._market_close_exchange.__code__
++            and frame.f_locals.get("endpoint") is self.channel._endpoint
++            and "check" not in frame.f_locals
++        ):
++            task = asyncio.current_task()
++            assert task is not None
++            self.closes.append(task)
++
++    def assert_retired(self, descriptors: tuple[int, ...]) -> None:
++        _closed(self.channel, descriptors)
++        assert self.connections == 0
++        assert len(self.closes) == 1
++        assert self.closes[0].done()
++        assert self.closes[0].exception() is None
++        assert all(task.done() for task in self.reads)
++
++
++@contextmanager
++def _channel_trace(channel: core._MarketChannel) -> Iterator[_ChannelTrace]:
++    trace, previous = _ChannelTrace(channel), sys.getprofile()
++    sys.setprofile(trace)
++    try:
++        yield trace
++    finally:
++        sys.setprofile(previous)
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -1094,3 +1150,231 @@
+             await _healthy(value, rig)
+ 
+     hubrig.run_hub(rig, scenario)
++
++
++def test_original_subscription_eof_requires_current_listener_and_real_empty_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    rig = hubrig.make_hub()
++
++    async def scenario() -> None:
++        async with _market_case(rig, tmp_path, monkeypatch) as value:
++            await _healthy(value, rig)
++            with _subscriptions() as subscriptions:
++                channel = value.client.subscribe(("BTCUSDT",))
++                await channel.__aenter__()
++                descriptors = _descriptors(channel)
++                identity = core._identity(value.path.lstat())
++                assert len(subscriptions) == 1
++                subscription = subscriptions[0]
++                with _channel_trace(channel) as trace:
++                    await rig.hold(1)
++                    async with asyncio.timeout(_ADMISSION_WAIT_S):
++                        first = await channel.next()
++                        assert type(first) is hw.MarketUpdate
++                        assert first.sequence == 1
++                        subscription.close()
++                        owned = tuple(value.service._tasks)
++                        assert len(owned) == 1
++                        await asyncio.gather(*owned)
++                        delivered = subscription.counters.delivered
++                        assert 1 <= delivered <= server.EVENT_QUEUE_LENGTH
++                        sequences = [first.sequence]
++                        sequences += [(await channel.next()).sequence for _ in range(delivered - 1)]
++                        channel._endpoint.check()
++                        assert core._identity(value.path.lstat()) == identity
++                        with pytest.raises(StopAsyncIteration):
++                            await channel.next()
++                trace.assert_retired(descriptors)
++                assert sequences == list(range(1, delivered + 1))
++                assert len(trace.empty_reads) == 1
++                actual = trace.empty_reads[0]
++                assert actual.done()
++                assert actual.exception() is None
++                assert actual.result() is None
++                assert core._identity(value.path.lstat()) == identity
++                assert subscription.closed
++                assert value.service.active_clients == 0
++            await _healthy(value, rig)
++
++    hubrig.run_hub(rig, scenario)
++
++
++def test_real_core_unlink_during_idle_read_refuses_after_empty_bytes_and_retires(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    rig = hubrig.make_hub()
++
++    async def scenario() -> None:
++        async with _market_case(rig, tmp_path, monkeypatch) as value:
++            await _healthy(value, rig)
++            with _subscriptions() as subscriptions:
++                channel = value.client.subscribe(("BTCUSDT",))
++                await channel.__aenter__()
++                descriptors = _descriptors(channel)
++                with _channel_trace(channel) as trace:
++                    pending = await _waiting_next(channel)
++                    owned = channel._operation
++                    assert owned is not None
++                    try:
++                        # Make revocation precede the actual EOF wake-up, independent of scheduling.
++                        value.path.unlink()
++                        await value.service.close()
++                        assert not value.path.exists()
++                        with pytest.raises(
++                            core.PortalCoreRefusedError, match=r"^PORTAL_CORE_READ_REFUSED$"
++                        ):
++                            async with asyncio.timeout(_ADMISSION_WAIT_S):
++                                await pending
++                    finally:
++                        pending.cancel()
++                        await asyncio.gather(pending, return_exceptions=True)
++                trace.assert_retired(descriptors)
++                assert owned.done()
++                assert isinstance(owned.exception(), FileNotFoundError)
++                assert owned in trace.empty_reads
++                assert subscriptions[0].closed
++                assert value.service.active_clients == 0
++
++    hubrig.run_hub(rig, scenario)
++
++
++def test_concurrent_next_refusal_preserves_the_healthy_original_owned_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    rig = hubrig.make_hub()
++
++    async def scenario() -> None:
++        async with _market_case(rig, tmp_path, monkeypatch) as value:
++            await _healthy(value, rig)
++            channel = value.client.subscribe(("BTCUSDT",))
++            await channel.__aenter__()
++            descriptors = _descriptors(channel)
++            with _channel_trace(channel) as trace:
++                pending = await _waiting_next(channel)
++                owned = channel._operation
++                assert owned is not None
++                try:
++                    with pytest.raises(core.PortalCoreRefusedError):
++                        await channel.next()
++                    assert channel._operation is owned
++                    assert not pending.done()
++                    assert not owned.done()
++                    assert not channel._closed
++                    assert trace.closes == []
++                    await rig.hold(1)
++                    async with asyncio.timeout(_ADMISSION_WAIT_S):
++                        update = await pending
++                    assert update.sequence == 1
++                    assert owned.done()
++                    assert owned.exception() is None
++                    await channel.close()
++                finally:
++                    pending.cancel()
++                    await asyncio.gather(pending, return_exceptions=True)
++            trace.assert_retired(descriptors)
++            await _healthy(value, rig)
++
++    hubrig.run_hub(rig, scenario)
++
++
++def _assert_admission_cleanup_debt(
++    channel: core._MarketChannel,
++    descriptors: tuple[int, ...],
++    secondary: OSError,
++    trace: _ChannelTrace,
++) -> None:
++    writer = channel._writer
++    assert writer is not None
++    assert writer.is_closing()
++    assert channel._endpoint.directories == []
++    assert channel._cleanup is not None
++    assert channel._cleanup.done()
++    assert channel._cleanup.exception() is secondary
++    assert channel._parent._market_channel is channel
++    assert trace.reads == []
++    assert trace.connections == 0
++    assert len(trace.closes) == 1
++    assert trace.closes[0].done()
++    assert trace.closes[0].exception() is secondary
++    for descriptor in descriptors:
++        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
++            os.fstat(descriptor)
++
++
++async def _restored_admission_debt(
++    extra: core.PortalCoreClient,
++    namespace: dict[str, object],
++    attempts: list[None],
++    secondary: OSError,
++) -> None:
++    channel = extra._market_channel
++    assert channel is not None
++    assert channel._writer is not None
++    assert vars(channel._writer) is namespace
++    assert "wait_closed" not in namespace
++    with pytest.raises(OSError, match=r"^admission after actual native wait_closed DATA$") as debt:
++        await extra.close()
++    assert debt.value is secondary
++    assert attempts == [None]
++
++
++@pytest.mark.parametrize("consumer_primary", [False, True])
++def test_initial_currentness_refusal_keeps_native_cleanup_secondary_and_once_debt(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, consumer_primary: bool
++) -> None:
++    rig = hubrig.make_hub()
++
++    async def scenario() -> None:
++        async with _market_case(rig, tmp_path, monkeypatch) as value:
++            await _healthy(value, rig)
++            extra = core.PortalCoreClient(value.path)
++            channel = extra.subscribe(("BTCUSDT",))
++            primary = LookupError("admission consumer primary DATA")
++            secondary = OSError("admission after actual native wait_closed DATA")
++            attempts: list[None] = []
++            preserved = value.path.with_name("preserved-core.sock")
++            namespace: dict[str, object] = {}
++
++            async def consume(mutation: pytest.MonkeyPatch) -> None:
++                nonlocal namespace
++                async with channel:
++                    descriptors = _descriptors(channel)
++                    writer = channel._writer
++                    assert writer is not None
++                    original_wait, namespace = writer.wait_closed, vars(writer)
++                    assert "wait_closed" not in namespace
++
++                    async def fail_after_actual_wait() -> None:
++                        await original_wait()
++                        attempts.append(None)
++                        raise secondary
++
++                    mutation.setitem(namespace, "wait_closed", fail_after_actual_wait)
++                    value.path.rename(preserved)
++                    try:
++                        with (
++                            _channel_trace(channel) as trace,
++                            pytest.raises(core.PortalCoreRefusedError) as refused,
++                        ):
++                            async with asyncio.timeout(_ADMISSION_WAIT_S):
++                                await channel.next()
++                        assert refused.value.__cause__ is secondary
++                        _assert_admission_cleanup_debt(channel, descriptors, secondary, trace)
++                    finally:
++                        preserved.rename(value.path)
++                    if consumer_primary:
++                        raise primary
++
++            with monkeypatch.context() as mutation:
++                expected = LookupError if consumer_primary else OSError
++                with pytest.raises(expected, match=r"^admission ") as caught:
++                    await consume(mutation)
++                assert caught.value is (primary if consumer_primary else secondary)
++                if consumer_primary:
++                    assert primary.__cause__ is secondary
++                assert attempts == [None]
++            await _restored_admission_debt(extra, namespace, attempts, secondary)
++            await _healthy(value, rig)
++
++    hubrig.run_hub(rig, scenario)

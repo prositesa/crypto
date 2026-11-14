@@ -1,0 +1,142 @@
+{
+  "at": "2026-11-14T16:32:09.825727+00:00",
+  "head": "f3da1020605569d356fc69fa3f364276ef955098",
+  "tree": "c5c7acb7ac91917afcf34b56fe5ef0998e174d8e",
+  "status": "READ_ONLY_SOURCE_INPUT_QUALIFICATION_RUNTIME_UNRUN",
+  "paths": [
+    {
+      "path": "tests/unit/dash/test_app.py",
+      "sha256": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+      "test_functions": [
+        "test_production_factory_refuses_actual_wrong_uid_before_path_io",
+        "test_resource_only_owned_shutdown_retires_original_consumers_before_custody",
+        "test_resource_only_shutdown_preserves_actual_asgi_send_primary",
+        "test_original_pair_worker_error_is_observed_and_holds_resource_http_owner",
+        "test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody",
+        "test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary",
+        "test_runtime_retires_actual_http_before_original_custody_close",
+        "test_runtime_never_cancels_or_awaits_its_own_http_operation",
+        "test_runtime_rejects_genuine_foreign_owner_then_restores_original_read",
+        "test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched",
+        "test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate",
+        "test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+        "test_owner_initialization_refuses_changed_header_donor_before_foreign_call",
+        "test_owner_initialization_rejects_operand_drift_during_original_header_return"
+      ],
+      "reason": "Existing actual PortalSecurity/_HTTP/_Runtime construction/admission/body and owned cleanup contexts consume changed app/security import/capture/native-error inputs. AST sameness is not behavior sameness after those product inputs changed. Validate full file contexts, retaining their ordinary assertions."
+    },
+    {
+      "path": "tests/unit/dash/test_security.py",
+      "sha256": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+      "test_functions": [
+        "test_actual_pair_hash_and_ordinary_write_scope_without_persistent_seen",
+        "test_missing_unpaired_and_real_hash_mismatch_preserve_first_refusal",
+        "test_metadata_refuses_before_pair_state_or_entropy_changes",
+        "test_rotation_requires_old_hash_and_keeps_current_browser_token",
+        "test_restart_accepts_existing_browser_raw_without_rotation_or_activity_write",
+        "test_revocation_inside_actual_scope_is_rechecked_before_private_completion",
+        "test_source_definition_replacement_is_refused_before_foreign_call",
+        "test_malformed_bounded_code_values_reach_original_global_attempt_counter",
+        "test_http_failures_keep_original_global_lockout_across_code_reissue",
+        "test_pair_expiry_and_replay_remain_original_one_use_policy",
+        "test_rotation_has_no_general_write_route_or_body_exemption",
+        "test_invalid_pair_envelope_never_reaches_original_attempt_state",
+        "test_rotation_and_ordinary_write_reject_actual_inactive_device",
+        "test_revoke_is_protected_and_only_original_target_is_committed",
+        "test_self_revoke_commits_and_refuses_stale_completion_without_replay",
+        "test_unknown_effect_primary_is_preserved_after_currentness_refusal",
+        "test_instance_operation_shadow_refuses_before_foreign_call_and_restores",
+        "test_redacted_event_backlog_has_explicit_loss_accounting_and_no_private_payload",
+        "test_actual_revocation_at_private_encoding_refuses_committed_reply_without_replay",
+        "test_actual_revoked_row_active_shadow_is_refused_before_foreign_delegate_and_effect",
+        "test_same_original_first_refusal_code_is_checked_before_foreign_grammar_and_effect",
+        "test_rotation_requires_actual_old_csrf_before_entropy_hash_revision_or_private_reply",
+        "test_lost_raw_recovery_requires_genuine_operator_one_use_repair_without_cookie_bypass"
+      ],
+      "reason": "Existing actual PortalSecurity/_HTTP/_Runtime construction/admission/body and owned cleanup contexts consume changed app/security import/capture/native-error inputs. AST sameness is not behavior sameness after those product inputs changed. Validate full file contexts, retaining their ordinary assertions."
+    },
+    {
+      "path": "tests/unit/dash/test_http_reads.py",
+      "sha256": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+      "test_functions": [
+        "test_original_paired_http_read_reaches_native_core_without_mutation",
+        "test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core",
+        "test_original_host_and_method_refusals_precede_private_effects",
+        "test_closed_query_refuses_without_empty_success_or_state_change",
+        "test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy",
+        "test_actual_revoke_at_response_start_blocks_private_body_send",
+        "test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair",
+        "test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract",
+        "test_actual_revoke_on_original_core_completion_blocks_private_http_reply",
+        "test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold",
+        "test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code",
+        "test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser",
+        "test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect",
+        "test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair"
+      ],
+      "reason": "Existing actual PortalSecurity/_HTTP/_Runtime construction/admission/body and owned cleanup contexts consume changed app/security import/capture/native-error inputs. AST sameness is not behavior sameness after those product inputs changed. Validate full file contexts, retaining their ordinary assertions."
+    },
+    {
+      "path": "tests/unit/dash/test_http_disable.py",
+      "sha256": "fb8d331408e06163ba331c8b89f7011be651e352b7d4567b98b4f47d9fc146ec",
+      "test_functions": [
+        "test_paired_disable_uses_original_device_human_journal_and_current_noop",
+        "test_stale_precondition_is_original_refusal409_without_retry_or_effect",
+        "test_disable_requires_actual_current_cookie_hash_and_original_write_metadata",
+        "test_disable_body_is_one_strict_precondition_without_caller_authority",
+        "test_actual_connection_return_rechecks_device_before_first_native_write",
+        "test_lost_reply_after_actual_human_effect_never_retries_or_refunds",
+        "test_send_primary_survives_current_write_refusal_after_real_effect",
+        "test_changed_write_source_has_zero_foreign_calls_and_no_native_effect",
+        "test_finite_two_role_data_restores_original_parent_tuple_in_nested_owners",
+        "test_original_write_scope_closure_cell_cannot_adopt_a_foreign_body",
+        "test_reply_origin_changed_during_real_cleanup_never_serializes_success",
+        "test_native_reply_family_correlation_and_eof_are_required_before_http_success"
+      ],
+      "reason": "Existing actual PortalSecurity/_HTTP/_Runtime construction/admission/body and owned cleanup contexts consume changed app/security import/capture/native-error inputs. AST sameness is not behavior sameness after those product inputs changed. Validate full file contexts, retaining their ordinary assertions."
+    },
+    {
+      "path": "tests/unit/dash/test_http_healthz.py",
+      "sha256": "c094c2480c707ea96e7d5717f1f24491f075bd796d1be4b431090ebcfc2ef67f",
+      "test_functions": [
+        "test_unpaired_watchdog_health_reaches_real_current_core_without_effects",
+        "test_each_probe_rereads_original_lifecycle_without_caching_running",
+        "test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable",
+        "test_health_metadata_refusals_precede_any_native_health_operation",
+        "test_original_core_health_wire_corruption_never_becomes_empty_success",
+        "test_real_health_producer_error_is_empty503_and_genuine_producer_restores",
+        "test_changed_defining_health_source_refuses_with_zero_foreign_calls_then_restores",
+        "test_same_adapter_cannot_execute_replaced_native_validator_before_source_refusal",
+        "test_inherited_model_constructor_sources_refuse_before_donor_and_restore_original",
+        "test_source_changed_after_original_cleanup_never_calls_foreign_state_decoder",
+        "test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+        "test_health_send_primary_survives_current_security_failure_after_cleanup",
+        "test_cancellation_after_actual_health_read_joins_owned_cleanup_and_restores",
+        "test_closed_health_owner_never_reuses_previous_running_result",
+        "test_transport_primary_retains_cleanup_secondary_and_unknown_debt",
+        "test_disconnect_before_empty_body_finishes_never_reaches_core",
+        "test_health_role_expectation_refuses_before_native_path_without_uid_credit",
+        "test_declaring_source_changed_before_fresh_consumer_import_never_executes_donor",
+        "test_foreign_market_family_is_refused_before_unowned_union_validator_dispatch",
+        "test_same_project_json_callback_code_refuses_before_dispatch_and_restores_health",
+        "test_actual_mapping_instancecheck_code_is_checked_before_project_json_dispatch",
+        "test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore",
+        "test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch",
+        "test_health_primary_send_failure_survives_nested_delegate_drift"
+      ],
+      "reason": "Existing actual PortalSecurity/_HTTP/_Runtime construction/admission/body and owned cleanup contexts consume changed app/security import/capture/native-error inputs. AST sameness is not behavior sameness after those product inputs changed. Validate full file contexts, retaining their ordinary assertions."
+    }
+  ],
+  "additional_single_selector": "tests/unit/dash/test_assets.py::test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes",
+  "additional_reason": "Actual whole-project wheel contains new app/security package bytes; old FIRST1 wheel receipt predates those changed build inputs. Other unchanged producer74/14 receipts are not replayed without their own concrete change.",
+  "selected_source4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+    "tests/unit/dash/test_http_static.py": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8",
+    "tests/architecture/test_tripwires.py": "184d4256aba76ab1542f11164aa7159f82a71f782cd4ef377ac5974ad7213ca1"
+  },
+  "current_original_PG_sha256": "bf6fe3908bd8ff849be1cec055c4c1a250a656fd637b25d5270ddd6b2cafa3ac",
+  "original_affected90_and_all_architecture_hardening": "UNMODIFIED_REQUIRED_WHOLE_SCOPE_REMAINS_OPEN",
+  "runtime_release": "NONE_REQUEST_SEPARATE_P5_WINDOW_AFTER_NEW_HTTP103",
+  "not_proven": "This bounded diagnostic input analysis does not qualify full90, native/TLS/default or phase6."
+}

@@ -1,0 +1,200 @@
+diff --git a/src/trader_dash/app.py b/src/trader_dash/app.py
+index b9c5e85cfe..b56b553fe9 100644
+--- a/src/trader_dash/app.py
++++ b/src/trader_dash/app.py
+@@ -1163,10 +1163,11 @@ _RUNTIME_REFUSED: Final = _Operation.of(_Runtime, "_refused")
+ _RUNTIME_HEALTH_REFUSED: Final = _Operation.of(_Runtime, "_health_refused")
+ _HTTP_HEALTH_REFUSED: Final = _Operation.of(_HTTP, "_health_refused")
+ _HTTP_STATIC_REFUSED: Final = _Operation.of(_HTTP, "_static_refused")
+-_HTTP_REQUEST_REFUSED: Final = _Operation.of(_HTTP, "_request_refused")
+-_HTTP_REQUEST_FAILED: Final = _Operation.of(_HTTP, "_request_failed")
+ _HTTP_PUBLIC_REFUSED: Final = _Operation.of(_HTTP, "_public_refused")
+ _HTTP_PUBLIC_FAILED: Final = _Operation.of(_HTTP, "_public_failed")
++_HTTP_REQUEST_REFUSED: Final = _Operation.of(_HTTP, "_request_refused")
++_HTTP_REQUEST_FAILED: Final = _Operation.of(_HTTP, "_request_failed")
++_HTTP_STATIC_METADATA: Final = _Operation.of(_HTTP, "_static_metadata")
+ _HTTP_ADMIT: Final = _Operation.of(_HTTP, "_admit")
+ _HTTP_BEGIN_CLOSE: Final = _Operation.of(_HTTP, "begin_close")
+ _STATIC_SOURCE: Final = (
+@@ -1179,14 +1180,13 @@ _STATIC_SOURCE: Final = (
+         if key not in ("_SOURCES", "_FUNCTIONS")
+     ),
+ )
++_ASSET_ORIGIN: Final = _Operation.of(asset_source, "_origin")
++_ASSET_SELECT: Final = _Operation.of(PortalAssets, "select")
++_ASSET_CHECK: Final = _Operation.of(PortalAssets, "check")
+ _HTTP_STATIC_CHECK: Final = _Operation.of(_HTTP, "_static_check")
+-_HTTP_STATIC_METADATA: Final = _Operation.of(_HTTP, "_static_metadata")
+ _HTTP_STATIC_SELECT: Final = _Operation.of(_HTTP, "_static_select")
+ _HTTP_STATIC_REQUEST: Final = _Operation.of(_HTTP, "_static")
+ _HTTP_STATIC_SEND: Final = _Operation.of(_HTTP, "_static_send")
+-_ASSET_ORIGIN: Final = _Operation.of(asset_source, "_origin")
+-_ASSET_SELECT: Final = _Operation.of(PortalAssets, "select")
+-_ASSET_CHECK: Final = _Operation.of(PortalAssets, "check")
+ _CLIENT_CLOSE: Final = _Operation.of(PortalCoreClient, "close")
+ _PAIR_CLOSE: Final = _Operation.of(PortalPairingServer, "close")
+ _CUSTODY_CLOSE: Final = _Operation.of(DeviceCustody, "close")
+diff --git a/tests/architecture/test_tripwires.py b/tests/architecture/test_tripwires.py
+index 08a9dc47eb..47e2295d87 100644
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -10,6 +10,7 @@ import ast
+ import re
+ from copy import deepcopy
+ from pathlib import Path
++from types import CodeType
+ 
+ import pytest
+ 
+@@ -6721,3 +6722,151 @@ def test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants(fa
+     assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
+     with pytest.raises(AssertionError):
+         _assert_definition_verifier_first_call(app_source, changed)
++
++
++_HTTP_OPERATION_CAPSULES = (
++    ("_SAFE_REFUSAL", "PortalSecurity", "_refuse"),
++    ("_RUNTIME_REFUSED", "_Runtime", "_refused"),
++    ("_RUNTIME_HEALTH_REFUSED", "_Runtime", "_health_refused"),
++    ("_HTTP_HEALTH_REFUSED", "_HTTP", "_health_refused"),
++    ("_HTTP_STATIC_REFUSED", "_HTTP", "_static_refused"),
++    ("_HTTP_REQUEST_REFUSED", "_HTTP", "_request_refused"),
++    ("_HTTP_REQUEST_FAILED", "_HTTP", "_request_failed"),
++    ("_HTTP_PUBLIC_REFUSED", "_HTTP", "_public_refused"),
++    ("_HTTP_PUBLIC_FAILED", "_HTTP", "_public_failed"),
++    ("_HTTP_ADMIT", "_HTTP", "_admit"),
++    ("_HTTP_BEGIN_CLOSE", "_HTTP", "begin_close"),
++    ("_HTTP_STATIC_CHECK", "_HTTP", "_static_check"),
++    ("_HTTP_STATIC_METADATA", "_HTTP", "_static_metadata"),
++    ("_HTTP_STATIC_SELECT", "_HTTP", "_static_select"),
++    ("_HTTP_STATIC_REQUEST", "_HTTP", "_static"),
++    ("_HTTP_STATIC_SEND", "_HTTP", "_static_send"),
++    ("_ASSET_ORIGIN", "asset_source", "_origin"),
++    ("_ASSET_SELECT", "PortalAssets", "select"),
++    ("_ASSET_CHECK", "PortalAssets", "check"),
++    ("_CLIENT_CLOSE", "PortalCoreClient", "close"),
++    ("_PAIR_CLOSE", "PortalPairingServer", "close"),
++    ("_CUSTODY_CLOSE", "DeviceCustody", "close"),
++)
++
++
++def _http_compiled_names(source: str) -> dict[str, tuple[str, ...]]:
++    """Compile only: never execute/import product code to inspect its globals census."""
++    pending = [compile(source, "<HTTP-operation-source>", "exec", dont_inherit=True)]
++    result: dict[str, tuple[str, ...]] = {}
++    while pending:
++        code = pending.pop()
++        result[code.co_qualname] = code.co_names
++        pending.extend(value for value in code.co_consts if isinstance(value, CodeType))
++    return result
++
++
++def _http_module_binding_lines(tree: ast.Module) -> dict[str, list[int]]:
++    result: dict[str, list[int]] = {}
++    for node in tree.body:
++        names: list[str] = []
++        if isinstance(node, ast.Import):
++            names = [alias.asname or alias.name.split(".")[0] for alias in node.names]
++        elif isinstance(node, ast.ImportFrom):
++            assert all(alias.name != "*" for alias in node.names)
++            names = [alias.asname or alias.name for alias in node.names]
++        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
++            names = [node.name]
++        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
++            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
++            names = [
++                value.id
++                for target in targets
++                for value in ast.walk(target)
++                if isinstance(value, ast.Name) and isinstance(value.ctx, ast.Store)
++            ]
++        for name in names:
++            result.setdefault(name, []).append(node.lineno)
++    return result
++
++
++def _http_operation_nodes(tree: ast.Module) -> dict[str, ast.AnnAssign]:
++    result: dict[str, ast.AnnAssign] = {}
++    actual: dict[str, tuple[str, str]] = {}
++    for node in tree.body:
++        if not (
++            isinstance(node, ast.AnnAssign)
++            and isinstance(node.target, ast.Name)
++            and isinstance(node.value, ast.Call)
++            and ast.unparse(node.value.func) == "_Operation.of"
++        ):
++            continue
++        assert len(node.value.args) == 2
++        assert not node.value.keywords
++        member: object = ast.literal_eval(node.value.args[1])
++        assert type(member) is str
++        assert node.target.id not in result
++        result[node.target.id] = node
++        actual[node.target.id] = ast.unparse(node.value.args[0]), member
++    assert actual == {name: (owner, member) for name, owner, member in _HTTP_OPERATION_CAPSULES}
++    return result
++
++
++def _http_operation_capture_graph(source: str) -> dict[str, tuple[str, ...]]:
++    tree = ast.parse(source)
++    capsules = _http_operation_nodes(tree)
++    code_names = _http_compiled_names(source)
++    declarations = _http_module_binding_lines(tree)
++    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
++    graph: dict[str, tuple[str, ...]] = {}
++    for name, owner, member in _HTTP_OPERATION_CAPSULES:
++        if owner not in classes:
++            # Imported owners were defined by their original modules before app import.
++            # This guard grants no cross-module or whole-heap origin acceptance.
++            continue
++        method = _portal_core_function(classes[owner], member)
++        assert not method.decorator_list
++        selected = code_names[owner + "." + member]
++        references = tuple(key for key in selected if key in declarations)
++        graph[name] = references
++        for dependency in references:
++            # Check every declaration, including a later rebinding, not merely
++            # whether an earlier occurrence made the name appear present.
++            assert max(declarations[dependency]) < capsules[name].lineno, (name, dependency)
++    assert len(graph) == 15
++    return graph
++
++
++def test_http_operation_capsules_capture_only_initialized_module_bindings() -> None:
++    source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
++    original = _http_operation_capture_graph(source)
++    normalized = _http_operation_capture_graph(ast.unparse(ast.parse(source)))
++    assert original == normalized
++
++
++@pytest.mark.parametrize(
++    ("consumer", "dependency"),
++    [
++        ("_HTTP_REQUEST_REFUSED", "_HTTP_PUBLIC_REFUSED"),
++        ("_HTTP_REQUEST_FAILED", "_HTTP_PUBLIC_FAILED"),
++        ("_HTTP_ADMIT", "_HTTP_STATIC_METADATA"),
++        ("_HTTP_STATIC_CHECK", "_ASSET_CHECK"),
++        ("_HTTP_STATIC_SELECT", "_ASSET_SELECT"),
++    ],
++)
++def test_http_operation_graph_refuses_same_raw_forward_capture_mutants(
++    consumer: str, dependency: str
++) -> None:
++    source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
++    graph = _http_operation_capture_graph(source)
++    assert dependency in graph[consumer]
++    tree = ast.parse(source)
++    original = scan_scope_law(tree, "src/trader_dash/app.py")
++    capsules = _http_operation_nodes(tree)
++    provider = capsules[dependency]
++    tree.body.remove(provider)
++    tree.body.insert(tree.body.index(capsules[consumer]) + 1, provider)
++    changed = ast.unparse(ast.fix_missing_locations(tree))
++    _http_operation_nodes(ast.parse(changed))  # Exact same capsule name/owner/member census.
++    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/app.py")
++    assert [(row.rule, row.detail) for row in findings] == [
++        (row.rule, row.detail) for row in original
++    ]
++    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
++    with pytest.raises(AssertionError, match=dependency):
++        _http_operation_capture_graph(changed)

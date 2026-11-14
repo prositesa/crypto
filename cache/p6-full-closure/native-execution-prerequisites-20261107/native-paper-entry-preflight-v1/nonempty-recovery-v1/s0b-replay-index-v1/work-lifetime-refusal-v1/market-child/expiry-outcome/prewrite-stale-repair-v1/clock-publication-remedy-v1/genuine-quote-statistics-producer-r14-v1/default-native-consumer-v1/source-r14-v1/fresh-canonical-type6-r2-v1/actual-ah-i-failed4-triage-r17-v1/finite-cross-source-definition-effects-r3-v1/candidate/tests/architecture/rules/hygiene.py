@@ -449,6 +449,17 @@ class _DefinitionFacts:
             for statement in node.body
         )
 
+    def _definition_binding(self, node: ast.stmt) -> bool:
+        if isinstance(node, ast.ClassDef) and self._class(node):
+            self.bindings[node.name] = _DefinitionValue("class", node, owned=True)
+            return True
+        if self.program is not None and isinstance(node, ast.Import | ast.ImportFrom):
+            imported = self.program.import_bindings(node)
+            if imported is not None:
+                self.bindings.update(imported)
+                return True
+        return False
+
     def observe(self, node: ast.stmt) -> None:
         if not self.builtins_original:
             return
@@ -459,14 +470,8 @@ class _DefinitionFacts:
             if self.program is not None:
                 self.program.define(node, self)
             return
-        if isinstance(node, ast.ClassDef) and self._class(node):
-            self.bindings[node.name] = _DefinitionValue("class", node, owned=True)
+        if self._definition_binding(node):
             return
-        if self.program is not None and isinstance(node, ast.Import | ast.ImportFrom):
-            imported = self.program.import_bindings(node)
-            if imported is not None:
-                self.bindings.update(imported)
-                return
         if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
             value = self.value(node.value)
             if value is not None:
@@ -486,7 +491,6 @@ class _DefinitionFacts:
         # carry a definition fact across it, including work hidden in an assignment.
         self.bindings.clear()
         self.builtins_original = False
-
 
 
 class _SourceDefinitionProof:

@@ -1,0 +1,6463 @@
+{
+  "at": "2026-11-14T16:41:12.539422+00:00",
+  "status": "EXACT_TRACKED_PUBLIC_SOURCE_INPUTS_BEFORE_AFTER_HELD",
+  "heads": {
+    "canonical": "51f4492060a347b0df29a06fcc56b805f54a2c91",
+    "Native201": "53f586b34b4a51e83dd49eeddcd71d160e56adcb",
+    "Meta202": "29b22908c70c226659b1d5eedd66eb0e8bad3e46"
+  },
+  "selected_dirty_sources": {
+    "canonical": [],
+    "Native201": [],
+    "Meta202": []
+  },
+  "public_inputs": {
+    "canonical": {
+      "src/trader/sys/service/app.py": {
+        "mode": "100644",
+        "index_oid": "65c9be894fa9bfd83f65322640b750c50d003d10",
+        "sha256": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/runtime.py": {
+        "mode": "100644",
+        "index_oid": "6a51bfc93be9900e2b2900b8889188ef9a1eadf6",
+        "sha256": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/migrate.py": {
+        "mode": "100644",
+        "index_oid": "c273f9f95f58e7984089b7cd6f417388d1cc453e",
+        "sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/writer_thread.py": {
+        "mode": "100644",
+        "index_oid": "15b97f296ccbe092f8b9d1a91f47a2f514bffb67",
+        "sha256": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/reader_thread.py": {
+        "mode": "100644",
+        "index_oid": "ae86056241ddb4ef172ef7190b1d8612ae63792e",
+        "sha256": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/connection.py": {
+        "mode": "100644",
+        "index_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+        "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/admin_reads.py": {
+        "mode": "100644",
+        "index_oid": "08685377a3b6d3e276f50cda33db04f1e5c18130",
+        "sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/admin_composition.py": {
+        "mode": "100644",
+        "index_oid": "6991c6dfb5b05a5d132967a918739703c6c174c8",
+        "sha256": "5e17e8784c53358ea205f0fe20f323075b79f189ab6069aa52307986520da95d",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/native_risk_reads.py": {
+        "mode": "100644",
+        "index_oid": "fd8b92bb7949c25ada1a91eafc456cab8fa59f82",
+        "sha256": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/financial_owner.py": {
+        "mode": "100644",
+        "index_oid": "95abd82a08b506ab5435a8c8388018307c7d238d",
+        "sha256": "79e5c8d4aa8079da42c9098c9e318282df77c2ee913b41c3b7810b343229fb9c",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/retained_job.py": {
+        "mode": "100644",
+        "index_oid": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/server.py": {
+        "mode": "100644",
+        "index_oid": "d3d84f7cacf8143955ac87daddf4af29526b28b4",
+        "sha256": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+        "dirty_selected_public_source": false
+      },
+      "src/trader_domain/admin_wire.py": {
+        "mode": "100644",
+        "index_oid": "c862c5398f043c8d00afa19c5214b7c90bb8b219",
+        "sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+        "dirty_selected_public_source": false
+      }
+    },
+    "Native201": {
+      "deploy/router/supervisor.py": {
+        "mode": "100644",
+        "index_oid": "9014c92ed2da85b373be2c37f743b82b3c58e771",
+        "sha256": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+        "dirty_selected_public_source": false
+      },
+      "deploy/router/supervisor_image.py": {
+        "mode": "100644",
+        "index_oid": "26223cf3e025e34e0f4d352246f16d93042a090a",
+        "sha256": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+        "dirty_selected_public_source": false
+      },
+      "deploy/router/trader_release.py": {
+        "mode": "100644",
+        "index_oid": "fa81fe4259b24f4fe9deefb363638d43167c58e2",
+        "sha256": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+        "dirty_selected_public_source": false
+      },
+      "deploy/router/release_manifest.py": {
+        "mode": "100644",
+        "index_oid": "ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/runtime.py": {
+        "mode": "100644",
+        "index_oid": "6a51bfc93be9900e2b2900b8889188ef9a1eadf6",
+        "sha256": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+        "dirty_selected_public_source": false
+      }
+    },
+    "Meta202": {
+      "src/trader/store/migrate.py": {
+        "mode": "100644",
+        "index_oid": "7da75054c193a47bb7b1c27ac7350ba2c58a91a0",
+        "sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/market_schema.py": {
+        "mode": "100644",
+        "index_oid": "f940e29fac678d74957207f725d366c7f57b2152",
+        "sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/runtime.py": {
+        "mode": "100644",
+        "index_oid": "8eeb8546610b044bfa0d6b17a7a4a9b5bd70c51b",
+        "sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/writer_thread.py": {
+        "mode": "100644",
+        "index_oid": "15b97f296ccbe092f8b9d1a91f47a2f514bffb67",
+        "sha256": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/reader_thread.py": {
+        "mode": "100644",
+        "index_oid": "ae86056241ddb4ef172ef7190b1d8612ae63792e",
+        "sha256": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/store.py": {
+        "mode": "100644",
+        "index_oid": "91995e936a8b1711917c859e50d40af90f4d2603",
+        "sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/runtime_facts.py": {
+        "mode": "100644",
+        "index_oid": "64a60670c8f92604b9aff216b2fa21046c3ea3cd",
+        "sha256": "fffe74a4911182d22e7274b9ab74dde4be07a2324ecea3ceb55684b9c7ee36f4",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/connection.py": {
+        "mode": "100644",
+        "index_oid": "0c437631d15baed7a2ab2cbb735136df68b032b2",
+        "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/migrations/0005_market.sql": {
+        "mode": "100644",
+        "index_oid": "8297d111d4c9e92166bce020ee84e5cd13fa0444",
+        "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/app.py": {
+        "mode": "100644",
+        "index_oid": "336ae68506d987467758da6be91704e1621f357e",
+        "sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/selfcheck.py": {
+        "mode": "100644",
+        "index_oid": "8e8b1c839a728859f3c5865965ad2c36e217dbe9",
+        "sha256": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/admin_reads.py": {
+        "mode": "100644",
+        "index_oid": "08685377a3b6d3e276f50cda33db04f1e5c18130",
+        "sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/admin_composition.py": {
+        "mode": "100644",
+        "index_oid": "6991c6dfb5b05a5d132967a918739703c6c174c8",
+        "sha256": "5e17e8784c53358ea205f0fe20f323075b79f189ab6069aa52307986520da95d",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/native_risk_reads.py": {
+        "mode": "100644",
+        "index_oid": "fd8b92bb7949c25ada1a91eafc456cab8fa59f82",
+        "sha256": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/financial_owner.py": {
+        "mode": "100644",
+        "index_oid": "95abd82a08b506ab5435a8c8388018307c7d238d",
+        "sha256": "79e5c8d4aa8079da42c9098c9e318282df77c2ee913b41c3b7810b343229fb9c",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/retained_job.py": {
+        "mode": "100644",
+        "index_oid": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/service/server.py": {
+        "mode": "100644",
+        "index_oid": "d3d84f7cacf8143955ac87daddf4af29526b28b4",
+        "sha256": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/sys/control/authority.py": {
+        "mode": "100644",
+        "index_oid": "8618cee125cf46758ba0d5ba7b01c7d9e751e20e",
+        "sha256": "ba426a3c5b2007e6a8b4790278a6dc826375faa32383d4cb7a8cd15b03ed1e55",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/admin/api/api.py": {
+        "mode": "100644",
+        "index_oid": "70fe279f75f92d5925dcc7f79932b29d5e3f607f",
+        "sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+        "dirty_selected_public_source": false
+      },
+      "src/trader_domain/admin_wire.py": {
+        "mode": "100644",
+        "index_oid": "c862c5398f043c8d00afa19c5214b7c90bb8b219",
+        "sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+        "dirty_selected_public_source": false
+      },
+      "src/trader_domain/health_wire.py": {
+        "mode": "100644",
+        "index_oid": "b7cac94e7e1fc4fa0600c4dbbebb1211ec3748b3",
+        "sha256": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+        "dirty_selected_public_source": false
+      },
+      "src/trader/store/repos/admin.py": {
+        "mode": "100644",
+        "index_oid": "51286f77d4489ddc4991d60e7760641448f3f316",
+        "sha256": "81a3ba5f3b775319bfe8de286492608bf9f1e79b046c810cdf48b742310e7a63",
+        "dirty_selected_public_source": false
+      }
+    }
+  },
+  "source_landmarks": {
+    "canonical": {
+      "src/trader/sys/service/app.py": {
+        "StorePort": [
+          61,
+          66
+        ],
+        "StorePort.open_writer": [
+          64,
+          64
+        ],
+        "StorePort.grade": [
+          65,
+          65
+        ],
+        "StorePort.close": [
+          66,
+          66
+        ],
+        "VaultAssessment": [
+          69,
+          71
+        ],
+        "VaultAssessment.state": [
+          70,
+          70
+        ],
+        "VaultAssessment.close": [
+          71,
+          71
+        ],
+        "ServerPort": [
+          74,
+          76
+        ],
+        "ServerPort.start": [
+          75,
+          75
+        ],
+        "ServerPort.close": [
+          76,
+          76
+        ],
+        "ProtectionHeartbeat": [
+          79,
+          83
+        ],
+        "ProtectionHeartbeat.non_flat": [
+          82,
+          82
+        ],
+        "ProtectionHeartbeat.last_protect_verified_ns": [
+          83,
+          83
+        ],
+        "ServerFactory": [
+          86,
+          95
+        ],
+        "ServerFactory.__call__": [
+          87,
+          95
+        ],
+        "JsonLog": [
+          98,
+          120
+        ],
+        "JsonLog.__init__": [
+          101,
+          104
+        ],
+        "JsonLog.bind_masker": [
+          106,
+          108
+        ],
+        "JsonLog.emit": [
+          110,
+          120
+        ],
+        "KeyDescriptor": [
+          124,
+          137
+        ],
+        "KeyDescriptor.take": [
+          129,
+          131
+        ],
+        "KeyDescriptor.close": [
+          133,
+          137
+        ],
+        "NativeVault": [
+          140,
+          170
+        ],
+        "NativeVault.__init__": [
+          143,
+          147
+        ],
+        "NativeVault.state": [
+          149,
+          162
+        ],
+        "NativeVault.close": [
+          164,
+          167
+        ],
+        "NativeVault.__repr__": [
+          169,
+          170
+        ],
+        "ServicePorts": [
+          174,
+          185
+        ],
+        "_journal_timeout_ms": [
+          188,
+          195
+        ],
+        "production_ports": [
+          198,
+          212
+        ],
+        "Heartbeat": [
+          215,
+          309
+        ],
+        "Heartbeat.__init__": [
+          218,
+          232
+        ],
+        "Heartbeat._check_directory": [
+          235,
+          237
+        ],
+        "Heartbeat._parent": [
+          239,
+          251
+        ],
+        "Heartbeat._target": [
+          253,
+          268
+        ],
+        "Heartbeat.write": [
+          270,
+          304
+        ],
+        "Heartbeat.close": [
+          306,
+          309
+        ],
+        "HealthState": [
+          313,
+          342
+        ],
+        "HealthState._protection": [
+          317,
+          329
+        ],
+        "HealthState.read": [
+          331,
+          342
+        ],
+        "_signals": [
+          345,
+          358
+        ],
+        "_pulse": [
+          361,
+          370
+        ],
+        "_start_brain": [
+          373,
+          393
+        ],
+        "_ResourceClose": [
+          399,
+          482
+        ],
+        "_ResourceClose.__init__": [
+          402,
+          408
+        ],
+        "_ResourceClose._supervise": [
+          410,
+          424
+        ],
+        "_ResourceClose._release_supervision": [
+          426,
+          429
+        ],
+        "_ResourceClose._run": [
+          431,
+          465
+        ],
+        "_ResourceClose._observed": [
+          467,
+          471
+        ],
+        "_ResourceClose.close": [
+          473,
+          482
+        ],
+        "_start_execution": [
+          485,
+          502
+        ],
+        "run_service": [
+          505,
+          590
+        ],
+        "Arguments": [
+          594,
+          596
+        ],
+        "parse_arguments": [
+          599,
+          621
+        ],
+        "_load_configuration": [
+          624,
+          630
+        ],
+        "_provision_entry": [
+          633,
+          663
+        ],
+        "main": [
+          666,
+          695
+        ]
+      },
+      "src/trader/store/runtime.py": {
+        "_settings": [
+          42,
+          54
+        ],
+        "_require_off_loop": [
+          57,
+          63
+        ],
+        "ConfigurationGeneration": [
+          67,
+          80
+        ],
+        "ExecutionStoreRuntime": [
+          83,
+          442
+        ],
+        "ExecutionStoreRuntime.startup_refusals": [
+          94,
+          103
+        ],
+        "ExecutionStoreRuntime.__init__": [
+          105,
+          120
+        ],
+        "ExecutionStoreRuntime._core_owner": [
+          122,
+          125
+        ],
+        "ExecutionStoreRuntime.core_writer": [
+          128,
+          134
+        ],
+        "ExecutionStoreRuntime._make_store": [
+          136,
+          141
+        ],
+        "ExecutionStoreRuntime._grade": [
+          143,
+          146
+        ],
+        "ExecutionStoreRuntime.startup_call": [
+          148,
+          191
+        ],
+        "ExecutionStoreRuntime.startup_call.loaned": [
+          175,
+          189
+        ],
+        "ExecutionStoreRuntime.configuration_generation": [
+          193,
+          217
+        ],
+        "ExecutionStoreRuntime._generation_current": [
+          219,
+          227
+        ],
+        "ExecutionStoreRuntime.observe_configuration": [
+          229,
+          262
+        ],
+        "ExecutionStoreRuntime.open_paper_repository": [
+          264,
+          305
+        ],
+        "ExecutionStoreRuntime.open_paper_repository.construct": [
+          288,
+          303
+        ],
+        "ExecutionStoreRuntime.open_writer": [
+          307,
+          335
+        ],
+        "ExecutionStoreRuntime.open_paper": [
+          337,
+          364
+        ],
+        "ExecutionStoreRuntime.grade": [
+          366,
+          368
+        ],
+        "ExecutionStoreRuntime.core_schema_fact": [
+          370,
+          372
+        ],
+        "ExecutionStoreRuntime.paper_schema_fact": [
+          374,
+          377
+        ],
+        "ExecutionStoreRuntime.market_schema_fact": [
+          379,
+          382
+        ],
+        "ExecutionStoreRuntime.amendments": [
+          385,
+          387
+        ],
+        "ExecutionStoreRuntime.journal": [
+          390,
+          392
+        ],
+        "ExecutionStoreRuntime.intents": [
+          395,
+          397
+        ],
+        "ExecutionStoreRuntime.risk": [
+          400,
+          402
+        ],
+        "ExecutionStoreRuntime.risk_audit": [
+          405,
+          407
+        ],
+        "ExecutionStoreRuntime.portfolio": [
+          410,
+          412
+        ],
+        "ExecutionStoreRuntime.reconciliation": [
+          415,
+          417
+        ],
+        "ExecutionStoreRuntime.outbox": [
+          420,
+          422
+        ],
+        "ExecutionStoreRuntime.close": [
+          424,
+          442
+        ]
+      },
+      "src/trader/store/migrate.py": {
+        "MigrationError": [
+          42,
+          43
+        ],
+        "SchemaKind": [
+          46,
+          48
+        ],
+        "SchemaFact": [
+          52,
+          58
+        ],
+        "Migration": [
+          62,
+          66
+        ],
+        "paper_database_settings": [
+          69,
+          75
+        ],
+        "migrations": [
+          78,
+          87
+        ],
+        "migration": [
+          90,
+          91
+        ],
+        "statements": [
+          94,
+          106
+        ],
+        "schema_digest": [
+          109,
+          110
+        ],
+        "_file_kind": [
+          113,
+          117
+        ],
+        "_check_history": [
+          120,
+          129
+        ],
+        "observe_schema": [
+          132,
+          163
+        ],
+        "require_full": [
+          166,
+          172
+        ],
+        "migrate": [
+          175,
+          206
+        ]
+      },
+      "src/trader/store/writer_thread.py": {
+        "WriterClosedError": [
+          33,
+          34
+        ],
+        "WriterThread": [
+          37,
+          338
+        ],
+        "WriterThread.__init__": [
+          38,
+          69
+        ],
+        "WriterThread._make_reader": [
+          71,
+          95
+        ],
+        "WriterThread._make_reader.same_owner": [
+          75,
+          91
+        ],
+        "WriterThread._open": [
+          97,
+          110
+        ],
+        "WriterThread._work": [
+          112,
+          122
+        ],
+        "WriterThread._retire_writer_job": [
+          124,
+          128
+        ],
+        "WriterThread._admitted_work": [
+          130,
+          138
+        ],
+        "WriterThread._canceled_writer_job": [
+          140,
+          142
+        ],
+        "WriterThread._submit_work": [
+          144,
+          160
+        ],
+        "WriterThread.closed": [
+          163,
+          164
+        ],
+        "WriterThread.audit_connection_is_owned": [
+          166,
+          167
+        ],
+        "WriterThread._observe_audit_prefix": [
+          169,
+          180
+        ],
+        "WriterThread.observe_audit_prefix": [
+          182,
+          220
+        ],
+        "WriterThread._observe_configuration": [
+          222,
+          234
+        ],
+        "WriterThread.observe_configuration": [
+          236,
+          282
+        ],
+        "WriterThread.call": [
+          284,
+          300
+        ],
+        "WriterThread.run": [
+          302,
+          305
+        ],
+        "WriterThread.read_snapshot": [
+          307,
+          312
+        ],
+        "WriterThread.schema_fact": [
+          314,
+          318
+        ],
+        "WriterThread._close": [
+          320,
+          324
+        ],
+        "WriterThread.close": [
+          326,
+          338
+        ]
+      },
+      "src/trader/store/reader_thread.py": {
+        "ReaderThread": [
+          17,
+          160
+        ],
+        "ReaderThread.__init__": [
+          18,
+          35
+        ],
+        "ReaderThread.run": [
+          37,
+          72
+        ],
+        "ReaderThread._work": [
+          74,
+          147
+        ],
+        "ReaderThread._work.check": [
+          83,
+          98
+        ],
+        "ReaderThread.owns_current_thread": [
+          149,
+          151
+        ],
+        "ReaderThread.close": [
+          153,
+          160
+        ]
+      },
+      "src/trader/store/connection.py": {
+        "CheckpointMode": [
+          61,
+          67
+        ],
+        "CheckpointResult": [
+          70,
+          77
+        ],
+        "WriteResult": [
+          80,
+          86
+        ],
+        "_database_uri": [
+          89,
+          91
+        ],
+        "_scalar": [
+          94,
+          100
+        ],
+        "_require_config_api": [
+          103,
+          114
+        ],
+        "_apply_hardening": [
+          117,
+          120
+        ],
+        "_hardening_problems": [
+          123,
+          130
+        ],
+        "_common_problems": [
+          133,
+          149
+        ],
+        "_writer_problems": [
+          152,
+          158
+        ],
+        "_reader_problems": [
+          161,
+          179
+        ],
+        "_configure_writer": [
+          182,
+          205
+        ],
+        "_configure_reader": [
+          208,
+          218
+        ],
+        "_wrap_open_error": [
+          221,
+          223
+        ],
+        "_sqlite_error_code": [
+          229,
+          236
+        ],
+        "_is_authorization_error": [
+          239,
+          245
+        ],
+        "_in_transaction": [
+          248,
+          250
+        ],
+        "_writer_refusals": [
+          254,
+          261
+        ],
+        "WriterConnection": [
+          289,
+          579
+        ],
+        "WriterConnection.__init__": [
+          292,
+          312
+        ],
+        "WriterConnection._observe_authorization": [
+          314,
+          340
+        ],
+        "WriterConnection.audit_observer_owned": [
+          343,
+          348
+        ],
+        "WriterConnection.audit_schema_epoch": [
+          351,
+          353
+        ],
+        "WriterConnection.transaction_active": [
+          356,
+          357
+        ],
+        "WriterConnection.config_write_epoch": [
+          360,
+          365
+        ],
+        "WriterConnection._fold_stale_config_flag": [
+          367,
+          372
+        ],
+        "WriterConnection._config_execution": [
+          375,
+          392
+        ],
+        "WriterConnection.configuration_mark": [
+          394,
+          413
+        ],
+        "WriterConnection.open": [
+          416,
+          449
+        ],
+        "WriterConnection.settings": [
+          452,
+          454
+        ],
+        "WriterConnection.previous_exit_unclean": [
+          457,
+          463
+        ],
+        "WriterConnection.lock_acquisition": [
+          466,
+          468
+        ],
+        "WriterConnection.closed": [
+          471,
+          473
+        ],
+        "WriterConnection._connection": [
+          475,
+          478
+        ],
+        "WriterConnection.pragma_problems": [
+          480,
+          482
+        ],
+        "WriterConnection.lock_still_held": [
+          484,
+          486
+        ],
+        "WriterConnection.file_problems": [
+          488,
+          490
+        ],
+        "WriterConnection.query": [
+          492,
+          503
+        ],
+        "WriterConnection.execute": [
+          505,
+          516
+        ],
+        "WriterConnection.executemany": [
+          518,
+          525
+        ],
+        "WriterConnection.transaction": [
+          528,
+          546
+        ],
+        "WriterConnection.checkpoint": [
+          548,
+          557
+        ],
+        "WriterConnection.close": [
+          559,
+          566
+        ],
+        "WriterConnection.__enter__": [
+          568,
+          570
+        ],
+        "WriterConnection.__exit__": [
+          572,
+          579
+        ],
+        "ReaderConnection": [
+          582,
+          740
+        ],
+        "ReaderConnection.__init__": [
+          585,
+          591
+        ],
+        "ReaderConnection.open": [
+          594,
+          618
+        ],
+        "ReaderConnection.snapshot_active": [
+          621,
+          622
+        ],
+        "ReaderConnection.settings": [
+          625,
+          627
+        ],
+        "ReaderConnection.closed": [
+          630,
+          632
+        ],
+        "ReaderConnection._connection": [
+          634,
+          637
+        ],
+        "ReaderConnection.pragma_problems": [
+          639,
+          641
+        ],
+        "ReaderConnection.checkpoint_is_refused": [
+          643,
+          650
+        ],
+        "ReaderConnection.snapshot": [
+          653,
+          690
+        ],
+        "ReaderConnection.snapshot.progress": [
+          659,
+          665
+        ],
+        "ReaderConnection.query": [
+          692,
+          721
+        ],
+        "ReaderConnection.close": [
+          723,
+          727
+        ],
+        "ReaderConnection.__enter__": [
+          729,
+          731
+        ],
+        "ReaderConnection.__exit__": [
+          733,
+          740
+        ]
+      },
+      "src/trader/sys/service/admin_reads.py": {
+        "_text": [
+          63,
+          68
+        ],
+        "_row": [
+          71,
+          72
+        ],
+        "_order": [
+          75,
+          94
+        ],
+        "_fill": [
+          97,
+          115
+        ],
+        "_journal": [
+          118,
+          128
+        ],
+        "RiskReadPort": [
+          131,
+          138
+        ],
+        "RiskReadPort.states": [
+          132,
+          138
+        ],
+        "_native_bool": [
+          145,
+          146
+        ],
+        "_risk_facts_are_native": [
+          149,
+          171
+        ],
+        "_risk": [
+          174,
+          203
+        ],
+        "_authority": [
+          206,
+          220
+        ],
+        "StoreAdminReads": [
+          223,
+          327
+        ],
+        "StoreAdminReads.__init__": [
+          224,
+          247
+        ],
+        "StoreAdminReads._integrity_failed": [
+          249,
+          254
+        ],
+        "StoreAdminReads._status": [
+          256,
+          263
+        ],
+        "StoreAdminReads._read": [
+          265,
+          275
+        ],
+        "StoreAdminReads.read": [
+          277,
+          327
+        ]
+      },
+      "src/trader/sys/service/admin_composition.py": {
+        "_async_method": [
+          41,
+          42
+        ],
+        "AdminControls": [
+          46,
+          75
+        ],
+        "AdminControls.__post_init__": [
+          61,
+          75
+        ],
+        "compose_admin": [
+          78,
+          122
+        ],
+        "AdminServerFactory": [
+          125,
+          185
+        ],
+        "AdminServerFactory.__init__": [
+          128,
+          131
+        ],
+        "AdminServerFactory.__call__": [
+          133,
+          185
+        ],
+        "AdminServerFactory.__call__.held_health": [
+          160,
+          161
+        ]
+      },
+      "src/trader/sys/service/native_risk_reads.py": {
+        "NativeRiskReads": [
+          45,
+          158
+        ],
+        "NativeRiskReads.__init__": [
+          46,
+          62
+        ],
+        "NativeRiskReads._bound": [
+          64,
+          81
+        ],
+        "NativeRiskReads._capture": [
+          83,
+          105
+        ],
+        "NativeRiskReads._fresh": [
+          107,
+          112
+        ],
+        "NativeRiskReads.states": [
+          114,
+          158
+        ]
+      },
+      "src/trader/sys/service/financial_owner.py": {
+        "FinancialOwner": [
+          37,
+          166
+        ],
+        "FinancialOwner.__init__": [
+          38,
+          68
+        ],
+        "FinancialOwner._check": [
+          70,
+          100
+        ],
+        "FinancialOwner._invoke": [
+          102,
+          104
+        ],
+        "FinancialOwner.fill": [
+          106,
+          117
+        ],
+        "FinancialOwner.outcome": [
+          119,
+          135
+        ],
+        "FinancialOwner.close": [
+          137,
+          138
+        ],
+        "FinancialOwner.quiesce": [
+          140,
+          142
+        ],
+        "FinancialOwner.reap": [
+          144,
+          146
+        ],
+        "FinancialOwner.physical_reaped": [
+          149,
+          150
+        ],
+        "FinancialOwner.pending": [
+          153,
+          154
+        ],
+        "FinancialOwner.uncollected": [
+          157,
+          158
+        ],
+        "FinancialOwner.last_error": [
+          161,
+          162
+        ],
+        "FinancialOwner.release_ready": [
+          165,
+          166
+        ]
+      },
+      "src/trader/sys/service/retained_job.py": {
+        "_observe": [
+          23,
+          25
+        ],
+        "RetainedJob": [
+          28,
+          152
+        ],
+        "RetainedJob.__init__": [
+          29,
+          40
+        ],
+        "RetainedJob._same_loop": [
+          42,
+          44
+        ],
+        "RetainedJob._seconds": [
+          46,
+          53
+        ],
+        "RetainedJob._run": [
+          55,
+          57
+        ],
+        "RetainedJob.start": [
+          59,
+          69
+        ],
+        "RetainedJob._forget": [
+          71,
+          75
+        ],
+        "RetainedJob._collect": [
+          77,
+          93
+        ],
+        "RetainedJob.collect": [
+          95,
+          99
+        ],
+        "RetainedJob.close": [
+          101,
+          107
+        ],
+        "RetainedJob.quiesce": [
+          109,
+          113
+        ],
+        "RetainedJob._reap": [
+          115,
+          122
+        ],
+        "RetainedJob.reap": [
+          124,
+          131
+        ],
+        "RetainedJob.physical_reaped": [
+          134,
+          135
+        ],
+        "RetainedJob.pending": [
+          138,
+          139
+        ],
+        "RetainedJob.uncollected": [
+          142,
+          143
+        ],
+        "RetainedJob.last_error": [
+          146,
+          147
+        ],
+        "RetainedJob.release_ready": [
+          150,
+          152
+        ]
+      },
+      "src/trader/sys/service/server.py": {
+        "PublicMarketHub": [
+          76,
+          88
+        ],
+        "PublicMarketHub.view": [
+          80,
+          80
+        ],
+        "PublicMarketHub.health": [
+          81,
+          81
+        ],
+        "PublicMarketHub.subscribe_events": [
+          82,
+          88
+        ],
+        "AdminHandler": [
+          91,
+          94
+        ],
+        "AdminHandler.handle": [
+          94,
+          94
+        ],
+        "PeerSocket": [
+          97,
+          98
+        ],
+        "PeerSocket.getsockopt": [
+          98,
+          98
+        ],
+        "PeerIdentity": [
+          102,
+          113
+        ],
+        "PeerIdentity.__post_init__": [
+          107,
+          113
+        ],
+        "peer_identity": [
+          116,
+          121
+        ],
+        "peer_allowed": [
+          124,
+          125
+        ],
+        "_close_writer": [
+          128,
+          134
+        ],
+        "CoreServer": [
+          137,
+          634
+        ],
+        "CoreServer.__init__": [
+          140,
+          180
+        ],
+        "CoreServer.bind_brain_admin": [
+          182,
+          190
+        ],
+        "CoreServer._admin_frame": [
+          192,
+          225
+        ],
+        "CoreServer.own_shutdown": [
+          227,
+          238
+        ],
+        "CoreServer.after_quiescence": [
+          240,
+          246
+        ],
+        "CoreServer.shutdown_debt": [
+          249,
+          250
+        ],
+        "CoreServer.before_disposal": [
+          252,
+          258
+        ],
+        "CoreServer.path": [
+          261,
+          262
+        ],
+        "CoreServer.active_clients": [
+          265,
+          266
+        ],
+        "CoreServer._parent": [
+          268,
+          284
+        ],
+        "CoreServer._prepare_path": [
+          286,
+          310
+        ],
+        "CoreServer.start": [
+          312,
+          342
+        ],
+        "CoreServer._capture_endpoint": [
+          344,
+          350
+        ],
+        "CoreServer._configure_endpoint": [
+          352,
+          370
+        ],
+        "CoreServer._accept": [
+          372,
+          379
+        ],
+        "CoreServer.close": [
+          381,
+          390
+        ],
+        "CoreServer._observe_cleanup": [
+          393,
+          395
+        ],
+        "CoreServer._finish_close": [
+          397,
+          411
+        ],
+        "CoreServer._close_owned": [
+          413,
+          433
+        ],
+        "CoreServer._unlink_endpoint": [
+          435,
+          449
+        ],
+        "CoreServer._send": [
+          451,
+          455
+        ],
+        "CoreServer._row": [
+          457,
+          459
+        ],
+        "CoreServer._serve": [
+          461,
+          499
+        ],
+        "CoreServer._public_request": [
+          501,
+          541
+        ],
+        "CoreServer._health_reply": [
+          543,
+          556
+        ],
+        "CoreServer._answer_admin": [
+          558,
+          572
+        ],
+        "CoreServer._refuse": [
+          574,
+          580
+        ],
+        "CoreServer._stream": [
+          582,
+          634
+        ],
+        "BrainPeerSocket": [
+          642,
+          645
+        ],
+        "BrainPeerSocket.family": [
+          644,
+          644
+        ],
+        "BrainPeerSocket.fileno": [
+          645,
+          645
+        ],
+        "_brain_peer": [
+          648,
+          657
+        ],
+        "_BrainChannel": [
+          660,
+          703
+        ],
+        "_BrainChannel.__init__": [
+          661,
+          670
+        ],
+        "_BrainChannel.current": [
+          672,
+          678
+        ],
+        "_BrainChannel.take": [
+          680,
+          689
+        ],
+        "_BrainChannel.write": [
+          691,
+          698
+        ],
+        "_BrainChannel.send": [
+          700,
+          703
+        ],
+        "BrainServer": [
+          706,
+          1005
+        ],
+        "BrainServer.InstallationOwner": [
+          716,
+          720
+        ],
+        "BrainServer.InstallationOwner.runtime": [
+          718,
+          718
+        ],
+        "BrainServer.InstallationOwner.before_attach": [
+          720,
+          720
+        ],
+        "BrainServer.__init__": [
+          722,
+          745
+        ],
+        "BrainServer.bind_installation": [
+          747,
+          757
+        ],
+        "BrainServer._owned_connection": [
+          759,
+          778
+        ],
+        "BrainServer.installation_quiescent": [
+          780,
+          786
+        ],
+        "BrainServer._retire_connection": [
+          788,
+          816
+        ],
+        "BrainServer.retire_installation_sessions": [
+          818,
+          852
+        ],
+        "BrainServer.retire_installation_sessions.retire": [
+          830,
+          836
+        ],
+        "BrainServer.close": [
+          854,
+          861
+        ],
+        "BrainServer.closing": [
+          864,
+          865
+        ],
+        "BrainServer._parent": [
+          867,
+          871
+        ],
+        "BrainServer._hello_frame": [
+          873,
+          877
+        ],
+        "BrainServer._next_frame": [
+          879,
+          892
+        ],
+        "BrainServer._application": [
+          894,
+          910
+        ],
+        "BrainServer._admit_hello": [
+          912,
+          924
+        ],
+        "BrainServer._serve": [
+          926,
+          971
+        ],
+        "BrainServer._finish_session": [
+          973,
+          1005
+        ]
+      },
+      "src/trader_domain/admin_wire.py": {
+        "VerbKind": [
+          59,
+          62
+        ],
+        "Confirmation": [
+          65,
+          72
+        ],
+        "AdminVerb": [
+          75,
+          92
+        ],
+        "VerbRule": [
+          96,
+          99
+        ],
+        "RefusalCode": [
+          136,
+          146
+        ],
+        "_Wire": [
+          167,
+          177
+        ],
+        "_Wire.native_version": [
+          174,
+          177
+        ],
+        "_Request": [
+          180,
+          182
+        ],
+        "AccountSnapshotRequest": [
+          185,
+          186
+        ],
+        "AccountSubscribeRequest": [
+          189,
+          190
+        ],
+        "OrdersListRequest": [
+          193,
+          196
+        ],
+        "FillsListRequest": [
+          199,
+          202
+        ],
+        "ProtectionStatusRequest": [
+          205,
+          206
+        ],
+        "ReconReportRequest": [
+          209,
+          211
+        ],
+        "JournalTailRequest": [
+          214,
+          216
+        ],
+        "LiveStatusRequest": [
+          219,
+          220
+        ],
+        "RiskStatusRequest": [
+          223,
+          224
+        ],
+        "SafeboxStatusRequest": [
+          227,
+          228
+        ],
+        "LiveStopRequest": [
+          231,
+          234
+        ],
+        "_Confirmed": [
+          237,
+          238
+        ],
+        "EmergencyStopRequest": [
+          241,
+          242
+        ],
+        "EmergencyCloseOutRequest": [
+          245,
+          246
+        ],
+        "EmergencyCancelEntriesRequest": [
+          249,
+          250
+        ],
+        "RiskResumeRequest": [
+          253,
+          261
+        ],
+        "LimitsSetRequest": [
+          264,
+          276
+        ],
+        "LimitsSetRequest.typed_matches": [
+          273,
+          276
+        ],
+        "ReconResolveRequest": [
+          279,
+          283
+        ],
+        "ReadReply": [
+          286,
+          309
+        ],
+        "ReadReply.unique_fields": [
+          304,
+          309
+        ],
+        "AccountUpdate": [
+          312,
+          320
+        ],
+        "DoneReply": [
+          323,
+          332
+        ],
+        "RefusedReply": [
+          335,
+          339
+        ],
+        "_pack": [
+          370,
+          377
+        ],
+        "_decode": [
+          380,
+          393
+        ],
+        "encode_request": [
+          396,
+          400
+        ],
+        "decode_request": [
+          403,
+          404
+        ],
+        "encode_reply": [
+          407,
+          411
+        ],
+        "decode_reply": [
+          414,
+          415
+        ],
+        "rule_of": [
+          418,
+          423
+        ],
+        "peer_may": [
+          426,
+          429
+        ],
+        "PortalVerb": [
+          438,
+          472
+        ],
+        "PortalConfirmation": [
+          475,
+          482
+        ],
+        "PortalVerbSpec": [
+          503,
+          516
+        ],
+        "PortalVerbSpec.__post_init__": [
+          508,
+          516
+        ],
+        "_portal_row": [
+          519,
+          522
+        ],
+        "require_settings_namespace": [
+          604,
+          608
+        ]
+      }
+    },
+    "Native201": {
+      "deploy/router/supervisor.py": {
+        "SupervisorError": [
+          142,
+          143
+        ],
+        "InstallationPendingError": [
+          146,
+          147
+        ],
+        "Clock": [
+          150,
+          152
+        ],
+        "Clock.wall_ns": [
+          151,
+          151
+        ],
+        "Clock.mono_ns": [
+          152,
+          152
+        ],
+        "NativeClock": [
+          155,
+          164
+        ],
+        "NativeClock.wall_ns": [
+          159,
+          160
+        ],
+        "NativeClock.mono_ns": [
+          163,
+          164
+        ],
+        "State": [
+          167,
+          174
+        ],
+        "RestartPolicy": [
+          178,
+          199
+        ],
+        "RestartPolicy.exited": [
+          184,
+          199
+        ],
+        "ClockGate": [
+          203,
+          238
+        ],
+        "ClockGate.ready": [
+          214,
+          238
+        ],
+        "ServiceSpec": [
+          242,
+          315
+        ],
+        "ServiceSpec.__post_init__": [
+          252,
+          278
+        ],
+        "ServiceSpec.environment": [
+          280,
+          287
+        ],
+        "ServiceSpec.command": [
+          289,
+          315
+        ],
+        "core_service": [
+          318,
+          335
+        ],
+        "KeyPayload": [
+          338,
+          437
+        ],
+        "KeyPayload.__init__": [
+          341,
+          346
+        ],
+        "KeyPayload.take_fifo": [
+          349,
+          365
+        ],
+        "KeyPayload.pipe": [
+          367,
+          385
+        ],
+        "KeyPayload.patterns": [
+          387,
+          416
+        ],
+        "KeyPayload.byte_patterns": [
+          418,
+          429
+        ],
+        "KeyPayload.close": [
+          431,
+          434
+        ],
+        "KeyPayload.__repr__": [
+          436,
+          437
+        ],
+        "SafeDirectory": [
+          440,
+          578
+        ],
+        "SafeDirectory.__init__": [
+          443,
+          456
+        ],
+        "SafeDirectory.check": [
+          458,
+          468
+        ],
+        "SafeDirectory.target": [
+          470,
+          484
+        ],
+        "SafeDirectory.read": [
+          486,
+          514
+        ],
+        "SafeDirectory.retire_supervisor_pid": [
+          516,
+          539
+        ],
+        "SafeDirectory.write": [
+          541,
+          575
+        ],
+        "SafeDirectory.close": [
+          577,
+          578
+        ],
+        "_json_object": [
+          581,
+          587
+        ],
+        "_object": [
+          590,
+          597
+        ],
+        "heartbeat_fresh": [
+          600,
+          609
+        ],
+        "_mark_value": [
+          612,
+          620
+        ],
+        "_persisted_mark": [
+          623,
+          632
+        ],
+        "_failure": [
+          635,
+          642
+        ],
+        "_Episode": [
+          646,
+          651
+        ],
+        "LogSink": [
+          654,
+          816
+        ],
+        "LogSink.__init__": [
+          657,
+          661
+        ],
+        "LogSink._initialize": [
+          663,
+          673
+        ],
+        "LogSink.for_unpersisted_output": [
+          676,
+          685
+        ],
+        "LogSink.persistence_confirmed": [
+          688,
+          689
+        ],
+        "LogSink.clean": [
+          691,
+          696
+        ],
+        "LogSink.mask_chunk": [
+          698,
+          710
+        ],
+        "LogSink._rotate": [
+          712,
+          723
+        ],
+        "LogSink.emit": [
+          725,
+          739
+        ],
+        "LogSink.notice": [
+          741,
+          753
+        ],
+        "LogSink.failed": [
+          755,
+          762
+        ],
+        "LogSink.succeeded": [
+          764,
+          767
+        ],
+        "LogSink.report": [
+          769,
+          778
+        ],
+        "LogSink._append": [
+          780,
+          812
+        ],
+        "LogSink.close": [
+          814,
+          816
+        ],
+        "Child": [
+          820,
+          824
+        ],
+        "HelperGeneration": [
+          828,
+          834
+        ],
+        "InstallationLease": [
+          838,
+          859
+        ],
+        "InstallationLease.__post_init__": [
+          844,
+          859
+        ],
+        "InstallationOwner": [
+          862,
+          882
+        ],
+        "InstallationOwner.start": [
+          869,
+          871
+        ],
+        "InstallationOwner.accept": [
+          873,
+          880
+        ],
+        "InstallationOwner.check": [
+          882,
+          882
+        ],
+        "_child_exec": [
+          885,
+          915
+        ],
+        "_owned_pidfd": [
+          918,
+          923
+        ],
+        "_proc_group_read": [
+          936,
+          1035
+        ],
+        "_proc_decode_record": [
+          1038,
+          1053
+        ],
+        "_proc_group_record": [
+          1056,
+          1057
+        ],
+        "_proc_identity": [
+          1069,
+          1071
+        ],
+        "_proc_native_fs": [
+          1074,
+          1082
+        ],
+        "_proc_open_beneath": [
+          1085,
+          1106
+        ],
+        "_proc_parent": [
+          1109,
+          1120
+        ],
+        "_proc_namespace": [
+          1123,
+          1134
+        ],
+        "_proc_mount_id": [
+          1137,
+          1148
+        ],
+        "_proc_mount_path": [
+          1151,
+          1159
+        ],
+        "_proc_mount_options": [
+          1162,
+          1191
+        ],
+        "_proc_complete_mount": [
+          1194,
+          1239
+        ],
+        "_proc_not_owned": [
+          1242,
+          1252
+        ],
+        "_proc_fixed_limit": [
+          1255,
+          1275
+        ],
+        "_ProcCensus": [
+          1278,
+          1412
+        ],
+        "_ProcCensus.__init__": [
+          1281,
+          1299
+        ],
+        "_ProcCensus.close": [
+          1301,
+          1304
+        ],
+        "_ProcCensus._root": [
+          1306,
+          1313
+        ],
+        "_ProcCensus._read": [
+          1315,
+          1356
+        ],
+        "_ProcCensus._self": [
+          1358,
+          1365
+        ],
+        "_ProcCensus.check": [
+          1367,
+          1376
+        ],
+        "_ProcCensus.children": [
+          1378,
+          1412
+        ],
+        "_native_children": [
+          1415,
+          1426
+        ],
+        "_source_process": [
+          1429,
+          1476
+        ],
+        "_source_core_census": [
+          1479,
+          1503
+        ],
+        "_source_root_peer": [
+          1506,
+          1528
+        ],
+        "_source_pidfd_terminal": [
+          1531,
+          1537
+        ],
+        "source_private_mount": [
+          1540,
+          1557
+        ],
+        "_source_control_piece": [
+          1560,
+          1578
+        ],
+        "_HelperGroup": [
+          1582,
+          1686
+        ],
+        "_HelperGroup.birth": [
+          1593,
+          1598
+        ],
+        "_HelperGroup.bind": [
+          1600,
+          1608
+        ],
+        "_HelperGroup.observe_terminal": [
+          1610,
+          1630
+        ],
+        "_HelperGroup.kill": [
+          1632,
+          1643
+        ],
+        "_HelperGroup.capture": [
+          1645,
+          1668
+        ],
+        "_HelperGroup.consumed": [
+          1670,
+          1678
+        ],
+        "_HelperGroup.close": [
+          1680,
+          1686
+        ],
+        "_require_helper_waiter": [
+          1689,
+          1691
+        ],
+        "_record_helper_birth": [
+          1694,
+          1696
+        ],
+        "_rollback_spawn": [
+          1699,
+          1709
+        ],
+        "_fork_exec": [
+          1712,
+          1766
+        ],
+        "_signal_group": [
+          1769,
+          1771
+        ],
+        "harden_root": [
+          1774,
+          1781
+        ],
+        "_descendants": [
+          1784,
+          1802
+        ],
+        "_signal_descendants": [
+          1805,
+          1816
+        ],
+        "peer_allowed": [
+          1819,
+          1824
+        ],
+        "_helper_file_identity": [
+          1827,
+          1838
+        ],
+        "_helper_endpoint": [
+          1841,
+          1869
+        ],
+        "_helper_match": [
+          1872,
+          1876
+        ],
+        "_helper_live": [
+          1879,
+          1884
+        ],
+        "_HelperBarrier": [
+          1888,
+          1934
+        ],
+        "_HelperBarrier.poll": [
+          1896,
+          1927
+        ],
+        "_HelperBarrier.close": [
+          1929,
+          1934
+        ],
+        "_close_child_channels": [
+          1937,
+          1942
+        ],
+        "_brain_ssh_shape": [
+          1945,
+          1954
+        ],
+        "_brain_helper_shape": [
+          1957,
+          1976
+        ],
+        "_brain_attestd_shape": [
+          1979,
+          2002
+        ],
+        "_brain_listener_shape": [
+          2005,
+          2031
+        ],
+        "_brain_runner_shape": [
+          2034,
+          2068
+        ],
+        "_brain_role_shape": [
+          2071,
+          2086
+        ],
+        "_RuntimeExitIO": [
+          2090,
+          2095
+        ],
+        "Runtime": [
+          2099,
+          2111
+        ],
+        "_InstallationRun": [
+          2115,
+          2126
+        ],
+        "_SourceRun": [
+          2137,
+          2144
+        ],
+        "_SourceMigration": [
+          2147,
+          2590
+        ],
+        "_SourceMigration.__init__": [
+          2154,
+          2226
+        ],
+        "_SourceMigration.status": [
+          2228,
+          2235
+        ],
+        "_SourceMigration._fact": [
+          2237,
+          2256
+        ],
+        "_SourceMigration.unknown": [
+          2258,
+          2271
+        ],
+        "_SourceMigration.register": [
+          2273,
+          2292
+        ],
+        "_SourceMigration.retire_borrowers": [
+          2294,
+          2302
+        ],
+        "_SourceMigration.begin": [
+          2304,
+          2357
+        ],
+        "_SourceMigration.held_leaders": [
+          2359,
+          2360
+        ],
+        "_SourceMigration.consumed": [
+          2362,
+          2388
+        ],
+        "_SourceMigration.reap": [
+          2390,
+          2414
+        ],
+        "_SourceMigration.drain": [
+          2416,
+          2433
+        ],
+        "_SourceMigration._start_preparation": [
+          2435,
+          2472
+        ],
+        "_SourceMigration._retire_output": [
+          2474,
+          2497
+        ],
+        "_SourceMigration.tick": [
+          2499,
+          2571
+        ],
+        "_SourceMigration.close": [
+          2573,
+          2583
+        ],
+        "_SourceMigration.can_close": [
+          2585,
+          2590
+        ],
+        "Supervisor": [
+          2593,
+          4432
+        ],
+        "Supervisor.__init__": [
+          2596,
+          2700
+        ],
+        "Supervisor.bind_release_channel": [
+          2702,
+          2716
+        ],
+        "Supervisor._release_request": [
+          2718,
+          2777
+        ],
+        "Supervisor._release_tick": [
+          2779,
+          2878
+        ],
+        "Supervisor._release_retire": [
+          2880,
+          2992
+        ],
+        "Supervisor._release_retire.failed": [
+          2891,
+          2904
+        ],
+        "Supervisor._abort_release": [
+          2994,
+          3010
+        ],
+        "Supervisor._release_owned": [
+          3012,
+          3013
+        ],
+        "Supervisor.bind_sbox_source": [
+          3015,
+          3029
+        ],
+        "Supervisor._maintenance_inputs": [
+          3032,
+          3060
+        ],
+        "Supervisor.for_maintenance": [
+          3063,
+          3084
+        ],
+        "Supervisor.refuse_pid_receipt": [
+          3086,
+          3088
+        ],
+        "Supervisor._start_helper": [
+          3090,
+          3103
+        ],
+        "Supervisor._source_start_allowed": [
+          3105,
+          3113
+        ],
+        "Supervisor.start": [
+          3115,
+          3161
+        ],
+        "Supervisor._helper_consumers": [
+          3163,
+          3166
+        ],
+        "Supervisor._generation": [
+          3168,
+          3181
+        ],
+        "Supervisor._installation_retry": [
+          3183,
+          3187
+        ],
+        "Supervisor._installation_invalidate": [
+          3189,
+          3196
+        ],
+        "Supervisor._installation_cancel": [
+          3198,
+          3218
+        ],
+        "Supervisor._installation_capture": [
+          3221,
+          3244
+        ],
+        "Supervisor._installation_begin": [
+          3246,
+          3277
+        ],
+        "Supervisor._installation_check": [
+          3279,
+          3289
+        ],
+        "Supervisor._installation_finish": [
+          3291,
+          3335
+        ],
+        "Supervisor._installation_drain": [
+          3337,
+          3353
+        ],
+        "Supervisor._installation_poll": [
+          3355,
+          3377
+        ],
+        "Supervisor._installation_due": [
+          3379,
+          3398
+        ],
+        "Supervisor._installation_tick": [
+          3400,
+          3427
+        ],
+        "Supervisor._require_installation": [
+          3429,
+          3450
+        ],
+        "Supervisor._helper_deadline": [
+          3452,
+          3455
+        ],
+        "Supervisor._invalidate_helper": [
+          3457,
+          3473
+        ],
+        "Supervisor._helper_tick": [
+          3475,
+          3501
+        ],
+        "Supervisor._helper_allows": [
+          3503,
+          3541
+        ],
+        "Supervisor._require_helper_generation": [
+          3543,
+          3545
+        ],
+        "Supervisor._start_tick": [
+          3547,
+          3563
+        ],
+        "Supervisor.listen": [
+          3565,
+          3592
+        ],
+        "Supervisor.status": [
+          3594,
+          3620
+        ],
+        "Supervisor._terminate": [
+          3623,
+          3626
+        ],
+        "Supervisor.request_restart": [
+          3628,
+          3646
+        ],
+        "Supervisor.stop": [
+          3648,
+          3664
+        ],
+        "Supervisor._stop_tick": [
+          3666,
+          3682
+        ],
+        "Supervisor._consume_child": [
+          3684,
+          3712
+        ],
+        "Supervisor._reap_known_children": [
+          3714,
+          3736
+        ],
+        "Supervisor._reap_helper_group": [
+          3738,
+          3773
+        ],
+        "Supervisor._reap": [
+          3775,
+          3797
+        ],
+        "Supervisor._reap_remaining_children": [
+          3799,
+          3827
+        ],
+        "Supervisor._exited": [
+          3829,
+          3853
+        ],
+        "Supervisor._runtime_io": [
+          3856,
+          3857
+        ],
+        "Supervisor._retire_runtime_io": [
+          3859,
+          3890
+        ],
+        "Supervisor._close_log": [
+          3892,
+          3911
+        ],
+        "Supervisor._feed_log": [
+          3913,
+          3929
+        ],
+        "Supervisor._drain": [
+          3931,
+          3942
+        ],
+        "Supervisor._source_request": [
+          3944,
+          3981
+        ],
+        "Supervisor._control_request": [
+          3983,
+          4020
+        ],
+        "Supervisor._watchdog": [
+          4022,
+          4036
+        ],
+        "Supervisor.tick": [
+          4038,
+          4075
+        ],
+        "Supervisor._persist": [
+          4077,
+          4103
+        ],
+        "Supervisor._log_mark_held": [
+          4105,
+          4108
+        ],
+        "Supervisor._owns_helper_group": [
+          4110,
+          4111
+        ],
+        "Supervisor._abort_helper_group": [
+          4113,
+          4134
+        ],
+        "Supervisor._abort_source_migration": [
+          4136,
+          4162
+        ],
+        "Supervisor._abort_source_before_generic": [
+          4164,
+          4177
+        ],
+        "Supervisor._abort": [
+          4179,
+          4269
+        ],
+        "Supervisor._abort.failed": [
+          4182,
+          4192
+        ],
+        "Supervisor._state_owner": [
+          4271,
+          4284
+        ],
+        "Supervisor._require_directory_custody": [
+          4286,
+          4291
+        ],
+        "Supervisor._dispatch_event": [
+          4293,
+          4299
+        ],
+        "Supervisor.serve": [
+          4301,
+          4371
+        ],
+        "Supervisor.serve.failed": [
+          4318,
+          4328
+        ],
+        "Supervisor._close_finished_resources": [
+          4373,
+          4396
+        ],
+        "Supervisor._on_signal": [
+          4398,
+          4400
+        ],
+        "Supervisor.close": [
+          4402,
+          4432
+        ],
+        "ImageRoleNotLiveError": [
+          4435,
+          4436
+        ],
+        "image_role_identity": [
+          4439,
+          4511
+        ],
+        "sbox_mount_observation": [
+          4514,
+          4528
+        ],
+        "_sbox_now": [
+          4531,
+          4535
+        ],
+        "_sbox_group_reap": [
+          4538,
+          4571
+        ],
+        "_SboxStop": [
+          4575,
+          4579
+        ],
+        "_SboxStop.is_requested": [
+          4578,
+          4579
+        ],
+        "run_sbox_bootstrap": [
+          4582,
+          4645
+        ],
+        "run_sbox_bootstrap.stop": [
+          4598,
+          4599
+        ],
+        "take_root_key": [
+          4648,
+          4651
+        ],
+        "_ReleaseRun": [
+          4665,
+          4685
+        ],
+        "_ReleaseRun.__post_init__": [
+          4684,
+          4685
+        ],
+        "_release_key": [
+          4688,
+          4708
+        ],
+        "_release_answer": [
+          4711,
+          4721
+        ],
+        "_release_finish": [
+          4724,
+          4790
+        ],
+        "_release_selfcheck_argv": [
+          4793,
+          4804
+        ],
+        "_release_argv_hash": [
+          4807,
+          4811
+        ],
+        "_release_file_identity": [
+          4814,
+          4825
+        ],
+        "_release_exec_probe": [
+          4828,
+          4921
+        ],
+        "_release_source_check": [
+          4924,
+          4940
+        ]
+      },
+      "deploy/router/supervisor_image.py": {
+        "ImageError": [
+          132,
+          133
+        ],
+        "VersionOperationalError": [
+          136,
+          151
+        ],
+        "VersionOperationalError.__init__": [
+          139,
+          151
+        ],
+        "VersionFailure": [
+          154,
+          157
+        ],
+        "OperationSpawn": [
+          160,
+          169
+        ],
+        "OperationSpawn.__call__": [
+          161,
+          169
+        ],
+        "Kernel": [
+          172,
+          202
+        ],
+        "VerifiedBrainIdentity": [
+          205,
+          210
+        ],
+        "BrainExportModule": [
+          213,
+          215
+        ],
+        "InstalledPolicy": [
+          218,
+          219
+        ],
+        "InstalledPolicy.installed_providers": [
+          219,
+          219
+        ],
+        "PolicyClass": [
+          222,
+          223
+        ],
+        "PolicyClass.from_paths": [
+          223,
+          223
+        ],
+        "BrainPolicyModule": [
+          226,
+          227
+        ],
+        "AccountOperationRegistration": [
+          230,
+          238
+        ],
+        "AccountOperationPolicy": [
+          241,
+          244
+        ],
+        "AccountOperationPolicy.account_operation_profile": [
+          242,
+          242
+        ],
+        "AccountOperationPolicy.account_operation_approved_tree_pin": [
+          244,
+          244
+        ],
+        "AccountOperationPolicyClass": [
+          247,
+          248
+        ],
+        "AccountOperationPolicyClass.from_paths": [
+          248,
+          248
+        ],
+        "AccountOperationPolicyModule": [
+          251,
+          253
+        ],
+        "AccountOperationPolicyErrors": [
+          256,
+          257
+        ],
+        "TransportSettings": [
+          260,
+          269
+        ],
+        "TransportSettings.runner_arguments": [
+          267,
+          267
+        ],
+        "TransportSettings.version_arguments": [
+          269,
+          269
+        ],
+        "RuntimePolicyModule": [
+          272,
+          276
+        ],
+        "BrainStartupModule": [
+          279,
+          301
+        ],
+        "BrainStartupModule.observe": [
+          282,
+          291
+        ],
+        "BrainStartupModule.observe_version": [
+          293,
+          301
+        ],
+        "require_root": [
+          304,
+          306
+        ],
+        "_regular": [
+          309,
+          330
+        ],
+        "load_kernel": [
+          333,
+          355
+        ],
+        "_object": [
+          358,
+          374
+        ],
+        "_object.pairs": [
+          359,
+          365
+        ],
+        "_proc": [
+          377,
+          383
+        ],
+        "liveness": [
+          386,
+          424
+        ],
+        "payload_from_initial_environment": [
+          427,
+          451
+        ],
+        "read_pid1_payload": [
+          454,
+          471
+        ],
+        "wrapper_command": [
+          474,
+          494
+        ],
+        "execute_wrapper": [
+          497,
+          545
+        ],
+        "_portal_command": [
+          548,
+          561
+        ],
+        "ensure_tls": [
+          564,
+          640
+        ],
+        "ActiveRelease": [
+          644,
+          648
+        ],
+        "release_declared": [
+          651,
+          657
+        ],
+        "_held_group": [
+          660,
+          662
+        ],
+        "_release_tree": [
+          665,
+          681
+        ],
+        "_release_record": [
+          684,
+          688
+        ],
+        "active_release": [
+          691,
+          746
+        ],
+        "watchdog_poll": [
+          749,
+          787
+        ],
+        "Services": [
+          791,
+          796
+        ],
+        "BrainRelease": [
+          800,
+          825
+        ],
+        "BrainRelease.__post_init__": [
+          814,
+          825
+        ],
+        "brain_environment": [
+          828,
+          858
+        ],
+        "read_only_mount": [
+          861,
+          872
+        ],
+        "brain_mounts": [
+          875,
+          881
+        ],
+        "_image_module": [
+          884,
+          904
+        ],
+        "verified_brain_release": [
+          907,
+          917
+        ],
+        "_runtime_policy_module": [
+          920,
+          926
+        ],
+        "observe_brain_startup": [
+          929,
+          934
+        ],
+        "observe_brain_version": [
+          937,
+          948
+        ],
+        "InstallationCoordinator": [
+          951,
+          968
+        ],
+        "InstallationCoordinator._boot_id": [
+          954,
+          954
+        ],
+        "InstallationCoordinator._time_namespace": [
+          955,
+          955
+        ],
+        "InstallationCoordinator.verify_installed_projection_absence": [
+          956,
+          956
+        ],
+        "InstallationCoordinator._publication_parent": [
+          958,
+          958
+        ],
+        "InstallationCoordinator.read_installed_projection": [
+          960,
+          968
+        ],
+        "_InstallationAnchor": [
+          972,
+          977
+        ],
+        "_installation_stamp": [
+          980,
+          991
+        ],
+        "_installation_parent_stamp": [
+          994,
+          995
+        ],
+        "_installation_directory": [
+          998,
+          1009
+        ],
+        "_installation_file": [
+          1012,
+          1022
+        ],
+        "_installation_file_bytes": [
+          1025,
+          1040
+        ],
+        "_installation_anchor": [
+          1043,
+          1080
+        ],
+        "_installation_require": [
+          1083,
+          1085
+        ],
+        "_installation_context": [
+          1088,
+          1103
+        ],
+        "_installation_write": [
+          1106,
+          1112
+        ],
+        "_installation_receipt": [
+          1115,
+          1128
+        ],
+        "_installation_current": [
+          1131,
+          1155
+        ],
+        "BrainInstallationOwner": [
+          1158,
+          1528
+        ],
+        "BrainInstallationOwner.__init__": [
+          1165,
+          1243
+        ],
+        "BrainInstallationOwner._common": [
+          1245,
+          1262
+        ],
+        "BrainInstallationOwner.check": [
+          1264,
+          1280
+        ],
+        "BrainInstallationOwner.start": [
+          1282,
+          1325
+        ],
+        "BrainInstallationOwner.accept": [
+          1327,
+          1365
+        ],
+        "BrainInstallationOwner._account_operation_policy_body": [
+          1367,
+          1376
+        ],
+        "BrainInstallationOwner._account_operation_policy_body_inner": [
+          1378,
+          1449
+        ],
+        "BrainInstallationOwner._publish_account_operation_policy": [
+          1451,
+          1499
+        ],
+        "BrainInstallationOwner._retire_account_operation_attempt": [
+          1501,
+          1504
+        ],
+        "BrainInstallationOwner._recheck_account_operation_projection": [
+          1506,
+          1517
+        ],
+        "BrainInstallationOwner._withdraw_account_operation_policy": [
+          1519,
+          1528
+        ],
+        "_account_operation_release": [
+          1535,
+          1551
+        ],
+        "_account_operation_clock": [
+          1554,
+          1559
+        ],
+        "_account_operation_json": [
+          1562,
+          1565
+        ],
+        "_account_operation_clock_equal": [
+          1568,
+          1572
+        ],
+        "_account_operation_current": [
+          1575,
+          1579
+        ],
+        "_account_operation_temporary": [
+          1583,
+          1608
+        ],
+        "_publish_account_operation_bytes": [
+          1611,
+          1643
+        ],
+        "_account_operation_unlinked": [
+          1646,
+          1658
+        ],
+        "_withdraw_account_operation_bytes": [
+          1661,
+          1700
+        ],
+        "_runner_program_ready": [
+          1703,
+          1734
+        ],
+        "brain_declarations": [
+          1737,
+          1747
+        ],
+        "brain_services": [
+          1750,
+          1824
+        ],
+        "_brain_ssh_argv": [
+          1827,
+          1828
+        ],
+        "brain_listener": [
+          1831,
+          1865
+        ],
+        "_brain_transport": [
+          1868,
+          1890
+        ],
+        "_BrainConfiguration": [
+          1894,
+          1900
+        ],
+        "_brain_listener_close": [
+          1903,
+          1910
+        ],
+        "_brain_configuration": [
+          1913,
+          1946
+        ],
+        "run_brain_services": [
+          1949,
+          1988
+        ],
+        "_ssh_argv": [
+          1991,
+          1992
+        ],
+        "core_groups": [
+          1995,
+          2009
+        ],
+        "release_services": [
+          2012,
+          2024
+        ],
+        "_vps_directory_inputs": [
+          2027,
+          2061
+        ],
+        "_vps_supervisor": [
+          2064,
+          2101
+        ],
+        "_source_directory": [
+          2111,
+          2144
+        ],
+        "_source_reply": [
+          2147,
+          2169
+        ],
+        "_source_peer_matches": [
+          2172,
+          2184
+        ],
+        "_source_answer": [
+          2187,
+          2200
+        ],
+        "_source_control": [
+          2203,
+          2258
+        ],
+        "_source_control.remaining": [
+          2231,
+          2237
+        ],
+        "_source_inputs": [
+          2261,
+          2274
+        ],
+        "_bind_source": [
+          2277,
+          2297
+        ],
+        "_registry_rows": [
+          2366,
+          2437
+        ],
+        "_installed_registry": [
+          2440,
+          2534
+        ],
+        "_channel_directory_identity": [
+          2556,
+          2559
+        ],
+        "_channel_native": [
+          2562,
+          2585
+        ],
+        "_ImageRegistryMetadata": [
+          2588,
+          2752
+        ],
+        "_ImageRegistryMetadata.__init__": [
+          2591,
+          2600
+        ],
+        "_ImageRegistryMetadata._read": [
+          2602,
+          2639
+        ],
+        "_ImageRegistryMetadata.publish": [
+          2641,
+          2714
+        ],
+        "_ImageRegistryMetadata.close": [
+          2716,
+          2752
+        ],
+        "_ImageChannelPolicy": [
+          2755,
+          3052
+        ],
+        "_ImageChannelPolicy.__init__": [
+          2762,
+          2849
+        ],
+        "_ImageChannelPolicy._directory": [
+          2851,
+          2869
+        ],
+        "_ImageChannelPolicy._check": [
+          2871,
+          2890
+        ],
+        "_ImageChannelPolicy._read": [
+          2892,
+          2933
+        ],
+        "_ImageChannelPolicy.publish": [
+          2935,
+          2999
+        ],
+        "_ImageChannelPolicy._withdraw": [
+          3001,
+          3016
+        ],
+        "_ImageChannelPolicy.publish_registry": [
+          3018,
+          3023
+        ],
+        "_ImageChannelPolicy.close": [
+          3025,
+          3052
+        ],
+        "run_services": [
+          3055,
+          3189
+        ],
+        "SboxImportModule": [
+          3192,
+          3199
+        ],
+        "SboxImportModule.run": [
+          3193,
+          3199
+        ],
+        "_import_legacy": [
+          3202,
+          3222
+        ],
+        "_import_legacy.live_role": [
+          3206,
+          3215
+        ],
+        "_wrapper": [
+          3225,
+          3253
+        ],
+        "_brain_command": [
+          3256,
+          3273
+        ],
+        "_RolePublicationUnconfirmedError": [
+          3276,
+          3277
+        ],
+        "_role_stat": [
+          3299,
+          3300
+        ],
+        "_role_transaction": [
+          3304,
+          3346
+        ],
+        "_role_read": [
+          3349,
+          3370
+        ],
+        "_role_record": [
+          3373,
+          3399
+        ],
+        "_role_write": [
+          3402,
+          3433
+        ],
+        "_role_abort": [
+          3436,
+          3443
+        ],
+        "_role_owner_live": [
+          3446,
+          3468
+        ],
+        "_prepare_role": [
+          3471,
+          3501
+        ],
+        "_RoleLease": [
+          3505,
+          3511
+        ],
+        "_RoleLease.close": [
+          3509,
+          3511
+        ],
+        "_role_live": [
+          3514,
+          3537
+        ],
+        "_require_live_role": [
+          3540,
+          3544
+        ],
+        "_sbox_program": [
+          3547,
+          3622
+        ],
+        "_serve_sbox": [
+          3625,
+          3649
+        ],
+        "main": [
+          3652,
+          3733
+        ],
+        "_release_bytes": [
+          3748,
+          3793
+        ],
+        "_release_image_identity": [
+          3796,
+          3842
+        ],
+        "_release_live_reply": [
+          3845,
+          3898
+        ],
+        "_release_live": [
+          3901,
+          4023
+        ],
+        "_release_live.remaining": [
+          3917,
+          3923
+        ],
+        "_release_live.read": [
+          3925,
+          3935
+        ],
+        "_release_job": [
+          4026,
+          4128
+        ],
+        "_release_candidate_executable": [
+          4131,
+          4212
+        ],
+        "_release_current": [
+          4215,
+          4224
+        ]
+      },
+      "deploy/router/trader_release.py": {
+        "ReleaseError": [
+          64,
+          65
+        ],
+        "_hash": [
+          68,
+          71
+        ],
+        "_version": [
+          74,
+          75
+        ],
+        "command": [
+          78,
+          109
+        ],
+        "read_bundle": [
+          112,
+          139
+        ],
+        "_native_bool": [
+          142,
+          145
+        ],
+        "_schemas": [
+          148,
+          158
+        ],
+        "PlatformFacts": [
+          162,
+          181
+        ],
+        "PlatformFacts.__post_init__": [
+          171,
+          181
+        ],
+        "CheckObservation": [
+          185,
+          204
+        ],
+        "CheckObservation.__post_init__": [
+          194,
+          204
+        ],
+        "CommandResult": [
+          208,
+          213
+        ],
+        "CommandResult.__post_init__": [
+          211,
+          213
+        ],
+        "Commands": [
+          216,
+          217
+        ],
+        "Commands.run": [
+          217,
+          217
+        ],
+        "FactPort": [
+          220,
+          221
+        ],
+        "FactPort.observe": [
+          221,
+          221
+        ],
+        "BrokerPort": [
+          224,
+          225
+        ],
+        "BrokerPort.selfcheck": [
+          225,
+          225
+        ],
+        "NativeCommands": [
+          228,
+          245
+        ],
+        "NativeCommands.run": [
+          232,
+          245
+        ],
+        "argv_hash": [
+          248,
+          249
+        ],
+        "_identity": [
+          252,
+          253
+        ],
+        "Directory": [
+          256,
+          405
+        ],
+        "Directory.__init__": [
+          259,
+          273
+        ],
+        "Directory.check": [
+          275,
+          286
+        ],
+        "Directory.close": [
+          288,
+          291
+        ],
+        "Directory.child": [
+          293,
+          302
+        ],
+        "Directory.create": [
+          304,
+          320
+        ],
+        "Directory.write": [
+          322,
+          335
+        ],
+        "Directory.read": [
+          337,
+          372
+        ],
+        "Directory.read.stamp": [
+          355,
+          366
+        ],
+        "Directory.names": [
+          374,
+          382
+        ],
+        "Directory.lock": [
+          385,
+          405
+        ],
+        "_remove": [
+          408,
+          428
+        ],
+        "_rename_new": [
+          431,
+          445
+        ],
+        "_record": [
+          448,
+          474
+        ],
+        "_receipt": [
+          477,
+          486
+        ],
+        "_records": [
+          489,
+          515
+        ],
+        "_result": [
+          518,
+          519
+        ],
+        "_binary_hash": [
+          522,
+          535
+        ],
+        "Receiver": [
+          539,
+          870
+        ],
+        "Receiver._run": [
+          545,
+          553
+        ],
+        "Receiver._facts": [
+          555,
+          591
+        ],
+        "Receiver._find": [
+          593,
+          602
+        ],
+        "Receiver._stage": [
+          604,
+          641
+        ],
+        "Receiver._verify": [
+          644,
+          662
+        ],
+        "Receiver._build": [
+          664,
+          724
+        ],
+        "Receiver._check": [
+          726,
+          753
+        ],
+        "Receiver._complete": [
+          755,
+          809
+        ],
+        "Receiver.install": [
+          811,
+          831
+        ],
+        "Receiver.listing": [
+          833,
+          845
+        ],
+        "Receiver.have": [
+          847,
+          870
+        ],
+        "native_root": [
+          873,
+          884
+        ],
+        "main": [
+          887,
+          918
+        ],
+        "_native_object": [
+          940,
+          952
+        ],
+        "_native_object.pairs": [
+          941,
+          947
+        ],
+        "_native_reply": [
+          955,
+          968
+        ],
+        "_native_endpoint": [
+          971,
+          989
+        ],
+        "NativeFactsUnavailable": [
+          993,
+          1005
+        ],
+        "NativeFactsUnavailable.__post_init__": [
+          999,
+          1005
+        ],
+        "NativeReleasePorts": [
+          1008,
+          1281
+        ],
+        "NativeReleasePorts.root": [
+          1014,
+          1015
+        ],
+        "NativeReleasePorts.__init__": [
+          1017,
+          1035
+        ],
+        "NativeReleasePorts._candidate": [
+          1037,
+          1045
+        ],
+        "NativeReleasePorts._frame": [
+          1047,
+          1130
+        ],
+        "NativeReleasePorts._frame.remaining": [
+          1060,
+          1064
+        ],
+        "NativeReleasePorts._exchange": [
+          1132,
+          1191
+        ],
+        "NativeReleasePorts.observe": [
+          1193,
+          1242
+        ],
+        "NativeReleasePorts.selfcheck": [
+          1244,
+          1281
+        ],
+        "_native_instance_check": [
+          1284,
+          1323
+        ],
+        "_native_source_check": [
+          1326,
+          1362
+        ]
+      },
+      "deploy/router/release_manifest.py": {
+        "BundleError": [
+          66,
+          67
+        ],
+        "digest": [
+          70,
+          71
+        ],
+        "_text": [
+          74,
+          77
+        ],
+        "integer": [
+          80,
+          83
+        ],
+        "flat_name": [
+          86,
+          90
+        ],
+        "canonical_name": [
+          93,
+          97
+        ],
+        "release_version": [
+          100,
+          104
+        ],
+        "image_version": [
+          107,
+          115
+        ],
+        "_fields": [
+          118,
+          123
+        ],
+        "_pairs": [
+          126,
+          132
+        ],
+        "_nonfinite": [
+          135,
+          136
+        ],
+        "_sha": [
+          139,
+          143
+        ],
+        "SourceIdentity": [
+          147,
+          160
+        ],
+        "SourceIdentity.__post_init__": [
+          152,
+          160
+        ],
+        "Target": [
+          164,
+          177
+        ],
+        "Target.__post_init__": [
+          168,
+          173
+        ],
+        "Target.glibc_minor": [
+          176,
+          177
+        ],
+        "SchemaRange": [
+          181,
+          190
+        ],
+        "SchemaRange.__post_init__": [
+          186,
+          190
+        ],
+        "ReleaseSpec": [
+          194,
+          220
+        ],
+        "ReleaseSpec.__post_init__": [
+          203,
+          216
+        ],
+        "ReleaseSpec.built_utc": [
+          219,
+          220
+        ],
+        "Artifact": [
+          224,
+          235
+        ],
+        "Artifact.__post_init__": [
+          229,
+          232
+        ],
+        "Artifact.document": [
+          234,
+          235
+        ],
+        "Manifest": [
+          239,
+          270
+        ],
+        "Manifest.document": [
+          245,
+          264
+        ],
+        "Manifest.to_bytes": [
+          266,
+          270
+        ],
+        "_artifact": [
+          273,
+          277
+        ],
+        "json_object": [
+          280,
+          291
+        ],
+        "parse_manifest": [
+          294,
+          345
+        ],
+        "LockedRequirement": [
+          349,
+          352
+        ],
+        "parse_lock": [
+          355,
+          395
+        ],
+        "WheelInfo": [
+          399,
+          405
+        ],
+        "wheel_name": [
+          408,
+          423
+        ],
+        "_compatible_wheel": [
+          426,
+          448
+        ],
+        "zip_path": [
+          451,
+          459
+        ],
+        "_inflate": [
+          462,
+          493
+        ],
+        "_zip_member": [
+          496,
+          524
+        ],
+        "wheel_contents": [
+          527,
+          565
+        ],
+        "one_header": [
+          568,
+          572
+        ],
+        "_record_row": [
+          575,
+          586
+        ],
+        "_wheel_record": [
+          589,
+          604
+        ],
+        "inspect_wheel": [
+          607,
+          641
+        ],
+        "metadata_requirements": [
+          644,
+          659
+        ],
+        "require_runtime_pins": [
+          662,
+          669
+        ],
+        "_octal": [
+          672,
+          678
+        ],
+        "_tar_header": [
+          681,
+          702
+        ],
+        "_tar_files": [
+          705,
+          731
+        ],
+        "check_compatibility": [
+          734,
+          749
+        ],
+        "validate_bundle": [
+          752,
+          795
+        ]
+      },
+      "src/trader/store/runtime.py": {
+        "_settings": [
+          42,
+          54
+        ],
+        "_require_off_loop": [
+          57,
+          63
+        ],
+        "ConfigurationGeneration": [
+          67,
+          80
+        ],
+        "ExecutionStoreRuntime": [
+          83,
+          442
+        ],
+        "ExecutionStoreRuntime.startup_refusals": [
+          94,
+          103
+        ],
+        "ExecutionStoreRuntime.__init__": [
+          105,
+          120
+        ],
+        "ExecutionStoreRuntime._core_owner": [
+          122,
+          125
+        ],
+        "ExecutionStoreRuntime.core_writer": [
+          128,
+          134
+        ],
+        "ExecutionStoreRuntime._make_store": [
+          136,
+          141
+        ],
+        "ExecutionStoreRuntime._grade": [
+          143,
+          146
+        ],
+        "ExecutionStoreRuntime.startup_call": [
+          148,
+          191
+        ],
+        "ExecutionStoreRuntime.startup_call.loaned": [
+          175,
+          189
+        ],
+        "ExecutionStoreRuntime.configuration_generation": [
+          193,
+          217
+        ],
+        "ExecutionStoreRuntime._generation_current": [
+          219,
+          227
+        ],
+        "ExecutionStoreRuntime.observe_configuration": [
+          229,
+          262
+        ],
+        "ExecutionStoreRuntime.open_paper_repository": [
+          264,
+          305
+        ],
+        "ExecutionStoreRuntime.open_paper_repository.construct": [
+          288,
+          303
+        ],
+        "ExecutionStoreRuntime.open_writer": [
+          307,
+          335
+        ],
+        "ExecutionStoreRuntime.open_paper": [
+          337,
+          364
+        ],
+        "ExecutionStoreRuntime.grade": [
+          366,
+          368
+        ],
+        "ExecutionStoreRuntime.core_schema_fact": [
+          370,
+          372
+        ],
+        "ExecutionStoreRuntime.paper_schema_fact": [
+          374,
+          377
+        ],
+        "ExecutionStoreRuntime.market_schema_fact": [
+          379,
+          382
+        ],
+        "ExecutionStoreRuntime.amendments": [
+          385,
+          387
+        ],
+        "ExecutionStoreRuntime.journal": [
+          390,
+          392
+        ],
+        "ExecutionStoreRuntime.intents": [
+          395,
+          397
+        ],
+        "ExecutionStoreRuntime.risk": [
+          400,
+          402
+        ],
+        "ExecutionStoreRuntime.risk_audit": [
+          405,
+          407
+        ],
+        "ExecutionStoreRuntime.portfolio": [
+          410,
+          412
+        ],
+        "ExecutionStoreRuntime.reconciliation": [
+          415,
+          417
+        ],
+        "ExecutionStoreRuntime.outbox": [
+          420,
+          422
+        ],
+        "ExecutionStoreRuntime.close": [
+          424,
+          442
+        ]
+      }
+    },
+    "Meta202": {
+      "src/trader/store/migrate.py": {
+        "MigrationError": [
+          43,
+          44
+        ],
+        "SchemaKind": [
+          47,
+          50
+        ],
+        "SchemaFact": [
+          54,
+          60
+        ],
+        "Migration": [
+          64,
+          68
+        ],
+        "paper_database_settings": [
+          71,
+          77
+        ],
+        "migrations": [
+          80,
+          89
+        ],
+        "migration": [
+          92,
+          93
+        ],
+        "statements": [
+          96,
+          108
+        ],
+        "schema_digest": [
+          111,
+          112
+        ],
+        "_file_kind": [
+          115,
+          119
+        ],
+        "_check_history": [
+          122,
+          131
+        ],
+        "observe_schema": [
+          134,
+          165
+        ],
+        "require_full": [
+          168,
+          174
+        ],
+        "migrate": [
+          177,
+          208
+        ]
+      },
+      "src/trader/store/market_schema.py": {
+        "MarketSchemaError": [
+          38,
+          39
+        ],
+        "_Failures": [
+          42,
+          64
+        ],
+        "_Failures.__init__": [
+          45,
+          46
+        ],
+        "_Failures.record": [
+          48,
+          57
+        ],
+        "_Failures.capture": [
+          59,
+          60
+        ],
+        "_Failures.finish": [
+          62,
+          64
+        ],
+        "_Capture": [
+          67,
+          87
+        ],
+        "_Capture.__init__": [
+          70,
+          72
+        ],
+        "_Capture.__enter__": [
+          74,
+          75
+        ],
+        "_Capture.__exit__": [
+          77,
+          87
+        ],
+        "validate_market_settings": [
+          90,
+          102
+        ],
+        "_schema_key": [
+          105,
+          112
+        ],
+        "_metadata_layout": [
+          115,
+          134
+        ],
+        "MarketSchemaOwner": [
+          137,
+          515
+        ],
+        "MarketSchemaOwner.__init__": [
+          140,
+          168
+        ],
+        "MarketSchemaOwner.closed": [
+          171,
+          174
+        ],
+        "MarketSchemaOwner._thread": [
+          176,
+          181
+        ],
+        "MarketSchemaOwner._check": [
+          183,
+          198
+        ],
+        "MarketSchemaOwner._work": [
+          200,
+          216
+        ],
+        "MarketSchemaOwner._work.check": [
+          204,
+          206
+        ],
+        "MarketSchemaOwner._call": [
+          218,
+          277
+        ],
+        "MarketSchemaOwner._call.finished": [
+          246,
+          253
+        ],
+        "MarketSchemaOwner._reconcile_completed": [
+          279,
+          297
+        ],
+        "MarketSchemaOwner._result_current": [
+          299,
+          308
+        ],
+        "MarketSchemaOwner.open": [
+          310,
+          321
+        ],
+        "MarketSchemaOwner.schema_fact": [
+          323,
+          327
+        ],
+        "MarketSchemaOwner._close_store": [
+          329,
+          340
+        ],
+        "MarketSchemaOwner._provision_close": [
+          342,
+          349
+        ],
+        "MarketSchemaOwner._open": [
+          351,
+          382
+        ],
+        "MarketSchemaOwner._normal_check": [
+          384,
+          397
+        ],
+        "MarketSchemaOwner._read_fact": [
+          399,
+          435
+        ],
+        "MarketSchemaOwner._observe": [
+          437,
+          441
+        ],
+        "MarketSchemaOwner._retire": [
+          443,
+          461
+        ],
+        "MarketSchemaOwner.close": [
+          463,
+          498
+        ],
+        "MarketSchemaOwner.__enter__": [
+          500,
+          501
+        ],
+        "MarketSchemaOwner.__exit__": [
+          503,
+          515
+        ]
+      },
+      "src/trader/store/runtime.py": {
+        "_settings": [
+          44,
+          56
+        ],
+        "_require_off_loop": [
+          59,
+          65
+        ],
+        "ConfigurationGeneration": [
+          69,
+          82
+        ],
+        "ExecutionStoreRuntime": [
+          85,
+          494
+        ],
+        "ExecutionStoreRuntime.startup_refusals": [
+          96,
+          105
+        ],
+        "ExecutionStoreRuntime.__init__": [
+          107,
+          125
+        ],
+        "ExecutionStoreRuntime._core_owner": [
+          127,
+          130
+        ],
+        "ExecutionStoreRuntime.core_writer": [
+          133,
+          139
+        ],
+        "ExecutionStoreRuntime._make_store": [
+          141,
+          146
+        ],
+        "ExecutionStoreRuntime._grade": [
+          148,
+          151
+        ],
+        "ExecutionStoreRuntime.startup_call": [
+          153,
+          196
+        ],
+        "ExecutionStoreRuntime.startup_call.loaned": [
+          180,
+          194
+        ],
+        "ExecutionStoreRuntime.configuration_generation": [
+          198,
+          222
+        ],
+        "ExecutionStoreRuntime._generation_current": [
+          224,
+          232
+        ],
+        "ExecutionStoreRuntime.observe_configuration": [
+          234,
+          267
+        ],
+        "ExecutionStoreRuntime.open_paper_repository": [
+          269,
+          310
+        ],
+        "ExecutionStoreRuntime.open_paper_repository.construct": [
+          293,
+          308
+        ],
+        "ExecutionStoreRuntime.open_writer": [
+          312,
+          340
+        ],
+        "ExecutionStoreRuntime.open_paper": [
+          342,
+          369
+        ],
+        "ExecutionStoreRuntime.grade": [
+          371,
+          373
+        ],
+        "ExecutionStoreRuntime.core_schema_fact": [
+          375,
+          377
+        ],
+        "ExecutionStoreRuntime.paper_schema_fact": [
+          379,
+          382
+        ],
+        "ExecutionStoreRuntime.open_market_schema": [
+          384,
+          419
+        ],
+        "ExecutionStoreRuntime.market_schema_fact": [
+          421,
+          424
+        ],
+        "ExecutionStoreRuntime.amendments": [
+          427,
+          429
+        ],
+        "ExecutionStoreRuntime.journal": [
+          432,
+          434
+        ],
+        "ExecutionStoreRuntime.intents": [
+          437,
+          439
+        ],
+        "ExecutionStoreRuntime.risk": [
+          442,
+          444
+        ],
+        "ExecutionStoreRuntime.risk_audit": [
+          447,
+          449
+        ],
+        "ExecutionStoreRuntime.portfolio": [
+          452,
+          454
+        ],
+        "ExecutionStoreRuntime.reconciliation": [
+          457,
+          459
+        ],
+        "ExecutionStoreRuntime.outbox": [
+          462,
+          464
+        ],
+        "ExecutionStoreRuntime.close": [
+          466,
+          494
+        ]
+      },
+      "src/trader/store/writer_thread.py": {
+        "WriterClosedError": [
+          33,
+          34
+        ],
+        "WriterThread": [
+          37,
+          338
+        ],
+        "WriterThread.__init__": [
+          38,
+          69
+        ],
+        "WriterThread._make_reader": [
+          71,
+          95
+        ],
+        "WriterThread._make_reader.same_owner": [
+          75,
+          91
+        ],
+        "WriterThread._open": [
+          97,
+          110
+        ],
+        "WriterThread._work": [
+          112,
+          122
+        ],
+        "WriterThread._retire_writer_job": [
+          124,
+          128
+        ],
+        "WriterThread._admitted_work": [
+          130,
+          138
+        ],
+        "WriterThread._canceled_writer_job": [
+          140,
+          142
+        ],
+        "WriterThread._submit_work": [
+          144,
+          160
+        ],
+        "WriterThread.closed": [
+          163,
+          164
+        ],
+        "WriterThread.audit_connection_is_owned": [
+          166,
+          167
+        ],
+        "WriterThread._observe_audit_prefix": [
+          169,
+          180
+        ],
+        "WriterThread.observe_audit_prefix": [
+          182,
+          220
+        ],
+        "WriterThread._observe_configuration": [
+          222,
+          234
+        ],
+        "WriterThread.observe_configuration": [
+          236,
+          282
+        ],
+        "WriterThread.call": [
+          284,
+          300
+        ],
+        "WriterThread.run": [
+          302,
+          305
+        ],
+        "WriterThread.read_snapshot": [
+          307,
+          312
+        ],
+        "WriterThread.schema_fact": [
+          314,
+          318
+        ],
+        "WriterThread._close": [
+          320,
+          324
+        ],
+        "WriterThread.close": [
+          326,
+          338
+        ]
+      },
+      "src/trader/store/reader_thread.py": {
+        "ReaderThread": [
+          17,
+          160
+        ],
+        "ReaderThread.__init__": [
+          18,
+          35
+        ],
+        "ReaderThread.run": [
+          37,
+          72
+        ],
+        "ReaderThread._work": [
+          74,
+          147
+        ],
+        "ReaderThread._work.check": [
+          83,
+          98
+        ],
+        "ReaderThread.owns_current_thread": [
+          149,
+          151
+        ],
+        "ReaderThread.close": [
+          153,
+          160
+        ]
+      },
+      "src/trader/store/store.py": {
+        "measured_sqlite_version": [
+          81,
+          83
+        ],
+        "_bound_settings": [
+          86,
+          99
+        ],
+        "Store": [
+          102,
+          409
+        ],
+        "Store.__init__": [
+          105,
+          133
+        ],
+        "Store.latest_grade": [
+          136,
+          138
+        ],
+        "Store.volume_assessments": [
+          141,
+          147
+        ],
+        "Store.closed": [
+          150,
+          152
+        ],
+        "Store.open_writer": [
+          154,
+          201
+        ],
+        "Store.open_reader": [
+          203,
+          223
+        ],
+        "Store.verify_handles": [
+          225,
+          239
+        ],
+        "Store.grade": [
+          241,
+          250
+        ],
+        "Store.close": [
+          252,
+          271
+        ],
+        "Store.__enter__": [
+          273,
+          275
+        ],
+        "Store.__exit__": [
+          277,
+          284
+        ],
+        "Store._require_open": [
+          288,
+          290
+        ],
+        "Store._precheck": [
+          292,
+          316
+        ],
+        "Store._mounted_sqlite_files": [
+          318,
+          320
+        ],
+        "Store._require_no_mounted_sqlite_file": [
+          322,
+          326
+        ],
+        "Store._enforce_grade": [
+          328,
+          333
+        ],
+        "Store._writer_problems": [
+          335,
+          350
+        ],
+        "Store._reader_problems": [
+          352,
+          363
+        ],
+        "Store._result_sw1": [
+          365,
+          378
+        ],
+        "Store._result_sw2": [
+          380,
+          393
+        ],
+        "Store._result_sw5": [
+          395,
+          409
+        ]
+      },
+      "src/trader/store/runtime_facts.py": {
+        "SqliteRuntimeFacts": [
+          17,
+          32
+        ],
+        "_config_round_trip": [
+          35,
+          41
+        ],
+        "_deny_everything": [
+          44,
+          46
+        ],
+        "_authorizer_denies": [
+          49,
+          62
+        ],
+        "_strict_supported": [
+          65,
+          71
+        ],
+        "collect_runtime_facts": [
+          74,
+          98
+        ]
+      },
+      "src/trader/store/connection.py": {
+        "CheckpointMode": [
+          61,
+          67
+        ],
+        "CheckpointResult": [
+          70,
+          77
+        ],
+        "WriteResult": [
+          80,
+          86
+        ],
+        "_database_uri": [
+          89,
+          91
+        ],
+        "_scalar": [
+          94,
+          100
+        ],
+        "_require_config_api": [
+          103,
+          114
+        ],
+        "_apply_hardening": [
+          117,
+          120
+        ],
+        "_hardening_problems": [
+          123,
+          130
+        ],
+        "_common_problems": [
+          133,
+          149
+        ],
+        "_writer_problems": [
+          152,
+          158
+        ],
+        "_reader_problems": [
+          161,
+          179
+        ],
+        "_configure_writer": [
+          182,
+          205
+        ],
+        "_configure_reader": [
+          208,
+          218
+        ],
+        "_wrap_open_error": [
+          221,
+          223
+        ],
+        "_sqlite_error_code": [
+          229,
+          236
+        ],
+        "_is_authorization_error": [
+          239,
+          245
+        ],
+        "_in_transaction": [
+          248,
+          250
+        ],
+        "_writer_refusals": [
+          254,
+          261
+        ],
+        "WriterConnection": [
+          289,
+          579
+        ],
+        "WriterConnection.__init__": [
+          292,
+          312
+        ],
+        "WriterConnection._observe_authorization": [
+          314,
+          340
+        ],
+        "WriterConnection.audit_observer_owned": [
+          343,
+          348
+        ],
+        "WriterConnection.audit_schema_epoch": [
+          351,
+          353
+        ],
+        "WriterConnection.transaction_active": [
+          356,
+          357
+        ],
+        "WriterConnection.config_write_epoch": [
+          360,
+          365
+        ],
+        "WriterConnection._fold_stale_config_flag": [
+          367,
+          372
+        ],
+        "WriterConnection._config_execution": [
+          375,
+          392
+        ],
+        "WriterConnection.configuration_mark": [
+          394,
+          413
+        ],
+        "WriterConnection.open": [
+          416,
+          449
+        ],
+        "WriterConnection.settings": [
+          452,
+          454
+        ],
+        "WriterConnection.previous_exit_unclean": [
+          457,
+          463
+        ],
+        "WriterConnection.lock_acquisition": [
+          466,
+          468
+        ],
+        "WriterConnection.closed": [
+          471,
+          473
+        ],
+        "WriterConnection._connection": [
+          475,
+          478
+        ],
+        "WriterConnection.pragma_problems": [
+          480,
+          482
+        ],
+        "WriterConnection.lock_still_held": [
+          484,
+          486
+        ],
+        "WriterConnection.file_problems": [
+          488,
+          490
+        ],
+        "WriterConnection.query": [
+          492,
+          503
+        ],
+        "WriterConnection.execute": [
+          505,
+          516
+        ],
+        "WriterConnection.executemany": [
+          518,
+          525
+        ],
+        "WriterConnection.transaction": [
+          528,
+          546
+        ],
+        "WriterConnection.checkpoint": [
+          548,
+          557
+        ],
+        "WriterConnection.close": [
+          559,
+          566
+        ],
+        "WriterConnection.__enter__": [
+          568,
+          570
+        ],
+        "WriterConnection.__exit__": [
+          572,
+          579
+        ],
+        "ReaderConnection": [
+          582,
+          740
+        ],
+        "ReaderConnection.__init__": [
+          585,
+          591
+        ],
+        "ReaderConnection.open": [
+          594,
+          618
+        ],
+        "ReaderConnection.snapshot_active": [
+          621,
+          622
+        ],
+        "ReaderConnection.settings": [
+          625,
+          627
+        ],
+        "ReaderConnection.closed": [
+          630,
+          632
+        ],
+        "ReaderConnection._connection": [
+          634,
+          637
+        ],
+        "ReaderConnection.pragma_problems": [
+          639,
+          641
+        ],
+        "ReaderConnection.checkpoint_is_refused": [
+          643,
+          650
+        ],
+        "ReaderConnection.snapshot": [
+          653,
+          690
+        ],
+        "ReaderConnection.snapshot.progress": [
+          659,
+          665
+        ],
+        "ReaderConnection.query": [
+          692,
+          721
+        ],
+        "ReaderConnection.close": [
+          723,
+          727
+        ],
+        "ReaderConnection.__enter__": [
+          729,
+          731
+        ],
+        "ReaderConnection.__exit__": [
+          733,
+          740
+        ]
+      },
+      "src/trader/sys/service/app.py": {
+        "StorePort": [
+          67,
+          75
+        ],
+        "StorePort.open_writer": [
+          70,
+          70
+        ],
+        "StorePort.open_market_schema": [
+          71,
+          73
+        ],
+        "StorePort.grade": [
+          74,
+          74
+        ],
+        "StorePort.close": [
+          75,
+          75
+        ],
+        "VaultAssessment": [
+          78,
+          80
+        ],
+        "VaultAssessment.state": [
+          79,
+          79
+        ],
+        "VaultAssessment.close": [
+          80,
+          80
+        ],
+        "ServerPort": [
+          83,
+          85
+        ],
+        "ServerPort.start": [
+          84,
+          84
+        ],
+        "ServerPort.close": [
+          85,
+          85
+        ],
+        "ProtectionHeartbeat": [
+          88,
+          92
+        ],
+        "ProtectionHeartbeat.non_flat": [
+          91,
+          91
+        ],
+        "ProtectionHeartbeat.last_protect_verified_ns": [
+          92,
+          92
+        ],
+        "ServerFactory": [
+          95,
+          104
+        ],
+        "ServerFactory.__call__": [
+          96,
+          104
+        ],
+        "JsonLog": [
+          107,
+          129
+        ],
+        "JsonLog.__init__": [
+          110,
+          113
+        ],
+        "JsonLog.bind_masker": [
+          115,
+          117
+        ],
+        "JsonLog.emit": [
+          119,
+          129
+        ],
+        "KeyDescriptor": [
+          133,
+          146
+        ],
+        "KeyDescriptor.take": [
+          138,
+          140
+        ],
+        "KeyDescriptor.close": [
+          142,
+          146
+        ],
+        "NativeVault": [
+          149,
+          179
+        ],
+        "NativeVault.__init__": [
+          152,
+          156
+        ],
+        "NativeVault.state": [
+          158,
+          171
+        ],
+        "NativeVault.close": [
+          173,
+          176
+        ],
+        "NativeVault.__repr__": [
+          178,
+          179
+        ],
+        "ServicePorts": [
+          183,
+          194
+        ],
+        "_journal_timeout_ms": [
+          197,
+          204
+        ],
+        "production_ports": [
+          207,
+          221
+        ],
+        "Heartbeat": [
+          224,
+          318
+        ],
+        "Heartbeat.__init__": [
+          227,
+          241
+        ],
+        "Heartbeat._check_directory": [
+          244,
+          246
+        ],
+        "Heartbeat._parent": [
+          248,
+          260
+        ],
+        "Heartbeat._target": [
+          262,
+          277
+        ],
+        "Heartbeat.write": [
+          279,
+          313
+        ],
+        "Heartbeat.close": [
+          315,
+          318
+        ],
+        "HealthState": [
+          322,
+          351
+        ],
+        "HealthState._protection": [
+          326,
+          338
+        ],
+        "HealthState.read": [
+          340,
+          351
+        ],
+        "_signals": [
+          354,
+          367
+        ],
+        "_pulse": [
+          370,
+          379
+        ],
+        "_start_brain": [
+          382,
+          402
+        ],
+        "_ResourceClose": [
+          408,
+          491
+        ],
+        "_ResourceClose.__init__": [
+          411,
+          417
+        ],
+        "_ResourceClose._supervise": [
+          419,
+          433
+        ],
+        "_ResourceClose._release_supervision": [
+          435,
+          438
+        ],
+        "_ResourceClose._run": [
+          440,
+          474
+        ],
+        "_ResourceClose._observed": [
+          476,
+          480
+        ],
+        "_ResourceClose.close": [
+          482,
+          491
+        ],
+        "_start_execution": [
+          494,
+          511
+        ],
+        "_ServicePrimary": [
+          514,
+          534
+        ],
+        "_ServicePrimary.__init__": [
+          517,
+          519
+        ],
+        "_ServicePrimary.__enter__": [
+          521,
+          522
+        ],
+        "_ServicePrimary.__exit__": [
+          524,
+          534
+        ],
+        "run_service": [
+          537,
+          635
+        ],
+        "Arguments": [
+          639,
+          641
+        ],
+        "parse_arguments": [
+          644,
+          666
+        ],
+        "_load_configuration": [
+          669,
+          675
+        ],
+        "_provision_entry": [
+          678,
+          708
+        ],
+        "main": [
+          711,
+          740
+        ]
+      },
+      "src/trader/sys/service/selfcheck.py": {
+        "_vault_metadata": [
+          21,
+          38
+        ],
+        "check": [
+          41,
+          61
+        ],
+        "_configuration": [
+          64,
+          70
+        ],
+        "main": [
+          73,
+          88
+        ]
+      },
+      "src/trader/sys/service/admin_reads.py": {
+        "_text": [
+          63,
+          68
+        ],
+        "_row": [
+          71,
+          72
+        ],
+        "_order": [
+          75,
+          94
+        ],
+        "_fill": [
+          97,
+          115
+        ],
+        "_journal": [
+          118,
+          128
+        ],
+        "RiskReadPort": [
+          131,
+          138
+        ],
+        "RiskReadPort.states": [
+          132,
+          138
+        ],
+        "_native_bool": [
+          145,
+          146
+        ],
+        "_risk_facts_are_native": [
+          149,
+          171
+        ],
+        "_risk": [
+          174,
+          203
+        ],
+        "_authority": [
+          206,
+          220
+        ],
+        "StoreAdminReads": [
+          223,
+          327
+        ],
+        "StoreAdminReads.__init__": [
+          224,
+          247
+        ],
+        "StoreAdminReads._integrity_failed": [
+          249,
+          254
+        ],
+        "StoreAdminReads._status": [
+          256,
+          263
+        ],
+        "StoreAdminReads._read": [
+          265,
+          275
+        ],
+        "StoreAdminReads.read": [
+          277,
+          327
+        ]
+      },
+      "src/trader/sys/service/admin_composition.py": {
+        "_async_method": [
+          41,
+          42
+        ],
+        "AdminControls": [
+          46,
+          75
+        ],
+        "AdminControls.__post_init__": [
+          61,
+          75
+        ],
+        "compose_admin": [
+          78,
+          122
+        ],
+        "AdminServerFactory": [
+          125,
+          185
+        ],
+        "AdminServerFactory.__init__": [
+          128,
+          131
+        ],
+        "AdminServerFactory.__call__": [
+          133,
+          185
+        ],
+        "AdminServerFactory.__call__.held_health": [
+          160,
+          161
+        ]
+      },
+      "src/trader/sys/service/native_risk_reads.py": {
+        "NativeRiskReads": [
+          45,
+          158
+        ],
+        "NativeRiskReads.__init__": [
+          46,
+          62
+        ],
+        "NativeRiskReads._bound": [
+          64,
+          81
+        ],
+        "NativeRiskReads._capture": [
+          83,
+          105
+        ],
+        "NativeRiskReads._fresh": [
+          107,
+          112
+        ],
+        "NativeRiskReads.states": [
+          114,
+          158
+        ]
+      },
+      "src/trader/sys/service/financial_owner.py": {
+        "FinancialOwner": [
+          37,
+          166
+        ],
+        "FinancialOwner.__init__": [
+          38,
+          68
+        ],
+        "FinancialOwner._check": [
+          70,
+          100
+        ],
+        "FinancialOwner._invoke": [
+          102,
+          104
+        ],
+        "FinancialOwner.fill": [
+          106,
+          117
+        ],
+        "FinancialOwner.outcome": [
+          119,
+          135
+        ],
+        "FinancialOwner.close": [
+          137,
+          138
+        ],
+        "FinancialOwner.quiesce": [
+          140,
+          142
+        ],
+        "FinancialOwner.reap": [
+          144,
+          146
+        ],
+        "FinancialOwner.physical_reaped": [
+          149,
+          150
+        ],
+        "FinancialOwner.pending": [
+          153,
+          154
+        ],
+        "FinancialOwner.uncollected": [
+          157,
+          158
+        ],
+        "FinancialOwner.last_error": [
+          161,
+          162
+        ],
+        "FinancialOwner.release_ready": [
+          165,
+          166
+        ]
+      },
+      "src/trader/sys/service/retained_job.py": {
+        "_observe": [
+          23,
+          25
+        ],
+        "RetainedJob": [
+          28,
+          152
+        ],
+        "RetainedJob.__init__": [
+          29,
+          40
+        ],
+        "RetainedJob._same_loop": [
+          42,
+          44
+        ],
+        "RetainedJob._seconds": [
+          46,
+          53
+        ],
+        "RetainedJob._run": [
+          55,
+          57
+        ],
+        "RetainedJob.start": [
+          59,
+          69
+        ],
+        "RetainedJob._forget": [
+          71,
+          75
+        ],
+        "RetainedJob._collect": [
+          77,
+          93
+        ],
+        "RetainedJob.collect": [
+          95,
+          99
+        ],
+        "RetainedJob.close": [
+          101,
+          107
+        ],
+        "RetainedJob.quiesce": [
+          109,
+          113
+        ],
+        "RetainedJob._reap": [
+          115,
+          122
+        ],
+        "RetainedJob.reap": [
+          124,
+          131
+        ],
+        "RetainedJob.physical_reaped": [
+          134,
+          135
+        ],
+        "RetainedJob.pending": [
+          138,
+          139
+        ],
+        "RetainedJob.uncollected": [
+          142,
+          143
+        ],
+        "RetainedJob.last_error": [
+          146,
+          147
+        ],
+        "RetainedJob.release_ready": [
+          150,
+          152
+        ]
+      },
+      "src/trader/sys/service/server.py": {
+        "PublicMarketHub": [
+          76,
+          88
+        ],
+        "PublicMarketHub.view": [
+          80,
+          80
+        ],
+        "PublicMarketHub.health": [
+          81,
+          81
+        ],
+        "PublicMarketHub.subscribe_events": [
+          82,
+          88
+        ],
+        "AdminHandler": [
+          91,
+          94
+        ],
+        "AdminHandler.handle": [
+          94,
+          94
+        ],
+        "PeerSocket": [
+          97,
+          98
+        ],
+        "PeerSocket.getsockopt": [
+          98,
+          98
+        ],
+        "PeerIdentity": [
+          102,
+          113
+        ],
+        "PeerIdentity.__post_init__": [
+          107,
+          113
+        ],
+        "peer_identity": [
+          116,
+          121
+        ],
+        "peer_allowed": [
+          124,
+          125
+        ],
+        "_close_writer": [
+          128,
+          134
+        ],
+        "CoreServer": [
+          137,
+          634
+        ],
+        "CoreServer.__init__": [
+          140,
+          180
+        ],
+        "CoreServer.bind_brain_admin": [
+          182,
+          190
+        ],
+        "CoreServer._admin_frame": [
+          192,
+          225
+        ],
+        "CoreServer.own_shutdown": [
+          227,
+          238
+        ],
+        "CoreServer.after_quiescence": [
+          240,
+          246
+        ],
+        "CoreServer.shutdown_debt": [
+          249,
+          250
+        ],
+        "CoreServer.before_disposal": [
+          252,
+          258
+        ],
+        "CoreServer.path": [
+          261,
+          262
+        ],
+        "CoreServer.active_clients": [
+          265,
+          266
+        ],
+        "CoreServer._parent": [
+          268,
+          284
+        ],
+        "CoreServer._prepare_path": [
+          286,
+          310
+        ],
+        "CoreServer.start": [
+          312,
+          342
+        ],
+        "CoreServer._capture_endpoint": [
+          344,
+          350
+        ],
+        "CoreServer._configure_endpoint": [
+          352,
+          370
+        ],
+        "CoreServer._accept": [
+          372,
+          379
+        ],
+        "CoreServer.close": [
+          381,
+          390
+        ],
+        "CoreServer._observe_cleanup": [
+          393,
+          395
+        ],
+        "CoreServer._finish_close": [
+          397,
+          411
+        ],
+        "CoreServer._close_owned": [
+          413,
+          433
+        ],
+        "CoreServer._unlink_endpoint": [
+          435,
+          449
+        ],
+        "CoreServer._send": [
+          451,
+          455
+        ],
+        "CoreServer._row": [
+          457,
+          459
+        ],
+        "CoreServer._serve": [
+          461,
+          499
+        ],
+        "CoreServer._public_request": [
+          501,
+          541
+        ],
+        "CoreServer._health_reply": [
+          543,
+          556
+        ],
+        "CoreServer._answer_admin": [
+          558,
+          572
+        ],
+        "CoreServer._refuse": [
+          574,
+          580
+        ],
+        "CoreServer._stream": [
+          582,
+          634
+        ],
+        "BrainPeerSocket": [
+          642,
+          645
+        ],
+        "BrainPeerSocket.family": [
+          644,
+          644
+        ],
+        "BrainPeerSocket.fileno": [
+          645,
+          645
+        ],
+        "_brain_peer": [
+          648,
+          657
+        ],
+        "_BrainChannel": [
+          660,
+          703
+        ],
+        "_BrainChannel.__init__": [
+          661,
+          670
+        ],
+        "_BrainChannel.current": [
+          672,
+          678
+        ],
+        "_BrainChannel.take": [
+          680,
+          689
+        ],
+        "_BrainChannel.write": [
+          691,
+          698
+        ],
+        "_BrainChannel.send": [
+          700,
+          703
+        ],
+        "BrainServer": [
+          706,
+          1005
+        ],
+        "BrainServer.InstallationOwner": [
+          716,
+          720
+        ],
+        "BrainServer.InstallationOwner.runtime": [
+          718,
+          718
+        ],
+        "BrainServer.InstallationOwner.before_attach": [
+          720,
+          720
+        ],
+        "BrainServer.__init__": [
+          722,
+          745
+        ],
+        "BrainServer.bind_installation": [
+          747,
+          757
+        ],
+        "BrainServer._owned_connection": [
+          759,
+          778
+        ],
+        "BrainServer.installation_quiescent": [
+          780,
+          786
+        ],
+        "BrainServer._retire_connection": [
+          788,
+          816
+        ],
+        "BrainServer.retire_installation_sessions": [
+          818,
+          852
+        ],
+        "BrainServer.retire_installation_sessions.retire": [
+          830,
+          836
+        ],
+        "BrainServer.close": [
+          854,
+          861
+        ],
+        "BrainServer.closing": [
+          864,
+          865
+        ],
+        "BrainServer._parent": [
+          867,
+          871
+        ],
+        "BrainServer._hello_frame": [
+          873,
+          877
+        ],
+        "BrainServer._next_frame": [
+          879,
+          892
+        ],
+        "BrainServer._application": [
+          894,
+          910
+        ],
+        "BrainServer._admit_hello": [
+          912,
+          924
+        ],
+        "BrainServer._serve": [
+          926,
+          971
+        ],
+        "BrainServer._finish_session": [
+          973,
+          1005
+        ]
+      },
+      "src/trader/sys/control/authority.py": {
+        "AuthorityError": [
+          56,
+          57
+        ],
+        "AuthorityRefusedError": [
+          60,
+          65
+        ],
+        "AuthorityRefusedError.__init__": [
+          63,
+          65
+        ],
+        "ControlAction": [
+          68,
+          81
+        ],
+        "VoidReason": [
+          84,
+          96
+        ],
+        "ControlAudit": [
+          122,
+          128
+        ],
+        "ControlAudit.append": [
+          126,
+          126
+        ],
+        "ControlAudit.control_rows": [
+          128,
+          128
+        ],
+        "SafetyFallback": [
+          131,
+          137
+        ],
+        "SafetyFallback.note": [
+          135,
+          135
+        ],
+        "SafetyFallback.control_rows": [
+          137,
+          137
+        ],
+        "_PrefixFallback": [
+          140,
+          147
+        ],
+        "_PrefixFallback.prefix_snapshot": [
+          143,
+          143
+        ],
+        "_PrefixFallback.prefix_suffix": [
+          145,
+          145
+        ],
+        "_PrefixFallback.prefix_guard": [
+          147,
+          147
+        ],
+        "_token": [
+          150,
+          153
+        ],
+        "_sha": [
+          156,
+          159
+        ],
+        "_time": [
+          162,
+          165
+        ],
+        "ConsentRecord": [
+          169,
+          181
+        ],
+        "ConsentRecord.__post_init__": [
+          177,
+          181
+        ],
+        "_lva_body": [
+          184,
+          190
+        ],
+        "LiveAuthorization": [
+          194,
+          221
+        ],
+        "LiveAuthorization.__post_init__": [
+          203,
+          211
+        ],
+        "LiveAuthorization.payload": [
+          213,
+          221
+        ],
+        "_mint_lva": [
+          224,
+          233
+        ],
+        "_vau_body": [
+          236,
+          246
+        ],
+        "VenueAuthorization": [
+          250,
+          289
+        ],
+        "VenueAuthorization.__post_init__": [
+          261,
+          278
+        ],
+        "VenueAuthorization.payload": [
+          280,
+          289
+        ],
+        "VenueIdentity": [
+          293,
+          306
+        ],
+        "VenueIdentity.__post_init__": [
+          301,
+          306
+        ],
+        "AuditOutcome": [
+          310,
+          314
+        ],
+        "VoidReceipt": [
+          318,
+          325
+        ],
+        "AuthorityState": [
+          328,
+          749
+        ],
+        "AuthorityState.__init__": [
+          331,
+          346
+        ],
+        "AuthorityState.end_lifetime": [
+          348,
+          359
+        ],
+        "AuthorityState._require_lifetime": [
+          361,
+          363
+        ],
+        "AuthorityState._lifetime_has_ended": [
+          365,
+          367
+        ],
+        "AuthorityState.status_nowait": [
+          371,
+          382
+        ],
+        "AuthorityState.live_authorized": [
+          385,
+          389
+        ],
+        "AuthorityState.lva": [
+          392,
+          396
+        ],
+        "AuthorityState.stop_live_active": [
+          399,
+          400
+        ],
+        "AuthorityState.emergency_active": [
+          403,
+          404
+        ],
+        "AuthorityState.venue_authorized": [
+          406,
+          410
+        ],
+        "AuthorityState.vau": [
+          412,
+          416
+        ],
+        "AuthorityState._grant": [
+          420,
+          425
+        ],
+        "AuthorityState._require_reduction_revision": [
+          427,
+          430
+        ],
+        "AuthorityState._prefix_fallback": [
+          433,
+          436
+        ],
+        "AuthorityState._own_grant_prefix": [
+          438,
+          464
+        ],
+        "AuthorityState.go_live": [
+          466,
+          514
+        ],
+        "AuthorityState.restore": [
+          516,
+          569
+        ],
+        "AuthorityState.mint_venue": [
+          571,
+          599
+        ],
+        "AuthorityState._history_utc_ns": [
+          603,
+          607
+        ],
+        "AuthorityState._history_time_refused": [
+          610,
+          619
+        ],
+        "AuthorityState._durable_void": [
+          621,
+          652
+        ],
+        "AuthorityState._drop_lva": [
+          656,
+          666
+        ],
+        "AuthorityState.record_reducing": [
+          668,
+          687
+        ],
+        "AuthorityState.void": [
+          689,
+          722
+        ],
+        "AuthorityState.check_ceilings": [
+          724,
+          749
+        ]
+      },
+      "src/trader/admin/api/api.py": {
+        "AdminApiError": [
+          57,
+          58
+        ],
+        "ReadResult": [
+          62,
+          64
+        ],
+        "AdminReads": [
+          67,
+          70
+        ],
+        "AdminReads.read": [
+          68,
+          70
+        ],
+        "StopDesk": [
+          73,
+          79
+        ],
+        "StopDesk.stop_live": [
+          76,
+          76
+        ],
+        "StopDesk.emergency_stop": [
+          77,
+          77
+        ],
+        "StopDesk.close_out": [
+          78,
+          78
+        ],
+        "StopDesk.cancel_entries": [
+          79,
+          79
+        ],
+        "RiskResumer": [
+          82,
+          85
+        ],
+        "RiskResumer.resume_human": [
+          83,
+          85
+        ],
+        "LimitsWriter": [
+          88,
+          91
+        ],
+        "LimitsWriter.set_limit": [
+          89,
+          91
+        ],
+        "ReconResolver": [
+          94,
+          97
+        ],
+        "ReconResolver.resolve": [
+          95,
+          97
+        ],
+        "AuthorityAudit": [
+          100,
+          104
+        ],
+        "AuthorityAudit.append_first": [
+          101,
+          104
+        ],
+        "AdminPorts": [
+          108,
+          118
+        ],
+        "actor_of": [
+          121,
+          124
+        ],
+        "AdminApi": [
+          127,
+          243
+        ],
+        "AdminApi.__init__": [
+          128,
+          133
+        ],
+        "AdminApi.handle": [
+          135,
+          144
+        ],
+        "AdminApi._read": [
+          146,
+          165
+        ],
+        "AdminApi._deadline": [
+          167,
+          168
+        ],
+        "AdminApi._reduce": [
+          170,
+          188
+        ],
+        "AdminApi._authority": [
+          190,
+          205
+        ],
+        "AdminApi._available": [
+          207,
+          215
+        ],
+        "AdminApi._effect": [
+          217,
+          243
+        ],
+        "_audit_payload": [
+          246,
+          250
+        ],
+        "_done": [
+          253,
+          261
+        ],
+        "_refused": [
+          264,
+          265
+        ]
+      },
+      "src/trader_domain/admin_wire.py": {
+        "VerbKind": [
+          59,
+          62
+        ],
+        "Confirmation": [
+          65,
+          72
+        ],
+        "AdminVerb": [
+          75,
+          92
+        ],
+        "VerbRule": [
+          96,
+          99
+        ],
+        "RefusalCode": [
+          136,
+          146
+        ],
+        "_Wire": [
+          167,
+          177
+        ],
+        "_Wire.native_version": [
+          174,
+          177
+        ],
+        "_Request": [
+          180,
+          182
+        ],
+        "AccountSnapshotRequest": [
+          185,
+          186
+        ],
+        "AccountSubscribeRequest": [
+          189,
+          190
+        ],
+        "OrdersListRequest": [
+          193,
+          196
+        ],
+        "FillsListRequest": [
+          199,
+          202
+        ],
+        "ProtectionStatusRequest": [
+          205,
+          206
+        ],
+        "ReconReportRequest": [
+          209,
+          211
+        ],
+        "JournalTailRequest": [
+          214,
+          216
+        ],
+        "LiveStatusRequest": [
+          219,
+          220
+        ],
+        "RiskStatusRequest": [
+          223,
+          224
+        ],
+        "SafeboxStatusRequest": [
+          227,
+          228
+        ],
+        "LiveStopRequest": [
+          231,
+          234
+        ],
+        "_Confirmed": [
+          237,
+          238
+        ],
+        "EmergencyStopRequest": [
+          241,
+          242
+        ],
+        "EmergencyCloseOutRequest": [
+          245,
+          246
+        ],
+        "EmergencyCancelEntriesRequest": [
+          249,
+          250
+        ],
+        "RiskResumeRequest": [
+          253,
+          261
+        ],
+        "LimitsSetRequest": [
+          264,
+          276
+        ],
+        "LimitsSetRequest.typed_matches": [
+          273,
+          276
+        ],
+        "ReconResolveRequest": [
+          279,
+          283
+        ],
+        "ReadReply": [
+          286,
+          309
+        ],
+        "ReadReply.unique_fields": [
+          304,
+          309
+        ],
+        "AccountUpdate": [
+          312,
+          320
+        ],
+        "DoneReply": [
+          323,
+          332
+        ],
+        "RefusedReply": [
+          335,
+          339
+        ],
+        "_pack": [
+          370,
+          377
+        ],
+        "_decode": [
+          380,
+          393
+        ],
+        "encode_request": [
+          396,
+          400
+        ],
+        "decode_request": [
+          403,
+          404
+        ],
+        "encode_reply": [
+          407,
+          411
+        ],
+        "decode_reply": [
+          414,
+          415
+        ],
+        "rule_of": [
+          418,
+          423
+        ],
+        "peer_may": [
+          426,
+          429
+        ],
+        "PortalVerb": [
+          438,
+          472
+        ],
+        "PortalConfirmation": [
+          475,
+          482
+        ],
+        "PortalVerbSpec": [
+          503,
+          516
+        ],
+        "PortalVerbSpec.__post_init__": [
+          508,
+          516
+        ],
+        "_portal_row": [
+          519,
+          522
+        ],
+        "require_settings_namespace": [
+          604,
+          608
+        ]
+      },
+      "src/trader_domain/health_wire.py": {
+        "WireError": [
+          45,
+          46
+        ],
+        "_Wire": [
+          49,
+          59
+        ],
+        "_Wire.native_version": [
+          56,
+          59
+        ],
+        "CoreHealth": [
+          62,
+          79
+        ],
+        "HealthRequest": [
+          82,
+          85
+        ],
+        "_SymbolsRequest": [
+          88,
+          97
+        ],
+        "_SymbolsRequest.unique_symbols": [
+          94,
+          97
+        ],
+        "SnapshotRequest": [
+          100,
+          101
+        ],
+        "SubscribeRequest": [
+          104,
+          105
+        ],
+        "MarketHealth": [
+          108,
+          115
+        ],
+        "MarketRow": [
+          118,
+          129
+        ],
+        "MarketRow.same_symbol": [
+          124,
+          129
+        ],
+        "HealthReply": [
+          132,
+          137
+        ],
+        "SnapshotReply": [
+          140,
+          151
+        ],
+        "SnapshotReply.unique_rows": [
+          148,
+          151
+        ],
+        "Subscribed": [
+          154,
+          157
+        ],
+        "MarketUpdate": [
+          160,
+          177
+        ],
+        "MarketUpdate.row_kind": [
+          174,
+          177
+        ],
+        "ErrorReply": [
+          180,
+          184
+        ],
+        "frame_length": [
+          197,
+          204
+        ],
+        "_pack": [
+          207,
+          214
+        ],
+        "_decode": [
+          217,
+          230
+        ],
+        "encode_request": [
+          233,
+          238
+        ],
+        "decode_request": [
+          241,
+          242
+        ],
+        "encode_reply": [
+          245,
+          249
+        ],
+        "decode_reply": [
+          252,
+          253
+        ]
+      },
+      "src/trader/store/repos/admin.py": {
+        "AdminReadError": [
+          26,
+          27
+        ],
+        "ReadSnapshot": [
+          31,
+          33
+        ],
+        "FillSnapshot": [
+          37,
+          39
+        ],
+        "JournalEntry": [
+          43,
+          49
+        ],
+        "JournalSnapshot": [
+          53,
+          55
+        ],
+        "AdminReadRepository": [
+          58,
+          208
+        ],
+        "AdminReadRepository.__init__": [
+          59,
+          70
+        ],
+        "AdminReadRepository.orders": [
+          72,
+          99
+        ],
+        "AdminReadRepository.orders.read": [
+          78,
+          94
+        ],
+        "AdminReadRepository.fills": [
+          101,
+          129
+        ],
+        "AdminReadRepository.fills.read": [
+          107,
+          124
+        ],
+        "AdminReadRepository.journal": [
+          131,
+          168
+        ],
+        "AdminReadRepository.journal.read": [
+          135,
+          163
+        ],
+        "AdminReadRepository.financial_head": [
+          170,
+          208
+        ],
+        "AdminReadRepository.financial_head.read": [
+          186,
+          203
+        ],
+        "_publication_row": [
+          211,
+          233
+        ]
+      }
+    }
+  },
+  "effective_inputs_sha256": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+  },
+  "native_cf4a_claim_sha256": "cf4aab1912c6d3a3f881b1600d579415db024bb4276a6b7d2bd19ee1fccb5071",
+  "Meta_frozen_e557_checkpoint_sha256": "520feb2309489a8e8b73b558d7b3e181e3c7c9581d8f8299340b119c9221bfca",
+  "Meta_docs_only_carrier_delta": [
+    "docs/HANDOFF.md"
+  ],
+  "Meta_current_head": "29b22908c70c226659b1d5eedd66eb0e8bad3e46",
+  "limits": "Metadata/OID and actual public source SHA only; no protected bootstrap byte/blob/stat/hash access; no product imports/runtime. Canonical source is observed physical source, not claimed final P5 integration. Prior strict e557 HEAD assertion refused because current Meta head29b229 is docs-only carrier; exact product pins and Git delta now qualified."
+}

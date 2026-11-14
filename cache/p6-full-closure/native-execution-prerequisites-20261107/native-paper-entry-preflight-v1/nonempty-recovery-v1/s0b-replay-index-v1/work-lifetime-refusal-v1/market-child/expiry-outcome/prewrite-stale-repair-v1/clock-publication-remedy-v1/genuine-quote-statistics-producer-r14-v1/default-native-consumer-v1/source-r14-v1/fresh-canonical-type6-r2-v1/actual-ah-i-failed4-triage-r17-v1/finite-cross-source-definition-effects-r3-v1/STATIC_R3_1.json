@@ -1,0 +1,109 @@
+{
+  "status": "WIP_FIRST_SLICE_NO_SCANNER_EXECUTION",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "records": [
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "sha256": "b9a1bdc4e855f82c26fbfc5b0e12e413e07a450655613f1c469eca1ead22dcce",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "too-many-return-statements: Too many return statements (7 > 6)\n   --> tests\\architecture\\rules\\hygiene.py:452:9\n    |\n450 |         )\n451 |\n452 |     def observe(self, node: ast.stmt) -> None:\n    |         ^^^^^^^\n453 |         if not self.builtins_original:\n454 |             return\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "sha256": "b9a1bdc4e855f82c26fbfc5b0e12e413e07a450655613f1c469eca1ead22dcce",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/rules/hygiene.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "sha256": "76c8b90686ce23f00b931a2cf18081304bd214f39b3c188eb4d99313ad7f5e77",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (120 > 100)\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:313:101\n    |\n311 |     (\n312 |         \"own nested function display sealing\",\n313 |         \"def make(fn):\\n    def check():\\n        return fn.__code__\\n    check.__name__ = 'check'\\n    return check\\n\",\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^\n314 |         \"from dependency import make\\ndef original(): pass\\ncheck = make(original)\\ncheck()\\n\",\n315 |         False,\n    |\n\nline-too-long: Line too long (109 > 100)\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:338:101\n    |\n336 |         \"runtime callback\",\n337 |         \"def inspect(fn):\\n    return fn()\\n\",\n338 |         \"from dependency import inspect\\ndef original():\\n    return open('forbidden')\\ninspect(original)\\n\",\n    |                                                                                                     ^^^^^^^^^\n339 |         True,\n340 |     ),\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:379:101\n    |\n377 |     (\n378 |         \"eager metaclass\",\n379 |         \"def inspect(fn):\\n    class Local(metaclass=open('forbidden')): pass\\n    return fn.__code__\\n\",\n    |                                                                                                     ^^^^^\n380 |         \"from dependency import inspect\\ndef original(): pass\\ninspect(original)\\n\",\n381 |         True,\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:385:101\n    |\n383 |     (\n384 |         \"eager condition callback\",\n385 |         \"def inspect(fn):\\n    if open('forbidden'):\\n        return fn.__code__\\n    return fn.__code__\\n\",\n    |                                                                                                     ^^^^^^^^\n386 |         \"from dependency import inspect\\ndef original(): pass\\ninspect(original)\\n\",\n387 |         True,\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:398:101\n    |\n396 |         \"caller alias rebound\",\n397 |         \"def inspect(fn):\\n    return fn.__code__\\n\",\n398 |         \"from dependency import inspect\\ndef original(): pass\\ninspect = unknown\\ninspect(original)\\n\",\n    |                                                                                                     ^^^\n399 |         True,\n400 |     ),\n    |\n\nline-too-long: Line too long (106 > 100)\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:436:101\n    |\n434 |     cyclic = {\n435 |         \"subject.py\": actual,\n436 |         \"dependency.py\": ast.parse(\"from subject import original\\ndef inspect(fn): return fn.__code__\\n\"),\n    |                                                                                                     ^^^^^^\n437 |     }\n438 |     stale = {\n    |\n\nline-too-long: Line too long (149 > 100)\n   --> tests\\unit\\boundary\\test_hygiene_rule.py:447:101\n    |\n446 | \u2026or_global_statement() -> None:\n447 | \u2026): pass\\ninspect(original)\\nCACHE = {}\\ndef mutate():\\n    global CACHE\\n    CACHE = {}\\n\"\n    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n448 | \u2026\n449 | \u2026\n    |\n\nFound 7 errors.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "sha256": "76c8b90686ce23f00b931a2cf18081304bd214f39b3c188eb4d99313ad7f5e77",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/boundary/test_hygiene_rule.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "c9337481369bc7b025407d50ca5d1ad501664cb132e57327bdf0cd9e85083889",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/test_tripwires.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "c9337481369bc7b025407d50ca5d1ad501664cb132e57327bdf0cd9e85083889",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/architecture/test_tripwires.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "runtime": "UNRUN"
+}

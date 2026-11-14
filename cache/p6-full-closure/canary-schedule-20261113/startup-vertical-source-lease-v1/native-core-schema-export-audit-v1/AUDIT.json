@@ -1,0 +1,433 @@
+{
+  "format": "p6.native-core-schema-export-independent-source-audit.v1",
+  "at": "2026-11-14T16:45:49.018122+00:00",
+  "owner": "/root/p6_http_source read-only independent audit; RootP6Codex01a1d35d-6f16 coordinator",
+  "status": "COMPLETE_SOURCE_ONLY_NO_EXISTING_CORE_ROOT_SCHEMA_EXPORT",
+  "inputs_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-audit-v1\\INPUTS.json",
+  "inputs_sha256": "ed2e01ebfc8295b9991d7d8867de6c7017dec4dc1cdc2645150b52dc76dcf2f8",
+  "effective_inputs_sha256": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+  },
+  "native_cf4a_claim_sha256": "cf4aab1912c6d3a3f881b1600d579415db024bb4276a6b7d2bd19ee1fccb5071",
+  "source_heads": {
+    "canonical": "51f4492060a347b0df29a06fcc56b805f54a2c91",
+    "Native201": "53f586b34b4a51e83dd49eeddcd71d160e56adcb",
+    "Meta202": "29b22908c70c226659b1d5eedd66eb0e8bad3e46"
+  },
+  "selected_dirty_public_sources": {
+    "canonical": [],
+    "Native201": [],
+    "Meta202": []
+  },
+  "source_function_lines": {
+    "canonical/src/trader/sys/service/app.py": {
+      "production_ports": [
+        198,
+        212
+      ],
+      "run_service": [
+        505,
+        590
+      ]
+    },
+    "canonical/src/trader/store/runtime.py": {
+      "ExecutionStoreRuntime.observe_configuration": [
+        229,
+        262
+      ],
+      "ExecutionStoreRuntime.core_schema_fact": [
+        370,
+        372
+      ],
+      "ExecutionStoreRuntime.paper_schema_fact": [
+        374,
+        377
+      ],
+      "ExecutionStoreRuntime.market_schema_fact": [
+        379,
+        382
+      ]
+    },
+    "canonical/src/trader/store/migrate.py": {
+      "SchemaKind": [
+        46,
+        48
+      ],
+      "SchemaFact": [
+        52,
+        58
+      ],
+      "observe_schema": [
+        132,
+        163
+      ],
+      "migrate": [
+        175,
+        206
+      ]
+    },
+    "canonical/src/trader/store/writer_thread.py": {
+      "WriterThread.observe_configuration": [
+        236,
+        282
+      ],
+      "WriterThread.read_snapshot": [
+        307,
+        312
+      ],
+      "WriterThread.schema_fact": [
+        314,
+        318
+      ]
+    },
+    "canonical/src/trader/store/reader_thread.py": {
+      "ReaderThread.run": [
+        37,
+        72
+      ],
+      "ReaderThread._work": [
+        74,
+        147
+      ],
+      "ReaderThread.close": [
+        153,
+        160
+      ]
+    },
+    "canonical/src/trader/store/connection.py": {
+      "WriterConnection.configuration_mark": [
+        394,
+        413
+      ]
+    },
+    "canonical/src/trader/sys/service/admin_composition.py": {
+      "compose_admin": [
+        78,
+        122
+      ],
+      "AdminServerFactory.__call__": [
+        133,
+        185
+      ]
+    },
+    "canonical/src/trader/sys/service/native_risk_reads.py": {
+      "NativeRiskReads._bound": [
+        64,
+        81
+      ],
+      "NativeRiskReads.states": [
+        114,
+        158
+      ]
+    },
+    "canonical/src/trader/sys/service/financial_owner.py": {
+      "FinancialOwner": [
+        37,
+        166
+      ]
+    },
+    "canonical/src/trader/sys/service/retained_job.py": {
+      "RetainedJob": [
+        28,
+        152
+      ]
+    },
+    "canonical/src/trader/sys/service/server.py": {
+      "CoreServer._serve": [
+        461,
+        499
+      ]
+    },
+    "Native201/deploy/router/supervisor.py": {
+      "_release_finish": [
+        4724,
+        4790
+      ]
+    },
+    "Native201/deploy/router/supervisor_image.py": {
+      "_release_live": [
+        3901,
+        4023
+      ],
+      "_release_job": [
+        4026,
+        4128
+      ]
+    },
+    "Native201/deploy/router/trader_release.py": {
+      "PlatformFacts": [
+        162,
+        181
+      ],
+      "Receiver._facts": [
+        555,
+        591
+      ],
+      "NativeReleasePorts.observe": [
+        1193,
+        1242
+      ]
+    },
+    "Native201/deploy/router/release_manifest.py": {
+      "check_compatibility": [
+        734,
+        749
+      ]
+    },
+    "Native201/src/trader/store/runtime.py": {
+      "ExecutionStoreRuntime.observe_configuration": [
+        229,
+        262
+      ],
+      "ExecutionStoreRuntime.core_schema_fact": [
+        370,
+        372
+      ],
+      "ExecutionStoreRuntime.paper_schema_fact": [
+        374,
+        377
+      ],
+      "ExecutionStoreRuntime.market_schema_fact": [
+        379,
+        382
+      ]
+    },
+    "Meta202/src/trader/store/migrate.py": {
+      "SchemaKind": [
+        47,
+        50
+      ],
+      "SchemaFact": [
+        54,
+        60
+      ],
+      "observe_schema": [
+        134,
+        165
+      ],
+      "migrate": [
+        177,
+        208
+      ]
+    },
+    "Meta202/src/trader/store/market_schema.py": {
+      "MarketSchemaOwner.schema_fact": [
+        323,
+        327
+      ]
+    },
+    "Meta202/src/trader/store/runtime.py": {
+      "ExecutionStoreRuntime.observe_configuration": [
+        234,
+        267
+      ],
+      "ExecutionStoreRuntime.core_schema_fact": [
+        375,
+        377
+      ],
+      "ExecutionStoreRuntime.paper_schema_fact": [
+        379,
+        382
+      ],
+      "ExecutionStoreRuntime.market_schema_fact": [
+        421,
+        424
+      ]
+    },
+    "Meta202/src/trader/store/writer_thread.py": {
+      "WriterThread.observe_configuration": [
+        236,
+        282
+      ],
+      "WriterThread.read_snapshot": [
+        307,
+        312
+      ],
+      "WriterThread.schema_fact": [
+        314,
+        318
+      ]
+    },
+    "Meta202/src/trader/store/reader_thread.py": {
+      "ReaderThread.run": [
+        37,
+        72
+      ],
+      "ReaderThread._work": [
+        74,
+        147
+      ],
+      "ReaderThread.close": [
+        153,
+        160
+      ]
+    },
+    "Meta202/src/trader/store/connection.py": {
+      "WriterConnection.configuration_mark": [
+        394,
+        413
+      ]
+    },
+    "Meta202/src/trader/sys/service/app.py": {
+      "production_ports": [
+        207,
+        221
+      ],
+      "run_service": [
+        537,
+        635
+      ]
+    },
+    "Meta202/src/trader/sys/service/admin_composition.py": {
+      "compose_admin": [
+        78,
+        122
+      ],
+      "AdminServerFactory.__call__": [
+        133,
+        185
+      ]
+    },
+    "Meta202/src/trader/sys/service/native_risk_reads.py": {
+      "NativeRiskReads._bound": [
+        64,
+        81
+      ],
+      "NativeRiskReads.states": [
+        114,
+        158
+      ]
+    },
+    "Meta202/src/trader/sys/service/financial_owner.py": {
+      "FinancialOwner": [
+        37,
+        166
+      ]
+    },
+    "Meta202/src/trader/sys/service/retained_job.py": {
+      "RetainedJob": [
+        28,
+        152
+      ]
+    },
+    "Meta202/src/trader/sys/service/server.py": {
+      "CoreServer._serve": [
+        461,
+        499
+      ]
+    }
+  },
+  "answer_ar": "توليدSchemaFact موجود أصلاً داخلStore. الناقص تصدير قراءة محدود منCore1001 عبرcore.sock القائم إلىRoot0، ثم تركيب الحقائق في قناةrelease.observe الأصلية. Meta202 يضيفmarket.db الأصلية؛ canonical وNative الحاليان ما زالا يعيدانNone لها. Native201 يقبلschemas=None فقط ويصدرHOLD، وليس لديه مسارPlatformFactsإيجابي. لا نحتاجقارئSQLiteبصلاحيةRoot أوإصدارثابت أوAPIيُدعىأنه قائم وهو غير موجود.",
+  "effective_scope": [
+    {
+      "source": ".cache/linux-design/PLAN.md:482-502,872-928",
+      "rule": "L10 requires actual schema/image/ABI compatibility, offline install/selfcheck/atomic activation/rollback. Engineering packer/manifest does not authenticate producer/installed inventory; exact manifest database keys core.db+market.db. deploy1003:GID1004 release-root ownership is not schema/readiness authority."
+    },
+    {
+      "source": ".cache/p5-design/PLAN.md:2121-2156; docs/spec/RULES-PRECEDENCE.md",
+      "rule": "AMENDMENT5 preserves process/signing/vault/endpoint boundaries. No schema export exchange write, financial/risk mutation or authority."
+    },
+    {
+      "source": "docs/spec/readme-answers.md:818-828,1033-1040; .cache/si-design/PLAN.md:3743-3779",
+      "rule": "Q-SI3-1/A3 retains interim program vault only untilSI9; no RootDB reader or secret/signing/SafeBox bypass. SI gate.write ABI is distinct from Core IPC; do not borrow its frame/deadline/authority claims."
+    },
+    {
+      "source": ".cache/brain-design/PLAN.md:1202-1236",
+      "rule": "B12 provider/router read-only cycles/full payload/market/rollback/cohort acceptance remains separate; no schema component pass closes B12/L10/Phase6. Later user native-only rule supersedes old emulation prose."
+    }
+  ],
+  "genuine_fact_chain": {
+    "producer": "trader.store.migrate.SchemaFact(database_name,version,migration_name,checksum,schema_sha256,observed_utc_ns). observe_schema validates registered full numbered history/checksums, actual sqlite_schema digest, STRICT tables, foreign keys, native Clock. migrate uses original owned Store writer FULL per-script DDL transactions.",
+    "CORE": "WriterThread initializes and retains actual migration baseline for ReaderThread; schema_fact re-observes on own writer. ExecutionStoreRuntime.open_writer returns fact; core_schema_fact delegates. Core source registry1,3,4 is supported history, NOT evidence that an installed DB currently has4.",
+    "PAPER": "Separate paper.db/SchemaKind.PAPER/0002 owner and getter. Its2 must never substitute for market.db or satisfy manifest pair.",
+    "MARKET5": "Only frozenMeta202 adds SchemaKind.MARKET/0005_market.sql metadata baseline. MarketSchemaOwner._open provisionsFULL through original migrate, closes provisioning, reopensNORMAL, validates same file/layout and readonly same-snapshot fact. _schema is owner-lifetime baseline; schema_fact re-observes through original bounded job; unopened/failed/closed isNone/refusal, never0.",
+    "canonical_native_vs_Meta": "Canonical/Native inspected migration registry has CORE/PAPER only; market_schema_fact explicitly returnsNone. Meta run_service opensCore+explicitMarket beforeRUNNING. Frozene557 public product bytes remain current under docs-only29b229 carrier. Canonical observed source is not final P5Factory/Store WIP integration and is never assumed installed.",
+    "export_today": "Core startup retains/logs only local core-name:vN:checksum; no schema frame is exported. live.status returns exactly3 actual authority flags. CoreHealth/selfcheck concern public wire/metadata posture, not actual DBfact pair."
+  },
+  "Native201_actual_contract": {
+    "actual_type": "trader_release.PlatformFacts, not an ActualPlatformFacts declaration in the inspected four release sources. Requires nativeint observer_uid0, requestedbundleSHA/image/Target/pythonSHA, nativebool live_authorized and exacttuple names core.db+market.db integer versions. Receiver._facts revalidates native port/bundle/lifetime; manifest.check_compatibility checks exactnames/ranges/ABI/image.",
+    "None_only": "supervisor_image._release_job observe emits schemas=None/reasonSCHEMA_EXPORTS_UNAVAILABLE after realRootimage/bundle/interpreter and existinglive.status observation. supervisor._release_finish accepts that exactNone-onlyRootchild/EOF/reaped observation thenHOLD. NativeReleasePorts.observe accepts partialHOLD only and returnsNativeFactsUnavailable. Any non-None pair is currentlyrefused, notpositive.",
+    "not_versions": [
+      "control.sock status.schema=1 is protocol version.",
+      "configuration_mark.schema_version is SQLitePRAGMA epoch, not migrationSchemaFact.version.",
+      "Source latest version constants, absentDB=0, logstrings and importability are not observed installed facts.",
+      "PortalVerb.release.status is declarative/disjoint from implementedAdminVerb/codec; rule_of currently refuses it.",
+      "Candidate selfcheck cannot circularly provide compatibility needed before candidate install."
+    ]
+  },
+  "existing_bounded_mechanisms": [
+    {
+      "source": "Meta/canonical writer_thread.WriterThread.read_snapshot -> reader_thread.ReaderThread.run/_work/close",
+      "fit": "YES for Core: existing owned separate executor, single fail-fast admission, mode=ro snapshot, actualfile/schema baseline check, monotonic deadline/progress callback and cancelEvent. No writer queue/read-timeDDL. Return observe_schema(reader,sameClock) inside SAME original snapshot; reader already validates localfact but does not pass it into operation.",
+      "limits": "On caller cancel, worker remains owned until abort/finally/close. Real close joins executor; do not join reader from own thread. No new writer/financial Store authority."
+    },
+    {
+      "source": "native_risk_reads.NativeRiskReads._bound/states + repos/admin.AdminReadRepository.financial_head",
+      "fit": "Existing before/after Runtime/Writer/Clock identity and one-deadline pattern is reusable.",
+      "limits": "Financial publication/head/RiskState is NOT schema authority; do not reuse financial owner or create LIVE/risk state. Use readonlyschema observation, not financialwriter job."
+    },
+    {
+      "source": "financial_owner.FinancialOwner + retained_job.RetainedJob; market_schema.MarketSchemaOwner._call/_work/_read_fact",
+      "fit": "FinancialOwner itself NO: boundfill/outcome/financialpublication. Generic originalRetainedJob YES as retained async bridge borrowing only originalMarketSchemaOwner.schema_fact, already bounded/current-checked by metadata owner.",
+      "limits": "One retained callback/future, shieldedcollect; timeout/cancel retain debt. Quiesce and actualpoolreap beforeStore/Market disposal; release_ready/callbackdone is notphysical_reaped. Discard late data and never recycle it for another request/nonce. Do not directly block asyncio on current syncFuture.result."
+    },
+    {
+      "source": "WriterThread.schema_fact/call; observe_configuration/observe_audit_prefix; runtime.observe_configuration",
+      "fit": "Metadata jobs provide currentness/lifetime patterns only.",
+      "limits": "Core schema getter currentlydefault-unboundedWriterThread.call; do not use directly oneventloop or queue behindfinance. Configuration observation returns PRAGMA/epochs, notSchemaFact. Do not turn O(1) financial-sensitive metadata job into schema/FK scan. ReaderThread is the concrete existing bounded read primitive."
+    }
+  ],
+  "custody_and_budgets": {
+    "Core": "Existing Core.sock owned1001. Server SO_PEERCRED beforebytes; allowedsubset{0,1002,1003}, thenAdminApi verbmatrix. Rootclient currentlypins Core parent/socket owner1001, nativePID/fourUIDs/birth/pidfd/source and sameendpoint before/afterEOF.",
+    "Root": "Existing /run/trader-vps/control.sock Root0 mode0660/GID1005; supervisor accepts native0/1003. NativeReleasePorts pins Root0peer/pidfd/endpoint and genuine deploy1003directory. No frame provides UID/path/argv authority.",
+    "limits": "Core4bytecanonical frame cap256KiB/request5s/write5s. Rootnewline control request1024/reply65536/1s frame under one120s timerfdoperation. IMAGE Coreexchange one5s deadline includingcleanup/cap256KiB. Pairread must use remaining single trusteddeadline, not freshperDB/perframe budget. Producer takes actualregistered runtime.journal_timeout_ms/Clock, no invented numericdefault or callerclock.",
+    "positive": "Actual current Core1001 Core+Market owners of sameRuntime/Clock/generation; both exacttyped schema histories/digests/names/checksums/timestamps valid. Root0 observes same native generation and binds nonce/bundle/image/target/interpreter; independentactual live_authorized posture retained. Busy/missing/error/restart/drift/late/unknown isUNAVAILABLE/HOLD; metadata never grantsLIVE oractivation."
+  },
+  "one_delegateable_goal": {
+    "goal": "Bounded Core-owned ROOT-ONLY schema read over existingcore.sock, followed by separately leased Nativeconsumer integration after currentNative3. No new Rootreadsocket/SQLite/path API.",
+    "proposed_NEW_ABI_not_current": "Propose closedL10 READ verb release.schemas (name/ABI must enter pre-editclaim; not claimedexisting and not PortalVerb.release.status). ExistingAdminWirev1 request_id/verb only. ExplicitRoot0-onlyREAD row, sharedpeerpoliciesunchanged. Reply exacttwo named rows core.db+market.db with sixSchemaFact fields/native types; no callerDBpath/name/version/UID/clock/authority. TypedUNAVAILABLE onanyunknown. Root validatesfullfactshape/origin before projecting manifestversions.",
+    "Core5_source_lease": [
+      "src/trader/store/runtime.py",
+      "src/trader/sys/service/admin_reads.py",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/app.py",
+      "src/trader_domain/admin_wire.py"
+    ],
+    "why_five": "Runtime owns paired readonlyReaderThread+retainedMarketbridge/lifetime revocation, reads+codec+composition expose onlyclosedread. app.py minimally registers exact metadataquiesce/reap in existing_ResourceClose BEFORE Store.close. BlindCore4 without this retirement hook risks hiddenlate-worker/debt. No new genericReaderThread/RetainedJob/Marketproducer/financialauthority changes proposed.",
+    "P5_owner": "Root01a1d35d-362d owns actualStore/Factory/serviceWIP. RootP6 must obtain exactleaseFIRST after ordinaryMeta202 dependencyjoin/qualification; no wholefileoverwrite or assumed finalcanonicalintegration.",
+    "Core_test_lease": [
+      "tests/unit/store/test_execution_runtime.py",
+      "tests/unit/service/test_admin_reads.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_admin_wire.py",
+      "tests/unit/service/test_server_admin.py"
+    ],
+    "consumer2": [
+      "deploy/router/supervisor_image.py",
+      "deploy/router/trader_release.py"
+    ],
+    "consumer2_cannot_promote_alone": "supervisor.py:_release_finish is a THIRD actualparser hard-requiringNone. Consumer2 alone cannotyield acceptedPlatformFacts. Either keep partialNativeHOLD and qualify Core-rootexport only, or Root explicitlyclaims thirdexact supervisor.py companion+tests beforepositiveNativecomposition. Never silentlyrelaxNone-only or claimfullNativefacts from a component.",
+    "Native_owner_grant": "Existingcf4a/e188 SOURCE3 grants only linux_gate.py/linux_si9_root_control.py/scaffoldtest; no Core5/product9 edit. Finish that activeauthor3 first, then separateCore producer and exactNativeconsumer2+kernel3 leases underRootP6 coordination. ExistingMeta market_schema/migrate/SQL heldunless concreteextra need separatelyclaimed.",
+    "grants": "Only explicitRoot-onlyREADverb/strictpayload, no globalpeer/socket/network/filesystem/scannerpermission expansion. No Coreexchangewrites/financialrisk/approval/settings/business-marketpersistence. All originalarchitecture/currentpregate/authoritative gates remain."
+  },
+  "required_negative_controls": [
+    "Healthy original Core+Market observation beforeeach fault, exact namespace/owner restoration and freshhealthy after.",
+    "Missing/unopened/failed/closedMarket, PAPERsubstitution, empty/unversioned/newer/tampered migration/digest; no default0 or provisioningfromread.",
+    "Busyread/financialwriter, monotonicregression/deadline/cancel, stalled/delayedFuture/callback: no eventloopblock/writerqueue delay, late resultnotreused, oncephysicalthread/task/FD retirement with originalprimary/cleanupdebt.",
+    "Owner/Clock/generation/methodalias/code/closure drift beforedispatch andafterawait: donor0, onlyactualcurrentfacts.",
+    "Duplicate/missing/extra/coerced/bool/wrongDB/count/checksum/stamp/requestid; newRoot-onlyreadrefuses1000/1002/1003.",
+    "WrongCoreUID/birth/inode/EOF orRootpeer/candidate/bundle/context/interpreter, unknownauthority/schema: HOLD; original5s/120s budgets preserved.",
+    "Onlyafter exactsource/ABIreview and currentoriginalpregate: separately coordinated realARM Core1001->Root0 positive andownedcleanup. No .2tests/rootcommandAPI/emulation/installedpackageassumption."
+  ],
+  "acceptance_debt": "SOURCEAUDITONLY. No source/HF/PR edit, productimport/pytest/Docker/build/SSH/network/Root/native runtime. No B12/L10/default/cohort/IMAGE/SI9/TLS/fullpayload/phaseacceptance. Rootreports Meta failed2PASS/CLEANe92c separately, no44replay/no46GREEN. Rootreports HTTPFIRST1f3da1FAIL/CLEANec4d; noHTTPedit orremaining102 run here.",
+  "preparation_notes": "Earlytruncated outputs rereadboundedly; refused guessedpaths/Windowswildcard correctedviaactualimports/Git-listedpublicsource, noabsencecredit. Initiale557 exactHEAD assertion refused docs-onlycarrier; INPUTS qualifies actualproductpins+HANDOFF-onlydelta. Later source-location helper refused ambiguous _serve (CoreServer/BrainServer), so thisartifact retains actualqualified source names/lines from INPUTS ratherthan guessing. No protectedbootstrapcontent/blob/stat/hash access.",
+  "next_ar": "يعلنRootعقدالقراءةالمقترحوالـCore5واختباراتهويأخذleaseمنمالكP5بعددمجMeta202؛ يُنفذبالـReaderThreadالأصليوجسرRetainedJobللقراءةفقطوالتقاعدقبلStore. ثمleaseNativeconsumer2ومفسرsupervisorالثالثإذاالمطلوبPlatformFactsإيجابية. إلىذلكالحينschemas=None/HOLD كماهي.",
+  "public_input_drift": [],
+  "measured_public_inputs_still_exact": true
+}

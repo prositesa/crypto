@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P6-ARABIC-HTTP-FIRST1-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed"
+ ],
+ "started_utc": "2026-11-14T16:34:54.886338+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 211056,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.9,
+   "tail": "{\"files\": 2554, \"directories\": 206, \"skipped\": 0}",
+   "files": 2554,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 8.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+      "kind": "failed",
+      "fingerprint": "bdcad740b4ea4bfc0c6e32c52bf17188e22dfcca4a59ad6122ec757fe3670609",
+      "lines": [
+       "E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD",
+       "E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,24 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\risk\__init__.py:9:1
+   |
+ 8 |   # One fixed defining origin for the operating STATE bridge. No instance grant.
+ 9 | / from collections.abc import Callable
+10 | |
+11 | | import sys as _operating_sys
+12 | | from types import BuiltinFunctionType as _OperatingBuiltin
+13 | | from types import FunctionType as _OperatingFunction
+14 | | from types import ModuleType as _OperatingModule
+15 | | from typing import Any as _OperatingAny
+   | |_______________________________________^
+help: Organize imports
+   |
+8  | # One fixed defining origin for the operating STATE bridge. No instance grant.
+   - from collections.abc import Callable
+   -
+9  | import sys as _operating_sys
+10 + from collections.abc import Callable
+11 | from types import BuiltinFunctionType as _OperatingBuiltin
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

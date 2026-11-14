@@ -1,0 +1,82 @@
+[
+  {
+    "logical": "src/trader/marketdata/candle_store.py",
+    "mode": "check",
+    "exit": 1,
+    "sha": "9ffa1924781f838175a151ac11462d7cc77c4109c243889504a344caa88b38de",
+    "stdout": "line-too-long: Line too long (106 > 100)\n    --> src\\trader\\marketdata\\candle_store.py:1540:101\n     |\n1538 |         and type(builtins) is dict and all(type(name) is str for name in builtins)\n1539 |         and (function.__defaults__ is None or type(function.__defaults__) is tuple)\n1540 |         and (keywords is None or (type(keywords) is dict and all(type(name) is str for name in keywords)))\n     |                                                                                                     ^^^^^^\n1541 |     )\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n    --> src\\trader\\marketdata\\candle_store.py:1546:44\n     |\n1544 | def _series_native_pairs(value: object) -> bool:\n1545 |     return type(value) is tuple and all(\n1546 |         type(row) is tuple and len(row) == 2 and type(row[0]) is str for row in value\n     |                                            ^\n1547 |     )\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n    --> src\\trader\\marketdata\\candle_store.py:1560:44\n     |\n1558 |         return False\n1559 |     return all(\n1560 |         type(row) is tuple and len(row) == 2 and type(row[0]) is ModuleType\n     |                                            ^\n1561 |         and all(type(name) is str for name in vars(row[0])) and _series_native_pairs(row[1])\n1562 |         for row in image[9]\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n    --> src\\trader\\marketdata\\candle_store.py:1576:44\n     |\n1574 |         return False\n1575 |     if not all(\n1576 |         type(row) is tuple and len(row) == 2 and issubclass(type(row[0]), type)\n     |                                            ^\n1577 |         and _series_native_pairs(row[1]) for row in layout\n1578 |     ):\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n    --> src\\trader\\marketdata\\candle_store.py:1581:44\n     |\n1579 |         return False\n1580 |     return all(_series_image_shape(image) for image in images) and all(\n1581 |         type(row) is tuple and len(row) == 2 and _series_native_pairs(row[1]) for row in links\n     |                                            ^\n1582 |     )\n     |\n\nFound 5 errors.\n",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/marketdata/candle_store.py",
+    "mode": "format",
+    "exit": 1,
+    "sha": "9ffa1924781f838175a151ac11462d7cc77c4109c243889504a344caa88b38de",
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/admin/ctl/market_source.py",
+    "mode": "check",
+    "exit": 1,
+    "sha": "1bdb81683cdea1a85049520e0f66eb772a70b1d5ef059422d5334aa15ff90eaf",
+    "stdout": "complex-structure: `_complete_candle_data_entries` is too complex (18 > 12)\n    --> src\\trader\\admin\\ctl\\market_source.py:3449:5\n     |\n3449 | def _complete_candle_data_entries() -> Callable[[object], None]:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3450 |     \"\"\"Retain the genuine defining Context once; never enroll a runtime caller.\"\"\"\n3451 |     completed: list[_CandleContextRole] = []\n     |\n\ntoo-many-statements: Too many statements (57 > 50)\n    --> src\\trader\\admin\\ctl\\market_source.py:3449:5\n     |\n3449 | def _complete_candle_data_entries() -> Callable[[object], None]:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3450 |     \"\"\"Retain the genuine defining Context once; never enroll a runtime caller.\"\"\"\n3451 |     completed: list[_CandleContextRole] = []\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable\n    --> src\\trader\\admin\\ctl\\market_source.py:3460:62\n     |\n3458 |             raise error(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n3459 |         role = completed[0]\n3460 |         if raw_type(role) is not tuple_kind or size(role) != 8:\n     |                                                              ^\n3461 |             raise error(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n3462 |         operation, code, home, closure, contents, defaults, keywords, items = role\n     |\n\nline-too-long: Line too long (101 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3472:101\n     |\n3470 |             or raw_type(contents) is not tuple_kind\n3471 |             or size(closure or ()) != size(contents)\n3472 |             or any(c.cell_contents is not v for c, v in zip_of(closure or (), contents, strict=True))\n     |                                                                                                     ^\n3473 |             or size(keywords or {}) != size(items)\n3474 |             or any((keywords or {}).get(k) is not v for k, v in items)\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable\n    --> src\\trader\\admin\\ctl\\market_source.py:3481:37\n     |\n3479 |             namespace.get(\"_CONTRACT_SOURCE_CONTEXT\") is not operation\n3480 |             or raw_type(public_role) is not tuple_kind\n3481 |             or size(public_role) != 3\n     |                                     ^\n3482 |             or public_role[0] is not operation\n3483 |             or public_role[1] is not code\n     |\n\nline-too-long: Line too long (117 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3505:101\n     |\n3503 |             or checker.__defaults__ is not None\n3504 |             or checker.__kwdefaults__ is not None\n3505 |             or any(c.cell_contents is not v for c, v in zip_of(checker_closure or (), checker_contents, strict=True))\n     |                                                                                                     ^^^^^^^^^^^^^^^^^\n3506 |         ):\n3507 |             raise error(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n     |\n\nline-too-long: Line too long (117 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3523:101\n     |\n3521 |             or checker.__defaults__ is not None\n3522 |             or checker.__kwdefaults__ is not None\n3523 |             or any(c.cell_contents is not v for c, v in zip_of(checker_closure or (), checker_contents, strict=True))\n     |                                                                                                     ^^^^^^^^^^^^^^^^^\n3524 |         ):\n3525 |             raise error(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n     |\n\nline-too-long: Line too long (121 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3535:101\n     |\n3533 |                 or checker.__defaults__ is not None\n3534 |                 or checker.__kwdefaults__ is not None\n3535 |                 or any(c.cell_contents is not v for c, v in zip_of(checker_closure or (), checker_contents, strict=True))\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^\n3536 |             ):\n3537 |                 raise error(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n     |\n\nline-too-long: Line too long (117 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3550:101\n     |\n3548 |             or checker.__defaults__ is not None\n3549 |             or checker.__kwdefaults__ is not None\n3550 |             or any(c.cell_contents is not v for c, v in zip_of(checker_closure or (), checker_contents, strict=True))\n     |                                                                                                     ^^^^^^^^^^^^^^^^^\n3551 |         ):\n3552 |             raise error(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n     |\n\nline-too-long: Line too long (104 > 100)\n    --> src\\trader\\admin\\ctl\\market_source.py:3566:101\n     |\n3565 |     def seal(context: object) -> None:\n3566 |         if completed or raw_type(context) is not function_kind or context.__class__ is not FunctionType:\n     |                                                                                                     ^^^^\n3567 |             raise error(\"CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED\")\n3568 |         completed.append((\n     |\n\nFound 10 errors.\n",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/admin/ctl/market_source.py",
+    "mode": "format",
+    "exit": 1,
+    "sha": "1bdb81683cdea1a85049520e0f66eb772a70b1d5ef059422d5334aa15ff90eaf",
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/ctl/test_stage_a_wiring.py",
+    "mode": "check",
+    "exit": 0,
+    "sha": "4db06cf7947da73013d8ce16b5b2c86855f54c1c660e7e8e42e216e97d17ce82",
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/ctl/test_stage_a_wiring.py",
+    "mode": "format",
+    "exit": 0,
+    "sha": "4db06cf7947da73013d8ce16b5b2c86855f54c1c660e7e8e42e216e97d17ce82",
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/marketdata/test_candle_store_stream.py",
+    "mode": "check",
+    "exit": 0,
+    "sha": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/marketdata/test_candle_store_stream.py",
+    "mode": "format",
+    "exit": 0,
+    "sha": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_order_records.py",
+    "mode": "check",
+    "exit": 0,
+    "sha": "ae25baa4bf1a2f36e3769853412fcedbf84f37e0271563708ac25b697c2e758b",
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_order_records.py",
+    "mode": "format",
+    "exit": 0,
+    "sha": "ae25baa4bf1a2f36e3769853412fcedbf84f37e0271563708ac25b697c2e758b",
+    "stdout": "",
+    "stderr": ""
+  }
+]

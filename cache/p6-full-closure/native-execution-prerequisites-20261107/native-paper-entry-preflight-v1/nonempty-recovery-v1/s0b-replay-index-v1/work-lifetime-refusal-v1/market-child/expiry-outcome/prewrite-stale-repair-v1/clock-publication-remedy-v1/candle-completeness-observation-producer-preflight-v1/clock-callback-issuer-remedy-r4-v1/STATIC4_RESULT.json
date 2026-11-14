@@ -1,0 +1,16 @@
+[
+  {
+    "logical": "src/trader/marketdata/candle_store.py",
+    "sha": "b8ea8f466d9a362732c26fa9b235bc8a14f7033bc6ac7c257211850a9f0c4f70",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/admin/ctl/market_source.py",
+    "sha": "8af169a3b0fbe0032aaf39f46607d32000e7721562a8d4dba21f6a27990515b1",
+    "exit": 1,
+    "stdout": "undefined-name: Undefined name `_make_candle_original_context`\n    --> src\\trader\\admin\\ctl\\market_source.py:3520:30\n     |\n3518 | def _complete_candle_data_entries() -> Callable[[object], None]:\n3519 |     \"\"\"Install only the new candle DATA entries before the original Source census.\"\"\"\n3520 |     original_context, seal = _make_candle_original_context()\n     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3521 |     namespace = globals()\n3522 |     zip_of, error = zip, ValueError\n     |\n\nFound 1 error.\n",
+    "stderr": ""
+  }
+]

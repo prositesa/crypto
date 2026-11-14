@@ -1,0 +1,60 @@
+{
+  "at": "2026-11-14T16:31:13.977347+00:00",
+  "functions": 6,
+  "cases": 16,
+  "rows": [
+    {
+      "selector": "tests/unit/dash/test_core_market.py::test_real_core_unlink_before_next_refuses_currentness_and_retires_without_reconnect",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_core_market.py::test_concurrent_next_refusal_preserves_the_healthy_original_owned_read",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_core_market.py::test_initial_currentness_refusal_keeps_native_cleanup_secondary_and_once_debt",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "consumer_primary"
+          ],
+          "literal_rows": 2,
+          "payload_AST_sha256": "8de87f0f69759cd66871bbd17aaf10d4444d6174b954f7fc192dec798e33a9b4"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_core_market.py::test_original_subscription_eof_requires_current_listener_and_real_empty_read",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_core_market.py::test_real_core_unlink_during_idle_read_refuses_after_empty_bytes_and_retires",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement",
+      "cases": 10,
+      "parameters": [
+        {
+          "names": [
+            "before",
+            "after"
+          ],
+          "literal_rows": 10,
+          "payload_AST_sha256": "9ca759fe5ad964c4a1d9dcff7280ca415a81c93eb39af61e664c48700a7aec35"
+        }
+      ]
+    }
+  ],
+  "old_failed_alias": {
+    "from": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+    "to": "tests/unit/dash/test_core_market.py::test_real_core_unlink_before_next_refuses_currentness_and_retires_without_reconnect",
+    "old_oracle": "UNQUALIFIED; actual FileNotFound before any read, original8243 retained"
+  },
+  "runtime": "ALL16_UNRUN"
+}

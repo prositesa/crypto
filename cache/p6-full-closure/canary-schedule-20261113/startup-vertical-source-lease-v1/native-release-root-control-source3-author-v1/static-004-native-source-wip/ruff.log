@@ -1,0 +1,378 @@
+complex-structure: `retire` is too complex (13 > 12)
+    --> scripts\linux_gate.py:2377:9
+     |
+2375 |             raise InfraError("installed-role uncertainty marker changed")
+2376 |
+2377 |     def retire(
+     |         ^^^^^^
+2378 |         self, scope: _RootRoleScope, *, metadata: bool = False, release: bool = False
+2379 |     ) -> None:
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `315532800` with a constant variable
+    --> scripts\linux_gate.py:3969:57
+     |
+3967 | def _release_source_epoch(head: str) -> int:
+3968 |     raw = _role_git_bytes("show", "-s", "--format=%ct", head).decode("ascii").strip()
+3969 |     if re.fullmatch(r"[0-9]{9,10}", raw) is None or not 315532800 <= int(raw) <= 4102444800:
+     |                                                         ^^^^^^^^^
+3970 |         raise InfraError("release actual commit epoch refused")
+3971 |     return int(raw)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4102444800` with a constant variable
+    --> scripts\linux_gate.py:3969:82
+     |
+3967 | def _release_source_epoch(head: str) -> int:
+3968 |     raw = _role_git_bytes("show", "-s", "--format=%ct", head).decode("ascii").strip()
+3969 |     if re.fullmatch(r"[0-9]{9,10}", raw) is None or not 315532800 <= int(raw) <= 4102444800:
+     |                                                                                  ^^^^^^^^^^
+3970 |         raise InfraError("release actual commit epoch refused")
+3971 |     return int(raw)
+     |
+
+too-many-statements: Too many statements (54 > 50)
+    --> scripts\linux_gate.py:5463:5
+     |
+5463 | def router_role_inner_main(run: str) -> int:
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+5464 |     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+5465 |     run = validate_root_role_run(run)
+     |
+
+too-many-return-statements: Too many return statements (7 > 6)
+    --> scripts\linux_gate.py:5820:5
+     |
+5820 | def release_native_findings(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+5821 |     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+5822 | ) -> list[str]:
+     |
+
+unused-import: [*] `builtins` imported but unused
+  --> scripts\linux_si9_root_control.py:10:8
+   |
+ 9 | import ast
+10 | import builtins
+   |        ^^^^^^^^
+11 | import ctypes
+12 | import errno
+   |
+help: Remove unused import: `builtins`
+   |
+9  | import ast
+   - import builtins
+10 | import ctypes
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+    --> scripts\linux_si9_root_control.py:1901:47
+     |
+1899 |     require(
+1900 |         all(
+1901 |             type(row) is list and len(row) == 3 and all(type(x) is str for x in row)
+     |                                               ^
+1902 |             for row in body["metadata"]
+1903 |         )
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `315532800` with a constant variable
+    --> scripts\linux_si9_root_control.py:1916:13
+     |
+1914 |     require(
+1915 |         type(body["source_date_epoch"]) is int
+1916 |         and 315532800 <= body["source_date_epoch"] <= 4102444800
+     |             ^^^^^^^^^
+1917 |     )
+1918 |     return cast("dict[str, Any]", body)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4102444800` with a constant variable
+    --> scripts\linux_si9_root_control.py:1916:55
+     |
+1914 |     require(
+1915 |         type(body["source_date_epoch"]) is int
+1916 |         and 315532800 <= body["source_date_epoch"] <= 4102444800
+     |                                                       ^^^^^^^^^^
+1917 |     )
+1918 |     return cast("dict[str, Any]", body)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o755` with a constant variable
+    --> scripts\linux_si9_root_control.py:1972:45
+     |
+1970 |     parent = stage.parent.lstat()
+1971 |     require(stat.S_ISDIR(parent.st_mode) and (parent.st_uid, parent.st_gid) == (0, 0))
+1972 |     require(stat.S_IMODE(parent.st_mode) == 0o755)
+     |                                             ^^^^^
+1973 |     for descriptor in (RELEASE_SOURCE_FD, RELEASE_PACK_FD):
+1974 |         actual = os.fstat(descriptor)
+     |
+
+start-process-with-no-shell: Starting a process without a shell
+    --> scripts\linux_si9_root_control.py:1986:9
+     |
+1984 |         os.lseek(RELEASE_SOURCE_FD, 0, os.SEEK_SET)
+1985 |         program = str(tool / "bin/python")
+1986 |         os.execve(
+     |         ^^^^^^^^^
+1987 |             program,
+1988 |             (program, "-I", "-B", "/proc/self/fd/5", "--release-native-build"),
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `1000` with a constant variable
+    --> scripts\linux_si9_root_control.py:2070:92
+     |
+2068 |     try:
+2069 |         before = os.fstat(fd)
+2070 |         require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_uid == 1000)
+     |                                                                                            ^^^^
+2071 |         require(0 < before.st_size <= limit)
+2072 |         data = os.pread(fd, before.st_size + 1, 0)
+     |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> scripts\linux_si9_root_control.py:2168:17
+     |
+2166 |     ]
+2167 |     os.close(3)  # No unprivileged child can reset the controller timer.
+2168 |     for name in os.listdir("/proc/self/fd"):
+     |                 ^^^^^^^^^^
+2169 |         fd = int(name)
+2170 |         if fd > 2 and fd not in copies:
+     |
+help: Replace with `Path(...).iterdir()`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> scripts\linux_si9_root_control.py:2170:17
+     |
+2168 |     for name in os.listdir("/proc/self/fd"):
+2169 |         fd = int(name)
+2170 |         if fd > 2 and fd not in copies:
+     |                 ^
+2171 |             with suppress(OSError):
+2172 |                 os.close(fd)
+     |
+
+start-process-with-no-shell: Starting a process without a shell
+    --> scripts\linux_si9_root_control.py:2182:5
+     |
+2180 |     _role_close(tuple(copies[:4]))
+2181 |     program = "/usr/local/bin/python3"
+2182 |     os.execve(
+     |     ^^^^^^^^^
+2183 |         program,
+2184 |         (program, "-I", "-B", "/proc/self/fd/5", "--release-native-build"),
+     |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> scripts\linux_si9_root_control.py:2242:25
+     |
+2240 |             child = _release_stage_directory(spot, subdirectory)
+2241 |             try:
+2242 |                 names = os.listdir(child)
+     |                         ^^^^^^^^^^
+2243 |                 require(0 < len(names) <= 256)
+2244 |                 for name in sorted(names):
+     |
+help: Replace with `Path(...).iterdir()`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `256` with a constant variable
+    --> scripts\linux_si9_root_control.py:2243:43
+     |
+2241 |             try:
+2242 |                 names = os.listdir(child)
+2243 |                 require(0 < len(names) <= 256)
+     |                                           ^^^
+2244 |                 for name in sorted(names):
+2245 |                     require(name.endswith(".whl"))
+     |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> scripts\linux_si9_root_control.py:2380:17
+     |
+2378 | ) -> None:
+2379 |     keep = {ready, proceed, report}
+2380 |     for name in os.listdir("/proc/self/fd"):
+     |                 ^^^^^^^^^^
+2381 |         descriptor = int(name)
+2382 |         if descriptor > 2 and descriptor not in keep:
+     |
+help: Replace with `Path(...).iterdir()`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> scripts\linux_si9_root_control.py:2382:25
+     |
+2380 |     for name in os.listdir("/proc/self/fd"):
+2381 |         descriptor = int(name)
+2382 |         if descriptor > 2 and descriptor not in keep:
+     |                         ^
+2383 |             with suppress(OSError):
+2384 |                 os.close(descriptor)
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `supervisor`
+    --> scripts\linux_si9_root_control.py:2442:17
+     |
+2441 | def _release_poll_observe(
+2442 |     supervisor: Any, native: ModuleType, digest: str, trees: _ReleaseTrees, timer: int
+     |                 ^^^
+2443 | ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+2444 |     pid, descriptor, reader, witness = _release_consumer_start(native, digest, timer)
+     |
+
+private-member-access: Private member accessed: `_control_request`
+    --> scripts\linux_si9_root_control.py:2454:17
+     |
+2452 |             now = supervisor.clock.mono_ns()
+2453 |             if supervisor.control in ready:
+2454 |                 supervisor._control_request(now)
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2455 |             if supervisor._release_run is not None:
+2456 |                 image_run = supervisor._release_run
+     |
+
+private-member-access: Private member accessed: `_release_run`
+    --> scripts\linux_si9_root_control.py:2455:16
+     |
+2453 |             if supervisor.control in ready:
+2454 |                 supervisor._control_request(now)
+2455 |             if supervisor._release_run is not None:
+     |                ^^^^^^^^^^^^^^^^^^^^^^^
+2456 |                 image_run = supervisor._release_run
+2457 |             supervisor._release_tick(now)
+     |
+
+private-member-access: Private member accessed: `_release_run`
+    --> scripts\linux_si9_root_control.py:2456:29
+     |
+2454 |                 supervisor._control_request(now)
+2455 |             if supervisor._release_run is not None:
+2456 |                 image_run = supervisor._release_run
+     |                             ^^^^^^^^^^^^^^^^^^^^^^^
+2457 |             supervisor._release_tick(now)
+2458 |             if descriptor in ready:
+     |
+
+private-member-access: Private member accessed: `_release_tick`
+    --> scripts\linux_si9_root_control.py:2457:13
+     |
+2455 |             if supervisor._release_run is not None:
+2456 |                 image_run = supervisor._release_run
+2457 |             supervisor._release_tick(now)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^
+2458 |             if descriptor in ready:
+2459 |                 break
+     |
+
+private-member-access: Private member accessed: `_release_run`
+    --> scripts\linux_si9_root_control.py:2475:17
+     |
+2473 |         require(image_run is not None and image_run.reaped and image_run.wait_status == 0)
+2474 |         require(image_run.uids == (0, 0, 0, 0) and image_run.eof and not image_run.failed)
+2475 |         require(supervisor._release_run is None)
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^
+2476 |         reply = supervisor._release_result
+2477 |         require(type(reply) is dict and reply["state"] == "HOLD")
+     |
+
+private-member-access: Private member accessed: `_release_result`
+    --> scripts\linux_si9_root_control.py:2476:17
+     |
+2474 |         require(image_run.uids == (0, 0, 0, 0) and image_run.eof and not image_run.failed)
+2475 |         require(supervisor._release_run is None)
+2476 |         reply = supervisor._release_result
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2477 |         require(type(reply) is dict and reply["state"] == "HOLD")
+2478 |         require(
+     |
+
+private-member-access: Private member accessed: `_stage`
+    --> scripts\linux_si9_root_control.py:2506:30
+     |
+2504 |         digest = hashlib.sha256(packed).hexdigest()
+2505 |         receiver = native.Receiver(directory, native.NativeCommands(), None, None)
+2506 |         candidate, _record = receiver._stage(packed, manifest, digest)
+     |                              ^^^^^^^^^^^^^^^
+2507 |         prefix = trees.prefixes["/data/releases"]
+2508 |         prefix.admit(candidate + "/bundle.tar", packed, bundle=True)
+     |
+
+private-member-access: Private member accessed: `_tar_files`
+    --> scripts\linux_si9_root_control.py:2509:26
+     |
+2507 |         prefix = trees.prefixes["/data/releases"]
+2508 |         prefix.admit(candidate + "/bundle.tar", packed, bundle=True)
+2509 |         files, _mtimes = native.rm._tar_files(packed)
+     |                          ^^^^^^^^^^^^^^^^^^^^
+2510 |         for artifact in (manifest.lock, manifest.project, *manifest.wheels):
+2511 |             prefix.admit(candidate + "/packages/" + artifact.name, files[artifact.name])
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> scripts\linux_si9_root_control.py:2532:24
+     |
+2530 |                 try:
+2531 |                     resource.close()
+2532 |                 except BaseException as error:
+     |                        ^^^^^^^^^^^^^
+2533 |                     errors.append(error)
+2534 |         if errors:
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> scripts\linux_si9_root_control.py:2559:16
+     |
+2557 |                         removed.append(raw)
+2558 |                 trees.check_parents()
+2559 |         except BaseException as error:
+     |                ^^^^^^^^^^^^^
+2560 |             failures.append(error)
+2561 |     finally:
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> scripts\linux_si9_root_control.py:2565:20
+     |
+2563 |             try:
+2564 |                 trees.close()
+2565 |             except BaseException as error:
+     |                    ^^^^^^^^^^^^^
+2566 |                 failures.append(error)
+2567 |         try:
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> scripts\linux_si9_root_control.py:2569:16
+     |
+2567 |         try:
+2568 |             _role_close((*descriptors, cleanup))
+2569 |         except BaseException as error:
+     |                ^^^^^^^^^^^^^
+2570 |             failures.append(error)
+2571 |     if failures:
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> scripts\linux_si9_root_control.py:2576:5
+     |
+2576 | def run_native_release() -> dict[str, Any]:
+     |     ^^^^^^^^^^^^^^^^^^
+2577 |     """Only genuine native first observe/HOLD; no Core exec, schema facts or activation."""
+2578 |     require(sys.platform == "linux" and os.uname().machine == "aarch64")
+     |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> scripts\linux_si9_root_control.py:2608:21
+     |
+2606 |             "payload", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+2607 |         )
+2608 |         require(set(os.listdir(payload)) == {"release-inputs.json"})
+     |                     ^^^^^^^^^^
+2609 |         raw = _role_file_bytes(payload, "release-inputs.json", ROLE_MANIFEST_LIMIT)
+2610 |         require(
+     |
+help: Replace with `Path(...).iterdir()`
+
+Found 34 errors.
+[*] 1 fixable with the `--fix` option.

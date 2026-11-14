@@ -1,0 +1,406 @@
+{
+  "status": "AST_LITERAL_ONLY_RUNTIME_UNCOLLECTED",
+  "selectors": [
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_observation_survives_getters_without_a_new_clock_read",
+      "line": 463,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_observation_preserves_gap_and_records_real_rest_repair",
+      "line": 486,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_history_verification_can_observe_unchanged_series_again",
+      "line": 507,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_observation_cannot_be_borrowed_by_another_series",
+      "line": 522,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 3,
+      "literal_parameter_names": [
+        "foreign"
+      ],
+      "literal_values": [
+        [
+          "symbol",
+          "timeframe",
+          "incarnation"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_producer_refuses_actual_same_function_code_donation",
+      "line": 550,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 2,
+      "literal_parameter_names": [
+        "supplier"
+      ],
+      "literal_values": [
+        [
+          "clock",
+          "reader"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_series_bracket_lookup_is_checked_before_original_constructor_or_getter",
+      "line": 578,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 2,
+      "literal_parameter_names": [
+        "operation"
+      ],
+      "literal_values": [
+        [
+          "read",
+          "producer"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+      "line": 1173,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original",
+      "line": 1199,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 5,
+      "literal_parameter_names": [
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "future",
+          "reversed",
+          "utc",
+          "clock",
+          "series"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data",
+      "line": 1236,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time",
+      "line": 1264,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation",
+      "line": 1288,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 4,
+      "literal_parameter_names": [
+        "reader",
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "observation",
+          "publication"
+        ],
+        [
+          "alias",
+          "code"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation",
+      "line": 334,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work",
+      "line": 1318,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications",
+      "line": 1351,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores",
+      "line": 1378,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 8,
+      "literal_parameter_names": [
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "missing",
+          "future",
+          "reversed",
+          "utc",
+          "clock",
+          "series",
+          "body",
+          "coverage"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown",
+      "line": 1424,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch",
+      "line": 1440,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 6,
+      "literal_parameter_names": [
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "reader-alias",
+          "reader-code",
+          "blocked-alias",
+          "blocked-code",
+          "constructor",
+          "validator"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter",
+      "line": 1474,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 2,
+      "literal_parameter_names": [
+        "owner"
+      ],
+      "literal_values": [
+        [
+          "source",
+          "store"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter",
+      "line": 1499,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas",
+      "line": 1547,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication",
+      "line": 1581,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter",
+      "line": 1612,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 2,
+      "literal_parameter_names": [
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "alias",
+          "code"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter",
+      "line": 1646,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 3,
+      "literal_parameter_names": [
+        "target"
+      ],
+      "literal_values": [
+        [
+          "symbol-get",
+          "frame-get",
+          "frame-set"
+        ]
+      ],
+      "scope": "REUSED_OLD50_CHANGED_DEPENDENCY"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_property_clock_callback_values_are_observed_without_a_clock_allowlist",
+      "line": 647,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 3,
+      "literal_parameter_names": [
+        "form"
+      ],
+      "literal_values": [
+        [
+          "bound",
+          "fresh-function",
+          "functor"
+        ]
+      ],
+      "scope": "R4_NEW"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_candle_store_stream.py::test_original_property_returned_callback_link_is_guarded_across_the_real_bracket",
+      "line": 670,
+      "sha256": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "R4_NEW"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple",
+      "line": 1682,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 2,
+      "literal_parameter_names": [
+        "shape"
+      ],
+      "literal_values": [
+        [
+          "empty",
+          "coherent"
+        ]
+      ],
+      "scope": "R4_NEW"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter",
+      "line": 1721,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "R4_NEW"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup",
+      "line": 1769,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 1,
+      "literal_parameter_names": [],
+      "literal_values": [],
+      "scope": "R4_NEW"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration",
+      "line": 1811,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 2,
+      "literal_parameter_names": [
+        "field"
+      ],
+      "literal_values": [
+        [
+          "layout",
+          "links"
+        ]
+      ],
+      "scope": "R4_NEW"
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch",
+      "line": 1845,
+      "sha256": "2f982f0d5f012cef7b6e1b16a4db1c414786a03dbf69ead1a7bdf4337c928652",
+      "literal_cases": 6,
+      "literal_parameter_names": [
+        "entry",
+        "damage"
+      ],
+      "literal_values": [
+        [
+          "completeness",
+          "read-context",
+          "stage-a"
+        ],
+        [
+          "carrier",
+          "coherent-pair"
+        ]
+      ],
+      "scope": "R4_NEW"
+    }
+  ],
+  "old_cases": 50,
+  "new_cases": 16,
+  "total_literal_cases": 66,
+  "reserved_request": 0,
+  "literal_function_count": 30,
+  "PAGE_adds_tests": 0
+}

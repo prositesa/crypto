@@ -1,0 +1,106 @@
+{
+  "at": "2026-11-14T16:29:36.230335+00:00",
+  "results": [
+    {
+      "exit": 1,
+      "path": "src/trader/risk/__init__.py",
+      "stderr": "",
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\risk\\__init__.py:9:1\n   |\n 8 |   # One fixed defining origin for the operating STATE bridge. No instance grant.\n 9 | / from collections.abc import Callable\n10 | |\n11 | | import sys as _operating_sys\n12 | | from types import BuiltinFunctionType as _OperatingBuiltin\n13 | | from types import FunctionType as _OperatingFunction\n14 | | from types import ModuleType as _OperatingModule\n15 | | from typing import Any as _OperatingAny\n   | |_______________________________________^\nhelp: Organize imports\n   |\n8  | # One fixed defining origin for the operating STATE bridge. No instance grant.\n   - from collections.abc import Callable\n   -\n9  | import sys as _operating_sys\n10 + from collections.abc import Callable\n11 | from types import BuiltinFunctionType as _OperatingBuiltin\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/risk/engine.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 1,
+      "path": "src/trader/risk/paper_prepared.py",
+      "stderr": "",
+      "stdout": "too-many-statements: Too many statements (60 > 50)\n   --> src\\trader\\risk\\paper_prepared.py:463:5\n    |\n463 | def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completion owns the finite optional SYSTEM foreign-role witne\u2026\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^\n464 |     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]\n465 | ]:\n    |\n\nunused-unpacked-variable: Unpacked variable `store_module` is never used\n   --> src\\trader\\risk\\paper_prepared.py:843:5\n    |\n841 |     ):\n842 |         raise InvalidCommit(\"PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED\")\n843 |     store_module, store_home, store_declaration, original_roles = publication\n    |     ^^^^^^^^^^^^\n844 |     for fn, code, home, cells, values, defaults, keywords, items in original_roles:\n845 |         if (\n    |\nhelp: Prefix it with an underscore or any other dummy variable pattern\n\nunused-unpacked-variable: Unpacked variable `store_home` is never used\n   --> src\\trader\\risk\\paper_prepared.py:843:19\n    |\n841 |     ):\n842 |         raise InvalidCommit(\"PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED\")\n843 |     store_module, store_home, store_declaration, original_roles = publication\n    |                   ^^^^^^^^^^\n844 |     for fn, code, home, cells, values, defaults, keywords, items in original_roles:\n845 |         if (\n    |\nhelp: Prefix it with an underscore or any other dummy variable pattern\n\nunused-unpacked-variable: Unpacked variable `store_declaration` is never used\n   --> src\\trader\\risk\\paper_prepared.py:843:31\n    |\n841 |     ):\n842 |         raise InvalidCommit(\"PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED\")\n843 |     store_module, store_home, store_declaration, original_roles = publication\n    |                               ^^^^^^^^^^^^^^^^^\n844 |     for fn, code, home, cells, values, defaults, keywords, items in original_roles:\n845 |         if (\n    |\nhelp: Prefix it with an underscore or any other dummy variable pattern\n\nunused-variable: Local variable `native_len` is assigned to but never used\n   --> src\\trader\\risk\\paper_prepared.py:976:5\n    |\n974 |     ] = weakref.WeakKeyDictionary()\n975 |     collection_function, collection_role = _complete_engine_collection_selector()\n976 |     native_len, native_any, native_zip = len, any, zip\n    |     ^^^^^^^^^^\n977 |     constructor = _declare_native_paper_entry_engine\n978 |     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata\n    |\nhelp: Remove assignment to unused variable `native_len`\n\nunused-variable: Local variable `native_any` is assigned to but never used\n   --> src\\trader\\risk\\paper_prepared.py:976:17\n    |\n974 |     ] = weakref.WeakKeyDictionary()\n975 |     collection_function, collection_role = _complete_engine_collection_selector()\n976 |     native_len, native_any, native_zip = len, any, zip\n    |                 ^^^^^^^^^^\n977 |     constructor = _declare_native_paper_entry_engine\n978 |     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata\n    |\nhelp: Remove assignment to unused variable `native_any`\n\nunused-variable: Local variable `native_zip` is assigned to but never used\n   --> src\\trader\\risk\\paper_prepared.py:976:29\n    |\n974 |     ] = weakref.WeakKeyDictionary()\n975 |     collection_function, collection_role = _complete_engine_collection_selector()\n976 |     native_len, native_any, native_zip = len, any, zip\n    |                             ^^^^^^^^^^\n977 |     constructor = _declare_native_paper_entry_engine\n978 |     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata\n    |\nhelp: Remove assignment to unused variable `native_zip`\n\nFound 7 errors.\nNo fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/store/runtime.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/sys/service/paper_service.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 0,
+      "path": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 1,
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "stderr": "",
+      "stdout": "complex-structure: `_donate_before_source_lookup` is too complex (13 > 12)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:718:5\n    |\n718 | def _donate_before_source_lookup(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n719 |     changed: pytest.MonkeyPatch,\n720 |     target: str,\n    |\n\nFound 1 error.\n"
+    }
+  ],
+  "rows": {
+    "src/trader/risk/__init__.py": {
+      "after": "9793e599eee6b9d64bb71a4ccd961c16e60aeab0ffcd708f592a40acf221c0b3",
+      "ast_exact": true,
+      "before": "3c76f2301bc556402a9e2f56d7851c7e56ab610b7a4aeeec5efa0b6a145a1df9"
+    },
+    "src/trader/risk/engine.py": {
+      "after": "5010869f42f2dc084680d951dcd09e9fa985868479f2b4d30ad09ceea667c724",
+      "ast_exact": true,
+      "before": "5010869f42f2dc084680d951dcd09e9fa985868479f2b4d30ad09ceea667c724"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "after": "c693a3dab437e9b3fb34ec8267a3d3192bfa6fe1cd4ca855674c07909a815c98",
+      "ast_exact": true,
+      "before": "2b85a81c34c9afe942292d191eb151568834535aac3e07d10307066996085640"
+    },
+    "src/trader/store/runtime.py": {
+      "after": "14de28fba2d8fa23412f46953cf62ec16c4708d4e818d6aefb087cb8516c1d23",
+      "ast_exact": true,
+      "before": "14de28fba2d8fa23412f46953cf62ec16c4708d4e818d6aefb087cb8516c1d23"
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "after": "9b7afdcf93cfc0983345902acf289b83f50ea898b585a333fe55dcb233e03363",
+      "ast_exact": true,
+      "before": "9b7afdcf93cfc0983345902acf289b83f50ea898b585a333fe55dcb233e03363"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "after": "6ce4fc182eda96171892cd0eadaeba5ca660bc368cbc960e6d1a1f8037cd32d8",
+      "ast_exact": true,
+      "before": "6ce4fc182eda96171892cd0eadaeba5ca660bc368cbc960e6d1a1f8037cd32d8"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "after": "62033f2759c9c3f87d22594c12e68d4533566b8d2920dae46ead56aa4d18cff4",
+      "ast_exact": true,
+      "before": "62033f2759c9c3f87d22594c12e68d4533566b8d2920dae46ead56aa4d18cff4"
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "after": "c6eabdbb390c707e4c61376ff0cc02a2af1f1eb6a21e166514d5dbdf55cb4adf",
+      "ast_exact": true,
+      "before": "c6eabdbb390c707e4c61376ff0cc02a2af1f1eb6a21e166514d5dbdf55cb4adf"
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "after": "cb59b7d8885dcbf875f4ce7b279143e28de2f00cfa331635d27c28ffa621339f",
+      "ast_exact": true,
+      "before": "d22aae11c78b67fb8db23dd905fb3a89ddd85b5a847d5a5bf290421f410b3aaf"
+    }
+  }
+}

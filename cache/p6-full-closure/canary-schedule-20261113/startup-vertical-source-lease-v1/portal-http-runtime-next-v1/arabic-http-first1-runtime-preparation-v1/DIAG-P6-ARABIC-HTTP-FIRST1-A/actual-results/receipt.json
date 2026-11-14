@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-arabic-http-first1-runtime",
+ "label": "DIAG-P6-ARABIC-HTTP-FIRST1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-ARABIC-HTTP-FIRST1-A",
+  "--",
+  "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed"
+ ],
+ "before": {
+  "utc": "2026-11-14T16:34:39Z",
+  "head": "f3da1020605569d356fc69fa3f364276ef955098",
+  "tree": "c5c7acb7ac91917afcf34b56fe5ef0998e174d8e",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "c87839bb41174ec8e6f1fc09df5bca5afbb51356498be78b96116175084649b5"
+ },
+ "after": {
+  "utc": "2026-11-14T16:35:44Z",
+  "head": "f3da1020605569d356fc69fa3f364276ef955098",
+  "tree": "c5c7acb7ac91917afcf34b56fe5ef0998e174d8e",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "c87839bb41174ec8e6f1fc09df5bca5afbb51356498be78b96116175084649b5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+  "RED DIAG-P6-ARABIC-HTTP-FIRST1-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

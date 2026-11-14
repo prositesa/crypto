@@ -1,0 +1,26 @@
+needless-bool: Return the condition directly
+    --> scripts\linux_gate.py:5840:5
+     |
+5838 |   def _release_inputs_refused(inputs: Mapping[str, Any]) -> bool:
+5839 |       source_pins = inputs.get("root_control_source")
+5840 | /     if (
+5841 | |         type(inputs.get("source_files")) is not int
+5842 | |         or inputs["source_files"] <= 0
+5843 | |         or type(inputs.get("head")) is not str
+5844 | |         or re.fullmatch(r"[0-9a-f]{40}", inputs["head"]) is None
+5845 | |         or type(inputs.get("source_sha256")) is not str
+5846 | |         or re.fullmatch(r"[0-9a-f]{64}", inputs["source_sha256"]) is None
+5847 | |         or type(source_pins) is not dict
+5848 | |         or set(source_pins) != {"linux_gate.py", "linux_si9_root_control.py"}
+5849 | |         or any(
+5850 | |             type(pin) is not str or re.fullmatch(r"[0-9a-f]{64}", pin) is None
+5851 | |             for pin in source_pins.values()
+5852 | |         )
+5853 | |     ):
+5854 | |         return True
+5855 | |     return False
+     | |________________^
+help: Inline condition
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

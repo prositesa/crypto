@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-14T16:43:12.846699+00:00",
+  "status": "PRESERVED_MODEL_ONLY_CHECKPOINT_NOT_DELIVERED_ACTUAL82_OPEN",
+  "owner": "/root/recovery_source",
+  "claim_sha256": "6402bd080fabf84439bf3c4ce7dae764841a8148c954988dd46a441eb24d548c",
+  "rows": {
+    "tests/architecture/rules/hygiene.py": {
+      "before": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+      "after": "44a7612b9e074b071abf44434a82ca61ce727017e27e83a04b6d79c9e75c8ab2",
+      "before_bytes": 22499,
+      "after_bytes": 31978
+    },
+    "tests/unit/boundary/test_hygiene_rule.py": {
+      "before": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952",
+      "after": "c13df6a52491e0ae598db87da9510d6651096bda31224595d566ad06fef0eeb0",
+      "before_bytes": 13409,
+      "after_bytes": 19965
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "after": "c9337481369bc7b025407d50ca5d1ad501664cb132e57327bdf0cd9e85083889",
+      "before_bytes": 162530,
+      "after_bytes": 162796
+    }
+  },
+  "patch_sha256": "3fd43b41ce991b25eeb984576234078bd9fe1ffc4c4727a7906f812652c37507",
+  "static_R3_2_sha256": "d6abed8e817e9e57fef27bede98cc6509c993bd28d442f8e29bf0ec16828184c",
+  "actual82_ledger_sha256": "269d5f0f7cb68ce582518df8d82ac2cbca74f041e6b91c63c17bfa3d98de734e",
+  "old_unit_RAW_prefix_preserved": true,
+  "HYG2_3_4_original_tail_RAW_and_AST_unchanged": true,
+  "reserved_request_absent": true,
+  "new_literal_MODEL_cases": 19,
+  "no_scanner_product_import_execution": true,
+  "runtime": "UNRUN",
+  "remaining": "Continue same3 toward a genuine actual chain; PFS candidate-delete needs original primitive/import/callee and retained-alias overwrite/finalizer provenance, cannot reset unknown prefix. Missing target-version stdlib source is explicit data dependency; host3.14.6 is not target proof. Root notified."
+}

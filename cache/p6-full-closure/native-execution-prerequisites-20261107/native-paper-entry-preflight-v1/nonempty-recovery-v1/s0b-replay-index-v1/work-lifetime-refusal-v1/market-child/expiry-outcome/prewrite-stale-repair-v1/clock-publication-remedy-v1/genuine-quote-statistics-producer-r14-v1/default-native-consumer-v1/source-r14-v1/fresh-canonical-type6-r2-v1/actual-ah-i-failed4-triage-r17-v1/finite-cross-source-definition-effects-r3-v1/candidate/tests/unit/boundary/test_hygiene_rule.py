@@ -310,7 +310,10 @@ SOURCE_EFFECT_PAIRS = (
     ),
     (
         "own nested function display sealing",
-        "def make(fn):\n    def check():\n        return fn.__code__\n    check.__name__ = 'check'\n    return check\n",
+        (
+            "def make(fn):\n    def check():\n        return fn.__code__\n"
+            "    check.__name__ = 'check'\n    return check\n"
+        ),
         "from dependency import make\ndef original(): pass\ncheck = make(original)\ncheck()\n",
         False,
     ),
@@ -335,7 +338,10 @@ SOURCE_EFFECT_PAIRS = (
     (
         "runtime callback",
         "def inspect(fn):\n    return fn()\n",
-        "from dependency import inspect\ndef original():\n    return open('forbidden')\ninspect(original)\n",
+        (
+            "from dependency import inspect\ndef original():\n"
+            "    return open('forbidden')\ninspect(original)\n"
+        ),
         True,
     ),
     (
@@ -376,13 +382,19 @@ SOURCE_EFFECT_PAIRS = (
     ),
     (
         "eager metaclass",
-        "def inspect(fn):\n    class Local(metaclass=open('forbidden')): pass\n    return fn.__code__\n",
+        (
+            "def inspect(fn):\n    class Local(metaclass=open('forbidden')): pass\n"
+            "    return fn.__code__\n"
+        ),
         "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
         True,
     ),
     (
         "eager condition callback",
-        "def inspect(fn):\n    if open('forbidden'):\n        return fn.__code__\n    return fn.__code__\n",
+        (
+            "def inspect(fn):\n    if open('forbidden'):\n        return fn.__code__\n"
+            "    return fn.__code__\n"
+        ),
         "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
         True,
     ),
@@ -395,7 +407,10 @@ SOURCE_EFFECT_PAIRS = (
     (
         "caller alias rebound",
         "def inspect(fn):\n    return fn.__code__\n",
-        "from dependency import inspect\ndef original(): pass\ninspect = unknown\ninspect(original)\n",
+        (
+            "from dependency import inspect\ndef original(): pass\n"
+            "inspect = unknown\ninspect(original)\n"
+        ),
         True,
     ),
 )
@@ -417,7 +432,7 @@ def test_explicit_source_body_effects_are_proved_before_imported_call(
     assert ("HYG-1" in rules_of(actual)) is violates
 
 
-def test_reached_original_source_mutation_invalidates_proof_but_deferred_body_does_not() -> None:
+def test_reached_original_source_mutation_invalidates_proof_then_restores() -> None:
     source = "from dependency import inspect\ndef original(): pass\ninspect(original)\n"
     healthy = "def inspect(fn):\n    return fn.__code__\n"
     hostile = "def inspect(fn):\n    open('forbidden')\n    return fn.__code__\n"
@@ -433,7 +448,9 @@ def test_source_graph_cycle_and_stale_root_cannot_supply_original_callee() -> No
     actual = ast.parse(source)
     cyclic = {
         "subject.py": actual,
-        "dependency.py": ast.parse("from subject import original\ndef inspect(fn): return fn.__code__\n"),
+        "dependency.py": ast.parse(
+            "from subject import original\ndef inspect(fn): return fn.__code__\n"
+        ),
     }
     stale = {
         "subject.py": ast.parse("def original(): pass\n"),
@@ -444,7 +461,10 @@ def test_source_graph_cycle_and_stale_root_cannot_supply_original_callee() -> No
 
 
 def test_source_effect_proof_does_not_waive_mutable_global_or_global_statement() -> None:
-    source = "from dependency import inspect\ndef original(): pass\ninspect(original)\nCACHE = {}\ndef mutate():\n    global CACHE\n    CACHE = {}\n"
+    source = (
+        "from dependency import inspect\ndef original(): pass\ninspect(original)\n"
+        "CACHE = {}\ndef mutate():\n    global CACHE\n    CACHE = {}\n"
+    )
     actual = ast.parse(source)
     sources = {
         "subject.py": actual,

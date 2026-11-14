@@ -1,0 +1,83 @@
+too-many-statements: Too many statements (60 > 50)
+   --> src\trader\risk\paper_prepared.py:463:5
+    |
+463 | def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completion owns the finite optional SYSTEM foreign-role witne…
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+464 |     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]
+465 | ]:
+    |
+
+unused-unpacked-variable: Unpacked variable `store_module` is never used
+   --> src\trader\risk\paper_prepared.py:843:5
+    |
+841 |     ):
+842 |         raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+843 |     store_module, store_home, store_declaration, original_roles = publication
+    |     ^^^^^^^^^^^^
+844 |     for fn, code, home, cells, values, defaults, keywords, items in original_roles:
+845 |         if (
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `store_home` is never used
+   --> src\trader\risk\paper_prepared.py:843:19
+    |
+841 |     ):
+842 |         raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+843 |     store_module, store_home, store_declaration, original_roles = publication
+    |                   ^^^^^^^^^^
+844 |     for fn, code, home, cells, values, defaults, keywords, items in original_roles:
+845 |         if (
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `store_declaration` is never used
+   --> src\trader\risk\paper_prepared.py:843:31
+    |
+841 |     ):
+842 |         raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+843 |     store_module, store_home, store_declaration, original_roles = publication
+    |                               ^^^^^^^^^^^^^^^^^
+844 |     for fn, code, home, cells, values, defaults, keywords, items in original_roles:
+845 |         if (
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-variable: Local variable `native_len` is assigned to but never used
+   --> src\trader\risk\paper_prepared.py:976:5
+    |
+974 |     ] = weakref.WeakKeyDictionary()
+975 |     collection_function, collection_role = _complete_engine_collection_selector()
+976 |     native_len, native_any, native_zip = len, any, zip
+    |     ^^^^^^^^^^
+977 |     constructor = _declare_native_paper_entry_engine
+978 |     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata
+    |
+help: Remove assignment to unused variable `native_len`
+
+unused-variable: Local variable `native_any` is assigned to but never used
+   --> src\trader\risk\paper_prepared.py:976:17
+    |
+974 |     ] = weakref.WeakKeyDictionary()
+975 |     collection_function, collection_role = _complete_engine_collection_selector()
+976 |     native_len, native_any, native_zip = len, any, zip
+    |                 ^^^^^^^^^^
+977 |     constructor = _declare_native_paper_entry_engine
+978 |     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata
+    |
+help: Remove assignment to unused variable `native_any`
+
+unused-variable: Local variable `native_zip` is assigned to but never used
+   --> src\trader\risk\paper_prepared.py:976:29
+    |
+974 |     ] = weakref.WeakKeyDictionary()
+975 |     collection_function, collection_role = _complete_engine_collection_selector()
+976 |     native_len, native_any, native_zip = len, any, zip
+    |                             ^^^^^^^^^^
+977 |     constructor = _declare_native_paper_entry_engine
+978 |     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata
+    |
+help: Remove assignment to unused variable `native_zip`
+
+Found 7 errors.
+No fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

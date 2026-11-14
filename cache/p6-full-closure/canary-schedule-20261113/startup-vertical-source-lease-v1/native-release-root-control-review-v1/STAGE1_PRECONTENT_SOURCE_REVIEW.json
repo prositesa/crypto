@@ -1,0 +1,200 @@
+{
+  "format": "p6.native201.stage1.precontent.independent-source-review.v1",
+  "at_utc": "2026-11-14T16:44:29.929016+00:00",
+  "reviewer": "/root/p6_disable_role_review, independent nonauthor of Native201 SOURCE3 Stage1",
+  "disposition": "OPEN2_SOURCE_ONLY; Stage1 is not independently cleared",
+  "scope": {
+    "frozen_head": "e8829340c534ccafbe317faf34e0bff22377627f",
+    "checkpoint": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-root-control-source3-author-v1\\checkpoint-002-public-metadata-source2\\CHECKPOINT.json",
+    "checkpoint_sha256": "ce08a33be346b6217ccdcecd06ce48816f5caed356f9e1a41ae6a4c17ef78cc0",
+    "source3": {
+      "scripts/linux_gate.py": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob_oid": "9bb847ecffc2ef5745ab010a9dfc75d2ae1e9ffe",
+        "sha256": "a51d523698d0bb6d4fa50c19181051cf69a82dda4538d5327ba685bf06de6886",
+        "bytes": 253716
+      },
+      "scripts/linux_si9_root_control.py": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob_oid": "85f1dd6326fb8e33d52fb6c69fc12a062ecc4282",
+        "sha256": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464",
+        "bytes": 72538
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob_oid": "636298f206f1ba5d162576af87deca03eecadd22",
+        "sha256": "af5a61007061bde909db7834d2b4deb4a57c6472b6ae09e89feb66b76f4cff31",
+        "bytes": 127851
+      }
+    },
+    "before_source3": {
+      "scripts/linux_gate.py": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "scripts/linux_si9_root_control.py": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464",
+      "tests/unit/scaffold/test_linux_gate_router.py": "f1e804997881e857709aa8151a4aadb768903a738c57fa2f6eac9b3c279c9811"
+    },
+    "git_tree_metadata_records": 2546,
+    "protected_name_present_in_tree_metadata": false,
+    "metadata_qualified_before_public_source_content": true,
+    "stage2_live_sources": "NOT_READ_OR_REVIEWED",
+    "claim_sha256": "cf4aab1912c6d3a3f881b1600d579415db024bb4276a6b7d2bd19ee1fccb5071",
+    "grant_sha256_reference_only": "e18825b6197104910ec7eefdbeb6f299fcf4fc0a2e9acc74d3ac4983e1a56487",
+    "pack_scope_sha256": "93aca4304ff2631afa9aa23c4b1f73e7666b16a891a793687f7aca558aad4b81"
+  },
+  "independent_byte_ast_qualification": {
+    "whole_gate_inverse_exact": true,
+    "inverse_scope": "Remove exactly one contiguous new metadata/public-pack block and replace only the two claimed original function bodies with their before copies; whole original file is byte-exact",
+    "changed_original_gate_functions": [
+      "_role_fresh_artifacts",
+      "_router_role_run"
+    ],
+    "other_old_top_level_gate_definitions_held": 207,
+    "original_gate_definition_AST_held_except_claimed_two": true,
+    "root_control_whole_byte_held": true,
+    "original_scaffold_exact_byte_prefix_and_named_definition_AST_held": 134,
+    "new_scaffold_functions": 8,
+    "new_scaffold_literal_cases": 19,
+    "reserved_request_absent": true,
+    "selectors": [
+      {
+        "name": "test_public_metadata_excludes_denied_oid_alias_before_any_content",
+        "line": 2725,
+        "literal_cases": 2
+      },
+      {
+        "name": "test_public_metadata_known_denied_oid_without_private_leaf_is_excluded",
+        "line": 2739,
+        "literal_cases": 1
+      },
+      {
+        "name": "test_public_metadata_malformed_records_refuse_without_blob_or_path_reads",
+        "line": 2763,
+        "literal_cases": 10
+      },
+      {
+        "name": "test_public_metadata_host_or_prefix_collisions_refuse",
+        "line": 2769,
+        "literal_cases": 2
+      },
+      {
+        "name": "test_old_full_archive_guard_refuses_denied_metadata_before_any_content",
+        "line": 2801,
+        "literal_cases": 1
+      },
+      {
+        "name": "test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata",
+        "line": 2820,
+        "literal_cases": 1
+      },
+      {
+        "name": "test_public_loader_refuses_oid_mismatch_and_metadata_drift",
+        "line": 2836,
+        "literal_cases": 1
+      },
+      {
+        "name": "test_release_public_pack_reuses_original_writer_with_exact_public_members",
+        "line": 2857,
+        "literal_cases": 1
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "NATIVE201_STAGE1_PRECONTENT01",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "title": "Old role route discards the metadata seal and consumes mutable working-tree content",
+      "source_lines": {
+        "scripts/linux_gate.py": [
+          [
+            5049,
+            5055
+          ],
+          [
+            4757,
+            4777
+          ],
+          [
+            4807,
+            4828
+          ],
+          [
+            5095,
+            5100
+          ]
+        ]
+      },
+      "evidence": "Entry calls _public_source_metadata(all_public=True) but retains no returned seal. After staging creation and a remote check_target, write_pack receives ROOT, a fresh snapshot_files(ROOT), and venv_key(ROOT). snapshot_files enumerates the current index/untracked set independently. write_pack checks only the current literal name and lstat/read_bytes of the physical leaf; it does not consult the sealed OID policy. Its lstat also does not bind ancestor identity. The final source guard again reads physical ROOT leaves before checking metadata equality.",
+      "causal_source_trace": "A tree/index can be entirely admitted at the first guard. If the index/HEAD or an already-public working-tree leaf/ancestor changes before the later content reads, the original immutable admission no longer governs those bytes. A public-name alias introduced after that guard reaches read_bytes before the later _role_fresh_artifacts all-public guard can refuse it. This is a source-proven sequencing/identity gap, not an observed private read or runtime exploit.",
+      "required_bounded_repair": "Retain and use one qualified immutable metadata/OID seal for the old all-public source pack as well as the new public-only pack. Feed unchanged write_pack/venv_key only a fresh owned snapshot containing verified admitted immutable OID bytes, with finite identity checks before use and before upload/start. Remove physical ROOT-content rereads from retirement/source qualification. Preserve old all-public v2 archive/inventory meanings; fail closed on any source/index drift, without reading newly admitted aliases or denied blobs.",
+      "causal_control_debt": "Healthy admitted all-public baseline; artificial mutation at the actual old-route gap after entry guard (including HEAD/index/public alias and working-tree change) with blob/path-read sentinels; require no denied or physical ROOT-source dispatch and no remote staging/start on refusal. Exercise direct _role_fresh_artifacts refusal separately before archive. Do not create/read a real protected file/blob."
+    },
+    {
+      "id": "NATIVE201_STAGE1_PRECONTENT02",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "title": "Known denied OID policy is implemented only as an unused helper argument",
+      "source_lines": {
+        "scripts/linux_gate.py": [
+          [
+            3171,
+            3196
+          ],
+          [
+            3199,
+            3219
+          ],
+          [
+            3222,
+            3237
+          ]
+        ],
+        "tests/unit/scaffold/test_linux_gate_router.py": [
+          [
+            2739,
+            2745
+          ]
+        ]
+      },
+      "evidence": "_public_metadata_filter supports denied_oids, but the only production call is line3214 _public_metadata_filter(rows, ignored), so every actual metadata capture uses the empty default. No actual metadata/public-pack caller supplies or retains a trusted already-known denied-OID set. The known-denied-without-private-leaf test calls only the low-level filter and cannot qualify actual source capture.",
+      "causal_source_trace": "With an otherwise public complete inventory whose row OID is already known forbidden but whose denied literal name is absent from that inventory, actual _public_source_metadata produces no refused-name-derived OID and admits that row. _public_source_bytes then calls cat-file blob for that row. The final metadata recheck repeats the same empty-policy capture. This contradicts the granted93aca two_pass_filter contract for trusted already-known denied OIDs; it does not claim discovery of unknown historical secrets or that current frozen source contains such an alias.",
+      "required_bounded_repair": "Bind the finite trusted opaque already-denied metadata policy into the actual _public_source_metadata/public-loader/old all-public admission path and retain the same policy through final recapture. Obtain policy only from already-authorized metadata/source pins, never from opening/stat/hash/reading a protected blob and never from an untrusted caller override. Preserve current two-pass refused-name alias exclusion.",
+      "causal_control_debt": "Use artificial known opaque deniedOID with no private-name row through actual _public_source_metadata then loader, not only filter. Assert zero cat-file/path/stat dispatch for the deniedOID, exclusion on filtered new route, early refusal on old all-public route, healthy allowedOID load and identical retained policy on final recapture."
+    }
+  ],
+  "qualified_positive_source_observations": [
+    "Strict complete NUL metadata parses names/modes/type/OID and index stage0; refuses truncated/empty records, non-ASCII/control/traversal/backslash/option-like/host device aliases, duplicate case aliases, file-directory prefix collisions, symlinks and gitlinks before content.",
+    "Current refused-name and ignored-name OIDs are accumulated in a complete pass before selecting any public row. An alias before its denied row is therefore excluded independent of input order.",
+    "Tree rows equal parsed full index rows; untracked nonignored names and HEAD drift at capture refuse. The new immutable public loader uses literal validated40hexOID cat-file commands, checks content size and actual Git blob digest, and repeats complete metadata capture after loading.",
+    "The new public pack helper materializes only admitted verified bytes in a fresh temporary public snapshot, calls the unchanged original pack writer and venv key there, and compares exact parsed pack bytes/count/zero skipped/refused with captured source. It has no production caller in Stage1; Stage2 dispatch is not reviewed.",
+    "Direct _role_fresh_artifacts retains original packet grammar before the newly added all-public guard, and archive uses sealed.head rather than a later symbolic HEAD. For unchanged admitted all-public input, original v2 archive/full-inventory/count/hash computation and subsequent validation bodies are byte-held.",
+    "All old Root control bytes, all134 old scaffold named definitions and byte prefix, and all207 other old top-level gate definitions are held. No Root authority, product UID/deadline/schema/LIVE policy is changed by this Stage1 delta."
+  ],
+  "existing_owner_evidence_reused_not_rerun": {
+    "source_proof_sha256": "62787986e296fb952d287de12a30cb2d1359d5a640d5c1536354634554fbd6d8",
+    "configured_static_result_sha256": "acea4186b3521addd20194c636e3185664b839a2d01a280146d18333d6902eb0",
+    "configured_static": "Original Ruff/check, Ruff/format --check and strict Mypy3 recorded exit0 on exact frozen source3; not rerun by reviewer",
+    "artificial_data_result_sha256": "6bfc8dc0d7a3f63df3ded5e550ebef2396437903c70d1d8c326ff8a2f138e6cb",
+    "artificial_data20": "Owner extracted selected original functions into a stdlib-only namespace and exercised20 bounded artificial metadata/loader controls, no project/test import or real Git archive/blob; source hash matches frozen gate. This is separate from the8 appended pytest functions19 literal cases, all UNRUN on Stage1.",
+    "coverage_limits": "Existing DATA lacks the old postguard content race and actual known-deny-policy integration. Test source contains genuine calls to original gate helpers and original pack/parser, but direct-fresh prearchive and full original all-public v2 compatibility runtime remain unexecuted."
+  },
+  "review_preparation_refusals_preserved": [
+    "Attempted discovery of checkpoint-000-before-source3/CHECKPOINT.json found it absent; listed existing before directories and read only the exact three before copies thereafter. No source edit or readiness claim followed the failed read.",
+    "One numbered excerpt overran the final test line2887 and ended with IndexError after returning existing lines; bounded to parsed AST spans thereafter.",
+    "Initial literal census used ast.literal_eval on byte-concatenation payload expressions and refused a BinOp. Corrected census counts literal list/tuple AST entries without evaluating any payload/function. All8fn19cases and reserved names then qualified."
+  ],
+  "limits": [
+    "Pure source/AST/byte/metadata review of fixed e882 Stage1 only; no new product or test imports, no calling project/scanner/predicate/test functions, no test collection/pytest/static rerun/real archive/cat-file operation.",
+    "No physical protected-name path was constructed, opened, statted, hashed, copied or materialized; no protected Git blob content queried. Only complete Git metadata names/modes/types/opaque OIDs and the three independently qualified public CP files were consumed.",
+    "No live Stage2 uncommitted source read; Stage2, actual Root/UID/process/cleanup/build/native runtime, source3 completion, currentPG/whole gates/default installation/verified merge/release/router deployment and full Phase6 remain OPEN.",
+    "This output does not authorize source edits or new scope and does not block continued already-claimed independent Stage2 source work; both findings must be closed in the integrated Root batch before readiness/merge."
+  ],
+  "source3_after_review": {
+    "scripts/linux_gate.py": "a51d523698d0bb6d4fa50c19181051cf69a82dda4538d5327ba685bf06de6886",
+    "scripts/linux_si9_root_control.py": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464",
+    "tests/unit/scaffold/test_linux_gate_router.py": "af5a61007061bde909db7834d2b4deb4a57c6472b6ae09e89feb66b76f4cff31"
+  },
+  "reviewer_mutations": "ONLY this requested ignored JSON review artifact; no code/Git/HANDOFF/main/runtime mutation"
+}

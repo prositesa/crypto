@@ -1,0 +1,38 @@
+[
+  {
+    "after": "ecffe9d757cfff73b64573c8a7f66b17fc53983356bf2fb5c6ac62a9df1870a0",
+    "before": "163f30a00286c15560d9cfaceeef1ad523810456140a5c8a522d7511d846b008",
+    "exit": 0,
+    "format_ast_exact": true,
+    "path": "src/trader/risk/__init__.py",
+    "stderr": "",
+    "stdout": "All checks passed!\n"
+  },
+  {
+    "after": "d0382af5a1bfa82e4a85de5cce50f102fc4b3a80597a9282bb94779235207799",
+    "before": "18ecc00ce51b1a61c09e2d7b4f6028a48ea5bf5efdfbbea5536e33f6d7d3600a",
+    "exit": 1,
+    "format_ast_exact": true,
+    "path": "src/trader/risk/paper_prepared.py",
+    "stderr": "",
+    "stdout": "too-many-statements: Too many statements (52 > 50)\n   --> src\\trader\\risk\\paper_prepared.py:468:5\n    |\n468 | def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completion owns the finite optional SYSTEM foreign-role witne\u2026\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^\n469 |     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]\n470 | ]:\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "after": "102dd3262176e9a1d8aeba2f05b5b198032fa50506e6e02d0348f7caba77c2d9",
+    "before": "6424a81e8d2986445b071a7cba3ff531ef1b173d8f4e999f970c4695d8b7bc47",
+    "exit": 0,
+    "format_ast_exact": true,
+    "path": "src/trader/sys/service/paper_runtime.py",
+    "stderr": "",
+    "stdout": "All checks passed!\n"
+  },
+  {
+    "after": "3ae1e912398465ac3ec5cff4b3493544f98348d93eb07dc63fa0482db9746027",
+    "before": "3ae1e912398465ac3ec5cff4b3493544f98348d93eb07dc63fa0482db9746027",
+    "exit": 0,
+    "format_ast_exact": true,
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "stderr": "",
+    "stdout": "All checks passed!\n"
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "format": "p6.native-source3.builder-api-readonly-audit.v1",
+  "at": "2026-11-14T17:08:48.579514+00:00",
+  "scope": "Bounded frozen static005 _release_native_build/_release_modules/_release_qualify original API use and local artifact-size validation only. Not integrated review, source acceptance, runtime acceptance or phase closure.",
+  "frozen3": {
+    "scripts/linux_gate.py": "cc3f356b021e995e8022f67d35a23e42fc5839261b9420dbe2c2c3e475d5755a",
+    "scripts/linux_si9_root_control.py": "b7d45e86aae527ca6e02033ac983e3cb58835385857254eaae5f5fa28b7f09ba",
+    "tests/unit/scaffold/test_linux_gate_router.py": "ba41dca0cbaffd87b6eb4c85195c78486d39bb952fad596e6f2df83c589f7006"
+  },
+  "original_public_named_inputs": {
+    "scripts/deploy/build_bundle.py": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "status": "OPEN2_SOURCE_INPUT_AND_RESOURCE_BOUND_CONTROLS",
+  "findings": [
+    {
+      "id": "BUILDER-API-01",
+      "scope": "Root independent backend/current-dev-lock binding",
+      "candidate_lines": "scripts/linux_si9_root_control.py _release_native_build2026..2029 versus _release_qualify2311..2322",
+      "observed_source": "Child parses actual requirements-dev.lock and checks setuptools84.0.0 plus exact51a52592 hash; Root qualification checks pyproject backend pin plus backend artifact hash/wheel identity but never repeats current requirements-dev.lock row/version/hash binding.",
+      "impact": "The explicitly untrusted UID1000 producer enforces a prerequisite that Root independent qualification does not itself recheck. Frozen current dev lock33182 matches; no actual runtime failure or foreign package acceptance was observed.",
+      "minimal_repair": "One closed source/backend helper validating original parse_lock(current requirements-dev.lock), exact named row/version/hash and pyproject backend pin, invoked independently by both native child and Root qualifier; changed/missing row DATA controls.",
+      "parent_notice": "Parent author acknowledged and plans shared closed guard; no corrected frozen delta inspected."
+    },
+    {
+      "id": "BUILDER-API-02",
+      "scope": "Aggregate artifact bound must precede materialization",
+      "candidate_lines": "scripts/linux_si9_root_control.py _release_copy_artifacts2274..2288",
+      "observed_source": "Up to256 entries are read per each of three subdirectories using128MiB per-member bound, plus bundle512MiB; all bytes are stored before aggregate256MiB check.",
+      "impact": "An oversized/untrusted stage may make Root allocate many GiB before refusing, despite a declared256MiB aggregate budget and6GiB target container. No actual large input or runtime executed.",
+      "minimal_repair": "Track remaining aggregate and total file count; pass min(original per-leaf bound, remaining) into the native reader so fstat size refusal occurs before pread/copy. Keep original and aggregate limits unchanged; add artificial size-metadata/sentinel DATA controls.",
+      "parent_notice": "Sent promptly; no source edit by auditor."
+    }
+  ],
+  "confirmed_api_contracts": [
+    "snapshot_of(files, commit, dirty=False) and all strict SourceIdentity/Target dataclasses consistently share the SAME captured verifier module through bundle/context dependency closure.",
+    "offline_project_wheel(snapshot,target,output,epoch) uses native CP314/Linux/no ABI flags and exact installed setuptools pin; wrapper adds actual aarch64 guard. Original builder300s remains subject to separately owned original180s controller; no budget increase inferred.",
+    "qualify_project(snapshot,name,bytes,target) binds project metadata, entry points, requirements and every source package byte; Root repeats this before pack_bundle.",
+    "pack_bundle(spec,snapshot,projecttuple,requirements.lock,wheels) requires exact source lock, validates full native wheel closure via original validate_bundle and independently repacks bytes; supplied [0,0] schema ranges are candidate declarations only.",
+    "context_files(source, SafeBoxwheels, sameverifier.Target, source_head=head) is called with exact signature. Actual runtime/dev/SafeBox locks agree on cffi2.1.1, cryptography50.0.2, pycparser3.0, websockets17.2; original context validator enforces exact four/hash/version/target.",
+    "setuptools84.0.0 matches actual current pyproject backend and requirements-dev.lock row/hash51a52592; no alternate dependency or producer was invented."
+  ],
+  "bounded_capacity_note": "Current copy aggregate256MiB counts bundle plus its component wheels/project again. It is a stricter finite component cap; do not describe it as acceptance of every original valid512MiB bundle. No cap relaxation is proposed.",
+  "known_excluded_finding": "Frozen /data/s absolute-path ancestry issue was already raised by parent; not independently duplicated or credited. Parent reports later live /scratch authorization; this audit did not inspect live delta.",
+  "no_operations": {
+    "source_Git_HANDOFF_edits": true,
+    "project_test_imports_or_execution": true,
+    "pytest_Docker_build_network_native_Root_runtime": true,
+    "protected_name_blob_stat_read_archive_hash": true
+  },
+  "all_runtime": "UNRUN",
+  "only_output": "NATIVE_BUILDER_API_READONLY_AUDIT.json in explicitly permitted frozen E folder"
+}

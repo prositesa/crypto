@@ -1,0 +1,156 @@
+{
+  "at": "2026-11-14T16:55:20.015888+00:00",
+  "status": "PASS_ORIGINAL_PURE_CAPTURE_GRAPH_ONLY",
+  "source2": {
+    "src/trader_dash/app.py": "5e0cd36332ffd7d2e51ee1ff8e2e639792bd8cc36d42f14d84f56d0879af4447",
+    "tests/architecture/test_tripwires.py": "23d02d386bcdb27a892e6a3e8e9215d36ddeb4bc9026157ebeac15b7560a0146"
+  },
+  "results": [
+    {
+      "kind": "positive-original+normalized",
+      "status": "PASS",
+      "capsules": 22,
+      "local_capsules": 15,
+      "graph": {
+        "_RUNTIME_REFUSED": [
+          "AdmissionRefusedError",
+          "_Owned",
+          "_SAFE_REFUSAL",
+          "AdmissionReason",
+          "PortalHTTPHeldError",
+          "_retain",
+          "_SAFE_RESPONSE",
+          "cast"
+        ],
+        "_RUNTIME_HEALTH_REFUSED": [
+          "_HEALTH_RESPONSE",
+          "PortalHTTPHeldError",
+          "cast"
+        ],
+        "_HTTP_HEALTH_REFUSED": [
+          "_HEALTH_RESPONSE",
+          "PortalHTTPHeldError",
+          "cast"
+        ],
+        "_HTTP_STATIC_REFUSED": [
+          "_SAFE_RESPONSE",
+          "PortalHTTPHeldError",
+          "cast"
+        ],
+        "_HTTP_REQUEST_REFUSED": [
+          "_STATIC_ROUTES",
+          "cast",
+          "_HTTP_STATIC_REFUSED",
+          "_HTTP_PUBLIC_REFUSED"
+        ],
+        "_HTTP_REQUEST_FAILED": [
+          "_STATIC_ROUTES",
+          "cast",
+          "_HTTP_PUBLIC_FAILED",
+          "_SAFE_REFUSAL",
+          "AdmissionReason",
+          "AdmissionRefusedError",
+          "PortalHTTPHeldError",
+          "_HTTP_STATIC_REFUSED"
+        ],
+        "_HTTP_PUBLIC_REFUSED": [
+          "_UNAVAILABLE",
+          "cast",
+          "_HTTP_HEALTH_REFUSED",
+          "_error"
+        ],
+        "_HTTP_PUBLIC_FAILED": [
+          "cast",
+          "_HTTP_HEALTH_REFUSED"
+        ],
+        "_HTTP_ADMIT": [
+          "_Input",
+          "policy",
+          "_STATIC_ROUTES",
+          "_HTTP_STATIC_METADATA",
+          "PAIR_PATH",
+          "_security_operation",
+          "_disable_route",
+          "WriteMethod",
+          "AdmissionReason"
+        ],
+        "_HTTP_BEGIN_CLOSE": [],
+        "_HTTP_STATIC_CHECK": [
+          "_STATIC_SOURCE",
+          "_sources",
+          "PortalHTTPHeldError",
+          "_asset_sources",
+          "_held",
+          "_ASSET_CHECK"
+        ],
+        "_HTTP_STATIC_METADATA": [
+          "_STATIC_ROUTES",
+          "policy"
+        ],
+        "_HTTP_STATIC_SELECT": [
+          "_HTTP_STATIC_CHECK",
+          "_HTTP_STATIC_METADATA",
+          "_ASSET_SELECT",
+          "_held",
+          "PortalAsset",
+          "cast"
+        ],
+        "_HTTP_STATIC_REQUEST": [
+          "_HTTP_STATIC_CHECK",
+          "_HTTP_STATIC_METADATA",
+          "_body",
+          "_HTTP_STATIC_SELECT",
+          "_Reply"
+        ],
+        "_HTTP_STATIC_SEND": [
+          "_HTTP_STATIC_SELECT",
+          "_held",
+          "_STATIC_OK",
+          "policy",
+          "asyncio",
+          "_BODY_TIMEOUT_S",
+          "_HTTP_STATIC_CHECK",
+          "_HTTP_STATIC_METADATA",
+          "cast"
+        ]
+      }
+    },
+    {
+      "kind": "original-causal-forward-mutant",
+      "consumer": "_HTTP_REQUEST_REFUSED",
+      "dependency": "_HTTP_PUBLIC_REFUSED",
+      "same22capsulecatalog": true,
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-forward-mutant",
+      "consumer": "_HTTP_REQUEST_FAILED",
+      "dependency": "_HTTP_PUBLIC_FAILED",
+      "same22capsulecatalog": true,
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-forward-mutant",
+      "consumer": "_HTTP_ADMIT",
+      "dependency": "_HTTP_STATIC_METADATA",
+      "same22capsulecatalog": true,
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-forward-mutant",
+      "consumer": "_HTTP_STATIC_CHECK",
+      "dependency": "_ASSET_CHECK",
+      "same22capsulecatalog": true,
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-forward-mutant",
+      "consumer": "_HTTP_STATIC_SELECT",
+      "dependency": "_ASSET_SELECT",
+      "same22capsulecatalog": true,
+      "status": "REFUSED"
+    }
+  ],
+  "prior_five_forward_diagnosis": "Unchanged original130c/Root2869 reused with exactSHA; no duplicate product run",
+  "limits": "Only original selected AST definitions/catalog and original mutation branch executed in stdlib namespace; whole product source compiled toCodeType but never exec/import. Scanner/grants/pytest not run; newARCH6 UNRUN, failed1 priorRED/remaining102UNRUN."
+}

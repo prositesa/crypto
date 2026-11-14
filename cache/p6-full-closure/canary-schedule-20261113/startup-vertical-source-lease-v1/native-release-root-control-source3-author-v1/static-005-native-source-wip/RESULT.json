@@ -1,0 +1,24 @@
+{
+  "source3": {
+    "scripts/linux_gate.py": "cc3f356b021e995e8022f67d35a23e42fc5839261b9420dbe2c2c3e475d5755a",
+    "scripts/linux_si9_root_control.py": "b7d45e86aae527ca6e02033ac983e3cb58835385857254eaae5f5fa28b7f09ba",
+    "tests/unit/scaffold/test_linux_gate_router.py": "ba41dca0cbaffd87b6eb4c85195c78486d39bb952fad596e6f2df83c589f7006"
+  },
+  "literal_param_names": "PASS no request",
+  "checks": [
+    {
+      "check": "ruff",
+      "exit": 1
+    },
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 1
+    }
+  ],
+  "status": "SOURCE_WIP_NOT_READY_ANCESTRY_RECIPE_OPEN",
+  "runtime": "UNRUN"
+}

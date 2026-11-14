@@ -1,0 +1,70 @@
+{
+  "at": "2026-11-14T16:24:44.449788+00:00",
+  "status": "BEFORE_SOURCE_EDIT_FIXED_NONROOT_RECIPE_RELEASED",
+  "authority": "Root messages carry P5 SOURCE-ONLY addendum; parent retains exact request/responses; same e188/cf4a exact3",
+  "beforehead": "e8829340c534ccafbe317faf34e0bff22377627f",
+  "exact3": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "backend": {
+    "requirement": "setuptools==84.0.0",
+    "sha256": "51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670"
+  },
+  "fixed_names": {
+    "existing_parent": "/data/s",
+    "new_root_parent": "release-native-observe-hold-<original protected run nonce32>",
+    "uid1000_child": "spot",
+    "runtime_wheels": "spot/runtime-wheels",
+    "backend_wheels": "spot/backend-wheels",
+    "tool_venv": "spot/tool",
+    "output": "spot/project-wheel",
+    "public_source_copy": "read-only PUBLIC pack fixed inherited FD6 only"
+  },
+  "ancestry": "Open /, data, s NOFOLLOW native directories and pin full ancestry through mkdir/copy/cleanup. mkdir and all stage actions FD-relative to held same directories; before+after named/FD equality. No adopt/delete global /data/s, no lstat-then-path authorization. Missing or renamed/symlink ancestor => failclosed, zero foreign touch. Equivalent original make_private primitive preserves rootparent0755/spot1000:1000 mode0700; original helper/global parts held.",
+  "fixed_build_entry": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-B",
+    "/proc/self/fd/5",
+    "--release-native-build"
+  ],
+  "fds": {
+    "5": "read-only actual current protected Root-owned source script; hash/size/regular/singlelink/nativeidentity pinned beforedrop and exec",
+    "6": "read-only exact authenticated PUBLIC snapshot pack only, no secret or Root descriptor access",
+    "3": "original controller timer CLOSED in child BEFORE UIDdrop; child cannot renew it",
+    "others": "close Root directory/lock/native descriptors before drop; only fixed public source/pack and public report IO survive; close independently"
+  },
+  "native_child_custody": "actual fork/pidfd/proc birth held, groups empty UID/GID1000, caps0/NNP1; original Root owner/timer retirement; no caller descriptor/path/UID/command API",
+  "downloads": [
+    "fixed pip --isolated download --require-hashes --only-binary=:all: --no-deps from admitted requirements.lock into runtime-wheels",
+    "fixed setuptools84.0.0 ONLY exact dev-lock hash into backend-wheels; no wholedevinstall",
+    "fixed nonRoot toolvenv install exact backend from backend-wheels with requirehashes/noindex"
+  ],
+  "original_apis": [
+    "build_bundle.snapshot_of",
+    "offline_project_wheel",
+    "qualify_project",
+    "pack_bundle",
+    "build_image_context.context_files",
+    "release_manifest.validate_bundle"
+  ],
+  "root_independent_verification": "Root copies only bounded native regular singlelink public artifact bytes into OWN private copies; validates original source/lock/native wheels/package bytes and independently repacks via original APIs before Root import/use. Never import tester-owned venv or mutable stage.",
+  "outer_controller_seconds": 180,
+  "original_builder_seconds": 300,
+  "outer_expiry_wins": true,
+  "cleanup": "owned process reap then actual FD-anchored stage retirement; unknown cleanup never GREEN; fixed Root source/courier0700 unchanged",
+  "negative_controls": [
+    "renamed/symlink ancestor refusal zero foreign touch",
+    "denied names/OID aliases before content",
+    "source/backend/wheel/result binding refusal",
+    "no oldfullarchive route or mutableStageRootimports"
+  ],
+  "runtime": "ALL_UNRUN no network/download/build/SSH/native/Root/ARMwindow granted"
+}

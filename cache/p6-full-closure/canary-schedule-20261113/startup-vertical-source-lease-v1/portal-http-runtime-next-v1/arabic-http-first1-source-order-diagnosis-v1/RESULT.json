@@ -1,0 +1,287 @@
+{
+  "at": "2026-11-14T16:43:36.460217+00:00",
+  "status": "ACTUAL_FIRST1_RED_ROOT_CAUSE_SOURCE_ORDER_CONFIRMED_COMPILE_ONLY",
+  "source_head": "f3da1020605569d356fc69fa3f364276ef955098",
+  "source_app_sha256": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+  "actual_first1_result_sha256": "ec4d15c729eaefc8b32d3992df230a04c82554fec60c9f903e632405ceed52e2",
+  "all_local_operation_capsules": [
+    {
+      "capsule": "_RUNTIME_REFUSED",
+      "capture_line": 1162,
+      "owner": "_Runtime",
+      "method": "_refused",
+      "module_capsule_refs": [
+        "_SAFE_REFUSAL",
+        "_SAFE_RESPONSE"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_RUNTIME_HEALTH_REFUSED",
+      "capture_line": 1163,
+      "owner": "_Runtime",
+      "method": "_health_refused",
+      "module_capsule_refs": [
+        "_HEALTH_RESPONSE"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_HEALTH_REFUSED",
+      "capture_line": 1164,
+      "owner": "_HTTP",
+      "method": "_health_refused",
+      "module_capsule_refs": [
+        "_HEALTH_RESPONSE"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_STATIC_REFUSED",
+      "capture_line": 1165,
+      "owner": "_HTTP",
+      "method": "_static_refused",
+      "module_capsule_refs": [
+        "_SAFE_RESPONSE"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_REQUEST_REFUSED",
+      "capture_line": 1166,
+      "owner": "_HTTP",
+      "method": "_request_refused",
+      "module_capsule_refs": [
+        "_STATIC_ROUTES",
+        "_HTTP_STATIC_REFUSED",
+        "_HTTP_PUBLIC_REFUSED"
+      ],
+      "late_refs": [
+        {
+          "name": "_HTTP_PUBLIC_REFUSED",
+          "defined_line": 1168
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_REQUEST_FAILED",
+      "capture_line": 1167,
+      "owner": "_HTTP",
+      "method": "_request_failed",
+      "module_capsule_refs": [
+        "_STATIC_ROUTES",
+        "_HTTP_PUBLIC_FAILED",
+        "_SAFE_REFUSAL",
+        "_HTTP_STATIC_REFUSED"
+      ],
+      "late_refs": [
+        {
+          "name": "_HTTP_PUBLIC_FAILED",
+          "defined_line": 1169
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_PUBLIC_REFUSED",
+      "capture_line": 1168,
+      "owner": "_HTTP",
+      "method": "_public_refused",
+      "module_capsule_refs": [
+        "_UNAVAILABLE",
+        "_HTTP_HEALTH_REFUSED"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_PUBLIC_FAILED",
+      "capture_line": 1169,
+      "owner": "_HTTP",
+      "method": "_public_failed",
+      "module_capsule_refs": [
+        "_HTTP_HEALTH_REFUSED"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_ADMIT",
+      "capture_line": 1170,
+      "owner": "_HTTP",
+      "method": "_admit",
+      "module_capsule_refs": [
+        "_STATIC_ROUTES",
+        "_HTTP_STATIC_METADATA"
+      ],
+      "late_refs": [
+        {
+          "name": "_HTTP_STATIC_METADATA",
+          "defined_line": 1183
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_BEGIN_CLOSE",
+      "capture_line": 1171,
+      "owner": "_HTTP",
+      "method": "begin_close",
+      "module_capsule_refs": [],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_STATIC_CHECK",
+      "capture_line": 1182,
+      "owner": "_HTTP",
+      "method": "_static_check",
+      "module_capsule_refs": [
+        "_STATIC_SOURCE",
+        "_ASSET_CHECK"
+      ],
+      "late_refs": [
+        {
+          "name": "_ASSET_CHECK",
+          "defined_line": 1189
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_STATIC_METADATA",
+      "capture_line": 1183,
+      "owner": "_HTTP",
+      "method": "_static_metadata",
+      "module_capsule_refs": [
+        "_STATIC_ROUTES"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_STATIC_SELECT",
+      "capture_line": 1184,
+      "owner": "_HTTP",
+      "method": "_static_select",
+      "module_capsule_refs": [
+        "_HTTP_STATIC_CHECK",
+        "_HTTP_STATIC_METADATA",
+        "_ASSET_SELECT"
+      ],
+      "late_refs": [
+        {
+          "name": "_ASSET_SELECT",
+          "defined_line": 1188
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_STATIC_REQUEST",
+      "capture_line": 1185,
+      "owner": "_HTTP",
+      "method": "_static",
+      "module_capsule_refs": [
+        "_HTTP_STATIC_CHECK",
+        "_HTTP_STATIC_METADATA",
+        "_HTTP_STATIC_SELECT"
+      ],
+      "late_refs": []
+    },
+    {
+      "capsule": "_HTTP_STATIC_SEND",
+      "capture_line": 1186,
+      "owner": "_HTTP",
+      "method": "_static_send",
+      "module_capsule_refs": [
+        "_HTTP_STATIC_SELECT",
+        "_STATIC_OK",
+        "_BODY_TIMEOUT_S",
+        "_HTTP_STATIC_CHECK",
+        "_HTTP_STATIC_METADATA"
+      ],
+      "late_refs": []
+    }
+  ],
+  "late_capture_capsules": [
+    {
+      "capsule": "_HTTP_REQUEST_REFUSED",
+      "capture_line": 1166,
+      "owner": "_HTTP",
+      "method": "_request_refused",
+      "module_capsule_refs": [
+        "_STATIC_ROUTES",
+        "_HTTP_STATIC_REFUSED",
+        "_HTTP_PUBLIC_REFUSED"
+      ],
+      "late_refs": [
+        {
+          "name": "_HTTP_PUBLIC_REFUSED",
+          "defined_line": 1168
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_REQUEST_FAILED",
+      "capture_line": 1167,
+      "owner": "_HTTP",
+      "method": "_request_failed",
+      "module_capsule_refs": [
+        "_STATIC_ROUTES",
+        "_HTTP_PUBLIC_FAILED",
+        "_SAFE_REFUSAL",
+        "_HTTP_STATIC_REFUSED"
+      ],
+      "late_refs": [
+        {
+          "name": "_HTTP_PUBLIC_FAILED",
+          "defined_line": 1169
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_ADMIT",
+      "capture_line": 1170,
+      "owner": "_HTTP",
+      "method": "_admit",
+      "module_capsule_refs": [
+        "_STATIC_ROUTES",
+        "_HTTP_STATIC_METADATA"
+      ],
+      "late_refs": [
+        {
+          "name": "_HTTP_STATIC_METADATA",
+          "defined_line": 1183
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_STATIC_CHECK",
+      "capture_line": 1182,
+      "owner": "_HTTP",
+      "method": "_static_check",
+      "module_capsule_refs": [
+        "_STATIC_SOURCE",
+        "_ASSET_CHECK"
+      ],
+      "late_refs": [
+        {
+          "name": "_ASSET_CHECK",
+          "defined_line": 1189
+        }
+      ]
+    },
+    {
+      "capsule": "_HTTP_STATIC_SELECT",
+      "capture_line": 1184,
+      "owner": "_HTTP",
+      "method": "_static_select",
+      "module_capsule_refs": [
+        "_HTTP_STATIC_CHECK",
+        "_HTTP_STATIC_METADATA",
+        "_ASSET_SELECT"
+      ],
+      "late_refs": [
+        {
+          "name": "_ASSET_SELECT",
+          "defined_line": 1188
+        }
+      ]
+    }
+  ],
+  "scope": "Compile immutable source toCodeType only. No exec, imports of product, callbacks, pytest or runtime. Class method co_names same compiler semantics used by unchanged _Operation.of; known module declarations only.",
+  "next": "Finite topological reorder same Operation statements before actual source sealing, no generic matcher/global exclusions; app+finiteARCH control/docs2 claim beforeedit; existingall103 payloads remainheld/newcausalordercontrols+actualfailed1 thenuncollectedscope."
+}

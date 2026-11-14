@@ -1,0 +1,57 @@
+{
+  "source3": {
+    "src/trader_dash/core.py": "07739027bca0ee9003b9536be97fed8bef6967341b1008ae85e5662500d1176f",
+    "tests/unit/dash/test_core_market.py": "5f78e13bab48246125ca87b02052294ef0652df0436e9e6ae894cae30fed64d5",
+    "tests/architecture/test_tripwires.py": "9f09352222465cc067792b0eba9abaa61a74bb57c88e1f5acf2ba2587b3dfcd6"
+  },
+  "receipt_sha256": "ac07395d6b3f98e6009bd7c361a703c984014a793c4e8745fa880ac2ab8807f9",
+  "checks": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/core.py",
+        "tests/unit/dash/test_core_market.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/core.py",
+        "tests/unit/dash/test_core_market.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--no-incremental",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-market-stream\\pyproject.toml",
+        "src/trader_dash/core.py",
+        "tests/unit/dash/test_core_market.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_before_after_exact": true,
+  "AST_compile3": true,
+  "runtime": "NO_PRODUCT_TEST_IMPORTS_OR_EXECUTION"
+}

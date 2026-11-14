@@ -1,0 +1,18 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -350,6 +350,15 @@
+   an always-refusing default factory is not an implemented path. Do this for the affected scope,
+   reuse the preflight while its inputs are unchanged, and keep all existing checks and acceptance
+   gates. This applies to Claude, Codex, Kimi and every helper.
++
++- Stream admission and EOF (2026-11-14, actual Core-close failure): acquire the authenticated retained
++  source/check/closer first, keep illegal concurrent-operation refusal outside owned cleanup, and place
++  the initial native-currentness check inside the same error/retirement lifetime as the admitted read,
++  even before its task exists. A missing/replaced core.sock is unconfirmed currentness, never an observed
++  clean EOF. Preserve the fixed typed refusal, actual primary/secondary and once-only cleanup debt;
++  never adopt a dynamic closer after scope acquisition fails. A genuine EOF test closes the original
++  observed subscription while its listener/path remain current and proves an actual empty read plus
++  native checks and physical retirement. Retained FDs permit known cleanup, not a new acceptance grant.
+ 
+ - Test authoring, three mistakes not to repeat (user 2026-11-06, «علمه ماعاد يعيد نفس الخطا»): (1) a functional test that commits
+   through the Core writer imports `FUNCTIONAL_JOURNAL_WAIT_MS` from `tests/support/journal_wait.py`; the product's 500 ms wait stays

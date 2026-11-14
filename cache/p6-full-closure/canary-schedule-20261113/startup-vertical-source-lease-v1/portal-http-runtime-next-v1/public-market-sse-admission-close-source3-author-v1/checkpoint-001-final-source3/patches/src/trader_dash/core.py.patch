@@ -1,0 +1,28 @@
+--- a/src/trader_dash/core.py
++++ b/src/trader_dash/core.py
+@@ -936,13 +936,14 @@
+ 
+     async def next(self) -> hw.MarketUpdate:
+         check, close, _sources = _market_scope(self)
+-        check()
+         storage = object.__getattribute__(self, "__dict__")
+         refused = PortalCoreRefusedError()
+         _require(condition=self._entered and self._operation is None)
+-        task = self._operation = asyncio.create_task(self._frame_read())
++        task: asyncio.Task[bytes | None] | None = None
+         update: hw.MarketUpdate | None = None
+         try:
++            check()
++            task = self._operation = asyncio.create_task(self._frame_read())
+             frame = await task
+             check()
+             if frame is not None:
+@@ -972,7 +973,7 @@
+                 raise StopAsyncIteration
+             return update
+         finally:
+-            if task.done():
++            if task is not None and task.done():
+                 storage["_operation"] = None
+ 
+     async def close(self) -> None:

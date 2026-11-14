@@ -1,0 +1,71 @@
+{
+  "head": "f3da1020605569d356fc69fa3f364276ef955098",
+  "tree": "c5c7acb7ac91917afcf34b56fe5ef0998e174d8e",
+  "label": "DIAG-P6-ARABIC-HTTP-FIRST1-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+      "kind": "failed",
+      "fingerprint": "bdcad740b4ea4bfc0c6e32c52bf17188e22dfcca4a59ad6122ec757fe3670609",
+      "lines": [
+        "E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD",
+        "E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 8.3,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 7490,
+      "sha256": "b284755ac2cf91c1a0ab4ae3656ee3e8b457efd30e6a92b95de1266156cda799"
+    },
+    "summary.json": {
+      "bytes": 1430,
+      "sha256": "961a14ff62cb5a828328a3e1a8d104f5df047cbebfb812996e7f955277d0b390"
+    },
+    "receipt.json": {
+      "bytes": 1427,
+      "sha256": "4831d08a834c6d32407659cef2563c14bac75ccb849272edd86d4711cde3e281"
+    },
+    "ROOT_START.json": {
+      "bytes": 893,
+      "sha256": "d344d692c1d804fbf49d1e0de7c34df84708aa893054ef1539395dd562dc0469"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 774420,
+      "sha256": "c7316acf6df8c1ec442f90ef7aeb87cbfbb7686ad8d020dc3323db49886fb9ba"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 774420,
+      "sha256": "c7316acf6df8c1ec442f90ef7aeb87cbfbb7686ad8d020dc3323db49886fb9ba"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 460,
+      "sha256": "f3d660adf64f1c46262c9984edec5e8f11954ff6da03db90b3ea6c094aad6ba9"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3142,
+      "sha256": "ffe52bbfd02c6ca8221ae9065b74b924a1d3b841a1bf1d91dcbc5d5afcccbd5b"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

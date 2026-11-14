@@ -1,0 +1,20 @@
+{
+  "at_utc": "2026-11-14T16:33:01.500645+00:00",
+  "status": "FINAL_SOURCE3_DOCS2_HF_PRECOMMIT_REVIEW_OPEN_NO_RUNTIME",
+  "checkpoint_sha256": "eb3c0b59c6e820e3d19ce68814365f5ae62c6a5669e4e6c7d36ee050b294e99c",
+  "HANDOFF_before_sha256": "0b9bb791cf370e2c567dc00b787f1fbd903d17c3e10d412113352c0fb0b7a2f0",
+  "HANDOFF_after_sha256": "a6d2b554df0cc96bd9b9b9abb8251a07cc07d099b31a82bee785029c28af6ebc",
+  "only_HF_anchors_changed": [
+    "Arabic market summary",
+    "ANSWER P6-MARKET-CORE-TRANSPORT CURRENT",
+    "original Core market subscription transport row"
+  ],
+  "same_fix_commit_expected_paths": [
+    "src/trader_dash/core.py",
+    "tests/unit/dash/test_core_market.py",
+    "tests/architecture/test_tripwires.py",
+    "AGENTS.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/HANDOFF.md"
+  ]
+}

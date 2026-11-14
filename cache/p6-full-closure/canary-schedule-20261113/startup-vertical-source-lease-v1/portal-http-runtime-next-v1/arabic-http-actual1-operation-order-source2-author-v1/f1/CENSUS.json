@@ -1,0 +1,849 @@
+{
+  "old103": [
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_real_six_assets_use_exact_static_headers_and_original_package_bytes_without_pairing",
+      "cases": 12,
+      "parameters": [
+        {
+          "names": [
+            "route"
+          ],
+          "literal_rows": 6
+        },
+        {
+          "names": [
+            "method"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_metadata_and_zero_body_refuse_before_asset_lookup",
+      "cases": 12,
+      "parameters": [
+        {
+          "names": [
+            "options",
+            "status"
+          ],
+          "literal_rows": 12
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_unknown_and_traversal_paths_do_not_select_assets_or_escape_existing_route_policy",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_resumption_rejects_changed_selected_originals_without_second_start",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_primary_is_preserved_under_static_postcheck_refusal",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "drift"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_cancelled_actual_static_send_releases_the_same_owned_http_operation",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custody_close",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_send_uses_the_original_five_second_deadline_and_retires_its_operation",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_body_wait_header_source_hold_uses_retained_api_operands_without_foreign_callback",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "body_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 3
+        },
+        {
+          "names": [
+            "body_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_native_held_constructor_is_qualified_before_any_new_security_owner_fields",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_changed_held_constructor_cannot_block_original_runtime_resource_retirement",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_started_static_send_header_drift_keeps_primary_without_retransmitting",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "send_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch",
+      "cases": 10,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "placement",
+            "body_primary"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_http_has_original_six_routes_admission_headers_and_lifetime",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_resumed_security_refuses_same_raw_delegate_mutants",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_failure_producers_keep_fixed_operands_and_native_constructor_origin",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_import_capsules_capture_defined_inputs_before_actual_asgi_guard_use",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_selected_definition_verifier_has_raw_origin_before_first_asgi_check",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants",
+      "cases": 7,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 7
+        }
+      ]
+    }
+  ],
+  "newARCH6": [
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_http_operation_capsules_capture_only_initialized_module_bindings",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "consumer",
+            "dependency"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    }
+  ],
+  "all109": [
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_real_six_assets_use_exact_static_headers_and_original_package_bytes_without_pairing",
+      "cases": 12,
+      "parameters": [
+        {
+          "names": [
+            "route"
+          ],
+          "literal_rows": 6
+        },
+        {
+          "names": [
+            "method"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_metadata_and_zero_body_refuse_before_asset_lookup",
+      "cases": 12,
+      "parameters": [
+        {
+          "names": [
+            "options",
+            "status"
+          ],
+          "literal_rows": 12
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_unknown_and_traversal_paths_do_not_select_assets_or_escape_existing_route_policy",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_resumption_rejects_changed_selected_originals_without_second_start",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_primary_is_preserved_under_static_postcheck_refusal",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "drift"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_cancelled_actual_static_send_releases_the_same_owned_http_operation",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custody_close",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_send_uses_the_original_five_second_deadline_and_retires_its_operation",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_body_wait_header_source_hold_uses_retained_api_operands_without_foreign_callback",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "body_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 3
+        },
+        {
+          "names": [
+            "body_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_native_held_constructor_is_qualified_before_any_new_security_owner_fields",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_changed_held_constructor_cannot_block_original_runtime_resource_retirement",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_started_static_send_header_drift_keeps_primary_without_retransmitting",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "send_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch",
+      "cases": 10,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "placement",
+            "body_primary"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_http_has_original_six_routes_admission_headers_and_lifetime",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_resumed_security_refuses_same_raw_delegate_mutants",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_failure_producers_keep_fixed_operands_and_native_constructor_origin",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_import_capsules_capture_defined_inputs_before_actual_asgi_guard_use",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_selected_definition_verifier_has_raw_origin_before_first_asgi_check",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants",
+      "cases": 7,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 7
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_http_operation_capsules_capture_only_initialized_module_bindings",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "consumer",
+            "dependency"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    }
+  ],
+  "failed1": [
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+      "cases": 1,
+      "parameters": []
+    }
+  ],
+  "remaining102": [
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_real_six_assets_use_exact_static_headers_and_original_package_bytes_without_pairing",
+      "cases": 12,
+      "parameters": [
+        {
+          "names": [
+            "route"
+          ],
+          "literal_rows": 6
+        },
+        {
+          "names": [
+            "method"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_metadata_and_zero_body_refuse_before_asset_lookup",
+      "cases": 12,
+      "parameters": [
+        {
+          "names": [
+            "options",
+            "status"
+          ],
+          "literal_rows": 12
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_unknown_and_traversal_paths_do_not_select_assets_or_escape_existing_route_policy",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_resumption_rejects_changed_selected_originals_without_second_start",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_primary_is_preserved_under_static_postcheck_refusal",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "drift"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_cancelled_actual_static_send_releases_the_same_owned_http_operation",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custody_close",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_send_uses_the_original_five_second_deadline_and_retires_its_operation",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_body_wait_header_source_hold_uses_retained_api_operands_without_foreign_callback",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "body_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 3
+        },
+        {
+          "names": [
+            "body_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_native_held_constructor_is_qualified_before_any_new_security_owner_fields",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_changed_held_constructor_cannot_block_original_runtime_resource_retirement",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_started_static_send_header_drift_keeps_primary_without_retransmitting",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "placement"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "send_primary"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch",
+      "cases": 10,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 2
+        },
+        {
+          "names": [
+            "placement",
+            "body_primary"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_http_has_original_six_routes_admission_headers_and_lifetime",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_resumed_security_refuses_same_raw_delegate_mutants",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_failure_producers_keep_fixed_operands_and_native_constructor_origin",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_import_capsules_capture_defined_inputs_before_actual_asgi_guard_use",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_selected_definition_verifier_has_raw_origin_before_first_asgi_check",
+      "cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants",
+      "cases": 7,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 7
+        }
+      ]
+    }
+  ]
+}

@@ -612,3 +612,28 @@ Before-edit claimcc1b9/actualdiagnosisaf9/Gate independent source cross-check se
 ### 2026-11-14 follow-up: declaring-source globals in adapted role fixtures
 
 The HTTP role-data fixture repair on0e5f retained actual diagnostics healthy1 cf1ff and remaining73 b015 as separate receipts; it did not record its new global-closure defect class in AGENTS in the same repair commit. This documentation-only follow-up adds the missing finite fixture lesson in section4: compare every replaced DATA binding with its declaring-source globals before first healthy execution, derive only the bounded ASGI companion from the original with all other bindings fixed, and retain separate native UID1001/1002/1003 positive-cohort debt. Existing lesson47 remains intact. No product source, permission, API, closure credit, test replay, gate waiver or general resealing permission is added. Original whole/healthy failures and the actual1+73 receipts keep their original source identities.
+
+### 2026-11-14 follow-up: first verifier dispatch and native code donors
+
+The source repair f3da102060 was already committed and pushed before the explicit two-file
+lesson companion arrived. This follow-up preserves that history; it receives no same-fix
+commit credit and changes no product specification, source guard, matcher or permission.
+
+Independent source review f6cb21 found that http_source_check invoked _Definition.check
+before authenticating that selected verifier. Review59ae2 found one-cell donor code assigned
+to zero-cell originals and a pre-entry guard-code oracle that expected an escaped error even
+though original Runtime handles it with SAFE503. These were source findings, not measured
+runtime failures. The raw declaring/importer witness now checks class/function/code/globals/
+closure and finite receiver origins before first dispatch; generic matcher bodies remain
+byte-exact. Genuine ASGI alias/code controls keep primary, zero-foreign, restoration and
+physical retirement observations.
+
+The compile-only preflight e71a14 also refused different native CO_METHOD/CO_HAS_DOCSTRING
+flags. Proper literal module/class donors and docstrings now match the original freevars,
+flags and argument counts without CodeType flag fabrication; final proof ea748386 is source
+compilation only. Current static4 b45a0998 and qualified original pure-AST883db pass; CPdd0182
+freezes source f3da102060 with whole-module inverses, prior85 qualification and18 new cases.
+All103 remain UNRUN; independent delta/current pre-gate/actual ASGI/native/default/fullPhase6
+acceptance remain open. Earlier static, AST-selector, code-flag and preparation refusals are
+retained at arabic-http-verifier-first-call-author-v1. The corresponding finite rules are
+added in AGENTS section4 here, without an acceptance or general resealing claim.

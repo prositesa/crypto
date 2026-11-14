@@ -870,6 +870,24 @@ they stay where Claude Code keeps them and on claude.ai.
 - A resumed context must authenticate the nested delegates its original body calls, including class and instance shadows, before dispatch. A held-source fallback uses only a reauthenticated original refusal path or its pre-await fixed held exception; it never invokes the changed delegate. AST guards for a specific contextmanager validate that exact decorator without relaxing the generic decorator ban. Changed finite source-table inputs keep their original prefix/order and gain only the owned suffix.
 
 
+- Authenticate a selected source verifier BEFORE its first dynamic lookup/call. Use a finite
+  independent declaring/importer witness for its class binding, function, CodeType, globals,
+  closure and actual receiver; invoking the verifier to prove itself is already too late.
+  Preserve original generic matchers and qualify the actual consumer again after protected
+  awaits. This finite ASGI proof grants no standalone or all-heap authority.
+
+- Before a negative `__code__` assignment, measure both original and donor closure/freevars,
+  argument kind and native flags. Python 3.14 includes `CO_METHOD` and `CO_HAS_DOCSTRING`;
+  compile a compatible literal at the proper module/class scope with the proper docstring,
+  never fabricate flags. Install only bounded recording DATA in the actual defining globals
+  and restore the original key/value or absence before the genuine healthy control.
+
+- An original ASGI Runtime may handle a typed pre-entry HOLD and return fixed 503 normally.
+  Follow that actual outer control flow; observe the original refusal error argument without
+  replacing the method when an identity witness is needed. Do not demand an escaped error or
+  claim that an unreached body primary ran. Keep actual primary, no-second-start and physical
+  task/FD retirement oracles, and keep source checks separate from runtime acceptance.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

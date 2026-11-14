@@ -17,6 +17,7 @@ heads = {name: '095d66566339a0744593237899a202e0490438fd' for name in ['DIAG-E2-
 heads.update({name: '395082f6dfcb29461aba670dfc39f6e05dd90776' for name in ['DIAG-E2-TIMELINE-ONE-R12-A', 'DIAG-HYG-CLOCK-DECL11-R12-A', 'DIAG-NEGATIVE-TIMELINE3-R12-A']})
 heads['DIAG-E2-RETURN-ONE-R13-A'] = 'abcd9d21528cb0d9dd2a666d4c29d59a6c9f8d72'
 heads['DIAG-HYG-QUERY-COLD1-R13-A'] = '117157fb2ac02ef88d999a6b20093fa15ca0dec1'
+heads['DIAG-HYG-FLAT-DECL5-R15-A'] = 'bb201aedb2722921c89fa2ae0bf2198f3717fe28'
 assert label in heads
 N = C / label
 sha = lambda b: hashlib.sha256(b).hexdigest()

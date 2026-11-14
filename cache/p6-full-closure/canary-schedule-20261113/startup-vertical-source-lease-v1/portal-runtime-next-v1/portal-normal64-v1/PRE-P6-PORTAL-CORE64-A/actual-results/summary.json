@@ -1,0 +1,40 @@
+{
+ "label": "PRE-P6-PORTAL-CORE64-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-13T22:48:37.973852+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 694452,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.8,
+   "tail": "{\"files\": 2540, \"directories\": 204, \"skipped\": 0}",
+   "files": 2540,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 2827.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 12536
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

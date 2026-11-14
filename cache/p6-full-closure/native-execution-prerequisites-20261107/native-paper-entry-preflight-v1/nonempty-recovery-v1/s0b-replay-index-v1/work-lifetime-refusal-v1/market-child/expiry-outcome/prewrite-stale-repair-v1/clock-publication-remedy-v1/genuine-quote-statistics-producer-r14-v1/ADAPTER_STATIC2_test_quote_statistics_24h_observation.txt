@@ -1,0 +1,70 @@
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\binance_market\test_quote_statistics_24h_observation.py:123:33
+    |
+121 |         ("symbol", ""),
+122 |         ("quoteVolume", -1),
+123 |         ("quoteVolume", Decimal("1")),
+    |                                 ^^^
+124 |         ("quoteVolume", "-1"),
+125 |         ("quoteVolume", "+1"),
+    |
+help: Replace with `1`
+    |
+122 |         ("quoteVolume", -1),
+    -         ("quoteVolume", Decimal("1")),
+123 +         ("quoteVolume", Decimal(1)),
+124 |         ("quoteVolume", "-1"),
+    |
+
+ambiguous-unicode-character-string: String contains ambiguous `١` (ARABIC-INDIC DIGIT ONE). Did you mean `l` (LATIN SMALL LETTER L)?
+   --> tests\unit\binance_market\test_quote_statistics_24h_observation.py:130:26
+    |
+128 |         ("quoteVolume", "NaN"),
+129 |         ("quoteVolume", "Infinity"),
+130 |         ("quoteVolume", "١"),
+    |                          ^
+131 |         ("quoteVolume", "1" * 65),
+132 |         ("lastPrice", "0"),
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\binance_market\test_quote_statistics_24h_observation.py:247:13
+    |
+245 |                   patch.setattr(client_module, "parse_usdm_quote_statistics_24h", donor)
+246 |
+247 | /             with _on_original_return(BinanceMarketClient._get_observed.__code__, replace) as hits:
+248 | |                 with pytest.raises(MarketRestError, match="original callback metadata changed"):
+    | |________________________________________________________________________________________________^
+249 |                       await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
+250 |           assert hits == [1]
+    |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\binance_market\test_quote_statistics_24h_observation.py:277:13
+    |
+275 |                   patch.setattr(type(market.rig.clock), "monotonic_ns", donor)
+276 |
+277 | /             with _on_original_return(parse_usdm_quote_statistics_24h.__code__, replace) as hits:
+278 | |                 with pytest.raises(MarketRestError, match="original callback metadata changed"):
+    | |________________________________________________________________________________________________^
+279 |                       await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
+280 |           assert hits == [1]
+    |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\binance_market\test_quote_statistics_24h_observation.py:304:13
+    |
+302 |                   )
+303 |
+304 | /             with _on_original_return(parse_usdm_quote_statistics_24h.__code__, replace) as hits:
+305 | |                 with pytest.raises(MarketRestError, match="original callback metadata changed"):
+    | |________________________________________________________________________________________________^
+306 |                       await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
+307 |           assert hits == [1]
+    |
+help: Combine `with` statements
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option.

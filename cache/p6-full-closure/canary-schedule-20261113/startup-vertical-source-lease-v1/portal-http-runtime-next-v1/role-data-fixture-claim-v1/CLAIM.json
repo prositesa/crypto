@@ -1,0 +1,16 @@
+{
+  "utc": "2026-11-13T23:48:14.797237+00:00",
+  "owner": "RootCodex01a1d35d-6f16/win-naji; delegated /root/p6_safebox_failure fixture1; parent Root Git/index/HANDOFF",
+  "base": "0152cd1e1e22ef1b7be7a1289eed56ffb61173fc",
+  "only_path": "tests/unit/dash/test_http_reads.py",
+  "before_sha256": "758ce29583fe051f125535ff7f97870513d29b54b7cc69cd4511d3ef49763f8c",
+  "actual_failure": "865ace168521a43cdaf2a714caf757a6cbe1c6fd5bc8e424f5d933817f31e66a",
+  "diagnosis": "b0e12caaa6d4cf59703177bfcb9c14bec22d3ac17e843d3a3c47e5d67acd9a3b",
+  "measured": "original read operation source check rejects before HTTP; exact key not emitted by raw failure",
+  "source_cause": "module-load read seal includes original Core._PORTAL_UID1002; existing test_core.portal_case changes that role expectation to actual geteuid as DATA before compose",
+  "scope": "TESTONLY ASGI fixture companion derives from retained validated canonical ORIGINAL app._SOURCES tuple. Change only read operation _PORTAL_UID expected DATA entry, preserving same owner/name/raw/function/code and every other binding object identity. Verify DATA has exact int type and actual measured euid equality. No arbitrary current-global recapture, Operation.of, reload, late import or new product seam.",
+  "ordering": "Check original/current parent app._sources before portal_case changes DATA. Nested two http_data cases derive from canonical original, retain prior tuple, and restore prior tuple and original role scopes in proper order. Recheck restored source after Core context exit; retain first failure and cleanup debt.",
+  "fixed": "All52 business test bodies/assertions/payloads/parameters, shared test_core fixture, all production source6, architecture2/guards/role constants/cohort/package/MF/effective6 unchanged. Only local helpers/imports/http_data setup change. Current firsthealthy1 remains RED until rerun; remaining51+architecture22 HOLD.",
+  "credit": "Explicit adapted ROLE DATA resource/ASGI fixture only. Does not establish pristine production closure or native UID1001/1002/1003 acceptance. Native isolated actors and deployment remain mandatory separate debt; no guard or role permission removed in product.",
+  "next": "Exact1 Ruff/format/strictMypy, whole-byte inverse and all52 test/nested helper AST proof, source checkpoint HOLD; Root independent delta review/preserve/current original PG then only failed healthy1 before uncollected scope."
+}

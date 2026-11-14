@@ -1,0 +1,358 @@
+{
+  "schema": "p6.current-status.version-durable-consumption.targeted-delta.v4",
+  "utc": "2026-11-13T23:59:47.283185+00:00",
+  "status": "03_GLOBAL_PAIR_RESTRICTION_UNSUPPORTED_CORRECTED_TO_QUALIFIED_ORIGINAL_TRANSITION_REFS_SOURCE_ONLY",
+  "base_contract03": {
+    "path": "version-runtime-next-v1/DELTA_CONTRACT_03.json",
+    "sha256": "2730dc23ebde46cf8ea9b62233df65a6a913984c9bcda74c486f83d6bbdc6f88",
+    "bytes_unchanged": true
+  },
+  "contract02": {
+    "sha256": "06171a4011fd818f00c2b767ecb20b11ef75b140edb6f2da4956feb9004b95bb",
+    "bytes_unchanged": true,
+    "reuse": "All original active/predecessor/nativeidle/retirement/fact semantics retained; refine only candidate event key identity, no full review repeat."
+  },
+  "textual_evidence": [
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "line": 904,
+      "quote": "after a version change",
+      "conclusion": "Trigger names actual change occurrence, not one ever per provider/stablepair."
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        1115,
+        1117
+      ],
+      "quote": "the previous version is kept for rollback",
+      "conclusion": "Genuine rollback is part of planned lifecycle; later genuine A→B cannot be suppressed just because pair seen before."
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        1363,
+        1373
+      ],
+      "quote": "at most1 per provider per backoff step;0 while parked",
+      "conclusion": "Keep original automaticchain/backoff/quota/budget; corrected identity is not an immediate-canary/reset grant."
+    }
+  ],
+  "finding": "03 permanent global provider+oldStable+newStable consumed set would suppress a second real A→B following real B→A, with no supporting effective restriction. This is an unsupported design narrowing, not a measured product bug or runtimeRED.",
+  "corrected_key": {
+    "format": "brain.current-status-version-event/v1",
+    "canonical_object_keys": [
+      "format",
+      "provider_id",
+      "previous_installation_sha256",
+      "stable_installation_sha256",
+      "old_accepted_record_hash",
+      "old_retired_record_hash",
+      "new_accepted_record_hash"
+    ],
+    "formula": "SHA256(original canonical_json of these exact7 keys). Existing stable approved-installation digests are unchanged. The3refs are ONLY the QUALIFIED ORIGINAL oldACCEPTED→its actualRETIRED→first different-nativeCLI newACCEPTED transition refs. Never use latest/current/new same-stable baseline accepted hashes as substitutes.",
+    "requires_different_digests": true,
+    "excluded_from_event_identity": [
+      "account_id",
+      "account_add_record_hash",
+      "activation_record_hash",
+      "context_generation",
+      "start_nonce",
+      "boot_id",
+      "time_namespace",
+      "issued_mono_ns",
+      "expires_mono_ns",
+      "measured_mono_ns",
+      "published_mono_ns",
+      "raw observation SHA",
+      "models/settings",
+      "sign-in SID",
+      "latest/current same-stable baseline hash alone",
+      "unqualified accepted/retired or rawrefresh row hashes",
+      "live native pointer identity"
+    ],
+    "dedup": "One consumption per original qualified transition INSTANCE, not one per provider/stablepair forever. Real A0→B1 and later A2→B3 after genuine B1→A2 rollback have different3refs even when A/B stablepair repeats. Restart/rawrefresh/clean same-stable baselines extract the SAME original3refs/event, so cannot remint it. Actual new transition remains subject to unchanged native/HUMAN/debt/autochain/quota/backoff/budget fences; event identity resets none of them.",
+    "not_authority": "Key/record construction is DATA only; actual original owners/current native facts select and bind it.",
+    "requires_genuine_transition_not_hash_presence": "Use02 original native qualified CLI-version/tree transition predicate. A metadata/approval-only stable-release change must be honestly held/retired/reaccepted but is not a VERSION occurrence by itself. No new SemVer, default, approval sequence or rollback policy."
+  },
+  "limited_diff_from03": {
+    "operations": [
+      {
+        "op": "replace",
+        "path": [
+          "schema"
+        ],
+        "before": "p6.current-status.version-durable-consumption.delta-contract.v3",
+        "after": "p6.current-status.version-durable-consumption.delta-contract.v4-resolved"
+      },
+      {
+        "op": "replace",
+        "path": [
+          "status"
+        ],
+        "before": "CONCRETE_SAME_OWNER_CONSUME_BEFORE_ADMIT_DESIGN_SELECTED_FOR_ROOT_REVIEW_NO_SOURCE_RELEASE",
+        "after": "REAL_TRANSITION_INSTANCE_KEY_SELECTED_NOT_GLOBAL_STABLEPAIR_NO_SOURCE_LEASE"
+      },
+      {
+        "op": "replace",
+        "path": [
+          "selected_source_event_key"
+        ],
+        "before": {
+          "format": "brain.current-status-version-event/v1",
+          "canonical_object_keys": [
+            "format",
+            "provider_id",
+            "previous_installation_sha256",
+            "stable_installation_sha256"
+          ],
+          "formula": "SHA256(original canonical_json of that exact object). Previous/current digests are the already selected brain.current-status-installation/v1 digest of actual release5+provider+runnerUID+CLIversion+tree, never newly invented release/version rules.",
+          "requires_different_digests": true,
+          "excluded_from_event_identity": [
+            "account_id",
+            "account_add_record_hash",
+            "activation_record_hash",
+            "context_generation",
+            "start_nonce",
+            "boot_id",
+            "time_namespace",
+            "issued_mono_ns",
+            "expires_mono_ns",
+            "measured_mono_ns",
+            "published_mono_ns",
+            "raw observation SHA",
+            "accepted/retired record hashes",
+            "models/settings",
+            "sign-in SID"
+          ],
+          "dedup": "One consumption per provider+same actual approved stable-install pair over the full retained verified Journal prefix. New HUMAN generation/account, nonce/epoch, raw refresh or new same-install baseline cannot remint it. A genuinely new approved release tuple changes the existing digest; do not create/increment one ourselves.",
+          "not_authority": "Key/record construction is DATA only; actual original owners/current native facts select and bind it."
+        },
+        "after": {
+          "format": "brain.current-status-version-event/v1",
+          "canonical_object_keys": [
+            "format",
+            "provider_id",
+            "previous_installation_sha256",
+            "stable_installation_sha256",
+            "old_accepted_record_hash",
+            "old_retired_record_hash",
+            "new_accepted_record_hash"
+          ],
+          "formula": "SHA256(original canonical_json of these exact7 keys). Existing stable approved-installation digests are unchanged. The3refs are ONLY the QUALIFIED ORIGINAL oldACCEPTED→its actualRETIRED→first different-nativeCLI newACCEPTED transition refs. Never use latest/current/new same-stable baseline accepted hashes as substitutes.",
+          "requires_different_digests": true,
+          "excluded_from_event_identity": [
+            "account_id",
+            "account_add_record_hash",
+            "activation_record_hash",
+            "context_generation",
+            "start_nonce",
+            "boot_id",
+            "time_namespace",
+            "issued_mono_ns",
+            "expires_mono_ns",
+            "measured_mono_ns",
+            "published_mono_ns",
+            "raw observation SHA",
+            "models/settings",
+            "sign-in SID",
+            "latest/current same-stable baseline hash alone",
+            "unqualified accepted/retired or rawrefresh row hashes",
+            "live native pointer identity"
+          ],
+          "dedup": "One consumption per original qualified transition INSTANCE, not one per provider/stablepair forever. Real A0→B1 and later A2→B3 after genuine B1→A2 rollback have different3refs even when A/B stablepair repeats. Restart/rawrefresh/clean same-stable baselines extract the SAME original3refs/event, so cannot remint it. Actual new transition remains subject to unchanged native/HUMAN/debt/autochain/quota/backoff/budget fences; event identity resets none of them.",
+          "not_authority": "Key/record construction is DATA only; actual original owners/current native facts select and bind it.",
+          "requires_genuine_transition_not_hash_presence": "Use02 original native qualified CLI-version/tree transition predicate. A metadata/approval-only stable-release change must be honestly held/retired/reaccepted but is not a VERSION occurrence by itself. No new SemVer, default, approval sequence or rollback policy."
+        }
+      },
+      {
+        "op": "replace",
+        "path": [
+          "selected_closed_record",
+          "source_proof_refs"
+        ],
+        "before": "The exact ordered oldACCEPTED→its original RETIRED→newACCEPTED proof of the genuine installation transition. All hashes refer to earlier SAME-provider entries in the SAME verified Journal; no arbitrary earlier candidate/old signed directory/new lifetime adoption.",
+        "after": "SAME original ordered provider oldACCEPTED→its genuine RETIRED→first qualified different-nativeCLI newACCEPTED refs. Include those existing3record fields in the event hash formula; record remains24fields. All refs precede consumption with exact previous_accepted links and original native/retirement proof. Latest/current same-stable baseline hashes do not replace these event refs."
+      },
+      {
+        "op": "replace",
+        "path": [
+          "replay_orphan_semantics_selected",
+          "clean_same_install_baselines"
+        ],
+        "before": "If preserving an as-yet-unconsumed transition across a genuinely clean same-install restart, walk only the exact previous_accepted links from the SAME current active accepted row backwards through contiguous SAME-new-stable baselines, each prior lifetime having its genuine RETIRED. Stop at first different stable digest: that exact adjacent oldACCEPTED/RETIRED→newACCEPTED defines the original event refs. No skipping row, different transition, unknown/missing marker or arbitrary earlier retired record. This retains one original event without using refresh/baseline hashes as a new event.",
+        "after": "Start at SAME live native history owner current active acceptance. Walk ONLY exact previous_accepted links backwards through contiguous SAME-new-stable baselines, each prior lifetime genuinely RETIRED. First qualified different-nativeCLI boundary fixes the original3refs used by the event key. Never skip transition/orphan/missing marker or choose arbitrary older ref. SameB restart/rawrefresh maps to earlier A0/retireA0/B1 refs; actual A2→B3 after genuine B1→A2 has new refs and a distinct event. Historical rows still never become live owner proof."
+      },
+      {
+        "op": "append",
+        "path": [
+          "meaningful_controls_before_enablement"
+        ],
+        "before_length": 8,
+        "values": [
+          "Original same-owner fact sequence A0→B1→A2→B3, with real hold/quiescence/retirement/acceptance each time: firstA→B, rollbackB→A, secondA→B each select distinct original3ref event; consume each at mostonce. SameA/B stablepair is not sufficient to suppress third genuine transition. Unchanged known failure/backoff/quota/debt never resets from new key.",
+          "For one actual transition, original Journal reopen/currentnonce/epoch/gen/rawrefresh and genuinely clean same-stable baselines preserve SAME extracted original3refs/event and cannot reconsume. Current/latest accepted hash alone must not appear in key. Orphan or skipped intervening change remains HOLD.",
+          "Metadata-only/rawrefresh/no-predecessor acceptance, arbitrary/reordered/wrongprovider3refs, unretired orphan, or substituting a later same-stable accepted hash cannot establish event eligibility; capture all effects/cleanup before refusal oracles.",
+          "Planned negative formula mutants: dropping original3refs/global-pair-only fails the genuine A→B→A→B control; latest-baseline-hash-as-event fails restart/no-remint. These are causal test designs, not executed controls."
+        ]
+      }
+    ],
+    "scope": "Only schema/status header, selectedkey, source-ref explanation, same-stable replay key explanation and four additional causalcontrols. Other entire03 content is reused unchanged.",
+    "forward_rule": "Deepcopy actual03 and apply ordered replace/append operations. This resolved view is not written over03.",
+    "resolved_view_sha256": "be8cce9d2135b21d1212eaf63ea2ff1978c891dc891bc0034dad9083f54375ea",
+    "inverse_rule": "Reverse operations using before values; remove exact appended tail. Original UTF8 serialized complete03 bytes restored.",
+    "whole_byte_inverse_exact": true
+  },
+  "causal_examples_not_test_results": {
+    "E1": "A0 ACCEPTED, genuine retireA0, B1 ACCEPTED gives key(A,B,A0,retireA0,B1).",
+    "restart_sameB": "Clean B2/B3 same-stable baselines walk exact retired prior links back to originalB1 boundary; keyremains E1, no remint even if currentHUMAN/gen/nonce/epoch changed.",
+    "E2": "Genuine B1→A2 has different stabledirection and original3refs; one original event.",
+    "E3": "Genuine A2→B3 has sameA/B stablepair asE1 but differentoriginal3refs, hence different event; each eligible once under alloriginalfences.",
+    "forbidden": "No acceptedhash alone/eventfromrawrefresh/initialseed/metadata-only stablechange/arbitraryolderref/orphan. Refs qualify the event occurrence only after native original transition proof."
+  },
+  "purpose_companion_boundaries": {
+    "count": "Original02Producer5 + CurrentStatusOwner durable hook1 + following5 =11productpaths;6 proposedtestpaths=17. Proposed/conditional scope only, no source lease.",
+    "five": [
+      {
+        "path": "src/trader/sys/service/brain_status_current.py",
+        "actual_lines": "248-302,340-398",
+        "barrier": "Actual _observe_startup constructs STARTUP and current_startup/revalidate_startup use captured startup-only seed/intent proof.",
+        "delta": "Add original captured VERIFIED_VERSION prepare/bind/current/revalidate branch from same native history/session/HUMAN owner; preserve existing STARTUP meanings.",
+        "surface": "Existing identity20 only; no new field/API or false readiness."
+      },
+      {
+        "path": "src/trader/sys/service/brain_account_context.py",
+        "actual_lines": "516-539(purpose524),842-898(purpose855)",
+        "barrier": "Both original document parser and publisher refuse any purpose other than STARTUP.",
+        "delta": "Only fixed VERIFIED_VERSION added to original closed purpose pair; same publication/native/HUMAN/window/currentness and exact returned binding.",
+        "surface": "SameRoot16 keys/format/path/UIDs/fsync. Purpose value and its already purpose-bound original opID/contextSHA naturally differ; NO eventID/consumptionhash added to Root16."
+      },
+      {
+        "path": "src/trader/sys/service/brain_status_query.py",
+        "actual_lines": "112-166",
+        "barrier": "Actual query calls current_startup/revalidate_startup only.",
+        "delta": "Chosen plan preserves those startup-specific paths and explicitly dispatches verified VERSION to the original purpose-specific captured producer branch. This is local routing, not a strict-schema barrier.",
+        "surface": "Requestv2 fivekeys/CheckV2, replyidentity20, denied5/framing/nonce/peer/currentness unchanged. If a later reviewed source design proves one exact typed dual-purpose getter without changing startup meanings, this file may stay bytefixed; do not edit it just to fill a17-path claim."
+      },
+      {
+        "path": "src/trader_safebox/attestd/accounts.py",
+        "actual_lines": "_decode_current_status761-866; purpose804",
+        "barrier": "Independent original native16-field decoder refuses nonSTARTUP.",
+        "delta": "Allow only fixed VERIFIED_VERSION through same actual context/profile/native peer/RPC/Root guards.",
+        "surface": "Same16/AccountBindings/permissions/Rootmode/helpers/STATUSargv/SlotPool. No genericpurpose/callerflag or second executor."
+      },
+      {
+        "path": "deploy/router/brain_account_homes.py",
+        "actual_lines": "_current_status_reference351-386(purpose353),_prepare1095-1165",
+        "barrier": "Independent Root grammar refuses nonSTARTUP.",
+        "delta": "Allow fixed VERIFIED_VERSION in same original AccountContext CALL/STATUS/helper_version2; original _prepare durable per-op claim and HOME custody unchanged.",
+        "surface": "SameRoot16, helperABI, UID/account/lease/currentness/argv/policy; NO RootAPI/mode/field/grant or replacement native claim."
+      }
+    ],
+    "runtime_already_in_fact5": "CurrentStatusIntent.__post_init__206 also permits onlySTARTUP; fixed VERIFIED_VERSION companion is in runtime already counted among02five. Original admit/sharedmaps/outbox/firstsend/debt stay.",
+    "CheckV2": "EXACT originalfour keys operation_version(nativeint2),account_id,operation_id,context_sha256. NoSID/newfield/version/schema alias. ReportV2/V1 unchanged.",
+    "Root16": "SAME16context keys and fixed original format. Only controlledpurpose value and normal derivedhashvalues change; no new source_event_id/recordhash/rootauthority fields. OriginalRootPolicy/spawn/statusCLI/UID/no-tools/leases/caps/SlotPool/defaults remain.",
+    "authority": "Purpose text is not a grant. Original bound history/currentnative/HUMAN/source/permit/session/peer/nativeRootclaim remain mandatory; consumptionbinding stays CoreJournal-owned."
+  },
+  "record_and_reader_bounds": {
+    "record24_fields_unchanged": [
+      "kind",
+      "v",
+      "at_utc_ns",
+      "provider_id",
+      "source_event_id",
+      "previous_installation_sha256",
+      "stable_installation_sha256",
+      "old_accepted_record_hash",
+      "old_retired_record_hash",
+      "new_accepted_record_hash",
+      "purpose",
+      "account_id",
+      "account_add_record_hash",
+      "activation_record_hash",
+      "context_generation",
+      "start_nonce",
+      "boot_id",
+      "time_namespace",
+      "operation_id",
+      "context_ref",
+      "context_sha256",
+      "observed_installation_sha256",
+      "issued_mono_ns",
+      "expires_mono_ns"
+    ],
+    "proposed_reader8": "Unchanged03 design: bothnewcodecs in firstUNSHIPPEDreader8, nativecohort/rollback beforeANYwriter. If8actuallyshipped then nextqualifiedreader9. Pairset/capabilityidentity alone is not sourcebytes/nativequalification.",
+    "no_installed_reader_claim": true,
+    "no_old_shipped_formula": "03 remains unimplemented proposal; no actual writer/reader8 or accepted row uses oldformula in evidence. If contrary deployment evidence appears, requalify instead of silently changing v1 semantics."
+  },
+  "fixed_contract03_reused": "Fsync after originalpublisherreturn+producerbind and beforeRuntimeadmit/firstsend; permanentconsumption/no refund, originalprimary+permitcleanup, semanticreplay/UNKNOWNorphans, nativeReaderreleaseSTOP, separatefullcanaryconsumer/oldTimer noSIDguard. No new earlierNativeproof review or fakeobserver2322/Producer5 acceptance.",
+  "input_identities": {
+    "source_pins_before": {
+      "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+      "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+      "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+      "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+      "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+      "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "source_pins_after": {
+      "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+      "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+      "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+      "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+      "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+      "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "effective_pins": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+    },
+    "source_and_plans_held": true
+  },
+  "preparation_failures_preserved": [
+    {
+      "type": "UnicodeEncodeError",
+      "stage": "Initial readonly03 stdout display under cp1256; arrow not representable",
+      "effects": "No write/source/contract change; corrected stdout invocation -Xutf8/ASCIIescape."
+    },
+    {
+      "type": "KeyError",
+      "stage": "Initial04 in-memory draft used wrong key meaningful_controls_before_acceptance; actual03 key is meaningful_controls_before_enablement",
+      "effects": "Before targetopen/write;04didnotexist; no source/02/03 changes. Corrected exactkey, completeinverse nowverified."
+    }
+  ],
+  "authority_limit": "Readonly targeted contract delta only; no productsource/GitHF/index/import/tests/static/native/router/memory/lease. No waiver/noinstalledreader8 claim; realaccounts remain BLOCKEDP7P8."
+}

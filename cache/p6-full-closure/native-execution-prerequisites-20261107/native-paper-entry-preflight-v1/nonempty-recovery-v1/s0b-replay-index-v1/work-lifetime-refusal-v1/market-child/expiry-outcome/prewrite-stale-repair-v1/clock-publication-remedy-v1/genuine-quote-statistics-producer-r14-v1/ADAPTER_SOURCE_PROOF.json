@@ -1,0 +1,73 @@
+{
+  "source3": [
+    {
+      "logical": "src/trader/adapters/binance/market_endpoints.py",
+      "before_sha256": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c",
+      "after_sha256": "d4de27b8d593e71a76f1a8c5a0f80cb95f34fd391ebb05c29e0bf68bb76affa0",
+      "whole_RAW_inverse": "EXACT",
+      "whole_AST_inverse": "EXACT",
+      "old_bytes": 15028,
+      "new_bytes": 15565
+    },
+    {
+      "logical": "src/trader/adapters/binance/parse_market_rest.py",
+      "before_sha256": "e416d2571041f4cf47344940c5ba604bbaa032ab0ac7f3915f967de64e987a47",
+      "after_sha256": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+      "whole_RAW_inverse": "EXACT",
+      "whole_AST_inverse": "EXACT",
+      "old_bytes": 30897,
+      "new_bytes": 32015
+    },
+    {
+      "logical": "src/trader/adapters/binance/market_client.py",
+      "before_sha256": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+      "after_sha256": "d84a3cb75d45d7a4af04b23710f328f960fd348bcf4cac14c8b4b0c69d7bf449",
+      "whole_RAW_inverse": "EXACT",
+      "whole_AST_inverse": "EXACT",
+      "old_bytes": 40767,
+      "new_bytes": 54009
+    }
+  ],
+  "new_test": {
+    "logical": "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+    "before": "ABSENT",
+    "after_sha256": "79b7c099eedd83d9260ab1fecef70e9672f6abc849fec42cd915fb9409756044"
+  },
+  "original_whole_module_inverse": "PASS3_RAW_AND_AST",
+  "new_method": {
+    "original_observed_pipeline_awaits": 1,
+    "new_retry": "NONE",
+    "exception_catch": "NONE_ORIGINAL_PROPAGATION",
+    "UTC_or_exchange_now": "NONE",
+    "sequence": "original GET observed -> authenticated parser -> authenticated actual mono -> authenticated Observation ctor; same checker7shape checked at EACH step"
+  },
+  "nested_closed_verifier_bytecode": [
+    {
+      "code": "module/_build_quote_statistics_verify#74/verify#4",
+      "global_name_loads": 0
+    },
+    {
+      "code": "module/_build_quote_statistics_verify#74/verify#4/<genexpr>#1",
+      "global_name_loads": 0
+    },
+    {
+      "code": "module/_build_quote_statistics_verify#74/verify#4/<genexpr>#4",
+      "global_name_loads": 0
+    }
+  ],
+  "helper_census_names": [
+    "_quote_statistics_callback_functions",
+    "_capture_quote_statistics_callbacks",
+    "_require_quote_statistics_callbacks",
+    "_build_quote_statistics_verify",
+    "_quote_statistics_boundary"
+  ],
+  "authority": "TRANSIENT_CALLBACK_METADATA_DATA_ONLY; original Hub/Source custody must authenticate before first call; no issued origin/registry/Source or UTC grant",
+  "runtime": "UNRUN",
+  "Mypy": "HOLD_COMBINED12_ONLY",
+  "limitations": [
+    "Canonical Ruff/AST are source-only; no behavior or receipt qualification inferred.",
+    "New callback-custody refusal is a fixed MarketRestError.UNREADABLE raised without invoking mutable failure diagnostics; ordinary _whole/parser/HTTP failures retain original diagnostics/mapping.",
+    "Adapters preserve original body and exchange event time; freshness/window/currentness remain existing owner checks."
+  ]
+}

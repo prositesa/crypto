@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-14T00:07:57.888467+00:00",
+  "status": "SOURCE_ONLY_C0",
+  "reviewer": "RootCodex01a1d35d-6f16; nonauthor of fixture1",
+  "open_findings": 0,
+  "checkpoint": "add177982ee8f81d04fedf1cb16dfadcb7dd0c5ba4c1f50afdf11077012f4eb3",
+  "source7": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "205bfe43b618aa38fcfeff563bbc0f6e73def2b69c74798affa0ae3b1fb99697",
+    "tests/unit/dash/test_app.py": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+  },
+  "prior_integrated7_delta_review": "58ed1ad45e8269ee9c7995a43a69e00e75159ca380ab3ea32bf6151b5e947cb7",
+  "reviewed_delta": [
+    "Initial app._sources validation retains the canonical original tuple before DATA role patches. Only original Core.read operation role entry is adapted; owner/name/raw/function/code and every other binding object retain original identity.",
+    "Role object is only the known existing fixture Core._PORTAL_UID, checked strict int and equality with retained native geteuid, plus same Core role DATA object. No arbitrary globals recapture, Operation.of, reload, late import or production guard edit.",
+    "Nested source tuples are validated against the canonical original before each Core fixture role patch. Local MonkeyPatch restores the prior tuple before Core context exit; app source check follows restored Core roles. First body error is re-raised with fixed cleanup/restoration notes if needed.",
+    "All old test functions, nested business bodies, assertions, payloads and parameters are exact AST; only local setup/imports/two fixture helpers change. Static exact1 passed with prior typing failure retained."
+  ],
+  "credit": "Adapted ROLE DATA ASGI/resource fixture only; no pristine production source-closure or native UID1001/1002/1003 acceptance.",
+  "runtime": "Original firsthealthy1 RED865ace remains. This change has not run; remaining51+architecture22 unrun.",
+  "limits": "No current preGate/runtime cure/native cohort/ready PR/merge/release/deploy/full6 acceptance."
+}

@@ -1,0 +1,233 @@
+{
+  "status": "ONE_CLAIMED_HYG2_TARGET_REMOVED_BY_UNCHANGED_PURE_AST_RULE",
+  "rules": {
+    "sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa"
+  },
+  "removed": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "rule": "HYG-2",
+      "detail": "mutable global _NATIVE_FLAT_PORTS_ISSUED",
+      "count": 1
+    }
+  ],
+  "added": [],
+  "before": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 534,
+      "rule": "HYG-2",
+      "detail": "mutable global _NATIVE_FLAT_PORTS_ISSUED"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 863,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6309,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6310,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6311,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6372,
+      "rule": "HYG-1",
+      "detail": "statement runs at import"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 945,
+      "rule": "HYG-1",
+      "detail": "For at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2210,
+      "rule": "HYG-1",
+      "detail": "statement runs at import"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 3306,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5567,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5846,
+      "rule": "HYG-1",
+      "detail": "statement runs at import"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6527,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6533,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6539,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6552,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6553,
+      "rule": "HYG-1",
+      "detail": "For at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6557,
+      "rule": "HYG-1",
+      "detail": "For at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6582,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    }
+  ],
+  "candidate": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 880,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6326,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6327,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6328,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6389,
+      "rule": "HYG-1",
+      "detail": "statement runs at import"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 945,
+      "rule": "HYG-1",
+      "detail": "For at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2210,
+      "rule": "HYG-1",
+      "detail": "statement runs at import"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 3306,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5572,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 5851,
+      "rule": "HYG-1",
+      "detail": "statement runs at import"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6532,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6538,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6544,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6557,
+      "rule": "HYG-1",
+      "detail": "Raise at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6558,
+      "rule": "HYG-1",
+      "detail": "For at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6562,
+      "rule": "HYG-1",
+      "detail": "For at module level"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6587,
+      "rule": "HYG-1",
+      "detail": "Delete at module level"
+    }
+  ],
+  "all_other_findings_in_two_files_exact": true,
+  "whole_HYG": "OPEN_NO_FULL_RESCAN_OR_ACCEPTANCE",
+  "runtime": "UNRUN"
+}

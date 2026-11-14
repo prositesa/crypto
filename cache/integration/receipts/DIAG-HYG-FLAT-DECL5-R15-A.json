@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-hyg-flat-decl5-r15-a",
+ "label": "DIAG-HYG-FLAT-DECL5-R15-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HYG-FLAT-DECL5-R15-A",
+  "--",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_flat_source_declaration_private_cells_reject_donation_before_original_use",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_query_cold_import_preserves_original_runtime_metadata_and_rejects_boot_role_donation"
+ ],
+ "before": {
+  "utc": "2026-11-14T00:01:51Z",
+  "head": "bb201aedb2722921c89fa2ae0bf2198f3717fe28",
+  "tree": "4e6f0a59d068121c8764e6ebde29ff4cf8cdb9b4",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "a7aaf737269887947aa78b6a70b10a401e6fe2a6a848a43c0df89f07d234b245"
+ },
+ "after": {
+  "utc": "2026-11-14T00:02:48Z",
+  "head": "bb201aedb2722921c89fa2ae0bf2198f3717fe28",
+  "tree": "4e6f0a59d068121c8764e6ebde29ff4cf8cdb9b4",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "a7aaf737269887947aa78b6a70b10a401e6fe2a6a848a43c0df89f07d234b245"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HYG-FLAT-DECL5-R15-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

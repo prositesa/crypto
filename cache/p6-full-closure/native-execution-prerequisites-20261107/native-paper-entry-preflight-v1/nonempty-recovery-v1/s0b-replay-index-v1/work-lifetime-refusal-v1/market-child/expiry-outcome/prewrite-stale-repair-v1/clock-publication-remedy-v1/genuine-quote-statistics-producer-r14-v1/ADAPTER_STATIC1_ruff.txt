@@ -1,0 +1,41 @@
+implicit-namespace-package: File `\\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\market_client.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> \\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\market_client.py:1:1
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+    --> \\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\market_client.py:1170:9
+     |
+1169 |     if not isinstance(verify, FunctionType):
+1170 |         raise ValueError("quote statistics definition metadata required")
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1171 |     return verify
+     |
+
+private-member-access: Private member accessed: `_clock`
+    --> \\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\market_client.py:1178:20
+     |
+1176 | ) -> tuple[FunctionType, Callable[[], int], Callable[..., Any], MarketRestError]:
+1177 |     """One transient callback witness, never Clock/Source/financial authority."""
+1178 |     clock, whole = client._clock, client._whole
+     |                    ^^^^^^^^^^^^^
+1179 |     capture = _capture_quote_statistics_callbacks
+1180 |     venue = ContractVenue.USD_M
+     |
+
+private-member-access: Private member accessed: `_whole`
+    --> \\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\market_client.py:1178:35
+     |
+1176 | ) -> tuple[FunctionType, Callable[[], int], Callable[..., Any], MarketRestError]:
+1177 |     """One transient callback witness, never Clock/Source/financial authority."""
+1178 |     clock, whole = client._clock, client._whole
+     |                                   ^^^^^^^^^^^^^
+1179 |     capture = _capture_quote_statistics_callbacks
+1180 |     venue = ContractVenue.USD_M
+     |
+
+implicit-namespace-package: File `\\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\market_endpoints.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> \\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\market_endpoints.py:1:1
+
+implicit-namespace-package: File `\\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\parse_market_rest.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> \\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1\adapter-candidate\src\trader\adapters\binance\parse_market_rest.py:1:1
+
+Found 6 errors.

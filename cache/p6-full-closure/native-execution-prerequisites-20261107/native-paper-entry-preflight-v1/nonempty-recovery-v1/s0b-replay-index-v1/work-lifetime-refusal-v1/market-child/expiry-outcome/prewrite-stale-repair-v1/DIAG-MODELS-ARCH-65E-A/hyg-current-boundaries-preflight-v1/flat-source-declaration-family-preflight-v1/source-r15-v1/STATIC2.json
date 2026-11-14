@@ -1,0 +1,181 @@
+{
+  "at": "2026-11-13T23:40:02.450505+00:00",
+  "format_only_AST_exact": [
+    {
+      "name": "src/trader/store/repos/paper.py",
+      "before": "c498d5c54adb9ddee8865074c098cf337089411c27daccfe97039466e133f190",
+      "after": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "AST_exact": true,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "-"
+      ],
+      "stderr": ""
+    },
+    {
+      "name": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "before": "10f647a7b286cd81359e6858870392dbaeddcca22b6683c1676f51fa19e98840",
+      "after": "737355d132d78856329ba642288365c744c10567476282e2fb98efe4f47a7019",
+      "AST_exact": true,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "-"
+      ],
+      "stderr": ""
+    }
+  ],
+  "status": "PASS",
+  "checks": [
+    {
+      "file": "src/trader/store/repos/paper.py",
+      "mode": "check",
+      "sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "file": "src/trader/store/repos/paper.py",
+      "mode": "format_check",
+      "sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "file": "src/trader/risk/native_paper.py",
+      "mode": "check",
+      "sha256": "a15e7a61648859b5d372f2540d37d792d126e99281ed7802c5dde1ec7916d9c0",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\native_paper.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "reused_exact_unchanged_source_from": "STATIC1.json"
+    },
+    {
+      "file": "src/trader/risk/native_paper.py",
+      "mode": "format_check",
+      "sha256": "a15e7a61648859b5d372f2540d37d792d126e99281ed7802c5dde1ec7916d9c0",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\native_paper.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "reused_exact_unchanged_source_from": "STATIC1.json"
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "mode": "check",
+      "sha256": "737355d132d78856329ba642288365c744c10567476282e2fb98efe4f47a7019",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "mode": "format_check",
+      "sha256": "737355d132d78856329ba642288365c744c10567476282e2fb98efe4f47a7019",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "original_STATIC1_RED_preserved": true,
+  "typing_runtime": "UNRUN"
+}

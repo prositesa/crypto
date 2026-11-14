@@ -1,0 +1,48 @@
+_reads.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_reads.py:205: in run
+    async with http_data(tmp_path, monkeypatch) as value:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_reads.py:189: in http_data
+    application = app.compose_http_app(security, core.client)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/app.py:749: in compose_http_app
+    _sources(security, client)
+src/trader_dash/app.py:149: in _sources
+    operation.check()
+src/trader_dash/app.py:122: in check
+    self.original()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = _Operation(owner=<class 'trader_dash.core.PortalCoreClient'>, name='read')
+
+    def original(self) -> FunctionType:
+        if self.function.__code__ is not self.code or any(
+            self.function.__globals__.get(key, _ABSENT) is not value for key, value in self.bindings
+        ):
+>           raise PortalHTTPHeldError
+E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD
+
+src/trader_dash/app.py:118: PortalHTTPHeldError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation
+1 failed in 5.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-13T23:37:39.676920+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 192496, "steps": {"snapshot": {"exit": 0, "seconds": 37.9, "tail": "{\"files\": 2543, \"directories\": 204, \"skipped\": 0}", "files": 2543, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation", "kind": "failed", "fingerprint": "7495c6c029de9ce7793bdc4f3b427acfff836c799b5c8a3cedfd2cc683cdc614", "lines": ["E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation
+RED DIAG-P6-HTTP-HEALTHY1-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 5f2b8393a DIAG-P6-HTTP-HEALTHY1-A (DIAGNOSTIC, not qualifying)

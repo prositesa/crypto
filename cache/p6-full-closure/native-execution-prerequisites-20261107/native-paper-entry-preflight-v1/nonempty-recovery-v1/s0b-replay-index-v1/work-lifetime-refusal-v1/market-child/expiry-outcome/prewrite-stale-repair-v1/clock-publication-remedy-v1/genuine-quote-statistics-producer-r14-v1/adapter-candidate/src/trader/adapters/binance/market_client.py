@@ -62,8 +62,8 @@ Not thread safe: one owner, the asyncio loop of ``core``.
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from types import MappingProxyType
-from typing import Final
+from types import FunctionType, MappingProxyType, MemberDescriptorType, MethodType, ModuleType
+from typing import Any, Final
 
 from pydantic import TypeAdapter, ValidationError
 
@@ -83,6 +83,7 @@ from trader.adapters.binance.market_endpoints import (
     SYMBOL_PARAM,
     TRADING_SCHEDULE,
     USD_M_FUNDING_HISTORY,
+    USD_M_QUOTE_STATISTICS_24H,
     book_ticker_endpoint,
     depth_endpoint,
     exchange_info_endpoint,
@@ -103,6 +104,7 @@ from trader.adapters.binance.parse_market_rest import (
     parse_mark_prices,
     parse_trading_schedule,
     parse_usdm_funding_history,
+    parse_usdm_quote_statistics_24h,
 )
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.candles import drop_forming_bar, is_bar_closed, parse_timeframe
@@ -128,7 +130,9 @@ from trader_domain.market_models import (
     KlinePage,
     Listing,
     MarkPriceBatch,
+    QuoteStatistics24hObservation,
     TradingSchedule,
+    UsdMQuoteStatistics24h,
     safe_sample,
 )
 from trader_domain.market_ports import MarketRestError, MarketRestFault
@@ -497,6 +501,51 @@ class BinanceMarketClient:
         """The exchange clock in milliseconds (``GET /fapi/v1/time``, weight 1)."""
         payload = await self._get(SERVER_TIME)
         return self._whole(SERVER_TIME, lambda: parse_server_time(payload))
+
+    async def fetch_usdm_quote_statistics_24h_observed(
+        self, *, symbol: str
+    ) -> QuoteStatistics24hObservation:
+        """One public symbol read with original exchange-window/body/page facts only."""
+        endpoint = USD_M_QUOTE_STATISTICS_24H
+        name = self._local(endpoint.name, lambda: _checked_symbol(symbol))
+        parser = parse_usdm_quote_statistics_24h
+        observation_kind = QuoteStatistics24hObservation
+        verify, mono, whole, refusal = _quote_statistics_boundary(self, self._clock, self._whole)
+        code, namespace, closure = verify.__code__, verify.__globals__, verify.__closure__
+        cells = tuple(cell.cell_contents for cell in closure or ())
+        defaults, keywords, any_true, paired = verify.__defaults__, verify.__kwdefaults__, any, zip
+        observed = await self._get_observed(endpoint, ((SYMBOL_PARAM, name),))
+        results: list[Any] = []
+        operations = (
+            lambda: whole(endpoint, lambda: parser(observed.payload, symbol=name)),
+            mono,
+            lambda: whole(
+                endpoint,
+                lambda: observation_kind(
+                    statistics=results[0],
+                    body_available_mono_ns=observed.body_available_mono_ns,
+                    page_accepted_mono_ns=results[1],
+                    body_sha256=observed.body_sha256,
+                ),
+            ),
+        )
+        for operation in operations:
+            if (
+                verify.__code__ is not code
+                or verify.__globals__ is not namespace
+                or verify.__closure__ is not closure
+                or verify.__defaults__ is not defaults
+                or verify.__kwdefaults__ is not keywords
+                or any_true(
+                    cell.cell_contents is not original
+                    for cell, original in paired(closure or (), cells, strict=True)
+                )
+            ):
+                raise refusal
+            verify()
+            results.append(operation())
+        result: QuoteStatistics24hObservation = results[2]
+        return result
 
     # -- the risk engine's read (Phase 4, not part of the MarketRest port) --------------------
 
@@ -891,6 +940,285 @@ __all__ = [
     "MarketReadDiagnostics",
     "exchange_now_from_owned",
 ]
+
+
+def _quote_statistics_callback_functions(values: tuple[object, ...]) -> tuple[FunctionType, ...]:
+    """Definition metadata DATA only; it never registers a producer or publication."""
+    functions: list[FunctionType] = []
+    for original_value in values:
+        value = original_value
+        if type(value) is MethodType or type(value) is staticmethod or type(value) is classmethod:
+            value = value.__func__
+        if type(value) is FunctionType:
+            functions.append(value)
+        elif type(value) is property:
+            functions.extend(
+                fn for fn in (value.fget, value.fset, value.fdel) if type(fn) is FunctionType
+            )
+        else:
+            for base in type.__getattribute__(type(value), "__mro__"):
+                namespace = type.__getattribute__(base, "__dict__")
+                functions.extend(
+                    fn
+                    for name in ("__call__", "__get__")
+                    if type(fn := namespace.get(name)) is FunctionType
+                )
+    pending = list(functions)
+    seen: set[FunctionType] = set()
+    ordered: list[FunctionType] = []
+    while pending:
+        operation = pending.pop()
+        if operation in seen:
+            continue
+        seen.add(operation)
+        ordered.append(operation)
+        candidates = tuple(operation.__globals__.get(name) for name in operation.__code__.co_names)
+        candidates += tuple(cell.cell_contents for cell in operation.__closure__ or ())
+        pending.extend(value for value in candidates if type(value) is FunctionType)
+    return tuple(ordered)
+
+
+def _capture_quote_statistics_callbacks(value: object, names: tuple[str, ...]) -> tuple[Any, ...]:
+    """Capture fixed injected callback lookup; ordinary mutable clock DATA stays free.
+
+    This tuple has no issuance authority. It is retained only for one existing
+    read and never issues a producer, native origin or publication.
+    """
+    kind = type(value)
+    mro = (
+        type.__getattribute__(kind, "__mro__"),
+        type.__getattribute__(value, "__mro__") if isinstance(value, type) else None,
+    )
+    lookup = (*names, "__getattribute__", "__getattr__", "__dict__")
+    roots = tuple(
+        (base, tuple((name, name in scope, scope.get(name)) for name in lookup))
+        for base in (*mro[0], *(mro[1] or ()))
+        for scope in (type.__getattribute__(base, "__dict__"),)
+    )
+    descriptor = next(
+        (
+            entry
+            for _base, entries in roots
+            for name, present, entry in entries
+            if name == "__dict__" and present
+        ),
+        None,
+    )
+    storage = None if descriptor is None else descriptor.__get__(value, kind)
+    if storage is not None and (
+        type(storage) not in (dict, MappingProxyType)
+        or any(type(key) is not str for key in storage)
+    ):
+        raise ValueError("quote statistics exact supplier storage required")
+    own = tuple(
+        (
+            name,
+            storage is not None and name in storage,
+            None if storage is None else storage.get(name),
+        )
+        for name in names
+    )
+    slots = tuple(
+        (name, entry, entry.__get__(value, kind))
+        for _base, entries in roots
+        for name, present, entry in entries
+        if name in names and present and type(entry) is MemberDescriptorType
+    )
+    callbacks = tuple(original for _name, present, original in own if present) + tuple(
+        original for _name, _slot, original in slots
+    )
+    declarations = tuple(
+        entry for _base, entries in roots for _name, present, entry in entries if present
+    )
+    functions = _quote_statistics_callback_functions((*callbacks, *declarations))
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in functions
+    )
+    operands = tuple(
+        (
+            fn.__globals__,
+            object.__getattribute__(fn, "__builtins__"),
+            name,
+            name in fn.__globals__,
+            fn.__globals__.get(name)
+            if name in fn.__globals__
+            else object.__getattribute__(fn, "__builtins__").get(name),
+        )
+        for fn in functions
+        for name in fn.__code__.co_names
+    )
+    modules = tuple(
+        (
+            module,
+            type(module),
+            vars(module),
+            tuple(
+                (name, name in vars(module), vars(module).get(name))
+                for name in fn.__code__.co_names
+            ),
+        )
+        for fn in functions
+        for name in fn.__code__.co_names
+        for module in (fn.__globals__.get(name),)
+        if type(module) is ModuleType
+    )
+    return value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules
+
+
+def _require_quote_statistics_callbacks(snapshot: tuple[Any, ...]) -> None:
+    """Read callback metadata only; no getter is invoked before its definition fence."""
+    value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
+    if (
+        type(value) is not kind
+        or type.__getattribute__(kind, "__mro__") is not mro[0]
+        or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
+        or any(
+            (name in scope) is not present or scope.get(name) is not original
+            for base, entries in roots
+            for scope in (type.__getattribute__(base, "__dict__"),)
+            for name, present, original in entries
+        )
+        or any(
+            fn.__code__ is not code
+            or fn.__globals__ is not namespace
+            or fn.__closure__ is not closure
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(closure or (), cells, strict=True)
+            )
+            for fn, code, namespace, closure, cells, defaults, keywords in roles
+        )
+        or any(
+            (name in namespace) is not present
+            or (
+                namespace.get(name) is not original
+                if present
+                else builtin.get(name) is not original
+            )
+            for namespace, builtin, name, present, original in operands
+        )
+        or any(
+            type(module) is not expected
+            or vars(module) is not namespace
+            or any(
+                (name in namespace) is not present or namespace.get(name) is not original
+                for name, present, original in entries
+            )
+            for module, expected, namespace, entries in modules
+        )
+    ):
+        raise ValueError("quote statistics original supplier callbacks required")
+    current = None if descriptor is None else descriptor.__get__(value, kind)
+    if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
+        raise ValueError("quote statistics original supplier storage changed")
+    storage = current
+    if (
+        (storage is not None and any(type(key) is not str for key in storage))
+        or any(
+            (storage is not None and name in storage) is not present
+            or (storage is not None and storage.get(name) is not original)
+            for name, present, original in own
+        )
+        or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
+    ):
+        raise ValueError("quote statistics original supplier operation shadowed")
+
+
+def _build_quote_statistics_verify(
+    snapshots: tuple[tuple[Any, ...], ...], refusal: MarketRestError
+) -> FunctionType:
+    require = _require_quote_statistics_callbacks
+    shape = (
+        require.__code__,
+        require.__globals__,
+        require.__closure__,
+        tuple(cell.cell_contents for cell in require.__closure__ or ()),
+        require.__defaults__,
+        require.__kwdefaults__,
+    )
+    scope, builtins_scope = require.__globals__, object.__getattribute__(require, "__builtins__")
+    operands = tuple(
+        (name, name in scope, scope.get(name) if name in scope else builtins_scope.get(name))
+        for name in require.__code__.co_names
+    )
+    any_true, paired, value_error = any, zip, ValueError
+
+    def verify() -> None:
+        if (
+            require.__code__ is not shape[0]
+            or require.__globals__ is not shape[1]
+            or require.__closure__ is not shape[2]
+            or require.__defaults__ is not shape[4]
+            or require.__kwdefaults__ is not shape[5]
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(require.__closure__ or (), shape[3], strict=True)
+            )
+            or any_true(
+                (name in scope) is not present
+                or (scope.get(name) if present else builtins_scope.get(name)) is not value
+                for name, present, value in operands
+            )
+        ):
+            raise refusal
+        try:
+            for snapshot in snapshots:
+                require(snapshot)
+        except value_error:
+            raise refusal from None
+
+    if not isinstance(verify, FunctionType):
+        raise TypeError("quote statistics definition metadata required")
+    return verify
+
+
+def _quote_statistics_boundary(
+    client: BinanceMarketClient, clock: Clock, whole: Callable[..., Any]
+) -> tuple[FunctionType, Callable[[], int], Callable[..., Any], MarketRestError]:
+    """One transient callback witness, never Clock/Source/financial authority."""
+    capture = _capture_quote_statistics_callbacks
+    venue = ContractVenue.USD_M
+    snapshots = (
+        capture(
+            client,
+            (
+                "_clock",
+                "_client",
+                "fetch_usdm_quote_statistics_24h_observed",
+                "_get_observed",
+                "_whole",
+                "_fail",
+                "_note_sample",
+            ),
+        ),
+        capture(clock, ("monotonic_ns",)),
+        capture(UsdMQuoteStatistics24h, ("__init__", "__post_init__")),
+        capture(QuoteStatistics24hObservation, ("__init__", "__post_init__")),
+        capture(ParseFailure, ("__init__", "__str__", "location", "reason")),
+        capture(MarketRestError, ("__init__", "__str__")),
+        capture(MarketRestFault, ("UNREADABLE",)),
+        capture(MarketRestFault.UNREADABLE, ("_value_", "_name_", "__objclass__")),
+        capture(ContractVenue, ("USD_M",)),
+        capture(venue, ("_value_", "_name_", "__objclass__")),
+    )
+    refusal = MarketRestError(
+        MarketRestFault.UNREADABLE,
+        "usdm_quote_statistics_24h: original callback metadata changed",
+    )
+    verify = _build_quote_statistics_verify(snapshots, refusal)
+    return verify, clock.monotonic_ns, whole, refusal
+
 
 # Defining-module originals for the concrete native funding owner. A later
 # consumer never authenticates a replacement against its current class slot.

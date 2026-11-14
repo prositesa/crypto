@@ -1,0 +1,65 @@
+{
+  "status": "SOURCE_TRACE_STATIC_ONLY_PENDING_INDEPENDENT_DELTA_REVIEW",
+  "VA_original_tables_AST_exact": [
+    "NativeGlobalNames",
+    "NativeGlobals tuple3",
+    "LocalFunctions base tuple2"
+  ],
+  "only_new_data_augmentation": "2metadata rows, same tuple2 ABI",
+  "new_VA_callable_API": false,
+  "checker_old_statements_exact_except_existing_LocalFunctions_predicate": true,
+  "old_first_rejection_and_error_body_retained": true,
+  "early_witness_order": {
+    "checker_definition": 1424,
+    "early_full7": 1505,
+    "held_captures_early_checker": 2161,
+    "actual_VA_owner_class": 2204,
+    "existing_LocalFunctions": 2672,
+    "completed_readonly_root": 2796
+  },
+  "early_witness_semantics": "Guard metadata tied to actual existing NativeGlobals require_binance_segment row; getter/checker/ordering snapshots made before later consumer imports. No current donated getter or matching tuple is invoked. Helpers verify namespace/bindings/full7 before originalVAchecker then retaineddefininggetter; originalguard identity agrees with earlierownedrow.",
+  "helpers": [
+    {
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "helper": "NativePaperFinancialSource._segment_guard",
+      "actual_delegate_order": [
+        "check",
+        "getter",
+        "guard"
+      ],
+      "returned_guard_is_existing_early_guard": true
+    },
+    {
+      "file": "src/trader/sys/service/paper_plans.py",
+      "helper": "NativePaperPlans._segment_originals",
+      "actual_delegate_order": [
+        "check",
+        "getter"
+      ],
+      "returned_guard_is_existing_early_guard": true
+    },
+    {
+      "file": "src/trader/sys/service/paper_profiles.py",
+      "helper": "NativePaperProfileInputs.segment_operations",
+      "actual_delegate_order": [
+        "check",
+        "getter"
+      ],
+      "returned_guard_is_existing_early_guard": true
+    },
+    {
+      "file": "src/trader/sys/service/paper_recovery.py",
+      "helper": "NativePaperRecoveryOperations.segment_operations",
+      "actual_delegate_order": [
+        "check",
+        "getter"
+      ],
+      "returned_guard_is_existing_early_guard": true
+    }
+  ],
+  "PFS_truth_fix": "Orderedtuple(guard(actualkey.segment), exactoldidentitypredicate)[1] never truth-tests enum guard return. Original lazy argumentprefix/singleifbody/everyoldfollowingstatement exact.",
+  "all_other_Generic_Domain_LIVE_funding_DATA_src_exact_prior19": true,
+  "runtime": "UNRUN",
+  "Mypy": "ROOT_HOLD",
+  "review": "OPEN2_DELTA_PENDING"
+}

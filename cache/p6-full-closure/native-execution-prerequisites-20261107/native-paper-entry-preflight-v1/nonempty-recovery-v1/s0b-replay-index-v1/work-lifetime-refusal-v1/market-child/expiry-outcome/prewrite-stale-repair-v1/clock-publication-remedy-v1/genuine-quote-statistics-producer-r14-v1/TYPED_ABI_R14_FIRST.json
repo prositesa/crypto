@@ -1,0 +1,61 @@
+{
+  "status": "TYPED_ABI_FROZEN_R14",
+  "parent_claim": "420ff23d82ec630e79aa155b8f31f629bf01c628e36d1d533241089d79b7d6e2",
+  "files": {
+    "src/trader_domain/market_models.py": "fe3168fbbb90796a8167c5401d8bc49e747a31e4c34fe5237f3dcbfb1596070e",
+    "src/trader_domain/market_ports.py": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978"
+  },
+  "records": {
+    "UsdMQuoteStatistics24h": {
+      "frozen": true,
+      "slots": true,
+      "kw_only": true,
+      "fields": {
+        "symbol": "str",
+        "venue": "ContractVenue",
+        "quote_volume": "Decimal",
+        "last_price": "Decimal",
+        "open_ms": "int",
+        "close_ms": "int"
+      },
+      "defaults": "NONE",
+      "AST_sha256": "d41779c517532cbc1fd723f44cd540d8bcdfb70110003673ad7952b32e200268"
+    },
+    "QuoteStatistics24hObservation": {
+      "frozen": true,
+      "slots": true,
+      "kw_only": true,
+      "fields": {
+        "statistics": "UsdMQuoteStatistics24h",
+        "body_available_mono_ns": "int",
+        "page_accepted_mono_ns": "int",
+        "body_sha256": "str"
+      },
+      "defaults": "NONE",
+      "AST_sha256": "856f256ef43b57bfbf699ac6cab603bc1e9770ab4da4f129633d6215cda8bbf0"
+    },
+    "HubQuoteStatistics24hRead": {
+      "frozen": true,
+      "slots": true,
+      "kw_only": true,
+      "fields": {
+        "symbol": "str",
+        "venue": "ContractVenue",
+        "observation": "QuoteStatistics24hObservation",
+        "completed_mono_ns": "int"
+      },
+      "defaults": "NONE",
+      "AST_sha256": "d8f2bb1c4599f298a07dd1bf4379a5459fbb403f11d70e2c3d13bfacb976cd11"
+    }
+  },
+  "protocol": {
+    "class": "QuoteStatistics24hRest",
+    "signature": "async def fetch_usdm_quote_statistics_24h_observed(self, *, symbol: str) -> QuoteStatistics24hObservation",
+    "new_narrow_optional": true,
+    "MarketRest7_AST_exact": true
+  },
+  "method_endpoint": "mandatorysingle-symbol USD-M GET /fapi/v1/ticker/24hr through original _get_observed/_whole ReadClient, weight1/all40 truthful row; zero retries/newgrants",
+  "age": "statistics.close_ms is original rollingwindowclose, not freshnow; body/pageoriginalmonoreadings andSHA carried unchanged; noUTCauthority fromData. ActualHub completion adds itsoriginalClockreading. NativeSourceownerjoins +existingpriceage/Clock/sourcechecks remainrequired.",
+  "adapter_lease_pendingRoot": "ONLY market_endpoints.py/parse_market_rest.py/market_client.py +newtest_quote_statistics_24h_observation.py, adapterauthor must notwriteDomain/Hub/Source/fixtures.",
+  "runtime": "UNRUN; ASTcompileonly, Ruff/Mypy afterwholeproof/freeze"
+}

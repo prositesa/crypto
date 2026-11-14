@@ -1,0 +1,295 @@
+{
+  "schema": "p6.current-status.version-durable-consumption.delta-contract.v3",
+  "utc": "2026-11-13T23:48:21.195118+00:00",
+  "status": "CONCRETE_SAME_OWNER_CONSUME_BEFORE_ADMIT_DESIGN_SELECTED_FOR_ROOT_REVIEW_NO_SOURCE_RELEASE",
+  "owner": "Root final contract/claims/Git/HF; readonly analysis by /root/p6_transport_continuation; no active source ownership taken",
+  "prior_contract02": {
+    "sha256": "06171a4011fd818f00c2b767ecb20b11ef75b140edb6f2da4956feb9004b95bb",
+    "unchanged": true,
+    "reuse": "Accepted/predecessor native-source proof, held initial commit, original native shared-idle/retirement-before+after, original-server registry postcondition and historical UNKNOWN decisions retained. No re-review or implementation of those solved proposal mechanics here."
+  },
+  "input_scope": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-http-runtime",
+    "source_pins_before": {
+      "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+      "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+      "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+      "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+      "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+      "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "effective_pins": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+    },
+    "observed_current_reader": 7,
+    "nativeHistory_module_exists": false,
+    "no_Git_query": "Source-byte/AST reads only; composed existing source1d597 previously qualified. Active HTTP architecture2 files are excluded from this contract/lease.",
+    "source_pins_after": {
+      "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+      "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+      "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+      "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+      "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+      "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    }
+  },
+  "before_after_design": {
+    "before02": "Concrete fact-producer INSTALLATION_OBSERVATION/v1 proposed; full VERSION consume/source binding STOP. Candidate VERSION_STATUS_CONSUMPTION was not selected.",
+    "after03": "Select exactly one same-Journal VERSION_STATUS_CONSUMPTION/v1 row, stable transition key, exact returned original intent binding, fsync-before-admit and replay suppression. Select both new codecs in the first unshipped reader8. Specify productive owner/factory/publisher/native boundaries and controls; no source or native acceptance supplied.",
+    "still_open": "Native fact producer and coupled VERSION effect implementation/review/gates; real reader/installer/rollback cohort; orphan history without original retirement proof; final canary consumer qualification. No author permission to start source."
+  },
+  "actual_existing_chain": [
+    {
+      "path": "src/trader/sys/service/brain_current_status.py:163-205",
+      "fact": "poll has genuine idle+prepare, volatile _attempts reserve BEFORE publish; calls original publisher and bind_startup then Runtime.admit. It does not append a durable version attempt."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py:842-898,1001-1040",
+      "fact": "Original publish_current_status builds exactly16 fields, canonical newline, native-context/source checks; _publish fsyncs file+directory and returns PublishedContext(reference,SHA), then returned CurrentStatusIntent contains exact operation/ref/SHA/observed/window. This is the Core publisher returned binding, NOT a Root execution acknowledgement."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py:1041-1076,2240-2271,1313-1335",
+      "fact": "admit validates original owner/session/idle/intent and UTC before both maps, then _relay appends ACCOUNT_CHECK CheckV2 to original outbox. _flush_current_status revalidates pending, marks SENDING, awaits original _send; unknown failure retains UNKNOWN/broken. No new transport is needed."
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py:185-204,409-422",
+      "fact": "append validates exact native record+day, _append write-all then fsync BEFORE _published/return. I/O/state failure latches original JournalBrokenError; no success row can be claimed by an external flag."
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py:1095-1123,832-838",
+      "fact": "Later actual Root _prepare independently reserves STATUS:<provider>:<original operation_id> using original _publish_new before HOME effects. Return HomeIdentity/close does not prove a source event consumed nor erase its durable claim."
+    }
+  ],
+  "selected_source_event_key": {
+    "format": "brain.current-status-version-event/v1",
+    "canonical_object_keys": [
+      "format",
+      "provider_id",
+      "previous_installation_sha256",
+      "stable_installation_sha256"
+    ],
+    "formula": "SHA256(original canonical_json of that exact object). Previous/current digests are the already selected brain.current-status-installation/v1 digest of actual release5+provider+runnerUID+CLIversion+tree, never newly invented release/version rules.",
+    "requires_different_digests": true,
+    "excluded_from_event_identity": [
+      "account_id",
+      "account_add_record_hash",
+      "activation_record_hash",
+      "context_generation",
+      "start_nonce",
+      "boot_id",
+      "time_namespace",
+      "issued_mono_ns",
+      "expires_mono_ns",
+      "measured_mono_ns",
+      "published_mono_ns",
+      "raw observation SHA",
+      "accepted/retired record hashes",
+      "models/settings",
+      "sign-in SID"
+    ],
+    "dedup": "One consumption per provider+same actual approved stable-install pair over the full retained verified Journal prefix. New HUMAN generation/account, nonce/epoch, raw refresh or new same-install baseline cannot remint it. A genuinely new approved release tuple changes the existing digest; do not create/increment one ourselves.",
+    "not_authority": "Key/record construction is DATA only; actual original owners/current native facts select and bind it."
+  },
+  "selected_closed_record": {
+    "kind": "VERSION_STATUS_CONSUMPTION",
+    "model": "VersionStatusConsumptionRecordV1(JournalRecord)",
+    "v": "strict native int Literal1, bool refused",
+    "fields_exact24": [
+      "kind",
+      "v",
+      "at_utc_ns",
+      "provider_id",
+      "source_event_id",
+      "previous_installation_sha256",
+      "stable_installation_sha256",
+      "old_accepted_record_hash",
+      "old_retired_record_hash",
+      "new_accepted_record_hash",
+      "purpose",
+      "account_id",
+      "account_add_record_hash",
+      "activation_record_hash",
+      "context_generation",
+      "start_nonce",
+      "boot_id",
+      "time_namespace",
+      "operation_id",
+      "context_ref",
+      "context_sha256",
+      "observed_installation_sha256",
+      "issued_mono_ns",
+      "expires_mono_ns"
+    ],
+    "semantics": "A permanent reserved/possibly-unattempted-or-UNKNOWN event consumption. No success/Ready/signin/budget/canary/model/default/cleanup fact. There is NO refund/release/reset/TERMINAL stage in this minimal kind.",
+    "purpose": "Literal VERIFIED_VERSION only; STARTUP cannot be written as this kind or used as a purpose alias to retry it.",
+    "source_proof_refs": "The exact ordered oldACCEPTED→its original RETIRED→newACCEPTED proof of the genuine installation transition. All hashes refer to earlier SAME-provider entries in the SAME verified Journal; no arbitrary earlier candidate/old signed directory/new lifetime adoption.",
+    "payload_binding": "Exact actual HUMAN account/add/activation/generation>=1 plus returned ORIGINAL CurrentStatusIntent opID/ref/SHA/nonce/epoch/current stable+observed SHA/window. Bind current native Session/HUMAN selection before and after actual operations; no caller DTO or authenticated flag.",
+    "native_validation_reuse": "Existing RecordModel strict/frozen/extra-forbid/redacted, Sha256Hex/ProviderId/native primitive types; build CurrentStatusOperationData and call UNCHANGED current_status_operation_id_of to validate purpose/primitive/ID. No new SID or modified old ID formulas.",
+    "context_sha_relation": "The historical model/semantic replay reconstructs the SAME existing16-field canonical context plus newline from fields (format fixed, runner_uid derived original UID_OF[provider]+30) and verifies context_sha256. This is deterministic closed snapshot validation, not a second live permit parser/currentness source. It rejects mismatched ref/provider/opID/window/strict bool/unknown fields.",
+    "current_live_permit": "Writer still invokes the ORIGINAL publisher.check_current_status on exact returned intent before/after fsync/admission checks; historical reconstruction/replay never grants it.",
+    "bounds": "All payload is fixed hashes/IDs/native bounded integers; unchanged MAX_LINE_BYTES524288. Worst-case full entry and checkpoint/day-roll tests required; no new product cap or waiver. No token/email/CLI/raw response/private path is recorded.",
+    "semantic_prefix_current_acceptance": "At consumption row prefix, derive the latest same-provider ACCEPTED as the current baseline reference; its stable digest and native boot/time namespace must equal the operation metadata. Original transition new_accepted ref may be an earlier genuine event witness only through the exact contiguous fully-retired same-stable baseline chain defined below. This is historical semantic consistency, never adoption as a current live native owner or restored permit."
+  },
+  "productive_wiring_selected": {
+    "same_selector": "SAME CurrentStatusOwner chooses and reserves; no new scheduler/task/retry loop/DTO producer. Existing runtime wake/nativeHELLO echo drives poll; native accepted-source restore notifies the SAME existing owner exactly once after original acceptance/resume (Timer owner coordination).",
+    "history_binding": "When original factory creates the concrete native history owner required by02, pass that SAME exact owner to CurrentStatusOwner by explicit local constructor composition (one concrete history argument bound before runtime tasks). Validate same runtime, installation owner, Journal, Clock and defining operations. This is an internal constructor pointer, no remote/public Root API, capability flag or optional metadata callback. Existing STARTUP public wire stays exact.",
+    "history_role": "The proposed brain_installation_history module exposes verified immutable historical refs/unknowns and a replay-derived consumption lookup only. Actual selection/append remains CurrentStatusOwner; no second account/event authority or adoption of replay rows as live native owners.",
+    "source_observation": "Producer prepares captured VERIFIED_VERSION seed only from the original current native source+qualified transition and actual current session/HUMAN selection. Add purpose-specific prepare/bind/current/revalidate branches while retaining old STARTUP operation meanings; no relabelled copied producer and no current raw refresh treated as version.",
+    "original_pending_shared": "Use same Runtime pending/exchange/outbox/capacity/debt/shared root/SlotPool; no hidden parallel maps/second executor. Original STATUS noSID wire CheckV2 four fields and ReportV2 remain exact."
+  },
+  "insert_fsync_admit_firstsend_order": [
+    "0. Original owner checks/start/session/HUMAN/native installation/STATUS capability/sharedidle; obtain qualified history event refs. If busy/transient held, keep original unpaid waiting work and make NO context/record/admit/send.",
+    "1. Read verified same-Journal prefix and reject any prior consumed event; validate refs/active source. Existing volatile _attempts still reserves the same session attempt before publication/await; it is not substituted for durable consumption.",
+    "2. Revalidate captured original seed; call ORIGINAL publish_current_status with selected VERIFIED_VERSION purpose and same16 fields. Receive its actual original intent/ref/SHA; do not guess/hash a replacement context or take a callback binding.",
+    "3. Bind this actual seed+intent in the original producer and call ORIGINAL check_current_status. Recheck original history/native current source, original session/HUMAN gen, event absence and original idle. Capture original Clock UTC and construct strict selected row. No await/send has happened.",
+    "4. Defining ORIGINAL BrainJournal.append on SAME Journal fsyncs VERSION_STATUS_CONSUMPTION. Add BrainJournal.append and selected namespace/code to owner defining-operation capsule before this new IO; no constructor-only current-method adoption. Retain exact returned JournalEntry record_hash and native prefix membership.",
+    "5. Revalidate same original seed/context/session/HUMAN/history after append; then call UNCHANGED BrainRuntime.admit_current_status actual owner/session/intent. New check_intent VERIFIED_VERSION branch must prove exact consumed JournalEntry/payload/captured original intent, not mere key/presence. Existing admit puts both maps then original outbox.",
+    "6. Existing _flush_current_status→pending_current_status→owner.check_intent rechecks that same durable binding immediately before original _send. Existing RPC2 original pending/session/currentness/identity20, native peer, Root16 and original per-operation Root claim remain independent mandatory fences.",
+    "7. Native terminal/EOF/cleanup follows original pipeline. Consumption remains regardless of known-not-started/negative/success/timeout/UNKNOWN. Do not refund a version opportunity or restore Ready/canary proof from history."
+  ],
+  "failure_and_crash_semantics": {
+    "before_context": "No durable consume or firstsend; original known hold remains unpaid.",
+    "after_context_before_consume": "No admit/outbox/send is permitted. On failure attempt only original exact permit retirement, preserve first exception and secondary cleanup. On restart original recover_statuses revokes retained old permit; it does not prove a native terminal. Unresolved native installation lifetime remains orphan UNKNOWN.",
+    "during_write_or_fsync": "Original Journal latch governs uncertain bytes; no append success→no admit. Hold Runtime/version owner, retire original permit where possible, preserve actual primary/secondary identity; never swallow or append a second reservation on uncertainty.",
+    "after_fsync_before_admit_or_firstsend": "The event is consumed even if no helper started. Replayed row suppresses it across new nonce/gen/epoch/window; do not repay/refund/retry. Existing cleanup removes exact unused context without deleting consumption.",
+    "after_firstsend_or_Root_claim": "Same consumed row and actual original debt retained. Crash/EOF is not denial/clean completion; old Root durable claim remains. No new purpose/session ID/activation can mint another VERSION attempt.",
+    "semantic_duplicates_or_conflicting_rows": "Same source_event_id appears twice, mismatched recomputed IDs/context, bad refs/provider/order or different payload for same event → fixed semantic-history HOLD before admission. Byte-valid hash chain alone is insufficient semantic acceptance.",
+    "same_live_completion": "Only exact current original pending/exchange/receipt/producers can advance their existing native result state. A consumed row alone never restores pending work, positive receipt or canary/reset.",
+    "scope_of_durability": "Guarantee is over original durably recovered retained Journal and native release cohort. Existing journal expressly does not supply arbitrary anti-truncation/anti-rollback of a valid final prefix; no new unrelated security feature/Root anchor invented."
+  },
+  "replay_orphan_semantics_selected": {
+    "replay_order": "After exclusive original Journal recovery and native schema/semantic validation, load facts+consumed-event index BEFORE owner.start/any publication. Build a derived deny-only lookup from native rows; never replay live intents/sessions/Ready. Existing contexts.recover_statuses stays exact risk-reducing revoke.",
+    "current_lifetime": "Use only same live native history owner current active acceptance for live proof. Historical transition refs remain historical, never active ownership.",
+    "clean_same_install_baselines": "If preserving an as-yet-unconsumed transition across a genuinely clean same-install restart, walk only the exact previous_accepted links from the SAME current active accepted row backwards through contiguous SAME-new-stable baselines, each prior lifetime having its genuine RETIRED. Stop at first different stable digest: that exact adjacent oldACCEPTED/RETIRED→newACCEPTED defines the original event refs. No skipping row, different transition, unknown/missing marker or arbitrary earlier retired record. This retains one original event without using refresh/baseline hashes as a new event.",
+    "unknown_orphan": "Any unresolved accepted lifetime on the relevant provider chain prevents VERSION selection/continuation. A new empty server/current baseline cannot retire an old orphan or clear it. No new orphan-clearing override/API/action is selected. Real original durable native retirement evidence would require a separately qualified later remedy; until then HOLD is explicit.",
+    "consumed_after_restart": "Deny same event immediately from replay regardless of account/newHUMANgen/nonce/boot/time/rawrefresh/clean baselines. No consumed record is reclassified as unattempted because old root claim is absent or context was removed.",
+    "STARTUP_distinction": "Initial/no-predecessor or same-install baseline never creates VERSION. Legitimate genuinely current STARTUP remains under its ORIGINAL rules/shared-native-debt fences; it must not be chosen as a fallback/retry/disguised completion of a consumed or unknown VERSION event. Same-session volatile coalescing excludes purpose already and remains. No fakeSID, false signin or canary-ready reset."
+  },
+  "reader8_and_rollback_selection": {
+    "selected_least_change": "Actual current source reader7. Since02 producer/cohort is still unimplemented/unreleased, choose one first reader8 with BOTH INSTALLATION_OBSERVATION/v1 and VERSION_STATUS_CONSUMPTION/v1 in exact native model/pair maps and capability fingerprint BEFORE ANY production writer activation. Current25 pairs become27; Legacy18/old pairs/goldens remain exact.",
+    "if_reader8_has_shipped": "Cannot silently reuse that name/fingerprint; consumption requires a separately qualified next reader9. This conditional is deployment identity evidence, never guessed from enum source.",
+    "checkpoint": "Unchanged modern checkpointv2 already handles nonlegacy v1 kinds; test exact kindcounts/state prefix/daily anchors/replay/worstline. No checkpointversion or old terminalversion bump.",
+    "real_blocker": "No real installed-reader8/installer/rollback cohort binding receipt exists in02 evidence; current record_capability_sha256 is DATA only. Do NOT claim existing release5 automatically binds compiled reader capability. Original release owner must qualify exact deployed code/readers/pairset and oldreader refusal/rollback before first writer. If existing manifests cannot bind this, identify/claim that original installer field check separately; do not add a caller flag or new Root execution API.",
+    "source_allowed_vs_enablement": "This is a reviewable coherent source+offline-controls contract, not launch authority. Writer activation/wholeVERSION/fullPhase6 remain STOP until required native cohort/release/rollback and full source/gates accepted."
+  },
+  "exact_proposed_product_scope_no_lease": [
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "delta": "02 fact codec + selected consumption closed model/kind/privateeventID/helpercontext relation + one reader8 for both. Reuse original strict helpers/ID function; preserve alloldpairs."
+    },
+    {
+      "path": "src/trader/sys/service/brain_installation_history.py",
+      "delta": "02 productive same-native-owner fact custody plus verified fact-chain/consumption replay lookup; no independent selector/retry or live authority from history."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "delta": "02 held commit/nativehistory/factory/close changes; wire SAME concrete history into existing CurrentStatusOwner before tasks, one notification only after original real restoration; Root-only serialized owner."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "delta": "02 installation-held commit; CurrentStatusIntent fixedpurpose allowlist adds VERIFIED_VERSION. Original admitted/outbox/firstsend/debt/business stays; existing owner.check_intent provides new durableproof. No new local port operation needed."
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "delta": "02 exact native registry/cleanup retirement postcondition only; old actual postecho notify wiring retained."
+    },
+    {
+      "path": "src/trader/sys/service/brain_current_status.py",
+      "delta": "Same selector/reserver originalproducer binding, before-effect Journal append+replay event denial, definingappend capsule/current intent binding, original cleanup/firstprimary."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "delta": "Captured VERSION seed from original native history+Session/HUMAN; purpose-specific prepare/bind/current/revalidate and completion checks; preserve genuine STARTUP path/method semantics."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "delta": "Exact16 currentcontext/returnedintent purpose allowlist permits only STARTUP or VERIFIED_VERSION; same native publication/provenance/recovery/FS operations, no data adoption or extra fields."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_query.py",
+      "delta": "Same request/reply20/denied5 ABI, explicit fixedpurpose dispatch to actual original VERSION producer branch; all original Startup/V1 paths held."
+    },
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "delta": "Independent original16-field native STATUS binding admits selected fixed VERIFIED_VERSION purpose under same actual peer/context/source; no arbitrarypurpose and no new executor."
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "delta": "Independent original16-field grammar admits selected fixed VERIFIED_VERSION purpose, same AccountContext/helperversion2/argv and unchanged per-op _prepare idempotency. No newRootAPI/field."
+    }
+  ],
+  "unchanged_important_inputs": "CurrentStatusOperationData/current_status_operation_id_of already support fixed VERIFIED_VERSION; oldID and allwireCheckV2/ReportV2/protocol codecs/SID/V1 meanings held. RunnerAccountStatusClient/controlworker, positiveRPC20/denied5, RootPolicy/spawn/STATUS CLI argv/SlotPool/budgets/generations/defaults unchanged unless a concrete paired consumer audit exposes a real fixedpurpose barrier; no assumed blanket edit permission.",
+  "canary_boundary": "This11-path proposal makes an actual original unpaid VERSION STATUS attempt durable; it is NOT just a DTO/classifier. It does not itself authorize a paid canary, reset backoff or make Ready. PLAN904 canary-after-version still needs original AutomaticOwner/CoreInvocation typed native completed VERSION provenance consumer under its own exact claim/gates; old Timer companion currently rejects noSID receipts and must not be broadly relaxed. Existing model-independent observer row2322 cannot be counted as this consumer or factproducer acceptance.",
+  "proposed_control_paths_no_files_created": [
+    "tests/unit/domain/test_brain_records_installation.py",
+    "tests/unit/service/test_brain_installation_history.py",
+    "tests/unit/domain/test_brain_version_status_consumption.py",
+    "tests/unit/service/test_brain_current_status_version.py",
+    "tests/safebox/attestd/test_current_status_version.py",
+    "tests/unit/deploy/test_brain_current_status_version_root.py"
+  ],
+  "meaningful_controls_before_enablement": [
+    "Original production-factory-owned Journal/installation/history/Settings/Admin H U M A N add+activategen1 and native HELLO echo; actual oldaccept→hold/quiesce/retire→newaccept path; same original CurrentStatusOwner→publisherreturned16→Journalfsync→Runtimeadmit→actual firstsend. Capture all ordering/effects/resources before oracles; public native role/release fixture leaves explicitlyDATA.",
+    "Observe exact original Journal write/fsync/entry publication and actual firstsend, not caller success flags. New wrongcontextSHA/opID/nonce/provider/HUMANadd/activation/gen/window/recordrefs/strictbool/duplicatefield/purpose aliases refuse before original outbox/native work.",
+    "Inject actual original Journal write/fsync/Clock/publication failure before and after returnedcontext; alloldpending/physicaldebt/resources accounted and original first exception retained across exact permit cleanup secondary. No row/admit on failedappend; consumed row remains if later check/admit fails.",
+    "Actual crash/reopen original Journal at beforecontext, aftercontext/beforeconsume, afterconsume/beforeadmit, afterqueued/beforefirstsend, afteroriginalRootclaim. Newnonce/epoch/gen/rawrefresh/baselinehash cannot produce secondVERSION. No reconstructedReady or fabricated terminal/cleanup.",
+    "Contiguous genuinely retired same-stable restart baselines preserve ONE pending original stable transition; any missingretirement/orphan/reordered/skippedref yieldsHOLD, and sameinstallinitialseed is neverVERSION. No arbitrary older row search.",
+    "Actual native Root _publish_new peroperation duplicate/crash barrier remains, sameSTATUSargv/HelperSession/SlotPool/currentRPC/nativepeer/terminalEOF cleanup. Consumption is never a substitute for these gates.",
+    "Oldreader7 rejects newkind, exact firstreader8 pairset27 and fingerprint/readers/rollback cohort proof under original release owner; sameJournal checkpointv2/dayroll/state digest oldgoldens unchanged.",
+    "Known legitimate STARTUP and old post-signin V1 continue exactly under original guards; mixed noSID eventhistory cannot be looked up asSID or grant canary/debit/refund/reset. Later exactVERSION canary consumer requires its own productive control before enablement."
+  ],
+  "ownership_history_separation": {
+    "historical_HF2322": "P6 model-independent local VERSION observer SOURCE5 boundedsourceC0/native debt; ordinaryARM46 and later Root2/cleanup bridges remain their original qualified/unqualified statuses.",
+    "new_Producer5_02": "INSTALLATION_OBSERVATION productive source5 is still only proposed; receives NO source/gate/native acceptance from historicalobserver row.",
+    "new_coupled_11": "This03 selects a coherent design, not a claim/release/implementation. Active HTTP/architecture/IMAGE/P5 ownership untouched."
+  },
+  "actual_remaining_blockers": [
+    "Productive same-native-owner fact history/held-commit/server registry method changes from02 do not yet exist in actual source; this contract cannot manufacture them.",
+    "Exact installed reader8/native installer+rollback cohort binding remains absent and must be qualified via original release owner; current capability hash alone is insufficient.",
+    "Orphan historical accepted lifetimes without original durable retirement proof stay UNKNOWN/HOLD for VERSION. No source can truthfully clear them just from a new empty server.",
+    "The full PLAN904 VERSION→canary productive original-owner consumer is separate remaining scope; this durableSTATUS slice alone is not fullVERSION acceptance."
+  ],
+  "authority_limit": "Readonly stdlib source/AST/byte analysis + this one requested ignored DELTA_CONTRACT_03.json only. No source/GitHF/index/memory edits, imports/tests/static/native/router/provider/actions or sourceclaim. Real signin/captures/canaries remain BLOCKEDP7P8. No routine approval question or feature expansion.",
+  "pre_seal_editorial_correction": {
+    "previous_bytes_sha256": "23cb964839901d2d554ced0cb53c63af0ddb5d9559710c123ab49c7157f8ddbd",
+    "old_ref": "src/trader/agent/brain/journal.py:185-204,328-342",
+    "corrected_ref": "src/trader/agent/brain/journal.py:185-204,409-422",
+    "reason": "Exact AST source read confirmed original BrainJournal._append409-422, not328-342; added explicit derived latest-current-baseline semantic relation for already selected clean-chain replay. No source or02 changed.",
+    "inverse": "Remove this object and selected_closed_record.semantic_prefix_current_acceptance, restore old_ref at actual_existing_chain[3].path; same UTF8 JSON serialization restores previous completebytes.",
+    "whole_previous_contract_bytes_inverse_exact": true
+  }
+}

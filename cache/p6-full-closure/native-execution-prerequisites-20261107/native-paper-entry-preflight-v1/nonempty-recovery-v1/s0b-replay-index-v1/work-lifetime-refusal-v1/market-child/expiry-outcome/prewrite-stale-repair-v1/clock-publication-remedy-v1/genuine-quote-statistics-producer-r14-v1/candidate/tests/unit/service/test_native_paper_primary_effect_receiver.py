@@ -2632,6 +2632,10 @@ async def _fresh_actual_manual_funding(
     cut = funding.capture(max_age_ns=3 * domain_clock.NS_PER_S)
     funding.validate(cut, max_age_ns=3 * domain_clock.NS_PER_S)
     assert not case.owner._works
+    await reads.refresh_statistics(key)
+    await actor_cases._refresh_actual_manual_depth(reads, key)
+    hub._publisher.run_pass()
+    assert not case.owner._works
     _mark_preparation(timeline, "fresh_validation_return")
 
 

@@ -52,6 +52,7 @@ from trader.risk import native_paper as native_module
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
     GuardSources,
+    MarketQuote,
     NativeStageAUnavailable,
     OwnedInstruments,
     RepositoryClock,
@@ -79,7 +80,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
-from trader_domain.market_models import BookTop, KlineBar, KlinePage
+from trader_domain.market_models import BookTop, HubQuoteStatistics24hRead, KlineBar, KlinePage
 from trader_domain.market_ports import (
     BookTopEvent,
     MarketRestError,
@@ -96,6 +97,7 @@ from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
     FundingSample,
+    VolumeSample,
     GlobalQuality,
     GuardOrigin,
     NativePaperSourceV2,
@@ -694,6 +696,35 @@ def _check_declared_universe_wire(
     assert {(row.top.symbol, row.top.venue_tag) for row in tops} == expected
     assert {(row.symbol, row.venue_tag) for row in arrays[0].ticks} == expected
     assert len(arrays[0].ticks) == 61
+
+
+@contextmanager
+def _declared_quote_statistics_peer(initial: InitialInputs) -> Iterator[None]:
+    """Declared statistics of the same peer price/quote-volume path, not a Source DTO."""
+    rig = initial[0]
+    path = "/fapi/v1/ticker/24hr"
+    previous = rig.futures.routes.get(path)
+
+    def statistics(message: Recorded) -> Reply:
+        assert message.method == "GET"
+        assert message.query == {"symbol": "BTCUSDT"}
+        closed = rig.futures.server_time_ms()
+        return json_reply({
+            "symbol": "BTCUSDT", "quoteVolume": str(827800 * 24 * 60),
+            "lastPrice": str(82750 + closed // 60_000 % 71),
+            "openTime": closed - 24 * 60 * 60 * 1000, "closeTime": closed,
+        })
+
+    rig.futures.route(path, statistics)
+    try:
+        yield
+    finally:
+        if previous is None:
+            rig.futures.routes.pop(path)
+            assert path not in rig.futures.routes
+        else:
+            rig.futures.route(path, previous)
+            assert rig.futures.routes[path] is previous
 
 
 @contextmanager
@@ -1665,6 +1696,13 @@ class _NativeHubReads(HubRiskInputs):
         self.depths = {}
         self.public_read_gaps = []
         self.native_funding = funding
+        self.statistics_source = hub._store._source_writer
+        assert type(self.statistics_source) is original_market_source.BinanceMarketSource
+        assert self.statistics_source._hub_required() is hub
+        self.statistics: dict[InstrumentKey, HubQuoteStatistics24hRead] = {}
+        self.statistics_max_age_ns = policy_terms_from_settings(
+            active.case.runtime._settings
+        ).book_terms.max_price_age_ns
 
     def funding(self, key: InstrumentKey) -> FundingSample | None:
         cut = self.native_funding.capture(max_age_ns=3 * NS_PER_S)
@@ -1679,6 +1717,38 @@ class _NativeHubReads(HubRiskInputs):
             last_rate=row.last_rate,
             as_of_utc_ns=row.utc_ns,
         )
+    async def refresh_statistics(self, key: InstrumentKey) -> None:
+        reading = await self.statistics_source.quote_statistics_24h_snapshot(key.symbol)
+        self.statistics_source._validate_quote_statistics_24h_read(reading)
+        assert reading.symbol == key.symbol
+        assert reading.venue is key.segment
+        self.statistics[key] = reading
+
+    def quote(self, key: InstrumentKey) -> MarketQuote | None:
+        observed = super().quote(key)
+        reading = self.statistics.get(key)
+        if observed is None or reading is None:
+            return observed
+        self.statistics_source._validate_quote_statistics_24h_read(reading)
+        assert reading.symbol == key.symbol
+        assert reading.venue is key.segment
+        statistics = reading.observation.statistics
+        now, mono = self.now(), self.clock.monotonic_ns()
+        if not (
+            0 <= now - statistics.close_ms * NS_PER_MS <= self.statistics_max_age_ns
+            and 0 <= mono - reading.observation.body_available_mono_ns <= self.statistics_max_age_ns
+        ):
+            return observed
+        return replace(
+            observed,
+            last_price=statistics.last_price,
+            last_price_as_of_utc_ns=statistics.close_ms * NS_PER_MS,
+            volume=VolumeSample(
+                quote_volume_24h=statistics.quote_volume,
+                as_of_utc_ns=statistics.close_ms * NS_PER_MS,
+            ),
+        )
+
 
 
 @dataclass
@@ -1782,6 +1852,20 @@ def _registered_timing(active: read_cases._Active) -> ExecTiming:
     )
 
 
+async def _refresh_actual_manual_depth(reads: _NativeHubReads, key: InstrumentKey) -> None:
+    snapshot = reads.hub.view.symbol(key.symbol)
+    assert snapshot is not None
+    assert snapshot.record.venue is key.segment
+    depth = await reads.hub.depth_snapshot(key.symbol, 1000)
+    reads.depths[key] = depth_sample(
+        key.symbol, reads.moment(depth.taken_mono_ns), depth.snapshot.bids, depth.snapshot.asks,
+        bids_whole=len(depth.snapshot.bids) < depth.limit,
+        asks_whole=len(depth.snapshot.asks) < depth.limit,
+        band_fraction=DEPTH_BAND_FRACTION, contract_size=snapshot.record.contract_size,
+        contract_value=None,
+    )
+
+
 @dataclass
 class _ControlledManualChain:
     active: read_cases._Active
@@ -1814,9 +1898,8 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     )
     assert case.owner.machine_snapshot().dispatches == ()
     cycle = _ScriptedM78Cycle()
-    intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
-    assert intent.origin is IntentOrigin.MANUAL
-    cycle.begin()
+    selection = on_book(entry_case(), RiskBook.PAPER)[0]
+    assert selection.origin is IntentOrigin.MANUAL
     db_ok, audit_ok = await _actual_scripted_health(active)
     assert db_ok
     assert audit_ok
@@ -1827,6 +1910,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     with (
         _declared_history_peer(initial) as pages,
         _declared_native_streams(active, initial),
+        _declared_quote_statistics_peer(initial),
         _observe_original_http(
             http_owner, observe_cost=observe_cost, observe_pages=observe_pages
         ) as http_trace,
@@ -1847,30 +1931,30 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
             try:
                 await case.clock.metered_rest.fetch_server_time()
                 cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-                while market.hub.view.symbol(intent.symbol) is None:
+                while market.hub.view.symbol(selection.symbol) is None:
                     assert market.clock.monotonic_ns() < cutoff, (
                         "actual native listing unavailable before watch admission"
                     )
                     await asyncio.sleep(0.002)
-                watch_result = market.hub.watch((intent.symbol,))
-                assert intent.symbol in (*watch_result.added, *watch_result.already)
+                watch_result = market.hub.watch((selection.symbol,))
+                assert selection.symbol in (*watch_result.added, *watch_result.already)
                 assert not watch_result.unknown
                 assert not watch_result.not_trading
                 assert not watch_result.over_limit
                 while True:
                     candles = market.hub.candles
                     coverage = (
-                        None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
+                        None if candles is None else candles.coverage(selection.symbol, Timeframe.D1)
                     )
                     if (
                         coverage is not None
                         and coverage.count >= case.wiring.market_settings().history.min_days
                         and not coverage.incomplete
-                        and market.hub.view.verdict(intent.symbol).gate_open
+                        and market.hub.view.verdict(selection.symbol).gate_open
                     ):
                         break
                     if market.clock.monotonic_ns() >= cutoff:
-                        verdict = market.hub.view.verdict(intent.symbol)
+                        verdict = market.hub.view.verdict(selection.symbol)
                         quality_data: dict[str, object] = {"grade": "UNKNOWN"}
                         try:
                             paired_quality = market.hub._store._published_quality_values()
@@ -1910,7 +1994,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                                 "waited_ms",
                             }
                             quality_supported = (
-                                paired_symbols.get(intent.symbol) is verdict
+                                paired_symbols.get(selection.symbol) is verdict
                                 and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
                                 and len(paired_global.inputs) == 6
                                 and len(verdict.inputs) <= 6
@@ -1969,7 +2053,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                                 frame.value,
                                 None
                                 if candles is None
-                                or (covered := candles.coverage(intent.symbol, frame)) is None
+                                or (covered := candles.coverage(selection.symbol, frame)) is None
                                 else (covered.count, covered.incomplete, len(covered.gaps)),
                             )
                             for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
@@ -1982,7 +2066,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                                 book.building,
                             )
                             for book in diagnostics.books
-                            if book.symbol == intent.symbol
+                            if book.symbol == selection.symbol
                         )
                         peers = tuple(
                             peer
@@ -2059,19 +2143,19 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                         )
                     await asyncio.sleep(0.002)
                 assert pages, "history must have crossed the real HTTP peer"
-                funding = NativePaperFunding(source, (intent.instrument_key,))
+                funding = NativePaperFunding(source, (selection.instrument_key,))
                 try:
                     await funding.refresh(
-                        intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
+                        selection.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
                     )
                     reads = _NativeHubReads(active, market.hub, funding)
                     instruments = OwnedInstruments(case.owner.market_source())
                     brackets = SyntheticBrackets(instruments)
-                    snapshot = market.hub.view.symbol(intent.symbol)
+                    snapshot = market.hub.view.symbol(selection.symbol)
                     assert snapshot is not None
-                    depth = await market.hub.depth_snapshot(intent.symbol, 1000)
-                    reads.depths[intent.instrument_key] = depth_sample(
-                        intent.symbol,
+                    depth = await market.hub.depth_snapshot(selection.symbol, 1000)
+                    reads.depths[selection.instrument_key] = depth_sample(
+                        selection.symbol,
                         reads.moment(depth.taken_mono_ns),
                         depth.snapshot.bids,
                         depth.snapshot.asks,
@@ -2099,6 +2183,15 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                         brackets=brackets,
                         clock=RepositoryClock(case.owner),
                     )
+                    await reads.refresh_statistics(selection.instrument_key)
+                    await _refresh_actual_manual_depth(reads, selection.instrument_key)
+                    market.hub._publisher.run_pass()
+                    document = plain_object(selection)
+                    document["created_utc_ns"] = reads.now()
+                    intent = cycle.parse(canonical_bytes(document))
+                    assert intent.origin is IntentOrigin.MANUAL
+                    assert intent.instrument_key == selection.instrument_key
+                    cycle.begin()
                     collector = RiskCollector(
                         case.owner,
                         venues={

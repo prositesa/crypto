@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P6-HTTP-HEALTHY1-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation"
+ ],
+ "started_utc": "2026-11-13T23:37:39.676920+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 192496,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.9,
+   "tail": "{\"files\": 2543, \"directories\": 204, \"skipped\": 0}",
+   "files": 2543,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 7.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+      "kind": "failed",
+      "fingerprint": "7495c6c029de9ce7793bdc4f3b427acfff836c799b5c8a3cedfd2cc683cdc614",
+      "lines": [
+       "E           trader_dash.app.PortalHTTPHeldError: PORTAL_HTTP_OWNER_HELD"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

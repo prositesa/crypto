@@ -824,7 +824,7 @@ class QuoteStatistics24hObservation:
             raise ValueError("24h observation requires the original body SHA256")
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+@dataclass(frozen=True, slots=True, kw_only=True, eq=False, weakref_slot=True)
 class HubQuoteStatistics24hRead:
     """One actual selected Hub read; its measured close time is never freshly stamped."""
 

@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-grant-ah-r17h-a",
+ "label": "DIAG-NATIVE-GRANT-AH-R17H-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-NATIVE-GRANT-AH-R17H-A",
+  "--",
+  "tests/architecture",
+  "tests/hardening"
+ ],
+ "before": {
+  "utc": "2026-11-14T12:05:41Z",
+  "head": "cdae8ce6922270d5574cba0fad74aa0abee2676d",
+  "tree": "72d4eccb6f620494efead9e8d653fcf81939762c",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "ef85839c66003a8b5b38b265f49b93b723724deb519306077af0afbcf351b25c"
+ },
+ "after": {
+  "utc": "2026-11-14T12:05:43Z",
+  "head": "cdae8ce6922270d5574cba0fad74aa0abee2676d",
+  "tree": "72d4eccb6f620494efead9e8d653fcf81939762c",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "ef85839c66003a8b5b38b265f49b93b723724deb519306077af0afbcf351b25c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 3,
+ "result_lines": [
+  "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-grant-ah-r17h-a\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

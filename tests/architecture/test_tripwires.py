@@ -6685,7 +6685,10 @@ def test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants(fa
             if (
                 fault == "receiver-origin"
                 and isinstance(node, ast.Call)
-                and any(isinstance(item, ast.Name) and item.id == "definition" for item in ast.walk(node))
+                and any(
+                    isinstance(item, ast.Name) and item.id == "definition"
+                    for item in ast.walk(node)
+                )
             )
             or (fault != "receiver-origin" and ast.unparse(node) == expected[fault])
         )

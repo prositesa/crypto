@@ -1155,12 +1155,12 @@ def static_scope_code_donor(_owner: object, _facts: object, _error: object) -> N
 
 
 class NativeCodeDonors:
-    def static_body(_owner: object, _facts: object) -> Iterator[None]:
+    def static_body(self, _facts: object) -> Iterator[None]:
         """Native method-shaped negative DATA, not an installed product callback."""
         _HTTP4_SOURCE_CALLS.append("foreign-static-source")
         yield None
 
-    def definition_check(_definition: object) -> None:
+    def definition_check(self) -> None:
         _HTTP4_SOURCE_CALLS.append("foreign-definition-check")
 
 
@@ -1294,7 +1294,9 @@ def definition_verifier_drift(
             mutation.setattr(owner, "check", alias)
         else:
             mutation.setattr(
-                original, "__code__", compatible_native_code(original, NativeCodeDonors.definition_check)
+                original,
+                "__code__",
+                compatible_native_code(original, NativeCodeDonors.definition_check),
             )
         yield
     current = type.__getattribute__(owner, "__dict__")

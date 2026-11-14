@@ -1186,6 +1186,8 @@ def install_health_delegate_fault(
         original = cast("FunctionType", inspect.getattr_static(PortalSecurity, target))
         assert original.__code__.co_freevars == changed_health_delegate.__code__.co_freevars == ()
         patch.setattr(original, "__code__", changed_health_delegate.__code__)
+    elif placement == "instance":
+        patch.setitem(vars(security), target, changed_health_delegate)
     else:
         owner = PortalSecurity if placement == "class" else security
         patch.setattr(owner, target, changed_health_delegate)

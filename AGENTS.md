@@ -859,6 +859,15 @@ they stay where Claude Code keeps them and on claude.ai.
 
 2026-11-14 repeated safety-check roles: Bind repeated guards to their owned control-flow role, order and adjacency, including after awaited cleanup. Mutation controls must accept the healthy baseline first and reject moved or neutralized guards without changing raw capability findings.
 
+- Negative HUMAN fixtures follow the actual Admin account prerequisites: an inactive account may lawfully refuse provider enable, and that is a joint-prerequisite control rather than an isolated activation proof. Restore an originally absent instance-method key through the original namespace mapping, not a bound-method setattr undo. Read a genuine automatic job from its actual automatic owner, keeping manual HUMAN TEST ownership separate; preserve the original command payloads and accounting assertions.
+
+- Retaining an adapter object does not authenticate its mutable validator/serializer storage or inherited dispatch descriptors. Check those finite defining originals before codec dispatch. After a context manager resumes across an await, authenticate the original owner method before looking it up or calling it; a later caller check cannot undo a foreign callback. Preserve donor0/restoration controls and distinguish source closure from unexecuted runtime acceptance.
+
+- Retain the actual project callback's CodeType, globals and closure contents at its defining producer; its unchanged function object alone is insufficient. Qualify the installed dispatch path before adding a mutable-code control: a native descriptor has no Python code cell. Scope a shared ABC callback fault to the synchronous health guard and restore it before unrelated ASGI work; never claim an all-library guarantee or runtime acceptance from source checks.
+
+- A resumed context must authenticate the nested delegates its original body calls, including class and instance shadows, before dispatch. A held-source fallback uses only a reauthenticated original refusal path or its pre-await fixed held exception; it never invokes the changed delegate. AST guards for a specific contextmanager validate that exact decorator without relaxing the generic decorator ban. Changed finite source-table inputs keep their original prefix/order and gain only the owned suffix.
+
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
@@ -955,16 +964,8 @@ PR prose newline custody (2026-11-14): normalize API-provided CRLF prose to LF b
 
 - A finite capability's AST guard must bind actual control flow and consumed values, not merely find the original statements somewhere. Keep the fail-closed predicate complete, prove the private request/frame has one defining assignment and no later rebinding, and require awaited cleanup in the actual failure handler. Exercise direct guard neutralization, frame replacement and dropped-await mutants through the same original scanner and context predicate; static callbacks are not whole-gate or native-UID acceptance.
 
-- Negative HUMAN fixtures follow the actual Admin account prerequisites: an inactive account may lawfully refuse provider enable, and that is a joint-prerequisite control rather than an isolated activation proof. Restore an originally absent instance-method key through the original namespace mapping, not a bound-method setattr undo. Read a genuine automatic job from its actual automatic owner, keeping manual HUMAN TEST ownership separate; preserve the original command payloads and accounting assertions.
-
 2026-11-13 pipe-reader fixture cleanup: retire only the original untransferred stdin writer before awaiting its reader peer; the reader closes its own descriptor. Preserve the first subject failure through secondary cleanup and always join retained tasks. Fixture-induced EOF never proves native helper completion or clears production debt; prove this with a real-pipe control and keep original timeouts/assertions.
 
 2026-11-13 failure-only fixture observability: preserve the exact first failure and capture only bounded task state, structural frames and closed labels before cleanup changes the evidence. Keep exception text, locals and raw private requests out of observations. An observer runs after failure and cannot be credited as its cure; retain the original timeouts, assertions and actual failed receipts.
 
 - A negative native-cleanup fixture must reach an actual grant/session before its HOLD oracle. Keep the original preflight frame budget when shortening only a later cleanup fault: one shared frame setting may cover genuine source checks before the target exists. Preserve the cleanup bound and all product limits, add explicit subject-reach witnesses, and retain earlier pre-subject failures as failures rather than relabeling them as successful negative tests.
-
-- Retaining an adapter object does not authenticate its mutable validator/serializer storage or inherited dispatch descriptors. Check those finite defining originals before codec dispatch. After a context manager resumes across an await, authenticate the original owner method before looking it up or calling it; a later caller check cannot undo a foreign callback. Preserve donor0/restoration controls and distinguish source closure from unexecuted runtime acceptance.
-
-- Retain the actual project callback's CodeType, globals and closure contents at its defining producer; its unchanged function object alone is insufficient. Qualify the installed dispatch path before adding a mutable-code control: a native descriptor has no Python code cell. Scope a shared ABC callback fault to the synchronous health guard and restore it before unrelated ASGI work; never claim an all-library guarantee or runtime acceptance from source checks.
-
-- A resumed context must authenticate the nested delegates its original body calls, including class and instance shadows, before dispatch. A held-source fallback uses only a reauthenticated original refusal path or its pre-await fixed held exception; it never invokes the changed delegate. AST guards for a specific contextmanager validate that exact decorator without relaxing the generic decorator ban. Changed finite source-table inputs keep their original prefix/order and gain only the owned suffix.

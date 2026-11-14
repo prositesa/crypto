@@ -674,3 +674,11 @@ the two exact decorated contexts and existing identity-owned rows for the measur
 causal decorator drift and no-new-authority controls. Original failure receipts and passing92
 remain source-specific. Static/runtime acceptance of this correction is pending at source edit;
 evidence is under portal-http-runtime-next-v1/arabic-http-actual16-architecture1-author-v1.
+
+Independent review of frozen6455/e701 found the decorated helper omitted the original
+type-parameter guard and counted only synchronous declarations. This bounded source finding
+remains recorded as OPEN on that source. The correction preserves the generic helper, counts
+both native AST declaration kinds, requires the single synchronous original and empty type
+parameters, and adds paired type-parameter, async-duplicate and async-only mutants. No product,
+original grant or actual HTTP payload changed. Static/source review and actual runtime remain
+separate; the public-template alias blocker still prevents new full-snapshot gate preparation.

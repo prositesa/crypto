@@ -5803,12 +5803,19 @@ def _portal_static_decorated_function(owner: ast.ClassDef, name: str) -> ast.Fun
     decorators = {("_Input", "of"): "classmethod", ("PortalSecurity", "static"): "contextmanager"}
     context = owner.name, name
     assert context in decorators
-    rows = [node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == name]
+    rows = [
+        node
+        for node in owner.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name
+    ]
     assert len(rows) == 1
-    assert [ast.dump(node) for node in rows[0].decorator_list] == [
+    selected = rows[0]
+    assert isinstance(selected, ast.FunctionDef)
+    assert not selected.type_params
+    assert [ast.dump(node) for node in selected.decorator_list] == [
         ast.dump(ast.Name(decorators[context], ast.Load()))
     ]
-    return rows[0]
+    return selected
 
 
 def _portal_static_source_grants(relative: str) -> tuple[Grant, ...]:
@@ -6902,7 +6909,9 @@ def test_http_operation_graph_refuses_same_raw_forward_capture_mutants(
     ("module", "owner_name", "member"),
     [("app", "_Input", "of"), ("security", "PortalSecurity", "static")],
 )
-@pytest.mark.parametrize("fault", ["missing", "wrong", "extra"])
+@pytest.mark.parametrize(
+    "fault", ["missing", "wrong", "extra", "type_parameters", "async_duplicate", "async_only"]
+)
 def test_static_decorated_selectors_reject_same_source_decorator_drift(
     module: str, owner_name: str, member: str, fault: str
 ) -> None:
@@ -6916,8 +6925,23 @@ def test_static_decorated_selectors_reject_same_source_decorator_drift(
         selected.decorator_list.clear()
     elif fault == "wrong":
         selected.decorator_list[:] = [ast.Name("staticmethod", ast.Load())]
-    else:
+    elif fault == "extra":
         selected.decorator_list.append(ast.Name("extra_guard_DATA", ast.Load()))
+    elif fault == "type_parameters":
+        parameterized = ast.parse("def marker[StaticMemberDATA](): pass").body[0]
+        assert isinstance(parameterized, ast.FunctionDef)
+        selected.type_params[:] = parameterized.type_params
+    else:
+        declaration = ast.unparse(selected)
+        signature = f"def {member}("
+        assert declaration.count(signature) == 1
+        asynchronous = ast.parse(declaration.replace(signature, "async " + signature, 1)).body[0]
+        assert isinstance(asynchronous, ast.AsyncFunctionDef)
+        if fault == "async_duplicate":
+            owner.body.append(asynchronous)
+        else:
+            assert fault == "async_only"
+            owner.body[owner.body.index(selected)] = asynchronous
     changed = ast.unparse(ast.fix_missing_locations(tree))
     findings = scan_scope_law(ast.parse(changed), relative)
     assert [(row.rule, row.detail) for row in findings] == [

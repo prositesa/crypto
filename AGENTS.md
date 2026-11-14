@@ -1009,3 +1009,7 @@ their two finite exact decorator contexts. Match raw app findings against the ex
 DISABLE rows, and security findings against its existing HTTP policy row; a similarly named
 grant table is not interchangeable. Check the actual original scanner/table path before claiming
 same-RAW causal proof. Correct the fixture without adding permissions or changing product bodies.
+
+A finite decorated selector keeps the original empty type-parameter guard and complete
+sync-plus-async duplicate-name census. Permit only its exact original decorator, and
+require the selected original synchronous declaration; causal controls cover each guard.

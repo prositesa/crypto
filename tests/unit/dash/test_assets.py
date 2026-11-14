@@ -1226,7 +1226,7 @@ sys.exit(7 if sys.argv[1] == "failed" else 0)
             else:
                 current_birth = int(stat.rsplit(")", 1)[1].split()[19])
                 if current_birth == observed["birth"]:
-                    terminal = bool(select.select([descriptor], [], [], 0)[0])
+                    terminal = bool(select.select([descriptor], [], [], _RUNNER_REAP_TIMEOUT_S)[0])
                     if not terminal:
                         signal.pidfd_send_signal(descriptor, signal.SIGKILL)
                         assert select.select([descriptor], [], [], _RUNNER_REAP_TIMEOUT_S)[0]

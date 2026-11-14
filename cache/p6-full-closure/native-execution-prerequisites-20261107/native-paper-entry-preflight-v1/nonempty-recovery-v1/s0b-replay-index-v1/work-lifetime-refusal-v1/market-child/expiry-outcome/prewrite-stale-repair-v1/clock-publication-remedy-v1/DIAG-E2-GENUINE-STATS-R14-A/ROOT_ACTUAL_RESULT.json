@@ -1,0 +1,401 @@
+{
+  "at": "2026-11-14T03:41:59.095984+00:00",
+  "source_head": "e3b313616bf9550a769199be37ebb6511863efc1",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-E2-GENUINE-STATS-R14-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "seconds": 27.4,
+  "pins": {
+    "receipt.json": {
+      "sha256": "0813f30e98ec72a44be7d8aee2d75d9d02084b30b29d990d9aa08ad60c1eeabb",
+      "bytes": 1499
+    },
+    "summary.json": {
+      "sha256": "837f1c96371315bdd93b872049a714f34a1ac5920b1f75886a9860362f90a646",
+      "bytes": 2699
+    },
+    "pytest-A.log": {
+      "sha256": "d660d1677c1283c7627057ffce7fac02b8eed5ef8983b4c96d2299a4da4fe057",
+      "bytes": 49605
+    }
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-E2-GENUINE-STATS-R14-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {
+    "ORIGINAL_DECISION_STEP": [
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "UNIT",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "NTC.STALE_MARKET_DATA",
+          "RISK.CALC_FAILURE",
+          "RISK.LIQUIDITY_UNKNOWN"
+        ]
+      },
+      {
+        "approval_present": false,
+        "data_unknown": false,
+        "decision": "REJECTED",
+        "kind": "PLAIN",
+        "protection_approval_present": false,
+        "reason_codes": [
+          "RISK.CALC_FAILURE"
+        ]
+      }
+    ],
+    "ORIGINAL_RETURN_CAUSE": [
+      {
+        "caller_task_held": true,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "actual_task_is_held": true,
+            "associated": true,
+            "comparison_site": 1390,
+            "expected_input_object_is": false,
+            "head_equal": true,
+            "identity": {
+              "books": true,
+              "clock": true,
+              "contexts": true,
+              "head": true,
+              "market": true,
+              "receipts": true,
+              "records": true
+            },
+            "offset": 86,
+            "parent_increase_original_is": true,
+            "parent_role": "increase",
+            "return_site": 4038,
+            "role": "ROOT",
+            "root_data_unknown": false,
+            "same_repository": true,
+            "same_risk": true,
+            "same_root": true,
+            "validated_intent_id_equal": true
+          },
+          {
+            "actual_task_is_held": true,
+            "associated": true,
+            "comparison_site": 1393,
+            "expected_input_object_is": false,
+            "head_equal": true,
+            "identity": {
+              "books": true,
+              "clock": true,
+              "contexts": true,
+              "head": true,
+              "market": true,
+              "receipts": true,
+              "records": true
+            },
+            "offset": 86,
+            "parent_increase_original_is": true,
+            "parent_role": "increase",
+            "return_site": 4038,
+            "role": "ROOT",
+            "root_data_unknown": false,
+            "same_repository": true,
+            "same_risk": true,
+            "same_root": true,
+            "validated_intent_id_equal": true
+          },
+          {
+            "actual_task_is_held": true,
+            "associated": true,
+            "expected_input_object_is": false,
+            "kind": "UNIT",
+            "offset": 650,
+            "parent_increase_original_is": true,
+            "parent_role": "increase",
+            "return_site": 1395,
+            "role": "DECIDE",
+            "same_repository": true,
+            "same_risk": true,
+            "validated_intent_id_equal": true
+          },
+          {
+            "actual_task_is_held": true,
+            "associated": true,
+            "expected_input_object_is": false,
+            "kind": "STALE",
+            "offset": 292,
+            "parent_increase_original_is": null,
+            "parent_role": "settle",
+            "return_site": 1168,
+            "role": "COMMIT",
+            "same_repository": true,
+            "same_risk": true,
+            "validated_intent_id_equal": true
+          },
+          {
+            "actual_task_is_held": true,
+            "associated": true,
+            "comparison_site": 1387,
+            "expected_input_object_is": false,
+            "head_equal": true,
+            "identity": {
+              "books": true,
+              "clock": true,
+              "contexts": true,
+              "head": true,
+              "market": true,
+              "receipts": true,
+              "records": true
+            },
+            "offset": 86,
+            "parent_increase_original_is": true,
+            "parent_role": "increase",
+            "return_site": 4038,
+            "role": "ROOT",
+            "root_data_unknown": false,
+            "same_repository": true,
+            "same_risk": true,
+            "same_root": true,
+            "validated_intent_id_equal": true
+          },
+          {
+            "actual_task_is_held": true,
+            "associated": true,
+            "expected_input_object_is": false,
+            "kind": "PLAIN",
+            "offset": 872,
+            "parent_increase_original_is": true,
+            "parent_role": "increase",
+            "return_site": 1389,
+            "role": "DECIDE",
+            "same_repository": true,
+            "same_risk": true,
+            "validated_intent_id_equal": true
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE",
+        "unknown": false
+      }
+    ],
+    "ORIGINAL_EVALUATE_FAULT": [
+      {
+        "observation_failed": false,
+        "overflow": false,
+        "retired": true,
+        "rows": [
+          {
+            "exception_type": [
+              "trader.sys.service.paper_funding",
+              "PaperFundingUnavailableError"
+            ],
+            "funding_pair_predicates": {
+              "event_in_current_interval": true,
+              "funding_interval_matches": true,
+              "history_ordered": true,
+              "next_funding_matches": true,
+              "original_body_page_point_order": true,
+              "original_event_age_in_limit": false,
+              "original_max_age_ns": 3000000000,
+              "original_pair_locals_complete": true,
+              "original_receipt_age_in_limit": false,
+              "original_signed_event_age_ns": 3201010634,
+              "original_signed_receipt_age_ns": 3093619433,
+              "regular_rates_only": true,
+              "request_symbol_matches": true,
+              "request_venue_matches": true,
+              "settlement_after_original_point": true,
+              "two_rows": true
+            },
+            "stage": "collection",
+            "trace_code_lines": [
+              [
+                "/work/src/trader/risk/engine.py",
+                "_decide",
+                1381
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "collect",
+                1556
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_collect",
+                1625
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_read",
+                2000
+              ],
+              [
+                "/work/src/trader/risk/inputs.py",
+                "_instrument",
+                2053
+              ],
+              [
+                "/work/tests/unit/service/test_native_paper_order_records.py",
+                "funding",
+                1714
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "capture",
+                742
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "<genexpr>",
+                742
+              ],
+              [
+                "/work/src/trader/sys/service/paper_funding.py",
+                "_forecast",
+                568
+              ]
+            ],
+            "trace_overflow": false
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"
+      }
+    ],
+    "ORIGINAL_PREPARATION_TIMELINE": [
+      {
+        "bound_callable_retained": true,
+        "observer_retired": true,
+        "overflow": false,
+        "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED",
+        "relative_ns": [
+          [
+            "preparation_enter",
+            0
+          ],
+          [
+            "refresh_enter",
+            178684403
+          ],
+          [
+            "refresh_return",
+            186790646
+          ],
+          [
+            "refresh_enter",
+            207618812
+          ],
+          [
+            "refresh_return",
+            216432435
+          ],
+          [
+            "refresh_enter",
+            237864464
+          ],
+          [
+            "refresh_return",
+            245670534
+          ],
+          [
+            "refresh_enter",
+            266124083
+          ],
+          [
+            "refresh_return",
+            273320123
+          ],
+          [
+            "refresh_enter",
+            511506480
+          ],
+          [
+            "refresh_return",
+            520794923
+          ],
+          [
+            "fresh_validation_return",
+            1241979057
+          ],
+          [
+            "fresh_helper_return",
+            1242135660
+          ],
+          [
+            "conservation_return",
+            1246748423
+          ],
+          [
+            "fault_observer_armed",
+            1246811709
+          ],
+          [
+            "before_intake",
+            1246820663
+          ],
+          [
+            "original_decide_enter",
+            1249646244
+          ],
+          [
+            "funding_capture_enter",
+            1648989906
+          ],
+          [
+            "original_decide_enter",
+            3099346966
+          ],
+          [
+            "funding_capture_enter",
+            3507183409
+          ],
+          [
+            "original_forecast_point",
+            3512393876
+          ],
+          [
+            "intake_return",
+            4154047551
+          ],
+          [
+            "preparation_exit",
+            4154492426
+          ]
+        ],
+        "scope": "E2_PREPARE_PRIMARY",
+        "unknown": false
+      }
+    ]
+  },
+  "original_failures": [
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "afbab768a0c2ac4e65c46e22739121aadb4ef270e07cb1bd46674096e8ab7bd4",
+      "lines": [
+        "E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a",
+        "E           assert None is not None",
+        "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_",
+        "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notio",
+        "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+    }
+  ],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

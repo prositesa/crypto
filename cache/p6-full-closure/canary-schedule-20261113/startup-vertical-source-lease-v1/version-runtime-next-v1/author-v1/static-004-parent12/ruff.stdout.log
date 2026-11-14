@@ -1,0 +1,12 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader\sys\service\brain_installation_history.py:283:20
+    |
+281 |             try:
+282 |                 NativeHistory.check_binding(self)
+283 |             except BaseException as secondary:
+    |                    ^^^^^^^^^^^^^
+284 |                 primary.add_note("INSTALLATION_REPLAY_SOURCE:" + type(secondary).__name__)
+285 |             raise
+    |
+
+Found 1 error.

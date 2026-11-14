@@ -1,0 +1,72 @@
+{
+  "before": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac",
+  "after": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+  "hunks": [
+    {
+      "tag": "insert",
+      "old_lines": [
+        201,
+        201
+      ],
+      "new_lines": [
+        201,
+        218
+      ],
+      "old_utf8": "",
+      "new_utf8": "async def _native_history_data(\n    runtime: BrainRuntime,\n    server: BrainServer,\n    contexts: AccountContextPublisher,\n    *,\n    spec_data: ProviderSpec | None,\n) -> brain._InstallationOwner:\n    native_owner = brain._bind_installation_owner(runtime, server, Log())\n    operations = operation_source.AccountOperationOwner(runtime, contexts)\n    runtime.bind_account_operation_retirement(operations)\n    operations.recover()\n    restored = await native_owner.refresh()\n    if spec_data is None:\n        assert restored  # Native mechanics with ordinary UID/reader DATA, not role approval.\n    return native_owner\n\n\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        222,
+        223
+      ],
+      "new_lines": [
+        239,
+        243
+      ],
+      "old_utf8": "            {P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data},\n",
+      "new_utf8": "            {\n                **{provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()},\n                P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data,\n            },\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        242,
+        243
+      ],
+      "new_lines": [
+        262,
+        267
+      ],
+      "old_utf8": "        owner = brain._bind_current_status(server, files, contexts, listener)\n",
+      "new_utf8": "        installation = InstallationData(tmp_path / \"startup-installation-DATA.json\", clock, patch)\n        native_owner = await _native_history_data(runtime, server, contexts, spec_data=spec_data)\n        history = native_owner._history\n        assert history is not None\n        owner = brain._bind_current_status(server, files, contexts, listener, history)\n"
+    },
+    {
+      "tag": "delete",
+      "old_lines": [
+        254,
+        255
+      ],
+      "new_lines": [
+        278,
+        278
+      ],
+      "old_utf8": "        installation = InstallationData(tmp_path / \"startup-installation-DATA.json\", clock, patch)\n",
+      "new_utf8": ""
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        277,
+        277
+      ],
+      "new_lines": [
+        300,
+        303
+      ],
+      "old_utf8": "",
+      "new_utf8": "            native_owner.begin_close()\n            # This rig never starts native owner tasks or a BrainServer listener;\n            # direct Runtime Channel DATA is not physical retirement/cohort proof.\n"
+    }
+  ],
+  "inverse_exact": true
+}

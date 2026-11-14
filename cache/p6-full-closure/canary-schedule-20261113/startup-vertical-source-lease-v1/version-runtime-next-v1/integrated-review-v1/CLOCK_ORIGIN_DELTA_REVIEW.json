@@ -1,0 +1,949 @@
+{
+  "utc": "2026-11-14T03:58:57.370561+00:00",
+  "reviewer": "/root/p6_gate_orchestrator independent finding author, non-source-author",
+  "status": "CLOSED1_OPEN0_CLOCK_ORIGIN_DELTA_SOURCE_ONLY",
+  "head": "3d0c2fac8a08bac672aa61fac272b682c0cc98ac",
+  "tree": "a31efabcfef25aa4d1dee13fd8d528a3b6ce0c7d",
+  "tracked_count": 2546,
+  "checkpoint_sha256": "513ad8daa82a3764d3a2e9026877366f2d83266e12213ca32e427ddc2b11d34e",
+  "source_commit_sha256": "103c15a901f13e3cf2d9bc4af92996b83a4fe3388666432d6ba1304ed9f6dce9",
+  "closes_finding": {
+    "id": "VERSION_FACTORY_01_CLOCK_DECLARING_ORIGIN",
+    "original_review_sha256": "98d947e08f7b50f11ae222dd48779d0350b246a8a954fc4fdef97632679f1208",
+    "disposition": "CLOSED_SOURCE_ONLY",
+    "reason": "Original declaring EOF retains exact descriptor/fget/native code object, origin tuple is pinned by original namespace; binder and History static guards compare those originals before any targeted getter evaluation. No late recapture or returned-Clock-only proof."
+  },
+  "source3_before": {
+    "src/trader/sys/service/brain.py": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+    "src/trader/sys/service/brain_installation_history.py": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+    "tests/unit/service/test_brain_installation_history.py": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d"
+  },
+  "source3_after": {
+    "src/trader/sys/service/brain.py": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+    "src/trader/sys/service/brain_installation_history.py": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+    "tests/unit/service/test_brain_installation_history.py": "36abe069c477e9f4fab3319369c0010aebf62f75f0ca097177399e0cbf2504e8"
+  },
+  "all_source29_before_after_exact": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+    "src/trader/sys/service/brain.py": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+    "tests/unit/service/test_brain_installation_history.py": "36abe069c477e9f4fab3319369c0010aebf62f75f0ca097177399e0cbf2504e8",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48"
+  },
+  "other26_bytefixed": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48"
+  },
+  "Runtime_py_MF322_Root_Homes_ABI_unchanged": true,
+  "bounded_source_inverse_proofs": {
+    "src/trader/sys/service/brain.py": {
+      "before": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+      "after": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+      "inverse_file_sha256": "f890000682f1603c015abf61e30fec1d22520de477ff80290192e12b0079173f",
+      "whole_byte_inverse_exact": true,
+      "hunks": [
+        {
+          "tag": "insert",
+          "old_lines": [
+            742,
+            742
+          ],
+          "new_lines": [
+            742,
+            749
+          ],
+          "old_utf8": "",
+          "new_utf8": "    declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN\n    if (\n        getattr_static(declaring, \"clock\", None) is not descriptor\n        or descriptor.fget is not getter\n        or getter.__code__ is not getter_code\n    ):\n        raise InstallationHeldError\n"
+        },
+        {
+          "tag": "insert",
+          "old_lines": [
+            922,
+            922
+          ],
+          "new_lines": [
+            929,
+            939
+          ],
+          "old_utf8": "",
+          "new_utf8": "# Retain the declaring property without evaluating a getter at bind time.\n_INSTALLATION_CLOCK_DESCRIPTOR = vars(_InstallationOwner)[\"clock\"]\n_INSTALLATION_CLOCK_GETTER = _INSTALLATION_CLOCK_DESCRIPTOR.fget\n_INSTALLATION_CLOCK_ORIGIN = (\n    _InstallationOwner,\n    _INSTALLATION_CLOCK_DESCRIPTOR,\n    _INSTALLATION_CLOCK_GETTER,\n    _INSTALLATION_CLOCK_GETTER.__code__,\n)\n\n"
+        },
+        {
+          "tag": "insert",
+          "old_lines": [
+            934,
+            934
+          ],
+          "new_lines": [
+            951,
+            952
+          ],
+          "old_utf8": "",
+          "new_utf8": "        \"_INSTALLATION_CLOCK_ORIGIN\",\n"
+        }
+      ]
+    },
+    "src/trader/sys/service/brain_installation_history.py": {
+      "before": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+      "after": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+      "inverse_file_sha256": "c3b25bef01e9cac71673bcd4d13ab9e881f7faab0439b66e13c0b7489a099199",
+      "whole_byte_inverse_exact": true,
+      "hunks": [
+        {
+          "tag": "insert",
+          "old_lines": [
+            222,
+            222
+          ],
+          "new_lines": [
+            222,
+            223
+          ],
+          "old_utf8": "",
+          "new_utf8": "            _INSTALLATION_CLOCK_ORIGIN,\n"
+        },
+        {
+          "tag": "insert",
+          "old_lines": [
+            232,
+            232
+          ],
+          "new_lines": [
+            233,
+            240
+          ],
+          "old_utf8": "",
+          "new_utf8": "        declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN\n        if (\n            getattr_static(declaring, \"clock\", None) is not descriptor\n            or descriptor.fget is not getter\n            or getter.__code__ is not getter_code\n        ):\n            raise InstallationHistoryError\n"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_installation_history.py": {
+      "before": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+      "after": "36abe069c477e9f4fab3319369c0010aebf62f75f0ca097177399e0cbf2504e8",
+      "inverse_file_sha256": "592905a43dcae9b4a6c46452946ce03cc8822e149346d7296fbcf8a9b8cf1b92",
+      "whole_byte_inverse_exact": true,
+      "hunks": [
+        {
+          "tag": "insert",
+          "old_lines": [
+            14,
+            14
+          ],
+          "new_lines": [
+            14,
+            16
+          ],
+          "old_utf8": "",
+          "new_utf8": "from inspect import getattr_static\nfrom types import FunctionType\n"
+        },
+        {
+          "tag": "replace",
+          "old_lines": [
+            25,
+            26
+          ],
+          "new_lines": [
+            27,
+            28
+          ],
+          "old_utf8": "from trader.agent.brain.runtime import InstallationHeldError\n",
+          "new_utf8": "from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError\n"
+        },
+        {
+          "tag": "insert",
+          "old_lines": [
+            34,
+            34
+          ],
+          "new_lines": [
+            36,
+            37
+          ],
+          "old_utf8": "",
+          "new_utf8": "from trader.sys.service.server import BrainServer\n"
+        },
+        {
+          "tag": "insert",
+          "old_lines": [
+            47,
+            47
+          ],
+          "new_lines": [
+            50,
+            52
+          ],
+          "old_utf8": "",
+          "new_utf8": "\n    from trader_domain.clock import Clock\n"
+        },
+        {
+          "tag": "insert",
+          "old_lines": [
+            457,
+            457
+          ],
+          "new_lines": [
+            462,
+            653
+          ],
+          "old_utf8": "",
+          "new_utf8": "\n\ndef _clock_donor(owner: brain._InstallationOwner) -> Clock:\n    \"\"\"A foreign getter that returns the SAME real Clock; never legitimate authority.\"\"\"\n    return owner.runtime.clock\n\n\nclass _ClockOriginMutation:\n    \"\"\"Observe actual defining operations; no native frame/owner/Clock substitution.\"\"\"\n\n    def __init__(self, replacement: str, *, prebind: bool) -> None:\n        descriptor = getattr_static(brain._InstallationOwner, \"clock\")\n        assert type(descriptor) is property\n        getter = descriptor.fget\n        assert type(getter) is FunctionType\n        self.descriptor, self.getter, self.code = descriptor, getter, getter.__code__\n        self.replacement, self.prebind = replacement, prebind\n        self.patch = pytest.MonkeyPatch()\n        self.applied = False\n        self.applications = 0\n        self.foreign: list[str] = []\n        self.effects: list[str] = []\n        self.runtime: BrainRuntime | None = None\n        self.server: BrainServer | None = None\n        self.bind_code = brain._bind_installation_owner.__code__\n        self.native_bind_code = BrainRuntime._bind_installation.__code__\n        self.snapshot_code = reader.installed_snapshot.__code__\n        self.append_code = BrainJournal.append.__code__\n\n    def apply(self) -> None:\n        self.applied = True\n        self.applications += 1\n        if self.replacement == \"descriptor\":\n            self.patch.setattr(brain._InstallationOwner, \"clock\", property(_clock_donor))\n        else:\n            assert self.replacement == \"same_fget_code\"\n            self.getter.__code__ = _clock_donor.__code__\n\n    def restore(self) -> None:\n        self.getter.__code__ = self.code\n        self.patch.undo()\n        self.applied = False\n\n    def observe(self, frame: FrameType, event: str, _arg: object) -> None:\n        if event != \"call\":\n            return\n        if frame.f_code is _clock_donor.__code__:\n            self.foreign.append(\"foreign-getter\")\n        if self.prebind and not self.applications and frame.f_code is self.bind_code:\n            runtime, server = frame.f_locals.get(\"runtime\"), frame.f_locals.get(\"server\")\n            assert type(runtime) is BrainRuntime\n            assert type(server) is BrainServer\n            self.runtime, self.server = runtime, server\n            self.apply()  # At the original binder entry, before its first native getter.\n        if self.applied:\n            for code, effect in (\n                (self.native_bind_code, \"native-bind\"),\n                (self.snapshot_code, \"native-snapshot\"),\n                (self.append_code, \"journal-append\"),\n            ):\n                if frame.f_code is code:\n                    self.effects.append(effect)\n\n\nasync def _healthy_clock_factory_control(\n    leaf: Path,\n    root: Path,\n    patch: pytest.MonkeyPatch,\n) -> None:\n    with patch.context() as data:\n        async with native_history_service(leaf, root, data) as value:\n            owner = value.service._installation\n            assert owner is not None\n            owner.check(P)\n            assert owner.clock is value.service.runtime.clock is value.clock\n            assert value.history.owner is owner\n            assert P in value.history._active\n            assert not value.service.runtime._current_status_pending\n            assert not value.service.runtime._outbox\n\n\nasync def _clock_factory_attempt(\n    leaf: Path,\n    root: Path,\n    patch: pytest.MonkeyPatch,\n    mutation: _ClockOriginMutation,\n) -> Exception | None:\n    caught: Exception | None = None\n    with patch.context() as data:\n        assert sys.getprofile() is None\n        try:\n            sys.setprofile(mutation.observe)\n            try:\n                async with native_history_service(leaf, root, data):\n                    # On an unfixed source preserve original resource cleanup too.\n                    mutation.restore()\n            except Exception as error:  # noqa: BLE001 -- Capture actual constructor outcome, then compare the exact refusal after original cleanup/restoration.\n                caught = error\n        finally:\n            mutation.restore()\n            sys.setprofile(None)\n    return caught\n\n\n@pytest.mark.parametrize(\"replacement\", [\"descriptor\", \"same_fget_code\"])\ndef test_clock_declaring_origin_refuses_before_original_native_bind_and_first_getter(\n    tmp_path: Path,\n    owned_status_files: Path,\n    monkeypatch: pytest.MonkeyPatch,\n    replacement: str,\n) -> None:\n    for name in (\"healthy\", \"changed\", \"restored\"):\n        (tmp_path / name).mkdir()\n\n    async def run() -> None:\n        await _healthy_clock_factory_control(tmp_path / \"healthy\", owned_status_files, monkeypatch)\n        mutation = _ClockOriginMutation(replacement, prebind=True)\n        caught = await _clock_factory_attempt(\n            tmp_path / \"changed\",\n            owned_status_files,\n            monkeypatch,\n            mutation,\n        )\n        runtime, server = mutation.runtime, mutation.server\n        assert runtime is not None\n        assert server is not None\n        effects = (\n            tuple(mutation.foreign),\n            tuple(mutation.effects),\n            runtime._installation_owner,\n            server._installation,\n            tuple(runtime.journal._entries),\n            runtime.journal._closed,\n            tuple(runtime._current_status_pending),\n            tuple(runtime._outbox),\n            tuple(runtime._sessions),\n        )\n        await _healthy_clock_factory_control(tmp_path / \"restored\", owned_status_files, monkeypatch)\n        assert getattr_static(brain._InstallationOwner, \"clock\") is mutation.descriptor\n        assert mutation.getter.__code__ is mutation.code\n        assert mutation.applications == 1\n        assert type(caught) is InstallationHeldError\n        assert effects == ((), (), None, None, (), True, (), (), ())\n\n    asyncio.run(run())\n\n\n@pytest.mark.parametrize(\"replacement\", [\"descriptor\", \"same_fget_code\"])\ndef test_clock_declaring_origin_refuses_after_bind_before_later_native_snapshot_then_restores(\n    tmp_path: Path,\n    owned_status_files: Path,\n    monkeypatch: pytest.MonkeyPatch,\n    replacement: str,\n) -> None:\n    async def run() -> None:\n        async with native_history_service(tmp_path, owned_status_files, monkeypatch) as value:\n            owner = value.service._installation\n            assert owner is not None\n            owner.check(P)\n            before, active = value.service.runtime.journal.replay(), value.history._active[P]\n            mutation = _ClockOriginMutation(replacement, prebind=False)\n            caught: Exception | None = None\n            assert sys.getprofile() is None\n            try:\n                sys.setprofile(mutation.observe)\n                mutation.apply()\n                try:\n                    owner.check(P)\n                except Exception as error:  # noqa: BLE001 -- Capture the actual source-HOLD without replacing its type or claiming runtime success.\n                    caught = error\n                effects = (\n                    tuple(mutation.foreign),\n                    tuple(mutation.effects),\n                    value.service.runtime.journal.replay(),\n                    value.history._active[P],\n                    tuple(value.service.runtime._current_status_pending),\n                    tuple(value.service.runtime._outbox),\n                )\n            finally:\n                mutation.restore()\n                sys.setprofile(None)\n            owner.check(P)\n            assert owner.clock is value.clock\n            assert value.history._active[P] is active\n            assert P not in value.service.runtime._installation_holds\n            assert getattr_static(brain._InstallationOwner, \"clock\") is mutation.descriptor\n            assert mutation.getter.__code__ is mutation.code\n            assert effects == ((), (), before, active, (), ())\n            assert type(caught) is InstallationHeldError\n\n    asyncio.run(run())\n"
+        }
+      ]
+    }
+  },
+  "guard_order": {
+    "bind": {
+      "line": 744,
+      "end_line": 749,
+      "AST_sha256": "0790f9a3dcecf22e4816e265844fa9ac1e640a9c594d6c9f50cf3381d6a88dde"
+    },
+    "History": {
+      "line": 235,
+      "end_line": 240,
+      "AST_sha256": "ec3c1a45b4ff2ab56e11e0f29bde4cfc5ea8a8efa159e4300eae94181134febb"
+    }
+  },
+  "old44functions150cases_body_parameters_oracles_AST_exact": {
+    "tests/unit/domain/test_brain_records_installation.py::test_installation_original_codec_has_independent_bytes_and_chain_goldens": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "ad1fb1badff6ca918eb9a02766a2620b61e6c878af5eb17d6094ff750e928fcf"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_installation_observation_refuses_coercion_and_incoherent_stage": {
+      "cases": 13,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "4e18080b5a21bd4b8c6dc189f32b814428727b1fcc12dd9db5e77dfc0f521bb3"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_retired_history_has_only_the_exact_accepted_reference": {
+      "cases": 5,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "aaf1cff3f60737a842f296f79fef230cf772073b275b0148ed3dbc2ea8bcc035"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations": {
+      "cases": 16,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "816547e3bc7d9787eeae004c99e4fbf9840e7b3b2f09eacd9ce0ea900a3348a5"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_installation_source_cannot_hide_ambiguous_or_foreign_rows": {
+      "cases": 4,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "501255bd050a84aea1c98a2f34eadf48684da6939c4f163a152d779e142e1784"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_installation_record_binds_original_canonical_source_bytes": {
+      "cases": 5,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "d7f10ede5beb08f6389b8ab5c429ee4b79af427ea38a55b8f617aa46531ac060"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_source_raw_refresh_and_release_metadata_are_historical_data_only": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "74d3215f6417f0f142f5a3cb98b0ca1905bda3fad37396b03f70a4df4d4dabb7"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_source_cap_has_a_safe_worst_case_journal_escape_budget": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "b7bd3687f49a220b6663bd7ba156093ae09e07ad5fbf0cfbcf2481b6aed481ab"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_source_input_cap_precedes_decoding_of_a_large_native_text_field": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "8f500a318de4def6be37cb80f5f290797f8fa6f9846b4c4506d5edec11e59ed5"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_new_kinds_are_unknown_to_literal_old_reader_seven_vocabulary": {
+      "cases": 2,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "0483192b471ac081fff0a943548be321bc339ed17d3e61645b89207b8d058c25"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_historical_native_row_integer_refusal_is_not_a_later_time_or_hash_failure": {
+      "cases": 2,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "3963202b09fe070a1434382ca02c26ee3fc71f105c7ffb51ebbca0f1f8400beb"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_historical_rows_require_original_sorted_unique_provider_order": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "1f951c44fab7bedf012961b015d3343a87d44cdd92030c4fd7ff63d6752d0740"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_original4096_row_bound_is_reached_before_version_text_validation": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "77cdf09c9741855792981496f742419df030be6024f6fe606568e8bfd9deb4a9"
+    },
+    "tests/unit/domain/test_brain_records_installation.py::test_retained_old_cli_version_is_syntax_data_not_current_compiled_pin_approval": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "29bb88cab1bf015358e153fced23f6f6a4c43384e95d30e816c32e727e773706"
+    },
+    "tests/unit/service/test_brain_installation_history.py::test_original_factory_records_owned_baseline_and_closes_it_only_after_original_cleanup": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "50282d333d59da390702725b325a18cccc16b842a2c61ae4e69709d7f703ed27"
+    },
+    "tests/unit/service/test_brain_installation_history.py::test_unresolved_original_lifetime_blocks_even_a_later_closed_version_transition": {
+      "cases": 2,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "02f045cfd7c56cfceee47d8d93ab6908721dc88720ba36fe1961ca74691aa3f5"
+    },
+    "tests/unit/service/test_brain_installation_history.py::test_a_closed_actual_version_change_has_original_three_refs_but_metadata_only_has_none": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "536ec4524244af31e724847eeb23eee848f88fb793b671cbf8600ac8d5042007"
+    },
+    "tests/unit/service/test_brain_installation_history.py::test_changed_original_reader_namespace_refuses_before_foreign_call_then_restores": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "a68d7ef4f836a6b4e31c2c3d66d45342d4d625dad20042f54cf7ef319dd2fb90"
+    },
+    "tests/unit/service/test_brain_installation_history.py::test_equal_but_distinct_clock_never_substitutes_for_same_original_owner": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "f048e2ab494f923f047c5dba42cc04100ecf12849fb0351bf4d1e1fee006fccb"
+    },
+    "tests/unit/service/test_brain_installation_history.py::test_declaring_semantic_and_parser_helpers_refuse_before_foreign_call_or_append": {
+      "cases": 14,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "39841122c6a90566a7a02e646e150c67b2d57256d486a8942c4477900b34b6e6"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_original_codec_has_independent_event_context_and_chain_goldens": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "0698241ef1f61fbee1a70a2d6fd43c50818dc9efe51dce55548dc2e5f6943ae9"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_refuses_native_coercion_new_states_and_uncorrelated_metadata": {
+      "cases": 19,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "b31f793301634245961025254fb3669d1f3a2442425cca1bfbc005ad18368854"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_cannot_borrow_one_other_transition_witness": {
+      "cases": 5,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "fca93741f03d3ce94d56a6841b95602227022684a4c1b2b90cddac5722ebe660"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_cannot_borrow_another_human_or_session_lineage": {
+      "cases": 4,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "2d1cdd4c4fa97fe2c5a50d6f4b701dde4f291edce5d8906b386398d48e6696d0"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_raw_observation_or_window_refresh_does_not_remint_event_or_operation": {
+      "cases": 3,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "ab3a25dd4b4bf80f1050ba120dcf6be50fe100e3d68b5cfe7e9df956198a48ba"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_event_identity_has_original_three_witnesses_and_allows_later_real_pair_data": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "02c5d495d4bfeaea4101e3e880ed065c8e6fc86d005102f7c25e359ee34eadf2"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_event_data_revalidates_strict_values_at_each_hash_consumption": {
+      "cases": 3,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "59cd1c01f571629ff84797e18c76d565e52380981733f96f83561f1b9e8f14d2"
+    },
+    "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_reader_revalidates_after_original_chain_rehash": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "ba0aaef4ce3c4eff448fee9bfa630415005b590d35fdbea9f1cf1628a7d04c70"
+    },
+    "tests/unit/service/test_brain_current_status_version.py::test_actual_core_hello_dispatches_one_version_check_only_after_durable_consumption": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "038aad99b2032ac50bdb0efcb559835dec00bc8c3bf853b217eb1b3bdf5edad3"
+    },
+    "tests/unit/service/test_brain_current_status_version.py::test_retired_latest_valid_chain_refuses_consumption_after_original_positive_prefix_control": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "eb1e25cd6e1fcac87295449e9b571e2517f942c59f3ac5ee5fc69e035cde3926"
+    },
+    "tests/unit/service/test_brain_current_status_version.py::test_consumed_pre_admission_crash_window_is_permanent_and_refresh_cannot_remint_it": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "9741f106a7fa751089f1ea7b6de2e3a9c267398da2265e6625bae4dc61b4fb82"
+    },
+    "tests/unit/service/test_brain_current_status_version.py::test_real_human_revocation_after_fsync_refuses_admission_without_refunding_event": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "d781e7203be25614e0ec0fd3dceab09091af5ea7b19e1f97f30cdfe98ba28d13"
+    },
+    "tests/unit/service/test_brain_current_status_version.py::test_actual_consumption_io_failure_never_admits_and_keeps_uncertain_outcome_held": {
+      "cases": 2,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "599d3ac7836c64013ff5602c6433959d13250a74be7613b9fdf9694a7b8c0a46"
+    },
+    "tests/safebox/attestd/test_current_status_version.py::test_version_context_uses_original_binding_and_no_sid_wire": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "2937a86611aaac287d2c8606bd940957a9110f8dc86ef54dfdcdc8a27391472c"
+    },
+    "tests/safebox/attestd/test_current_status_version.py::test_only_fixed_version_purpose_is_admitted_even_with_matching_operation": {
+      "cases": 8,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "e8c4269771ffec7b9a0facaf627bc1b26dfe49f2e50f71ce43e149db3bd8b41a"
+    },
+    "tests/safebox/attestd/test_current_status_version.py::test_startup_operation_cannot_be_relabelled_version": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "fa0bf49dc3e4a2b79b1b30e1aa5493740d6bb8f86b2dff8bdc5ee1d7758bda6d"
+    },
+    "tests/safebox/attestd/test_current_status_version.py::test_version_source_history_never_expands_the_native_context": {
+      "cases": 3,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "988c5964ea6a71a8de6398c3910ac6a51107d31a3d68203d1106227f5f1baee9"
+    },
+    "tests/safebox/attestd/test_current_status_version.py::test_version_actual_file_rechecks_then_restored_source_is_healthy": {
+      "cases": 2,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "9c93cf80566543c6b9979795e5fbd6892337b50b627272c87a8ca5da3bca7ce4"
+    },
+    "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_original_root_context_retains_exact16_and_original_launch": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "e97c019df253c72f23171f51a910bb10fd4a7b58e3dbbe9ab7603bdc8c2852f7"
+    },
+    "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_root_refuses_other_purposes_with_recomputed_data_hash": {
+      "cases": 8,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "1888770948db2aea943b9e64dae498a8878924db8ca0c2ab228575c79df2bac1"
+    },
+    "tests/unit/deploy/test_brain_current_status_version_root.py::test_root_version_refuses_original_startup_operation_id": {
+      "cases": 1,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "de564cabe651f81343c8b4f70a7bbe7dddbd2673dd4d8cc2d8bb4d48f88a1d67"
+    },
+    "tests/unit/deploy/test_brain_current_status_version_root.py::test_root_version_does_not_accept_history_as_new_context_fields": {
+      "cases": 3,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "1b85ab48f200de893edcb6eda7f7590eea275467feae43a25307508ce5140778"
+    },
+    "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_cannot_be_promoted_to_another_root_launch": {
+      "cases": 3,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "d3fb4d5f190112ed628ffdc1ce81332b6a1b8b7a77da7097ff3f871ff34ba5a0"
+    },
+    "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_raw_refresh_keeps_original_operation_and_changes_context_only": {
+      "cases": 2,
+      "body_parameters_oracles_AST_exact": true,
+      "AST_sha256": "dada5b312ae63a6611e2bf20fb04ffd09dee51d944536a699dcc288353f8de7e"
+    }
+  },
+  "new_causal_controls": {
+    "tests/unit/service/test_brain_installation_history.py::test_clock_declaring_origin_refuses_before_original_native_bind_and_first_getter": {
+      "cases": 2,
+      "literal_values": [
+        "descriptor",
+        "same_fget_code"
+      ],
+      "AST_sha256": "5eb17ff63f431382780f7452fe89ea244d95b15c369097e69c0feec963c9442d",
+      "runtime": "UNRUN"
+    },
+    "tests/unit/service/test_brain_installation_history.py::test_clock_declaring_origin_refuses_after_bind_before_later_native_snapshot_then_restores": {
+      "cases": 2,
+      "literal_values": [
+        "descriptor",
+        "same_fget_code"
+      ],
+      "AST_sha256": "9547aed2b7f06ecfc16c872ab38e4bd3b6677447db8415009613553fa8321a01",
+      "runtime": "UNRUN"
+    }
+  },
+  "manual_control_assessment": "Original binder-entry profile applies each donor after genuine factory prerequisites, before first native bind/getter. It observes actual foreign-code/native-bind/native-snapshot/Journal-append calls, requires zero effects plus no owner/session/pending/outbox and closed journal, then genuine restored factory. Post-bind donors use actual owner.check, preserve original journal/active acceptance before restoration, require zero calls/effects and actual restored healthy owner. Donor returns the same original Clock. No parser/owner/Clock substitution or test-literal passed flags.",
+  "declaring_capture_and_no_value_recapture": "vars(original class) at declaring EOF retains property without getter execution; History imports the same origin tuple after checking its original namespace binding. First bind rejects before owner construction/Runtime bind; later _sample validates History before installed_snapshot(self.clock).",
+  "reused_static3_sha256": "40afbaa42181b521db133fb76e23f46e99179809a4fe14058d04b061759ae229",
+  "static_checks_rerun_by_reviewer": false,
+  "all_new_case_census": {
+    "functions": 46,
+    "cases": 154,
+    "old150": "UNRUN",
+    "new4": "UNRUN"
+  },
+  "old_PG68_and_all28_static": "Retained old72f evidence only, not current3d0/runtime acceptance. Parent must qualify current source before actual runs.",
+  "old_cold_census_refusal": "Retained historical UNQUALIFIED; this bounded exact3 inverse and44 original test-body comparison do not relabel the refused all-function census.",
+  "old_parent_semantic_record_review": "Reusable only on unchanged portions; this receipt concerns exact Clock delta, not independent re-review of all lifecycle/parser/record semantics.",
+  "runtime_tests_codeimports_native_router_gates_source_Git_HF_edits": "NONE",
+  "new_source_findings": [],
+  "effective_plan_before": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+  },
+  "effective_plan_after": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+  },
+  "native_reader8_cohort_fullphase_release_deploy": "OPEN/UNQUALIFIED; realaccounts BLOCKED P7P8",
+  "protected_bootstrap": "Git metadata only, protected name absent; no stat/read/hash",
+  "git_read_process_results": [
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "rev-parse",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac^{tree}"
+      ],
+      "pid": 17680,
+      "exit": 0,
+      "stdout_sha256": "514496e2bb3487abeda1684514687357d7b01c01edc9b9801f224a75e47bc923",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "ls-tree",
+        "-r",
+        "-z",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac"
+      ],
+      "pid": 121504,
+      "exit": 0,
+      "stdout_sha256": "efbc0d16476648008b91253073d9c896d76ef93dd51220002f196fd96974bf28",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader_domain/brain_records.py"
+      ],
+      "pid": 83256,
+      "exit": 0,
+      "stdout_sha256": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/sys/service/brain_installation_history.py"
+      ],
+      "pid": 119708,
+      "exit": 0,
+      "stdout_sha256": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/sys/service/brain.py"
+      ],
+      "pid": 113952,
+      "exit": 0,
+      "stdout_sha256": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/agent/brain/runtime.py"
+      ],
+      "pid": 123368,
+      "exit": 0,
+      "stdout_sha256": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/sys/service/server.py"
+      ],
+      "pid": 116280,
+      "exit": 0,
+      "stdout_sha256": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/sys/service/brain_current_status.py"
+      ],
+      "pid": 120412,
+      "exit": 0,
+      "stdout_sha256": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/sys/service/brain_status_current.py"
+      ],
+      "pid": 112672,
+      "exit": 0,
+      "stdout_sha256": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/sys/service/brain_account_context.py"
+      ],
+      "pid": 119068,
+      "exit": 0,
+      "stdout_sha256": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader/sys/service/brain_status_query.py"
+      ],
+      "pid": 108680,
+      "exit": 0,
+      "stdout_sha256": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader_safebox/attestd/accounts.py"
+      ],
+      "pid": 123856,
+      "exit": 0,
+      "stdout_sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:deploy/router/brain_account_homes.py"
+      ],
+      "pid": 122340,
+      "exit": 0,
+      "stdout_sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/domain/test_brain_records_installation.py"
+      ],
+      "pid": 119280,
+      "exit": 0,
+      "stdout_sha256": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/service/test_brain_installation_history.py"
+      ],
+      "pid": 49412,
+      "exit": 0,
+      "stdout_sha256": "36abe069c477e9f4fab3319369c0010aebf62f75f0ca097177399e0cbf2504e8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/domain/test_brain_version_status_consumption.py"
+      ],
+      "pid": 79948,
+      "exit": 0,
+      "stdout_sha256": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/service/test_brain_current_status_version.py"
+      ],
+      "pid": 119348,
+      "exit": 0,
+      "stdout_sha256": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/safebox/attestd/test_current_status_version.py"
+      ],
+      "pid": 109892,
+      "exit": 0,
+      "stdout_sha256": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/deploy/test_brain_current_status_version_root.py"
+      ],
+      "pid": 81168,
+      "exit": 0,
+      "stdout_sha256": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/service/test_brain_current_status.py"
+      ],
+      "pid": 121716,
+      "exit": 0,
+      "stdout_sha256": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/brain/record_builders.py"
+      ],
+      "pid": 123728,
+      "exit": 0,
+      "stdout_sha256": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/brain/test_records.py"
+      ],
+      "pid": 111280,
+      "exit": 0,
+      "stdout_sha256": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/brain/test_record_v2.py"
+      ],
+      "pid": 115140,
+      "exit": 0,
+      "stdout_sha256": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/brain/test_canary_verdict_journal.py"
+      ],
+      "pid": 121676,
+      "exit": 0,
+      "stdout_sha256": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader_safebox/data/MANIFEST.toml"
+      ],
+      "pid": 123212,
+      "exit": 0,
+      "stdout_sha256": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:deploy/router/brain_root_policy.py"
+      ],
+      "pid": 123592,
+      "exit": 0,
+      "stdout_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/deploy/test_brain_clock_daemon_relay.py"
+      ],
+      "pid": 1796,
+      "exit": 0,
+      "stdout_sha256": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/deploy/test_brain_status_cancel_native.py"
+      ],
+      "pid": 109188,
+      "exit": 0,
+      "stdout_sha256": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/deploy/test_image_context.py"
+      ],
+      "pid": 100324,
+      "exit": 0,
+      "stdout_sha256": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:src/trader_safebox/attestd/status_protocol.py"
+      ],
+      "pid": 122024,
+      "exit": 0,
+      "stdout_sha256": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac:tests/unit/deploy/test_brain_current_status_root.py"
+      ],
+      "pid": 123716,
+      "exit": 0,
+      "stdout_sha256": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "ls-tree",
+        "-r",
+        "-z",
+        "3d0c2fac8a08bac672aa61fac272b682c0cc98ac"
+      ],
+      "pid": 113980,
+      "exit": 0,
+      "stdout_sha256": "efbc0d16476648008b91253073d9c896d76ef93dd51220002f196fd96974bf28",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

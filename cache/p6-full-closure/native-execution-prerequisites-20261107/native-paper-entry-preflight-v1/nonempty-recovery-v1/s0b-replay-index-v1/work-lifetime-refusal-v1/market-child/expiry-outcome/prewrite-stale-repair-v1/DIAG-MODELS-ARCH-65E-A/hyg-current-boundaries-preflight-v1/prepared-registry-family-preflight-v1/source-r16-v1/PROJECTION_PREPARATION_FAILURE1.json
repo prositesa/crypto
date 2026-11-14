@@ -1,0 +1,10 @@
+{
+  "status": "PREPARATION_REFUSAL_NOT_SOURCE_ACCEPTANCE",
+  "script_sha256": "22962a773298386b02082ed381537f37e3ef42872f5cb319cbf11d8ddcfb27e5",
+  "line": 98,
+  "assertion": "original TYPE_CHECKING ImportFrom AST equality",
+  "cause": "Actual addition Iterable/Iterator to the same original fromcollectionsABC import changes that ImportFrom node; proof must remove only explicitly added aliases, preserving each original alias/order. All prior original function/body/Class Surface checks passed before this assert.",
+  "source_mutation_for_proof": false,
+  "runtime": "UNRUN",
+  "dependent_freeze_or_mypy": "NOT_STARTED"
+}

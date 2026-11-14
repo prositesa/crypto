@@ -1,0 +1,224 @@
+{
+  "schema": "p6.version.record-native-source-review.v1",
+  "at_utc": "2026-11-14 03:31:23 UTC",
+  "reviewer": "/root/p6_version_record_review",
+  "status": "CLOSED0_SOURCE_ONLY_FOR_RECORD_NATIVE_SUBSET",
+  "source": {
+    "head": "72f4985dd6407086e76069b5bfa096630cccd2ba",
+    "tree": "75b1d4a85dd8ec15c05d8a49c91eb0d279887e9c",
+    "git_metadata_count": 2546,
+    "checkpoint_sha256": "16e4fbbcd20f63c532821d1a03cd06eb5cecdcfe82bb1b996f3653a9195613a1",
+    "latest_known_handoff_only_head": "f1d71057136921371c1c96a6f0c71e50f2f72b14"
+  },
+  "scope": [
+    "brain_records historical source parser, INSTALLATION_OBSERVATION/v1 and VERSION_STATUS_CONSUMPTION/v1, reader8/pair27 and old decoder",
+    "native purpose-only accounts.py/status_protocol.py/brain_account_homes.py",
+    "record builders and legacy codec/count companions",
+    "two domain test files, dedicated SafeBox and Root VERSION tests",
+    "MF322 and existing transitive Home/Root-policy test pins"
+  ],
+  "findings": [],
+  "independent_static_proofs": {
+    "record24_fact9_exact_keysets_and_counts": true,
+    "old_sample_function_AST_exact_after_removing_exact_new2_append": true,
+    "MF321_to322_deep_inverse_exact_two_sha_updates_one_append": true,
+    "other_manifest_metadata_fixed": true,
+    "three_native_predicates_and_one_negative_literal_whole_text_inverse_exact": true,
+    "product_imports_or_runtime": false,
+    "all_old_record_definitions_AST_preserved_except_exact2_kind_enum_append": 64,
+    "unchanged_brain_ids_CheckV2_identity20_supervisor_helper_source_pins": {
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+      "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+      "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+      "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "read_entry_and_all_old_record_validators_AST_unchanged": true,
+    "no_runtime": true
+  },
+  "reviewed_semantics": [
+    {
+      "ref": "src/trader_domain/brain_records.py:847",
+      "conclusion": "Historical source is exact dict/closed keys/canonical newline, 1..65536 UTF8 bytes, <=4096-byte rows, native bounded ints (bool refused), fixed release5/observation15 fields, exact provider UID relations, lowercase hashes and measured tree==pin, sorted unique rows and historical publication relation. It does not apply current Clock freshness or current compiled CLI version/tree to old history."
+    },
+    {
+      "ref": "src/trader_domain/brain_records.py:947",
+      "conclusion": "Fact has exact9 keys; native v1 and stage-null relations bind ACCEPTED to retained bytes/hash and RETIRED to exact accepted ref. It is DATA; original lifetime/retirement proof stays in NativeHistory/owner layer."
+    },
+    {
+      "ref": "src/trader_domain/brain_records.py:985",
+      "conclusion": "Event hash uses exact7 canonical keys: format/provider/oldStable/newStable/original oldAccepted/itsRetired/firstNewAccepted. Nonce/epoch/raw observation/window/HUMAN generation cannot remint this key. Hash construction itself proves no eligible native transition."
+    },
+    {
+      "ref": "src/trader_domain/brain_records.py:1016",
+      "conclusion": "Consumption has exact24 keys; strict v1/native integers, fixed VERIFIED_VERSION, original unchanged operation-id function and account/session lineage, exact context ref/window and reconstructed original16-field context SHA are checked. There is no result/ready/refund/release/terminal stage."
+    },
+    {
+      "ref": "src/trader_domain/brain_records.py:1960",
+      "conclusion": "First unshipped reader8 adds exactly the two v1 pairs to existing25; all64 old record definitions including original read_entry, validators, LegacyRecordKind and checkpoints are AST exact after removing only two RecordKind enum appends. Capability hash is not release/rollback/native authority."
+    },
+    {
+      "ref": "src/trader_safebox/attestd/accounts.py:804",
+      "conclusion": "Only fixed purpose-pair predicate changed. Same16-field native grammar, provider/profile/UID/epoch/current-window/hash checks and all remaining code retained exactly."
+    },
+    {
+      "ref": "src/trader_safebox/attestd/status_protocol.py:629",
+      "conclusion": "Only strict native-str purpose pair changed. Whole original StatusBindingV2/other protocol source recovered by inverse; CheckV2-four and dispatch identity20 paths remain unchanged source pins."
+    },
+    {
+      "ref": "deploy/router/brain_account_homes.py:353",
+      "conclusion": "Only fixed purpose pair changed. Original AccountHomes durable per-operation claim, native HOME/custody/UID/mode/argv/helper ABI paths are byte-preserved; no new Root field/mode/grant."
+    }
+  ],
+  "nonfinding_layering_observation": {
+    "topic": "Equal-stable or otherwise fabricated transition DATA can be hashed/constructed independently",
+    "disposition": "NOT_ELEVATED_TO_FINDING_OR_ELIGIBILITY",
+    "basis": "Contract04 corrected_key.requires_different_digests describes the selected qualified transition. History._transition (Root-owned review) only emits a different-stable/different-native-CLI boundary, and History._consume re-derives/binds that prefix. Generic codec/hash DATA is expressly not native lineage or permission. No bypass of the authoritative semantic layer was shown; no optional scope expansion requested.",
+    "references": [
+      "DELTA_CONTRACT_04.json:corrected_key",
+      "DELTA_CONTRACT_03.json:selected_closed_record.semantic_prefix_current_acceptance",
+      "src/trader/sys/service/brain_installation_history.py:_transition/_consume"
+    ]
+  },
+  "control_review": {
+    "subset_new_files": [
+      {
+        "path": "tests/unit/domain/test_brain_records_installation.py",
+        "functions": 14,
+        "literal_cases": 54
+      },
+      {
+        "path": "tests/unit/domain/test_brain_version_status_consumption.py",
+        "functions": 8,
+        "literal_cases": 37
+      },
+      {
+        "path": "tests/safebox/attestd/test_current_status_version.py",
+        "functions": 5,
+        "literal_cases": 15
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_current_status_version_root.py",
+        "functions": 6,
+        "literal_cases": 18
+      }
+    ],
+    "subset_functions": 33,
+    "subset_literal_cases": 124,
+    "all_current_new_suite_functions": 44,
+    "all_current_new_suite_cases": 150,
+    "execution": "ALL_UNRUN; AST/source review only",
+    "meaningful_oracles": [
+      "independent source/stable/event/op/context/chain literal goldens",
+      "duplicate/unknown/strict-type/canonical/hash/row-byte/order constraints reached before later unrelated errors",
+      "retained old CLI accepted as historical syntax without current-pin approval",
+      "old-reader7 literal vocabulary refuses new kinds then restored original decoder reads them; source-model simulation only",
+      "recomputed context/op hashes do not bypass unsupported purpose/native field closure",
+      "real regular-file inode replacement and fd-count restoration through original SafeBox file loader, with role/ancestry explicitly DATA",
+      "Root decode original16/mode-kind-model constraints and unchanged per-operation identity; no native HOME or installed cohort proof"
+    ]
+  },
+  "retained_legacy": {
+    "old_sample_records": "Exact original function AST after removing only new2 appended samples; old payloads/oracles fixed",
+    "legacy_goldens": "Existing old golden bytes/legacy reader6 negative controls unchanged; only current reader7->8/pair25->27 assertions and appended kind suffixes changed",
+    "manifest": "Exact321 old rows/order/kinds except two existing FILE SHA values, plus one new test FILE appended; all other TOML metadata/locks/PIN/INVARIANT fixed",
+    "pins": "Only existing Home hash and corresponding Root-policy/test pin literals changed"
+  },
+  "source_pins_before": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+    "src/trader/sys/service/brain.py": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+    "tests/unit/service/test_brain_installation_history.py": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48"
+  },
+  "source_pins_after": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+    "src/trader/sys/service/brain.py": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+    "tests/unit/service/test_brain_installation_history.py": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48"
+  },
+  "all29_source_pins_before_after_exact": true,
+  "evidence_pins": {
+    "DELTA_CONTRACT_02.json": "06171a4011fd818f00c2b767ecb20b11ef75b140edb6f2da4956feb9004b95bb",
+    "DELTA_CONTRACT_03.json": "2730dc23ebde46cf8ea9b62233df65a6a913984c9bcda74c486f83d6bbdc6f88",
+    "DELTA_CONTRACT_04.json": "f1d84dd2c8ac10a2cfa235a6b395c021b5e6d6e894842c67c3458b1ec2dc363a",
+    "scope-extension29-v1/CLAIM.json": "8a3d31aad942a72c08f5bd33019aee699208da33357400b62c6a8e1d2ac30b47",
+    "author-v1/checkpoint-004-source28-frozen/CHECKPOINT.json": "16e4fbbcd20f63c532821d1a03cd06eb5cecdcfe82bb1b996f3653a9195613a1",
+    "author-v1/checkpoint-004-source28-frozen/SOURCE_PROOF.json": "c1616b6937bea74f282c218ba22e5ba0fe0354493082f1a4173b62ed84318e93",
+    "author-v1/checkpoint-004-source28-frozen/SELECTORS.json": "3cbc241fa22134732f782688df3da9ebe2f9c696aee6a167138c4edc9aae397d"
+  },
+  "preparation_refusals_preserved": [
+    {
+      "tool_chunk": "30cf24",
+      "stage": "Read-only git diff used a mistyped base revision; corrected to exact0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120",
+      "product_or_file_effect": false
+    },
+    {
+      "tool_chunk": "9beddb",
+      "stage": "Initial AST metadata proof naïvely counted overridden inherited kind/v twice and assumed a noncanonical field order; corrected to merged exact keyset/count. No product import, mutation or dependent readiness result.",
+      "product_or_file_effect": false
+    }
+  ],
+  "limits": {
+    "source_Git_index_HF_memory_modified": false,
+    "only_written_file": "version-runtime-next-v1/integrated-review-v1/RECORD_NATIVE_SOURCE28_REVIEW.json",
+    "protected_bootstrap_physical_access": false,
+    "product_imports_or_execution": false,
+    "pytest_tests_Docker_router_native": false,
+    "no_source_gate_or_native_credit": true,
+    "full_source28_review": "OPEN outside this subset: Root History/producer and Gate native lifecycle/clock edge dispositions are separate",
+    "reader8_installer_rollback_native_cohort": "STOP_UNQUALIFIED",
+    "no_merge_release_deploy_or_full_phase_acceptance": true
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "before": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+  "after": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+  "hunks": [
+    {
+      "tag": "insert",
+      "old_lines": [
+        64,
+        64
+      ],
+      "new_lines": [
+        64,
+        65
+      ],
+      "old_utf8": "",
+      "new_utf8": "from hashlib import sha256\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        65,
+        66
+      ],
+      "new_lines": [
+        66,
+        67
+      ],
+      "old_utf8": "from typing import Annotated, Final, Literal, Self\n",
+      "new_utf8": "from typing import Annotated, Final, Literal, Self, cast\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        85,
+        85
+      ],
+      "new_lines": [
+        86,
+        87
+      ],
+      "old_utf8": "",
+      "new_utf8": "    UID_OF,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        107,
+        107
+      ],
+      "new_lines": [
+        109,
+        110
+      ],
+      "old_utf8": "",
+      "new_utf8": "    CurrentStatusOperationData,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        116,
+        116
+      ],
+      "new_lines": [
+        119,
+        120
+      ],
+      "old_utf8": "",
+      "new_utf8": "    current_status_operation_id_of,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        144,
+        144
+      ],
+      "new_lines": [
+        148,
+        149
+      ],
+      "old_utf8": "",
+      "new_utf8": "from trader_domain.brain_specs import SPECS\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        231,
+        231
+      ],
+      "new_lines": [
+        236,
+        238
+      ],
+      "old_utf8": "",
+      "new_utf8": "    INSTALLATION_OBSERVATION = \"INSTALLATION_OBSERVATION\"\n    VERSION_STATUS_CONSUMPTION = \"VERSION_STATUS_CONSUMPTION\"\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        784,
+        784
+      ],
+      "new_lines": [
+        791,
+        1102
+      ],
+      "old_utf8": "",
+      "new_utf8": "\n\n@dataclass(frozen=True, slots=True, repr=False)\nclass InstallationSourceData:\n    \"\"\"Closed historical public source facts; never native admission authority.\"\"\"\n\n    stable_sha256: str\n    cli_version: str\n    boot_id: str\n    time_namespace: str\n\n\n_INSTALLATION_SOURCE_MAX_BYTES: Final = 65536\n_INSTALLATION_ROW_MAX_BYTES: Final = 4096\n_INSTALLATION_PROJECTION_FIELDS: Final = frozenset(\n    {\n        \"format\",\n        \"boot_id\",\n        \"time_namespace\",\n        \"published_mono_ns\",\n        \"observation_max_age_ms\",\n        \"release\",\n        \"observations\",\n    }\n)\n_INSTALLATION_RELEASE_FIELDS: Final = frozenset(\n    {\n        \"sv\",\n        \"seq\",\n        \"bundle_sha256\",\n        \"table_sha256\",\n        \"receipt_sha256\",\n    }\n)\n_INSTALLATION_OBSERVATION_FIELDS: Final = frozenset(\n    {\n        \"format\",\n        \"provider_id\",\n        \"runner_uid\",\n        \"cli_uid\",\n        \"sv\",\n        \"seq\",\n        \"bundle_sha256\",\n        \"table_sha256\",\n        \"receipt_sha256\",\n        \"tree_pin_sha256\",\n        \"tree_sha256\",\n        \"cli_version\",\n        \"stdout_sha256\",\n        \"stderr_sha256\",\n        \"measured_mono_ns\",\n    }\n)\n\n\ndef _installation_object(value: object, fields: frozenset[str]) -> dict[str, object]:\n    if type(value) is not dict or set(value) != fields:\n        raise ValueError(\"closed public installation object required\")\n    return cast(\"dict[str, object]\", value)\n\n\ndef _installation_text(value: object, pattern: str) -> str:\n    if type(value) is not str or re.fullmatch(pattern, value) is None:\n        raise ValueError(\"closed installation native text required\")\n    return value\n\n\ndef _installation_int(value: object, *, positive: bool = False) -> int:\n    if type(value) is not int or not int(positive) <= value <= MAX_INT64:\n        raise ValueError(\"closed installation native integer required\")\n    return value\n\n\ndef _installation_release(value: object) -> dict[str, object]:\n    release = _installation_object(value, _INSTALLATION_RELEASE_FIELDS)\n    _installation_text(release[\"sv\"], r\"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\")\n    _installation_int(release[\"seq\"], positive=True)\n    for name in _INSTALLATION_RELEASE_FIELDS - {\"sv\", \"seq\"}:\n        _installation_text(release[name], SHA256_PATTERN)\n    return release\n\n\ndef _installation_row(value: object, release: dict[str, object]) -> dict[str, object]:\n    row = _installation_object(value, _INSTALLATION_OBSERVATION_FIELDS)\n    if len(canonical_bytes(row)) > _INSTALLATION_ROW_MAX_BYTES:\n        raise ValueError(\"bounded historical observation required\")\n    provider_text = _installation_text(row[\"provider_id\"], r\"[a-z][a-z0-9_]*\")\n    provider = ProviderId(provider_text)\n    if (\n        provider not in SPECS\n        or row[\"format\"] != \"brain.startup.v1\"\n        or _installation_int(row[\"runner_uid\"]) != UID_OF[provider] + 30\n        or _installation_int(row[\"cli_uid\"]) != UID_OF[provider]\n        or any(type(row[k]) is not type(v) or row[k] != v for k, v in release.items())\n    ):\n        raise ValueError(\"installation provider/release relation required\")\n    _installation_text(row[\"cli_version\"], r\"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\")\n    for name in (\"tree_pin_sha256\", \"tree_sha256\", \"stdout_sha256\", \"stderr_sha256\"):\n        _installation_text(row[name], SHA256_PATTERN)\n    _installation_int(row[\"measured_mono_ns\"])\n    if row[\"tree_pin_sha256\"] != row[\"tree_sha256\"]:\n        raise ValueError(\"installation measured tree differs\")\n    return row\n\n\ndef installation_source_data(source_json: str, provider: ProviderId) -> InstallationSourceData:\n    \"\"\"Validate historical public structure; never current Clock or compiled approval.\"\"\"\n    if type(source_json) is not str or type(provider) is not ProviderId:\n        raise ValueError(\"native historical source DATA required\")\n    data = source_json.encode(\"utf-8\")\n    if not 0 < len(data) <= _INSTALLATION_SOURCE_MAX_BYTES:\n        raise ValueError(\"bounded installation source required\")\n    value = _installation_object(loads_strict(data), _INSTALLATION_PROJECTION_FIELDS)\n    if canonical_bytes(value) + b\"\\n\" != data or value[\"format\"] != \"brain.installation.v1\":\n        raise ValueError(\"closed canonical installation source required\")\n    boot = _installation_text(value[\"boot_id\"], r\"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\")\n    domain = _installation_text(\n        value[\"time_namespace\"], r\"(?:time:\\[[1-9][0-9]{0,19}\\]|kernel-global)\"\n    )\n    published = _installation_int(value[\"published_mono_ns\"])\n    age_ms = _installation_int(value[\"observation_max_age_ms\"], positive=True)\n    release = _installation_release(value[\"release\"])\n    rows = value[\"observations\"]\n    if type(rows) is not list or not 0 < len(rows) <= len(SPECS):\n        raise ValueError(\"installation observations required\")\n    observed = [_installation_row(row, release) for row in rows]\n    names = [cast(\"str\", row[\"provider_id\"]) for row in observed]\n    if names != sorted(set(names)):\n        raise ValueError(\"sorted unique installation observations required\")\n    if any(\n        not 0 <= published - cast(\"int\", row[\"measured_mono_ns\"]) <= age_ms * 1000000\n        for row in observed\n    ):\n        raise ValueError(\"historical observation publication relation differs\")\n    selected = [row for row in observed if row[\"provider_id\"] == provider.value]\n    if len(selected) != 1:\n        raise ValueError(\"one installation provider required\")\n    row = selected[0]\n    return InstallationSourceData(\n        canonical_sha256(\n            {\n                \"format\": \"brain.current-status-installation/v1\",\n                \"release\": release,\n                \"provider_id\": provider.value,\n                \"runner_uid\": row[\"runner_uid\"],\n                \"cli_version\": row[\"cli_version\"],\n                \"tree_sha256\": row[\"tree_sha256\"],\n            }\n        ),\n        cast(\"str\", row[\"cli_version\"]),\n        boot,\n        domain,\n    )\n\n\nclass InstallationObservationRecordV1(JournalRecord):\n    \"\"\"Native owner fact, recorded only after genuine held commit or clean retirement.\"\"\"\n\n    kind: Literal[RecordKind.INSTALLATION_OBSERVATION] = RecordKind.INSTALLATION_OBSERVATION\n    v: Literal[1] = 1\n    provider_id: ProviderId\n    stage: Literal[\"ACCEPTED\", \"RETIRED\"]\n    source_json: StrictStr | None = Field(repr=False)\n    source_sha256: Sha256Hex | None\n    previous_accepted_record_hash: Sha256Hex | None\n    accepted_record_hash: Sha256Hex | None\n\n    @field_validator(\"v\", mode=\"before\")\n    @classmethod\n    def _native_v1(cls, value: object) -> object:\n        if type(value) is not int or value != 1:\n            raise ValueError(\"native installation observation version1 required\")\n        return value\n\n    @model_validator(mode=\"after\")\n    def _relation(self) -> Self:\n        if self.stage == \"ACCEPTED\":\n            if self.source_json is None or self.accepted_record_hash is not None:\n                raise ValueError(\"accepted exact source required\")\n            if sha256(self.source_json.encode(\"utf-8\")).hexdigest() != self.source_sha256:\n                raise ValueError(\"installation source hash differs\")\n            installation_source_data(self.source_json, self.provider_id)\n        elif (\n            self.source_json is not None\n            or self.source_sha256 is not None\n            or self.previous_accepted_record_hash is not None\n            or self.accepted_record_hash is None\n        ):\n            raise ValueError(\"retired exact accepted reference required\")\n        return self\n\n\n@dataclass(frozen=True, slots=True, repr=False)\nclass VersionTransitionData:\n    \"\"\"Three earlier same-prefix witnesses; constructing DATA grants nothing.\"\"\"\n\n    provider_id: ProviderId\n    previous_installation_sha256: str\n    stable_installation_sha256: str\n    old_accepted_record_hash: str\n    old_retired_record_hash: str\n    new_accepted_record_hash: str\n\n    def event_id(self) -> str:\n        if type(self) is not VersionTransitionData or type(self.provider_id) is not ProviderId:\n            raise ValueError(\"native version transition DATA required\")\n        fields = {\n            \"format\": \"brain.current-status-version-event/v1\",\n            \"provider_id\": self.provider_id.value,\n        }\n        for name in (\n            \"previous_installation_sha256\",\n            \"stable_installation_sha256\",\n            \"old_accepted_record_hash\",\n            \"old_retired_record_hash\",\n            \"new_accepted_record_hash\",\n        ):\n            value = getattr(self, name)\n            if type(value) is not str or _SHA256.fullmatch(value) is None:\n                raise ValueError(\"native version transition hash required\")\n            fields[name] = value\n        return canonical_sha256(fields)\n\n\nclass VersionStatusConsumptionRecordV1(JournalRecord):\n    \"\"\"Permanent reserved/possibly unknown event; no refund, readiness or success.\"\"\"\n\n    kind: Literal[RecordKind.VERSION_STATUS_CONSUMPTION] = RecordKind.VERSION_STATUS_CONSUMPTION\n    v: Literal[1] = 1\n    provider_id: ProviderId\n    source_event_id: Sha256Hex\n    previous_installation_sha256: Sha256Hex\n    stable_installation_sha256: Sha256Hex\n    old_accepted_record_hash: Sha256Hex\n    old_retired_record_hash: Sha256Hex\n    new_accepted_record_hash: Sha256Hex\n    purpose: Literal[\"VERIFIED_VERSION\"]\n    account_id: AccountId\n    account_add_record_hash: Sha256Hex\n    activation_record_hash: Sha256Hex\n    context_generation: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]\n    start_nonce: Annotated[StrictStr, Field(pattern=r\"^[0-9a-f]{32}$\")]\n    boot_id: StrictStr\n    time_namespace: StrictStr\n    operation_id: Sha256Hex\n    context_ref: StrictStr\n    context_sha256: Sha256Hex\n    observed_installation_sha256: Sha256Hex\n    issued_mono_ns: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]\n    expires_mono_ns: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]\n\n    @field_validator(\"v\", mode=\"before\")\n    @classmethod\n    def _native_v1(cls, value: object) -> object:\n        if type(value) is not int or value != 1:\n            raise ValueError(\"native version consumption version1 required\")\n        return value\n\n    @model_validator(mode=\"after\")\n    def _relation(self) -> Self:\n        operation = CurrentStatusOperationData(\n            purpose=self.purpose,\n            provider=self.provider_id,\n            account_id=self.account_id,\n            account_add_record_hash=self.account_add_record_hash,\n            activation_record_hash=self.activation_record_hash,\n            context_generation=self.context_generation,\n            start_nonce=self.start_nonce,\n            boot_id=self.boot_id,\n            time_namespace=self.time_namespace,\n            stable_installation_sha256=self.stable_installation_sha256,\n        )\n        if current_status_operation_id_of(operation) != self.operation_id:\n            raise ValueError(\"current operation hash differs\")\n        transition = VersionTransitionData(\n            self.provider_id,\n            self.previous_installation_sha256,\n            self.stable_installation_sha256,\n            self.old_accepted_record_hash,\n            self.old_retired_record_hash,\n            self.new_accepted_record_hash,\n        )\n        if self.source_event_id != transition.event_id():\n            raise ValueError(\"original version event hash differs\")\n        if (\n            self.context_ref != f\"status/{self.provider_id.value}.json\"\n            or not self.issued_mono_ns < self.expires_mono_ns\n            or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1000000\n        ):\n            raise ValueError(\"current context reference/window differs\")\n        document = {\n            \"format\": \"brain.account-current-status-context.v1\",\n            \"purpose\": self.purpose,\n            \"provider_id\": self.provider_id.value,\n            \"runner_uid\": UID_OF[self.provider_id] + 30,\n            \"account_id\": self.account_id,\n            \"account_add_record_hash\": self.account_add_record_hash,\n            \"activation_record_hash\": self.activation_record_hash,\n            \"context_generation\": self.context_generation,\n            \"start_nonce\": self.start_nonce,\n            \"boot_id\": self.boot_id,\n            \"time_namespace\": self.time_namespace,\n            \"issued_mono_ns\": self.issued_mono_ns,\n            \"expires_mono_ns\": self.expires_mono_ns,\n            \"stable_installation_sha256\": self.stable_installation_sha256,\n            \"observed_installation_sha256\": self.observed_installation_sha256,\n            \"operation_id\": self.operation_id,\n        }\n        if sha256(canonical_bytes(document) + b\"\\n\").hexdigest() != self.context_sha256:\n            raise ValueError(\"returned current context hash differs\")\n        return self\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        1634,
+        1634
+      ],
+      "new_lines": [
+        1952,
+        1954
+      ],
+      "old_utf8": "",
+      "new_utf8": "        RecordKind.INSTALLATION_OBSERVATION: InstallationObservationRecordV1,\n        RecordKind.VERSION_STATUS_CONSUMPTION: VersionStatusConsumptionRecordV1,\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        1639,
+        1640
+      ],
+      "new_lines": [
+        1959,
+        1960
+      ],
+      "old_utf8": "RECORD_READER_REVISION: Final = 7\n",
+      "new_utf8": "RECORD_READER_REVISION: Final = 8\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        1642,
+        1642
+      ],
+      "new_lines": [
+        1962,
+        1963
+      ],
+      "old_utf8": "",
+      "new_utf8": "Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        1808,
+        1808
+      ],
+      "new_lines": [
+        2129,
+        2175
+      ],
+      "old_utf8": "",
+      "new_utf8": "\n\n# Private declaring parser origins. These are not a record/release/reader readiness fact.\n_INSTALLATION_SOURCE_ORIGIN = tuple(\n    (name, source, getattr(source, \"__code__\", None))\n    for name in (\n        \"installation_source_data\",\n        \"_installation_object\",\n        \"_installation_text\",\n        \"_installation_int\",\n        \"_installation_release\",\n        \"_installation_row\",\n        \"InstallationSourceData\",\n        \"InstallationObservationRecordV1\",\n        \"VersionTransitionData\",\n        \"VersionStatusConsumptionRecordV1\",\n        \"CurrentStatusOperationData\",\n        \"current_status_operation_id_of\",\n        \"canonical_bytes\",\n        \"canonical_sha256\",\n        \"loads_strict\",\n        \"sha256\",\n        \"UID_OF\",\n        \"SPECS\",\n        \"MAX_INT64\",\n        \"SHA256_PATTERN\",\n        \"_INSTALLATION_SOURCE_MAX_BYTES\",\n        \"_INSTALLATION_ROW_MAX_BYTES\",\n        \"_INSTALLATION_PROJECTION_FIELDS\",\n        \"_INSTALLATION_RELEASE_FIELDS\",\n        \"_INSTALLATION_OBSERVATION_FIELDS\",\n    )\n    for source in (globals()[name],)\n)\n_INSTALLATION_MODEL_ORIGIN = tuple(\n    (owner, name, descriptor, source, source.__code__)\n    for owner, names in (\n        (InstallationSourceData, (\"__init__\",)),\n        (InstallationObservationRecordV1, (\"_native_v1\", \"_relation\")),\n        (VersionTransitionData, (\"__init__\", \"event_id\")),\n        (VersionStatusConsumptionRecordV1, (\"_native_v1\", \"_relation\")),\n    )\n    for name in names\n    for descriptor in (vars(owner)[name],)\n    for source in (descriptor.__func__ if type(descriptor) is classmethod else descriptor,)\n)\n"
+    }
+  ],
+  "inverse_exact": true
+}

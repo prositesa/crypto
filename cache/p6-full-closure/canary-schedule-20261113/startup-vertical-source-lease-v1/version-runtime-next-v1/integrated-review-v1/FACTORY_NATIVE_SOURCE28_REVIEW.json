@@ -1,0 +1,542 @@
+{
+  "utc": "2026-11-14T03:36:35.648166+00:00",
+  "reviewer": "/root/p6_gate_orchestrator independent nonauthor",
+  "status": "OPEN1_SOURCE_ONLY_FACTORY_NATIVE_SUBSET",
+  "head": "72f4985dd6407086e76069b5bfa096630cccd2ba",
+  "tree": "75b1d4a85dd8ec15c05d8a49c91eb0d279887e9c",
+  "tracked_count": 2546,
+  "checkpoint_sha256": "16e4fbbcd20f63c532821d1a03cd06eb5cecdcfe82bb1b996f3653a9195613a1",
+  "source_commit_sha256": "18d12f47454979437899919853e5d9f92b6a8fa8816f098f68ba409aace76c01",
+  "all_source29_before": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+    "src/trader/sys/service/brain.py": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+    "tests/unit/service/test_brain_installation_history.py": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48"
+  },
+  "findings": [
+    {
+      "id": "VERSION_FACTORY_01_CLOCK_DECLARING_ORIGIN",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_ONLY",
+      "path": "src/trader/sys/service/brain.py",
+      "line": 189,
+      "cause": "The actual _InstallationOwner.clock property descriptor/fget/code is not retained or checked before its getter executes. Same owner-class identity and returning the original runtime.clock do not authenticate that getter.",
+      "source_pins": {
+        "src/trader/sys/service/brain.py": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+        "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+        "src/trader/sys/service/brain_installation_history.py": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4"
+      },
+      "last_origin_guards": {
+        "path": "src/trader/sys/service/brain.py",
+        "binder_line": 728,
+        "last_tuple_guard_end": 742,
+        "guard_inventory": [
+          "_INSTALLATION_DEFINITIONS: retained owner/native method function and code identities",
+          "_INSTALLATION_FUNCTIONS: globals/class identity and callable code"
+        ],
+        "actual_retained_owner_names": [
+          "__init__",
+          "_sample",
+          "check",
+          "before_attach",
+          "refresh",
+          "_refresh_owned",
+          "_provider_idle",
+          "_history_owner",
+          "_accept_targets",
+          "initialize",
+          "_retire_closed_active",
+          "_record_retired_targets",
+          "_join_owned_tasks",
+          "_close_owned",
+          "start",
+          "_run",
+          "begin_close",
+          "close"
+        ],
+        "clock_descriptor_fget_code_absent": true
+      },
+      "caller_order": [
+        "src/trader/sys/service/brain.py:728 _bind_installation_owner checks those two declaring tuples, constructs original owner, then invokes runtime._bind_installation(owner).",
+        "src/trader/agent/brain/runtime.py:730 evaluates owner.clock before installing the owner and before NativeHistory construction/check_binding; this is the first unguarded getter consumption.",
+        "NativeHistory.check_binding later merges _DEFINITIONS with the same _INSTALLATION_DEFINITIONS and checks original runtime.clock identity, but contains no clock property descriptor/fget/code entry.",
+        "src/trader/sys/service/brain.py:213 _sample validates History first and then evaluates self.clock for installed_snapshot; the same omitted property can run here after binding."
+      ],
+      "causal_source_counterexample": "On the same retained _InstallationOwner class replace the property descriptor, or keep descriptor/fget identity and replace fget.__code__. A getter can record a foreign call and return the exact original self.runtime.clock; all currently listed declaring identities and Clock equality remain true while that foreign getter runs.",
+      "required_causal_controls": [
+        "Genuine original factory/native snapshot/history and original Clock succeed with ordinary cleanup.",
+        "Pre-bind descriptor donor returning the same original Clock must be refused with zero foreign getter calls before bind/probe/snapshot.",
+        "Pre-bind same-fget code donor returning the original Clock must be refused with zero foreign getter calls, followed by exact restoration/genuine success.",
+        "After original binding, descriptor and same-fget-code donors must be refused before the foreign getter/native snapshot while original debt/accounting remain held.",
+        "Preserve the existing equal-but-distinct runtime Clock control, all old payloads/assertions and source limits; no late result-identity substitute or all-heap claim."
+      ],
+      "runtime_or_mutant_execution": "NONE; confirmed by direct source/caller-order/complete declaring guard inspection only.",
+      "next": "Root records a before-edit finite repair claim inside existing29 (expected brain/history/service-history-controls), then author preserves descriptor/fget/code origins and adds genuine causal controls. No source edits by reviewer."
+    }
+  ],
+  "open_source_findings": 1,
+  "bounded_manual_lifecycle_review": {
+    "factory_order": "recover_logins then recover_statuses; same runtime/context/invocation owners retained; installation/history binds before CurrentStatusOwner; original account-operation recovery/binding precedes initialize; all before tasks/HELLO.",
+    "accepted_order": "Runtime commit holds admission; native-history acceptance follows the same candidate/current specs and original idle/server-retired checks, original Journal append/fsync/checks; actual active acceptance precedes final original sample/resume.",
+    "retirement_unknown_close": "Retirement depends on actual original operation/runtime debt, channel/task/writer/peer/session registries and owned cleanup. Refresh errors hold; replay is not adopted as active; retained close tasks join and unknown/busy retirement supplies no fabricated RETIRED. No additional lifecycle finding from the inspected flow.",
+    "HELLO_VERSION": "Original real listener peer/frame/HELLO attach+echo+current-status notification connects to the new VERSION path. Service tests contain genuine original factory/history and actual Unix dispatch/consumption-before-send controls, all runtime UNRUN.",
+    "limit": "Manual source review of the delegated lifecycle edges, not an arithmetic proof or runtime acceptance. Parent owns semantic parser/three-ref and consumer/publisher/producer/native6 review."
+  },
+  "additional_census_proof": {
+    "status": "UNQUALIFIED_PREPARATION_REFUSED_NOT_A_PRODUCT_FINDING",
+    "refusal_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\integrated-review-v1\\FACTORY_NATIVE_SOURCE28_REVIEW_PREPARATION_REFUSAL.json",
+    "refusal_sha256": "7106c2671393c0d0b0d42ba745e6fe63cd9046d59da2a71985df2ad22233e189",
+    "actual_workflow_cause": "Reviewer enumerator omitted server definitions nested under ordinary control-flow blocks; no all-old function equality claim is made from that failed enumerator.",
+    "initial_protocol_stub_explanation": "RETRACTED: unmeasured initial explanation, not the cause.",
+    "correction_preparation": "An ignored corrected enumerator preparation file was written but not executed; Root directed immediate OPEN1 seal instead of delaying confirmed repair."
+  },
+  "author_evidence_reused_without_independent_upgrade": {
+    "source_proof": "c1616b6937bea74f282c218ba22e5ba0fe0354493082f1a4173b62ed84318e93",
+    "source_proof_role": "AUTHOR evidence only",
+    "static28": "89ab99c9886d64b7d362f06e628ea603f58bf53d461c955cbd682f55198eb47c",
+    "declared44functions150cases": "ALL_UNRUN",
+    "old_hooks_functions_import_cycle_MF322_full_inverse_all322physical_pins": "Author proof c161 retained; reviewer manual inspection/snapshot pin checks do not relabel the interrupted cold proof as independent complete equality."
+  },
+  "MF322_and_pin_subset": {
+    "observed_source_manifest_sha256": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "manual_scope": "Manifest322 carries existing accounts/status_protocol FILE digests plus one new test FILE; frozen scope explicitly retains PIN/INVARIANT/lock/Root ABI restrictions. Full independent cold inverse was not completed by the refused helper and is not claimed here."
+  },
+  "runtime_tests_native_product_imports_gates_W_Git_HF_source_mutation": "NONE",
+  "protected_access": "Protected bootstrap was never stat/read/hashed; only permitted frozen source paths were read.",
+  "phase_native_cohort_reader8_release_deploy_acceptance": "OPEN/UNQUALIFIED, no runtime credit; realaccounts BLOCKED P7P8",
+  "git_read_process_results": [
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader_domain/brain_records.py"
+      ],
+      "pid": 118680,
+      "exit": 0,
+      "stdout_sha256": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/sys/service/brain_installation_history.py"
+      ],
+      "pid": 107640,
+      "exit": 0,
+      "stdout_sha256": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/sys/service/brain.py"
+      ],
+      "pid": 114744,
+      "exit": 0,
+      "stdout_sha256": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/agent/brain/runtime.py"
+      ],
+      "pid": 122388,
+      "exit": 0,
+      "stdout_sha256": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/sys/service/server.py"
+      ],
+      "pid": 122412,
+      "exit": 0,
+      "stdout_sha256": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/sys/service/brain_current_status.py"
+      ],
+      "pid": 122764,
+      "exit": 0,
+      "stdout_sha256": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/sys/service/brain_status_current.py"
+      ],
+      "pid": 116064,
+      "exit": 0,
+      "stdout_sha256": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/sys/service/brain_account_context.py"
+      ],
+      "pid": 107764,
+      "exit": 0,
+      "stdout_sha256": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader/sys/service/brain_status_query.py"
+      ],
+      "pid": 115484,
+      "exit": 0,
+      "stdout_sha256": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader_safebox/attestd/accounts.py"
+      ],
+      "pid": 113932,
+      "exit": 0,
+      "stdout_sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:deploy/router/brain_account_homes.py"
+      ],
+      "pid": 122176,
+      "exit": 0,
+      "stdout_sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/domain/test_brain_records_installation.py"
+      ],
+      "pid": 110220,
+      "exit": 0,
+      "stdout_sha256": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/service/test_brain_installation_history.py"
+      ],
+      "pid": 122604,
+      "exit": 0,
+      "stdout_sha256": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/domain/test_brain_version_status_consumption.py"
+      ],
+      "pid": 119216,
+      "exit": 0,
+      "stdout_sha256": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/service/test_brain_current_status_version.py"
+      ],
+      "pid": 116596,
+      "exit": 0,
+      "stdout_sha256": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/safebox/attestd/test_current_status_version.py"
+      ],
+      "pid": 120740,
+      "exit": 0,
+      "stdout_sha256": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/deploy/test_brain_current_status_version_root.py"
+      ],
+      "pid": 110136,
+      "exit": 0,
+      "stdout_sha256": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/service/test_brain_current_status.py"
+      ],
+      "pid": 82712,
+      "exit": 0,
+      "stdout_sha256": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/brain/record_builders.py"
+      ],
+      "pid": 118764,
+      "exit": 0,
+      "stdout_sha256": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/brain/test_records.py"
+      ],
+      "pid": 107640,
+      "exit": 0,
+      "stdout_sha256": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/brain/test_record_v2.py"
+      ],
+      "pid": 118296,
+      "exit": 0,
+      "stdout_sha256": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/brain/test_canary_verdict_journal.py"
+      ],
+      "pid": 121936,
+      "exit": 0,
+      "stdout_sha256": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader_safebox/data/MANIFEST.toml"
+      ],
+      "pid": 113452,
+      "exit": 0,
+      "stdout_sha256": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:deploy/router/brain_root_policy.py"
+      ],
+      "pid": 118164,
+      "exit": 0,
+      "stdout_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/deploy/test_brain_clock_daemon_relay.py"
+      ],
+      "pid": 112356,
+      "exit": 0,
+      "stdout_sha256": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/deploy/test_brain_status_cancel_native.py"
+      ],
+      "pid": 119368,
+      "exit": 0,
+      "stdout_sha256": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/deploy/test_image_context.py"
+      ],
+      "pid": 118656,
+      "exit": 0,
+      "stdout_sha256": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:src/trader_safebox/attestd/status_protocol.py"
+      ],
+      "pid": 122820,
+      "exit": 0,
+      "stdout_sha256": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "show",
+        "72f4985dd6407086e76069b5bfa096630cccd2ba:tests/unit/deploy/test_brain_current_status_root.py"
+      ],
+      "pid": 46496,
+      "exit": 0,
+      "stdout_sha256": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_source29_after": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+    "src/trader/sys/service/brain.py": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+    "tests/unit/service/test_brain_installation_history.py": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48"
+  }
+}

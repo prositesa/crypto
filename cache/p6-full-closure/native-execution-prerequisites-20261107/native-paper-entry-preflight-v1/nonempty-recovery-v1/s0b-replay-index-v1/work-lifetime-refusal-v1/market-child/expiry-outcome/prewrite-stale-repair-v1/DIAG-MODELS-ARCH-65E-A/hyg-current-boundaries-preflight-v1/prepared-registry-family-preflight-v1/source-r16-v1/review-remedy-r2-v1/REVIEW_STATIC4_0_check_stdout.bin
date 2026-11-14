@@ -1,0 +1,12 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\risk\test_native_paper_prepared_entry.py:891:57
+    |
+889 |             async with engine.prepare_paper_entry(intent) as prepared:
+890 |                 with pytest.MonkeyPatch.context() as change:
+891 |                     change.setitem(defaults, "current", False)
+    |                                                         ^^^^^
+892 |                     assert selected.__kwdefaults__ is defaults
+893 |                     with pytest.raises(
+    |
+
+Found 1 error.

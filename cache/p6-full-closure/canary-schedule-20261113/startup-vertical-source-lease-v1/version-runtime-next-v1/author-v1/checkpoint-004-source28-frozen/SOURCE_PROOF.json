@@ -1,0 +1,390 @@
+{
+  "scope29": [
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "after": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+      "bytes": 84547,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 56,
+      "unchanged_old_functions": 56,
+      "only_changed_old_function_AST": []
+    },
+    {
+      "path": "src/trader/sys/service/brain_installation_history.py",
+      "before": null,
+      "after": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+      "bytes": 22595,
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "before": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+      "after": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+      "bytes": 39527,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 37,
+      "unchanged_old_functions": 29,
+      "only_changed_old_function_AST": [
+        "_InstallationOwner.__init__",
+        "_InstallationOwner._sample",
+        "_InstallationOwner._refresh_owned",
+        "_InstallationOwner.close",
+        "BrainService._bind_installation",
+        "BrainService._close_installation_components",
+        "_bind_current_status",
+        "production_brain"
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "before": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+      "after": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+      "bytes": 134356,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 155,
+      "unchanged_old_functions": 152,
+      "only_changed_old_function_AST": [
+        "CurrentStatusIntent.__post_init__",
+        "BrainRuntime._bind_installation",
+        "BrainRuntime._installation_commit"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "before": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "after": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+      "bytes": 42764,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 63,
+      "unchanged_old_functions": 63,
+      "only_changed_old_function_AST": []
+    },
+    {
+      "path": "src/trader/sys/service/brain_current_status.py",
+      "before": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "after": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+      "bytes": 17813,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 15,
+      "unchanged_old_functions": 11,
+      "only_changed_old_function_AST": [
+        "CurrentStatusOwner.__init__",
+        "CurrentStatusOwner.check_binding",
+        "CurrentStatusOwner.poll",
+        "CurrentStatusOwner.prune_retired"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "before": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "after": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+      "bytes": 23131,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 20,
+      "unchanged_old_functions": 16,
+      "only_changed_old_function_AST": [
+        "CoreStatusCurrentProducer.revalidate_seed",
+        "CoreStatusCurrentProducer.check_startup_intent",
+        "CoreStatusCurrentProducer.check_completed_startup",
+        "CoreStatusCurrentProducer.prune_retired"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "before": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "after": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+      "bytes": 72402,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 55,
+      "unchanged_old_functions": 53,
+      "only_changed_old_function_AST": [
+        "_current_status_document",
+        "AccountContextPublisher.publish_current_status"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_query.py",
+      "before": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "after": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "bytes": 7988,
+      "changed": false,
+      "whole_byte_inverse": true,
+      "old_functions": 6,
+      "unchanged_old_functions": 6,
+      "only_changed_old_function_AST": []
+    },
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "before": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "after": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+      "bytes": 31537,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 31,
+      "unchanged_old_functions": 30,
+      "only_changed_old_function_AST": [
+        "_decode_current_status"
+      ]
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "before": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "after": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "bytes": 44009,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 55,
+      "unchanged_old_functions": 54,
+      "only_changed_old_function_AST": [
+        "_current_status_reference"
+      ]
+    },
+    {
+      "path": "tests/unit/domain/test_brain_records_installation.py",
+      "before": null,
+      "after": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83",
+      "bytes": 13072,
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_history.py",
+      "before": null,
+      "after": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+      "bytes": 18155,
+      "changed": true
+    },
+    {
+      "path": "tests/unit/domain/test_brain_version_status_consumption.py",
+      "before": null,
+      "after": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+      "bytes": 7232,
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status_version.py",
+      "before": null,
+      "after": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+      "bytes": 24733,
+      "changed": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_current_status_version.py",
+      "before": null,
+      "after": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+      "bytes": 7031,
+      "changed": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_current_status_version_root.py",
+      "before": null,
+      "after": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+      "bytes": 3468,
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "before": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac",
+      "after": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+      "bytes": 81493,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 52,
+      "unchanged_old_functions": 51,
+      "only_changed_old_function_AST": [
+        "startup_data"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/record_builders.py",
+      "before": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+      "after": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+      "bytes": 16767,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 7,
+      "unchanged_old_functions": 6,
+      "only_changed_old_function_AST": [
+        "sample_records"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_records.py",
+      "before": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+      "after": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+      "bytes": 22666,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 33,
+      "unchanged_old_functions": 32,
+      "only_changed_old_function_AST": [
+        "test_dispatch_kind_is_appended_without_replacing_old_v1_corpus"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_record_v2.py",
+      "before": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa",
+      "after": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+      "bytes": 9681,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 14,
+      "unchanged_old_functions": 12,
+      "only_changed_old_function_AST": [
+        "test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable",
+        "test_v2_terminal_has_an_independent_literal_golden_and_exact_pair"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_canary_verdict_journal.py",
+      "before": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "after": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+      "bytes": 13901,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 10,
+      "unchanged_old_functions": 9,
+      "only_changed_old_function_AST": [
+        "test_new_canary_kind_has_independent_literal_golden_and_exact_native_version"
+      ]
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "before": "86e3a47375fc141a3f00968ac1954b815e15b494018123481e848f47dc6a8c38",
+      "after": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+      "bytes": 49663,
+      "changed": true,
+      "whole_byte_inverse": true
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "before": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+      "after": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "bytes": 78305,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 83,
+      "unchanged_old_functions": 83,
+      "only_changed_old_function_AST": []
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "before": "70554f4363a7c09183cdc8488b6d21c57d9bc1a1df8ddf82aabbc4655c8de328",
+      "after": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+      "bytes": 44271,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 68,
+      "unchanged_old_functions": 68,
+      "only_changed_old_function_AST": []
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "before": "fe9539c83b813089ad13ab9184b3d36d0bc4821766a318e0edfff7689d9f5d46",
+      "after": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+      "bytes": 61390,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 34,
+      "unchanged_old_functions": 34,
+      "only_changed_old_function_AST": []
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "before": "81a6e0e651f063659d19c9e9b5bcd4ccd1b901cd060a30247d9bf6862d8cd5df",
+      "after": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+      "bytes": 28144,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 32,
+      "unchanged_old_functions": 31,
+      "only_changed_old_function_AST": [
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+      ]
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_protocol.py",
+      "before": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+      "after": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+      "bytes": 23971,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 33,
+      "unchanged_old_functions": 32,
+      "only_changed_old_function_AST": [
+        "StatusBindingV2.__post_init__"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_current_status_root.py",
+      "before": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+      "after": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+      "bytes": 8206,
+      "changed": true,
+      "whole_byte_inverse": true,
+      "old_functions": 13,
+      "unchanged_old_functions": 12,
+      "only_changed_old_function_AST": [
+        "test_current_status_refuses_invalid_shape_even_with_fresh_operation_hash"
+      ]
+    }
+  ],
+  "old_Core_test_bodies_AST_exact": 32,
+  "old_core_fixture_only_delta": "startup_data full catalog + same original native history setup; selectedP default payload unchanged; new native_history helper is DATA only",
+  "producer_constructor_AST_exact": true,
+  "query_bytefixed": true,
+  "children": {
+    "native-purpose-v1/checkpoint-001-final/CHECKPOINT.json": {
+      "sha256": "765932d1d1e3256367deb2070319e33768001b672ee4e97395ace7a65c2813db",
+      "held": {
+        "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+        "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+        "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+        "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+        "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+        "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf"
+      }
+    },
+    "record-controls-v1/checkpoint-001-final/CHECKPOINT.json": {
+      "sha256": "1672a818689d7aa5897a8720b0960c8e7197b35e826e6f75d734f87865d4a005",
+      "held": {
+        "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+        "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+        "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+        "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+        "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311"
+      }
+    }
+  },
+  "manifest322_two_existing_hashes_plus_one_append_deep_TOML_exact": true,
+  "other_manifest_tables_locks_PIN_INVARIANT_exact": true,
+  "old_package_grant_config_inputs": {
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/architecture/test_tripwires.py": "e812757172a70eb8c7e64643b53288e5a7d4cd35a55b12a31579815b3c450221",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/scope_brain.py": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+    "tests/architecture/rules/scope_portal.py": "4e0993d8303b3f524c46930985c9decf64d2fa16f568cfab3de65f123efe72db",
+    "deps/locks/core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "deps/locks/ctl.lock": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+    "deps/locks/dash.lock": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+    "deps/locks/harness.lock": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+    "deps/locks/lab.lock": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "deps/locks/shim.lock": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4"
+  },
+  "effective_plan": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+  }
+}

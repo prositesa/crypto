@@ -1,0 +1,11 @@
+{
+  "changes": [
+    "new cache constructor censes original init+initializer before dispatch",
+    "new cache refresh/quote wrapper checks its finite originals before implementation lookup",
+    "collector captures direct original function cells of NEWrefresh/nativequote pair, not arbitrary recursive graph",
+    "original close uses checked fixed selector before quote quiesce/revoke callback lookup"
+  ],
+  "limitations": "source controls/runtime/typing/review still pending; no caller recorder/issuance authority/token",
+  "runtime": "UNRUN",
+  "typing": "HOLD"
+}

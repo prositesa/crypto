@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-14T03:26:53.113741+00:00",
+  "source_head": "e3b313616bf9550a769199be37ebb6511863efc1",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-HUB-STATS-HEALTHY2-R14-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "passed": 2
+  },
+  "seconds": 21.7,
+  "pins": {
+    "receipt.json": {
+      "sha256": "57faa73161ea06145e3f67b0290c430f5b3e178003c1b68b09a24731ed36df3f",
+      "bytes": 1362
+    },
+    "summary.json": {
+      "sha256": "bdc25bf903370e7bc023b844b6a2ac5bacdfabe7ca39916854b6e5307a7ffff1",
+      "bytes": 758
+    },
+    "pytest-A.log": {
+      "sha256": "eea5085dc9192c39aa44ffa9f70888e640e1b49bd305185f091cc2c73bf058d2",
+      "bytes": 1283
+    }
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-HUB-STATS-HEALTHY2-R14-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

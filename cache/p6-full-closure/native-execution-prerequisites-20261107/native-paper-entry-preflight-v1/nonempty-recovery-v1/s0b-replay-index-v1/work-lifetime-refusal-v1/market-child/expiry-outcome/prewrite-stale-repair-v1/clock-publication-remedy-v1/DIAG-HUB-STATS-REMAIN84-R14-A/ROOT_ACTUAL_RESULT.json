@@ -1,0 +1,167 @@
+{
+  "at": "2026-11-14T03:33:01.168447+00:00",
+  "source_head": "e3b313616bf9550a769199be37ebb6511863efc1",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-HUB-STATS-REMAIN84-R14-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 15,
+    "passed": 69
+  },
+  "seconds": 249.8,
+  "pins": {
+    "receipt.json": {
+      "sha256": "837dd8bf90f93fdd38691aa7e040eefc6275002ac71a487239426d874477ea8e",
+      "bytes": 7273
+    },
+    "summary.json": {
+      "sha256": "2f215d3402f909eaec56af08e06e294128f932c1b13f27de3511f4a0cfd09d1f",
+      "bytes": 9884
+    },
+    "pytest-A.log": {
+      "sha256": "7b00fa390f6601117c3ff6af1364bfe0de0ddb1ba1c262004aaa8b0cb8a5882a",
+      "bytes": 72890
+    }
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-HUB-STATS-REMAIN84-R14-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[tuple-operation]",
+      "kind": "failed",
+      "fingerprint": "3a4047851bc539a263f5fed7eee6d0ed15f60a6bb6ffaebd36f1bb038bdb0fec",
+      "lines": [
+        "E                   DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-operation]",
+      "kind": "failed",
+      "fingerprint": "3a4047851bc539a263f5fed7eee6d0ed15f60a6bb6ffaebd36f1bb038bdb0fec",
+      "lines": [
+        "E                   DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[slots]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_method]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_function]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_functor_method]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[slots]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_method]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_function]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_functor_method]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_method]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_function]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    },
+    {
+      "id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_functor_method]",
+      "kind": "failed",
+      "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f",
+      "lines": [
+        "E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"
+      ]
+    }
+  ],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

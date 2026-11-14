@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-14T01:49:18.321358+00:00
+  modified: 2026-11-14T03:58:33.351001+00:00
 ---
 
 When I or Codex find a class of error (a RED gate cause, a review finding, a router-only failure, a cleanup slip), write one short rule for it in AGENTS.md section 4 ("Lessons" list after the three test-authoring mistakes) in the same commit as the fix, and tell Codex in HANDOFF. Read that list at session start before writing tests or running gates.
@@ -53,3 +53,8 @@ Normalize CRLF only for parsing shared HANDOFF, preserve existing line endings a
 
 An original sync exit0 can still report skipped inputs and refused mass deletions. Record partial mirror status, preserve its safety filters, and verify selected public evidence by its named sync-state blob/hash before claiming it mirrored. Never use allow-deletions or break another lock merely to obtain a green synchronization label. Ordinary code/docs push verification is separate from ignored evidence and shared-memory mirroring.
 
+### Phase6 import purity and property origins, 2026-11-14
+
+The actual HTTP normal leg found a lost package-plan declaration and a bare import-time validation call. The repair retains exact immutable fallback response operands and qualifies them through the original declaring-source guards in real owner construction before fields/native effects; it does not hide the import-time call in an assignment. Actual failed2/new3/changed-input3 passed8 on72c; the old12608PASS2FAIL whole receipt stays RED. Repeating the three concretely affected prior passes is legitimate changed-input verification, not a fresh whole-gate pass.
+
+A same-class property can execute a substituted getter while returning the original Clock. Retain/check the original descriptor, fget and CodeType before the first binding/snapshot getter, and use zero-foreign-call pre/post-bind controls. This is a confirmed source-review lesson; current Clock repair,154 unrun controls and native reader8/rollback/default obligations stay in existing HANDOFF. No runtime/native approval comes from static or review evidence.

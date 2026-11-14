@@ -1,0 +1,40 @@
+{
+  "before": {
+    "src/trader/sys/service/brain.py": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+    "src/trader/sys/service/brain_installation_history.py": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+    "tests/unit/service/test_brain_installation_history.py": "12302b1fe4dc02843cc447d570e5debf4ac07461bf7fa4ae2ffb570ac09ec515"
+  },
+  "after": {
+    "src/trader/sys/service/brain.py": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+    "src/trader/sys/service/brain_installation_history.py": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+    "tests/unit/service/test_brain_installation_history.py": "b46d9af0ab3f19fd071b7801ff4f917cf3940f957f73fa40e574a6e03a971e5f"
+  },
+  "checks": [
+    {
+      "key": "importsort",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "I",
+        "--fix",
+        "src/trader/sys/service/brain.py",
+        "src/trader/sys/service/brain_installation_history.py",
+        "tests/unit/service/test_brain_installation_history.py"
+      ],
+      "exit": 0
+    },
+    {
+      "key": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader/sys/service/brain.py",
+        "src/trader/sys/service/brain_installation_history.py",
+        "tests/unit/service/test_brain_installation_history.py"
+      ],
+      "exit": 0
+    }
+  ]
+}

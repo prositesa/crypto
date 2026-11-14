@@ -1,0 +1,33 @@
+{
+  "before": "db70b2d5569d92baa1cb0d84694d7c3b238d466ec12ca4723a707d60789f46f4",
+  "after": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+  "hunks": [
+    {
+      "tag": "insert",
+      "old_lines": [
+        222,
+        222
+      ],
+      "new_lines": [
+        222,
+        223
+      ],
+      "old_utf8": "",
+      "new_utf8": "            _INSTALLATION_CLOCK_ORIGIN,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        232,
+        232
+      ],
+      "new_lines": [
+        233,
+        240
+      ],
+      "old_utf8": "",
+      "new_utf8": "        declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN\n        if (\n            getattr_static(declaring, \"clock\", None) is not descriptor\n            or descriptor.fget is not getter\n            or getter.__code__ is not getter_code\n        ):\n            raise InstallationHistoryError\n"
+    }
+  ],
+  "whole_byte_inverse": true
+}

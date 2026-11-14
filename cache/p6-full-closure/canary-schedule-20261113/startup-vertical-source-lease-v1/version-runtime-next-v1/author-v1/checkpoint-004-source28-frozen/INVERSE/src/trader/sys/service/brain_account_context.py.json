@@ -1,0 +1,33 @@
+{
+  "before": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+  "after": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+  "hunks": [
+    {
+      "tag": "replace",
+      "old_lines": [
+        523,
+        524
+      ],
+      "new_lines": [
+        523,
+        524
+      ],
+      "old_utf8": "        and row[\"purpose\"] == \"STARTUP\"\n",
+      "new_utf8": "        and row[\"purpose\"] in (\"STARTUP\", \"VERIFIED_VERSION\")\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        854,
+        855
+      ],
+      "new_lines": [
+        854,
+        855
+      ],
+      "old_utf8": "                condition=operation.purpose == \"STARTUP\"\n",
+      "new_utf8": "                condition=operation.purpose in {\"STARTUP\", \"VERIFIED_VERSION\"}\n"
+    }
+  ],
+  "inverse_exact": true
+}

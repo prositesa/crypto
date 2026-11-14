@@ -1,0 +1,33 @@
+{
+  "before": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+  "after": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+  "hunks": [
+    {
+      "tag": "insert",
+      "old_lines": [
+        29,
+        29
+      ],
+      "new_lines": [
+        29,
+        30
+      ],
+      "old_utf8": "",
+      "new_utf8": "from trader_domain.brain_catalog import ProviderId\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        803,
+        803
+      ],
+      "new_lines": [
+        804,
+        821
+      ],
+      "old_utf8": "",
+      "new_utf8": "    def installation_retired(\n        self, providers: frozenset[ProviderId], *, owner: \"BrainServer.InstallationOwner\"\n    ) -> bool:\n        \"\"\"Exact target native registries; an empty Runtime map is insufficient.\"\"\"\n        if self._installation is None or owner is not self._installation:\n            raise RuntimeRefusedError(\"CORE_INSTALLATION_OWNER_REQUIRED\")\n        return not (\n            self._retirements\n            or self._cleanups\n            or any(\n                session.provider_id in providers\n                for session, _channel, _task in self._connections.values()\n            )\n            or any(RUNNER_UID_OF[provider] in self._peers for provider in providers)\n            or any(provider in self.runtime._sessions for provider in providers)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        )\n\n"
+    }
+  ],
+  "inverse_exact": true
+}

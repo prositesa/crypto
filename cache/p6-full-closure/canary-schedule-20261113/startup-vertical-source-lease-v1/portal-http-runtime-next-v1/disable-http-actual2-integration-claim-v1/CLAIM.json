@@ -1,0 +1,258 @@
+{
+  "format": "p6.disable.http.actual2.integration.claim.v1",
+  "utc": "2026-11-14T03:59:27.108355+00:00",
+  "status": "CLAIM_ONLY_BEFORE_SOURCE_MERGE_GATE_HOLD_WAIT_ROOT_POINTER_RELEASE",
+  "owner": "SBox /root/p6_safebox_failure /win-naji claimed DisableW records-only Git/index/HF; Root main coordination/release/integratedreview/gates",
+  "goal": "Ordinary no-ff dependency merge qualified HTTP195 actual2 source into existing Draft197; NOT main PR merge",
+  "before": {
+    "head": "7b5f8f3781aef7f4093ae1fe3a604a2908e9c81c",
+    "tree": "a5cf306325f72fc3b6171d802dfc4ce562395762",
+    "count": 2543,
+    "branch": "codex/p6-portal-disable",
+    "index_sha256": "6473236edc9a9b0ed3c10b3be26905f915000ea3f9404c9f97c595946ca63e10",
+    "source7_pins": {
+      "src/trader_dash/app.py": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab",
+      "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+      "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+      "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+      "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+      "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+      "tests/architecture/test_tripwires.py": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad"
+    },
+    "source9_metadata_and_pins": {
+      "src/trader_dash/__init__.py": {
+        "mode": "100644",
+        "oid": "073f9d60de3cca0c4cb897ad758597df56f3fa99",
+        "sha256": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561"
+      },
+      "src/trader_dash/app.py": {
+        "mode": "100644",
+        "oid": "f3664261614ad06e5d2f3ffa65424a709b910ca9",
+        "sha256": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab"
+      },
+      "src/trader_dash/core.py": {
+        "mode": "100644",
+        "oid": "60913c345f85d4ecbe84c9df57c612f086c2142d",
+        "sha256": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99"
+      },
+      "src/trader_dash/security.py": {
+        "mode": "100644",
+        "oid": "1ab7ca02467c9ab4871b226329e4182438dc9b07",
+        "sha256": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793"
+      },
+      "tests/architecture/rules/scope_portal.py": {
+        "mode": "100644",
+        "oid": "d1004bcd03a4c147bfcf8e59eb6875ac1b3c1d24",
+        "sha256": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8"
+      },
+      "tests/architecture/test_tripwires.py": {
+        "mode": "100644",
+        "oid": "ed562c28173c9fef24827f6071ee6ccddf399ef6",
+        "sha256": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad"
+      },
+      "tests/unit/dash/test_app.py": {
+        "mode": "100644",
+        "oid": "c504f5290197c83e234543725725d40572cd32ec",
+        "sha256": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760"
+      },
+      "tests/unit/dash/test_http_disable.py": {
+        "mode": "100644",
+        "oid": "6f940e2d9f706f5a601be51ebf8a8fbbf045a62f",
+        "sha256": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2"
+      },
+      "tests/unit/dash/test_http_reads.py": {
+        "mode": "100644",
+        "oid": "784b570173fa03d0be019a39c684020af1e4d169",
+        "sha256": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc"
+      }
+    }
+  },
+  "upstream": {
+    "head": "52fda10bf9f501d35b5f0f4b73ccf8fd48f53662",
+    "tree": "2e5622c4825004d11c668efabf2321fefe2885b2",
+    "count": 2542,
+    "source_head": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+    "source3_pins": {
+      "src/trader_dash/__init__.py": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf",
+      "src/trader_dash/app.py": "1659611ea70a2753e44dc47e338011ffc7bdb66a1031bfcdf8a3df4409192900",
+      "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2"
+    },
+    "source9_metadata_and_pins": {
+      "src/trader_dash/__init__.py": {
+        "mode": "100644",
+        "oid": "578449c57242ef20d35d8100547c57f7f30d979a",
+        "sha256": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf"
+      },
+      "src/trader_dash/app.py": {
+        "mode": "100644",
+        "oid": "b01abc15e347997f81e695b8deff8ed8d658510f",
+        "sha256": "1659611ea70a2753e44dc47e338011ffc7bdb66a1031bfcdf8a3df4409192900"
+      },
+      "src/trader_dash/core.py": {
+        "mode": "100644",
+        "oid": "4ba13e3885d2e520652d20d0f4e13125bf07b582",
+        "sha256": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec"
+      },
+      "src/trader_dash/security.py": {
+        "mode": "100644",
+        "oid": "44371f676e09c99c26868d2674931cd2f4cfe8d3",
+        "sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49"
+      },
+      "tests/architecture/rules/scope_portal.py": {
+        "mode": "100644",
+        "oid": "383f0c77376a042e1573acd744f4b602c0bfef08",
+        "sha256": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4"
+      },
+      "tests/architecture/test_tripwires.py": {
+        "mode": "100644",
+        "oid": "d92f59707375ba35e603b93ff671efbbb36c06b0",
+        "sha256": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+      },
+      "tests/unit/dash/test_app.py": {
+        "mode": "100644",
+        "oid": "fb1ed7ef89d7bb453a266698b3fa602b8105ad29",
+        "sha256": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2"
+      },
+      "tests/unit/dash/test_http_disable.py": {
+        "absent": true
+      },
+      "tests/unit/dash/test_http_reads.py": {
+        "mode": "100644",
+        "oid": "f60a1bc9c54923992b6aef30189adf8acc08aa6a",
+        "sha256": "205bfe43b618aa38fcfeff563bbc0f6e73def2b69c74798affa0ae3b1fb99697"
+      }
+    }
+  },
+  "forecast": {
+    "merge_base": "eac16910fcc11937737b91b04b05c3be77bc7161",
+    "tree": "91f818e5659c871c8e4f72ccc0836bf49b48a9a7",
+    "only_conflict": "docs/HANDOFF.md",
+    "nonDocdelta": [
+      "src/trader_dash/__init__.py",
+      "src/trader_dash/app.py",
+      "tests/unit/dash/test_app.py"
+    ],
+    "automatic_app_merge": true,
+    "no_index_ref_worktree_source_mutation": true,
+    "prospective_source9_metadata_and_pins": {
+      "src/trader_dash/__init__.py": {
+        "mode": "100644",
+        "oid": "578449c57242ef20d35d8100547c57f7f30d979a",
+        "sha256": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf"
+      },
+      "src/trader_dash/app.py": {
+        "mode": "100644",
+        "oid": "c07781fab5da1595177d7059f35bbf55ff7f657d",
+        "sha256": "7af7409cadc5283a083b44868e7ef7eb4ae72a0b7c5d04fb6ed0827a08488847"
+      },
+      "src/trader_dash/core.py": {
+        "mode": "100644",
+        "oid": "60913c345f85d4ecbe84c9df57c612f086c2142d",
+        "sha256": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99"
+      },
+      "src/trader_dash/security.py": {
+        "mode": "100644",
+        "oid": "1ab7ca02467c9ab4871b226329e4182438dc9b07",
+        "sha256": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793"
+      },
+      "tests/architecture/rules/scope_portal.py": {
+        "mode": "100644",
+        "oid": "d1004bcd03a4c147bfcf8e59eb6875ac1b3c1d24",
+        "sha256": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8"
+      },
+      "tests/architecture/test_tripwires.py": {
+        "mode": "100644",
+        "oid": "ed562c28173c9fef24827f6071ee6ccddf399ef6",
+        "sha256": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad"
+      },
+      "tests/unit/dash/test_app.py": {
+        "mode": "100644",
+        "oid": "fb1ed7ef89d7bb453a266698b3fa602b8105ad29",
+        "sha256": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2"
+      },
+      "tests/unit/dash/test_http_disable.py": {
+        "mode": "100644",
+        "oid": "6f940e2d9f706f5a601be51ebf8a8fbbf045a62f",
+        "sha256": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2"
+      },
+      "tests/unit/dash/test_http_reads.py": {
+        "mode": "100644",
+        "oid": "784b570173fa03d0be019a39c684020af1e4d169",
+        "sha256": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc"
+      }
+    }
+  },
+  "provenance": {
+    "source7_checkpoint": "024f5344e53fce142e7e060ec13bbc70e3077facb7ed0ed886499d199981bceb",
+    "source7_static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-author-v1\\static-whole7-004\\RESULT.json",
+      "sha256": "2452744c58915c5835d623a35d18df65e0a7edcc5dcc61aa93d728c7219ad705",
+      "exact7_Ruff_format_strictMypy": "PASS"
+    },
+    "source3_checkpoint": "379a83cc7fd376bd27caa8eb7e63f0fd428edf90eb1c6a1992f302ae0aeb6917",
+    "source3_static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\actual2-repair-author-v1\\static-002\\RESULT.json",
+      "sha256": "d1a4fcdef10bad8f9bf185fdda7d38d264da559dead5638368949e905aa1c971",
+      "Ruff_format_strictMypy_exact3": "PASS"
+    },
+    "HTTP_root_source_C0": "b9c0920e57d935a2e110bd3d45a4c403e7dec1c080c8efb54659d3c2b3953e9d",
+    "HTTP_current_PG_GREEN": "e521f6d832c5200acf4f4de63324831782c3815cd801bd37de4f82a3f8169a40",
+    "HTTP_actual8_GREEN": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/actual2-failed-new-affected8-preparation-v1/DIAG-P6-HTTP-ACTUAL2-REPAIR8-A/ROOT_ACTUAL_RESULT.json",
+      "sha256": "98819bbeefa40616d7bc4525af2097db92e812f9cdf51582db76190b21e27259",
+      "source_head": "72c0db43a02c157e10201f62feb9fcc9067ad3f0"
+    },
+    "Disable_old_healthy1_GREEN": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-healthy1-preparation-v1/DIAG-P6-DISABLE-HEALTHY1-A/ROOT_ACTUAL_RESULT.json",
+      "sha256": "fae9308f180445f3d38820ea1d4f8eb117608f0cbdcefe33aac11523cd1e54d8",
+      "source_head": "666535529600c3b90718638ba22c14b59cd53d60"
+    },
+    "old_NORMAL66": "RED12608PASS2FAIL/CLEAN/f8c61256/eac169 remainsRED; B neverstarted; no wholeRED upgrade",
+    "no_transfer": "No source9 runtime acceptance from old healthy1 or HTTP8; future exact source/input qualification and separate gate authorization required."
+  },
+  "preservation": {
+    "prospective_old_app_all_functionAST_exact_except_2_ctor_prefixes": true,
+    "two_ctor_prefixes": [
+      "_HTTP.__init__",
+      "_Runtime.__init__"
+    ],
+    "new_helper_exact_upstream": true,
+    "old_test_app_wholebyte_prefix_exact": true,
+    "old52_business_and_disable54_source_and_oracles": "UNCHANGED: same original read fixture/test bodies and disable/newarchitecture source files; no business/helper relaxation",
+    "old139": {
+      "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1/disable-remaining139-preparation-v1/QUALIFICATION.json",
+      "sha256": "6f5be93cf7b4e2630727712a143f085c4573bdff6c8116b386358f31dfa801e1",
+      "old_source": "666535529600c3b90718638ba22c14b59cd53d60",
+      "functions": 44,
+      "literal_cases": 139,
+      "status": "PROSPECTIVE_LITERAL_AST_DATA_ONLY_HOLD_NOT_AUTHORIZED_NOT_PASSED",
+      "excluded_old_healthy1_not_automatically_excluded_from_new_source_qualification": true
+    }
+  },
+  "effective": "Same e9b04/1a1fed sixplan/amendment ownership: L12/B11 Phase6 basic one-disable consumer; P9/P17 unchanged; realaccounts blocked P7P8.",
+  "plan_pins_before_after": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "tool_pins_before_after": {
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/codex-01a187fc/run_image_failed2_bounded_20261113.py": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+    "_wf/codex-01a187fc/run_nohc_source_pregate_20261112.py": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+    "_wf/codex-01a187fc/archive_current_bounded_x86.py": "da27eddebb3d608ec231938683bfdec6d5cb5fc914c00f7bc3376583aafc407c"
+  },
+  "limits": [
+    "No source merge yet; Root pointer+explicit release first",
+    "Then ordinary --no-ff upstream dependency merge, not main/PRmerge; only HF conflict resolution preserving latest Root P6/P5 updates",
+    "No manual code-conflict fix/new logic without Root; source9 union exact9 paths, no other writes/grants/semantics",
+    "After actualmerge measure source9, affected static/inverses; no pytest/Docker/router/native without separate Root authorization",
+    "Original source/security UID1001/1002/1003/protected endpoint/auth/current generation/sourceguards/no-retry unchanged; finite2 fixture DATA no native credit",
+    "No protected bootstrap physical read/stat/hash, no credential access, no deploy/LIVE/paid/realaccount/3da change",
+    "Native/default/TLS/cohort/fullphase/IR/verifiedmerge/release/deploy debts remain OPEN"
+  ],
+  "next": "Publish this pre-integration claim with own currentNow/row/Arabic, push+remote verify, send Root claim/head/forecast; HOLD source/gates until Root pointer/release."
+}

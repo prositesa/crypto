@@ -1,0 +1,9 @@
+{
+  "logical": "tests/unit/service/test_runtime_inputs.py",
+  "before_sha256": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+  "after_sha256": "d7798957fdd3962492680fd3c64c32e75011f91a380b31f66d4184982c8212a2",
+  "positive": "real original Source/Hub fixture -> production cache -> original RiskCollector._instrument only, not full approval",
+  "controls": "copy/callbackdonor/crossHub/unsupported/staleexacttime/future/cancellation; runtime UNRUN",
+  "limits": "stale timestamp intentionally retained for original risk-age refusal, no new consumer TTL or threshold",
+  "typing": "HOLD"
+}

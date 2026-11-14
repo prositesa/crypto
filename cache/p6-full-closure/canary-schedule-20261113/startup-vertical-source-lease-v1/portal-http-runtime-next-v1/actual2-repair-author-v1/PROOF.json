@@ -1,0 +1,122 @@
+{
+  "status": "PASS_SOURCE_AST_ONLY_NOT_TEST_EXECUTION",
+  "headers_body_exact_original_C02ad_AST_derived_values": {
+    "status": "AST_DATA_ONLY_CANONICAL_ORIGINAL_VALUES_NO_PRODUCT_IMPORT",
+    "policy_sha256": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "header_rows_ascii": [
+      [
+        "content-security-policy",
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      ],
+      [
+        "x-frame-options",
+        "DENY"
+      ],
+      [
+        "x-content-type-options",
+        "nosniff"
+      ],
+      [
+        "referrer-policy",
+        "no-referrer"
+      ],
+      [
+        "permissions-policy",
+        "camera=(), microphone=(), geolocation=()"
+      ],
+      [
+        "cross-origin-opener-policy",
+        "same-origin"
+      ],
+      [
+        "cross-origin-resource-policy",
+        "same-origin"
+      ],
+      [
+        "cache-control",
+        "no-store"
+      ],
+      [
+        "content-type",
+        "application/json"
+      ],
+      [
+        "content-length",
+        "33"
+      ]
+    ],
+    "body_ascii": "{\"code\":\"PORTAL_REQUEST_REFUSED\"}",
+    "header_tuple_literal": "((b'content-security-policy', b\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\"), (b'x-frame-options', b'DENY'), (b'x-content-type-options', b'nosniff'), (b'referrer-policy', b'no-referrer'), (b'permissions-policy', b'camera=(), microphone=(), geolocation=()'), (b'cross-origin-opener-policy', b'same-origin'), (b'cross-origin-resource-policy', b'same-origin'), (b'cache-control', b'no-store'), (b'content-type', b'application/json'), (b'content-length', b'33'))",
+    "body_literal": "b'{\"code\":\"PORTAL_REQUEST_REFUSED\"}'",
+    "source": "C02ad policy _COMMON_HEADERS +NO_STORE +literal _SAFE_BODY length, existing original response_headers/API code. Values reconstructed from named constant AST only, not executing policy."
+  },
+  "literal_snapshot_has_no_header_donor_call_at_import": true,
+  "original_safe_response_fn_code_tuple_source_AST_exact": true,
+  "safe_error_refused_sources_and_all_factory3_whole_bodies_exact": true,
+  "unchanged_definition_sources": {
+    "PortalHTTPHeldError": "4fd6c51cb9542855efc524dc1f9a7199fb9ba6fadc0f6f72dbef6af09f996d59",
+    "_held": "2d1f094b953b1266b6e51d1b5c672e07aeef16f2b1dee741f4943d186897fd10",
+    "_Operation": "ebf0f7c3a6f87a361d4584f0d1f6ff6741b56e5224e82300254c21a811d5318b",
+    "_security_operation": "0ea0494029073c3951c10c268cc152fe0767cfc567ae5a31defec9a923d25c9a",
+    "_sources": "ed41c7f2a1156e8ff1d95ddee2586572dd602588a06cd6630be99a934881fd41",
+    "_Input": "62b99dc1a60b7b3cf39c39553ac5c6c703f6c0d5da031177ed342d9a59527b78",
+    "_body": "5da76be087b1039a6bd226838504e647f0e60ef80cd28598388448a2c66b4be5",
+    "_query": "79ebed94d0c862168a460b698b605fd72c5010ad387886ea19f84e40f28b9a5c",
+    "_Reply": "0b29a0b200ba533f3e3cddcfe51fec33a993e920a647785bfdb2887d20654fe8",
+    "_HTTP._check": "b55b8f695b34de09496960c024e379df668975306bbf379fd42502900e07b048",
+    "_HTTP.begin_close": "42c02f94b4279c40072c2e9984a1d33538163cc5adbc2019a0fb8180529c9497",
+    "_HTTP._refuse": "681867ba9f6cf98c313867e8c42feb8419d7c06ded424f8abeba96c7a8a34262",
+    "_HTTP._get": "2fbd25412fc4a4bb5075533bdb2a3123fe6fbc1746277f1015d69af643b48dc1",
+    "_HTTP._pair": "634bc904371f92a231be208d9db4e715ab802fd5634ee5e5b06df7ea30614868",
+    "_HTTP._pair_current": "e8f19385e65785daa4b06f4d180956484ca3cf9db63e47a3f6cd194eaf9354cb",
+    "_HTTP._send": "4118a27d72b2bbd6bcf8413435f7c31d06dd71df644bce13b955748943e0fc34",
+    "_HTTP._admit": "db224611cd80f2f32634b6cbcc02f3adff8611e2d116a6bea73add6e82a14a6b",
+    "_HTTP._failed": "6449686896671b9edeab95276e62dd39612f3ab276d1f59f4f193ba84ae26c29",
+    "_HTTP.__call__": "4edf67436d90bea08e1ba2c5674aba059fadc6b446b2a8b761b6c487eea4be72",
+    "_error": "fc1303127a7ed79c9be086eb01f54a772e56fcb959ec8cb70dcdd6f278be83ab",
+    "_safe_error": "c7b817742560cf1c96c9b68458a73e4fb45f9bd78753ccdfd789b7284072f14d",
+    "_retain": "cef088c3f4e56a907c6eb670dc5fac7f78286635665ee594a48c49f4570643ab",
+    "_Owned": "68153f3773dec15b9846a99e46434751b8ca310328497618976f65b9f330d74f",
+    "_Runtime._seal": "de9edfb3f634aa77b2c490368a6526069f8005011850a1458e7556b052dcdeb8",
+    "_Runtime._binding": "9136e8a142a064136d2d0314265036a1af8c85d51f7f6415618787943a5d37b8",
+    "_Runtime._prepare": "be2c8414bd455f6ef8723870fe7da541ab37c4e79268f296570cd04cc898d0bb",
+    "_Runtime._refused": "c731ab78b1808c3f5f62291ff072a8bcf205b49a3b99886dbe51e0ce9c6aa3b6",
+    "_Runtime.__call__": "687197988466286e56d70c3eca390f4f5cc4bc7bcef81b418cd18542486787f3",
+    "_Runtime._observe": "19f5ee07a655fe37debd6b742668b77aaf8f33d379432f29384f6f48334e1fa8",
+    "_Runtime._retire_request": "200d3da6ae6d70e659876b98ae335a304926fcf6ce4f1891d1cbcd900e19a206",
+    "_Runtime._finish": "7738ee06d40cd14c667772cfea0a084b18930fb028b7c390a4ae1c7b9abdca4c",
+    "_Runtime._collect": "8f01b725749a04682e95d27151c703754185612b5cd788fd724cecc0b7301cc2",
+    "_Runtime.close": "f0f3953fff36e4d3146e282e8aba9909bc8485a06ff6fe280acfcb9edd649d0c",
+    "_Runtime.lifespan": "3a3be1efbba8e1fe6175ea3e6bd129f294f28b5b9da935fd9385fcbf3868055c",
+    "_framework": "bd34b04bd92f56984ec579dbdb81cc16477cd33624432d126df0a2e8413ebb98",
+    "compose_http_app": "da57f0fb257a3099b13ae0e03df98a9366e9e62497b1b272b2cafd0d47bd7a25",
+    "create_app": "18a70a7b0c9114d0d977ab8ce8f56cceab182db64106705fd169bfdc988ba3ff",
+    "_close_original": "a175bda23ac681c5749e0d1ecc5251295a88821fbddaac55ca4c9d1d5d5aace8",
+    "_stop_http": "6d89e4ae2aabdb60ae29ed604aa4a58ce33dc5c7ed06e10c45b276e863515436"
+  },
+  "owner_ctor_prefix_only": [
+    "original _sources()",
+    "sealed _initialize_safe_response() before all originalfields/effects"
+  ],
+  "original_declaring_guard_before_and_after_original_headerfn_then_source_recheck_and_literal_equality": true,
+  "no_safe_tuple_reassignment_or_late_request_recapture": true,
+  "newhelper_once_in_FUNCTIONS_and_original_ctor_SOURCES_exact": true,
+  "old52_all_business_test_prefix_AST_payload_oracles_and_safeoperand2_exact": true,
+  "old_test_app_definition_count": 17,
+  "remaining_source7_fixed": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "tests/unit/dash/test_http_reads.py": "205bfe43b618aa38fcfeff563bbc0f6e73def2b69c74798affa0ae3b1fb99697",
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+  },
+  "new3_not_run": true,
+  "inverse": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\actual2-repair-author-v1\\BYTE_INVERSE.json",
+    "sha256": "ab2bf115da7d21fd80f8986ae814d9f3e34e86cb2fa45b1f90dc055781d0f3ab"
+  },
+  "selectors": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\actual2-repair-author-v1\\SELECTORS.json",
+    "sha256": "523f126e9619cd2486889af5e40d1ec83bd39c23051823d2bb9d08faa54a238c"
+  }
+}

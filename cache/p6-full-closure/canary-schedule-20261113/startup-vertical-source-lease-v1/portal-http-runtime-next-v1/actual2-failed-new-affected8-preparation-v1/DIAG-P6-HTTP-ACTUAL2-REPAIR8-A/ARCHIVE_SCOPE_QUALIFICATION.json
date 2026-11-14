@@ -1,0 +1,39 @@
+{
+  "frozen_head": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+  "frozen_tree": "f85c37b82d1ae76b97716a7ec66d25793f369869",
+  "all2542_before_after_and_pg_exact": true,
+  "original_command_and_receipt_scope_exact": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-P6-HTTP-ACTUAL2-REPAIR8-A",
+    "--",
+    "tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+    "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+    "tests/unit/dash/test_app.py::test_owner_initialization_refuses_changed_header_donor_before_foreign_call",
+    "tests/unit/dash/test_app.py::test_owner_initialization_rejects_operand_drift_during_original_header_return"
+  ],
+  "selectors_sha256": "e2103eb427c94655cdd571119f7c50a39478f833a9c7056e390acf82388d8704",
+  "case_scope": "failed2 + new3 + 3 priorPASS concretely constructor/source-operand affected (safeoperand2 + healthy1)",
+  "actual_verdict": "GREEN",
+  "actual_outcomes": {
+    "passed": 8
+  },
+  "failures": [],
+  "skips": {},
+  "skip_ids": {},
+  "deselected": 0,
+  "result_sha256": "98819bbeefa40616d7bc4525af2097db92e812f9cdf51582db76190b21e27259",
+  "receipt_sha256": "3662c490739c50e952658b2ee73216464db7fce599101ee684cd529e536b11aa",
+  "raw_sha256": "977613d15d974022d8155a7cadf9de6fd2f1d986f0ed71b36eef31e3a0ab7b58",
+  "tools_current_original_pins": {
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/codex-01a187fc/run_image_failed2_bounded_20261113.py": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+    "_wf/codex-01a187fc/archive_current_bounded_x86.py": "da27eddebb3d608ec231938683bfdec6d5cb5fc914c00f7bc3376583aafc407c"
+  },
+  "not_acceptance": "DIAGNOSTIC_ONLY; prior whole NORMAL66 RED retained; no whole12608 replay/B/native/fullphase"
+}

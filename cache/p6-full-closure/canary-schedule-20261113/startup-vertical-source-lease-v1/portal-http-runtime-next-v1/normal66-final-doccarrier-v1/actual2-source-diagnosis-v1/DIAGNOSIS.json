@@ -1,0 +1,60 @@
+{
+  "status": "ACTUAL2_SOURCE_CAUSES_CONFIRMED_READ_ONLY_NO_SOURCE_OR_TEST_ACTION",
+  "source_head": "eac16910fcc11937737b91b04b05c3be77bc7161",
+  "source_tree": "02de727b1d2d6037ed7565a31139b5a19edb4be9",
+  "count": 2542,
+  "actual_ROOT_sha256": "f8c61256a8fe2e4430b5cb86ed970f24b54ec51957b2b2ce95183fe9b08692c4",
+  "raw_sha256": "9458e3d88ff1a152f3daf713f8f62b07b5dccaf0d12e1ed0f869deded180ae8b",
+  "actual_outcomes": {
+    "failed": 2,
+    "passed": 12608
+  },
+  "actual_failed_ids": [
+    "tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "all2542_before_after_exact": true,
+  "source_pins_before_after": {
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e",
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa"
+  },
+  "cause1": {
+    "test_line": 1274,
+    "owner_path": "src/trader_dash/__init__.py",
+    "declaring_rule": "tests/architecture/rules/scope_portal.py:11",
+    "confirmed": "The rewritten package docstring contains neither original required plan path; the unchanged both-plan assertion fails.",
+    "missing_exact_plan_literals": [
+      ".cache/linux-design/PLAN.md",
+      ".cache/brain-design/PLAN.md"
+    ]
+  },
+  "cause2": {
+    "test_line": 1300,
+    "owner_path": "src/trader_dash/app.py",
+    "source_line": 422,
+    "original_scanner": "tests/architecture/rules/hygiene.py:166-168",
+    "confirmed": "A bare module-level Expr calls http_source_declarations() at import. Original HYG-1 flags nonconstant module Expr, matching the actual exact app.py:422 report.",
+    "helper_definition": "src/trader_dash/security.py:558",
+    "semantics_to_preserve": "Real finite metadata/body/delegate/json/header provenance checks and retained original safe error operands; constructors/read/admission checks must remain strict. No fake assignment wrapper or generic import/scanner waiver."
+  },
+  "minimum_candidate_owner_paths": [
+    "src/trader_dash/__init__.py",
+    "src/trader_dash/app.py"
+  ],
+  "supporting_dependencies_read_only_not_automatic_edit_scope": [
+    "src/trader_dash/security.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/rules/scope_portal.py",
+    "tests/architecture/rules/hygiene.py"
+  ],
+  "test_oracles_and_scanner_grants_must_not_be_weakened": true,
+  "HF_terminal_commit_pushed_remote_verified_clean": "a7c00f0a7e0e4fe05c484345db8314756dd76493",
+  "B_state": "STOP_NOT_LAUNCHED",
+  "no_passing12608_or_oldhealthy1_73_replay": true,
+  "next": "Root claims finite existing HTTP7 repair before source edit; same owner preserves safe operand/provenance and original architecture oracles, source-only review/static, then Root decides exact failed-only qualification.",
+  "phase_native_default_realaccounts": "OPEN / realaccounts BLOCKED P7P8"
+}

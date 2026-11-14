@@ -1,0 +1,46 @@
+{
+  "before": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+  "after": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+  "hunks": [
+    {
+      "tag": "insert",
+      "old_lines": [
+        742,
+        742
+      ],
+      "new_lines": [
+        742,
+        749
+      ],
+      "old_utf8": "",
+      "new_utf8": "    declaring, descriptor, getter, getter_code = _INSTALLATION_CLOCK_ORIGIN\n    if (\n        getattr_static(declaring, \"clock\", None) is not descriptor\n        or descriptor.fget is not getter\n        or getter.__code__ is not getter_code\n    ):\n        raise InstallationHeldError\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        922,
+        922
+      ],
+      "new_lines": [
+        929,
+        939
+      ],
+      "old_utf8": "",
+      "new_utf8": "# Retain the declaring property without evaluating a getter at bind time.\n_INSTALLATION_CLOCK_DESCRIPTOR = vars(_InstallationOwner)[\"clock\"]\n_INSTALLATION_CLOCK_GETTER = _INSTALLATION_CLOCK_DESCRIPTOR.fget\n_INSTALLATION_CLOCK_ORIGIN = (\n    _InstallationOwner,\n    _INSTALLATION_CLOCK_DESCRIPTOR,\n    _INSTALLATION_CLOCK_GETTER,\n    _INSTALLATION_CLOCK_GETTER.__code__,\n)\n\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        934,
+        934
+      ],
+      "new_lines": [
+        951,
+        952
+      ],
+      "old_utf8": "",
+      "new_utf8": "        \"_INSTALLATION_CLOCK_ORIGIN\",\n"
+    }
+  ],
+  "whole_byte_inverse": true
+}

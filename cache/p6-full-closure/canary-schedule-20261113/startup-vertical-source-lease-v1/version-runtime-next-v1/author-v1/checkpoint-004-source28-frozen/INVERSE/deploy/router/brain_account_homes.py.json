@@ -1,0 +1,20 @@
+{
+  "before": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+  "after": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+  "hunks": [
+    {
+      "tag": "replace",
+      "old_lines": [
+        352,
+        353
+      ],
+      "new_lines": [
+        352,
+        353
+      ],
+      "old_utf8": "    if model or row[\"purpose\"] != \"STARTUP\":\n",
+      "new_utf8": "    if model or row[\"purpose\"] not in (\"STARTUP\", \"VERIFIED_VERSION\"):\n"
+    }
+  ],
+  "inverse_exact": true
+}

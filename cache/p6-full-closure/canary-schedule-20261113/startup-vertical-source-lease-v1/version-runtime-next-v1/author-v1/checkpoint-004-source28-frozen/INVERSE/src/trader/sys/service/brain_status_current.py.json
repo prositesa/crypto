@@ -1,0 +1,124 @@
+{
+  "before": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+  "after": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+  "hunks": [
+    {
+      "tag": "replace",
+      "old_lines": [
+        9,
+        10
+      ],
+      "new_lines": [
+        9,
+        10
+      ],
+      "old_utf8": "from dataclasses import dataclass\n",
+      "new_utf8": "from dataclasses import dataclass, replace\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        16,
+        16
+      ],
+      "new_lines": [
+        16,
+        17
+      ],
+      "old_utf8": "",
+      "new_utf8": "from trader.sys.service.brain_installation_history import NativeHistory\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        22,
+        22
+      ],
+      "new_lines": [
+        23,
+        24
+      ],
+      "old_utf8": "",
+      "new_utf8": "from trader_domain.brain_records import VersionTransitionData\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        76,
+        76
+      ],
+      "new_lines": [
+        78,
+        86
+      ],
+      "old_utf8": "",
+      "new_utf8": "\n\n@dataclass(frozen=True, slots=True, repr=False)\nclass VersionStatusSeed(StartupStatusSeed):\n    \"\"\"Original producer's captured native event; DATA alone grants no dispatch.\"\"\"\n\n    history: NativeHistory\n    transition: VersionTransitionData\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        303,
+        303
+      ],
+      "new_lines": [
+        313,
+        379
+      ],
+      "old_utf8": "",
+      "new_utf8": "    def _observe_version(\n        self,\n        session: Session,\n        history: NativeHistory,\n        transition: VersionTransitionData,\n    ) -> VersionStatusSeed:\n        if (\n            type(history) is not NativeHistory\n            or type(transition) is not VersionTransitionData\n            or history.runtime is not self._runtime\n            or NativeHistory.source_transition(history, session.provider_id) != transition\n        ):\n            raise StatusCurrentUnavailableError\n        original = self._observe_startup(session)\n        if original.operation.stable_installation_sha256 != transition.stable_installation_sha256:\n            raise StatusCurrentUnavailableError\n        if NativeHistory.source_transition(history, session.provider_id) != transition:\n            raise StatusCurrentUnavailableError\n        return VersionStatusSeed(\n            original.session,\n            replace(original.operation, purpose=\"VERIFIED_VERSION\"),\n            original.release,\n            original.observed_data,\n            original.measured_mono_ns,\n            history,\n            transition,\n        )\n\n    def prepare_version(\n        self,\n        session: Session,\n        history: NativeHistory,\n        transition: VersionTransitionData,\n    ) -> VersionStatusSeed:\n        if NativeHistory.transition(history, session.provider_id) != transition:\n            raise StatusCurrentUnavailableError\n        seed = self._observe_version(session, history, transition)\n        self._startup_prepared[session.provider_id] = seed\n        return seed\n\n    def _revalidate_version_seed(self, seed: VersionStatusSeed) -> None:\n        if (\n            type(seed) is not VersionStatusSeed\n            or self._startup_prepared.get(seed.operation.provider) is not seed\n            or self._observe_version(seed.session, seed.history, seed.transition) != seed\n        ):\n            raise StatusCurrentUnavailableError\n        current_status_operation_id_of(seed.operation)\n\n    def _check_version_intent(self, session: Session, intent: CurrentStatusIntent) -> None:\n        row = self._startup_bound.get(intent.operation_id)\n        if (\n            row is None\n            or type(row.seed) is not VersionStatusSeed\n            or row.completed\n            or row.intent is not intent\n            or row.seed.session is not session\n            or self._observe_version(session, row.seed.history, row.seed.transition) != row.seed\n        ):\n            raise StatusCurrentUnavailableError\n        NativeHistory.check_operation(row.seed.history, intent)\n        AccountContextPublisher.check_current_status(self._contexts, intent)\n        if self._observe_version(session, row.seed.history, row.seed.transition) != row.seed:\n            raise StatusCurrentUnavailableError\n        NativeHistory.check_operation(row.seed.history, intent)\n\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        314,
+        314
+      ],
+      "new_lines": [
+        390,
+        393
+      ],
+      "old_utf8": "",
+      "new_utf8": "        if type(seed) is VersionStatusSeed:\n            self._revalidate_version_seed(seed)\n            return\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        344,
+        344
+      ],
+      "new_lines": [
+        423,
+        426
+      ],
+      "old_utf8": "",
+      "new_utf8": "        if intent.operation.purpose == \"VERIFIED_VERSION\":\n            self._check_version_intent(session, intent)\n            return\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        420,
+        421
+      ],
+      "new_lines": [
+        502,
+        508
+      ],
+      "old_utf8": "        current = self._observe_startup(session)\n",
+      "new_utf8": "        current: StartupStatusSeed\n        if type(row.seed) is VersionStatusSeed:\n            NativeHistory.check_operation(row.seed.history, intent)\n            current = self._observe_version(session, row.seed.history, row.seed.transition)\n        else:\n            current = self._observe_startup(session)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        438,
+        439
+      ],
+      "new_lines": [
+        525,
+        526
+      ],
+      "old_utf8": "                or type(row.seed) is not StartupStatusSeed\n",
+      "new_utf8": "                or type(row.seed) not in {StartupStatusSeed, VersionStatusSeed}\n"
+    }
+  ],
+  "inverse_exact": true
+}

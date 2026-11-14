@@ -1,0 +1,28 @@
+{
+  "head": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+  "tree": "f85c37b82d1ae76b97716a7ec66d25793f369869",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-actual2-focused8-20261114",
+  "label": "DIAG-P6-HTTP-ACTUAL2-REPAIR8-A",
+  "command": [
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "DIAG-P6-HTTP-ACTUAL2-REPAIR8-A",
+    "--",
+    "tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+    "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+    "tests/unit/dash/test_app.py::test_owner_initialization_refuses_changed_header_donor_before_foreign_call",
+    "tests/unit/dash/test_app.py::test_owner_initialization_rejects_operand_drift_during_original_header_return"
+  ],
+  "selectors_literal_AST_validated": true,
+  "directory_AST_inputs": {},
+  "no_reserved_literal_request": true,
+  "page_source_pin_preflight": null,
+  "pregate_result_sha256": "e521f6d832c5200acf4f4de63324831782c3815cd801bd37de4f82a3f8169a40",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "protected_physical": null
+}

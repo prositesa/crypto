@@ -1,0 +1,19 @@
+{
+  "source_pins": {
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b",
+    "src/trader_domain/risk_evaluate.py": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    ".cache/p4-design/PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+  },
+  "volume": "P4 PLAN amendment1 line1531 and VolumeSample1755-1759 use actual pair quote currency; COIN-M USD; raw USD-M quoteVolume preserved without USDT/USD parity or FX producer",
+  "sizing": "original risk_evaluate3255-3262 caps quote notional with raw quote volume; no conversion/cap policy changed",
+  "price": "original MarketFacts1888-1900 last_price with moment; new consumer timestamp is exchange snapshot closeTime AS REPORTED, not proven last-trade event timestamp; Root engineering interpretation confirmed",
+  "time": "original Hub monotonic receipts converted conservatively via original RepositoryClock corrected UTC bracket, no host UTC/current-time restamp",
+  "stale": "actual old snapshot ASOF preserved for original policy max_price_age checks; future ASOF unavailable; no new or widened TTL",
+  "status": "source contract qualified; runtime/producer acceptance OPEN",
+  "preparation_failures": [
+    "delegation to retained child refused agent thread limit, no external action",
+    "guessed nonexistent liquidity filenames rg exit1, corrected by actual domain matches",
+    "glob-shaped rg literal path invalid Windows exit1, corrected actual fake_exchange.py read"
+  ]
+}

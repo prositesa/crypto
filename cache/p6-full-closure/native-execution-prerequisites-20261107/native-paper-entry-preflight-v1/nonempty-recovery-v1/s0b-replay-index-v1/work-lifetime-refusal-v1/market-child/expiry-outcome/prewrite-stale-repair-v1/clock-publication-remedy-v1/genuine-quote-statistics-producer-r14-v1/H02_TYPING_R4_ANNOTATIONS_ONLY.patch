@@ -1,0 +1,13 @@
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -1921,8 +1921,8 @@
+     while type(subject) is MethodType:
+         subject = subject.__func__
+         subjects.append(subject)
+-    callback_layouts = []
+-    callback_functions = []
++    callback_layouts: list[tuple[type, tuple[tuple[str, object], ...]]] = []
++    callback_functions: list[FunctionType] = []
+     companions: list[_StatisticsCompanion] = []
+     for subject in subjects:
+         subject_kind, subject_mro = type(subject), type(subject).__mro__

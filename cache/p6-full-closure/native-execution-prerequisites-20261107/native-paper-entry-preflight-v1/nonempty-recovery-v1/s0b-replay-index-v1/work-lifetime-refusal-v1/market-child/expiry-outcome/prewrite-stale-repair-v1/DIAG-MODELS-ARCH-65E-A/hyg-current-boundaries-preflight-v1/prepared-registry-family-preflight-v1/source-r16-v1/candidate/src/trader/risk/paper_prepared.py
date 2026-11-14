@@ -40,14 +40,69 @@ from trader_domain.risk_reservations import OrderBinding, ReservationEvent, Rese
 from trader_domain.risk_verdict import ApprovedOrderIntent
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable
+    from collections.abc import AsyncIterator, Callable, Iterable, Iterator
     from contextlib import AbstractAsyncContextManager
+    from types import CellType, CodeType
+    from typing import Any, Protocol
 
     from trader.risk.engine import RiskEngine
     from trader_domain.clock import Clock
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.risk_reservations import ReservationSpec
+
+    type _PreparedPrimitives = tuple[
+        type,
+        type[FunctionType],
+        Callable[[Iterable[object]], bool],
+        Callable[..., Iterator[tuple[CellType, object]]],
+        type[InvalidCommit],
+    ]
+    type _PreparedFunction = tuple[
+        FunctionType,
+        CodeType,
+        dict[str, Any],
+        tuple[CellType, ...] | None,
+        tuple[object, ...],
+        tuple[object, ...] | None,
+        dict[str, Any] | None,
+    ]
+    type _PreparedLeases = dict[
+        int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]
+    ]
+    type _EntryLoans = weakref.WeakKeyDictionary[
+        _EntryLoan,
+        tuple[_Capture, _EntryPlanMetadata, object, _EntryPlanData, int, ReservationEvent],
+    ]
+
+    class _EntryChecker(Protocol):
+        def __call__(self, loan: object, *, caller: bool, current: bool = True) -> _EntryLoan: ...
+
+    type _PreparedCaptureBuilder = Callable[
+        [_PreparedLeases, FunctionType, _PreparedFunction],
+        Callable[[NativePaperPreparedEntry], _Capture],
+    ]
+    type _PreparedObservationBuilder = Callable[
+        [_PreparedLeases, FunctionType, _PreparedFunction],
+        Callable[[RiskEngine, TradeIntent], AsyncIterator[NativePaperPreparedEntry]],
+    ]
+    type _EntryClaimBuilder = Callable[
+        [
+            _EntryLoans,
+            dict[int, weakref.ReferenceType[NativePaperPreparedEntry]],
+            weakref.WeakSet[object],
+            FunctionType,
+            _PreparedFunction,
+        ],
+        Callable[[NativePaperPreparedEntry, object], _EntryLoan],
+    ]
+    type _EntryCheckBuilder = Callable[
+        [_EntryLoans, FunctionType, _PreparedFunction], _EntryChecker
+    ]
+    type _EntryFinishBuilder = Callable[
+        [_EntryLoans, FunctionType, _PreparedFunction], Callable[[object], None]
+    ]
+
 
 _ABSENT = object()
 
@@ -706,10 +761,231 @@ def _runtime_capture(
     return runtime, runtime_metadata, storage, clock, wait, pins, publisher, configured
 
 
+def _prepared_retained_receipt(
+    repository: NativePaperRiskRepository, original: TradeIntent
+) -> tuple[DecisionReceipt, object]:
+    known = repository.lookup(EvaluationRequest(original))
+    while known is not None:
+        following = repository.lookup(RecheckRequest(original, known.records[-1].record_hash))
+        if following is None:
+            break
+        known = following
+    if known is None:
+        raise InvalidCommit("PAPER_PREPARATION_RETAINED_COMMITTED_RECEIPT_REQUIRED")
+    root = repository._capture_root()
+    return known, root
+
+
+def _prepared_original_caller(capture: _Capture) -> None:
+    if asyncio.current_task() is not capture.task() or get_ident() != capture.thread:
+        raise InvalidCommit("PAPER_ENTRY_ORIGINAL_CALLER_REQUIRED")
+
+
+def _prepared_original_task() -> asyncio.Task[object]:
+    task = asyncio.current_task()
+    if task is None:
+        raise InvalidCommit("PAPER_PREPARATION_ACTUAL_TASK_REQUIRED")
+    return task
+
+
+def _make_prepared_registry_current(
+    origin: tuple[Any, ...],
+) -> tuple[FunctionType, _PreparedFunction]:
+    namespace, token, roles = origin[1], origin[2], origin[3]
+    original_current = roles[1][0](token, "_operating_preparation_current")
+    names = ("_system_execution_originals", "_require_native_paper_system_execution")
+    kind_of, function_kind, any_of, pairs, length_of = type, FunctionType, any, zip, len
+    error = InvalidCommit
+
+    def current() -> None:
+        # The actual parent-issued Native origin was authenticated before capture.
+        # Authenticate BOTH retained original callbacks before invoking either.
+        if namespace.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not token:
+            raise error("PAPER_SYSTEM_UNISSUED_EXECUTION_COMPLETION")
+        for name, role in pairs(names, roles, strict=True):
+            function = role[0]
+            if (
+                kind_of(function) is not function_kind
+                or namespace.get(name) is not function
+                or function.__code__ is not role[1]
+                or function.__globals__ is not role[2]
+                or function.__closure__ is not role[3]
+                or any_of(
+                    cell.cell_contents is not value
+                    for cell, value in pairs(role[3] or (), role[4], strict=True)
+                )
+                or function.__defaults__ is not role[5]
+                or function.__kwdefaults__ is not role[6]
+                or length_of(function.__kwdefaults__ or {}) != length_of(role[7])
+                or any_of(
+                    (function.__kwdefaults__ or {}).get(key) is not value for key, value in role[7]
+                )
+            ):
+                raise error("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
+        roles[0][0]()
+        actual_current = roles[1][0](token, "_operating_preparation_current")
+        if actual_current is not original_current:
+            raise error("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        actual_current()
+
+    actual: object = current
+    if type(actual) is not FunctionType:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    return actual, (
+        actual,
+        actual.__code__,
+        actual.__globals__,
+        actual.__closure__,
+        tuple(cell.cell_contents for cell in actual.__closure__ or ()),
+        actual.__defaults__,
+        actual.__kwdefaults__,
+    )
+
+
+# Authenticate earlier parent metadata before either native bridge function executes.
+_operating_parent = sys.modules.get("trader.risk")
+if type(_operating_parent) is not ModuleType:
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_home = vars(_operating_parent)
+_operating_metadata = _operating_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
+if type(_operating_metadata) is not tuple or len(_operating_metadata) != len(
+    ("module", "namespace", "kind", "mro", "image", "operations", "helpers")
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+if (
+    _operating_metadata[0] is not _operating_parent
+    or _operating_metadata[1] is not _operating_home
+    or type(_operating_metadata[2]) is not type
+    or _operating_home.get("_NativeOperatingExecutionOrigin") is not _operating_metadata[2]
+    or _operating_metadata[2].__mro__ != _operating_metadata[3]
+    or len(vars(_operating_metadata[2])) != len(_operating_metadata[4])
+    or any(
+        vars(_operating_metadata[2]).get(name) is not value
+        for name, value in _operating_metadata[4]
+    )
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+for _operating_name, _operating_role in _operating_metadata[5]:
+    if _operating_home.get(_operating_name) is not _operating_role[0]:
+        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_function: object = None
+for _operating_role in (
+    *(_role for _name, _role in _operating_metadata[5]),
+    *_operating_metadata[6],
+):
+    _operating_function = _operating_role[0]
+    if (
+        type(_operating_function) is not FunctionType
+        or _operating_function.__code__ is not _operating_role[1]
+        or _operating_function.__globals__ is not _operating_role[2]
+        or _operating_function.__closure__ is not _operating_role[3]
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
+        )
+        or _operating_function.__defaults__ is not _operating_role[5]
+        or _operating_function.__kwdefaults__ is not _operating_role[6]
+        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
+        or any(
+            (_operating_function.__kwdefaults__ or {}).get(name) is not value
+            for name, value in _operating_role[7]
+        )
+    ):
+        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_native_module = _module("trader.risk.native_paper")
+if (
+    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_PARENT_METADATA")
+    is not _operating_metadata
+    or type(_operating_metadata) is not tuple
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
+_operating_origin = _operating_metadata[5][1][1][0]()
+if (
+    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_ORIGIN")
+    is not _operating_origin
+    or type(_operating_origin) is not _operating_metadata[2]
+    or not isinstance(_operating_origin, tuple)
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
+# Original parent require authenticates issuance before any witness field access.
+if (
+    _operating_origin[0] is not _operating_native_module
+    or _operating_origin[1] is not vars(_operating_native_module)
+    or _operating_origin[2]
+    is not vars(_operating_native_module).get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION")
+):
+    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
+for _operating_name, _operating_role in zip(
+    ("_system_execution_originals", "_require_native_paper_system_execution"),
+    _operating_origin[3],
+    strict=True,
+):
+    _operating_function = _operating_role[0]
+    if (
+        vars(_operating_native_module).get(_operating_name) is not _operating_function
+        or type(_operating_function) is not FunctionType
+        or _operating_function.__code__ is not _operating_role[1]
+        or _operating_function.__globals__ is not _operating_role[2]
+        or _operating_function.__closure__ is not _operating_role[3]
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
+        )
+        or _operating_function.__defaults__ is not _operating_role[5]
+        or _operating_function.__kwdefaults__ is not _operating_role[6]
+        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
+        or any(
+            (_operating_function.__kwdefaults__ or {}).get(name) is not value
+            for name, value in _operating_role[7]
+        )
+    ):
+        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
+_operating_origin[3][0][0]()
+_prepared_registry_current, _registry_current_role = _make_prepared_registry_current(
+    _operating_origin
+)
+del _make_prepared_registry_current
+
+
+def _single_use_prepared_builder[**P, T](builder: Callable[P, T]) -> Callable[P, T]:
+    used = False
+
+    def build(*args: P.args, **kwargs: P.kwargs) -> T:
+        nonlocal used
+        if used:
+            raise InvalidCommit("PAPER_PREPARATION_DEFINING_BUILDER_ALREADY_CONSUMED")
+        used = True
+        return builder(*args, **kwargs)
+
+    return build
+
+
 def _build_prepared_capture(
     leases: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]],
+    registry_current: FunctionType,
+    registry_role: _PreparedFunction,
+    *,
+    primitives: _PreparedPrimitives = (type, FunctionType, any, zip, InvalidCommit),
 ) -> Callable[[NativePaperPreparedEntry], _Capture]:
+
     def _capture(self: NativePaperPreparedEntry) -> _Capture:
+        if (
+            primitives[0](registry_current) is not primitives[1]
+            or registry_current is not registry_role[0]
+            or registry_current.__code__ is not registry_role[1]
+            or registry_current.__globals__ is not registry_role[2]
+            or registry_current.__closure__ is not registry_role[3]
+            or primitives[2](
+                cell.cell_contents is not expected
+                for cell, expected in primitives[3](
+                    registry_role[3] or (), registry_role[4], strict=True
+                )
+            )
+            or registry_current.__defaults__ is not registry_role[5]
+            or registry_current.__kwdefaults__ is not registry_role[6]
+        ):
+            raise primitives[4]("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        registry_current()
         _PREPARED_SURFACE.check()
         item = leases.get(id(self))
         if type(self) is not NativePaperPreparedEntry or item is None or item[0]() is not self:
@@ -722,11 +998,32 @@ def _build_prepared_capture(
 
 def _build_prepared_observation(
     leases: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]],
-) -> Callable[[RiskEngine, TradeIntent], AbstractAsyncContextManager[NativePaperPreparedEntry]]:
-    @asynccontextmanager
+    registry_current: FunctionType,
+    registry_role: _PreparedFunction,
+    *,
+    primitives: _PreparedPrimitives = (type, FunctionType, any, zip, InvalidCommit),
+) -> Callable[[RiskEngine, TradeIntent], AsyncIterator[NativePaperPreparedEntry]]:
+
     async def _prepare_native_paper_entry(
         engine: RiskEngine, intent: TradeIntent
     ) -> AsyncIterator[NativePaperPreparedEntry]:
+        if (
+            primitives[0](registry_current) is not primitives[1]
+            or registry_current is not registry_role[0]
+            or registry_current.__code__ is not registry_role[1]
+            or registry_current.__globals__ is not registry_role[2]
+            or registry_current.__closure__ is not registry_role[3]
+            or primitives[2](
+                cell.cell_contents is not expected
+                for cell, expected in primitives[3](
+                    registry_role[3] or (), registry_role[4], strict=True
+                )
+            )
+            or registry_current.__defaults__ is not registry_role[5]
+            or registry_current.__kwdefaults__ is not registry_role[6]
+        ):
+            raise primitives[4]("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        registry_current()
         metadata = vars(_module("trader.risk.engine")).get("_NATIVE_PAPER_ENTRY_PREPARATION")
         if type(metadata) is not _EngineMetadata:
             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
@@ -743,11 +1040,26 @@ def _build_prepared_observation(
         deadline = clock.monotonic_ns() + wait * 1_000_000
         backend, writer = repository._store, repository._store._writer
         configuration, controller = repository._configuration, repository._clock_controller
-        task = asyncio.current_task()
-        if task is None:
-            raise InvalidCommit("PAPER_PREPARATION_ACTUAL_TASK_REQUIRED")
+        task = _prepared_original_task()
         async with asyncio.timeout(wait / 1000) as observation:
             async with repository.admission(RiskBook.PAPER):
+                if (
+                    primitives[0](registry_current) is not primitives[1]
+                    or registry_current is not registry_role[0]
+                    or registry_current.__code__ is not registry_role[1]
+                    or registry_current.__globals__ is not registry_role[2]
+                    or registry_current.__closure__ is not registry_role[3]
+                    or primitives[2](
+                        cell.cell_contents is not expected
+                        for cell, expected in primitives[3](
+                            registry_role[3] or (), registry_role[4], strict=True
+                        )
+                    )
+                    or registry_current.__defaults__ is not registry_role[5]
+                    or registry_current.__kwdefaults__ is not registry_role[6]
+                ):
+                    raise primitives[4]("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+                registry_current()
                 _ENGINE_METADATA_CHECK(metadata, engine)
                 runtime_metadata.check()
                 # The original Store witness itself requires the SAME observed startup.
@@ -764,19 +1076,26 @@ def _build_prepared_observation(
                     is not configured
                 ):
                     raise InvalidCommit("PAPER_PREPARATION_OWNER_CHANGED_DURING_ADMISSION")
-                known = repository.lookup(EvaluationRequest(original))
-                while known is not None:
-                    following = repository.lookup(
-                        RecheckRequest(original, known.records[-1].record_hash)
-                    )
-                    if following is None:
-                        break
-                    known = following
-                if known is None:
-                    raise InvalidCommit("PAPER_PREPARATION_RETAINED_COMMITTED_RECEIPT_REQUIRED")
-                root = repository._capture_root()
+                known, root = _prepared_retained_receipt(repository, original)
                 if known.answer.approval is not None:
                     root = await metadata.retained(engine, original, known)
+                    if (
+                        primitives[0](registry_current) is not primitives[1]
+                        or registry_current is not registry_role[0]
+                        or registry_current.__code__ is not registry_role[1]
+                        or registry_current.__globals__ is not registry_role[2]
+                        or registry_current.__closure__ is not registry_role[3]
+                        or primitives[2](
+                            cell.cell_contents is not expected
+                            for cell, expected in primitives[3](
+                                registry_role[3] or (), registry_role[4], strict=True
+                            )
+                        )
+                        or registry_current.__defaults__ is not registry_role[5]
+                        or registry_current.__kwdefaults__ is not registry_role[6]
+                    ):
+                        raise primitives[4]("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+                    registry_current()
                 capture = _Capture(
                     engine,
                     metadata,
@@ -802,29 +1121,40 @@ def _build_prepared_observation(
                 )
                 capture.check(current=True)
                 entry = object.__new__(NativePaperPreparedEntry)
-                identity = id(entry)
-                reference = weakref.ref(entry, lambda _ref: leases.pop(identity, None))
-                leases[identity] = (reference, capture)
+                identity, retired = id(entry), leases
+                reference = weakref.ref(entry, lambda _ref: retired.pop(identity, None))
+                retired[identity] = (reference, capture)
                 # The observation completed. Its immutable pre-effect horizon remains
                 # captured; it must not cancel arbitrary caller work after yielding.
                 observation.reschedule(None)
                 try:
                     yield entry
                 finally:
-                    item = leases.get(identity)
+                    item = retired.get(identity)
                     if item is not None and item[0] is reference:
-                        del leases[identity]
+                        del retired[identity]
 
     return _prepare_native_paper_entry
 
 
-def _complete_prepared_registry() -> Callable[
-    [RiskEngine, TradeIntent], AbstractAsyncContextManager[NativePaperPreparedEntry]
-]:
+_build_prepared_capture = _single_use_prepared_builder(_build_prepared_capture)
+_build_prepared_observation = _single_use_prepared_builder(_build_prepared_observation)
+
+
+def _complete_prepared_registry(
+    capture_builder: _PreparedCaptureBuilder = _build_prepared_capture,
+    observation_builder: _PreparedObservationBuilder = _build_prepared_observation,
+) -> Callable[[RiskEngine, TradeIntent], AbstractAsyncContextManager[NativePaperPreparedEntry]]:
     # Values retain no prepared/strong Task; original weak retirement is unchanged.
     leases: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]] = {}
-    type.__setattr__(NativePaperPreparedEntry, "_capture", _build_prepared_capture(leases))
-    return _build_prepared_observation(leases)
+    type.__setattr__(
+        NativePaperPreparedEntry,
+        "_capture",
+        capture_builder(leases, _prepared_registry_current, _registry_current_role),
+    )
+    return asynccontextmanager(
+        observation_builder(leases, _prepared_registry_current, _registry_current_role)
+    )
 
 
 _prepare_native_paper_entry = _complete_prepared_registry()
@@ -978,8 +1308,30 @@ def _build_entry_claim(
     ],
     claimed: dict[int, weakref.ReferenceType[NativePaperPreparedEntry]],
     stages: weakref.WeakSet[object],
+    registry_current: FunctionType,
+    registry_role: _PreparedFunction,
+    *,
+    primitives: _PreparedPrimitives = (type, FunctionType, any, zip, InvalidCommit),
 ) -> Callable[[NativePaperPreparedEntry, object], _EntryLoan]:
+
     def _claim_native_paper_entry(prepared: NativePaperPreparedEntry, stage: object) -> _EntryLoan:
+        if (
+            primitives[0](registry_current) is not primitives[1]
+            or registry_current is not registry_role[0]
+            or registry_current.__code__ is not registry_role[1]
+            or registry_current.__globals__ is not registry_role[2]
+            or registry_current.__closure__ is not registry_role[3]
+            or primitives[2](
+                cell.cell_contents is not expected
+                for cell, expected in primitives[3](
+                    registry_role[3] or (), registry_role[4], strict=True
+                )
+            )
+            or registry_current.__defaults__ is not registry_role[5]
+            or registry_current.__kwdefaults__ is not registry_role[6]
+        ):
+            raise primitives[4]("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        registry_current()
         capture = _prepared_capture(prepared)
         capture.check(current=True)
         identity = id(prepared)
@@ -1038,12 +1390,34 @@ def _build_entry_check(
         _EntryLoan,
         tuple[_Capture, _EntryPlanMetadata, object, _EntryPlanData, int, ReservationEvent],
     ],
-) -> Callable[..., _EntryLoan]:
+    registry_current: FunctionType,
+    registry_role: _PreparedFunction,
+    *,
+    primitives: _PreparedPrimitives = (type, FunctionType, any, zip, InvalidCommit),
+) -> _EntryChecker:
+
     def _check_native_paper_entry(
         loan: object, *, caller: bool, current: bool = True
     ) -> _EntryLoan:
         # Fixed defining class check precedes even weak-key hash/equality lookup;
         # completed issuance still precedes every supplied field or callback.
+        if (
+            primitives[0](registry_current) is not primitives[1]
+            or registry_current is not registry_role[0]
+            or registry_current.__code__ is not registry_role[1]
+            or registry_current.__globals__ is not registry_role[2]
+            or registry_current.__closure__ is not registry_role[3]
+            or primitives[2](
+                cell.cell_contents is not expected
+                for cell, expected in primitives[3](
+                    registry_role[3] or (), registry_role[4], strict=True
+                )
+            )
+            or registry_current.__defaults__ is not registry_role[5]
+            or registry_current.__kwdefaults__ is not registry_role[6]
+        ):
+            raise primitives[4]("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        registry_current()
         loan_type = _entry_loan_type()
         if type(loan) is not loan_type or loan not in loans:
             raise InvalidCommit("PAPER_ENTRY_UNISSUED_OR_RETIRED_LOAN")
@@ -1100,8 +1474,7 @@ def _build_entry_check(
         _PUBLISHER_SURFACE.check()
         _PUBLISHER_CHECK(capture.publisher, repository)
         if caller:
-            if asyncio.current_task() is not capture.task() or get_ident() != capture.thread:
-                raise InvalidCommit("PAPER_ENTRY_ORIGINAL_CALLER_REQUIRED")
+            _prepared_original_caller(capture)
             if current:
                 capture.check(current=True)
         return loan
@@ -1114,9 +1487,31 @@ def _build_entry_finish(
         _EntryLoan,
         tuple[_Capture, _EntryPlanMetadata, object, _EntryPlanData, int, ReservationEvent],
     ],
+    registry_current: FunctionType,
+    registry_role: _PreparedFunction,
+    *,
+    primitives: _PreparedPrimitives = (type, FunctionType, any, zip, InvalidCommit),
 ) -> Callable[[object], None]:
+
     def _finish_native_paper_entry(loan: object) -> None:
         # Called only after the original physical work is accounted and reaped.
+        if (
+            primitives[0](registry_current) is not primitives[1]
+            or registry_current is not registry_role[0]
+            or registry_current.__code__ is not registry_role[1]
+            or registry_current.__globals__ is not registry_role[2]
+            or registry_current.__closure__ is not registry_role[3]
+            or primitives[2](
+                cell.cell_contents is not expected
+                for cell, expected in primitives[3](
+                    registry_role[3] or (), registry_role[4], strict=True
+                )
+            )
+            or registry_current.__defaults__ is not registry_role[5]
+            or registry_current.__kwdefaults__ is not registry_role[6]
+        ):
+            raise primitives[4]("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        registry_current()
         loan_type = _entry_loan_type()
         if type(loan) is not loan_type or loan not in loans:
             raise InvalidCommit("PAPER_ENTRY_ORIGINAL_RETIREMENT_LOAN_REQUIRED")
@@ -1125,9 +1520,18 @@ def _build_entry_finish(
     return _finish_native_paper_entry
 
 
-def _complete_entry_registries() -> tuple[
+_build_entry_claim = _single_use_prepared_builder(_build_entry_claim)
+_build_entry_check = _single_use_prepared_builder(_build_entry_check)
+_build_entry_finish = _single_use_prepared_builder(_build_entry_finish)
+
+
+def _complete_entry_registries(
+    claim_builder: _EntryClaimBuilder = _build_entry_claim,
+    check_builder: _EntryCheckBuilder = _build_entry_check,
+    finish_builder: _EntryFinishBuilder = _build_entry_finish,
+) -> tuple[
     Callable[[NativePaperPreparedEntry, object], _EntryLoan],
-    Callable[..., _EntryLoan],
+    _EntryChecker,
     Callable[[object], None],
 ]:
     loans: weakref.WeakKeyDictionary[
@@ -1137,9 +1541,9 @@ def _complete_entry_registries() -> tuple[
     claimed: dict[int, weakref.ReferenceType[NativePaperPreparedEntry]] = {}
     stages: weakref.WeakSet[object] = weakref.WeakSet()
     return (
-        _build_entry_claim(loans, claimed, stages),
-        _build_entry_check(loans),
-        _build_entry_finish(loans),
+        claim_builder(loans, claimed, stages, _prepared_registry_current, _registry_current_role),
+        check_builder(loans, _prepared_registry_current, _registry_current_role),
+        finish_builder(loans, _prepared_registry_current, _registry_current_role),
     )
 
 
@@ -1147,6 +1551,7 @@ def _complete_entry_registries() -> tuple[
     _complete_entry_registries()
 )
 del _complete_entry_registries, _build_entry_claim, _build_entry_check, _build_entry_finish
+del _single_use_prepared_builder
 
 
 _ENTRY_PLAN_METADATA_CHECK = _EntryPlanMetadata.check
@@ -1189,105 +1594,6 @@ def _entry_loan_type() -> type[_EntryLoan]:
     return _EntryLoan
 
 
-# Authenticate earlier parent metadata before either native bridge function executes.
-_operating_parent = sys.modules.get("trader.risk")
-if type(_operating_parent) is not ModuleType:
-    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
-_operating_home = vars(_operating_parent)
-_operating_metadata = _operating_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
-if type(_operating_metadata) is not tuple or len(_operating_metadata) != len(
-    ("module", "namespace", "kind", "mro", "image", "operations", "helpers")
-):
-    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
-if (
-    _operating_metadata[0] is not _operating_parent
-    or _operating_metadata[1] is not _operating_home
-    or type(_operating_metadata[2]) is not type
-    or _operating_home.get("_NativeOperatingExecutionOrigin") is not _operating_metadata[2]
-    or _operating_metadata[2].__mro__ != _operating_metadata[3]
-    or len(vars(_operating_metadata[2])) != len(_operating_metadata[4])
-    or any(
-        vars(_operating_metadata[2]).get(name) is not value
-        for name, value in _operating_metadata[4]
-    )
-):
-    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
-for _operating_name, _operating_role in _operating_metadata[5]:
-    if _operating_home.get(_operating_name) is not _operating_role[0]:
-        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
-_operating_function: object = None
-for _operating_role in (
-    *(_role for _name, _role in _operating_metadata[5]),
-    *_operating_metadata[6],
-):
-    _operating_function = _operating_role[0]
-    if (
-        type(_operating_function) is not FunctionType
-        or _operating_function.__code__ is not _operating_role[1]
-        or _operating_function.__globals__ is not _operating_role[2]
-        or _operating_function.__closure__ is not _operating_role[3]
-        or any(
-            cell.cell_contents is not value
-            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
-        )
-        or _operating_function.__defaults__ is not _operating_role[5]
-        or _operating_function.__kwdefaults__ is not _operating_role[6]
-        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
-        or any(
-            (_operating_function.__kwdefaults__ or {}).get(name) is not value
-            for name, value in _operating_role[7]
-        )
-    ):
-        raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
-_operating_native_module = _module("trader.risk.native_paper")
-if (
-    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_PARENT_METADATA")
-    is not _operating_metadata
-    or type(_operating_metadata) is not tuple
-):
-    raise InvalidCommit("PAPER_OPERATING_EXECUTION_DEFINING_ORIGIN_REQUIRED")
-_operating_origin = _operating_metadata[5][1][1][0]()
-if (
-    vars(_operating_native_module).get("_NATIVE_OPERATING_EXECUTION_ORIGIN")
-    is not _operating_origin
-    or type(_operating_origin) is not _operating_metadata[2]
-    or not isinstance(_operating_origin, tuple)
-):
-    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
-# Original parent require authenticates issuance before any witness field access.
-if (
-    _operating_origin[0] is not _operating_native_module
-    or _operating_origin[1] is not vars(_operating_native_module)
-    or _operating_origin[2]
-    is not vars(_operating_native_module).get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION")
-):
-    raise InvalidCommit("PAPER_OPERATING_EXECUTION_ISSUED_ORIGIN_REQUIRED")
-for _operating_name, _operating_role in zip(
-    ("_system_execution_originals", "_require_native_paper_system_execution"),
-    _operating_origin[3],
-    strict=True,
-):
-    _operating_function = _operating_role[0]
-    if (
-        vars(_operating_native_module).get(_operating_name) is not _operating_function
-        or type(_operating_function) is not FunctionType
-        or _operating_function.__code__ is not _operating_role[1]
-        or _operating_function.__globals__ is not _operating_role[2]
-        or _operating_function.__closure__ is not _operating_role[3]
-        or any(
-            cell.cell_contents is not value
-            for cell, value in zip(_operating_role[3] or (), _operating_role[4], strict=True)
-        )
-        or _operating_function.__defaults__ is not _operating_role[5]
-        or _operating_function.__kwdefaults__ is not _operating_role[6]
-        or len(_operating_function.__kwdefaults__ or {}) != len(_operating_role[7])
-        or any(
-            (_operating_function.__kwdefaults__ or {}).get(name) is not value
-            for name, value in _operating_role[7]
-        )
-    ):
-        raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
-_operating_origin[3][0][0]()
 _NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_origin[3][1][0](
     _operating_origin[2], "_declare_operating_preparation"
 )()

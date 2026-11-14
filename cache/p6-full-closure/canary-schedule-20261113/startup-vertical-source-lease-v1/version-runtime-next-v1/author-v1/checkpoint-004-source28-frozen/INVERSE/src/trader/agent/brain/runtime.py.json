@@ -1,0 +1,46 @@
+{
+  "before": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+  "after": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+  "hunks": [
+    {
+      "tag": "replace",
+      "old_lines": [
+        205,
+        206
+      ],
+      "new_lines": [
+        205,
+        206
+      ],
+      "old_utf8": "        if self.operation.purpose != \"STARTUP\":\n",
+      "new_utf8": "        if self.operation.purpose not in {\"STARTUP\", \"VERIFIED_VERSION\"}:\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        739,
+        742
+      ],
+      "new_lines": [
+        739,
+        740
+      ],
+      "old_utf8": "        self._installation_holds.update(\n            provider for provider, spec in self._specs.items() if spec.tree_sha256 is None\n        )\n",
+      "new_utf8": "        self._installation_holds.update(self._specs)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        875,
+        877
+      ],
+      "new_lines": [
+        873,
+        875
+      ],
+      "old_utf8": "            if specs[provider].tree_sha256 is not None:\n                self._installation_holds.discard(provider)\n",
+      "new_utf8": "            # Native commit stays held until the SAME owner fsyncs ACCEPTED.\n            self._installation_holds.add(provider)\n"
+    }
+  ],
+  "inverse_exact": true
+}

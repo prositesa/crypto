@@ -1,0 +1,319 @@
+{
+  "before": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+  "after": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+  "hunks": [
+    {
+      "tag": "replace",
+      "old_lines": [
+        0,
+        1
+      ],
+      "new_lines": [
+        0,
+        1
+      ],
+      "old_utf8": "\"\"\"Same-owner STARTUP STATUS admission; never a synthetic sign-in or paid call.\n",
+      "new_utf8": "\"\"\"Same-owner current STATUS admission; never a synthetic sign-in or paid call.\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        3,
+        4
+      ],
+      "new_lines": [
+        3,
+        4
+      ],
+      "old_utf8": "This owner has no pump/task and makes no installation/version/default selection.\n",
+      "new_utf8": "VERSION requires the same native history's qualified, permanently consumed event.\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        22,
+        22
+      ],
+      "new_lines": [
+        22,
+        23
+      ],
+      "old_utf8": "",
+      "new_utf8": "from trader.sys.service.brain_installation_history import NativeHistory\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        24,
+        24
+      ],
+      "new_lines": [
+        25,
+        26
+      ],
+      "old_utf8": "",
+      "new_utf8": "    StartupStatusSeed,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        25,
+        25
+      ],
+      "new_lines": [
+        27,
+        28
+      ],
+      "old_utf8": "",
+      "new_utf8": "    VersionStatusSeed,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        27,
+        27
+      ],
+      "new_lines": [
+        30,
+        31
+      ],
+      "old_utf8": "",
+      "new_utf8": "from trader_domain.brain_records import VersionStatusConsumptionRecordV1\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        48,
+        49
+      ],
+      "new_lines": [
+        52,
+        53
+      ],
+      "old_utf8": "    \"\"\"Original four-owner binding, one stable attempt, no SID authority.\"\"\"\n",
+      "new_utf8": "    \"\"\"Original owners and native history, one stable attempt, no SID authority.\"\"\"\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        56,
+        56
+      ],
+      "new_lines": [
+        60,
+        61
+      ],
+      "old_utf8": "",
+      "new_utf8": "        history: NativeHistory,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        63,
+        63
+      ],
+      "new_lines": [
+        68,
+        70
+      ],
+      "old_utf8": "",
+      "new_utf8": "            or type(history) is not NativeHistory\n            or history.runtime is not runtime\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        66,
+        67
+      ],
+      "new_lines": [
+        73,
+        75
+      ],
+      "old_utf8": "        self._original = runtime, files, contexts, producer\n",
+      "new_utf8": "        self.history = history\n        self._original = runtime, files, contexts, producer, history\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        86,
+        87
+      ],
+      "new_lines": [
+        94,
+        95
+      ],
+      "old_utf8": "        runtime, files, contexts, producer = self._original\n",
+      "new_utf8": "        runtime, files, contexts, producer, history = self._original\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        94,
+        94
+      ],
+      "new_lines": [
+        102,
+        103
+      ],
+      "old_utf8": "",
+      "new_utf8": "                or self.history is not history\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        111,
+        112
+      ],
+      "new_lines": [
+        120,
+        121
+      ],
+      "old_utf8": "                    for actual in (self, runtime, files, contexts, producer, self._journal)\n",
+      "new_utf8": "                    for actual in (self, runtime, files, contexts, producer, history, self._journal)\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        118,
+        118
+      ],
+      "new_lines": [
+        127,
+        128
+      ],
+      "old_utf8": "",
+      "new_utf8": "        NativeHistory.check_binding(history)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        165,
+        166
+      ],
+      "new_lines": [
+        175,
+        176
+      ],
+      "old_utf8": "                seed = CoreStatusCurrentProducer.prepare_startup(self.producer, session)\n",
+      "new_utf8": "                seed = CurrentStatusOwner._prepare(self, session)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        171,
+        182
+      ],
+      "new_lines": [
+        181,
+        196
+      ],
+      "old_utf8": "            attempt_key = canonical_sha256(\n                (\n                    operation.provider.value,\n                    operation.account_id,\n                    operation.account_add_record_hash,\n                    operation.activation_record_hash,\n                    operation.context_generation,\n                    operation.start_nonce,\n                    operation.boot_id,\n                    operation.time_namespace,\n                    operation.stable_installation_sha256,\n",
+      "new_utf8": "            attempt_key = (\n                seed.transition.event_id()\n                if type(seed) is VersionStatusSeed\n                else canonical_sha256(\n                    (\n                        operation.provider.value,\n                        operation.account_id,\n                        operation.account_add_record_hash,\n                        operation.activation_record_hash,\n                        operation.context_generation,\n                        operation.start_nonce,\n                        operation.boot_id,\n                        operation.time_namespace,\n                        operation.stable_installation_sha256,\n                    )\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        197,
+        197
+      ],
+      "new_lines": [
+        211,
+        213
+      ],
+      "old_utf8": "",
+      "new_utf8": "                if type(seed) is VersionStatusSeed:\n                    CurrentStatusOwner._consume_version(self, seed, intent)\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        207,
+        207
+      ],
+      "new_lines": [
+        223,
+        269
+      ],
+      "old_utf8": "",
+      "new_utf8": "\n    def _prepare(self, session: Session) -> StartupStatusSeed:\n        startup = CoreStatusCurrentProducer.prepare_startup(self.producer, session)\n        transition = NativeHistory.transition(self.history, session.provider_id)\n        if transition is None:\n            return startup\n        return CoreStatusCurrentProducer.prepare_version(\n            self.producer,\n            session,\n            self.history,\n            transition,\n        )\n\n    def _consume_version(self, seed: VersionStatusSeed, intent: CurrentStatusIntent) -> None:\n        CoreStatusCurrentProducer.revalidate_seed(self.producer, seed)\n        AccountContextPublisher.check_current_status(self.contexts, intent)\n        operation, transition = intent.operation, seed.transition\n        record = VersionStatusConsumptionRecordV1(\n            at_utc_ns=self.clock.now_utc_ns(),\n            provider_id=operation.provider,\n            source_event_id=transition.event_id(),\n            previous_installation_sha256=transition.previous_installation_sha256,\n            stable_installation_sha256=transition.stable_installation_sha256,\n            old_accepted_record_hash=transition.old_accepted_record_hash,\n            old_retired_record_hash=transition.old_retired_record_hash,\n            new_accepted_record_hash=transition.new_accepted_record_hash,\n            purpose=\"VERIFIED_VERSION\",\n            account_id=operation.account_id,\n            account_add_record_hash=operation.account_add_record_hash,\n            activation_record_hash=operation.activation_record_hash,\n            context_generation=operation.context_generation,\n            start_nonce=operation.start_nonce,\n            boot_id=operation.boot_id,\n            time_namespace=operation.time_namespace,\n            operation_id=intent.operation_id,\n            context_ref=intent.context_ref,\n            context_sha256=intent.context_sha256,\n            observed_installation_sha256=intent.observed_installation_sha256,\n            issued_mono_ns=intent.issued_mono_ns,\n            expires_mono_ns=intent.expires_mono_ns,\n        )\n        NativeHistory.consume(self.history, record)\n        # The native returned permit and original seed are rechecked after fsync.\n        CoreStatusCurrentProducer.revalidate_seed(self.producer, seed)\n        AccountContextPublisher.check_current_status(self.contexts, intent)\n        NativeHistory.check_operation(self.history, intent)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        242,
+        243
+      ],
+      "new_lines": [
+        304,
+        305
+      ],
+      "old_utf8": "        runtime, _files, contexts, producer = self._original\n",
+      "new_utf8": "        runtime, _files, contexts, producer, history = self._original\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        248,
+        248
+      ],
+      "new_lines": [
+        310,
+        311
+      ],
+      "old_utf8": "",
+      "new_utf8": "            or self.history is not history\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        250,
+        250
+      ],
+      "new_lines": [
+        313,
+        314
+      ],
+      "old_utf8": "",
+      "new_utf8": "        NativeHistory.check_binding(history)\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        275,
+        275
+      ],
+      "new_lines": [
+        339,
+        341
+      ],
+      "old_utf8": "",
+      "new_utf8": "                \"_prepare\",\n                \"_consume_version\",\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        313,
+        313
+      ],
+      "new_lines": [
+        379,
+        383
+      ],
+      "old_utf8": "",
+      "new_utf8": "                \"prepare_version\",\n                \"_observe_version\",\n                \"_revalidate_version_seed\",\n                \"_check_version_intent\",\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        316,
+        317
+      ],
+      "new_lines": [
+        386,
+        388
+      ],
+      "old_utf8": "        (BrainJournal, (\"replay\",)),\n",
+      "new_utf8": "        (NativeHistory, (\"check_binding\", \"transition\", \"consume\", \"check_operation\")),\n        (BrainJournal, (\"replay\", \"append\")),\n"
+    }
+  ],
+  "inverse_exact": true
+}

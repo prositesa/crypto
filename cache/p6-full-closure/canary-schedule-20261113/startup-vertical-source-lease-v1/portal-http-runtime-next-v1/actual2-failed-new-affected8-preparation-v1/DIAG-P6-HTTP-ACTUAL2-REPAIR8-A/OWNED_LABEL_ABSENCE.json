@@ -1,0 +1,19 @@
+{
+  "label": "DIAG-P6-HTTP-ACTUAL2-REPAIR8-A",
+  "command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P6-HTTP-ACTUAL2-REPAIR8-A",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "pid": 119068,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observed_utc": "2026-11-14T03:44:01.856450+00:00"
+}

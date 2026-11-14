@@ -1,0 +1,14 @@
+{
+  "command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P6-DISABLE-HEALTHY1-A",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+  "pid": 116640,
+  "workflow_pid": 112408
+}

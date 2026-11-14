@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-e2-stats14-e3b313",
+ "label": "DIAG-E2-GENUINE-STATS-R14-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-E2-GENUINE-STATS-R14-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "before": {
+  "utc": "2026-11-14T03:39:45Z",
+  "head": "e3b313616bf9550a769199be37ebb6511863efc1",
+  "tree": "6ac19ac071afb8eec6fef7057e8aa3fa5586a445",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "dbf1b4f629609e8ad6427092d6bfd216fea8bc1400368f5582b80af1902b8807"
+ },
+ "after": {
+  "utc": "2026-11-14T03:40:56Z",
+  "head": "e3b313616bf9550a769199be37ebb6511863efc1",
+  "tree": "6ac19ac071afb8eec6fef7057e8aa3fa5586a445",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "dbf1b4f629609e8ad6427092d6bfd216fea8bc1400368f5582b80af1902b8807"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "RED DIAG-E2-GENUINE-STATS-R14-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

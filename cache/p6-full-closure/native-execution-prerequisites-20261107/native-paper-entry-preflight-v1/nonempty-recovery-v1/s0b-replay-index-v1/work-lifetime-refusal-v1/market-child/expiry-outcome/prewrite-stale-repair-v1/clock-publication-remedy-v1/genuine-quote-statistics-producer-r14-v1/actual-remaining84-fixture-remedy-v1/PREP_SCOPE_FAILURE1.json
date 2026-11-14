@@ -1,0 +1,6 @@
+{
+  "stage": "AST scope review BEFORE any static/type/runtime",
+  "failure": "New async donor insertion inherited original _code_entries @contextmanager marker; no import/execution",
+  "repair": "Restore @contextmanager to original _code_entries exactly, leave donor undecorated",
+  "runtime": "UNRUN"
+}

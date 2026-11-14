@@ -1,0 +1,55 @@
+{
+  "status": "AST_LITERAL_ONLY_NOT_RUNTIME_OR_PYTEST_COLLECTION",
+  "source13_freeze": "0ae64685eaf682a62e3d211168a6dc3cf1da3ee166cc83689d70ba7a4a6353fd",
+  "filepins": {
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py": "aeb9944822d5088c2612f220b615359ce7e8af08998e7883a33c20c541c68e9d",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py": "5342984d6483d64ae5f2b17de796ffb9a5ad358a76e4213fb13d51c5eb720f87"
+  },
+  "all_test_functions": 33,
+  "literal_cases": {
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_retains_exact_exchange_window_and_decimals": 1,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_requires_every_field": 5,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_refuses_malformed_field": 21,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_refuses_non_single_native_object": 6,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_is_one_unsigned_usdm_get_with_original_receipts": 1,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_bad_answer_stays_charged": 3,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_local_symbol_refusal_sends_nothing": 3,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_original_cooldown_is_shared_and_never_retried": 2,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_alias_donor_is_not_called_after_http": 1,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_clock_donor_is_not_called_after_original_parser": 1,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_observation_validator_code_donor_is_not_called": 1,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_supplied_missing_or_late_receipt_is_not_late_stamped": 2,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_page_acceptance_samples_after_original_parser": 1,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_original_interruption_identity_is_preserved": 1,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_property_clock_keeps_same_epoch_and_reads_getter_once": 2,
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_property_clock_callback_code_donor_is_not_called": 3,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_http_statistics_reach_same_hub_quote_without_financial_publication": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_issued_read_and_nested_payload_field_changes_refuse_before_quote_consumer": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_read_definition_is_checked_before_weak_lookup_or_payload_getter": 3,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_supplier_clock_donation_after_http_await_refuses_before_callback": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_completed_measurement_weak_witness_does_not_keep_discarded_read_alive": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_issued_origin_callback_change_refuses_before_dispatch": 2,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence": 4,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_original_guard_primitive_cell_is_checked_before_guard_dispatch": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_require_primitive_cell_during_port_await_is_not_called_after_return": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_tracker_proxy_returning_original_data_is_refused_before_getter_or_get": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_admission_keeps_unsupported_symbols_and_segments_at_zero_get": 1,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_property_code_is_checked_before_selected_admission": 2,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http": 4,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use": 4,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch": 3
+  },
+  "total_literal_cases": 86,
+  "healthy2": [
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_is_one_unsigned_usdm_get_with_original_receipts",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_http_statistics_reach_same_hub_quote_without_financial_publication"
+  ],
+  "remaining84_excludes_healthy2": true,
+  "selector_files": {
+    "HUB_STATS_HEALTHY2_R14_SELECTORS.json": "c55ad526369725952e66491a48dcf01be80eaedbc3ff6e98723557e4c089510d",
+    "HUB_STATS_REMAINING84_R14_SELECTORS.json": "cd8f2e66c3518e8189b0a1dd46bec20e519eddd2f9bdc6e83040f0e236116c51"
+  },
+  "sequencing": "After exact14integration+currentdefaultPG, run healthy2 first; only after actualPASS/CLEAN do previouslyunrun84. On failure retain result, fix actualcause and rerun failed/uncollected/affected scope only. No wholephaseacceptance."
+}

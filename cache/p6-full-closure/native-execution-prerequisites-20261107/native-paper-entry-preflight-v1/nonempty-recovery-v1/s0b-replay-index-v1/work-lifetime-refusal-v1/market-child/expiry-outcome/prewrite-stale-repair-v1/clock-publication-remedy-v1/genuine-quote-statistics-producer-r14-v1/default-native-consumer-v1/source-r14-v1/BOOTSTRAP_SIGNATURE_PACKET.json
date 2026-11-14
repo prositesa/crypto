@@ -1,0 +1,15 @@
+{
+  "candidate_root": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\candidate",
+  "source3_sha256": {
+    "src/trader/risk/inputs.py": "dfbf0406eb9778bf44edeee7a83fcc75d822034659c7bda3c1675b991ac97a52",
+    "src/trader/sys/service/runtime_inputs.py": "640736693c06bfdfb25312e9c3a3c631055170e6703646c1caf57e75bff5316f",
+    "src/trader/sys/service/paper_service.py": "debcdac8dea9921179078cc985c08eb2226ed0364fc6eebd2b671bce0a24fdd7"
+  },
+  "literal_constructor_signatures": {
+    "RiskCollector": "self, repository: NativeRiskRepository, *, venues: Mapping[VenueId, VenueSources], operating: OperatingReader, clock: DecisionClock, terms: PolicyTerms, offline_limits: RiskLimitSet, guards: GuardSources | None=None, stage_a: Callable[[TradeIntent], NativeStageA] | None=None, outcomes: OutcomeReader | None=None, authorization: LiveAuthorizationSource | None=None, book_stage_a: Callable[[RiskBook], NativeStageA] | None=None, aggregate: AggregatePolicy | None=None, aggregate_facts: AggregateFactsReader | None=None, settlement: SettlementReader | None=None, native_paper: NativePaperReader | None=None, operating_guard: Callable[[OperatingReader], None] | None=None, quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None=None",
+    "RuntimeInputs": "self, settings: Settings, store: ExecutionStoreRuntime, bundle: DurableBinanceClockBundle, source: BinanceMarketSource, hub: MarketHub, *, configuration: NativeRuntimeConfiguration | None=None, registry_metadata: Mapping[VenueId, RegistryInput] | None=None, registry: VenueRegistry | None=None, venues: Mapping[VenueId, VenueSources] | None=None, guards: GuardSources | None=None, operating: OperatingReader | None=None, authorization: LiveAuthorizationSource | None=None, startup: VenueStart | None=None, quote_inputs: NativeQuoteInputs | None=None",
+    "NativePaperService": "self, settings: Settings, store: ExecutionStoreRuntime, *, public_source: BinanceMarketSource, public_parts: BinanceNativeClockParts, wiring: BinanceMarketWiring, keys: tuple[InstrumentKey, ...]"
+  },
+  "bootstrap_contract": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\BOOTSTRAP_QUOTE_BORROW_CONTRACT.json",
+  "status": "STATIC_SOURCE_ONLY_TYPING_RUNTIME_HOLD_EARLY_VIEW_ORIGIN_OPEN"
+}

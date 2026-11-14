@@ -1,0 +1,76 @@
+{
+  "before": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "190f59413313238c3d447d4caaa47dc3a9b27fe25f6824f59529df91317d5d2e",
+    "src/trader/sys/service/brain.py": "295539bafeda7a8849b4c9e72b53019b231b9c0ab3d625d17d19d86f4ec116a6",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "6030f036faf4a0fe2938f76571d966239bfa9bb5220f740004082d16f6f4a2f0",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/service/test_brain_installation_history.py": "3478a8ea02745a4083f00e6756ac5595380504c2775982a65179a76c9cb85b26",
+    "tests/unit/service/test_brain_current_status_version.py": "e04a1d7c00a9765f358d007f1b0f3aa56d37f06a2075789f11add031b82b150a",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83"
+  },
+  "after": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "39c6b0e7fca9983a35ad90671b6cb3099c66a582a12d3e34a2b19c477188f444",
+    "src/trader/sys/service/brain.py": "295539bafeda7a8849b4c9e72b53019b231b9c0ab3d625d17d19d86f4ec116a6",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "6030f036faf4a0fe2938f76571d966239bfa9bb5220f740004082d16f6f4a2f0",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/service/test_brain_installation_history.py": "12f76516832572854a9b441c180d3a934ff69dbafa738142de561dc56dd5216d",
+    "tests/unit/service/test_brain_current_status_version.py": "9d309651c1daefa51e5418185254b3299b502774d9b0290b7b443a20cd71b862",
+    "tests/unit/domain/test_brain_records_installation.py": "8181b629bcc0854b5c88d20673e753ecc5c8055a93156c3c88af379606eebc83"
+  },
+  "checks": [
+    {
+      "key": "importsort",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "I",
+        "--fix",
+        "src/trader_domain/brain_records.py",
+        "src/trader/sys/service/brain_installation_history.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/service/test_brain_installation_history.py",
+        "tests/unit/service/test_brain_current_status_version.py",
+        "tests/unit/domain/test_brain_records_installation.py"
+      ],
+      "exit": 0
+    },
+    {
+      "key": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader_domain/brain_records.py",
+        "src/trader/sys/service/brain_installation_history.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/unit/service/test_brain_installation_history.py",
+        "tests/unit/service/test_brain_current_status_version.py",
+        "tests/unit/domain/test_brain_records_installation.py"
+      ],
+      "exit": 0
+    }
+  ]
+}

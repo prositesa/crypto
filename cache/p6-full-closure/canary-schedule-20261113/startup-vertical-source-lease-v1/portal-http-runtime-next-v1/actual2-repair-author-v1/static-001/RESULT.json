@@ -1,0 +1,60 @@
+{
+  "sources": {
+    "src/trader_dash/__init__.py": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf",
+    "src/trader_dash/app.py": "cbbc6ff7663163ff004355ad25023ebb3d30557879830157417099ca4a854694",
+    "tests/unit/dash/test_app.py": "cfa7c02789bda212940b00bb00f8b4aba17bb404dfa925d7d582ef92b9ba6942"
+  },
+  "source_before_after_held": true,
+  "dependencies_before_after_held": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "tests/unit/dash/test_http_reads.py": "205bfe43b618aa38fcfeff563bbc0f6e73def2b69c74798affa0ae3b1fb99697",
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/__init__.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "0a32d54a848fb39d238b2b960b06c48c558b859a6ab35eb65e01843663a879ea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n   --> src\\trader_dash\\app.py:428:9\n    |\n426 |       (\n427 |           b\"content-security-policy\",\n428 | /         b\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; \"\n429 | |         b\"font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; \"\n430 | |         b\"form-action 'self'; frame-ancestors 'none'\",\n    | |_____________________________________________________^\n431 |       ),\n432 |       (b\"x-frame-options\", b\"DENY\"),\n    |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\ncollection-literal-concatenation: Consider iterable unpacking instead of concatenation\n   --> src\\trader_dash\\app.py:454:16\n    |\n452 |       \"\"\"Qualify the retained public operands before an owner acquires any effects.\"\"\"\n453 |       http_source_declarations()\n454 |       expected = tuple(\n    |  ________________^\n455 | |         (key.lower().encode(\"ascii\"), value.encode(\"ascii\"))\n456 | |         for key, value in policy.response_headers(policy.ResponseKind.API)\n457 | |     ) + (\n458 | |         (b\"content-type\", b\"application/json\"),\n459 | |         (b\"content-length\", str(len(b'{\"code\":\"PORTAL_REQUEST_REFUSED\"}')).encode(\"ascii\")),\n460 | |     )\n    | |_____^\n461 |       http_source_declarations()\n462 |       _sources()\n    |\nhelp: Replace with iterable unpacking\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/__init__.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\actual2-repair-author-v1\\mypy",
+        "src/trader_dash/__init__.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_app.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "552ba62f416925801fac20e4a5db29d5a4051d221aa2bb9f10ea296180cf3dd4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "tests\\unit\\dash\\test_app.py:706: error: Incompatible types in assignment (expression has type \"tuple[tuple[bytes, bytes]]\", variable has type \"tuple[tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes], tuple[bytes, bytes]]\")  [assignment]\r\nFound 1 error in 1 file (checked 3 source files)\r\n"
+    }
+  }
+}

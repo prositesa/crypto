@@ -1,0 +1,48 @@
+{
+  "status": "FIFTH_FILE_NARROW_CALLER_AMENDMENT_REQUEST_NO_SOURCE_EDIT",
+  "path": "src/trader/risk/engine.py",
+  "original_sha256": "ab9f98118e29655350535760f31007d89844173b4e4fd13f06510187f7622bbb",
+  "original_bytes": 92399,
+  "source_function": "RiskEngine.prepare_paper_entry (actual contextlib wrapper underlying original body)",
+  "original_start_line": 872,
+  "original_literal": "    @asynccontextmanager\n    async def prepare_paper_entry(\n        self, intent: TradeIntent\n    ) -> AsyncIterator[NativePaperPreparedEntry]:\n        \"\"\"Lease only an actual retained PAPER receipt; no new decision or TX1.\"\"\"\n        async with _prepare_native_paper_entry(self, intent) as prepared:\n            yield prepared\n",
+  "new_body_literal_outline": "        \"\"\"Lease only an actual retained PAPER receipt; no new decision or TX1.\"\"\"\n        # Inline primitive-free metadata check of the retained actual original\n        # Native boundary and actual contextlib wrapper+its underlying func.\n        # Check the zero-call/freevar/global predicate Code before calling it;\n        # call only original Native check/require ->preparation_current, then\n        # compare actual wrapper and true func full7 before this unchanged call.\n        async with _prepare_native_paper_entry(self, intent) as prepared:\n            yield prepared\n",
+  "construction_required": "The prefix must close over actual original guard/wrapper/underlying records obtained from the EARLIER issued Native prepared row through existing Source engine completion. It must not import a current guard+matching new record pair as its root. The existing _make_engine_completion/complete -> _declare_native_paper_entry_engine owns this defining boundary; bind/install the actual full caller with original body before original _surface(RiskEngine) capture. Weak issued metadata and its original 2-value returned origin remain unchanged.",
+  "smallest_honest_closure_installation": "If the original class method cannot hold immutable retained records without mutable module aliases, legitimately relocate ONLY its full original body+strengthening prefix to a defining local factory in engine.py, retain its actual original API/typing, apply SAME original asynccontextmanager once, install with type.__setattr__ from the existing actual Source engine completion BEFORE its original Surface capture, erase consumed builder after completion. Record natural qualname; no fake __module__/__qualname__, partial stub/wrapper or public constructor/recorder. Static TYPE_CHECKING signature corresponds actual installed full function.",
+  "exact_source_sites_requested": [
+    {
+      "file": "src/trader/risk/engine.py",
+      "sites": [
+        "original RiskEngine.prepare_paper_entry body/signature declaration only",
+        "one private defining full-function builder + no-op defining installation necessary to close original boundary records, consumed by original Source engine completion; no other Engine methods"
+      ]
+    },
+    {
+      "file": "src/trader/risk/paper_prepared.py",
+      "already_leased": true,
+      "sites": [
+        "existing _make_engine_completion.complete / _declare_native_paper_entry_engine before original Surface snapshot: pass genuine earlier-owned original boundary records and install full original caller; original issued weak values/2-value origin/API unchanged",
+        "existing primitive-free guard/census auth, no new owner/table/API"
+      ]
+    },
+    {
+      "file": "src/trader/risk/native_paper.py",
+      "already_leased": true,
+      "sites": [
+        "only already-leased _operating_preparation_data / preparation_current, if needed add actual original Source engine-completion/constructor helpers as names in existing Fn7 census before delegation; no new row shape/registry/API"
+      ]
+    }
+  ],
+  "fixed_invariants": [
+    "Original same intent/self Task/observation/admission/horizon/retirement/error/one-yield code remains exactly after prefix",
+    "Surface4/row3/data9/issued10/ops4/roles8 unchanged, existing weak _EngineMetadata origin remains2 values",
+    "No provider/evaluate/retry/risk math/Clock/financial publication changes",
+    "Original wrapper->func coupling and Fn7 checked BEFORE wrapper invocation, no donor call before a later refusal",
+    "No pre-first-defining-import protection claim; actual original defining completion/current consumer relationship is reused",
+    "No new caller-supplied checker, registry accessor, Root grant or frame authority"
+  ],
+  "runtime": "UNRUN",
+  "engine_source_edits": 0,
+  "oldtyping": "ba706 NOT_STARTED_HOLD; no obsolete typing credit",
+  "next": "Root commit exact caller source amendment, then cache implementation with full before/after original body+API projection; if an existing immutable anchor cannot supply the needed record, report concrete dependency instead of inventing root"
+}

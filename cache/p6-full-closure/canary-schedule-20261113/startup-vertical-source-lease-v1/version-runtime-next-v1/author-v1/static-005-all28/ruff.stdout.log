@@ -1,0 +1,98 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status_version.py:406:5
+    |
+404 | def _human_provider_switch(value: HistoryData, *, enabled: bool) -> AdminStateV2:
+405 |     admin, owner = value.service.admin, value.service._current_status_owner
+406 |     assert admin is not None and owner is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+407 |     reply = admin.handle(
+408 |         AdminWriteV2(
+    |
+help: Break down assertion into multiple parts
+    |
+405 |     admin, owner = value.service.admin, value.service._current_status_owner
+    -     assert admin is not None and owner is not None
+406 +     assert admin is not None
+407 +     assert owner is not None
+408 |     reply = admin.handle(
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status_version.py:418:5
+    |
+416 |         )
+417 |     )
+418 |     assert type(reply) is AdminStateV2 and reply.state == "APPLIED"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+419 |     return reply
+    |
+help: Break down assertion into multiple parts
+    |
+417 |     )
+    -     assert type(reply) is AdminStateV2 and reply.state == "APPLIED"
+418 +     assert type(reply) is AdminStateV2
+419 +     assert reply.state == "APPLIED"
+420 |     return reply
+    |
+
+too-many-statements: Too many statements (62 > 50)
+   --> tests\unit\service\test_brain_current_status_version.py:479:5
+    |
+478 | @pytest.mark.parametrize("fault", ["before_write", "after_write_sync"])
+479 | def test_actual_consumption_io_failure_never_admits_and_keeps_uncertain_outcome_held(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+480 |     tmp_path: Path,
+481 |     owned_status_files: Path,
+    |
+
+too-many-statements: Too many statements (60 > 50)
+   --> tests\unit\service\test_brain_current_status_version.py:485:15
+    |
+483 |     fault: str,
+484 | ) -> None:
+485 |     async def run() -> None:
+    |               ^^^
+486 |         armed = False
+487 |         fault_calls: list[int] = []
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status_version.py:563:9
+    |
+561 | …     except Exception as error:  # noqa: BLE001 -- Retain actual close refusal separately; never suppress the already captured journ…
+562 | …         close_failure = error
+563 | …     assert service is not None and journal is not None and history is not None
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+564 | …     assert type(primary) is JournalBrokenError
+565 | …     assert len(fault_calls) == 1
+    |
+help: Break down assertion into multiple parts
+    |
+562 |             close_failure = error
+    -         assert service is not None and journal is not None and history is not None
+563 +         assert service is not None and journal is not None
+564 +         assert history is not None
+565 |         assert type(primary) is JournalBrokenError
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_current_status_version.py:568:9
+    |
+566 |         assert captured == ((), (), (), (), True, True, True, False)
+567 |         assert type(close_failure) in (InstallationHistoryError, JournalBrokenError)
+568 |         assert journal._closed and service._closed
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+569 |         assert service.server.closing
+570 |         assert service._installation is not None
+    |
+help: Break down assertion into multiple parts
+    |
+567 |         assert type(close_failure) in (InstallationHistoryError, JournalBrokenError)
+    -         assert journal._closed and service._closed
+568 +         assert journal._closed
+569 +         assert service._closed
+570 |         assert service.server.closing
+    |
+
+Found 6 errors.
+[*] 4 fixable with the `--fix` option.

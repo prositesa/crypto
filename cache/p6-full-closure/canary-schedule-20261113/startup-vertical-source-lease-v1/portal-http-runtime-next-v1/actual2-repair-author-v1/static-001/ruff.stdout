@@ -1,0 +1,36 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> src\trader_dash\app.py:428:9
+    |
+426 |       (
+427 |           b"content-security-policy",
+428 | /         b"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+429 | |         b"font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; "
+430 | |         b"form-action 'self'; frame-ancestors 'none'",
+    | |_____________________________________________________^
+431 |       ),
+432 |       (b"x-frame-options", b"DENY"),
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+collection-literal-concatenation: Consider iterable unpacking instead of concatenation
+   --> src\trader_dash\app.py:454:16
+    |
+452 |       """Qualify the retained public operands before an owner acquires any effects."""
+453 |       http_source_declarations()
+454 |       expected = tuple(
+    |  ________________^
+455 | |         (key.lower().encode("ascii"), value.encode("ascii"))
+456 | |         for key, value in policy.response_headers(policy.ResponseKind.API)
+457 | |     ) + (
+458 | |         (b"content-type", b"application/json"),
+459 | |         (b"content-length", str(len(b'{"code":"PORTAL_REQUEST_REFUSED"}')).encode("ascii")),
+460 | |     )
+    | |_____^
+461 |       http_source_declarations()
+462 |       _sources()
+    |
+help: Replace with iterable unpacking
+
+Found 2 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

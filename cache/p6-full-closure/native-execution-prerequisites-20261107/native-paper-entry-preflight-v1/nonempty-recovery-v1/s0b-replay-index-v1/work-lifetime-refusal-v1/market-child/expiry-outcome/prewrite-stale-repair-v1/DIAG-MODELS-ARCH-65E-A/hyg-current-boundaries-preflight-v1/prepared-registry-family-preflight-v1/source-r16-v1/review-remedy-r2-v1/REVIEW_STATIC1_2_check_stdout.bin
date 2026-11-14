@@ -1,0 +1,138 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\risk\engine.py:105:5
+    |
+104 |   if TYPE_CHECKING:
+105 | /     from collections.abc import Callable
+106 | |     from contextlib import AbstractAsyncContextManager, _AsyncGeneratorContextManager
+107 | |     from typing import Any
+108 | |     from trader.risk.paper_prepared import _PreparedFunction
+109 | |
+110 | |     from trader_domain.guard_wire import VenueGuardFacts
+111 | |     from trader_domain.risk_ceilings import PaperNativeVenueFacts
+112 | |     from trader_domain.venues import VenueId
+    | |____________________________________________^
+113 |
+114 |   ENGINE_VERSION: Final = "p4-r11"
+    |
+help: Organize imports
+    |
+107 |     from typing import Any
+108 +
+109 |     from trader.risk.paper_prepared import _PreparedFunction
+    -
+110 |     from trader_domain.guard_wire import VenueGuardFacts
+    |
+
+runtime-import-in-type-checking-block: Move import `collections.abc.Callable` out of type-checking block. Import is used for more than type hinting.
+    --> src\trader\risk\engine.py:105:33
+     |
+ 104 | if TYPE_CHECKING:
+ 105 |     from collections.abc import Callable
+     |                                 ^^^^^^^^
+ 106 |     from contextlib import AbstractAsyncContextManager, _AsyncGeneratorContextManager
+ 107 |     from typing import Any
+     |
+    ::: src\trader\risk\engine.py:1848:6
+     |
+1846 | def _build_native_paper_preparation_body(
+1847 |     records: tuple[_PreparedFunction, _PreparedFunction, _PreparedFunction, _PreparedFunction],
+1848 | ) -> Callable[[RiskEngine, TradeIntent], AsyncIterator[NativePaperPreparedEntry]]:
+     |      -------- Used at runtime here
+1849 |     guard_record, check_record, wrapper_record, inner_record = records
+1850 |     guard, check, wrapper, inner = (
+     |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `contextlib.AbstractAsyncContextManager` out of type-checking block. Import is used for more than type hinting.
+    --> src\trader\risk\engine.py:106:28
+     |
+ 104 | if TYPE_CHECKING:
+ 105 |     from collections.abc import Callable
+ 106 |     from contextlib import AbstractAsyncContextManager, _AsyncGeneratorContextManager
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 107 |     from typing import Any
+ 108 |     from trader.risk.paper_prepared import _PreparedFunction
+     |
+    ::: src\trader\risk\engine.py:1913:10
+     |
+1911 |     def prepare_paper_entry(
+1912 |         *args: Any, **kwds: Any
+1913 |     ) -> AbstractAsyncContextManager[NativePaperPreparedEntry]:
+     |          --------------------------- Used at runtime here
+1914 |         if (
+1915 |             check is not check_record[0]
+     |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `typing.Any` out of type-checking block. Import is used for more than type hinting.
+    --> src\trader\risk\engine.py:107:24
+     |
+ 105 |     from collections.abc import Callable
+ 106 |     from contextlib import AbstractAsyncContextManager, _AsyncGeneratorContextManager
+ 107 |     from typing import Any
+     |                        ^^^
+ 108 |     from trader.risk.paper_prepared import _PreparedFunction
+     |
+    ::: src\trader\risk\engine.py:1912:16
+     |
+1911 |     def prepare_paper_entry(
+1912 |         *args: Any, **kwds: Any
+     |                --- Used at runtime here
+1913 |     ) -> AbstractAsyncContextManager[NativePaperPreparedEntry]:
+1914 |         if (
+     |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `trader.risk.paper_prepared._PreparedFunction` out of type-checking block. Import is used for more than type hinting.
+    --> src\trader\risk\engine.py:108:44
+     |
+ 106 |     from contextlib import AbstractAsyncContextManager, _AsyncGeneratorContextManager
+ 107 |     from typing import Any
+ 108 |     from trader.risk.paper_prepared import _PreparedFunction
+     |                                            ^^^^^^^^^^^^^^^^^
+ 109 |
+ 110 |     from trader_domain.guard_wire import VenueGuardFacts
+     |
+    ::: src\trader\risk\engine.py:1847:20
+     |
+1846 | def _build_native_paper_preparation_body(
+1847 |     records: tuple[_PreparedFunction, _PreparedFunction, _PreparedFunction, _PreparedFunction],
+     |                    ----------------- Used at runtime here
+1848 | ) -> Callable[[RiskEngine, TradeIntent], AsyncIterator[NativePaperPreparedEntry]]:
+1849 |     guard_record, check_record, wrapper_record, inner_record = records
+     |
+help: Move out of type-checking block
+
+undefined-name: Undefined name `_build_native_paper_preparation_body`
+    --> src\trader\risk\engine.py:1897:22
+     |
+1895 |         original.__globals__["_AsyncGeneratorContextManager"]
+1896 |     )
+1897 |     actual: object = _build_native_paper_preparation_body(records)
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1898 |     if type(actual) is not FunctionType:
+1899 |         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `*args`
+    --> src\trader\risk\engine.py:1912:16
+     |
+1911 |     def prepare_paper_entry(
+1912 |         *args: Any, **kwds: Any
+     |                ^^^
+1913 |     ) -> AbstractAsyncContextManager[NativePaperPreparedEntry]:
+1914 |         if (
+     |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `**kwds`
+    --> src\trader\risk\engine.py:1912:29
+     |
+1911 |     def prepare_paper_entry(
+1912 |         *args: Any, **kwds: Any
+     |                             ^^^
+1913 |     ) -> AbstractAsyncContextManager[NativePaperPreparedEntry]:
+1914 |         if (
+     |
+
+Found 8 errors.
+[*] 1 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,306 @@
+{
+  "before": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+  "after": "60c24cd453f41ce7773ad055b76b457ffca3462f037d5068eaaec3b5d605206f",
+  "hunks": [
+    {
+      "tag": "insert",
+      "old_lines": [
+        15,
+        15
+      ],
+      "new_lines": [
+        15,
+        16
+      ],
+      "old_utf8": "",
+      "new_utf8": "from inspect import getattr_static\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        16,
+        16
+      ],
+      "new_lines": [
+        17,
+        18
+      ],
+      "old_utf8": "",
+      "new_utf8": "from types import FunctionType\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        22,
+        22
+      ],
+      "new_lines": [
+        24,
+        25
+      ],
+      "old_utf8": "",
+      "new_utf8": "    AccountOperationHeldError,\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        51,
+        51
+      ],
+      "new_lines": [
+        54,
+        55
+      ],
+      "old_utf8": "",
+      "new_utf8": "from trader.sys.service.brain_installation_history import NativeHistory\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        179,
+        179
+      ],
+      "new_lines": [
+        183,
+        186
+      ],
+      "old_utf8": "",
+      "new_utf8": "        self._history: NativeHistory | None = None\n        self._candidate: InstallationSnapshot | None = None\n        self._close_task: asyncio.Task[None] | None = None\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        204,
+        204
+      ],
+      "new_lines": [
+        211,
+        212
+      ],
+      "old_utf8": "",
+      "new_utf8": "            self._history_owner()\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        212,
+        212
+      ],
+      "new_lines": [
+        220,
+        229
+      ],
+      "old_utf8": "",
+      "new_utf8": "            history = self._history_owner()\n            self._candidate = snapshot\n            baselines = frozenset(\n                provider\n                for provider in snapshot.specs\n                if not NativeHistory.active_matches(history, provider, snapshot)\n            )\n            self.runtime._installation_hold(self, baselines)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n            self._retire.update(baselines)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        254,
+        255
+      ],
+      "new_lines": [
+        271,
+        272
+      ],
+      "old_utf8": "                if self.runtime._installation_quiescent(self, target):  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.\n",
+      "new_utf8": "                if self._provider_idle(provider):\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        264,
+        264
+      ],
+      "new_lines": [
+        281,
+        283
+      ],
+      "old_utf8": "",
+      "new_utf8": "            history = self._history_owner()\n            self._record_retired_targets(history, targets)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        273,
+        279
+      ],
+      "new_lines": [
+        292,
+        293
+      ],
+      "old_utf8": "            catalog = {\n                provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()\n            }\n            catalog.update(after.specs)\n            self.runtime._installation_commit(self, catalog, targets)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.\n            self._retire.difference_update(targets)\n",
+      "new_utf8": "            self._accept_targets(after, targets)\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        287,
+        287
+      ],
+      "new_lines": [
+        301,
+        389
+      ],
+      "old_utf8": "",
+      "new_utf8": "\n    def _record_retired_targets(\n        self,\n        history: NativeHistory,\n        targets: frozenset[ProviderId],\n    ) -> None:\n        for provider in targets:\n            if not self._provider_idle(provider) or not self._server.installation_retired(\n                frozenset({provider}),\n                owner=self,\n            ):\n                raise InstallationHeldError\n            NativeHistory.retire(history, provider)\n\n    def _history_owner(self) -> NativeHistory:\n        history = self._history\n        if type(history) is not NativeHistory:\n            raise InstallationHeldError\n        NativeHistory.check_binding(history)\n        return history\n\n    def _accept_targets(\n        self,\n        snapshot: InstallationSnapshot,\n        targets: frozenset[ProviderId],\n    ) -> None:\n        history = self._history_owner()\n        catalog = {provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()}\n        catalog.update(snapshot.specs)\n        self.runtime._installation_commit(self, catalog, targets)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        accepted = frozenset(targets & snapshot.specs.keys())\n        for provider in accepted:\n            NativeHistory.accept(history, provider, snapshot)\n        final = self._sample()\n        if final is None or final.data != snapshot.data or final.specs != snapshot.specs:\n            raise InstallationHeldError\n        self._retire.difference_update(targets)\n        self.runtime._installation_resume(self, catalog, accepted)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        current = self.runtime._current_status_owner  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        if type(current) is CurrentStatusOwner and current._started and not current._closed:  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n            CurrentStatusOwner.poll(current)\n\n    def initialize(self) -> None:\n        \"\"\"Original factory's empty-native-registry baseline, before any tasks/session.\"\"\"\n        if self._task is not None or self._operation is not None or self._closed:\n            raise InstallationHeldError\n        before = self._sample()\n        if before is None:\n            return\n        targets = frozenset(before.specs)\n        if (\n            self.runtime._task is not None  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n            or self.runtime._sessions  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n            or not all(self._provider_idle(provider) for provider in targets)\n            or not self._server.installation_retired(targets, owner=self)\n        ):\n            return\n        after = self._sample()\n        if after is None or before.data != after.data or before.specs != after.specs:\n            return\n        self._accept_targets(after, targets)\n\n    async def _retire_closed_active(self) -> None:\n        history = self._history_owner()\n        targets = NativeHistory.active_providers(history)\n        self.runtime._installation_hold(self, targets)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        eligible = frozenset(provider for provider in targets if self._provider_idle(provider))\n        sessions = self.runtime._installation_sessions(self, eligible)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        if not self._server.installation_quiescent(sessions, owner=self):\n            return\n        await self._server.retire_installation_sessions(sessions, owner=self)\n        self.runtime.check_context_retirement()\n        for provider in eligible:\n            if self._provider_idle(provider) and self._server.installation_retired(\n                frozenset({provider}),\n                owner=self,\n            ):\n                NativeHistory.retire(history, provider)\n\n    def _provider_idle(self, provider: ProviderId) -> bool:\n        operations = self.runtime._account_operation_retirement  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        if type(operations) is not AccountOperationOwner:\n            return False\n        try:\n            AccountOperationOwner.check_provider_idle(operations, provider)\n        except AccountOperationHeldError:\n            return False\n        return self.runtime._installation_quiescent(self, frozenset({provider}))  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        308,
+        308
+      ],
+      "new_lines": [
+        410,
+        443
+      ],
+      "old_utf8": "",
+      "new_utf8": "    async def _join_owned_tasks(\n        self,\n        tasks: tuple[asyncio.Task[None] | asyncio.Task[bool], ...],\n    ) -> list[BaseException]:\n        if not tasks:\n            return []\n        joined = asyncio.gather(*tasks, return_exceptions=True)\n        while not joined.done():\n            try:\n                await asyncio.shield(joined)\n            except asyncio.CancelledError:\n                # Only the retained close task calls here; physical children still join.\n                continue\n        return [result for result in joined.result() if isinstance(result, BaseException)]\n\n    async def _close_owned(self) -> None:\n        tasks = tuple(task for task in (self._task, self._operation) if task is not None)\n        failures = await self._join_owned_tasks(tasks)\n        try:\n            if not failures:\n                with suppress(InstallationHeldError):\n                    # Genuine busy means no marker, never a cleanup certificate.\n                    await self._retire_closed_active()\n        finally:\n            for task in tasks:\n                task.cancel()  # Already joined; cancellation never manufactures retirement.\n            self._task = self._operation = None\n        if failures:\n            first = failures[0]\n            for secondary in failures[1:]:\n                first.add_note(\"INSTALLATION_CLOSE_SECONDARY:\" + type(secondary).__name__)\n            raise first\n\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        310,
+        313
+      ],
+      "new_lines": [
+        445,
+        452
+      ],
+      "old_utf8": "        tasks = tuple(task for task in (self._task, self._operation) if task is not None)\n        for task in tasks:\n            task.cancel()\n",
+      "new_utf8": "        task = self._close_task\n        if task is None:\n            task = asyncio.create_task(self._close_owned())\n            # Retain before the first await; concurrent close joins this SAME task.\n            self._close_task = task\n        if asyncio.current_task() is task:\n            raise RuntimeRefusedError(\"INSTALLATION_OWNER_SELF_CLOSE_REFUSED\")\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        314,
+        323
+      ],
+      "new_lines": [
+        453,
+        459
+      ],
+      "old_utf8": "        if tasks:\n            joined = asyncio.gather(*tasks, return_exceptions=True)\n            while not joined.done():\n                try:\n                    await asyncio.shield(joined)\n                except asyncio.CancelledError:\n                    cancelled = True\n            joined.result()\n        self._task = self._operation = None\n",
+      "new_utf8": "        while not task.done():\n            try:\n                await asyncio.shield(task)\n            except asyncio.CancelledError:\n                cancelled = True\n        task.result()\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        399,
+        403
+      ],
+      "new_lines": [
+        535,
+        536
+      ],
+      "old_utf8": "        owner = _InstallationOwner(self.runtime, self.server, self._log)\n        self.runtime._bind_installation(owner)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.\n        self.server.bind_installation(owner)\n        self._installation = owner\n",
+      "new_utf8": "        self._installation = _bind_installation_owner(self.runtime, self.server, self._log)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        538,
+        539
+      ],
+      "new_lines": [
+        671,
+        678
+      ],
+      "old_utf8": "        finally:\n",
+      "new_utf8": "        except BaseException as primary:\n            try:\n                await self._close_components()\n            except BaseException as secondary:\n                raise primary from secondary\n            raise\n        else:\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        588,
+        588
+      ],
+      "new_lines": [
+        727,
+        749
+      ],
+      "old_utf8": "",
+      "new_utf8": "def _bind_installation_owner(\n    runtime: BrainRuntime,\n    server: BrainServer,\n    log: BrainLog,\n) -> _InstallationOwner:\n    # Reject a changed declaring constructor before any replacement body executes.\n    for defining, name, source, code in _INSTALLATION_DEFINITIONS:\n        if getattr_static(defining, name, None) is not source or source.__code__ is not code:\n            raise InstallationHeldError\n    for namespace, name, source, operation_code in _INSTALLATION_FUNCTIONS:\n        if (\n            namespace.get(name) is not source\n            or getattr(source, \"__code__\", None) is not operation_code\n        ):\n            raise InstallationHeldError\n    owner = _InstallationOwner(runtime, server, log)\n    runtime._bind_installation(owner)  # noqa: SLF001 -- Original privileged composition before tasks or sessions.\n    server.bind_installation(owner)\n    NativeHistory(runtime, server, owner)\n    return owner\n\n\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        593,
+        593
+      ],
+      "new_lines": [
+        754,
+        755
+      ],
+      "old_utf8": "",
+      "new_utf8": "    history: NativeHistory,\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        594,
+        595
+      ],
+      "new_lines": [
+        756,
+        757
+      ],
+      "old_utf8": "    owner = CurrentStatusOwner(server.runtime, files, contexts, listener.producer)\n",
+      "new_utf8": "    owner = CurrentStatusOwner(server.runtime, files, contexts, listener.producer, history)\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        657,
+        658
+      ],
+      "new_lines": [
+        819,
+        828
+      ],
+      "old_utf8": "        current_status = _bind_current_status(server, settings_file, contexts, status_listener)\n",
+      "new_utf8": "        installation = _bind_installation_owner(runtime, server, log)\n        history = installation._history_owner()  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        current_status = _bind_current_status(\n            server,\n            settings_file,\n            contexts,\n            status_listener,\n            history,\n        )\n"
+    },
+    {
+      "tag": "replace",
+      "old_lines": [
+        671,
+        672
+      ],
+      "new_lines": [
+        841,
+        842
+      ],
+      "old_utf8": "        service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader owner.\n",
+      "new_utf8": "        service._installation = installation  # noqa: SLF001 -- Same early factory-bound original owner, never reconstruction/adoption.\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        682,
+        682
+      ],
+      "new_lines": [
+        852,
+        853
+      ],
+      "old_utf8": "",
+      "new_utf8": "        installation.initialize()\n"
+    },
+    {
+      "tag": "insert",
+      "old_lines": [
+        697,
+        697
+      ],
+      "new_lines": [
+        868,
+        939
+      ],
+      "old_utf8": "",
+      "new_utf8": "\n\n# Declaring operations retained at module initialization, never bind-time code adoption.\n_INSTALLATION_DEFINITIONS = tuple(\n    (owner, name, source, source.__code__)\n    for owner, names in (\n        (\n            _InstallationOwner,\n            (\n                \"__init__\",\n                \"_sample\",\n                \"check\",\n                \"before_attach\",\n                \"refresh\",\n                \"_refresh_owned\",\n                \"_provider_idle\",\n                \"_history_owner\",\n                \"_accept_targets\",\n                \"initialize\",\n                \"_retire_closed_active\",\n                \"_record_retired_targets\",\n                \"_join_owned_tasks\",\n                \"_close_owned\",\n                \"start\",\n                \"_run\",\n                \"begin_close\",\n                \"close\",\n            ),\n        ),\n        (\n            BrainServer,\n            (\"installation_retired\", \"installation_quiescent\", \"retire_installation_sessions\"),\n        ),\n        (\n            BrainRuntime,\n            (\n                \"_installation_owned\",\n                \"_installation_hold\",\n                \"_installation_stage\",\n                \"_installation_resume\",\n                \"_installation_quiescent\",\n                \"_installation_commit\",\n                \"_installation_sessions\",\n                \"check_context_retirement\",\n            ),\n        ),\n        (AccountOperationOwner, (\"check_provider_idle\",)),\n        (NativeHistory, (\"__init__\", \"check_binding\")),\n    )\n    for name in names\n    if type(source := getattr_static(owner, name)) is FunctionType\n)\n\n\n_INSTALLATION_OPERATION_CLASS = AccountOperationOwner\n\n_INSTALLATION_FUNCTIONS = tuple(\n    (globals(), name, source, getattr(source, \"__code__\", None))\n    for name in (\n        \"installed_snapshot\",\n        \"_InstallationOwner\",\n        \"NativeHistory\",\n        \"BrainRuntime\",\n        \"BrainServer\",\n        \"AccountOperationOwner\",\n        \"_INSTALLATION_OPERATION_CLASS\",\n        \"SPECS\",\n        \"_bind_installation_owner\",\n    )\n    for source in (globals()[name],)\n)\n"
+    }
+  ],
+  "inverse_exact": true
+}

@@ -1,0 +1,1175 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_retains_exact_exchange_window_and_decimals tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_requires_every_field tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_refuses_malformed_field tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_refuses_non_single_native_object tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_bad_answer_stays_charged tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_local_symbol_refusal_sends_nothing tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_original_cooldown_is_shared_and_never_retried tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_alias_donor_is_not_called_after_http tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_clock_donor_is_not_called_after_original_parser tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_observation_validator_code_donor_is_not_called tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_supplied_missing_or_late_receipt_is_not_late_stamped tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_page_acceptance_samples_after_original_parser tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_original_interruption_identity_is_preserved tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_property_clock_keeps_same_epoch_and_reads_getter_once tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_property_clock_callback_code_donor_is_not_called tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_issued_read_and_nested_payload_field_changes_refuse_before_quote_consumer tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_read_definition_is_checked_before_weak_lookup_or_payload_getter tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_supplier_clock_donation_after_http_await_refuses_before_callback tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_completed_measurement_weak_witness_does_not_keep_discarded_read_alive tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_issued_origin_callback_change_refuses_before_dispatch tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_original_guard_primitive_cell_is_checked_before_guard_dispatch tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_require_primitive_cell_during_port_await_is_not_called_after_return tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_tracker_proxy_returning_original_data_is_refused_before_getter_or_get tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_admission_keeps_unsupported_symbols_and_segments_at_zero_get tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_property_code_is_checked_before_selected_admission tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch
+.....................................................F......F..F.F...... [ 85%]
+.FFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+___ test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored ____
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x78804dd03710>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x788047d634d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7880476c5850>
+
+    def test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
+                reading = reads.statistics[original.intent.instrument_key]
+                _healthy(reads, reading)
+                with pytest.raises(MarketRestError):
+                    reads.statistics_source._validate_quote_statistics_24h_read(copy(reading))
+                rig = make_hub()
+                foreign = MarketHub(
+                    replace(rig.parts, stats=reads.statistics_source._risk_client), rig.config
+                )
+                with pytest.raises(MarketRestError, match="actual same-Hub"):
+                    foreign._validate_quote_statistics_24h_read(reading)
+                calls = 0
+    
+                class Unissued:
+                    def __hash__(self) -> int:
+                        nonlocal calls
+                        calls += 1
+                        raise AssertionError("unissued receiver hash must not execute")
+    
+                with pytest.raises(MarketRestError):
+                    vars(MarketHub)["_validate_quote_statistics_24h_read"](Unissued(), reading)
+                assert calls == 0
+                _healthy(reads, reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:114: in scenario
+    rig = make_hub()
+          ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7880485b0590>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable _
+
+    def test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable() -> None:
+>       rig = make_hub()
+              ^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x78804dadc7d0>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[tuple-operation] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x788044373a20>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x788047877050>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x788047919c50>
+field = 'operation', replacement = 'tuple'
+
+    @pytest.mark.parametrize("field", ["operation", "monotonic"])
+    @pytest.mark.parametrize("replacement", ["tuple", "native_method"])
+    def test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, field: str, replacement: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
+                reading = reads.statistics[original.intent.instrument_key]
+                origin = object.__getattribute__(reads.hub, "__dict__")["_statistics_origin"]
+                carrier = origin.suppliers
+                assert type(carrier) is MethodType
+                assert carrier.__func__ is hub_module._quote_statistics_object_current
+                snapshots = carrier.__self__
+                assert type(snapshots) is tuple
+                with pytest.raises(AttributeError):
+                    object.__setattr__(carrier, "__self__", ())
+                with pytest.raises(AttributeError):
+                    object.__setattr__(carrier, "__func__", _supplier_code_donor)
+                assert carrier.__self__ is snapshots
+                require_function = vars(hub_module)["_require_quote_statistics_origin"]
+                assert type(require_function) is FunctionType
+                registry = _actual_cell(require_function, "records").cell_contents
+                witness = registry[reads.hub]
+                assert all(type(value) is ReferenceType for value in witness)
+                assert witness[-1]() is carrier
+                selected = object.__getattribute__(origin, field)
+                operation = selected.__func__ if type(selected) is MethodType else selected
+                assert type(operation) is FunctionType
+                assert operation.__closure__ is None
+                before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
+                replacement_value = () if replacement == "tuple" else MethodType(carrier.__func__, ())
+                try:
+                    object.__setattr__(origin, "suppliers", replacement_value)
+                    with monkeypatch.context() as change:
+                        change.setattr(operation, "__code__", _supplier_code_donor.__code__)
+                        with _code_entries(_supplier_code_donor.__code__) as hits:
+                            with pytest.raises(MarketRestError):
+                                await reads.hub.quote_statistics_24h_snapshot(reading.symbol)
+                            assert hits == []
+                finally:
+                    object.__setattr__(origin, "suppliers", carrier)
+                assert len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr")) == before
+                assert origin.suppliers is carrier
+                _healthy(reads, reading)
+                assert not original.active.case.owner._works
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
+            reading = reads.statistics[original.intent.instrument_key]
+            origin = object.__getattribute__(reads.hub, "__dict__")["_statistics_origin"]
+            carrier = origin.suppliers
+            assert type(carrier) is MethodType
+            assert carrier.__func__ is hub_module._quote_statistics_object_current
+            snapshots = carrier.__self__
+            assert type(snapshots) is tuple
+            with pytest.raises(AttributeError):
+                object.__setattr__(carrier, "__self__", ())
+            with pytest.raises(AttributeError):
+                object.__setattr__(carrier, "__func__", _supplier_code_donor)
+            assert carrier.__self__ is snapshots
+            require_function = vars(hub_module)["_require_quote_statistics_origin"]
+            assert type(require_function) is FunctionType
+            registry = _actual_cell(require_function, "records").cell_contents
+            witness = registry[reads.hub]
+            assert all(type(value) is ReferenceType for value in witness)
+            assert witness[-1]() is carrier
+            selected = object.__getattribute__(origin, field)
+            operation = selected.__func__ if type(selected) is MethodType else selected
+            assert type(operation) is FunctionType
+            assert operation.__closure__ is None
+            before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
+            replacement_value = () if replacement == "tuple" else MethodType(carrier.__func__, ())
+            try:
+                object.__setattr__(origin, "suppliers", replacement_value)
+                with monkeypatch.context() as change:
+>                   change.setattr(operation, "__code__", _supplier_code_donor.__code__)
+E                   DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:399: DeprecationWarning
+_ test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-operation] _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7880479a2df0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x788047c22b70>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78802cec3930>
+field = 'operation', replacement = 'native_method'
+
+    @pytest.mark.parametrize("field", ["operation", "monotonic"])
+    @pytest.mark.parametrize("replacement", ["tuple", "native_method"])
+    def test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, field: str, replacement: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
+                reading = reads.statistics[original.intent.instrument_key]
+                origin = object.__getattribute__(reads.hub, "__dict__")["_statistics_origin"]
+                carrier = origin.suppliers
+                assert type(carrier) is MethodType
+                assert carrier.__func__ is hub_module._quote_statistics_object_current
+                snapshots = carrier.__self__
+                assert type(snapshots) is tuple
+                with pytest.raises(AttributeError):
+                    object.__setattr__(carrier, "__self__", ())
+                with pytest.raises(AttributeError):
+                    object.__setattr__(carrier, "__func__", _supplier_code_donor)
+                assert carrier.__self__ is snapshots
+                require_function = vars(hub_module)["_require_quote_statistics_origin"]
+                assert type(require_function) is FunctionType
+                registry = _actual_cell(require_function, "records").cell_contents
+                witness = registry[reads.hub]
+                assert all(type(value) is ReferenceType for value in witness)
+                assert witness[-1]() is carrier
+                selected = object.__getattribute__(origin, field)
+                operation = selected.__func__ if type(selected) is MethodType else selected
+                assert type(operation) is FunctionType
+                assert operation.__closure__ is None
+                before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
+                replacement_value = () if replacement == "tuple" else MethodType(carrier.__func__, ())
+                try:
+                    object.__setattr__(origin, "suppliers", replacement_value)
+                    with monkeypatch.context() as change:
+                        change.setattr(operation, "__code__", _supplier_code_donor.__code__)
+                        with _code_entries(_supplier_code_donor.__code__) as hits:
+                            with pytest.raises(MarketRestError):
+                                await reads.hub.quote_statistics_24h_snapshot(reading.symbol)
+                            assert hits == []
+                finally:
+                    object.__setattr__(origin, "suppliers", carrier)
+                assert len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr")) == before
+                assert origin.suppliers is carrier
+                _healthy(reads, reading)
+                assert not original.active.case.owner._works
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
+            reading = reads.statistics[original.intent.instrument_key]
+            origin = object.__getattribute__(reads.hub, "__dict__")["_statistics_origin"]
+            carrier = origin.suppliers
+            assert type(carrier) is MethodType
+            assert carrier.__func__ is hub_module._quote_statistics_object_current
+            snapshots = carrier.__self__
+            assert type(snapshots) is tuple
+            with pytest.raises(AttributeError):
+                object.__setattr__(carrier, "__self__", ())
+            with pytest.raises(AttributeError):
+                object.__setattr__(carrier, "__func__", _supplier_code_donor)
+            assert carrier.__self__ is snapshots
+            require_function = vars(hub_module)["_require_quote_statistics_origin"]
+            assert type(require_function) is FunctionType
+            registry = _actual_cell(require_function, "records").cell_contents
+            witness = registry[reads.hub]
+            assert all(type(value) is ReferenceType for value in witness)
+            assert witness[-1]() is carrier
+            selected = object.__getattribute__(origin, field)
+            operation = selected.__func__ if type(selected) is MethodType else selected
+            assert type(operation) is FunctionType
+            assert operation.__closure__ is None
+            before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
+            replacement_value = () if replacement == "tuple" else MethodType(carrier.__func__, ())
+            try:
+                object.__setattr__(origin, "suppliers", replacement_value)
+                with monkeypatch.context() as change:
+>                   change.setattr(operation, "__code__", _supplier_code_donor.__code__)
+E                   DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:399: DeprecationWarning
+_ test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[slots] _
+
+mode = 'slots'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http(
+        mode: str,
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, clock):
+                at_return: list[int] = []
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with _at_actual_return(
+                    operation, client, lambda: at_return.append(clock.getter_calls)
+                ) as seen:
+                    reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                assert seen == [True]
+                assert at_return == [clock.getter_calls]
+                assert clock.callback_calls > 0
+                hub._validate_quote_statistics_24h_read(reading)
+                assert (
+                    reading.observation.body_available_mono_ns
+                    <= reading.observation.page_accepted_mono_ns
+                    <= reading.completed_mono_ns
+                )
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:726: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:708: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x788047699950>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_method] _
+
+mode = 'property_method'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http(
+        mode: str,
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, clock):
+                at_return: list[int] = []
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with _at_actual_return(
+                    operation, client, lambda: at_return.append(clock.getter_calls)
+                ) as seen:
+                    reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                assert seen == [True]
+                assert at_return == [clock.getter_calls]
+                assert clock.callback_calls > 0
+                hub._validate_quote_statistics_24h_read(reading)
+                assert (
+                    reading.observation.body_available_mono_ns
+                    <= reading.observation.page_accepted_mono_ns
+                    <= reading.completed_mono_ns
+                )
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:726: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:708: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7880487076f0>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_function] _
+
+mode = 'property_function'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http(
+        mode: str,
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, clock):
+                at_return: list[int] = []
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with _at_actual_return(
+                    operation, client, lambda: at_return.append(clock.getter_calls)
+                ) as seen:
+                    reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                assert seen == [True]
+                assert at_return == [clock.getter_calls]
+                assert clock.callback_calls > 0
+                hub._validate_quote_statistics_24h_read(reading)
+                assert (
+                    reading.observation.body_available_mono_ns
+                    <= reading.observation.page_accepted_mono_ns
+                    <= reading.completed_mono_ns
+                )
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:726: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:708: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7880481c9810>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_functor_method] _
+
+mode = 'property_functor_method'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http(
+        mode: str,
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, clock):
+                at_return: list[int] = []
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with _at_actual_return(
+                    operation, client, lambda: at_return.append(clock.getter_calls)
+                ) as seen:
+                    reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                assert seen == [True]
+                assert at_return == [clock.getter_calls]
+                assert clock.callback_calls > 0
+                hub._validate_quote_statistics_24h_read(reading)
+                assert (
+                    reading.observation.body_available_mono_ns
+                    <= reading.observation.page_accepted_mono_ns
+                    <= reading.completed_mono_ns
+                )
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:726: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:708: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7880478cf0b0>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[slots] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78804791a040>
+mode = 'slots'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use(
+        monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, _clock):
+                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                origin = object.__getattribute__(hub, "__dict__")["_statistics_origin"]
+                selected = origin.monotonic
+                callback = selected.__func__ if type(selected) is MethodType else selected
+                if mode == "property_functor_method":
+                    assert type(callback) is _MethodHubClockFunctor
+                    callback = vars(_MethodHubClockFunctor)["__call__"]
+                assert type(callback) is FunctionType
+                donor = (
+                    _one_cell_clock_donor() if callback.__closure__ else _supplier_code_donor.__code__
+                )
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with monkeypatch.context() as change:
+    
+                    def donate() -> None:
+                        change.setattr(callback, "__code__", donor)
+    
+                    with (
+                        _code_entries(donor) as hits,
+                        _at_actual_return(operation, client, donate) as seen,
+                    ):
+                        with pytest.raises(MarketRestError):
+                            await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                        assert seen == [True]
+                        assert hits == []
+                hub._validate_quote_statistics_24h_read(reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:777: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:748: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, _clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x78804781b790>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_method] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78804429a120>
+mode = 'property_method'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use(
+        monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, _clock):
+                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                origin = object.__getattribute__(hub, "__dict__")["_statistics_origin"]
+                selected = origin.monotonic
+                callback = selected.__func__ if type(selected) is MethodType else selected
+                if mode == "property_functor_method":
+                    assert type(callback) is _MethodHubClockFunctor
+                    callback = vars(_MethodHubClockFunctor)["__call__"]
+                assert type(callback) is FunctionType
+                donor = (
+                    _one_cell_clock_donor() if callback.__closure__ else _supplier_code_donor.__code__
+                )
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with monkeypatch.context() as change:
+    
+                    def donate() -> None:
+                        change.setattr(callback, "__code__", donor)
+    
+                    with (
+                        _code_entries(donor) as hits,
+                        _at_actual_return(operation, client, donate) as seen,
+                    ):
+                        with pytest.raises(MarketRestError):
+                            await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                        assert seen == [True]
+                        assert hits == []
+                hub._validate_quote_statistics_24h_read(reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:777: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:748: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, _clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x78804b455ae0>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_function] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78804dad4980>
+mode = 'property_function'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use(
+        monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, _clock):
+                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                origin = object.__getattribute__(hub, "__dict__")["_statistics_origin"]
+                selected = origin.monotonic
+                callback = selected.__func__ if type(selected) is MethodType else selected
+                if mode == "property_functor_method":
+                    assert type(callback) is _MethodHubClockFunctor
+                    callback = vars(_MethodHubClockFunctor)["__call__"]
+                assert type(callback) is FunctionType
+                donor = (
+                    _one_cell_clock_donor() if callback.__closure__ else _supplier_code_donor.__code__
+                )
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with monkeypatch.context() as change:
+    
+                    def donate() -> None:
+                        change.setattr(callback, "__code__", donor)
+    
+                    with (
+                        _code_entries(donor) as hits,
+                        _at_actual_return(operation, client, donate) as seen,
+                    ):
+                        with pytest.raises(MarketRestError):
+                            await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                        assert seen == [True]
+                        assert hits == []
+                hub._validate_quote_statistics_24h_read(reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:777: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:748: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, _clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x788047a63c50>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_functor_method] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7880442996a0>
+mode = 'property_functor_method'
+
+    @pytest.mark.parametrize(
+        "mode", ["slots", "property_method", "property_function", "property_functor_method"]
+    )
+    def test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use(
+        monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, client, _clock):
+                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                origin = object.__getattribute__(hub, "__dict__")["_statistics_origin"]
+                selected = origin.monotonic
+                callback = selected.__func__ if type(selected) is MethodType else selected
+                if mode == "property_functor_method":
+                    assert type(callback) is _MethodHubClockFunctor
+                    callback = vars(_MethodHubClockFunctor)["__call__"]
+                assert type(callback) is FunctionType
+                donor = (
+                    _one_cell_clock_donor() if callback.__closure__ else _supplier_code_donor.__code__
+                )
+                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
+                assert type(operation) is FunctionType
+                with monkeypatch.context() as change:
+    
+                    def donate() -> None:
+                        change.setattr(callback, "__code__", donor)
+    
+                    with (
+                        _code_entries(donor) as hits,
+                        _at_actual_return(operation, client, donate) as seen,
+                    ):
+                        with pytest.raises(MarketRestError):
+                            await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                        assert seen == [True]
+                        assert hits == []
+                hub._validate_quote_statistics_24h_read(reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:777: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:748: in scenario
+    async with _clock_protocol_hub(mode) as (hub, client, _clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x788047a63d50>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_clock_property_definition_change_is_refused_without_getter_redispatch[property_method] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x788047dc92b0>
+mode = 'property_method'
+
+    @pytest.mark.parametrize(
+        "mode", ["property_method", "property_function", "property_functor_method"]
+    )
+    def test_clock_property_definition_change_is_refused_without_getter_redispatch(
+        monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, _client, clock):
+                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                descriptor = vars(_PropertyHubClock)["monotonic_ns"]
+                assert type(descriptor) is property
+                getter = descriptor.fget
+                assert type(getter) is FunctionType
+                previous = clock.getter_calls
+                with monkeypatch.context() as change:
+                    change.setattr(getter, "__code__", _supplier_code_donor.__code__)
+                    with _code_entries(_supplier_code_donor.__code__) as hits:
+                        with pytest.raises(MarketRestError):
+                            await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                        assert hits == []
+                        assert clock.getter_calls == previous
+                hub._validate_quote_statistics_24h_read(reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:804: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:788: in scenario
+    async with _clock_protocol_hub(mode) as (hub, _client, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7880477c7e50>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_clock_property_definition_change_is_refused_without_getter_redispatch[property_function] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78804dad6820>
+mode = 'property_function'
+
+    @pytest.mark.parametrize(
+        "mode", ["property_method", "property_function", "property_functor_method"]
+    )
+    def test_clock_property_definition_change_is_refused_without_getter_redispatch(
+        monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, _client, clock):
+                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                descriptor = vars(_PropertyHubClock)["monotonic_ns"]
+                assert type(descriptor) is property
+                getter = descriptor.fget
+                assert type(getter) is FunctionType
+                previous = clock.getter_calls
+                with monkeypatch.context() as change:
+                    change.setattr(getter, "__code__", _supplier_code_donor.__code__)
+                    with _code_entries(_supplier_code_donor.__code__) as hits:
+                        with pytest.raises(MarketRestError):
+                            await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                        assert hits == []
+                        assert clock.getter_calls == previous
+                hub._validate_quote_statistics_24h_read(reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:804: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:788: in scenario
+    async with _clock_protocol_hub(mode) as (hub, _client, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x78804dc11350>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_clock_property_definition_change_is_refused_without_getter_redispatch[property_functor_method] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x788044298280>
+mode = 'property_functor_method'
+
+    @pytest.mark.parametrize(
+        "mode", ["property_method", "property_function", "property_functor_method"]
+    )
+    def test_clock_property_definition_change_is_refused_without_getter_redispatch(
+        monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+    
+        async def scenario() -> None:
+            async with _clock_protocol_hub(mode) as (hub, _client, clock):
+                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                descriptor = vars(_PropertyHubClock)["monotonic_ns"]
+                assert type(descriptor) is property
+                getter = descriptor.fget
+                assert type(getter) is FunctionType
+                previous = clock.getter_calls
+                with monkeypatch.context() as change:
+                    change.setattr(getter, "__code__", _supplier_code_donor.__code__)
+                    with _code_entries(_supplier_code_donor.__code__) as hits:
+                        with pytest.raises(MarketRestError):
+                            await hub.quote_statistics_24h_snapshot("BTCUSDT")
+                        assert hits == []
+                        assert clock.getter_calls == previous
+                hub._validate_quote_statistics_24h_read(reading)
+    
+>       asyncio.run(scenario())
+
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:804: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:788: in scenario
+    async with _clock_protocol_hub(mode) as (hub, _client, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/test_hub_quote_statistics_24h.py:685: in _clock_protocol_hub
+    virtual = make_hub()
+              ^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7880476b4650>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+=========================== short test summary info ============================
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[tuple-operation]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-operation]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[slots]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_method]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_function]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_functor_method]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[slots]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_method]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_function]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_functor_method]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_method]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_function]
+FAILED tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_functor_method]
+15 failed, 69 passed in 247.33s (0:04:07)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T03:28:06.219709+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 282516, "steps": {"snapshot": {"exit": 0, "seconds": 26.6, "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}", "files": 2591, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 249.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 15, "passed": 69}, "deselected": 0, "failures": [{"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[tuple-operation]", "kind": "failed", "fingerprint": "3a4047851bc539a263f5fed7eee6d0ed15f60a6bb6ffaebd36f1bb038bdb0fec", "lines": ["E                   DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-operation]", "kind": "failed", "fingerprint": "3a4047851bc539a263f5fed7eee6d0ed15f60a6bb6ffaebd36f1bb038bdb0fec", "lines": ["E                   DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[slots]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_method]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_function]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[property_functor_method]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[slots]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_method]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_function]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[property_functor_method]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_method]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_function]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch[property_functor_method]", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}], "skips": {}, "skip_ids": {}}}}}

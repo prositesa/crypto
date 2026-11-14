@@ -115,15 +115,20 @@ original approval. No whole-HYG/phase pass.
 R15 flat Source declaration ownership is now source-integrated: Storeebbc/
 Nativea15e/lifecycle7373, freezec014eb6d64db. Complete original canonical and
 declare bodies share one private module-only issued list; both original
-operations are jointly pinned by the actual issuer before use. Original Source
+operations are jointly pinned by the actual issuer at its owner-use check. Original Source
 ports FIVE fields, journal FOURtuple and economic FIVE-field row ABI remain;
 raw builders are sealed. No physical debt/weak-GC/financial authority change.
 Ruff/format3 d0b82, full RAW/AST inverse4e710 and Mypy3/full2085 identitydaf40
 passed. The unchanged pure HYG rule removes this one target only (a8e67); all
 other findings in these two files remain exact. Whole HYG is OPEN. Source was
-authored by Root: independent integrated batch review is explicitly OPEN, with
-no self-review credit. Current composed pre-gate then new4+affected old1 cold
-cases remain NEXT; no runtime/phase acceptance yet. Original format-only RED2
+authored by Root and independently reviewed as one whole three-file batch by
+postcommit_controls: d494ad9a CLOSED0_SOURCE. Current bb201 default pre-gate
+passed0/207 (884aa8f0), all2589 metadata/2588 publicRAW exact. New4+affected
+old1 cold cases passed5/CLEAN21.1s, Root4b12a592, original receipt/log/cleanup
+label held. This qualifies only the bounded declaration DATA component. The
+original PFS EOF still directly invokes its retained declaration; these controls
+do not prove donation refusal before the first PFS import or grant finance.
+Whole HYG/native/full-phase acceptance remain OPEN. Original format-only RED2
 and nonunique-proof-selector preparation failure are preserved.
 
 Causal preflight6b5f identifies two original fixture composition defects: a fixed
@@ -431,3 +436,11 @@ No example above is an executed result or a Phase5 exit pass.
   version-output line. Native6PASSa852 and its original report are unchanged.
 - R7 hold was based on the earlier imprecise shared-call location. Actual AST trace
   b38e proves its independent own-fresh path; first6 runtime is reported only above.
+
+Current VEN20 source freeze102f remains cache-only: Ruff13+7 passed, but its
+first private-clone type check failed74/13files with input identity held. Typed
+repairs are in progress; no source/runtime acceptance. A reported outside-scope
+MemoryStore pair passed when checking the unchanged actual file directly
+(Rootedb0f96a, full2093 input identity); no MemoryStore change was made and
+no product regression cause is inferred. Future type checks use actualW plus
+shadow20, no incremental cache and complete actual input qualification.

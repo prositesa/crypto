@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-assets-actual14-runtime",
+ "label": "DIAG-P6-ASSETS-FAILED14-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-ASSETS-FAILED14-A",
+  "--",
+  "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open",
+  "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor",
+  "tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt",
+  "tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors",
+  "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias",
+  "tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire",
+  "tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors"
+ ],
+ "before": {
+  "utc": "2026-11-14T13:08:25Z",
+  "head": "6f1409d02e6fb758d5e9d2e5f5fe52b05b980399",
+  "tree": "0ab7da36375aa664685ec9fbd1c1034f0017c3f3",
+  "status_porcelain": [],
+  "tracked_files": 2551,
+  "tracked_index_sha256": "e469274d12d62a797382f12041978a27f90a33be0698871846a20563cdcc970c"
+ },
+ "after": {
+  "utc": "2026-11-14T13:09:12Z",
+  "head": "6f1409d02e6fb758d5e9d2e5f5fe52b05b980399",
+  "tree": "0ab7da36375aa664685ec9fbd1c1034f0017c3f3",
+  "status_porcelain": [],
+  "tracked_files": 2551,
+  "tracked_index_sha256": "e469274d12d62a797382f12041978a27f90a33be0698871846a20563cdcc970c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-ASSETS-FAILED14-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

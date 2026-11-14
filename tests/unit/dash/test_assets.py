@@ -13,13 +13,16 @@ import errno
 import hashlib
 import importlib.metadata
 import io
+import json
 import os
+import select
 import shutil
+import signal
 import subprocess
 import sys
 import tomllib
 import zipfile
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import CodeType
@@ -32,7 +35,7 @@ from trader_dash import assets
 from trader_domain.portal_security import ResponseKind
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from types import FrameType
 
     from _typeshed import TraceFunction
@@ -60,6 +63,8 @@ _MEDIA = {
 }
 _FONT_SHA = "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669"
 _BUILD_TIMEOUT_S = 120
+_RUNNER_REAP_TIMEOUT_S = 5.0
+_RUNNER_CONTROL_TIMEOUT_S = 5.0
 
 
 def _package_root() -> Path:
@@ -506,6 +511,7 @@ def test_original_constructor_rejects_changed_helper_before_foreign_code_or_io(
             errors.append(_attempt_check(owner, value))
     finally:
         sys.setprofile(previous)
+
     after_failure = _fd_state()
     healthy = assets.PortalAssets().select("/")
     owner.check(value)
@@ -542,7 +548,7 @@ def test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes
         "requires": ["setuptools==84.0.0"],
         "build-backend": "setuptools.build_meta",
     }
-    completed = subprocess.run(
+    completed = _asset_command(
         [
             sys.executable,
             "-I",
@@ -558,9 +564,7 @@ def test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes
             str(scratch),
         ],
         cwd=tmp_path,
-        check=True,
-        capture_output=True,
-        timeout=_BUILD_TIMEOUT_S,
+        logs=tmp_path / "wheel-build-run",
     )
     assert completed.returncode == 0
     built = tuple(wheels.glob("*.whl"))
@@ -606,12 +610,10 @@ for spec in _SPECS:
     assert entry.body == expected
 print(len(_SPECS))
 """
-    imported = subprocess.run(
+    imported = _asset_command(
         [sys.executable, "-I", "-c", script, str(installed)],
         cwd=tmp_path,
-        check=True,
-        capture_output=True,
-        timeout=_BUILD_TIMEOUT_S,
+        logs=tmp_path / "wheel-import-run",
     )
     assert imported.stdout == b"6\n"
 
@@ -1114,3 +1116,194 @@ def _boundary_observer(
         yield reached
     finally:
         sys.setprofile(previous)
+
+
+def _asset_command(
+    command: list[str],
+    *,
+    cwd: Path,
+    logs: Path,
+    timeout_s: float = _BUILD_TIMEOUT_S,
+) -> subprocess.CompletedProcess[bytes]:
+    """Own one Linux session; kill before reaping, never wait for captured pipes."""
+    stdout_path, stderr_path = logs.with_suffix(".stdout.bin"), logs.with_suffix(".stderr.bin")
+    stack = ExitStack()
+    cleanup_errors: list[BaseException] = []
+    primary: BaseException | None = None
+    output, diagnostic = b"", b""
+    code: int | None = None
+
+    def clean(action: Callable[[], object]) -> None:
+        try:
+            action()
+        except BaseException as error:  # noqa: BLE001 -- Attempt every independent native/file cleanup and retain the first failure.
+            cleanup_errors.append(error)
+
+    def terminal(child: subprocess.Popen[bytes], pidfd: int) -> int:
+        if not select.select([pidfd], [], [], timeout_s)[0]:
+            raise subprocess.TimeoutExpired(command, timeout_s)
+        status = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
+        assert status is not None
+        observed = status.si_status if status.si_code == os.CLD_EXITED else -status.si_status
+        if observed:
+            raise subprocess.CalledProcessError(observed, command)
+        return observed
+
+    try:
+        stdout = stdout_path.open("wb")
+        stack.callback(clean, stdout.close)
+        stderr = stderr_path.open("wb")
+        stack.callback(clean, stderr.close)
+        child = subprocess.Popen(
+            command, cwd=cwd, stdout=stdout, stderr=stderr, start_new_session=True
+        )
+        stack.callback(clean, lambda: child.wait(timeout=_RUNNER_REAP_TIMEOUT_S))
+        stack.callback(clean, lambda: os.killpg(child.pid, signal.SIGKILL))
+        pidfd = os.pidfd_open(child.pid, 0)
+        stack.callback(clean, lambda: os.close(pidfd))
+        code = terminal(child, pidfd)
+    except BaseException as error:  # noqa: BLE001 -- Preserve the exact subject error through all independent original cleanup.
+        primary = error
+    finally:
+        stack.close()
+    try:
+        output, diagnostic = stdout_path.read_bytes(), stderr_path.read_bytes()
+    except BaseException as error:  # noqa: BLE001 -- Output capture is secondary to an already observed process failure.
+        cleanup_errors.append(error)
+    if isinstance(primary, (subprocess.CalledProcessError, subprocess.TimeoutExpired)):
+        primary.output, primary.stderr = output, diagnostic
+    if primary is not None:
+        if cleanup_errors:
+            raise primary from cleanup_errors[0]
+        raise primary
+    if cleanup_errors:
+        raise cleanup_errors[0]
+    assert code is not None
+    return subprocess.CompletedProcess(command, code, output, diagnostic)
+
+
+@pytest.mark.parametrize("mode", ["exit", "failed", "timeout"])
+def test_file_backed_runner_reaps_its_session_leader_and_stops_inherited_output_holder(
+    tmp_path: Path, mode: str
+) -> None:
+    script = """import json, os, pathlib, signal, subprocess, sys
+child = subprocess.Popen([sys.executable, "-I", "-c", "import signal; signal.pause()"])
+stat = pathlib.Path("/proc", str(child.pid), "stat").read_text(encoding="ascii")
+birth = int(stat.rsplit(")", 1)[1].split()[19])
+print(json.dumps({"pid":os.getpid(), "pgid":os.getpgid(0), "sid":os.getsid(0),
+                  "child":child.pid, "birth":birth}), flush=True)
+if sys.argv[1] == "timeout":
+    signal.pause()
+sys.exit(7 if sys.argv[1] == "failed" else 0)
+"""
+    command = [sys.executable, "-I", "-c", script, mode]
+    done: subprocess.CompletedProcess[bytes] | None = None
+    try:
+        done = _asset_command(
+            command,
+            cwd=tmp_path,
+            logs=tmp_path / "runner-control",
+            timeout_s=_RUNNER_CONTROL_TIMEOUT_S,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        outcome: subprocess.CalledProcessError | subprocess.TimeoutExpired | None = error
+        raw = error.stdout
+    else:
+        outcome, raw = None, done.stdout
+    assert type(raw) is bytes
+    observed = json.loads(raw)
+    terminal = True
+    try:
+        descriptor = os.pidfd_open(observed["child"], 0)
+    except ProcessLookupError:
+        pass
+    else:
+        try:
+            try:
+                stat = Path("/proc", str(observed["child"]), "stat").read_text(encoding="ascii")
+            except FileNotFoundError:
+                pass
+            else:
+                current_birth = int(stat.rsplit(")", 1)[1].split()[19])
+                if current_birth == observed["birth"]:
+                    terminal = bool(select.select([descriptor], [], [], 0)[0])
+                    if not terminal:
+                        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+                        assert select.select([descriptor], [], [], _RUNNER_REAP_TIMEOUT_S)[0]
+        finally:
+            os.close(descriptor)
+    assert observed["pid"] == observed["pgid"] == observed["sid"]
+    assert terminal
+    with pytest.raises(ChildProcessError):
+        os.waitpid(observed["pid"], os.WNOHANG)
+    if mode == "exit":
+        assert outcome is None
+        assert done is not None
+        assert done.returncode == 0
+    elif mode == "failed":
+        assert type(outcome) is subprocess.CalledProcessError
+        assert outcome.returncode == 7
+    else:
+        assert type(outcome) is subprocess.TimeoutExpired
+        assert outcome.timeout == _RUNNER_CONTROL_TIMEOUT_S
+
+
+def test_file_backed_runner_keeps_actual_command_failure_through_independent_cleanup_error(
+    tmp_path: Path,
+) -> None:
+    command = [
+        sys.executable,
+        "-I",
+        "-c",
+        (
+            "import sys; print('stdout', flush=True); "
+            "print('stderr', file=sys.stderr, flush=True); sys.exit(7)"
+        ),
+    ]
+    native_close = os.close
+    close_code = next(
+        item
+        for item in _asset_command.__code__.co_consts
+        if isinstance(item, CodeType)
+        and item.co_name == "<lambda>"
+        and item.co_freevars == ("pidfd",)
+    )
+    secondary = OSError("synthetic owned pidfd-close DATA")
+    owned: dict[int, tuple[int, int, int]] = {}
+    before = _fd_state()
+    previous = sys.getprofile()
+
+    def observe(frame: FrameType, event: str, argument: object) -> None:
+        if (
+            event == "c_call"
+            and argument is native_close
+            and frame.f_code is close_code
+            and "pidfd" in frame.f_locals
+        ):
+            descriptor = frame.f_locals["pidfd"]
+            info = os.fstat(descriptor)
+            owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+            raise secondary
+
+    sys.setprofile(observe)
+    try:
+        try:
+            _asset_command(command, cwd=tmp_path, logs=tmp_path / "failed-command")
+        except subprocess.CalledProcessError as error:
+            outcome: subprocess.CalledProcessError | None = error
+        else:
+            outcome = None
+    finally:
+        sys.setprofile(previous)
+        after_failure = _fd_state()
+        _repair_cleanup_extras(before, owned)
+    after_restore = _fd_state()
+    assert type(outcome) is subprocess.CalledProcessError
+    assert outcome.returncode == 7
+    assert outcome.cmd is command
+    assert outcome.__cause__ is secondary
+    assert outcome.stdout == b"stdout\n"
+    assert outcome.stderr == b"stderr\n"
+    assert len(owned) == 1
+    assert set(after_failure) - set(before) == set(owned)
+    assert before == after_restore

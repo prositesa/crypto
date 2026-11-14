@@ -20,7 +20,7 @@ from fractions import Fraction
 from hashlib import sha256
 from threading import Lock
 from types import AsyncGeneratorType, FunctionType, MethodType, ModuleType, TracebackType
-from typing import TYPE_CHECKING, Any, Literal, cast, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast, overload
 
 from pydantic import TypeAdapter
 
@@ -66,7 +66,8 @@ from trader.execution.dispatch import (
 )
 from trader.execution.tools import query_order as _query_order
 from trader.recon.recovery import _NATIVE_PAPER_RESTORE_ORIGINALS
-from trader.risk.inputs import RepositoryClock
+from trader.risk import native_paper as native_quote_owner
+from trader.risk.inputs import MarketQuote, RepositoryClock
 from trader.risk.memory_store import DecisionReceipt, InvalidCommit, PreparedStateEvents
 from trader.risk.native_paper import (
     _JOURNAL_ISSUER_CHECK,
@@ -163,6 +164,13 @@ from trader_domain.paper_ports import (
     encode_transition,
 )
 from trader_domain.risk_book import RiskScope, _down
+from trader_domain.risk_inputs import (
+    LiquiditySource,
+    MarkSample,
+    SymbolQuality,
+    TopSample,
+    VolumeSample,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import decode_decision_context
@@ -214,6 +222,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_plans import _Owners
     from trader.sys.service.paper_protection_source import _ProtectionPlanOwners, _ProtectionStage
     from trader.sys.service.retained_job import RetainedJob
+    from trader_domain.market_models import HubQuoteStatistics24hRead
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
 
@@ -839,6 +848,8 @@ class _InitialStateCut:
 class NativePaperFinancialSource:
     """One actual Core/public-source lifetime, with actual retained bootstrap work."""
 
+    _native_quote_consumer_carrier: ClassVar[MethodType]
+
     def __init__(
         self,
         settings: Settings,
@@ -1026,6 +1037,35 @@ class NativePaperFinancialSource:
         """Fence defining holders before registry/field access, never grant an operation."""
         _economic_originals()
         _CHECK_SOURCE(self, allow_closed=True)
+
+    def require_native_quote_consumer(
+        self, repository: NativePaperRiskRepository, owner: object, name: str
+    ) -> FunctionType:
+        """Original public DATA callbacks only after the issued Source/world join."""
+        _economic_originals()
+        _CHECK_SOURCE(self)
+        carrier = self.__class__._native_quote_consumer_carrier
+        # The existing Source Surface roots this exact readonly MethodType
+        # pointer before payload reads. It is metadata, never a caller receipt.
+        function = carrier.__func__
+        expected = carrier.__self__[0]
+        if (
+            function is not expected[0]
+            or function.__code__ is not expected[1]
+            or function.__globals__ is not expected[2]
+            or function.__closure__ is not expected[3]
+            or True
+            in ().__class__(
+                cell.cell_contents is not values.__next__()
+                for values in (expected[4].__iter__(),)
+                for cell in function.__closure__ or ()
+            )
+            or function.__defaults__ is not expected[5]
+            or function.__kwdefaults__ is not expected[6]
+        ):
+            raise carrier.__self__[1]("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+        selected: FunctionType = carrier(self, repository, owner, name)
+        return selected
 
     def check_economic_store(self, paper: PaperRepository) -> None:
         """Authenticate the actual once-open Store even during retained FULL cleanup."""
@@ -7099,6 +7139,442 @@ def _primary_query_terminal_state(
 ) -> Literal["READY", "HELD"]:
     """Pure terminal DATA; Source supplies the actual original final census."""
     return "READY" if fresh and verified and not remaining and not unknown_working else "HELD"
+
+
+def _native_quote_actual_adapter(
+    gateway: FunctionType, kind: type[object], source_context: FunctionType
+) -> FunctionType:
+    raw_type, raw_vars = type, vars
+    function_kind = FunctionType
+    error = NativePaperFinancialUnavailableError
+    source_slot, hub_slot = (raw_vars(kind)[name] for name in ("_source", "_hub"))
+
+    def actual(
+        repository: NativePaperRiskRepository, owner: object, name: str
+    ) -> tuple[object, ...]:
+        # Authentic issued Source + earlier Native kind BEFORE any owner fields.
+        gateway(repository, owner, name)
+        if raw_type(owner) is not kind:
+            raise error("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+        source, hub = source_slot.__get__(owner, kind), hub_slot.__get__(owner, kind)
+        native = source_context(source)
+        if native is None or native.repository_owner is not repository:
+            raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
+        callbacks = raw_vars(raw_type(source))
+        read, validate = (
+            callbacks["quote_statistics_24h_snapshot"],
+            callbacks["_validate_quote_statistics_24h_read"],
+        )
+        if raw_type(read) is not function_kind or raw_type(validate) is not function_kind:
+            raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
+        return source, hub, read, validate
+
+    return actual
+
+
+def _native_quote_refresh_adapter(
+    actual: FunctionType, segment_supplier: FunctionType
+) -> FunctionType:
+    raw_type, key_kind = type, InstrumentKey
+    native_usdm = ContractVenue.USD_M
+    error = NativePaperFinancialUnavailableError
+
+    async def refresh(
+        repository: NativePaperRiskRepository, owner: object, key: InstrumentKey
+    ) -> HubQuoteStatistics24hRead:
+        source, hub, read, validate = actual(repository, owner, "refresh")
+        if raw_type(key) is not key_kind:
+            raise error("PAPER_QUOTE_ORIGINAL_INSTRUMENT_REQUIRED")
+        require_binance_segment = segment_supplier()
+        require_binance_segment(key.segment)
+        if key.segment is not native_usdm:
+            raise error("PAPER_QUOTE_ORIGINAL_INSTRUMENT_REQUIRED")
+        reading: HubQuoteStatistics24hRead = await read(source, key.symbol)
+        current_source, current_hub, current_read, current_validate = actual(
+            repository, owner, "refresh"
+        )
+        if (
+            current_source is not source
+            or current_hub is not hub
+            or current_read is not read
+            or current_validate is not validate
+        ):
+            raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
+        validate(source, reading)
+        return reading
+
+    return refresh
+
+
+def _native_quote_quote_adapter(
+    actual: FunctionType, kind: type[object], segment_supplier: FunctionType
+) -> FunctionType:
+    """Raw quote currency and price AS REPORTED at exchange closeTime, never trade-event time."""
+    raw_type, raw_vars, raw_get = type, vars, object.__getattribute__
+    key_kind = InstrumentKey
+    native_usdm = ContractVenue.USD_M
+    error = NativePaperFinancialUnavailableError
+    cache_slot, clock_slot = (raw_vars(kind)[name] for name in ("_cache", "_clock"))
+    corrected_kind, quote_kind = RepositoryClock, MarketQuote
+    mark_kind, volume_kind, top_kind = MarkSample, VolumeSample, TopSample
+    quality_of, liquidity_source, factor = SymbolQuality.of, LiquiditySource.MARKET_VIEW, NS_PER_MS
+
+    def receipt_utc(now: int, after: int, received: int | None) -> int | None:
+        if received is None or received < 0 or received > after:
+            return None
+        converted = now - (after - received)
+        return None if converted < 0 else converted
+
+    def quote(
+        repository: NativePaperRiskRepository, owner: object, key: InstrumentKey
+    ) -> MarketQuote | None:
+        source, hub, _read, validate = actual(repository, owner, "quote")
+        if raw_type(key) is not key_kind:
+            return None
+        require_binance_segment = segment_supplier()
+        require_binance_segment(key.segment)
+        reading = (
+            cache_slot.__get__(owner, kind).get(key.symbol) if key.segment is native_usdm else None
+        )
+        if reading is None:
+            return None
+        validate(source, reading)
+        clock = clock_slot.__get__(owner, kind)
+        before = clock.monotonic_ns()
+        now = corrected_kind(repository).now_utc_ns()
+        after = clock.monotonic_ns()
+        statistics = reading.observation.statistics
+        at = statistics.close_ms * factor
+        if (
+            now is None
+            or after < before
+            or reading.completed_mono_ns > before
+            or statistics.symbol != key.symbol
+            or statistics.venue is not key.segment
+            or at > now
+        ):
+            return None
+        # Each actual validator crosses the existing defining Hub/state bridge.
+        validate(source, reading)
+        view_property = raw_vars(raw_type(hub))["view"]
+        view = view_property.fget(hub)
+        validate(source, reading)
+        if raw_get(hub, "__dict__").get("_view") is not view:
+            raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
+        snapshot = raw_vars(raw_type(view))["symbol"](view, key.symbol)
+        validate(source, reading)
+        if raw_get(hub, "__dict__").get("_view") is not view:
+            raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
+        quality = raw_vars(raw_type(view))["verdict"](view, key.symbol)
+        if (
+            snapshot is None
+            or snapshot.record.venue is not key.segment
+            or snapshot.record.symbol != key.symbol
+        ):
+            return None
+        quality_at = receipt_utc(now, after, quality.as_of_mono_ns)
+        if quality_at is None:
+            return None
+        mark_at = receipt_utc(now, after, snapshot.mark_received_mono_ns)
+        top_at = receipt_utc(now, after, snapshot.top_received_mono_ns)
+        mark, top = snapshot.mark, snapshot.top
+        return quote_kind(
+            mark=None
+            if mark is None or mark_at is None
+            else mark_kind(
+                mark_price=mark.mark,
+                index_price=mark.index,
+                funding_rate=mark.funding_rate,
+                next_funding_ms=mark.next_funding_ms,
+                as_of_utc_ns=mark_at,
+            ),
+            last_price=statistics.last_price,
+            last_price_as_of_utc_ns=at,
+            quality=quality_of(quality, venue=key.segment, as_of_utc_ns=quality_at),
+            source=liquidity_source,
+            volume=volume_kind(quote_volume_24h=statistics.quote_volume, as_of_utc_ns=at),
+            top=None
+            if top is None or top_at is None
+            else top_kind(
+                best_bid=top.bid,
+                best_ask=top.ask,
+                as_of_utc_ns=top_at,
+            ),
+            impact=None,
+        )
+
+    return quote
+
+
+def _native_quote_operation(name: str) -> FunctionType:
+    """Read only original Native DATA operations through the existing Source declaration."""
+    _economic_originals()
+    carrier = NativePaperFinancialSource.__dict__["_native_quote_consumer_carrier"]
+    role, token = carrier.__self__[2:4]
+    original = role[0]
+    if (
+        type(original) is not FunctionType
+        or original.__code__ is not role[1]
+        or original.__globals__ is not role[2]
+        or original.__closure__ is not role[3]
+        or original.__defaults__ is not role[5]
+        or original.__kwdefaults__ is not role[6]
+        or len(original.__closure__ or ()) != len(role[4])
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(original.__closure__ or (), role[4], strict=True)
+        )
+        or type(name) is not str
+        or name not in ("_native_market_quotes", "_native_market_quote_operation")
+    ):
+        raise NativePaperFinancialUnavailableError("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+    result: FunctionType = original(token, name)
+    return result
+
+
+def _native_quote_consumer_functions(
+    namespace: dict[str, Any], kind: type[object]
+) -> tuple[FunctionType, ...]:
+    functions = tuple(
+        fn
+        for name, fn in namespace.items()
+        if type(fn) is FunctionType
+        and (
+            name.startswith("_native_quote_")
+            or name in ("_native_market_quotes", "_native_market_quote_operation")
+        )
+    ) + tuple(fn for fn in vars(kind).values() if type(fn) is FunctionType)
+    retained = list(functions)
+    # A finite defining metadata walk, not an owner/loan/issuance registry.
+    for fn in retained:
+        for cell in fn.__closure__ or ():
+            child = cell.cell_contents
+            if type(child) is FunctionType and all(child is not old for old in retained):
+                retained.append(child)
+    return tuple(retained)
+
+
+def _native_quote_consumer_function(candidate: object) -> FunctionType:
+    if type(candidate) is not FunctionType:
+        raise NativePaperFinancialUnavailableError("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+    return candidate
+
+
+def _make_native_quote_consumer_carrier(
+    functions: Callable[
+        [dict[str, Any], type[object]], tuple[FunctionType, ...]
+    ] = _native_quote_consumer_functions,
+    defining: Callable[[object], FunctionType] = _native_quote_consumer_function,
+    actual_reading: Callable[..., FunctionType] = _native_quote_actual_adapter,
+    refreshing: Callable[..., FunctionType] = _native_quote_refresh_adapter,
+    quoting: Callable[..., FunctionType] = _native_quote_quote_adapter,
+) -> MethodType:
+    """Capture lower defining metadata before this actual Source is declared.
+
+    This existing Source completion roots its retained metadata after this EOF.
+    Pre-first-Source import donation is NOT qualified by this snapshot alone;
+    the earlier original Native counterpart remains a required dependency.
+    """
+    raw_type, every, paired, size = type, all, zip, len
+    tuple_kind, text_kind = tuple, str
+    error = NativePaperFinancialUnavailableError
+    native_require = _require_native_paper_system_execution
+    native_token = _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION
+    # Earlier Native completion authenticates its kind BEFORE this class lookup.
+    native_require(native_token, "_native_market_quote_operation")
+    gateway = native_require(native_token, "_native_quote_consumer_operation")
+    segment_supplier = native_require(native_token, "_native_quote_segment_guard")
+    kind = native_quote_owner.NativeMarketQuotes
+    namespace = vars(native_quote_owner)
+    surface = _surface(kind, tuple(kind.__annotations__))
+    format_surfaces = tuple(
+        _surface(model)
+        for model in (
+            RepositoryClock,
+            MarketQuote,
+            MarkSample,
+            VolumeSample,
+            TopSample,
+            SymbolQuality,
+        )
+    )
+    retained = functions(namespace, kind)
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in retained
+    )
+    absent = object()
+    operands = tuple(
+        (name, namespace.get(name, absent))
+        for name in (
+            "NativeMarketQuotes",
+            "_native_market_quotes",
+            "_native_market_quote_operation",
+            "type",
+            "vars",
+            "tuple",
+            "len",
+            "any",
+            "all",
+            "zip",
+            "object",
+            "FunctionType",
+            "RepositoryClock",
+            "_NATIVE_REPOSITORY_CLOCK_CLASS",
+            "_NATIVE_REPOSITORY_CLOCK_LAYOUT",
+            "_NATIVE_REPOSITORY_CLOCK_METHODS",
+            "NativeQuoteUnavailableError",
+            "asyncio",
+            "NS_PER_MS",
+            "ContractVenue",
+            "InstrumentKey",
+            "MarketQuote",
+            "SymbolQuality",
+            "MarkSample",
+            "VolumeSample",
+            "TopSample",
+            "LiquiditySource",
+            "native_paper_source",
+        )
+    )
+    slots = tuple(vars(kind)[name] for name in ("_source", "_hub", "_repository", "_clock"))
+    source_context = sys.modules["trader.admin.ctl.market_source"].__dict__[
+        "_CONTRACT_SOURCE_CONTEXT"
+    ]
+    actual = actual_reading(gateway, kind, source_context)
+    refresh, quote = refreshing(actual, segment_supplier), quoting(actual, kind, segment_supplier)
+    adapter_functions = functions(
+        {"_native_quote_refresh": refresh, "_native_quote_quote": quote}, kind
+    )
+    adapter_roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in (*adapter_functions, native_require)
+    )
+    context_role = (
+        source_context,
+        source_context.__code__,
+        source_context.__globals__,
+        source_context.__closure__,
+        tuple(cell.cell_contents for cell in source_context.__closure__ or ()),
+        source_context.__defaults__,
+        source_context.__kwdefaults__,
+    )
+
+    def require(
+        _metadata: object,
+        source: NativePaperFinancialSource,
+        repository: NativePaperRiskRepository,
+        owner: object,
+        name: str,
+    ) -> FunctionType:
+        origin, binding = _economic_bound(source)
+        runtime = binding.runtime()
+        if runtime is None or runtime.repository is not repository:
+            raise error("PAPER_QUOTE_ORIGINAL_REPOSITORY_REQUIRED")
+        if raw_type(name) is not text_kind or name not in ("refresh", "quote"):
+            raise error("PAPER_QUOTE_UNKNOWN_OPERATION")
+        native_require(native_token, "_native_market_quote_operation")
+        if (
+            native_quote_owner.NativeMarketQuotes is not kind
+            or not every(namespace.get(key, absent) is value for key, value in operands)
+            or not every(
+                fn.__code__ is code
+                and fn.__globals__ is home
+                and fn.__closure__ is cells
+                and fn.__defaults__ is defaults
+                and fn.__kwdefaults__ is keywords
+                and size(fn.__closure__ or ()) == size(values)
+                and every(
+                    cell.cell_contents is value
+                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
+                )
+                for fn, code, home, cells, values, defaults, keywords in (
+                    *roles,
+                    *adapter_roles,
+                    context_role,
+                )
+            )
+        ):
+            raise error("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+        surface.check()
+        for model in format_surfaces:
+            model.check()
+        if raw_type(owner) is tuple_kind:
+            if name != "quote" or size(owner) != size(slots):
+                raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
+            actual_source, actual_hub, actual_repository, actual_clock = owner
+        else:
+            if raw_type(owner) is not kind:
+                raise error("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+            actual_source, actual_hub, actual_repository, actual_clock = (
+                slot.__get__(owner, kind) for slot in slots
+            )
+        # The actual current market Source is owned by this repository's real
+        # controller. It may follow the earlier bootstrap Source in the same
+        # lawful lifecycle; the original context authenticates that current
+        # owner before any candidate Source class/getter/callback lookup.
+        native = source_context(actual_source)
+        if (
+            native is None
+            or native.repository_owner is not repository
+            or native.hub.get("_clock") is not origin.clock
+            or actual_repository is not repository
+            or actual_clock is not origin.clock
+            or (
+                actual_hub is not native.source.get("_hub")
+                and not (raw_type(owner) is tuple_kind and actual_hub is None)
+            )
+        ):
+            raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
+        return refresh if name == "refresh" else quote
+
+    original = defining(require)
+    record = (
+        original,
+        original.__code__,
+        original.__globals__,
+        original.__closure__,
+        tuple(cell.cell_contents for cell in original.__closure__ or ()),
+        original.__defaults__,
+        original.__kwdefaults__,
+    )
+    native_role = (
+        native_require,
+        native_require.__code__,
+        native_require.__globals__,
+        native_require.__closure__,
+        tuple(cell.cell_contents for cell in native_require.__closure__ or ()),
+        native_require.__defaults__,
+        native_require.__kwdefaults__,
+    )
+    return MethodType(original, (record, error, native_role, native_token))
+
+
+NativePaperFinancialSource._native_quote_consumer_carrier = _make_native_quote_consumer_carrier()
+del (
+    _make_native_quote_consumer_carrier,
+    _native_quote_consumer_functions,
+    _native_quote_consumer_function,
+    _native_quote_actual_adapter,
+    _native_quote_refresh_adapter,
+    _native_quote_quote_adapter,
+)
 
 
 _ECONOMIC_HOLDERS = tuple(

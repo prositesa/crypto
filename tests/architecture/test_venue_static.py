@@ -110,6 +110,12 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
 # R12: exact native Binance/PAPER owners; every row retains the real early guard.
 NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
     {
+        ("src/trader/risk/native_paper.py", "_native_quote_refresher.refresh"),
+        (
+            "src/trader/sys/service/paper_financial_source.py",
+            "_native_quote_refresh_adapter.refresh",
+        ),
+        ("src/trader/sys/service/paper_financial_source.py", "_native_quote_quote_adapter.quote"),
         ("src/trader/sys/service/binance_capabilities.py", "NativeBinanceCapabilities.snapshot"),
         ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
         ("src/trader/sys/service/paper_financial_source.py", "NativePaperFinancialSource.__init__"),
@@ -1593,6 +1599,15 @@ def test_e8_exact_binance_branch_registrations_require_the_early_native_guard(
 
 _NATIVE_PAPER_GUARD_OPERANDS = MappingProxyType(
     {
+        ("src/trader/risk/native_paper.py", "_native_quote_refresher.refresh"): "key.segment",
+        (
+            "src/trader/sys/service/paper_financial_source.py",
+            "_native_quote_refresh_adapter.refresh",
+        ): "key.segment",
+        (
+            "src/trader/sys/service/paper_financial_source.py",
+            "_native_quote_quote_adapter.quote",
+        ): "key.segment",
         (
             "src/trader/sys/service/binance_capabilities.py",
             "NativeBinanceCapabilities.snapshot",
@@ -1647,6 +1662,15 @@ def _native_guard_model(site: tuple[str, str], fault: str) -> str:
 def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() -> None:
     expected = frozenset(
         {
+            ("src/trader/risk/native_paper.py", "_native_quote_refresher.refresh"),
+            (
+                "src/trader/sys/service/paper_financial_source.py",
+                "_native_quote_refresh_adapter.refresh",
+            ),
+            (
+                "src/trader/sys/service/paper_financial_source.py",
+                "_native_quote_quote_adapter.quote",
+            ),
             (
                 "src/trader/sys/service/binance_capabilities.py",
                 "NativeBinanceCapabilities.snapshot",
@@ -1669,7 +1693,7 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
     assert expected == NATIVE_PAPER_GUARDED_BRANCHES
     assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
     assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
-    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 11
+    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 14
     assert not any(
         label.endswith("recon_model.py") for label, _name in NATIVE_PAPER_GUARDED_BRANCHES
     )

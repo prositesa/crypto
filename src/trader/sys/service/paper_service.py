@@ -50,6 +50,7 @@ if TYPE_CHECKING:
     from trader.admin.ctl.market_wiring import MarketRuntime
     from trader.config.settings import Settings
     from trader.risk.clock_source import OwnedClockConfig
+    from trader.risk.native_paper import NativeQuoteInputs
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock_service import OwnedClockService
@@ -504,6 +505,7 @@ class NativePaperService:
         self._runtime: NativePaperRuntime | None = None
         self._clock: NativePaperClockBundle | None = None
         self._market: MarketRuntime | None = None
+        self._quote_inputs: NativeQuoteInputs | None = None
         self._contexts = AsyncExitStack()
         self._startup: asyncio.Task[NativePaperRuntime | None] | None = None
         self._retirement: asyncio.Task[None] | None = None
@@ -625,12 +627,16 @@ class NativePaperService:
         _runtime_operation(runtime, "bind_native_protection")(
             runtime,
             clock_bundle=self._clock,
-            market=wiring.operations["native_source"](wiring.declaration, self._market),
+            market=(
+                _quote_source := wiring.operations["native_source"](
+                    wiring.declaration, self._market
+                )
+            ),
         )
         self._current()
         # Starting/watching the actual native Hub belongs to the production
         # caller's original public-data ordering, not an invented readiness loop.
-        return runtime
+        return _service_quote_inputs(self, repository, _quote_source, runtime)
 
     async def start(self) -> NativePaperRuntime | None:
         """Observe one retained owner; None never means READY or another constructor."""
@@ -686,6 +692,21 @@ class NativePaperService:
             _clock_operation(self._clock, "require_current_metadata")(self._clock)
         return self._market
 
+    @property
+    def quote_inputs(self) -> NativeQuoteInputs | None:
+        """The original native quote DATA owner; its existence grants no readiness."""
+        _service_inputs(self)
+        self._current()
+        quotes = self._quote_inputs
+        if quotes is not None:
+            runtime = self._runtime
+            if runtime is None:
+                raise NativePaperFinancialUnavailableError("PAPER_QUOTE_ACTUAL_RUNTIME_REQUIRED")
+            _source_operation("_native_quote_operation")("_native_market_quote_operation")(
+                runtime.repository, quotes, "refresh"
+            )
+        return quotes
+
     async def _close_runtime(self, errors: list[BaseException]) -> None:
         runtime = self._runtime
         if runtime is None:
@@ -724,6 +745,13 @@ class NativePaperService:
             # A failed drain keeps all borrowed clocks, contexts and HTTP alive.
             await _source_operation("quiesce_economic")(self._financial)
         try:
+            _service_inputs(self)
+            quotes = self._quote_inputs
+            if quotes is not None:
+                runtime = self._runtime
+                await _source_operation("_native_quote_operation")(
+                    "_native_market_quote_operation"
+                )(None if runtime is None else runtime.repository, quotes, "quiesce")(quotes)
             # This context owns Hub/streams and borrows the native Clock/Runtime.
             # Retire those consumers before their borrowed providers.
             await self._contexts.aclose()
@@ -768,6 +796,26 @@ class NativePaperService:
         await asyncio.shield(self._retirement)
 
 
+def _service_quote_inputs(
+    owner: NativePaperService,
+    repository: NativePaperRiskRepository,
+    source: object,
+    runtime: NativePaperRuntime,
+) -> NativePaperRuntime:
+    """Construct the public DATA cache only after the original genuine binding.
+
+    Return the SAME original runtime; cache DATA grants no readiness or financial authority.
+    """
+    inputs = _service_inputs(owner)
+    if _raw_storage(owner).get("_runtime") is not runtime:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED")
+    constructor = _source_operation("_native_quote_operation")("_native_market_quotes")
+    quotes = constructor(source, None, repository, inputs.clock)
+    _service_inputs(owner)
+    _raw_storage(owner)["_quote_inputs"] = quotes
+    return runtime
+
+
 def _complete_service_lifetime() -> tuple[
     Callable[[NativePaperService, _Inputs], None],
     Callable[..., _Inputs | None],
@@ -785,6 +833,7 @@ def _complete_service_lifetime() -> tuple[
         "_runtime",
         "_clock",
         "_market",
+        "_quote_inputs",
         "_contexts",
         "_startup",
         "_retirement",
@@ -841,6 +890,19 @@ def _complete_service_lifetime() -> tuple[
         for method in (value.fget if type(value) is property else value,)
         if type(method) is FunctionType
     )
+    quote_bindings = (("_service_quote_inputs", _service_quote_inputs),)
+    quote_roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for _name, fn in quote_bindings
+    )
     origins: weakref.WeakKeyDictionary[NativePaperService, weakref.ReferenceType[_Inputs]] = (
         weakref.WeakKeyDictionary()
     )
@@ -870,7 +932,21 @@ def _complete_service_lifetime() -> tuple[
     def original(owner: NativePaperService) -> dict[str, object]:
         holders_current()
         if (
-            namespace.get("NativePaperService") is not kind
+            any(namespace.get(name) is not fn for name, fn in quote_bindings)
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                for fn, code, home, cells, values, defaults, keywords in quote_roles
+            )
+            or namespace.get("NativePaperService") is not kind
             or namespace.get("_Inputs") is not inputs_kind
             or type(owner) is not kind
             or kind.__mro__ != mro
@@ -935,6 +1011,7 @@ class NativePaperServiceOperations:
     market_runtime: Callable[[NativePaperService], MarketRuntime | None]
     construct_parts: Callable[..., BinanceNativeClockParts]
     hub_reads: Callable[[MarketHub], NativePaperHubReads]
+    quote_inputs: Callable[[NativePaperService], NativeQuoteInputs | None]
 
 
 class _NativePaperServiceCompletion(tuple[object, ...]):
@@ -1191,6 +1268,7 @@ def _complete_native_paper_service() -> tuple[
         ("_construct_original_parts", _construct_original_parts),
         ("_service_bridge_operation", _service_bridge_operation),
         ("_service_hub_reads", _service_hub_reads),
+        ("_service_quote_inputs", _service_quote_inputs),
         ("_service_read_origin", _service_read_origin),
     )
     functions = (
@@ -1238,6 +1316,10 @@ def _complete_native_paper_service() -> tuple[
         ),
         _construct_original_parts,
         _service_hub_reads,
+        cast(
+            "Callable[[NativePaperService], NativeQuoteInputs | None]",
+            vars(kind)["quote_inputs"].fget,
+        ),
     )
     values = tuple(
         (name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__

@@ -607,8 +607,7 @@ def test_changed_real_update_frames_refuse_and_close_before_healthy_restoration(
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
             before = _effects(value)
-            original_send = value.service._send
-            service_namespace = vars(value.service)
+            original_send, service_namespace = value.service._send, vars(value.service)
             assert "_send" not in service_namespace
 
             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
@@ -668,8 +667,7 @@ def test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap(
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
             before = _effects(value)
-            original_send = value.service._send
-            service_namespace = vars(value.service)
+            original_send, service_namespace = value.service._send, vars(value.service)
             assert "_send" not in service_namespace
             entered, release = asyncio.Event(), asyncio.Event()
 
@@ -812,8 +810,7 @@ def test_real_ack_is_required_once_before_any_stream_update_is_consumed(
     async def scenario() -> None:
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
-            original_send = value.service._send
-            service_namespace = vars(value.service)
+            original_send, service_namespace = value.service._send, vars(value.service)
             assert "_send" not in service_namespace
 
             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
@@ -866,8 +863,7 @@ def test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanu
     async def scenario() -> None:
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
-            original_send = value.service._send
-            service_namespace = vars(value.service)
+            original_send, service_namespace = value.service._send, vars(value.service)
             assert "_send" not in service_namespace
             entered, release = asyncio.Event(), asyncio.Event()
 
@@ -945,8 +941,7 @@ def test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_
     async def scenario() -> None:
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
-            original_send = value.service._send
-            service_namespace = vars(value.service)
+            original_send, service_namespace = value.service._send, vars(value.service)
             assert "_send" not in service_namespace
             entered, release = asyncio.Event(), asyncio.Event()
 
@@ -1004,8 +999,7 @@ def test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_d
                     descriptors = _descriptors(channel)
                     writer = channel._writer
                     assert writer is not None
-                    original_wait = writer.wait_closed
-                    writer_namespace = vars(writer)
+                    original_wait, writer_namespace = writer.wait_closed, vars(writer)
                     assert "wait_closed" not in writer_namespace
 
                     async def fail_after_actual_close() -> None:
@@ -1034,9 +1028,8 @@ def test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_d
                 for descriptor in descriptors:
                     with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
                         os.fstat(descriptor)
-            assert writer_namespace is not None
             assert vars(writer) is writer_namespace
-            assert "wait_closed" not in writer_namespace
+            assert "wait_closed" not in vars(writer)
             # Restoring a callable does not erase an already failed cleanup task.
             with pytest.raises(OSError, match="after real native wait_closed DATA") as debt:
                 await extra.close()
@@ -1057,8 +1050,7 @@ def test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss(
     async def scenario() -> None:
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
-            original_send = value.service._send
-            service_namespace = vars(value.service)
+            original_send, service_namespace = value.service._send, vars(value.service)
             assert "_send" not in service_namespace
             seen = 0
 

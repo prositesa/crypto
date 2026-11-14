@@ -27,6 +27,8 @@ _FSTAT: Final = os.fstat
 _STAT: Final = os.stat
 _READ: Final = os.read
 _GETATTR: Final = inspect.getattr_static
+_ISDIR: Final = stat.S_ISDIR
+_ISREG: Final = stat.S_ISREG
 
 
 class PortalAssetsHeldError(ValueError):
@@ -135,7 +137,7 @@ def _identity(info: os.stat_result) -> tuple[int, ...]:
 
 
 def _directory_identity(info: os.stat_result) -> tuple[int, ...]:
-    _require(condition=stat.S_ISDIR(info.st_mode))
+    _require(condition=_ISDIR(info.st_mode))
     return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
 
 
@@ -174,7 +176,7 @@ def _finish(handles: list[_Handle], primary: BaseException) -> None:
 def _file_current(parent: int, name: str, descriptor: int, original: tuple[int, ...]) -> None:
     info = _FSTAT(descriptor)
     _require(
-        condition=stat.S_ISREG(info.st_mode)
+        condition=_ISREG(info.st_mode)
         and info.st_nlink == 1
         and _identity(info) == original
         and _identity(_STAT(name, dir_fd=parent, follow_symlinks=False)) == original
@@ -204,6 +206,8 @@ def _read_bytes(descriptor: int, size: int) -> bytes:
 
 def _read(root_fd: int, spec: _Spec) -> bytes:
     """Read an original declaration under an already anchored static directory."""
+    if _origin is not _ORIGINAL_ORIGIN or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE:
+        raise PortalAssetsHeldError
     _ORIGINAL_ORIGIN()
     _require(
         condition=type(root_fd) is int
@@ -291,34 +295,52 @@ class PortalAssets:
     __slots__ = ("_entries", "_original")
 
     def __init__(self) -> None:
+        if (
+            _origin is not _ORIGINAL_ORIGIN
+            or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+        ):
+            raise PortalAssetsHeldError
         _ORIGINAL_ORIGIN()
         try:
             self._entries = _load()
-        except OSError:
-            raise PortalAssetsHeldError from None
+        except OSError as primary:
+            raise PortalAssetsHeldError from primary
         self._original = self._entries
 
     def select(self, path: str) -> PortalAsset | None:
+        if (
+            _origin is not _ORIGINAL_ORIGIN
+            or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+        ):
+            raise PortalAssetsHeldError
         _ORIGINAL_ORIGIN()
         _require(condition=type(self) is PortalAssets and self._entries is self._original)
         if type(path) is not str:
             raise PortalAssetsHeldError
         for _, asset, _ in self._entries:
+            self.check(asset)
             if path == asset.path:
-                self.check(asset)
                 return asset
         return None
 
     def check(self, asset: PortalAsset) -> None:
+        if (
+            _origin is not _ORIGINAL_ORIGIN
+            or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+        ):
+            raise PortalAssetsHeldError
         _ORIGINAL_ORIGIN()
         _require(condition=type(self) is PortalAssets and self._entries is self._original)
         for spec, owned, body in self._entries:
             if asset is owned:
                 _require(
                     condition=type(asset) is PortalAsset
+                    and type(asset.path) is str
                     and asset.path == spec.route
                     and asset.body is body
+                    and type(asset.media_type) is str
                     and asset.media_type == spec.media_type
+                    and type(asset.sha256) is str
                     and asset.sha256 == spec.sha256
                     and type(asset.size) is int
                     and asset.size == spec.size
@@ -332,22 +354,27 @@ def _origin() -> None:
     """Check only the finite declaring surface actually consumed by this owner."""
     if _origin is not _ORIGINAL_ORIGIN or _origin.__code__ is not _ORIGINAL_ORIGIN_CODE:
         raise PortalAssetsHeldError
-    _require(
-        condition=_SPECS is _ORIGINAL_SPECS
+    if not (
+        _SPECS is _ORIGINAL_SPECS
         and os.open is _OPEN
         and os.close is _CLOSE
         and os.fstat is _FSTAT
         and os.stat is _STAT
         and os.read is _READ
         and inspect.getattr_static is _GETATTR
-    )
+        and stat.S_ISDIR is _ISDIR
+        and stat.S_ISREG is _ISREG
+    ):
+        raise PortalAssetsHeldError
     for function, code, bindings in _DECLARATIONS:
-        _require(
-            condition=function.__code__ is code
+        if not (
+            function.__code__ is code
             and all(function.__globals__.get(name, _ABSENT) is value for name, value in bindings)
-        )
+        ):
+            raise PortalAssetsHeldError
     for owner, name, definition in _METHODS:
-        _require(condition=_GETATTR(owner, name, _ABSENT) is definition)
+        if _GETATTR(owner, name, _ABSENT) is not definition:
+            raise PortalAssetsHeldError
 
 
 _ORIGINAL_ORIGIN: Final = _origin
@@ -356,8 +383,23 @@ _ORIGINAL_SPECS: Final = _SPECS
 _METHODS: Final = tuple(
     (owner, name, _GETATTR(owner, name))
     for owner, names in (
-        (PortalAssets, ("__init__", "select", "check", "_entries", "_original", "__getattribute__")),
-        (PortalAsset, ("__init__", "path", "body", "media_type", "sha256", "size", "kind", "__getattribute__")),
+        (
+            PortalAssets,
+            ("__init__", "select", "check", "_entries", "_original", "__getattribute__"),
+        ),
+        (
+            PortalAsset,
+            (
+                "__init__",
+                "path",
+                "body",
+                "media_type",
+                "sha256",
+                "size",
+                "kind",
+                "__getattribute__",
+            ),
+        ),
         (_Spec, ("relative", "route", "sha256", "size", "media_type", "kind", "__getattribute__")),
         (_Handle, ("__init__", "descriptor", "identity", "__getattribute__")),
     )
@@ -393,4 +435,3 @@ _DECLARATIONS: Final = tuple(
         _origin,
     )
 )
-

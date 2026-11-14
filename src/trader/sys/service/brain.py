@@ -13,6 +13,8 @@ import os
 import stat
 from contextlib import suppress
 from dataclasses import replace
+from inspect import getattr_static
+from types import FunctionType
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -20,6 +22,7 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
+    AccountOperationHeldError,
     BrainRuntime,
     CoreInvocationProducer,
     InstallationHeldError,
@@ -49,6 +52,7 @@ from trader.sys.service.brain_installation import (
 from trader.sys.service.brain_installation import (
     _time_namespace as installation_clock_domain,
 )
+from trader.sys.service.brain_installation_history import NativeHistory
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_portal_view import BrainPortalProjection
@@ -177,6 +181,8 @@ class _InstallationOwner:
         self._last_data: object = object()
         self._last_error: tuple[type[BaseException], str] | None = None
         self.last_failure: Exception | None = None
+        self._history: NativeHistory | None = None
+        self._candidate: InstallationSnapshot | None = None
 
     @property
     def clock(self) -> Clock:
@@ -210,6 +216,16 @@ class _InstallationOwner:
             }
             catalog.update(snapshot.specs)
             changed = self.runtime._installation_stage(self, catalog)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
+            history = self._history
+            if type(history) is not NativeHistory:
+                raise InstallationHeldError
+            self._candidate = snapshot
+            baselines = frozenset(
+                provider for provider in snapshot.specs
+                if not NativeHistory.active_matches(history, provider, snapshot)
+            )
+            self.runtime._installation_hold(self, baselines)
+            self._retire.update(baselines)
             unchanged = frozenset(snapshot.specs.keys() - changed - self._retire)
             self.runtime._installation_resume(self, catalog, unchanged)  # noqa: SLF001 -- Same-pin restoration resumes only the bound owner admission hold.
         except Exception as error:  # noqa: BLE001 -- Preserve unexpected failure explicitly; close only installation admission.
@@ -252,7 +268,7 @@ class _InstallationOwner:
             eligible: set[ProviderId] = set()
             for provider in self._retire:
                 target = frozenset({provider})
-                if self.runtime._installation_quiescent(self, target):  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
+                if self._provider_idle(provider):
                     sessions = self.runtime._installation_sessions(self, target)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
                     if self._server.installation_quiescent(sessions, owner=self):
                         eligible.add(provider)
@@ -262,6 +278,15 @@ class _InstallationOwner:
             sessions = self.runtime._installation_sessions(self, targets)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
             await self._server.retire_installation_sessions(sessions, owner=self)
             self.runtime.check_context_retirement()
+            history = self._history
+            if type(history) is not NativeHistory:
+                raise InstallationHeldError
+            for provider in targets:
+                if not self._provider_idle(provider) or not self._server.installation_retired(
+                    frozenset({provider}), owner=self,
+                ):
+                    raise InstallationHeldError
+                NativeHistory.retire(history, provider)
             after = self._sample()
             if (
                 after is None
@@ -276,7 +301,17 @@ class _InstallationOwner:
             }
             catalog.update(after.specs)
             self.runtime._installation_commit(self, catalog, targets)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
+            accepted = frozenset(targets & after.specs.keys())
+            for provider in accepted:
+                NativeHistory.accept(history, provider, after)
+            final = self._sample()
+            if final is None or final.data != after.data or final.specs != after.specs:
+                raise InstallationHeldError
             self._retire.difference_update(targets)
+            self.runtime._installation_resume(self, catalog, accepted)
+            current = self.runtime._current_status_owner
+            if type(current) is CurrentStatusOwner and current._started and not current._closed:
+                CurrentStatusOwner.poll(current)
         except asyncio.CancelledError:
             raise
         except Exception as error:  # noqa: BLE001 -- Typed held/debt and unexpected failures are observable; never fake an empty projection.
@@ -285,6 +320,16 @@ class _InstallationOwner:
             return False
         else:
             return True
+
+    def _provider_idle(self, provider: ProviderId) -> bool:
+        operations = self.runtime._account_operation_retirement
+        if type(operations) is not AccountOperationOwner:
+            return False
+        try:
+            AccountOperationOwner.check_provider_idle(operations, provider)
+        except AccountOperationHeldError:
+            return False
+        return self.runtime._installation_quiescent(self, frozenset({provider}))
 
     async def start(self) -> None:
         if self._task is not None or self._closed:
@@ -400,6 +445,7 @@ class BrainService:
         owner = _InstallationOwner(self.runtime, self.server, self._log)
         self.runtime._bind_installation(owner)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
         self.server.bind_installation(owner)
+        NativeHistory(self.runtime, self.server, owner)
         self._installation = owner
 
     def bind_market(
@@ -695,3 +741,24 @@ def bind_market(
         PackPolicy(tuple(_value(settings, key) for key in PACK_BAR_KEYS.values())),
         exchange_time,
     )
+
+
+# Declaring operations retained at module initialization, never bind-time code adoption.
+_INSTALLATION_DEFINITIONS = tuple(
+    (owner, name, source, source.__code__)
+    for owner, names in (
+        (_InstallationOwner, (
+            "__init__", "_sample", "check", "before_attach", "refresh", "_refresh_owned",
+            "_provider_idle", "start", "_run", "begin_close", "close",
+        )),
+        (BrainServer, ("installation_retired", "installation_quiescent", "retire_installation_sessions")),
+        (BrainRuntime, (
+            "_installation_owned", "_installation_hold", "_installation_stage",
+            "_installation_resume", "_installation_quiescent", "_installation_commit",
+            "_installation_sessions", "check_context_retirement",
+        )),
+        (AccountOperationOwner, ("check_provider_idle",)),
+    )
+    for name in names
+    if type(source := getattr_static(owner, name)) is FunctionType
+)

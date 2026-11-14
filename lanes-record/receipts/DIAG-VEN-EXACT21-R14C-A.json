@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-ven14-exact21-b0c8c5",
+ "label": "DIAG-VEN-EXACT21-R14C-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-VEN-EXACT21-R14C-A",
+  "--",
+  "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]",
+  "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]",
+  "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]",
+  "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]",
+  "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]",
+  "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]",
+  "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import",
+  "tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs"
+ ],
+ "before": {
+  "utc": "2026-11-14T02:42:38Z",
+  "head": "b0c8c5aafe8a1e7ee3b1cdc68d3aab8ef3f91b7e",
+  "tree": "ea8a480563d250ff3090bc709d9edd2f81d70021",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "4313895f839f28c4b205389f8a71d59167143459308ed416b338315c3d9eb2b9"
+ },
+ "after": {
+  "utc": "2026-11-14T02:44:21Z",
+  "head": "b0c8c5aafe8a1e7ee3b1cdc68d3aab8ef3f91b7e",
+  "tree": "ea8a480563d250ff3090bc709d9edd2f81d70021",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "4313895f839f28c4b205389f8a71d59167143459308ed416b338315c3d9eb2b9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-VEN-EXACT21-R14C-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

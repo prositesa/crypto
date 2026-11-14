@@ -40,6 +40,7 @@ _TIMEOUT_S: Final = 5.0
 _DIRECTORY: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _PEER: Final = struct.Struct("3i")
 _DISABLE_REQUEST: Final = aw.AdminWriteV2
+_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)
 _DISABLE_WIRE: Final = tuple(
     (
         name,
@@ -66,6 +67,10 @@ def _require(*, condition: bool) -> None:
 
 def _disable_sources() -> None:
     _require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)
+    _require(
+        condition=aw.AdminStateV2 is _DISABLE_REPLIES[0]
+        and aw.AdminRefusedV2 is _DISABLE_REPLIES[1]
+    )
     for name, function, code, bindings in _DISABLE_WIRE:
         _require(
             condition=inspect.getattr_static(aw, name) is function
@@ -371,10 +376,10 @@ class PortalCoreClient:
             raise
         else:
             await self._finish(writer, endpoint)
+            _disable_sources()
             return reply
         finally:
-            self._busy = False
-            self._operation = None
+            self._busy, self._operation = False, None
 
     def begin_close(self) -> None:
         self._closed = True

@@ -491,3 +491,55 @@ def test_original_write_scope_closure_cell_cannot_adopt_a_foreign_body(
             app._sources()
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("outcome", ["applied", "refused"])
+def test_reply_origin_changed_during_real_cleanup_never_serializes_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            cookie, csrf = await value.pair()
+            before = value.native.journal.replay()
+            budget = value.native.runtime.budget.view(P)
+            close_code = core_source._close_exchange.__code__
+            admin_code = BrainAdmin.handle.__code__
+            previous = sys.getprofile()
+            observed: list[str] = []
+            writes: list[aw.AdminWriteV2] = []
+            original_refused = aw.AdminRefusedV2
+
+            class ForeignReply:
+                pass
+
+            with monkeypatch.context() as mutation:
+                def during_cleanup(frame: FrameType, event: str, _result: object) -> None:
+                    native = frame.f_locals.get("request")
+                    if frame.f_code is admin_code and event == "call" and type(native) is aw.AdminWriteV2:
+                        writes.append(native)
+                    if event == "call" and frame.f_code is close_code and not observed:
+                        observed.append("ORIGINAL_CLEANUP_TASK")
+                        mutation.setattr(aw, "AdminRefusedV2", ForeignReply)
+
+                body = disable_body(value) if outcome == "applied" else json.dumps({"if_settings_sha256": "0" * 64}).encode()
+                sys.setprofile(during_cleanup)
+                try:
+                    reply = await disable(value, cookie, csrf, body=body)
+                finally:
+                    sys.setprofile(previous)
+            assert aw.AdminRefusedV2 is original_refused
+            assert observed == ["ORIGINAL_CLEANUP_TASK"]
+            assert len(writes) == 1
+            assert reply.status == 503
+            assert reply.body == PUBLIC_REFUSAL
+            assert len(value.native.journal.replay()) == len(before) + (1 if outcome == "applied" else 0)
+            assert value.native.runtime.budget.view(P) == budget
+            assert value.native.client._cleanup is None
+            restored = await disable(value, cookie, csrf)
+            native_reply = aw.AdminStateV2.model_validate_json(restored.body, strict=True)
+            assert restored.status == 200
+            assert native_reply.state == ("CURRENT" if outcome == "applied" else "APPLIED")
+            assert len(value.native.journal.replay()) == len(before) + 1
+            assert sys.getprofile() is previous
+
+    asyncio.run(run())

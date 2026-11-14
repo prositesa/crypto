@@ -2367,7 +2367,7 @@ class NativePaperFinancialSource:
             repository._store,
             repository._configuration,
         )
-        if not pending.machine.orders:
+        if not machine.orders:
             self._check_flat_market_source(read_source, machine)
         for key in origin.keys:
             await _FUNDING["refresh"](

@@ -793,6 +793,10 @@ class UsdMQuoteStatistics24h:
                 _int_fault("close_ms", self.close_ms),
             )
         )
+        try:
+            require_binance_segment(self.venue)
+        except (TypeError, ValueError):
+            raise ValueError("24h statistics require the original USD-M segment") from None
         if self.venue is not ContractVenue.USD_M:
             raise ValueError("24h statistics require the original USD-M segment")
         if self.last_price <= 0 or self.open_ms > self.close_ms:
@@ -846,6 +850,12 @@ class HubQuoteStatistics24hRead:
         if type(self.observation) is not QuoteStatistics24hObservation:
             raise ValueError("Hub 24h read requires exact observed DATA")
         statistics = self.observation.statistics
+        try:
+            require_binance_segment(self.venue)
+        except (TypeError, ValueError):
+            raise ValueError(
+                "Hub 24h read changed its selected symbol, segment or samples"
+            ) from None
         if (
             self.venue is not ContractVenue.USD_M
             or statistics.venue is not self.venue

@@ -42,6 +42,9 @@ of those three rows (T8 review F6).
 Paths this module must NEVER name (a test asserts it): ``historicalTrades`` (a keyless call still
 costs 200 weight and answers 401), ``aggTrades``, ``trades``, ``forceOrders``, ``allForceOrders``
 and any ``/futures/data`` path. They are out of Phase 3 (decision D19).
+
+USD-M rolling 24h statistics, official reference (DOC 2026-11-14):
+https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/24hr-Ticker-Price-Change-Statistics
 """
 
 from types import MappingProxyType
@@ -277,9 +280,8 @@ USD_M_QUOTE_STATISTICS_24H: Final = _row(
     weight=1,
     weight_without_symbol=40,
     source=(
-        "Binance USD-M 24hr Ticker Price Change Statistics, official DOC 2026-11-14: "
-        "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/"
-        "rest-api/24hr-Ticker-Price-Change-Statistics; single symbol1/all symbols40"
+        "Binance USD-M 24hr Ticker Price Change Statistics, official DOC 2026-11-14; "
+        "single symbol1/all symbols40 (official reference in module documentation)"
     ),
 )
 

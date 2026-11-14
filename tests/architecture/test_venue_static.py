@@ -107,7 +107,7 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
 
 # VEN-1: original14 K1 sites, funding-history, and E1 write rejection, all guarded first.
 
-# R12: exact native Binance/PAPER owners; every row retains the real early guard.
+# R17: exact native Binance/PAPER owners and statistics DATA; each has its real early guard.
 NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
     {
         ("src/trader/risk/native_paper.py", "_native_quote_refresher.refresh"),
@@ -127,6 +127,12 @@ NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
         ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
         ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
         ("src/trader_domain/usdm_funding_history.py", "_instrument"),
+        (
+            "src/trader/sys/service/paper_financial_source.py",
+            "NativePaperFinancialSource._check_flat_market_source",
+        ),
+        ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
+        ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
     }
 )
 
@@ -1628,6 +1634,18 @@ _NATIVE_PAPER_GUARD_OPERANDS = MappingProxyType(
             "NativeFlatInstrumentGenesis.paper_only",
         ): "self.profile.key.segment",
         ("src/trader_domain/usdm_funding_history.py", "_instrument"): "venue",
+        (
+            "src/trader/sys/service/paper_financial_source.py",
+            "NativePaperFinancialSource._check_flat_market_source",
+        ): "pool.segment",
+        (
+            "src/trader_domain/market_models.py",
+            "UsdMQuoteStatistics24h.__post_init__",
+        ): "self.venue",
+        (
+            "src/trader_domain/market_models.py",
+            "HubQuoteStatistics24hRead.__post_init__",
+        ): "self.venue",
     }
 )
 
@@ -1688,12 +1706,18 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
             ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
             ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
             ("src/trader_domain/usdm_funding_history.py", "_instrument"),
+            (
+                "src/trader/sys/service/paper_financial_source.py",
+                "NativePaperFinancialSource._check_flat_market_source",
+            ),
+            ("src/trader_domain/market_models.py", "UsdMQuoteStatistics24h.__post_init__"),
+            ("src/trader_domain/market_models.py", "HubQuoteStatistics24hRead.__post_init__"),
         }
     )
     assert expected == NATIVE_PAPER_GUARDED_BRANCHES
     assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
     assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
-    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 14
+    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
     assert not any(
         label.endswith("recon_model.py") for label, _name in NATIVE_PAPER_GUARDED_BRANCHES
     )

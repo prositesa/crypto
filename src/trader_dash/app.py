@@ -243,6 +243,8 @@ class _Reply:
 
 class _HTTP:
     def __init__(self, security: PortalSecurity, client: PortalCoreClient) -> None:
+        _sources()
+        _initialize_safe_response()
         _held(condition=type(security) is PortalSecurity and type(client) is PortalCoreClient)
         self._security = self._original_security = security
         self._client = self._original_client = client
@@ -419,15 +421,25 @@ async def _error(send: Send, status: int) -> None:
     await send({"type": "http.response.body", "body": body})
 
 
-http_source_declarations()
 _SAFE_BODY: Final = b'{"code":"PORTAL_REQUEST_REFUSED"}'
 _SAFE_HEADERS: Final = (
-    *(
-        (key.lower().encode("ascii"), value.encode("ascii"))
-        for key, value in policy.response_headers(policy.ResponseKind.API)
+    (
+        b"content-security-policy",
+        (
+            b"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+            b"font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; "
+            b"form-action 'self'; frame-ancestors 'none'"
+        ),
     ),
+    (b"x-frame-options", b"DENY"),
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+    (b"cross-origin-opener-policy", b"same-origin"),
+    (b"cross-origin-resource-policy", b"same-origin"),
+    (b"cache-control", b"no-store"),
     (b"content-type", b"application/json"),
-    (b"content-length", str(len(_SAFE_BODY)).encode("ascii")),
+    (b"content-length", b"33"),
 )
 
 
@@ -436,6 +448,28 @@ async def _safe_error(
 ) -> None:
     await send({"type": "http.response.start", "status": status, "headers": list(headers)})
     await send({"type": "http.response.body", "body": body})
+
+
+def _initialize_safe_response() -> None:
+    """Qualify the retained public operands before an owner acquires any effects."""
+    http_source_declarations()
+    expected = (
+        *(
+            (key.lower().encode("ascii"), value.encode("ascii"))
+            for key, value in policy.response_headers(policy.ResponseKind.API)
+        ),
+        (b"content-type", b"application/json"),
+        (b"content-length", str(len(b'{"code":"PORTAL_REQUEST_REFUSED"}')).encode("ascii")),
+    )
+    http_source_declarations()
+    _sources()
+    function, code, headers, body = _SAFE_RESPONSE
+    _held(
+        condition=function is _safe_error
+        and code is _safe_error.__code__
+        and headers == expected
+        and body == b'{"code":"PORTAL_REQUEST_REFUSED"}'
+    )
 
 
 def _retain(primary: BaseException | None, error: BaseException) -> BaseException:
@@ -513,6 +547,8 @@ class _Owned:
 
 class _Runtime:
     def __init__(self, path: Path) -> None:
+        _sources()
+        _initialize_safe_response()
         self._path = path
         self._custody: DeviceCustody | None = None
         self._pair: PortalPairingServer | None = None
@@ -873,6 +909,7 @@ _FUNCTIONS: Final = tuple(
         _query,
         _error,
         _safe_error,
+        _initialize_safe_response,
         _stop_http,
         _retain,
         _framework,

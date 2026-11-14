@@ -33,7 +33,7 @@ from trader_domain import portal_security as retained
 from trader_domain.portal_http_prelude import PreludeStage, WriteMethod
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
 PAIR_PATH: Final = "/api/v1/devices/pair"
 CSRF_PATH: Final = "/api/v1/device/csrf"
@@ -375,33 +375,39 @@ class PortalSecurity:
     @contextmanager
     def healthz(self, facts: retained.RequestFacts) -> Iterator[None]:
         """Fresh public watchdog metadata only; no cookie, CSRF or activity."""
-        current = _HTTP_HEALTH_CURRENT
+        factory, code, namespace, bindings, closure = _HTTP_HEALTH_FACTORY
+        if (
+            factory is not _health_scope
+            or factory.__code__ is not code
+            or factory.__globals__ is not namespace
+            or factory.__closure__ is not closure
+            or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        ):
+            raise CustodyHeldError("PORTAL_HEALTH_SOURCE_HELD")
+        current, hold = factory(self, facts)
         try:
-            current.check()
-            current.function(self, facts)
+            current()
         except _EXPECTED_SOURCE:
-            self._refuse(AdmissionReason.OWNER_HELD)
+            hold()
         try:
             yield None
         except AdmissionRefusedError:
             raise
         except BaseException as primary:
             try:
-                current.check()
-                current.function(self, facts)
+                current()
             except AdmissionRefusedError:
                 BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_REFUSED")
             except _EXPECTED_SOURCE:
                 try:
-                    self._refuse(AdmissionReason.OWNER_HELD)
-                except AdmissionRefusedError:
+                    hold()
+                except (AdmissionRefusedError, CustodyHeldError):
                     BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_HELD")
             raise
         try:
-            current.check()
-            current.function(self, facts)
+            current()
         except _EXPECTED_SOURCE:
-            self._refuse(AdmissionReason.OWNER_HELD)
+            hold()
 
     def _read_current(self, facts: retained.RequestFacts, cookie: object) -> None:
         self._check()
@@ -557,6 +563,80 @@ class PortalSecurity:
         return changed
 
 
+def _health_scope(
+    security: PortalSecurity, facts: retained.RequestFacts
+) -> tuple[Callable[[], None], Callable[[], NoReturn]]:
+    """Retain this request's finite source verifier before any protected await."""
+    origins = _HTTP_HEALTH_PATH
+    error_origins = _HTTP_HEALTH_ERRORS
+    original_type = PortalSecurity
+    static = inspect.getattr_static
+    missing = _ABSENT
+    held_error = CustodyHeldError("PORTAL_HEALTH_SOURCE_HELD")
+    held_reason = AdmissionReason.OWNER_HELD
+    current_definition = origins[0][0]
+    refusal_definition = origins[2][0]
+
+    def errors_authentic() -> bool:
+        for error_class, original_mro, bindings in error_origins:
+            actual_mro = type.__getattribute__(error_class, "__mro__")
+            current = type.__getattribute__(error_class, "__dict__")
+            if (
+                len(actual_mro) != len(original_mro)
+                or any(
+                    actual is not original
+                    for actual, original in zip(actual_mro, original_mro, strict=True)
+                )
+                or len(current) != len(bindings)
+                or any(current.get(key, missing) is not value for key, value in bindings)
+            ):
+                return False
+        return True
+
+    def authentic(definition: _Definition, closure: object, contents: tuple[object, ...]) -> bool:
+        function = definition.function
+        namespace = definition.namespace
+        original = (
+            namespace.get(definition.name, missing)
+            if definition.owner is None
+            else static(definition.owner, definition.name, missing)
+        )
+        if (
+            original is not function
+            or function.__code__ is not definition.code
+            or function.__globals__ is not namespace
+            or any(namespace.get(key, missing) is not value for key, value in definition.bindings)
+            or (
+                definition.owner is original_type
+                and static(security, definition.name, missing) is not function
+            )
+        ):
+            return False
+        actual_closure = function.__closure__
+        if actual_closure is not closure:
+            return False
+        cells = actual_closure or ()
+        try:
+            return len(cells) == len(contents) and all(
+                cell.cell_contents is value for cell, value in zip(cells, contents, strict=True)
+            )
+        except ValueError:
+            return False
+
+    def hold() -> NoReturn:
+        if not errors_authentic() or not all(authentic(*origin) for origin in origins[2:]):
+            raise held_error
+        refusal_definition.function(security, held_reason)
+        raise held_error
+
+    def current() -> None:
+        if not errors_authentic() or not all(authentic(*origin) for origin in origins):
+            raise held_error
+        current_definition.function(security, facts)
+
+    return current, hold
+
+
 # Original READ operations are declared here, not adopted from a later binding.
 # Excluding this capsule's own name avoids a self-reference during initialization.
 _READ_SOURCES: Final = tuple(
@@ -583,6 +663,50 @@ _READ_SOURCES: Final = tuple(
 # Finite directly consumed HTTP parser/delegate origins. Old WRITE/bootstrap
 # methods stay byte-exact; the native adapter checks these before consuming them.
 _HTTP_HEALTH_CURRENT: Final = _Definition.of(PortalSecurity, "_health_current")
+_HTTP_HEALTH_ERRORS: Final = tuple(
+    (
+        error_class,
+        type.__getattribute__(error_class, "__mro__"),
+        tuple(type.__getattribute__(error_class, "__dict__").items()),
+    )
+    for error_class in (SecurityEvent, AdmissionRefusedError, _SourceHeldError)
+)
+_HTTP_HEALTH_PATH: Final = tuple(
+    (
+        definition,
+        definition.function.__closure__,
+        tuple(cell.cell_contents for cell in definition.function.__closure__ or ()),
+    )
+    for definition in (
+        _HTTP_HEALTH_CURRENT,
+        _Definition.of(PortalSecurity, "_check"),
+        _Definition.of(PortalSecurity, "_refuse"),
+        _Definition.of(_Definition, "check"),
+        _Definition(
+            None,
+            "_status",
+            cast("FunctionType", _status),
+            _status.__code__,
+            _status.__globals__,
+            tuple(
+                (key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names
+            ),
+        ),
+        _Definition.of(SecurityEvent, "__init__"),
+        _Definition.of(AdmissionRefusedError, "__init__"),
+        _Definition.of(_SourceHeldError, "__init__"),
+    )
+)
+_HTTP_HEALTH_FACTORY: Final = (
+    _health_scope,
+    _health_scope.__code__,
+    _health_scope.__globals__,
+    tuple(
+        (key, _health_scope.__globals__.get(key, _ABSENT))
+        for key in _health_scope.__code__.co_names
+    ),
+    _health_scope.__closure__,
+)
 _HTTP_METHOD_SOURCES: Final = tuple(
     _Definition.of(PortalSecurity, name)
     for name in (

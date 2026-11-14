@@ -29,6 +29,7 @@ from trader.marketdata.session import MarketHub
 from trader.sys.service import app as service_app
 from trader.sys.service import server
 from trader_dash import app, core
+from trader_dash.devices import CustodyHeldError
 from trader_dash.security import AdmissionRefusedError, PortalSecurity
 from trader_domain import canonical_json as canonical_source
 from trader_domain import health_wire as wire
@@ -1169,6 +1170,102 @@ def test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_res
             assert calls == []
             assert value.http.observation() == before
             wire.health_http_check()
+            empty_health(await probe(value), 200)
+
+    asyncio.run(run())
+
+
+def changed_health_delegate(*_args: object, **_kwargs: object) -> None:
+    """A donor whose entry is counted by the existing original profile observer."""
+
+
+def install_health_delegate_fault(
+    patch: pytest.MonkeyPatch, security: PortalSecurity, target: str, placement: str
+) -> None:
+    if placement == "code":
+        original = cast("FunctionType", inspect.getattr_static(PortalSecurity, target))
+        assert original.__code__.co_freevars == changed_health_delegate.__code__.co_freevars == ()
+        patch.setattr(original, "__code__", changed_health_delegate.__code__)
+    else:
+        owner = PortalSecurity if placement == "class" else security
+        patch.setattr(owner, target, changed_health_delegate)
+    if target == "_refuse":
+        # Reach the original held-refusal branch as well as the origin fence.
+        # This is the same owner-field refusal trigger as the existing primary test.
+        patch.setattr(security, "_policy_values", ("HELD-DATA", ()))
+
+
+@pytest.mark.parametrize("target", ["_check", "_refuse"])
+@pytest.mark.parametrize("placement", ["class", "instance", "code"])
+def test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
+) -> None:
+    rig, state = health_producers()
+    state.service_state = "RUNNING"
+
+    async def run() -> None:
+        async with health_data(tmp_path, monkeypatch, rig, state) as value:
+            empty_health(await probe(value), 200)
+            before = value.http.observation()
+            delivered: list[Message] = []
+            with monkeypatch.context() as changed:
+
+                async def drift(message: Message) -> None:
+                    delivered.append(message)
+                    if message["type"] == "http.response.start":
+                        assert value.http.native.client._cleanup is None
+                        install_health_delegate_fault(
+                            changed, value.http.security, target, placement
+                        )
+
+                with (
+                    callback_dispatch_trace(changed_health_delegate.__code__) as calls,
+                    pytest.raises((AdmissionRefusedError, CustodyHeldError)),
+                ):
+                    await probe(value, delivery=drift)
+            assert calls == []
+            assert [message["type"] for message in delivered] == ["http.response.start"]
+            assert delivered[0]["status"] == 200
+            assert value.http.observation() == before
+            empty_health(await probe(value), 200)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("target", ["_check", "_refuse"])
+@pytest.mark.parametrize("placement", ["class", "instance", "code"])
+def test_health_primary_send_failure_survives_nested_delegate_drift(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
+) -> None:
+    rig, state = health_producers()
+    state.service_state = "RUNNING"
+
+    async def run() -> None:
+        async with health_data(tmp_path, monkeypatch, rig, state) as value:
+            empty_health(await probe(value), 200)
+            before = value.http.observation()
+            primary = LookupError("original health send primary DATA")
+            delivered: list[Message] = []
+            with monkeypatch.context() as changed:
+
+                async def failed_send(message: Message) -> None:
+                    delivered.append(message)
+                    assert message["type"] == "http.response.start"
+                    assert value.http.native.client._cleanup is None
+                    install_health_delegate_fault(changed, value.http.security, target, placement)
+                    raise primary
+
+                with (
+                    callback_dispatch_trace(changed_health_delegate.__code__) as calls,
+                    pytest.raises(LookupError) as caught,
+                ):
+                    await probe(value, delivery=failed_send)
+            assert caught.value is primary
+            assert "PORTAL_HEALTH_POSTCHECK_HELD" in primary.__notes__
+            assert calls == []
+            assert [message["type"] for message in delivered] == ["http.response.start"]
+            assert delivered[0]["status"] == 200
+            assert value.http.observation() == before
             empty_health(await probe(value), 200)
 
     asyncio.run(run())

@@ -810,6 +810,11 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Genuine cold-consumer setup (2026-11-14): before a donor-before-first-import check, trace test-helper imports too. Heavy app/runtime fixtures can preload the target. Keep the cold absence assertion, install the donor before one actual first consumer import and assert original aliases/donor0; restore the producer for genuine fixture construction, then retain the original guarded/restore/healthy scenario on that same module. Never delete sys.modules entries or weaken the cold assertion to simulate a cold import. MODEL fixture changes must align local/read parent scope as well as facts, and changed input branches qualify every affected parameter row even when it previously passed.
 
+
+- Weak DATA witness custody (2026-11-14): a frozen issued holder can still be mutated with object.__setattr__. Authenticate an independently retained original readonly payload carrier before reading suppliers; an ordinary frozen holder only moves the same gap. Weak witness values may avoid owner cycles for DATA; never apply that pattern to physical financial debt retirement.
+- Consumed callback completeness (2026-11-14): new callers authenticate every actually consumed nested callback by Code/globals/closure/cell contents/defaults/kwdefaults BEFORE invocation, including after awaits. Seal expected metadata after legitimate defining completion, hold its original immutable values across suspension, and never compare a mutable cell with itself as expected. Typed narrowing must not silently skip a callable kind. Preserve slots/property Clock DI and one getter lookup; a native MethodType may wrap a callable object whose original class/lookup/__call__ must also be witnessed.
+- Selected Hub supplier identity (2026-11-14): a same-Hub measured DATA result cannot authenticate a temporarily substituted tracker/record callback by later restoration. Check actual constructor-owned collaborator identity and defining callback metadata before lookup/admission, then call the retained original. Unsupported symbols/segments remain refusal with zero request; this grants no financial authority.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

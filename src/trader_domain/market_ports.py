@@ -56,6 +56,7 @@ from trader_domain.market_models import (
     Listing,
     MarkPriceBatch,
     MarkPriceTick,
+    QuoteStatistics24hObservation,
     SessionState,
     StreamHost,
     StreamKind,
@@ -668,3 +669,11 @@ class MarketView(Protocol):
     def global_verdict(self) -> GlobalVerdict:
         """The data-quality verdict of the feed as a whole (OK, DEGRADED, NO_TRADE or UNKNOWN)."""
         ...
+
+
+class QuoteStatistics24hRest(Protocol):
+    """Optional selected USD-M read; the original seven-method MarketRest is unchanged."""
+
+    async def fetch_usdm_quote_statistics_24h_observed(
+        self, *, symbol: str
+    ) -> QuoteStatistics24hObservation: ...

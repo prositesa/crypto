@@ -118,6 +118,7 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
     from trader_domain.risk_ports import GateAnswer
+    from trader_domain.venues import InstrumentKey
 
 initial_inputs = system_cases.initial_inputs
 __all__ = ["initial_inputs"]
@@ -2577,6 +2578,15 @@ def _finish_preparation_observer(
     timeline.observer_retired = True
 
 
+async def _refresh_actual_manual_statistics(
+    reads: actor_cases._NativeHubReads, key: InstrumentKey, case: InitialCase
+) -> None:
+    await reads.refresh_statistics(key)
+    await actor_cases._refresh_actual_manual_depth(reads, key)
+    reads.hub._publisher.run_pass()
+    assert not case.owner._works
+
+
 async def _fresh_actual_manual_funding(
     actual: system_cases._ActualSettingChain,
     case: InitialCase,
@@ -2632,6 +2642,7 @@ async def _fresh_actual_manual_funding(
     cut = funding.capture(max_age_ns=3 * domain_clock.NS_PER_S)
     funding.validate(cut, max_age_ns=3 * domain_clock.NS_PER_S)
     assert not case.owner._works
+    await _refresh_actual_manual_statistics(reads, key, case)
     _mark_preparation(timeline, "fresh_validation_return")
 
 

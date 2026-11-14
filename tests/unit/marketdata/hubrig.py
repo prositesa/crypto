@@ -15,7 +15,7 @@ import json
 from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Any, Final, TypedDict
 
 from tests.contract.stream.fakes import FakeEndpoint, FakePeer
 from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
@@ -592,6 +592,10 @@ class HubRig:
         await self.hold(seconds)
 
 
+class _RestPoolArguments(TypedDict, total=False):
+    rest_pool: Callable[[], Any]
+
+
 def make_hub(
     *,
     settings_overrides: dict[str, Any] | None = None,
@@ -619,6 +623,7 @@ def make_hub(
     rest = FakeMarketRest(clock, waiter, round_trip_ns=round(round_trip_s * S), universe=universe)
     owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
     sink = RecordingSink()
+    rest_pool_arguments: _RestPoolArguments = {} if rest_pool is None else {"rest_pool": rest_pool}
     parts = HubParts(
         transport=transport,
         catalog=BinanceStreamCatalog(),
@@ -630,7 +635,7 @@ def make_hub(
         jitter=FixedJitter(1.0),
         rate_sink=sink,
         candles=candles,
-        **({} if rest_pool is None else {"rest_pool": rest_pool}),
+        **rest_pool_arguments,
         source_writer=RecordingMarketSourceWriter(),
     )
     config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=history)

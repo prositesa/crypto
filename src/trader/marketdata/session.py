@@ -42,9 +42,19 @@ of the design (rule G3). Not thread safe: one owner, the asyncio loop.
 import asyncio
 import math
 from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace
-from types import MappingProxyType
-from typing import Any, Final, Self
+from dataclasses import dataclass, field, replace
+from types import (
+    CellType,
+    CodeType,
+    FunctionType,
+    GetSetDescriptorType,
+    MappingProxyType,
+    MemberDescriptorType,
+    MethodType,
+    ModuleType,
+)
+from typing import TYPE_CHECKING, Any, Final, Self, cast
+from weakref import ReferenceType, WeakKeyDictionary, ref
 
 from trader.marketdata.book_sync import (
     BookHealth,
@@ -116,12 +126,22 @@ from trader.marketdata.universe import (
 )
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
 from trader_domain.clock_service import OwnedClockService
-from trader_domain.contract_family import ContractVenue
-from trader_domain.market_models import Listing, StreamHost, StreamKind, stream_host_for
+from trader_domain.contract_family import ContractRecord, ContractVenue, parse_symbol_status
+from trader_domain.exchange_models import SymbolStatus
+from trader_domain.market_models import (
+    HubQuoteStatistics24hRead,
+    Listing,
+    QuoteStatistics24hObservation,
+    StreamHost,
+    StreamKind,
+    UsdMQuoteStatistics24h,
+    stream_host_for,
+)
 from trader_domain.market_ports import (
     DEPTH_SNAPSHOT_WEIGHTS,
     MarketRestError,
     MarketRestFault,
+    QuoteStatistics24hRest,
     RateLimitSink,
     StreamCatalog,
     StreamDecoder,
@@ -210,6 +230,7 @@ class HubParts:
     rate_sink: RateLimitSink
     rest_pool: Callable[[], RestPoolHealth | None] = _no_rest_pool
     candles: CandleFactsSource | None = None
+    stats: QuoteStatistics24hRest | None = field(default=None, kw_only=True)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -568,7 +589,13 @@ class MarketHub:
         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
         self._manager = SubscriptionManager(parts.catalog, settings)
         self._rtt = parts.rest.window
-        self._rest = parts.rest
+        self._rest, self._stats, self._statistics_origin = (
+            parts.rest,
+            parts.stats,
+            None
+            if parts.stats is None
+            else _new_quote_statistics_origin(self, parts.stats, parts.clock),
+        )
         catalog, depth_speed_ms = parts.catalog, settings.depth_speed_ms
         self._sync = BookSynchroniser(
             parts.clock,
@@ -924,6 +951,20 @@ class MarketHub:
     def set_kline_handler(self, handler: KlineHandler | None) -> None:
         """Choose where the stream klines of listed symbols go (task T14); None: nowhere."""
         self._store.set_kline_handler(handler)
+
+    if TYPE_CHECKING:
+
+        async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead: ...
+
+    if TYPE_CHECKING:
+
+        def _quote_statistics_24h_metadata(self) -> tuple[object, ...] | None: ...
+
+    if TYPE_CHECKING:
+
+        def _validate_quote_statistics_24h_read(
+            self, reading: HubQuoteStatistics24hRead
+        ) -> None: ...
 
     async def depth_snapshot(self, symbol: str, limit: int) -> DepthRead:
         """A REST depth snapshot of a TRADING symbol, for an entry on a symbol without a local book.
@@ -1662,6 +1703,963 @@ def _complete_native_paper_hub_reads() -> tuple[
         )
 
     return original, require
+
+
+_StatisticsFunction = tuple[
+    FunctionType, CodeType, object, tuple[CellType, ...] | None, tuple[object, ...], object, object
+]
+_StatisticsLinks = tuple[tuple[str, bool, object], ...]
+_StatisticsCompanion = tuple[object, type, tuple[type, ...], _StatisticsLinks]
+_StatisticsObject = tuple[
+    object,
+    type,
+    tuple[type, ...],
+    tuple[tuple[type, tuple[tuple[str, object], ...]], ...],
+    tuple[_StatisticsFunction, ...],
+    _StatisticsLinks,
+    tuple[tuple[dict[str, object], dict[str, object], str, bool, object], ...],
+    tuple[_StatisticsCompanion, ...],
+]
+
+
+def _quote_statistics_storage(value: object) -> dict[str, Any]:
+    """Read only native instance storage, including a valid slots-only supplier."""
+    kind = type(value)
+    own: dict[str, Any] = {}
+    for base in kind.__mro__:
+        for name, descriptor in vars(base).items():
+            if name == "__dict__" and type(descriptor) is GetSetDescriptorType:
+                actual = descriptor.__get__(value, kind)
+                if type(actual) is not dict:
+                    raise MarketRestError(
+                        MarketRestFault.UNREADABLE, "24h statistics storage changed"
+                    )
+                own.update(actual)
+            elif type(descriptor) is MemberDescriptorType:
+                try:
+                    own.setdefault(name, descriptor.__get__(value, kind))
+                except AttributeError:
+                    continue
+    return own
+
+
+def _quote_statistics_links(own: dict[str, Any]) -> _StatisticsLinks:
+    names = {
+        "_client",
+        "_clock",
+        "_budgets",
+        "_exchange_now",
+        "_source_operations",
+        *(name for name, value in own.items() if callable(value)),
+    }
+    return tuple((name, name in own, own.get(name)) for name in sorted(names))
+
+
+def _quote_statistics_functions(
+    value: object,
+    layouts: tuple[tuple[type, tuple[tuple[str, object], ...]], ...],
+    own: dict[str, Any],
+) -> tuple[FunctionType, ...]:
+    found: list[FunctionType] = []
+    for candidate in (
+        value,
+        *own.values(),
+        *(item for _base, rows in layouts for _name, item in rows),
+    ):
+        if type(candidate) is FunctionType:
+            found.append(candidate)
+        elif type(candidate) is MethodType:
+            underlying = candidate.__func__
+            if type(underlying) is FunctionType:
+                found.append(underlying)
+        elif type(candidate) is property:
+            found.extend(
+                fn
+                for fn in (candidate.fget, candidate.fset, candidate.fdel)
+                if type(fn) is FunctionType
+            )
+        elif type(candidate) in (staticmethod, classmethod):
+            function = candidate.__func__
+            if type(function) is FunctionType:
+                found.append(function)
+    return tuple(found)
+
+
+def _quote_statistics_function_images(
+    functions: tuple[FunctionType, ...],
+) -> tuple[_StatisticsFunction, ...]:
+    return tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in functions
+    )
+
+
+def _quote_statistics_operands(
+    functions: tuple[FunctionType, ...],
+) -> tuple[tuple[dict[str, object], dict[str, object], str, bool, object], ...]:
+    return tuple(
+        (
+            fn.__globals__,
+            fn.__builtins__,
+            name,
+            name in fn.__globals__,
+            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
+        )
+        for fn in functions
+        for name in fn.__code__.co_names
+    ) + tuple(
+        (vars(module), fn.__builtins__, name, True, vars(module)[name])
+        for fn in functions
+        for module in (fn.__globals__.get(alias) for alias in fn.__code__.co_names)
+        if type(module) is ModuleType
+        for name in fn.__code__.co_names
+        if name in vars(module)
+    )
+
+
+def _quote_statistics_object_current(snapshot: _StatisticsObject) -> None:
+    value, kind, lineage, layouts, functions, links, operands, companions = snapshot
+    if type(value) is not kind or kind.__mro__ is not lineage:
+        raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics supplier kind changed")
+    for base, layout in layouts:
+        current = vars(base)
+        if len(current) != len(layout) or any(
+            current.get(name) is not item for name, item in layout
+        ):
+            raise MarketRestError(
+                MarketRestFault.UNREADABLE, "24h statistics supplier layout changed"
+            )
+    for fn, code, scope, closure, cells, defaults, keywords in functions:
+        if (
+            fn.__code__ is not code
+            or fn.__globals__ is not scope
+            or fn.__closure__ is not closure
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or any(
+                cell.cell_contents is not item
+                for cell, item in zip(closure or (), cells, strict=True)
+            )
+        ):
+            raise MarketRestError(
+                MarketRestFault.UNREADABLE, "24h statistics supplier Code changed"
+            )
+    if any(
+        (name in home) is not present
+        or (home.get(name) is not item if present else builtin.get(name) is not item)
+        for home, builtin, name, present, item in operands
+    ):
+        raise MarketRestError(
+            MarketRestFault.UNREADABLE, "24h statistics callback operands changed"
+        )
+    for subject, subject_kind, subject_mro, fixed_links in (
+        (value, kind, lineage, links),
+        *companions,
+    ):
+        if type(subject) is not subject_kind or subject_kind.__mro__ is not subject_mro:
+            raise MarketRestError(
+                MarketRestFault.UNREADABLE, "24h statistics retained callback changed"
+            )
+        own = _quote_statistics_storage(subject)
+        actual_links = _quote_statistics_links(own)
+        if len(actual_links) != len(fixed_links) or any(
+            name != expected_name or present is not expected_present or item is not expected_item
+            for (name, present, item), (expected_name, expected_present, expected_item) in zip(
+                actual_links, fixed_links, strict=True
+            )
+        ):
+            raise MarketRestError(
+                MarketRestFault.UNREADABLE, "24h statistics supplier links changed"
+            )
+
+
+def _quote_statistics_capture(
+    value: object, method: str, *, bound: bool
+) -> tuple[_StatisticsObject, object]:
+    kind, lineage = type(value), type(value).__mro__
+    layouts = tuple((base, tuple(vars(base).items())) for base in lineage)
+    own = _quote_statistics_storage(value)
+    functions = _quote_statistics_functions(value, layouts, own)
+    snapshot: _StatisticsObject = (
+        value,
+        kind,
+        lineage,
+        layouts,
+        _quote_statistics_function_images(functions),
+        _quote_statistics_links(own),
+        _quote_statistics_operands(functions),
+        (),
+    )
+    _quote_statistics_object_current(snapshot)
+    if not bound:
+        operation = next(
+            (dict(rows)[method] for _base, rows in layouts if method in dict(rows)), None
+        )
+        if type(operation) is not FunctionType or method in own:
+            raise MarketRestError(
+                MarketRestFault.UNREADABLE, "24h statistics original callback required"
+            )
+        return snapshot, operation
+    # Getter/class/slot metadata has been checked before this one configured lookup.
+    callback = getattr(value, method)
+    if not callable(callback):
+        raise MarketRestError(
+            MarketRestFault.UNREADABLE, "24h statistics Clock callback unavailable"
+        )
+    # Native method objects may bind an arbitrary callable, not only a Python function.
+    # Follow only their readonly __func__ chain and use the same finite supplier snapshot.
+    subjects: list[object] = [callback]
+    subject: object = callback
+    while type(subject) is MethodType:
+        subject = subject.__func__
+        subjects.append(subject)
+    callback_layouts: list[tuple[type, tuple[tuple[str, object], ...]]] = []
+    callback_functions: list[FunctionType] = []
+    companions: list[_StatisticsCompanion] = []
+    for subject in subjects:
+        subject_kind, subject_mro = type(subject), type(subject).__mro__
+        subject_layouts = tuple((base, tuple(vars(base).items())) for base in subject_mro)
+        subject_own = _quote_statistics_storage(subject)
+        callback_layouts.extend(subject_layouts)
+        callback_functions.extend(
+            _quote_statistics_functions(subject, subject_layouts, subject_own)
+        )
+        companions.append(
+            (subject, subject_kind, subject_mro, _quote_statistics_links(subject_own))
+        )
+    all_functions = (*functions, *callback_functions)
+    snapshot = (
+        value,
+        kind,
+        lineage,
+        (*layouts, *callback_layouts),
+        _quote_statistics_function_images(all_functions),
+        _quote_statistics_links(own),
+        _quote_statistics_operands(all_functions),
+        tuple(companions),
+    )
+    _quote_statistics_object_current(snapshot)
+    return snapshot, callback
+
+
+def _quote_statistics_object(value: object, method: str) -> tuple[_StatisticsObject, FunctionType]:
+    snapshot, operation = _quote_statistics_capture(value, method, bound=False)
+    if type(operation) is not FunctionType:
+        raise MarketRestError(
+            MarketRestFault.UNREADABLE, "24h statistics original callback required"
+        )
+    return snapshot, operation
+
+
+def _quote_statistics_clock(value: Clock) -> tuple[_StatisticsObject, Callable[[], int]]:
+    snapshot, operation = _quote_statistics_capture(value, "monotonic_ns", bound=True)
+    if not callable(operation):
+        raise MarketRestError(
+            MarketRestFault.UNREADABLE, "24h statistics Clock callback unavailable"
+        )
+    monotonic: Callable[[], int] = operation
+    return snapshot, monotonic
+
+
+def _quote_statistics_function_current(
+    function: FunctionType, expected: _StatisticsFunction
+) -> bool:
+    """Finite function metadata only: no global names, closures or delegated callbacks."""
+    if (
+        function is not expected[0]
+        or function.__code__ is not expected[1]
+        or function.__globals__ is not expected[2]
+        or (function.__closure__ is not expected[3])
+        or (function.__defaults__ is not expected[5])
+        or (function.__kwdefaults__ is not expected[6])
+    ):
+        return False
+    closure, contents = (function.__closure__, expected[4])
+    if closure is not None:
+        while closure:
+            if closure[0].cell_contents is not contents[0]:
+                return False
+            closure, contents = (closure[1:], contents[1:])
+    return True
+
+
+_declared_quote_statistics_verifier = _quote_statistics_function_current
+if type(_declared_quote_statistics_verifier) is not FunctionType:
+    raise RuntimeError("24h statistics defining Python verifier required")
+_quote_statistics_verifier: FunctionType = _declared_quote_statistics_verifier
+
+
+@dataclass(frozen=True, slots=True, weakref_slot=True)
+class _QuoteStatisticsOrigin:
+    port: QuoteStatistics24hRest
+    clock: Clock
+    operation: FunctionType
+    monotonic: Callable[[], int]
+    suppliers: MethodType
+    measurements: WeakKeyDictionary[HubQuoteStatistics24hRead, tuple[object, ...]]
+
+
+_StatisticsRegistry = WeakKeyDictionary[
+    object,
+    tuple[
+        ReferenceType[_QuoteStatisticsOrigin],
+        ReferenceType[WeakKeyDictionary[HubQuoteStatistics24hRead, tuple[object, ...]]],
+        ReferenceType[FunctionType],
+        ReferenceType[MethodType],
+    ],
+]
+
+
+_StatisticsCompletion = tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]
+_StatisticsBuilders = tuple[
+    Callable[[FunctionType, _StatisticsRegistry], _StatisticsCompletion],
+    Callable[[FunctionType, _StatisticsRegistry], _StatisticsCompletion],
+    Callable[[], FunctionType],
+    Callable[[FunctionType, FunctionType], _StatisticsCompletion],
+    Callable[[FunctionType], _StatisticsCompletion],
+    Callable[[FunctionType, FunctionType], _StatisticsCompletion],
+]
+
+
+def _quote_statistics_complete_seal(
+    previous: tuple[_StatisticsFunction, ...] | None,
+    values: tuple[_StatisticsFunction, ...],
+    count: int,
+) -> tuple[_StatisticsFunction, ...]:
+    if previous is not None or len(values) != count:
+        raise RuntimeError("24h statistics defining completion already sealed")
+    return values
+
+
+def _build_quote_statistics_create(
+    originals: FunctionType,
+    records: _StatisticsRegistry,
+    *,
+    complete_seal: Callable[
+        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+        tuple[_StatisticsFunction, ...],
+    ] = _quote_statistics_complete_seal,
+    verifier: FunctionType = _quote_statistics_verifier,
+) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+    kind, raw_type = (MarketHub, type)
+    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+    snapshot, origin_kind = (_quote_statistics_object, _QuoteStatisticsOrigin)
+    supplier_guard = _quote_statistics_object_current
+    weak_map_kind, raw_ref, method_kind, raw_get = (
+        WeakKeyDictionary,
+        ref,
+        MethodType,
+        object.__getattribute__,
+    )
+    verifier_shape: _StatisticsFunction = (
+        verifier,
+        verifier.__code__,
+        verifier.__globals__,
+        verifier.__closure__,
+        (),
+        verifier.__defaults__,
+        verifier.__kwdefaults__,
+    )
+    sealed: tuple[_StatisticsFunction, ...] | None = None
+
+    def create(
+        hub: object, port: QuoteStatistics24hRest | None, clock: Clock
+    ) -> _QuoteStatisticsOrigin | None:
+        check, check_shape, family = (verifier, verifier_shape, sealed)
+        fail, unavailable = (error, fault_unreadable)
+        if (
+            check is not check_shape[0]
+            or check.__code__ is not check_shape[1]
+            or check.__globals__ is not check_shape[2]
+            or (check.__closure__ is not None)
+            or (check.__defaults__ is not None)
+            or (check.__kwdefaults__ is not None)
+        ):
+            raise fail(unavailable, "24h statistics original function verifier required")
+        if family is None or not check(originals, family[0]):
+            raise fail(unavailable, "24h statistics original definitions guard changed")
+        originals()
+        if raw_type(hub) is not kind:
+            raise error(fault_unreadable, "24h statistics original Hub class required")
+        if hub in records:
+            raise error(fault_unreadable, "24h statistics origin already issued")
+        if port is None:
+            return None
+        supplier, operation = snapshot(port, "fetch_usdm_quote_statistics_24h_observed")
+        clock_supplier, monotonic = _quote_statistics_clock(clock)
+        tracker = raw_get(hub, "__dict__")["_tracker"]
+        tracker_supplier, record_operation = snapshot(tracker, "record")
+        carrier = method_kind(
+            supplier_guard,
+            (supplier, clock_supplier, tracker_supplier, record_operation, monotonic),
+        )
+        origin = origin_kind(port, clock, operation, monotonic, carrier, weak_map_kind())
+        records[hub] = (
+            raw_ref(origin),
+            raw_ref(origin.measurements),
+            raw_ref(operation),
+            raw_ref(carrier),
+        )
+        return origin
+
+    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        nonlocal sealed
+        sealed = complete_seal(sealed, values, 1)
+
+    return (cast("FunctionType", create), seal)
+
+
+def _build_quote_statistics_require(
+    originals: FunctionType,
+    records: _StatisticsRegistry,
+    *,
+    complete_seal: Callable[
+        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+        tuple[_StatisticsFunction, ...],
+    ] = _quote_statistics_complete_seal,
+    verifier: FunctionType = _quote_statistics_verifier,
+) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+    kind, raw_type, method_kind = (MarketHub, type, MethodType)
+    tuple_kind, tuple_length, supplier_arity = (tuple, len, 5)
+    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+    (origin_kind,) = (_QuoteStatisticsOrigin,)
+    raw_get, raw_type, weak_map_kind, current = (
+        object.__getattribute__,
+        type,
+        WeakKeyDictionary,
+        _quote_statistics_object_current,
+    )
+    verifier_shape: _StatisticsFunction = (
+        verifier,
+        verifier.__code__,
+        verifier.__globals__,
+        verifier.__closure__,
+        (),
+        verifier.__defaults__,
+        verifier.__kwdefaults__,
+    )
+    sealed: tuple[_StatisticsFunction, ...] | None = None
+
+    def require(
+        hub: object, *, expected: _QuoteStatisticsOrigin | None = None
+    ) -> _QuoteStatisticsOrigin:
+        check, check_shape, family = (verifier, verifier_shape, sealed)
+        fail, unavailable = (error, fault_unreadable)
+        if (
+            check is not check_shape[0]
+            or check.__code__ is not check_shape[1]
+            or check.__globals__ is not check_shape[2]
+            or (check.__closure__ is not None)
+            or (check.__defaults__ is not None)
+            or (check.__kwdefaults__ is not None)
+        ):
+            raise fail(unavailable, "24h statistics original function verifier required")
+        if family is None or not check(originals, family[0]):
+            raise fail(unavailable, "24h statistics original definitions guard changed")
+        originals()
+        if raw_type(hub) is not kind:
+            raise error(fault_unreadable, "24h statistics original Hub class required")
+        reference = records.get(hub)
+        if reference is None or (origin := reference[0]()) is None:
+            raise error(fault_unreadable, "24h statistics original Hub origin required")
+        own = raw_get(hub, "__dict__")
+        if (
+            raw_type(origin) is not origin_kind
+            or own.get("_statistics_origin") is not origin
+            or (expected is not None and origin is not expected)
+            or (own.get("_stats") is not origin.port)
+            or (own.get("_clock") is not origin.clock)
+            or (reference[1]() is not origin.measurements or reference[2]() is not origin.operation)
+            or (raw_type(origin.measurements) is not weak_map_kind)
+        ):
+            raise error(fault_unreadable, "24h statistics original Hub origin required")
+        registered_carrier = reference[3]()
+        if (
+            registered_carrier is None
+            or raw_type(origin.suppliers) is not method_kind
+            or registered_carrier is not origin.suppliers
+        ):
+            raise error(fault_unreadable, "24h statistics original readonly suppliers required")
+        carrier = registered_carrier
+        raw_payload = raw_get(carrier, "__self__")
+        if raw_type(raw_payload) is not tuple_kind or tuple_length(raw_payload) != supplier_arity:
+            raise error(fault_unreadable, "24h statistics original supplier tuple required")
+        payload: tuple[
+            _StatisticsObject, _StatisticsObject, _StatisticsObject, FunctionType, Callable[[], int]
+        ] = raw_payload
+        if (
+            carrier.__func__ is not current
+            or own.get("_tracker") is not payload[2][0]
+            or origin.monotonic is not payload[4]
+        ):
+            raise error(fault_unreadable, "24h statistics original tracker required")
+        for supplier in payload[:3]:
+            current(supplier)
+        original_origin: _QuoteStatisticsOrigin = origin
+        return original_origin
+
+    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        nonlocal sealed
+        sealed = complete_seal(sealed, values, 1)
+
+    return (cast("FunctionType", require), seal)
+
+
+def _build_quote_statistics_fingerprint() -> FunctionType:
+    raw_type, error, fault_unreadable = (type, MarketRestError, MarketRestFault.UNREADABLE)
+    read_kind, observed_kind, statistics_kind = (
+        HubQuoteStatistics24hRead,
+        QuoteStatistics24hObservation,
+        UsdMQuoteStatistics24h,
+    )
+
+    def fingerprint(reading: HubQuoteStatistics24hRead) -> tuple[object, ...]:
+        if raw_type(reading) is not read_kind or raw_type(reading.observation) is not observed_kind:
+            raise error(fault_unreadable, "24h statistics original measured DATA required")
+        observed = reading.observation
+        statistics = observed.statistics
+        if raw_type(statistics) is not statistics_kind:
+            raise error(fault_unreadable, "24h statistics original payload DATA required")
+        return (
+            reading.symbol,
+            reading.venue,
+            observed,
+            reading.completed_mono_ns,
+            observed.body_available_mono_ns,
+            observed.page_accepted_mono_ns,
+            observed.body_sha256,
+            statistics,
+            statistics.symbol,
+            statistics.venue,
+            statistics.quote_volume,
+            statistics.last_price,
+            statistics.open_ms,
+            statistics.close_ms,
+        )
+
+    return cast("FunctionType", fingerprint)
+
+
+def _build_quote_statistics_quote_statistics_24h_snapshot(
+    require: FunctionType,
+    fingerprint: FunctionType,
+    *,
+    complete_seal: Callable[
+        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+        tuple[_StatisticsFunction, ...],
+    ] = _quote_statistics_complete_seal,
+    verifier: FunctionType = _quote_statistics_verifier,
+) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+    record_kind = ContractRecord
+    error, fault_unreadable, fault_rejected = (
+        MarketRestError,
+        MarketRestFault.UNREADABLE,
+        MarketRestFault.REJECTED,
+    )
+    raw_type, venue_usdm = (type, ContractVenue.USD_M)
+    read_kind, observed_kind = (HubQuoteStatistics24hRead, QuoteStatistics24hObservation)
+    verifier_shape: _StatisticsFunction = (
+        verifier,
+        verifier.__code__,
+        verifier.__globals__,
+        verifier.__closure__,
+        (),
+        verifier.__defaults__,
+        verifier.__kwdefaults__,
+    )
+    sealed: tuple[_StatisticsFunction, ...] | None = None
+
+    async def quote_statistics_24h_snapshot(
+        self: MarketHub, symbol: str
+    ) -> HubQuoteStatistics24hRead:
+        check, check_shape, family = (verifier, verifier_shape, sealed)
+        fail, unavailable, rejected = (error, fault_unreadable, fault_rejected)
+        kind_of, allowed, record_type = (raw_type, venue_usdm, record_kind)
+        observed_type, result_type = (observed_kind, read_kind)
+        issue, draw = (require, fingerprint)
+        current_check: FunctionType = check
+        if (
+            current_check is not check_shape[0]
+            or current_check.__code__ is not check_shape[1]
+            or current_check.__globals__ is not check_shape[2]
+            or (current_check.__closure__ is not None)
+            or (current_check.__defaults__ is not None)
+            or (current_check.__kwdefaults__ is not None)
+        ):
+            raise fail(unavailable, "24h statistics original function verifier required")
+        if family is None or not check(issue, family[0]) or (not check(draw, family[1])):
+            raise fail(unavailable, "24h statistics original Hub functions required")
+        origin = issue(self)
+        tracker, record_operation = (origin.suppliers.__self__[2][0], origin.suppliers.__self__[3])
+        record = record_operation(tracker, symbol)
+        if (
+            kind_of(record) is not record_type
+            or not record.is_trading
+            or record.venue is not allowed
+        ):
+            raise fail(rejected, "24h statistics require a listed TRADING USD-M symbol")
+        selected_symbol, selected_venue = (record.symbol, record.venue)
+        observation: QuoteStatistics24hObservation = await origin.operation(
+            origin.port, symbol=selected_symbol
+        )
+        if (
+            check is not check_shape[0]
+            or check.__code__ is not check_shape[1]
+            or check.__globals__ is not check_shape[2]
+            or (check.__closure__ is not None)
+            or (check.__defaults__ is not None)
+            or (check.__kwdefaults__ is not None)
+        ):
+            raise fail(unavailable, "24h statistics original function verifier required")
+        if not current_check(issue, family[0]) or not current_check(draw, family[1]):
+            raise fail(unavailable, "24h statistics original Hub functions changed during read")
+        issue(self, expected=origin)
+        if kind_of(observation) is not observed_type:
+            raise fail(unavailable, "24h statistics returned another type")
+        completed: int = origin.monotonic()
+        result: HubQuoteStatistics24hRead = result_type(
+            symbol=selected_symbol,
+            venue=selected_venue,
+            observation=observation,
+            completed_mono_ns=completed,
+        )
+        origin.measurements[result] = draw(result)
+        return result
+
+    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        nonlocal sealed
+        sealed = complete_seal(sealed, values, 2)
+
+    return (cast("FunctionType", quote_statistics_24h_snapshot), seal)
+
+
+def _build_quote_statistics_quote_statistics_24h_metadata(
+    require: FunctionType,
+    *,
+    complete_seal: Callable[
+        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+        tuple[_StatisticsFunction, ...],
+    ] = _quote_statistics_complete_seal,
+    verifier: FunctionType = _quote_statistics_verifier,
+) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+    verifier_shape: _StatisticsFunction = (
+        verifier,
+        verifier.__code__,
+        verifier.__globals__,
+        verifier.__closure__,
+        (),
+        verifier.__defaults__,
+        verifier.__kwdefaults__,
+    )
+    sealed: tuple[_StatisticsFunction, ...] | None = None
+
+    def _quote_statistics_24h_metadata(self: MarketHub) -> tuple[object, ...] | None:
+        check, check_shape, family = (verifier, verifier_shape, sealed)
+        fail, unavailable = (error, fault_unreadable)
+        if (
+            check is not check_shape[0]
+            or check.__code__ is not check_shape[1]
+            or check.__globals__ is not check_shape[2]
+            or (check.__closure__ is not None)
+            or (check.__defaults__ is not None)
+            or (check.__kwdefaults__ is not None)
+        ):
+            raise fail(unavailable, "24h statistics original function verifier required")
+        if family is None or not check(require, family[0]):
+            raise fail(unavailable, "24h statistics original origin guard changed")
+        if self._stats is None:
+            if self._statistics_origin is not None:
+                raise fail(unavailable, "24h statistics origin changed")
+            return None
+        origin = require(self)
+        return (
+            None,
+            origin.port,
+            origin.operation,
+            origin.operation.__code__,
+            origin.operation.__globals__,
+            origin.operation.__closure__,
+            origin.operation.__defaults__,
+            origin.operation.__kwdefaults__,
+        )
+
+    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        nonlocal sealed
+        sealed = complete_seal(sealed, values, 1)
+
+    return (cast("FunctionType", _quote_statistics_24h_metadata), seal)
+
+
+def _build_quote_statistics_validate_quote_statistics_24h_read(
+    require: FunctionType,
+    fingerprint: FunctionType,
+    *,
+    complete_seal: Callable[
+        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+        tuple[_StatisticsFunction, ...],
+    ] = _quote_statistics_complete_seal,
+    verifier: FunctionType = _quote_statistics_verifier,
+) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+    raw_any, raw_zip = (any, zip)
+    verifier_shape: _StatisticsFunction = (
+        verifier,
+        verifier.__code__,
+        verifier.__globals__,
+        verifier.__closure__,
+        (),
+        verifier.__defaults__,
+        verifier.__kwdefaults__,
+    )
+    sealed: tuple[_StatisticsFunction, ...] | None = None
+
+    def _validate_quote_statistics_24h_read(
+        self: MarketHub, reading: HubQuoteStatistics24hRead
+    ) -> None:
+        check, check_shape, family = (verifier, verifier_shape, sealed)
+        fail, unavailable = (error, fault_unreadable)
+        if (
+            check is not check_shape[0]
+            or check.__code__ is not check_shape[1]
+            or check.__globals__ is not check_shape[2]
+            or (check.__closure__ is not None)
+            or (check.__defaults__ is not None)
+            or (check.__kwdefaults__ is not None)
+        ):
+            raise fail(unavailable, "24h statistics original function verifier required")
+        if family is None or not check(require, family[0]) or (not check(fingerprint, family[1])):
+            raise fail(unavailable, "24h statistics original read guards changed")
+        origin = require(self)
+        values = fingerprint(reading)
+        original = origin.measurements.get(reading)
+        if original is None or raw_any(
+            (first is not second for first, second in raw_zip(values, original, strict=True))
+        ):
+            raise fail(unavailable, "24h statistics actual same-Hub read required")
+
+    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        nonlocal sealed
+        sealed = complete_seal(sealed, values, 2)
+
+    return (cast("FunctionType", _validate_quote_statistics_24h_read), seal)
+
+
+def _complete_quote_statistics_origins(
+    builders: _StatisticsBuilders = (
+        _build_quote_statistics_create,
+        _build_quote_statistics_require,
+        _build_quote_statistics_fingerprint,
+        _build_quote_statistics_quote_statistics_24h_snapshot,
+        _build_quote_statistics_quote_statistics_24h_metadata,
+        _build_quote_statistics_validate_quote_statistics_24h_read,
+    ),
+) -> tuple[
+    Callable[[object, QuoteStatistics24hRest | None, Clock], _QuoteStatisticsOrigin | None],
+    Callable[..., _QuoteStatisticsOrigin],
+]:
+    """Weak values authenticate original Hub-owned carriers without owner cycles."""
+    (
+        build_create,
+        build_require,
+        build_fingerprint,
+        build_reader,
+        build_metadata,
+        build_validator,
+    ) = builders
+    records: _StatisticsRegistry = WeakKeyDictionary()
+    scope, kind = (globals(), MarketHub)
+    origin_kind, read_kind, observed_kind = (
+        _QuoteStatisticsOrigin,
+        HubQuoteStatistics24hRead,
+        QuoteStatistics24hObservation,
+    )
+    read_hash, read_equal = (object.__hash__, object.__eq__)
+    snapshot, current = (_quote_statistics_object, _quote_statistics_object_current)
+    raw_type, error, fault_kind = (type, MarketRestError, MarketRestFault)
+    raw_any, raw_vars, raw_len, raw_zip = (any, vars, len, zip)
+    raw_dict, raw_list, raw_tuple = (dict, list, tuple)
+    (fault_unreadable,) = (fault_kind.UNREADABLE,)
+    classes = (
+        origin_kind,
+        read_kind,
+        observed_kind,
+        observed_kind.__post_init__.__globals__["UsdMQuoteStatistics24h"],
+        WeakKeyDictionary,
+        MethodType,
+        ContractRecord,
+        SymbolStatus,
+    )
+    model_scope = observed_kind.__post_init__.__globals__
+    helpers = (
+        snapshot,
+        current,
+        _quote_statistics_storage,
+        _quote_statistics_links,
+        _quote_statistics_functions,
+        _quote_statistics_function_images,
+        _quote_statistics_operands,
+        _quote_statistics_capture,
+        _quote_statistics_clock,
+        _quote_statistics_function_current,
+        parse_symbol_status,
+        *(
+            model_scope[name]
+            for name in (
+                "_raise_on",
+                "_first_fault",
+                "_symbol_fault",
+                "_int_fault",
+                "_decimal_fault",
+            )
+        ),
+    )
+    layouts = tuple((owner, tuple(vars(owner).items()), owner.__mro__) for owner in classes)
+    functions = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in (
+            *helpers,
+            *(
+                fn
+                for owner in classes
+                for fn in _quote_statistics_functions(
+                    None, ((owner, tuple(vars(owner).items())),), {}
+                )
+            ),
+        )
+    )
+    operands = tuple(
+        (
+            (
+                fn.__globals__,
+                fn.__builtins__,
+                name,
+                name in fn.__globals__,
+                fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
+            )
+            for fn, *_ in functions
+            for name in fn.__code__.co_names
+        )
+    )
+
+    def originals() -> None:
+        if read_kind.__hash__ is not read_hash or read_kind.__eq__ is not read_equal:
+            raise error(fault_unreadable, "24h statistics measured DATA identity slots changed")
+        if (
+            scope.get("MarketHub") is not kind
+            or scope.get("_QuoteStatisticsOrigin") is not origin_kind
+            or scope.get("_quote_statistics_object") is not snapshot
+            or (scope.get("_quote_statistics_object_current") is not current)
+        ):
+            raise error(fault_unreadable, "24h statistics defining aliases changed")
+        for owner, layout, mro in layouts:
+            actual, fixed = (raw_dict(raw_vars(owner)), raw_dict(layout))
+            cache = actual.pop("__slotnames__", None) if "__slotnames__" not in fixed else None
+            slots = raw_tuple(
+                name
+                for name in fixed.get("__slots__", ())
+                if name not in ("__dict__", "__weakref__")
+            )
+            if (
+                owner.__mro__ is not mro
+                or raw_len(actual) != raw_len(layout)
+                or (
+                    cache is not None
+                    and (raw_type(cache) is not raw_list or cache != raw_list(slots))
+                )
+                or raw_any((actual.get(name) is not value for name, value in layout))
+            ):
+                raise error(fault_unreadable, "24h statistics defining DATA changed")
+        for fn, code, home, closure, cells, defaults, keywords in functions:
+            if (
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not closure
+                or (fn.__defaults__ is not defaults)
+                or (fn.__kwdefaults__ is not keywords)
+                or raw_any(
+                    (
+                        cell.cell_contents is not value
+                        for cell, value in raw_zip(closure or (), cells, strict=True)
+                    )
+                )
+            ):
+                raise error(fault_unreadable, "24h statistics defining Code changed")
+        if raw_any(
+            (
+                (name in home) is not present
+                or (home.get(name) is not value if present else builtin.get(name) is not value)
+                for home, builtin, name, present, value in operands
+            )
+        ):
+            raise error(fault_unreadable, "24h statistics defining operands changed")
+
+    original_guard = cast("FunctionType", originals)
+    create, seal_create = build_create(original_guard, records)
+    require, seal_require = build_require(original_guard, records)
+    fingerprint = build_fingerprint()
+    quote_statistics_24h_snapshot, seal_reader = build_reader(require, fingerprint)
+    _quote_statistics_24h_metadata, seal_metadata = build_metadata(require)
+    _validate_quote_statistics_24h_read, seal_validator = build_validator(require, fingerprint)
+    type.__setattr__(kind, "quote_statistics_24h_snapshot", quote_statistics_24h_snapshot)
+    type.__setattr__(kind, "_quote_statistics_24h_metadata", _quote_statistics_24h_metadata)
+    type.__setattr__(
+        kind, "_validate_quote_statistics_24h_read", _validate_quote_statistics_24h_read
+    )
+    layouts = (*layouts, (kind, tuple(vars(kind).items()), kind.__mro__))
+
+    def image(fn: FunctionType) -> _StatisticsFunction:
+        return (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+
+    original_shape = image(original_guard)
+    seal_create((original_shape,))
+    seal_require((original_shape,))
+    require_shape, fingerprint_shape = (image(require), image(fingerprint))
+    seal_reader((require_shape, fingerprint_shape))
+    seal_metadata((require_shape,))
+    seal_validator((require_shape, fingerprint_shape))
+    return (create, require)
+
+
+_new_quote_statistics_origin, _require_quote_statistics_origin = (
+    _complete_quote_statistics_origins()
+)
+del (
+    _build_quote_statistics_create,
+    _build_quote_statistics_require,
+    _build_quote_statistics_fingerprint,
+    _build_quote_statistics_quote_statistics_24h_snapshot,
+    _build_quote_statistics_quote_statistics_24h_metadata,
+    _build_quote_statistics_validate_quote_statistics_24h_read,
+    _complete_quote_statistics_origins,
+    _quote_statistics_complete_seal,
+    _declared_quote_statistics_verifier,
+    _quote_statistics_verifier,
+)
 
 
 _NATIVE_PAPER_HUB_READ_COMPLETION, _require_native_paper_hub_reads = (

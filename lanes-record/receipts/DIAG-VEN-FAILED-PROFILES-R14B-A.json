@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-ven14-red3-tests-da0a4b",
+ "label": "DIAG-VEN-FAILED-PROFILES-R14B-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-VEN-FAILED-PROFILES-R14B-A",
+  "--",
+  "tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package",
+  "tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models",
+  "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown",
+  "tests/unit/service/test_paper_profiles.py"
+ ],
+ "before": {
+  "utc": "2026-11-14T01:49:57Z",
+  "head": "da0a4b1bb46ed6ae2e2a880580afc3fd1549b672",
+  "tree": "976ae67d4060221e61755f74e401860849b698d5",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "695a3a71512d642f698796777bf4dc95c67fbc5cb9b751e47e9fed3df7189621"
+ },
+ "after": {
+  "utc": "2026-11-14T01:52:08Z",
+  "head": "da0a4b1bb46ed6ae2e2a880580afc3fd1549b672",
+  "tree": "976ae67d4060221e61755f74e401860849b698d5",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "695a3a71512d642f698796777bf4dc95c67fbc5cb9b751e47e9fed3df7189621"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[compiler]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[seed]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[repository_init]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture_rows]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[hub]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[links]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[risk_links]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[instrument]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_guard]",
+  "  - failed: tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_pair]",
+  "RED DIAG-VEN-FAILED-PROFILES-R14B-A: pytest-A: 19 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

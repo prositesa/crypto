@@ -7,7 +7,6 @@ No LIVE native records, donated profile, approval or readiness substitutes exist
 
 from __future__ import annotations
 
-# ruff: noqa: SLF001 -- Original concrete owner metadata, never caller port authority.
 import asyncio
 import weakref
 from dataclasses import dataclass
@@ -19,6 +18,10 @@ from pydantic import TypeAdapter
 from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values
+
+# ruff: noqa: SLF001 -- Original concrete owner metadata, never caller port authority.
+from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS
+from trader.admin.ctl.virtual_account import _NATIVE_GLOBALS as _SEGMENT_NATIVE_GLOBALS
 from trader.config.keys import (
     EXEC_ENTRY_GTD_S,
     EXEC_ENTRY_GTX_TTL_S,
@@ -45,7 +48,7 @@ from trader.risk.native_paper import (
     _NATIVE_PAPER_READ_ORIGINALS,
     NativePaperRiskRepository,
 )
-from trader.risk.paper_config import NativePaperConfigurationOwner
+from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
 from trader.risk.paper_prepared import (
     _ENGINE_METADATA_CHECK,
     _ENTRY_PLAN_METADATA_CHECK,
@@ -78,7 +81,7 @@ from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import OrderRequest, VenueScope
-from trader_domain.venues import VenueId
+from trader_domain.venues import MarginModel, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -239,8 +242,14 @@ class NativePaperPlans:
             type(scope) is not VenueScope
             or scope.book is not RiskBook.PAPER
             or scope.venue_id is not VenueId.BINANCE
-            or scope.segment is not ContractVenue.USD_M
         ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED")
+        require_binance_segment, _ = self._segment_originals()
+        try:
+            require_binance_segment(scope.segment)
+        except ValueError:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED") from None
+        if scope.segment is not ContractVenue.USD_M:
             raise NativePaperPlanUnavailableError("PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED")
         _runtime_storage(_RUNTIME_METADATA, runtime)
         store = cast("ExecutionStoreRuntime", _RUNTIME_STORE(runtime))
@@ -528,6 +537,131 @@ class NativePaperPlans:
         ):
             raise NativePaperPlanUnavailableError("PAPER_PLAN_FINAL_ORIGIN_CHANGED")
         return final.payload
+
+    (_segment_root_record,) = (
+        expected for name, expected in _SEGMENT_LOCAL_FUNCTIONS if name == "_PAPER_SEGMENT_ROOT"
+    )
+    _segment_configuration = (
+        _segment_root_record,
+        _SEGMENT_LOCAL_FUNCTIONS,
+        _SEGMENT_NATIVE_GLOBALS,
+        (type, FunctionType, tuple, dict, str, len, any, zip, ValueError),
+        NativePaperPlanUnavailableError,
+        "PAPER_PLAN_SUPPORTED_SCOPE_REQUIRED",
+        PaperConfigurationUnavailable,
+    )
+    del _segment_root_record
+
+    def _segment_originals(
+        self,
+    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
+        """Delegate only the earlier original guard held by the existing VA owner."""
+        root, local_table, global_table, primitives, refusal, _scope_code, root_error = (
+            self.__class__.__dict__["_segment_configuration"]
+        )
+        (
+            kind_of,
+            function_kind,
+            tuple_kind,
+            dict_kind,
+            str_kind,
+            length_of,
+            any_true,
+            paired,
+            value_error,
+        ) = primitives
+        own_role = self.__class__.__dict__["_segment_helper_shape"]
+        operation = own_role[0]
+        if (
+            operation.__code__ is not own_role[1]
+            or operation.__globals__ is not own_role[2]
+            or operation.__closure__ is not own_role[3]
+            or operation.__defaults__ is not own_role[5]
+            or operation.__kwdefaults__ is not own_role[6]
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        root_size, early_size, role_size, roles_size, binding_size = 2, 7, 7, 4, 3
+        if (
+            kind_of(root) is not tuple_kind
+            or length_of(root) != root_size
+            or kind_of(root[0]) is not tuple_kind
+            or length_of(root[0]) != early_size
+            or kind_of(root[0][0]) is not tuple_kind
+            or length_of(root[0][0]) != roles_size
+            or any_true(
+                kind_of(role) is not tuple_kind
+                or length_of(role) != role_size
+                or kind_of(role[0]) is not function_kind
+                for role in root[0][0]
+            )
+            or kind_of(root[0][2]) is not dict_kind
+            or kind_of(root[0][3]) is not dict_kind
+            or kind_of(root[0][4]) is not tuple_kind
+            or kind_of(root[1]) is not tuple_kind
+            or any_true(
+                kind_of(binding) is not tuple_kind
+                or length_of(binding) != binding_size
+                or kind_of(binding[0]) is not dict_kind
+                or kind_of(binding[1]) is not str_kind
+                for binding in (*root[0][4], *root[1])
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        early, bindings = root
+        roles, declared, defining_scope, home, primitive_bindings, guard_row, absent = early
+        if (
+            home.get("_PAPER_SEGMENT_EARLY") is not early
+            or home.get("_PAPER_SEGMENT_ROOT") is not root
+            or home.get("_LOCAL_FUNCTIONS") is not local_table
+            or home.get("_NATIVE_GLOBALS") is not global_table
+            or not any_true(row is guard_row for row in global_table)
+            or roles[0][0] is not guard_row[2]
+            or defining_scope.get("_NATIVE_SEGMENT_SUPPLIER") is not declared
+            or defining_scope.get("_native_segment_operations") is not roles[1][0]
+            or home.get("_original_native_functions") is not roles[2][0]
+            or home.get("_original_ordering_fields") is not roles[3][0]
+            or any_true(
+                scope.get(key, absent) is not value
+                for scope, key, value in (*primitive_bindings, *bindings)
+            )
+            or any_true(
+                current.__code__ is not code
+                or current.__globals__ is not scope
+                or current.__closure__ is not cells
+                or current.__defaults__ is not defaults
+                or current.__kwdefaults__ is not keywords
+                or length_of(current.__closure__ or ()) != length_of(values)
+                or any_true(
+                    cell.cell_contents is not value
+                    for cell, value in paired(current.__closure__ or (), values, strict=True)
+                )
+                for current, code, scope, cells, values, defaults, keywords in roles
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        check, getter = roles[2][0], roles[1][0]
+        try:
+            check()
+            guard, model = getter()
+        except (value_error, root_error) as cause:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
+        if guard is not roles[0][0]:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        return guard, model
+
+    _segment_helper_shape = (
+        _segment_originals,
+        _segment_originals.__code__,
+        _segment_originals.__globals__,
+        _segment_originals.__closure__,
+        tuple(cell.cell_contents for cell in _segment_originals.__closure__ or ()),
+        _segment_originals.__defaults__,
+        _segment_originals.__kwdefaults__,
+    )
 
 
 def _venue_scope(venue: PaperVenue) -> VenueScope:
@@ -849,7 +983,9 @@ def _profile_matches(profile: VenueProfile, spec: InstrumentRiskSpec) -> bool:
     )
 
 
-_PLAN_SURFACE = _surface(NativePaperPlans)
+_PLAN_SURFACE = _surface(
+    NativePaperPlans, ("_segment_configuration", "_segment_helper_shape", "__class__")
+)
 _PLAN_OWNED = NativePaperPlans._owned
 
 # Original defining refs for a future concrete PAPER consumer; DATA, not a grant.

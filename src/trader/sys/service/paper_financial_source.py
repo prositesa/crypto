@@ -36,6 +36,8 @@ from trader.adapters.paper.wire import HashFaultSource, PaperWire
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS
+from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS
+from trader.admin.ctl.virtual_account import _NATIVE_GLOBALS as _SEGMENT_NATIVE_GLOBALS
 from trader.config.keys import (
     DATA_MAX_AGE_MARK_MS,
     DATA_VERIFY_MAX_AGE_S,
@@ -80,7 +82,7 @@ from trader.risk.native_paper import (
     _OriginCheck,
     _require_native_paper_system_execution,
 )
-from trader.risk.paper_config import _native_configuration_source
+from trader.risk.paper_config import PaperConfigurationUnavailable, _native_configuration_source
 from trader.risk.paper_prepared import _entry_plan_metadata, _runtime_capture, _surface
 from trader.risk.prepared import _fingerprint
 from trader.store.repos.base import RepositoryError
@@ -239,7 +241,11 @@ class NativePaperFinancialUnavailableError(ValueError):
 
 
 _FUNDING = dict(_OWNER_METHODS)
-_GUARD_PROFILE = dict(_LOCAL_FUNCTIONS)["_BUILD_GUARD_PROFILE_NATIVE"]
+_guard_profile_candidate = dict(_LOCAL_FUNCTIONS)["_BUILD_GUARD_PROFILE_NATIVE"]
+if type(_guard_profile_candidate) is not FunctionType:
+    raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+_GUARD_PROFILE = _guard_profile_candidate
+del _guard_profile_candidate
 _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
 
 
@@ -854,7 +860,16 @@ class NativePaperFinancialSource:
             or not keys
             or any(type(key) is not InstrumentKey for key in keys)
             or len(set(keys)) != len(keys)
-            or any(key.segment is not ContractVenue.USD_M for key in keys)
+            or (
+                (require_binance_segment := self._segment_guard),
+                any(
+                    (
+                        require_binance_segment(key.segment),
+                        key.segment is not ContractVenue.USD_M,
+                    )[1]
+                    for key in keys
+                ),
+            )[1]
         ):
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
         if vars(NativePaperFunding).get("__init__") is not _FUNDING["__init__"]:
@@ -5605,6 +5620,133 @@ class NativePaperFinancialSource:
         if not retained:
             origin.bound.clear()
 
+    (_segment_root_record,) = (
+        expected for name, expected in _SEGMENT_LOCAL_FUNCTIONS if name == "_PAPER_SEGMENT_ROOT"
+    )
+    _segment_configuration = (
+        _segment_root_record,
+        _SEGMENT_LOCAL_FUNCTIONS,
+        _SEGMENT_NATIVE_GLOBALS,
+        (type, FunctionType, tuple, dict, str, len, any, zip, ValueError),
+        NativePaperFinancialUnavailableError,
+        "PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED",
+        PaperConfigurationUnavailable,
+    )
+    del _segment_root_record
+
+    def _segment_guard(self, segment: ContractVenue) -> ContractVenue:
+        """Delegate only the earlier original guard held by the existing VA owner."""
+        root, local_table, global_table, primitives, refusal, scope_code, root_error = (
+            self.__class__.__dict__["_segment_configuration"]
+        )
+        (
+            kind_of,
+            function_kind,
+            tuple_kind,
+            dict_kind,
+            str_kind,
+            length_of,
+            any_true,
+            paired,
+            value_error,
+        ) = primitives
+        own_role = self.__class__.__dict__["_segment_helper_shape"]
+        operation = own_role[0]
+        if (
+            operation.__code__ is not own_role[1]
+            or operation.__globals__ is not own_role[2]
+            or operation.__closure__ is not own_role[3]
+            or operation.__defaults__ is not own_role[5]
+            or operation.__kwdefaults__ is not own_role[6]
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        root_size, early_size, role_size, roles_size, binding_size = 2, 7, 7, 4, 3
+        if (
+            kind_of(root) is not tuple_kind
+            or length_of(root) != root_size
+            or kind_of(root[0]) is not tuple_kind
+            or length_of(root[0]) != early_size
+            or kind_of(root[0][0]) is not tuple_kind
+            or length_of(root[0][0]) != roles_size
+            or any_true(
+                kind_of(role) is not tuple_kind
+                or length_of(role) != role_size
+                or kind_of(role[0]) is not function_kind
+                for role in root[0][0]
+            )
+            or kind_of(root[0][2]) is not dict_kind
+            or kind_of(root[0][3]) is not dict_kind
+            or kind_of(root[0][4]) is not tuple_kind
+            or kind_of(root[1]) is not tuple_kind
+            or any_true(
+                kind_of(binding) is not tuple_kind
+                or length_of(binding) != binding_size
+                or kind_of(binding[0]) is not dict_kind
+                or kind_of(binding[1]) is not str_kind
+                for binding in (*root[0][4], *root[1])
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        early, bindings = root
+        roles, declared, defining_scope, home, primitive_bindings, guard_row, absent = early
+        if (
+            home.get("_PAPER_SEGMENT_EARLY") is not early
+            or home.get("_PAPER_SEGMENT_ROOT") is not root
+            or home.get("_LOCAL_FUNCTIONS") is not local_table
+            or home.get("_NATIVE_GLOBALS") is not global_table
+            or not any_true(row is guard_row for row in global_table)
+            or roles[0][0] is not guard_row[2]
+            or defining_scope.get("_NATIVE_SEGMENT_SUPPLIER") is not declared
+            or defining_scope.get("_native_segment_operations") is not roles[1][0]
+            or home.get("_original_native_functions") is not roles[2][0]
+            or home.get("_original_ordering_fields") is not roles[3][0]
+            or any_true(
+                scope.get(key, absent) is not value
+                for scope, key, value in (*primitive_bindings, *bindings)
+            )
+            or any_true(
+                current.__code__ is not code
+                or current.__globals__ is not scope
+                or current.__closure__ is not cells
+                or current.__defaults__ is not defaults
+                or current.__kwdefaults__ is not keywords
+                or length_of(current.__closure__ or ()) != length_of(values)
+                or any_true(
+                    cell.cell_contents is not value
+                    for cell, value in paired(current.__closure__ or (), values, strict=True)
+                )
+                for current, code, scope, cells, values, defaults, keywords in roles
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        check, getter = roles[2][0], roles[1][0]
+        try:
+            check()
+            guard, _model = getter()
+        except (value_error, root_error) as cause:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
+        if guard is not roles[0][0]:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        try:
+            result: ContractVenue = guard(segment)
+        except value_error:
+            raise refusal(scope_code) from None
+        return result
+
+    _segment_helper_shape = (
+        _segment_guard,
+        _segment_guard.__code__,
+        _segment_guard.__globals__,
+        _segment_guard.__closure__,
+        tuple(cell.cell_contents for cell in _segment_guard.__closure__ or ()),
+        _segment_guard.__defaults__,
+        _segment_guard.__kwdefaults__,
+    )
+
 
 _SOURCE_SEAL = object()
 
@@ -5672,7 +5814,14 @@ def _make_source_factory() -> tuple[
     )
     special = tuple(
         (name, vars(kind).get(name, absent))
-        for name in ("__getattribute__", "__getattr__", "__new__", "__setattr__", "__delattr__")
+        for name in (
+            "__getattribute__",
+            "__getattr__",
+            "__new__",
+            "__setattr__",
+            "__delattr__",
+            "__class__",
+        )
     )
     completed: weakref.WeakKeyDictionary[
         NativePaperFinancialSource, weakref.ReferenceType[_SourceOrigin]
@@ -5687,11 +5836,51 @@ def _make_source_factory() -> tuple[
         )
     )
 
+    segment_kind = NativePaperFinancialSource
+    segment_fields = vars
+    segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
+    segment_function = segment_fields(segment_kind)["_segment_guard"]
+    if type(segment_function) is not FunctionType:
+        raise NativePaperFinancialUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    (
+        segment_original,
+        segment_code,
+        segment_namespace,
+        segment_cells,
+        segment_values,
+        segment_defaults,
+        segment_keywords,
+    ) = segment_shape
+    segment_configuration = segment_fields(segment_kind)["_segment_configuration"]
+    segment_class = segment_fields(segment_kind).get("__class__")
+    segment_any = any
+    segment_paired = zip
+
     def check(source: NativePaperFinancialSource, *, allow_closed: bool = False) -> _SourceOrigin:
         if any(globals().get(name) is not value for name, value in primary_fixed):
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_REGISTRIES_REQUIRED")
-        if type(source) is not kind or any(
-            vars(kind).get(name, absent) is not value for name, value in methods + special
+        if (
+            type(source) is not kind
+            or (
+                segment_function is not segment_original
+                or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+                or segment_fields(segment_kind).get("_segment_configuration")
+                is not segment_configuration
+                or segment_fields(segment_kind).get("__class__") is not segment_class
+                or segment_fields(segment_kind).get("_segment_guard") is not segment_original
+                or segment_function.__code__ is not segment_code
+                or segment_function.__globals__ is not segment_namespace
+                or segment_function.__closure__ is not segment_cells
+                or segment_function.__defaults__ is not segment_defaults
+                or segment_function.__kwdefaults__ is not segment_keywords
+                or segment_any(
+                    cell.cell_contents is not value
+                    for cell, value in segment_paired(
+                        segment_function.__closure__ or (), segment_values, strict=True
+                    )
+                )
+            )
+            or any(vars(kind).get(name, absent) is not value for name, value in methods + special)
         ):
             raise NativePaperFinancialUnavailableError(
                 "PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED"
@@ -5723,8 +5912,30 @@ def _make_source_factory() -> tuple[
         *,
         deadline_ns: int,
     ) -> NativePaperFinancialSource:
-        if vars(kind).get("__init__") is not constructor or any(
-            vars(kind).get(name, absent) is not original for name, original in methods + special
+        if (
+            vars(kind).get("__init__") is not constructor
+            or (
+                segment_function is not segment_original
+                or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+                or segment_fields(segment_kind).get("_segment_configuration")
+                is not segment_configuration
+                or segment_fields(segment_kind).get("__class__") is not segment_class
+                or segment_fields(segment_kind).get("_segment_guard") is not segment_original
+                or segment_function.__code__ is not segment_code
+                or segment_function.__globals__ is not segment_namespace
+                or segment_function.__closure__ is not segment_cells
+                or segment_function.__defaults__ is not segment_defaults
+                or segment_function.__kwdefaults__ is not segment_keywords
+                or segment_any(
+                    cell.cell_contents is not value
+                    for cell, value in segment_paired(
+                        segment_function.__closure__ or (), segment_values, strict=True
+                    )
+                )
+            )
+            or any(
+                vars(kind).get(name, absent) is not original for name, original in methods + special
+            )
         ):
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_CONSTRUCTOR_CHANGED")
         source = kind(settings, store, market, keys, deadline_ns=deadline_ns, seal=_SOURCE_SEAL)

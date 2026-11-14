@@ -798,6 +798,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 2026-11-13 inherited-method donor controls and text writers: To restore an inherited instance method, preserve original own-namespace absence with a mapping patch or exact deletion; getattr returns a bound method and setattr/undo can leave an own shadow even when the original had none. Prove absence before and after, preserve the actual donor/refusal payload and keep the production shadow guard strict. For tracked text, .gitattributes requires LF in both Git and working tree: Windows Path.write_text needs explicit newline handling, or write explicit UTF8 bytes. Preserve the original raw bytes before correcting CRLF and use a fresh compare-before-write on shared HANDOFF; Git normalization alone does not fix physical pinned text or another assistant's marker checks.
 
+
+- Checked retained callable typing (2026-11-14): a heterogeneous original metadata table yields object, and a standalone module guard does not narrow that global inside later functions. Keep the original table expression/key and exact retained callable identity: check an unused private temporary with exact FunctionType before publishing its existing retained binding, then delete the temporary. New precompletion type guards must not consult hostile __class__; preserve existing original method bodies, tuple ABIs and callbacks. No casts/Any/suppression as a replacement for the runtime check.
+- Instruction position evidence (2026-11-14): dis.Instruction.positions may be None. Narrow that field before reading lineno when selecting an original monitored instruction; keep the intended opcode/line and assertion unchanged rather than choosing another target. Recheck only the previously failed scope after a test-only correction and retain the original failure.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

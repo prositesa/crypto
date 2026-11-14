@@ -444,3 +444,10 @@ MemoryStore pair passed when checking the unchanged actual file directly
 (Rootedb0f96a, full2093 input identity); no MemoryStore change was made and
 no product regression cause is inferred. Future type checks use actualW plus
 shadow20, no incremental cache and complete actual input qualification.
+
+
+### 2026-11-14: original venue branch confinement source integrated
+
+Exact 20-file source freeze `96775d60fd3b707356f4dc930af60cf14592008d76aa2d1ba231390d15439d86` is physically integrated on parent `59a234b10a928be7cc512daa7ee95a5463e484a2`. Its original 754 definitions and 20 scanner rows/algorithm are preserved; eleven disjoint same-operand guard rows and the existing early-VA anchor close the known source defects without changing financial limits or generic product ownership. Canonical type4 remains RED2 (only new test position metadata); failed-target1 PASS `16a2a055e647670685f35618175255f6abf518b0269393f2e0b91cb9a955e28e` plus unchanged19 evidence is recorded by `FINAL_TYPING_HANDOFF.json` `6c7b3eab09c3a8c8ab8387db80865c5b736131d52111f0b42f2124fbef510128`. This is no synthetic whole20 GREEN. Current default pre-gate and actual new/affected Linux cases are next; source review final receipt and final integrated review remain due.
+
+Hub statistics source13 remains immutable cache freeze `fe81ba28a7745673ab3fd34a7a66a91f27131b5b3ff73e146a63d0876c556b6e`, with first Mypy12 RED35 `73af9b47aa142ae747b314bbe452c7b3d332910c5c041038370fc1ac3ee8ce87` preserved. Exact adapter4 independent source review `f2cee7a9602743c1e918c30be51c200d4941b5970a9907895398b5ade582dc27` closed0; other9 review/type/runtime remain pending. The original genuine approval/QUERY failure is still unresolved; default native refresh/cache/consumer and laptop-off usability are OPEN. Every full Phase5 exit criterion remains OPEN until its required acceptance evidence is complete.

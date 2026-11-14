@@ -63,7 +63,12 @@ from trader_domain.usdm_funding_history import (
     UsdFundingHistoryRequest,
     UsdFundingHistoryRow,
 )
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import (
+    _NATIVE_SEGMENT_SUPPLIER,
+    InstrumentKey,
+    VenueId,
+    _native_segment_operations,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -482,7 +487,40 @@ def _snapshot(origin: _Origin, key: InstrumentKey, point: _Point) -> SymbolSnaps
         or snapshot.record != current.record
         or snapshot.mark != current.mark
         or snapshot.mark_received_mono_ns != current.mark_received_mono_ns
-        or snapshot.record.venue is not ContractVenue.USD_M
+    ):
+        raise PaperFundingUnavailableError("PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED")
+    segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+    segment_size = 7
+    if type(segment_role) is not tuple or len(segment_role) != segment_size:
+        raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    segment_current = segment_role[0]
+    if (
+        type(segment_current) is not FunctionType
+        or _native_segment_operations is not segment_current
+        or segment_current.__code__ is not segment_role[1]
+        or segment_current.__globals__ is not segment_role[2]
+        or segment_current.__closure__ is not segment_role[3]
+        or segment_current.__defaults__ is not segment_role[5]
+        or segment_current.__kwdefaults__ is not segment_role[6]
+        or len(segment_current.__closure__ or ()) != len(segment_role[4])
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
+        )
+    ):
+        raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    try:
+        require_binance_segment, _ = segment_current()
+    except ValueError as refusal:
+        raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
+    try:
+        require_binance_segment(snapshot.record.venue)
+    except ValueError:
+        raise PaperFundingUnavailableError(
+            "PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED"
+        ) from None
+    if (
+        snapshot.record.venue is not ContractVenue.USD_M
         or snapshot.record.symbol != key.symbol
         or snapshot.record.family is not ContractFamily.CRYPTO_PERPETUAL
         or snapshot.record.margin_asset != "USDT"
@@ -558,8 +596,43 @@ class NativePaperFunding:
             or not keys
             or any(type(k) is not InstrumentKey for k in keys)
             or len(set(keys)) != len(keys)
-            or any(k.segment is not ContractVenue.USD_M for k in keys)
         ):
+            raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
+        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+        segment_size = 7
+        if type(segment_role) is not tuple or len(segment_role) != segment_size:
+            raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        segment_current = segment_role[0]
+        if (
+            type(segment_current) is not FunctionType
+            or _native_segment_operations is not segment_current
+            or segment_current.__code__ is not segment_role[1]
+            or segment_current.__globals__ is not segment_role[2]
+            or segment_current.__closure__ is not segment_role[3]
+            or segment_current.__defaults__ is not segment_role[5]
+            or segment_current.__kwdefaults__ is not segment_role[6]
+            or len(segment_current.__closure__ or ()) != len(segment_role[4])
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(
+                    segment_current.__closure__ or (), segment_role[4], strict=True
+                )
+            )
+        ):
+            raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        try:
+            require_binance_segment, _ = segment_current()
+        except ValueError as refusal:
+            raise PaperFundingUnavailableError(
+                "VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED"
+            ) from refusal
+        try:
+            _ = (*(require_binance_segment(k.segment) for k in keys),)
+        except ValueError:
+            raise PaperFundingUnavailableError(
+                "PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED"
+            ) from None
+        if any(k.segment is not ContractVenue.USD_M for k in keys):
             raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
         bundle, hub = source._bundle, _HUB(source)
         if (

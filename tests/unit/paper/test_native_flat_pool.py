@@ -1,6 +1,7 @@
 """Pure financial DATA oracles for native flat boot; not native source authority."""
 
 from decimal import Decimal
+from types import FunctionType
 
 import pytest
 from pydantic import ValidationError
@@ -12,6 +13,7 @@ from tests.unit.sim import NOW, frame
 from trader.adapters.paper.state import capture_engine
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
+from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_financial import (
     FinancialError,
     PaperFinancialPolicy,
@@ -32,7 +34,7 @@ from trader_domain.paper_ports import (
 from trader_domain.risk_records import plain_object
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_profile import VenueProfile
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 
 D = Decimal
 
@@ -254,3 +256,33 @@ def test_original_cash_kernel_refuses_unfunded_new_margin_or_pending_fee_buffer(
     # cannot fund its actual worst fee50. The old per-core base is not fresh cash.
     with pytest.raises(FinancialError, match="NEW_ALLOCATION_AND_FEES_NOT_FUNDED"):
         derive_financial(policy, current, proposed, supplied.capture(proposed))
+
+
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.COIN_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+def test_native_flat_model_guard_does_not_adopt_a_foreign_profile_key(
+    segment: ContractVenue,
+) -> None:
+    """Hostile MODEL only: unvalidated copies never confer native Source authority."""
+    native = profile()
+    hostile = native.model_copy(update={"key": InstrumentKey(segment, native.key.symbol)})
+    shell = NativeFlatInstrumentGenesis.model_construct(
+        kind="NATIVE_FLAT_POOL_V1", profile=hostile, initial_wallet=D(10000)
+    )
+    validator = vars(NativeFlatInstrumentGenesis)["paper_only"]
+    assert isinstance(validator, FunctionType)
+    with pytest.raises(
+        ValueError, match=r"^native flat initialization supports funded Binance USD-M/USDT only$"
+    ):
+        validator(shell)
+    healthy = NativeFlatInstrumentGenesis(
+        kind="NATIVE_FLAT_POOL_V1", profile=native, initial_wallet=D(10000)
+    )
+    assert validator(healthy) is healthy

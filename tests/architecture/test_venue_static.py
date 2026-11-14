@@ -106,29 +106,50 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
 )
 
 # VEN-1: original14 K1 sites, funding-history, and E1 write rejection, all guarded first.
-GUARDED_BRANCHES: Final = frozenset(
+
+# R12: exact native Binance/PAPER owners; every row retains the real early guard.
+NATIVE_PAPER_GUARDED_BRANCHES: Final = frozenset(
     {
-        (_MARKET_ENDPOINTS, "_host_of"),
-        (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
-        (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
-        (_MARKET_ENDPOINTS, "premium_index_endpoint"),
-        ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
-        ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
-        ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
-        ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
-        (_RESTMETER, "MeteredRest.fetch_book_tickers"),
-        (_RESTMETER, "MeteredRest.fetch_mark_prices"),
-        ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
-        (_FACTS, "MarketFacts.listing_of"),
-        (_FACTS, "MarketFacts.book_of"),
-        ("src/trader_domain/market_models.py", "stream_host_for"),
-        ("src/trader_domain/funding_history.py", "_instrument"),
-        (_OUTCOMES, "_write_rejection"),
-        (_EXEC_MACHINE, "_algo_binance_queries"),
-        ("src/trader_domain/binance_write.py", "_number"),
-        ("src/trader_domain/binance_write.py", "_amend_params"),
-        ("src/trader_domain/binance_write.py", "_gate_shape"),
+        ("src/trader/sys/service/binance_capabilities.py", "NativeBinanceCapabilities.snapshot"),
+        ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
+        ("src/trader/sys/service/paper_financial_source.py", "NativePaperFinancialSource.__init__"),
+        ("src/trader/sys/service/paper_funding.py", "_snapshot"),
+        ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
+        ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
+        ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
+        ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
+        ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
+        ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
+        ("src/trader_domain/usdm_funding_history.py", "_instrument"),
     }
+)
+
+GUARDED_BRANCHES: Final = (
+    frozenset(
+        {
+            (_MARKET_ENDPOINTS, "_host_of"),
+            (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
+            (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
+            (_MARKET_ENDPOINTS, "premium_index_endpoint"),
+            ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
+            ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
+            ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
+            ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
+            (_RESTMETER, "MeteredRest.fetch_book_tickers"),
+            (_RESTMETER, "MeteredRest.fetch_mark_prices"),
+            ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
+            (_FACTS, "MarketFacts.listing_of"),
+            (_FACTS, "MarketFacts.book_of"),
+            ("src/trader_domain/market_models.py", "stream_host_for"),
+            ("src/trader_domain/funding_history.py", "_instrument"),
+            (_OUTCOMES, "_write_rejection"),
+            (_EXEC_MACHINE, "_algo_binance_queries"),
+            ("src/trader_domain/binance_write.py", "_number"),
+            ("src/trader_domain/binance_write.py", "_amend_params"),
+            ("src/trader_domain/binance_write.py", "_gate_shape"),
+        }
+    )
+    | NATIVE_PAPER_GUARDED_BRANCHES
 )
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
 ITERATION_FILES: Final = frozenset(
@@ -1096,7 +1117,7 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     found = _typed_margin_branches(tree, _RISK_VERIFY)
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
-    assert len(GUARDED_BRANCHES) == 20
+    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
 
 
 def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
@@ -1237,7 +1258,7 @@ _WRITE_BRANCH_SOURCE = (
 
 
 def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
-    assert GUARDED_BRANCHES - {
+    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) - {
         (_OUTCOMES, "_write_rejection"),
         (_EXEC_MACHINE, "_algo_binance_queries"),
         ("src/trader_domain/binance_write.py", "_number"),
@@ -1260,7 +1281,7 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         ("src/trader_domain/market_models.py", "stream_host_for"),
         ("src/trader_domain/funding_history.py", "_instrument"),
     }
-    assert len(GUARDED_BRANCHES) == 20
+    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
         "WRITE_INDETERMINATE_EXTRA",
@@ -1359,7 +1380,9 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         tree = ast.parse(path.read_bytes())
         seen.update((label, scope) for scope, _, _ in _branches(tree))
     assert GUARDED_BRANCHES - seen == set()
-    assert len(GUARDED_BRANCHES) == 20  # original16 sites + E2 algo query + E8 face
+    assert (
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
+    )  # original16 sites + E2 algo query + E8 face
 
 
 def test_the_risk_inputs_branch_on_no_segment() -> None:
@@ -1504,6 +1527,7 @@ def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> No
     assert (
         len(
             GUARDED_BRANCHES
+            - NATIVE_PAPER_GUARDED_BRANCHES
             - {
                 (_EXEC_MACHINE, "_algo_binance_queries"),
                 ("src/trader_domain/binance_write.py", "_number"),
@@ -1565,3 +1589,107 @@ def test_e8_exact_binance_branch_registrations_require_the_early_native_guard(
         changed += "    require_binance_segment(segment)\n"
     assert changed != source
     assert rules_of(scan_branches(ast.parse(changed), label)) == {"VEN-1"}
+
+
+_NATIVE_PAPER_GUARD_OPERANDS = MappingProxyType(
+    {
+        (
+            "src/trader/sys/service/binance_capabilities.py",
+            "NativeBinanceCapabilities.snapshot",
+        ): "key.segment",
+        ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"): "listing.venue",
+        (
+            "src/trader/sys/service/paper_financial_source.py",
+            "NativePaperFinancialSource.__init__",
+        ): "key.segment",
+        ("src/trader/sys/service/paper_funding.py", "_snapshot"): "snapshot.record.venue",
+        ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"): "k.segment",
+        ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"): "scope.segment",
+        ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"): "key.segment",
+        ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"): "pool.segment",
+        ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"): "key.segment",
+        (
+            "src/trader_domain/paper_native_flat.py",
+            "NativeFlatInstrumentGenesis.paper_only",
+        ): "self.profile.key.segment",
+        ("src/trader_domain/usdm_funding_history.py", "_instrument"): "venue",
+    }
+)
+
+
+def _native_guard_model(site: tuple[str, str], fault: str) -> str:
+    """AST MODEL only; this is never a Source, issuance or runtime-positive fixture."""
+    _label, scope = site
+    parts = scope.split(".")
+    name = parts[-1]
+    if fault == "copied_function":
+        name = "copied_" + name
+    operand = _NATIVE_PAPER_GUARD_OPERANDS[site]
+    guard = f"require_binance_segment({operand})"
+    if fault == "wrong_operand":
+        guard = "require_binance_segment(other.segment)"
+    body = [] if fault in {"missing", "late"} else [guard]
+    body.extend((f"if {operand} is ContractVenue.USD_M:", "    return True"))
+    if fault == "late":
+        body.append(guard)
+    if fault == "second_operand":
+        body.extend(("if other.segment is ContractVenue.COIN_M:", "    return True"))
+    body.append("return False")
+    source = f"def {name}(self, key, k, scope, listing, snapshot, pool, venue, other):\n"
+    source += "".join("    " + line + "\n" for line in body)
+    if len(parts) == 2:
+        source = f"class {parts[0]}:\n" + "".join(
+            "    " + line + "\n" for line in source.splitlines()
+        )
+    return source
+
+
+def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() -> None:
+    expected = frozenset(
+        {
+            (
+                "src/trader/sys/service/binance_capabilities.py",
+                "NativeBinanceCapabilities.snapshot",
+            ),
+            ("src/trader/sys/service/execution_bootstrap.py", "_paper_keys"),
+            (
+                "src/trader/sys/service/paper_financial_source.py",
+                "NativePaperFinancialSource.__init__",
+            ),
+            ("src/trader/sys/service/paper_funding.py", "_snapshot"),
+            ("src/trader/sys/service/paper_funding.py", "NativePaperFunding.__init__"),
+            ("src/trader/sys/service/paper_plans.py", "NativePaperPlans.__init__"),
+            ("src/trader/sys/service/paper_profiles.py", "native_usdm_paper_profile"),
+            ("src/trader/sys/service/paper_recovery.py", "_joined_flat_census"),
+            ("src/trader/sys/service/paper_service.py", "NativePaperService.__init__"),
+            ("src/trader_domain/paper_native_flat.py", "NativeFlatInstrumentGenesis.paper_only"),
+            ("src/trader_domain/usdm_funding_history.py", "_instrument"),
+        }
+    )
+    assert expected == NATIVE_PAPER_GUARDED_BRANCHES
+    assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
+    assert len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES) == 20
+    assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 11
+    assert not any(
+        label.endswith("recon_model.py") for label, _name in NATIVE_PAPER_GUARDED_BRANCHES
+    )
+
+
+@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
+def test_native_paper_guard_model_is_clean_only_at_its_actual_site(site: tuple[str, str]) -> None:
+    assert scan_branches(ast.parse(_native_guard_model(site, "healthy")), site[0]) == []
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["missing", "late", "wrong_operand", "copied_function", "foreign_file", "second_operand"],
+)
+@pytest.mark.parametrize("site", sorted(NATIVE_PAPER_GUARDED_BRANCHES))
+def test_native_paper_guard_model_refuses_missing_foreign_or_non_dominating_calls(
+    site: tuple[str, str], fault: str
+) -> None:
+    source = _native_guard_model(site, fault)
+    label = "src/not_the_owner.py" if fault == "foreign_file" else site[0]
+    findings = scan_branches(ast.parse(source), label)
+    assert len(findings) == 1
+    assert findings[0].rule == "VEN-1"

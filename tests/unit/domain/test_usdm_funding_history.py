@@ -2,10 +2,13 @@
 
 from dataclasses import fields, replace
 from decimal import Decimal
+from types import FunctionType
 from typing import Any
 
 import pytest
 
+from trader_domain import usdm_funding_history as history
+from trader_domain import venues
 from trader_domain.contract_family import ContractVenue
 from trader_domain.usdm_funding_history import (
     UsdFundingHistoryObservation,
@@ -111,3 +114,65 @@ def test_inclusive_window_and_complete_page_refuse_instrument_or_count_mismatch(
     ):
         with pytest.raises(ValueError, match=r"USD-M funding|funding history"):
             replace(value, **change)
+
+
+def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
+    raise AssertionError("the segment code donor executed")
+
+
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.COIN_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+def test_usdm_history_guard_refuses_every_other_segment_with_original_error(
+    segment: ContractVenue,
+) -> None:
+    with pytest.raises(ValueError, match=r"^USD-M funding history requires its exact segment$"):
+        UsdFundingHistoryRequest(venue=segment, symbol="BTCUSDT", limit=2)
+
+
+@pytest.mark.parametrize("fault", ["getter_alias", "getter_code", "guard_alias", "guard_code"])
+def test_usdm_history_authenticates_defining_supplier_before_getter_or_guard(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    hits: list[bool] = []
+
+    def donated(*_args: object, **_kwargs: object) -> object:
+        hits.append(True)
+        raise AssertionError("the USD-M history supplier donor executed")
+
+    owner = history if fault.startswith("getter") else venues
+    name = "_native_segment_operations" if fault.startswith("getter") else "require_binance_segment"
+    original = getattr(owner, name)
+    assert isinstance(original, FunctionType)
+    with monkeypatch.context() as mutation:
+        if fault.endswith("alias"):
+            mutation.setattr(owner, name, donated)
+        else:
+            mutation.setattr(
+                original,
+                "__code__",
+                _segment_code_donor.__code__.replace(co_freevars=original.__code__.co_freevars),
+            )
+        with pytest.raises(ValueError, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
+            UsdFundingHistoryRequest(venue=ContractVenue.USD_M, symbol="BTCUSDT", limit=2)
+        assert hits == []
+    assert (
+        UsdFundingHistoryRequest(venue=ContractVenue.USD_M, symbol="BTCUSDT", limit=2).venue
+        is ContractVenue.USD_M
+    )
+
+
+def test_usdm_history_retains_original_type_error_before_symbol_interpretation() -> None:
+    class ForeignSymbol:
+        def __str__(self) -> str:
+            raise AssertionError("foreign symbol conversion executed")
+
+    invalid: dict[str, Any] = {"venue": "USD_M", "symbol": ForeignSymbol(), "limit": 2}
+    with pytest.raises(ValueError, match=r"^USD-M funding history requires its exact segment$"):
+        UsdFundingHistoryRequest(**invalid)

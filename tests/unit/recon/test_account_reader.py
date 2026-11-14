@@ -19,6 +19,7 @@ from tests.unit.recon.test_decisions import projection, projection_fact, protect
 from trader.recon.account import ReconAccountReader
 from trader_domain import recon_model as model
 from trader_domain.clock import ManualClock
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.recon_model import (
     AccountLifetime,
@@ -29,8 +30,8 @@ from trader_domain.recon_model import (
 )
 from trader_domain.risk_inputs import HeldPosition, PoolBalance
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import ConfigKind, VenuePosition
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venue_models import ConfigKind, VenuePosition, VenueScope
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 if TYPE_CHECKING:
     from trader_domain.venue_models import VenueBalance
@@ -250,3 +251,76 @@ def test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read() -> 
     )
     with pytest.raises(ValueError, match="RECON_POSITION_FACT_MISMATCH"):
         model.same_read_position_config(read, changed)
+
+
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.COIN_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+def test_v3_usdm_config_qualification_refuses_other_typed_margin_models(
+    segment: ContractVenue,
+) -> None:
+    """Hostile MODEL input: a copied row is DATA, not a FULL/native read receipt."""
+    _, read, _ = _v3_projection_inputs()
+    packet = read.segments[0]
+    assert packet.positions is not None
+    assert packet.positions.result.snapshot is not None
+    original = packet.positions.result.snapshot[0]
+    scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+    changed = VenuePosition.model_validate(
+        {
+            **original.model_dump(mode="python"),
+            "scope": scope,
+            "key": InstrumentKey(segment, original.key.symbol),
+        },
+        strict=True,
+    )
+    with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
+        model.same_read_position_config(read, changed)
+    assert model.same_read_position_config(read, original) == (MarginType.ISOLATED, 2)
+
+
+@pytest.mark.parametrize("segment", list(ContractVenue))
+@pytest.mark.parametrize("unknown", [False, True])
+def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+    segment: ContractVenue, unknown: bool
+) -> None:
+    """Private pure MODEL predicate only: no native provenance or read is created."""
+    local, read, facts = _v3_projection_inputs()
+    packet = read.segments[0]
+    assert packet.positions is not None
+    assert packet.positions.result.snapshot is not None
+    original = packet.positions.result.snapshot[0]
+    scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+    key = InstrumentKey(segment, original.key.symbol)
+    changed = VenuePosition.model_validate(
+        {
+            **original.model_dump(mode="python"),
+            "scope": scope,
+            "key": key,
+            "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+            "leverage": None if unknown else 2,
+        },
+        strict=True,
+    )
+    fact = facts.positions[0]
+    position = HeldPosition.model_validate(
+        {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+    )
+    changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
+    projection = model._Projection(local, read, changed_facts, model.compare(local, read))
+    if unknown and segment is not ContractVenue.USD_M:
+        with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
+            model._project_position(projection, scope, changed)
+        assert projection.positions == []
+    else:
+        model._project_position(projection, scope, changed)
+        assert len(projection.positions) == 1
+        assert projection.positions[0].venue is segment
+        assert projection.positions[0].margin_type is MarginType.ISOLATED
+        assert projection.positions[0].leverage == 2

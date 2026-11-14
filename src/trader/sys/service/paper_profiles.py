@@ -12,7 +12,7 @@ import weakref
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from types import MappingProxyType, MethodType
+from types import FunctionType, MappingProxyType, MethodType
 from typing import TYPE_CHECKING, cast
 
 from trader.adapters.paper.wire import HashFaultSource, PaperWire
@@ -27,6 +27,8 @@ from trader.admin.ctl.virtual_account import (
     _LOCAL_METHODS,
     _NativePaperConfiguration,
 )
+from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS
+from trader.admin.ctl.virtual_account import _NATIVE_GLOBALS as _SEGMENT_NATIVE_GLOBALS
 from trader.config.keys import PAPER_FAULT_RATE, PAPER_SEED
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings
@@ -74,7 +76,7 @@ from trader_domain.venue_models import (
     VenueScope,
 )
 from trader_domain.venue_profile import VenueProfile
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import InstrumentKey, MarginModel, VenueId
 from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
 
 if TYPE_CHECKING:
@@ -294,6 +296,131 @@ class NativePaperProfileInputs:
         """Withdraw this DATA loan only; never close or reopen an owner's Store."""
         self._closed = True
 
+    (_segment_root_record,) = (
+        expected for name, expected in _SEGMENT_LOCAL_FUNCTIONS if name == "_PAPER_SEGMENT_ROOT"
+    )
+    _segment_configuration = (
+        _segment_root_record,
+        _SEGMENT_LOCAL_FUNCTIONS,
+        _SEGMENT_NATIVE_GLOBALS,
+        (type, FunctionType, tuple, dict, str, len, any, zip, ValueError),
+        PaperConfigurationUnavailable,
+        "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED",
+        PaperConfigurationUnavailable,
+    )
+    del _segment_root_record
+
+    def segment_operations(
+        self,
+    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
+        """Delegate only the earlier original guard held by the existing VA owner."""
+        root, local_table, global_table, primitives, refusal, _scope_code, root_error = (
+            self.__class__.__dict__["_segment_configuration"]
+        )
+        (
+            kind_of,
+            function_kind,
+            tuple_kind,
+            dict_kind,
+            str_kind,
+            length_of,
+            any_true,
+            paired,
+            value_error,
+        ) = primitives
+        own_role = self.__class__.__dict__["_segment_helper_shape"]
+        operation = own_role[0]
+        if (
+            operation.__code__ is not own_role[1]
+            or operation.__globals__ is not own_role[2]
+            or operation.__closure__ is not own_role[3]
+            or operation.__defaults__ is not own_role[5]
+            or operation.__kwdefaults__ is not own_role[6]
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        root_size, early_size, role_size, roles_size, binding_size = 2, 7, 7, 4, 3
+        if (
+            kind_of(root) is not tuple_kind
+            or length_of(root) != root_size
+            or kind_of(root[0]) is not tuple_kind
+            or length_of(root[0]) != early_size
+            or kind_of(root[0][0]) is not tuple_kind
+            or length_of(root[0][0]) != roles_size
+            or any_true(
+                kind_of(role) is not tuple_kind
+                or length_of(role) != role_size
+                or kind_of(role[0]) is not function_kind
+                for role in root[0][0]
+            )
+            or kind_of(root[0][2]) is not dict_kind
+            or kind_of(root[0][3]) is not dict_kind
+            or kind_of(root[0][4]) is not tuple_kind
+            or kind_of(root[1]) is not tuple_kind
+            or any_true(
+                kind_of(binding) is not tuple_kind
+                or length_of(binding) != binding_size
+                or kind_of(binding[0]) is not dict_kind
+                or kind_of(binding[1]) is not str_kind
+                for binding in (*root[0][4], *root[1])
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        early, bindings = root
+        roles, declared, defining_scope, home, primitive_bindings, guard_row, absent = early
+        if (
+            home.get("_PAPER_SEGMENT_EARLY") is not early
+            or home.get("_PAPER_SEGMENT_ROOT") is not root
+            or home.get("_LOCAL_FUNCTIONS") is not local_table
+            or home.get("_NATIVE_GLOBALS") is not global_table
+            or not any_true(row is guard_row for row in global_table)
+            or roles[0][0] is not guard_row[2]
+            or defining_scope.get("_NATIVE_SEGMENT_SUPPLIER") is not declared
+            or defining_scope.get("_native_segment_operations") is not roles[1][0]
+            or home.get("_original_native_functions") is not roles[2][0]
+            or home.get("_original_ordering_fields") is not roles[3][0]
+            or any_true(
+                scope.get(key, absent) is not value
+                for scope, key, value in (*primitive_bindings, *bindings)
+            )
+            or any_true(
+                current.__code__ is not code
+                or current.__globals__ is not scope
+                or current.__closure__ is not cells
+                or current.__defaults__ is not defaults
+                or current.__kwdefaults__ is not keywords
+                or length_of(current.__closure__ or ()) != length_of(values)
+                or any_true(
+                    cell.cell_contents is not value
+                    for cell, value in paired(current.__closure__ or (), values, strict=True)
+                )
+                for current, code, scope, cells, values, defaults, keywords in roles
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        check, getter = roles[2][0], roles[1][0]
+        try:
+            check()
+            guard, model = getter()
+        except (value_error, root_error) as cause:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
+        if guard is not roles[0][0]:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        return guard, model
+
+    _segment_helper_shape = (
+        segment_operations,
+        segment_operations.__code__,
+        segment_operations.__globals__,
+        segment_operations.__closure__,
+        tuple(cell.cell_contents for cell in segment_operations.__closure__ or ()),
+        segment_operations.__defaults__,
+        segment_operations.__kwdefaults__,
+    )
+
 
 def _make_profile_loader() -> tuple[
     Callable[..., NativePaperProfileInputs], Callable[[NativePaperProfileInputs], None]
@@ -310,11 +437,53 @@ def _make_profile_loader() -> tuple[
         }
     )
 
+    segment_kind = NativePaperProfileInputs
+    segment_fields = vars
+    segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
+    segment_function = segment_fields(segment_kind)["segment_operations"]
+    if type(segment_function) is not FunctionType:
+        raise PaperConfigurationUnavailable("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    (
+        segment_original,
+        segment_code,
+        segment_namespace,
+        segment_cells,
+        segment_values,
+        segment_defaults,
+        segment_keywords,
+    ) = segment_shape
+    segment_configuration = segment_fields(segment_kind)["_segment_configuration"]
+    segment_class = segment_fields(segment_kind).get("__class__")
+    segment_any = any
+    segment_paired = zip
+
     def check(source: NativePaperProfileInputs) -> None:
-        if type(source) is not NativePaperProfileInputs or any(
-            vars(NativePaperProfileInputs).get(name) is not method
-            or not _bound(getattr(source, name, None), source, method)
-            for name, method in methods.items()
+        if (
+            type(source) is not NativePaperProfileInputs
+            or (
+                segment_function is not segment_original
+                or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+                or segment_fields(segment_kind).get("_segment_configuration")
+                is not segment_configuration
+                or segment_fields(segment_kind).get("__class__") is not segment_class
+                or segment_fields(segment_kind).get("segment_operations") is not segment_original
+                or segment_function.__code__ is not segment_code
+                or segment_function.__globals__ is not segment_namespace
+                or segment_function.__closure__ is not segment_cells
+                or segment_function.__defaults__ is not segment_defaults
+                or segment_function.__kwdefaults__ is not segment_keywords
+                or segment_any(
+                    cell.cell_contents is not value
+                    for cell, value in segment_paired(
+                        segment_function.__closure__ or (), segment_values, strict=True
+                    )
+                )
+            )
+            or any(
+                vars(NativePaperProfileInputs).get(name) is not method
+                or not _bound(getattr(source, name, None), source, method)
+                for name, method in methods.items()
+            )
         ):
             raise PaperConfigurationUnavailable("PAPER_PROFILE_ORIGINAL_SOURCE_REQUIRED")
         witness = completed.get(source)
@@ -324,7 +493,25 @@ def _make_profile_loader() -> tuple[
     def load(
         settings: Settings, store: ExecutionStoreRuntime, *, deadline_ns: int
     ) -> NativePaperProfileInputs:
-        if NativePaperProfileInputs.__init__ is not constructor:
+        if NativePaperProfileInputs.__init__ is not constructor or (
+            segment_function is not segment_original
+            or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+            or segment_fields(segment_kind).get("_segment_configuration")
+            is not segment_configuration
+            or segment_fields(segment_kind).get("__class__") is not segment_class
+            or segment_fields(segment_kind).get("segment_operations") is not segment_original
+            or segment_function.__code__ is not segment_code
+            or segment_function.__globals__ is not segment_namespace
+            or segment_function.__closure__ is not segment_cells
+            or segment_function.__defaults__ is not segment_defaults
+            or segment_function.__kwdefaults__ is not segment_keywords
+            or segment_any(
+                cell.cell_contents is not value
+                for cell, value in segment_paired(
+                    segment_function.__closure__ or (), segment_values, strict=True
+                )
+            )
+        ):
             raise PaperConfigurationUnavailable("PAPER_PROFILE_CONSTRUCTOR_CHANGED")
         source = NativePaperProfileInputs(settings, store, deadline_ns=deadline_ns, seal=_SEAL)
         completed[source] = weakref.ref(source._origin)  # noqa: SLF001
@@ -352,10 +539,17 @@ def native_usdm_paper_profile(
     """
     _CHECK(inputs)
     inputs.check_current(deadline_ns=deadline_ns)
+    if type(market) is not BinanceMarketSource or type(key) is not InstrumentKey:
+        raise PaperConfigurationUnavailable("PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED")
+    require_binance_segment, _ = inputs.segment_operations()
+    try:
+        require_binance_segment(key.segment)
+    except ValueError:
+        raise PaperConfigurationUnavailable(
+            "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED"
+        ) from None
     if (
-        type(market) is not BinanceMarketSource
-        or type(key) is not InstrumentKey
-        or key.segment is not ContractVenue.USD_M
+        key.segment is not ContractVenue.USD_M
         or type(rtt_max_age_ns) is not int
         or rtt_max_age_ns <= 0
         or not _bound(market._hub_required, market, _HUB)  # noqa: SLF001

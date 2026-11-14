@@ -83,7 +83,12 @@ from trader_domain.market_models import Listing
 from trader_domain.market_ports import MarketRestError
 from trader_domain.market_quality import Admission
 from trader_domain.outcomes import ExchangeReadError
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import (
+    _NATIVE_SEGMENT_SUPPLIER,
+    InstrumentKey,
+    VenueId,
+    _native_segment_operations,
+)
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping
@@ -237,7 +242,37 @@ def _observe_paper_start(task: asyncio.Task[NativePaperRuntime | None]) -> None:
 
 def _paper_keys(listing: Listing) -> tuple[InstrumentKey, ...]:
     """All actually listed contracts in the existing funded native profile scope."""
-    if type(listing) is not Listing or listing.venue is not ContractVenue.USD_M:
+    if type(listing) is not Listing:
+        raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
+    segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+    segment_size = 7
+    if type(segment_role) is not tuple or len(segment_role) != segment_size:
+        raise RuntimeInputsUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    segment_current = segment_role[0]
+    if (
+        type(segment_current) is not FunctionType
+        or _native_segment_operations is not segment_current
+        or segment_current.__code__ is not segment_role[1]
+        or segment_current.__globals__ is not segment_role[2]
+        or segment_current.__closure__ is not segment_role[3]
+        or segment_current.__defaults__ is not segment_role[5]
+        or segment_current.__kwdefaults__ is not segment_role[6]
+        or len(segment_current.__closure__ or ()) != len(segment_role[4])
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
+        )
+    ):
+        raise RuntimeInputsUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    try:
+        require_binance_segment, _ = segment_current()
+    except ValueError as refusal:
+        raise RuntimeInputsUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
+    try:
+        require_binance_segment(listing.venue)
+    except ValueError:
+        raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED") from None
+    if listing.venue is not ContractVenue.USD_M:
         raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
     keys = tuple(
         InstrumentKey(record.venue, record.symbol)

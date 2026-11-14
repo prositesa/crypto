@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 from types import (
+    CellType,
+    CodeType,
     FunctionType,
     GetSetDescriptorType,
     MappingProxyType,
@@ -24,7 +26,7 @@ from types import (
     MethodType,
     ModuleType,
 )
-from typing import Final, Literal, cast
+from typing import TYPE_CHECKING, Final, Literal, cast
 
 from pydantic import BaseModel
 
@@ -170,6 +172,7 @@ from trader.risk.virtual_account import (
     VirtualGenesisUnavailable,
     _OwnedVirtual,
 )
+from trader_domain import venues as _venues_module
 from trader_domain.clock import Clock, ClockOffsetEstimator, SystemClock
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.contract_family import ContractFamily
@@ -1439,9 +1442,126 @@ def _original_native_functions() -> None:
         if local_kind.__dict__.get(local_name, _NATIVE_ABSENT) is not local_expected:
             raise PaperConfigurationUnavailable("native source implementation changed")
     for name, expected in _LOCAL_FUNCTIONS:
-        if globals().get(name, _NATIVE_ABSENT) is not expected:
+        if globals().get(name, _NATIVE_ABSENT) is not expected or (
+            name == "_PAPER_SEGMENT_ROOT"
+            and (
+                _PAPER_SEGMENT_ROOT[0] is not _PAPER_SEGMENT_EARLY
+                or _PAPER_SEGMENT_ROOT[0][2].get("_NATIVE_SEGMENT_SUPPLIER")
+                is not _PAPER_SEGMENT_ROOT[0][1]
+                or _PAPER_SEGMENT_ROOT[0][2].get("_native_segment_operations")
+                is not _PAPER_SEGMENT_ROOT[0][0][1][0]
+                or _PAPER_SEGMENT_ROOT[0][3].get("_original_native_functions")
+                is not _PAPER_SEGMENT_ROOT[0][0][2][0]
+                or _PAPER_SEGMENT_ROOT[0][3].get("_original_ordering_fields")
+                is not _PAPER_SEGMENT_ROOT[0][0][3][0]
+                or _PAPER_SEGMENT_ROOT[0][0][0][0] is not _PAPER_SEGMENT_ROOT[0][5][2]
+                or any(
+                    type(operation) is not FunctionType
+                    or operation.__code__ is not code
+                    or operation.__globals__ is not scope
+                    or operation.__closure__ is not cells
+                    or operation.__defaults__ is not defaults
+                    or operation.__kwdefaults__ is not keywords
+                    or len(operation.__closure__ or ()) != len(values)
+                    or any(
+                        cell.cell_contents is not value
+                        for cell, value in zip(operation.__closure__ or (), values, strict=True)
+                    )
+                    for (
+                        operation,
+                        code,
+                        scope,
+                        cells,
+                        values,
+                        defaults,
+                        keywords,
+                    ) in _PAPER_SEGMENT_ROOT[0][0]
+                )
+                or any(
+                    scope.get(key, _PAPER_SEGMENT_ROOT[0][6]) is not value
+                    for scope, key, value in (*_PAPER_SEGMENT_ROOT[0][4], *_PAPER_SEGMENT_ROOT[1])
+                )
+            )
+        ):
             raise PaperConfigurationUnavailable("native configuration invocation changed")
     _original_ordering_fields()
+
+
+_paper_segment_rows = tuple(
+    row
+    for row in _NATIVE_GLOBALS
+    if row[0] is _paper_config_module.__dict__ and row[1] == "require_binance_segment"
+)
+if len(_paper_segment_rows) != 1 or any(
+    type(operation) is not FunctionType
+    for operation in (
+        _paper_segment_rows[0][2],
+        _venues_module.__dict__["_native_segment_operations"],
+        _original_native_functions,
+        _original_ordering_fields,
+    )
+):
+    raise PaperConfigurationUnavailable("native original segment dependencies required")
+_paper_segment_home = globals()
+_paper_segment_builtins = object.__getattribute__(_original_native_functions, "__builtins__")
+type _PaperSegmentFunction = tuple[
+    object,
+    CodeType,
+    dict[str, object],
+    tuple[CellType, ...] | None,
+    tuple[object, ...],
+    tuple[object, ...] | None,
+    dict[str, object] | None,
+]
+
+_paper_segment_functions: tuple[_PaperSegmentFunction, ...] = tuple(
+    (
+        operation,
+        operation.__code__,
+        operation.__globals__,
+        operation.__closure__,
+        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
+        operation.__defaults__,
+        operation.__kwdefaults__,
+    )
+    for operation in (
+        _paper_segment_rows[0][2],
+        _venues_module.__dict__["_native_segment_operations"],
+        _original_native_functions,
+        _original_ordering_fields,
+    )
+    if isinstance(operation, FunctionType)
+)
+_PAPER_SEGMENT_EARLY = (
+    _paper_segment_functions,
+    _venues_module.__dict__["_NATIVE_SEGMENT_SUPPLIER"],
+    _venues_module.__dict__,
+    _paper_segment_home,
+    tuple(
+        (scope, name, scope.get(name, _NATIVE_ABSENT))
+        for scope, names in (
+            (
+                _paper_segment_home,
+                (
+                    "globals",
+                    "type",
+                    "any",
+                    "object",
+                    "len",
+                    "zip",
+                    "FunctionType",
+                    "PaperConfigurationUnavailable",
+                    "_NATIVE_ABSENT",
+                ),
+            ),
+            (_paper_segment_builtins, ("globals", "type", "any", "object", "len", "zip")),
+        )
+        for name in names
+    ),
+    _paper_segment_rows[0],
+    _NATIVE_ABSENT,
+)
+del _paper_segment_rows, _paper_segment_home, _paper_segment_builtins, _paper_segment_functions
 
 
 def _risk_row_origin(row: ConfigRow, key: Key[object]) -> PaperRiskRowOrigin:
@@ -2054,8 +2174,42 @@ _VALIDATE_GUARD_LINKS_NATIVE = _validate_guard_links
 def _hold_guard_operation[**P, R](operation: Callable[P, R]) -> Callable[P, R]:
     """Run the held pre-callback guard before reading any native source field."""
     check = _original_native_functions
+    check_shape = _PAPER_SEGMENT_EARLY[0][2]
+    original_check = check_shape[0]
+    if not isinstance(original_check, FunctionType):
+        raise PaperConfigurationUnavailable("native original configuration checker changed")
+    primitive_bindings = _PAPER_SEGMENT_EARLY[4]
+    absent = _PAPER_SEGMENT_EARLY[6]
+    kind_of, function_kind, length_of, any_true, paired, error = (
+        type,
+        FunctionType,
+        len,
+        any,
+        zip,
+        PaperConfigurationUnavailable,
+    )
 
     def held(*args: P.args, **kwargs: P.kwargs) -> R:
+        if (
+            kind_of(check) is not function_kind
+            or check is not check_shape[0]
+            or original_check.__code__ is not check_shape[1]
+            or original_check.__globals__ is not check_shape[2]
+            or original_check.__closure__ is not check_shape[3]
+            or original_check.__defaults__ is not check_shape[5]
+            or original_check.__kwdefaults__ is not check_shape[6]
+            or length_of(original_check.__closure__ or ()) != length_of(check_shape[4])
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(
+                    original_check.__closure__ or (), check_shape[4], strict=True
+                )
+            )
+            or any_true(
+                scope.get(name, absent) is not value for scope, name, value in primitive_bindings
+            )
+        ):
+            raise error("native original configuration checker changed")
         check()
         return operation(*args, **kwargs)
 
@@ -2530,6 +2684,9 @@ _LOCAL_DISPATCH = tuple(
         ),
     )
 )
+if TYPE_CHECKING:
+    _LOCAL_FUNCTIONS: tuple[tuple[str, object], ...]
+
 _LOCAL_FUNCTIONS = (
     ("_fixed_guard_owner", _fixed_guard_owner),
     ("_hold_guard_operation", _hold_guard_operation),
@@ -2651,6 +2808,30 @@ _LOCAL_FUNCTIONS = (
     ("_fee_origin", _fee_origin),
     ("_fee_selection", _fee_selection),
     ("_original_native_functions", _original_native_functions),
+)
+
+
+_PAPER_SEGMENT_ROOT = (
+    _PAPER_SEGMENT_EARLY,
+    tuple(
+        (_PAPER_SEGMENT_EARLY[3], name, _PAPER_SEGMENT_EARLY[3][name])
+        for name in (
+            "_NATIVE_METHODS",
+            "_NATIVE_DISPATCH",
+            "_NATIVE_KEY_FIELDS",
+            "_NATIVE_GLOBALS",
+            "_LOCAL_METHODS",
+            "_LOCAL_DISPATCH",
+            "_original_ordering_fields",
+            "_NATIVE_ORDERING_FIELDS",
+            "LimitOrdering",
+            "MemberDescriptorType",
+        )
+    ),
+)
+_LOCAL_FUNCTIONS += (
+    ("_PAPER_SEGMENT_EARLY", _PAPER_SEGMENT_EARLY),
+    ("_PAPER_SEGMENT_ROOT", _PAPER_SEGMENT_ROOT),
 )
 
 

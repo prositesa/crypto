@@ -11,6 +11,7 @@ from dataclasses import dataclass, fields, is_dataclass, replace
 from decimal import Context, Decimal, localcontext
 from enum import Enum, StrEnum
 from itertools import pairwise
+from types import FunctionType
 from typing import Final, cast
 
 from pydantic import BaseModel
@@ -90,7 +91,14 @@ from trader_domain.venue_models import (
     VenueResult,
     VenueScope,
 )
-from trader_domain.venues import SEGMENTS_OF, InstrumentKey, VenueId
+from trader_domain.venues import (
+    _NATIVE_SEGMENT_SUPPLIER,
+    SEGMENTS_OF,
+    InstrumentKey,
+    MarginModel,
+    VenueId,
+    _native_segment_operations,
+)
 
 _NS: Final = 1000000000
 _BINANCE_ORDER_ABSENT: Final = -2013
@@ -3307,11 +3315,33 @@ def same_read_position_config(read: ReadSet, row: VenuePosition) -> tuple[Margin
     This is pure input agreement, never native receipt, freshness or permission
     authority. Missing/partial/foreign/conflicting input stays unavailable.
     """
+    if row.margin_type is not MarginType.UNKNOWN or row.scope.venue_id is not VenueId.BINANCE:
+        raise ValueError("RECON_POSITION_FACT_MISMATCH")
+    segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+    segment_size = 7
+    if type(segment_role) is not tuple or len(segment_role) != segment_size:
+        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    segment_current = segment_role[0]
     if (
-        row.margin_type is not MarginType.UNKNOWN
-        or row.scope.venue_id is not VenueId.BINANCE
-        or row.scope.segment is not ContractVenue.USD_M
+        type(segment_current) is not FunctionType
+        or _native_segment_operations is not segment_current
+        or segment_current.__code__ is not segment_role[1]
+        or segment_current.__globals__ is not segment_role[2]
+        or segment_current.__closure__ is not segment_role[3]
+        or segment_current.__defaults__ is not segment_role[5]
+        or segment_current.__kwdefaults__ is not segment_role[6]
+        or len(segment_current.__closure__ or ()) != len(segment_role[4])
+        or any(
+            cell.cell_contents is not value
+            for cell, value in zip(segment_current.__closure__ or (), segment_role[4], strict=True)
+        )
     ):
+        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    try:
+        _, margin_model_of = segment_current()
+    except ValueError as refusal:
+        raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
+    if margin_model_of(row.scope.segment) is not MarginModel.BINANCE_USDM:
         raise ValueError("RECON_POSITION_FACT_MISMATCH")
     packet = read.segment(row.scope)
     positions = _rows(None if packet is None else packet.positions, VenuePosition)
@@ -3351,12 +3381,35 @@ def _project_position(c: _Projection, scope: VenueScope, row: VenuePosition) -> 
         return
     original = supplement.position
     margin, leverage = row.margin_type, row.leverage
-    if (
-        margin is MarginType.UNKNOWN
-        and scope.venue_id is VenueId.BINANCE
-        and scope.segment is ContractVenue.USD_M
-    ):
-        margin, leverage = same_read_position_config(c.read, row)
+    if margin is MarginType.UNKNOWN and scope.venue_id is VenueId.BINANCE:
+        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+        segment_size = 7
+        if type(segment_role) is not tuple or len(segment_role) != segment_size:
+            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        segment_current = segment_role[0]
+        if (
+            type(segment_current) is not FunctionType
+            or _native_segment_operations is not segment_current
+            or segment_current.__code__ is not segment_role[1]
+            or segment_current.__globals__ is not segment_role[2]
+            or segment_current.__closure__ is not segment_role[3]
+            or segment_current.__defaults__ is not segment_role[5]
+            or segment_current.__kwdefaults__ is not segment_role[6]
+            or len(segment_current.__closure__ or ()) != len(segment_role[4])
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(
+                    segment_current.__closure__ or (), segment_role[4], strict=True
+                )
+            )
+        ):
+            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        try:
+            _, margin_model_of = segment_current()
+        except ValueError as refusal:
+            raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from refusal
+        if margin_model_of(scope.segment) is MarginModel.BINANCE_USDM:
+            margin, leverage = same_read_position_config(c.read, row)
     if (original.direction, original.quantity, original.margin_asset, original.margin_type) != (
         PositionDirection.LONG if row.signed_quantity > 0 else PositionDirection.SHORT,
         abs(row.signed_quantity),

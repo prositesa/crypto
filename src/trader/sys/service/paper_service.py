@@ -41,7 +41,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import PaperFinancialPolicy
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import _NATIVE_SEGMENT_SUPPLIER, InstrumentKey, _native_segment_operations
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
@@ -438,8 +438,43 @@ class NativePaperService:
             or not keys
             or any(type(key) is not InstrumentKey for key in keys)
             or len(set(keys)) != len(keys)
-            or any(key.segment is not ContractVenue.USD_M for key in keys)
         ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
+        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+        segment_size = 7
+        if type(segment_role) is not tuple or len(segment_role) != segment_size:
+            raise NativePaperServiceUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        segment_current = segment_role[0]
+        if (
+            type(segment_current) is not FunctionType
+            or _native_segment_operations is not segment_current
+            or segment_current.__code__ is not segment_role[1]
+            or segment_current.__globals__ is not segment_role[2]
+            or segment_current.__closure__ is not segment_role[3]
+            or segment_current.__defaults__ is not segment_role[5]
+            or segment_current.__kwdefaults__ is not segment_role[6]
+            or len(segment_current.__closure__ or ()) != len(segment_role[4])
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(
+                    segment_current.__closure__ or (), segment_role[4], strict=True
+                )
+            )
+        ):
+            raise NativePaperServiceUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        try:
+            require_binance_segment, _ = segment_current()
+        except ValueError as refusal:
+            raise NativePaperServiceUnavailableError(
+                "VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED"
+            ) from refusal
+        try:
+            _ = (*(require_binance_segment(key.segment) for key in keys),)
+        except ValueError:
+            raise NativePaperServiceUnavailableError(
+                "PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED"
+            ) from None
+        if any(key.segment is not ContractVenue.USD_M for key in keys):
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
         provider = _providers()[0]
         _clock_provider()  # Metadata only: the actual defining module must be completed first.

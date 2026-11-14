@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
 
+from trader.admin.ctl.virtual_account import _LOCAL_FUNCTIONS as _SEGMENT_LOCAL_FUNCTIONS
+from trader.admin.ctl.virtual_account import _NATIVE_GLOBALS as _SEGMENT_NATIVE_GLOBALS
 from trader.execution.protection import Cover, ProtectionStatus
 from trader.recon.recovery import (
     _NATIVE_PAPER_RECOVERY_MATH_COMPLETION,
@@ -30,6 +32,7 @@ from trader.risk.native_paper import (
     _economic_backend_originals,
     _native_paper_issuer,
 )
+from trader.risk.paper_config import PaperConfigurationUnavailable
 from trader.store.repos.paper import _NativeFlatHistory
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractVenue
@@ -69,6 +72,7 @@ if TYPE_CHECKING:
     from trader_domain.paper_financial import PaperNativeProjection
     from trader_domain.paper_ports import PaperEngineRecord
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
+    from trader_domain.venues import MarginModel
 
 
 _NS_PER_MS = 1_000_000
@@ -210,6 +214,13 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         or observed.cash_holds
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+    require_binance_segment, _ = _NATIVE_OPERATING_RECOVERY_COMPLETION.segment_operations()
+    try:
+        _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
+    except ValueError:
+        raise NativePaperRecoveryUnavailableError(
+            "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED"
+        ) from None
     if any(pool.segment is not ContractVenue.USD_M or pool.asset != "USDT" for pool in cut.pools):
         raise NativePaperRecoveryUnavailableError(
             "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED"
@@ -799,6 +810,131 @@ class NativePaperRecoveryOperations:
     check: Callable[[object], None]
     fields: tuple[str, ...]
     observation_fields: tuple[str, ...]
+
+    (_segment_root_record,) = (
+        expected for name, expected in _SEGMENT_LOCAL_FUNCTIONS if name == "_PAPER_SEGMENT_ROOT"
+    )
+    _segment_configuration = (
+        _segment_root_record,
+        _SEGMENT_LOCAL_FUNCTIONS,
+        _SEGMENT_NATIVE_GLOBALS,
+        (type, FunctionType, tuple, dict, str, len, any, zip, ValueError),
+        NativePaperRecoveryUnavailableError,
+        "PAPER_RECOVERY_SUPPORTED_ACCOUNTING_SCOPE_REQUIRED",
+        PaperConfigurationUnavailable,
+    )
+    del _segment_root_record
+
+    def segment_operations(
+        self,
+    ) -> tuple[Callable[[ContractVenue], ContractVenue], Callable[[ContractVenue], MarginModel]]:
+        """Delegate only the earlier original guard held by the existing VA owner."""
+        root, local_table, global_table, primitives, refusal, _scope_code, root_error = (
+            self.__class__.__dict__["_segment_configuration"]
+        )
+        (
+            kind_of,
+            function_kind,
+            tuple_kind,
+            dict_kind,
+            str_kind,
+            length_of,
+            any_true,
+            paired,
+            value_error,
+        ) = primitives
+        own_role = self.__class__.__dict__["_segment_helper_shape"]
+        operation = own_role[0]
+        if (
+            operation.__code__ is not own_role[1]
+            or operation.__globals__ is not own_role[2]
+            or operation.__closure__ is not own_role[3]
+            or operation.__defaults__ is not own_role[5]
+            or operation.__kwdefaults__ is not own_role[6]
+            or any_true(
+                cell.cell_contents is not value
+                for cell, value in paired(operation.__closure__ or (), own_role[4], strict=True)
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        root_size, early_size, role_size, roles_size, binding_size = 2, 7, 7, 4, 3
+        if (
+            kind_of(root) is not tuple_kind
+            or length_of(root) != root_size
+            or kind_of(root[0]) is not tuple_kind
+            or length_of(root[0]) != early_size
+            or kind_of(root[0][0]) is not tuple_kind
+            or length_of(root[0][0]) != roles_size
+            or any_true(
+                kind_of(role) is not tuple_kind
+                or length_of(role) != role_size
+                or kind_of(role[0]) is not function_kind
+                for role in root[0][0]
+            )
+            or kind_of(root[0][2]) is not dict_kind
+            or kind_of(root[0][3]) is not dict_kind
+            or kind_of(root[0][4]) is not tuple_kind
+            or kind_of(root[1]) is not tuple_kind
+            or any_true(
+                kind_of(binding) is not tuple_kind
+                or length_of(binding) != binding_size
+                or kind_of(binding[0]) is not dict_kind
+                or kind_of(binding[1]) is not str_kind
+                for binding in (*root[0][4], *root[1])
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        early, bindings = root
+        roles, declared, defining_scope, home, primitive_bindings, guard_row, absent = early
+        if (
+            home.get("_PAPER_SEGMENT_EARLY") is not early
+            or home.get("_PAPER_SEGMENT_ROOT") is not root
+            or home.get("_LOCAL_FUNCTIONS") is not local_table
+            or home.get("_NATIVE_GLOBALS") is not global_table
+            or not any_true(row is guard_row for row in global_table)
+            or roles[0][0] is not guard_row[2]
+            or defining_scope.get("_NATIVE_SEGMENT_SUPPLIER") is not declared
+            or defining_scope.get("_native_segment_operations") is not roles[1][0]
+            or home.get("_original_native_functions") is not roles[2][0]
+            or home.get("_original_ordering_fields") is not roles[3][0]
+            or any_true(
+                scope.get(key, absent) is not value
+                for scope, key, value in (*primitive_bindings, *bindings)
+            )
+            or any_true(
+                current.__code__ is not code
+                or current.__globals__ is not scope
+                or current.__closure__ is not cells
+                or current.__defaults__ is not defaults
+                or current.__kwdefaults__ is not keywords
+                or length_of(current.__closure__ or ()) != length_of(values)
+                or any_true(
+                    cell.cell_contents is not value
+                    for cell, value in paired(current.__closure__ or (), values, strict=True)
+                )
+                for current, code, scope, cells, values, defaults, keywords in roles
+            )
+        ):
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        check, getter = roles[2][0], roles[1][0]
+        try:
+            check()
+            guard, model = getter()
+        except (value_error, root_error) as cause:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED") from cause
+        if guard is not roles[0][0]:
+            raise refusal("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        return guard, model
+
+    _segment_helper_shape = (
+        segment_operations,
+        segment_operations.__code__,
+        segment_operations.__globals__,
+        segment_operations.__closure__,
+        tuple(cell.cell_contents for cell in segment_operations.__closure__ or ()),
+        segment_operations.__defaults__,
+        segment_operations.__kwdefaults__,
+    )
 
 
 # Old pure-math controls reload their consumer after restoring its imports.

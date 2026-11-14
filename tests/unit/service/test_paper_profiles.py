@@ -7,6 +7,7 @@ original physical Store. Neither case qualifies production latency or startup.
 
 import asyncio
 import copy
+import dis
 import os
 import sys
 import threading
@@ -14,7 +15,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
-from types import CodeType
+from types import CodeType, FunctionType
+from typing import Any
 
 import pytest
 
@@ -26,6 +28,11 @@ from tests.unit.ctl.test_risk_instrument_source import _body, _read, _serve
 from tests.unit.marketdata.support import run_async
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.service.test_app import settings_at
+from tests.unit.service.test_native_paper_initial_state import (
+    InitialInputs,
+    actual_initial_case,
+    initial_inputs,
+)
 from tests.unit.service.test_paper_runtime import (
     _existing_financial_store,
     _functional_native_configuration_settings,
@@ -34,6 +41,7 @@ from tests.unit.service.test_paper_runtime import (
 from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs, wait_until
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.adapters.paper.settings import PaperCapital
+from trader.admin.ctl import virtual_account as virtual_module
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE, default_registry
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings, build_settings
@@ -43,6 +51,8 @@ from trader.store.connection import WriterConnection
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service import paper_financial_source as financial_module
+from trader.sys.service import paper_profiles as profile_module
 from trader.sys.service.paper_configuration import (
     _SETTINGS_VALUE_IDENTITY,
     NativePaperConfiguration,
@@ -53,6 +63,7 @@ from trader.sys.service.paper_profiles import (
     native_usdm_paper_profile,
 )
 from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain import venues
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S, Clock, SystemClock
 from trader_domain.contract_family import ContractVenue
@@ -766,3 +777,431 @@ def test_original_operations_reject_replacement_before_first_consumer_import(
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert result.stdout.splitlines() == ["PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK"]
+
+
+def _segment_code_donor(*_args: object, **_kwargs: object) -> object:
+    raise AssertionError("the segment code donor executed")
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "getter_alias",
+        "getter_code",
+        "guard_alias",
+        "guard_code",
+        "helper_code",
+        "helper_defaults",
+        "checker_alias",
+        "checker_code",
+        "primitive_alias",
+        "root_record_alias",
+    ],
+)
+def test_owned_profile_loan_checks_new_supplier_before_any_donor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    """Actual owned Core loan; no Source, Writer or permission is donated."""
+    world = native_world()
+    _serve(world)
+    _read(world)
+    run_async(world.bundle.metered_rest.fetch_server_time())
+    with _core(tmp_path / "core", world.clock) as (settings, store):
+        loan = load_native_paper_profile_inputs(settings, store, deadline_ns=_deadline(world.clock))
+        before = store.startup_call(lambda _owner, writer: store.configuration_generation(writer))
+        hits: list[bool] = []
+
+        def donated(*_args: object, **_kwargs: object) -> object:
+            hits.append(True)
+            raise AssertionError("the original profile supplier donor executed")
+
+        owner = virtual_module if fault.startswith("checker") else venues
+        name = (
+            "_original_native_functions"
+            if fault.startswith("checker")
+            else "_native_segment_operations"
+            if fault.startswith("getter")
+            else "require_binance_segment"
+        )
+        original = (
+            getattr(owner, name)
+            if not fault.startswith("helper")
+            else NativePaperProfileInputs.segment_operations
+        )
+        assert isinstance(original, FunctionType)
+        with monkeypatch.context() as mutation:
+            if fault == "primitive_alias":
+                mutation.setattr(virtual_module, "any", donated, raising=False)
+            elif fault == "root_record_alias":
+                root = virtual_module._PAPER_SEGMENT_ROOT
+                clone = (*root,)
+                assert clone == root
+                assert clone is not root
+                mutation.setattr(virtual_module, "_PAPER_SEGMENT_ROOT", clone)
+            elif fault.endswith("alias"):
+                mutation.setattr(owner, name, donated)
+            elif fault == "helper_defaults":
+                mutation.setattr(original, "__defaults__", (None,))
+            else:
+                mutation.setattr(
+                    original,
+                    "__code__",
+                    _segment_code_donor.__code__.replace(co_freevars=original.__code__.co_freevars),
+                )
+            with pytest.raises(
+                PaperConfigurationUnavailable,
+                match=r"^(VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED|PAPER_PROFILE_ORIGINAL_SOURCE_REQUIRED)$",
+            ):
+                native_usdm_paper_profile(
+                    loan,
+                    world.source,
+                    _KEY,
+                    rtt_max_age_ns=NS_PER_S,
+                    deadline_ns=_deadline(world.clock),
+                )
+            assert hits == []
+            assert (
+                store.startup_call(lambda _owner, writer: store.configuration_generation(writer))
+                == before
+            )
+        selected = native_usdm_paper_profile(
+            loan,
+            world.source,
+            _KEY,
+            rtt_max_age_ns=NS_PER_S,
+            deadline_ns=_deadline(world.clock),
+        )
+        assert selected.maximum_quantity == 1000
+        assert selected.market_maximum_quantity == 120
+        assert (
+            store.startup_call(lambda _owner, writer: store.configuration_generation(writer))
+            == before
+        )
+        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()
+
+
+def test_original_financial_factory_fences_new_helper_before_argument_interpretation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Original factory custody negative only; invalid DATA never becomes a Source."""
+    method = financial_module.NativePaperFinancialSource._segment_guard
+    assert isinstance(method, FunctionType)
+    original_code = method.__code__
+    invalid: Any = None
+    with monkeypatch.context() as mutation:
+        mutation.setattr(
+            method,
+            "__code__",
+            _segment_code_donor.__code__.replace(co_freevars=original_code.co_freevars),
+        )
+        with pytest.raises(
+            financial_module.NativePaperFinancialUnavailableError,
+            match=r"^PAPER_FINANCIAL_CONSTRUCTOR_CHANGED$",
+        ):
+            financial_module.load_native_flat_financial_source(
+                invalid, invalid, invalid, (), deadline_ns=0
+            )
+    with pytest.raises(
+        financial_module.NativePaperFinancialUnavailableError,
+        match=r"^PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED$",
+    ):
+        financial_module.load_native_flat_financial_source(
+            invalid, invalid, invalid, (), deadline_ns=0
+        )
+    assert method.__code__ is original_code
+
+
+def _segment_preimport_program() -> str:
+    """Same real original isolated driver; new hostile pair is never nominated."""
+    program = _PREIMPORT_ORIGINAL_CONTROL
+    edits = (
+        (
+            "from trader_domain.venues import InstrumentKey",
+            (
+                "from trader_domain import venues as venu"
+                "es_module\nfrom trader_domain.venues impo"
+                "rt InstrumentKey"
+            ),
+        ),
+        (
+            "targets = {",
+            (
+                'targets = {\n    "segment_guard": (venues'
+                '_module, "require_binance_segment", "_na'
+                'tive_segment_operations"),\n    "segment_'
+                'pair": (venues_module, "_native_segment_'
+                'operations", "_native_segment_operations'
+                '"),'
+            ),
+        ),
+        (
+            "calls = []",
+            (
+                "calls = []\noriginal_segment_declaration "
+                "= venues_module._NATIVE_SEGMENT_SUPPLIER"
+                "\nearlier_segment_origin = virtual_module"
+                "._PAPER_SEGMENT_EARLY\nassert earlier_seg"
+                "ment_origin[0][0][0] is earlier_segment_"
+                "origin[5][2]"
+            ),
+        ),
+        (
+            'replacement in {"hub", "links", "risk_links", "instrument"}',
+            (
+                'replacement in {"hub", "links", "risk_li'
+                'nks", "instrument", "segment_guard", "se'
+                'gment_pair"}'
+            ),
+        ),
+        (
+            '"PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case',
+            (
+                '"native configuration invocation changed'
+                '" if replacement == "segment_pair" else '
+                '"VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRE'
+                'D" if replacement == "segment_guard" els'
+                'e "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE'
+                '_REQUIRED" if market_case'
+            ),
+        ),
+    )
+    for original, changed in edits:
+        assert program.count(original) == 1
+        program = program.replace(original, changed, 1)
+    arm = "setattr(owner, name, donated)"
+    assert program.count(arm) == 2
+    armed = (
+        "setattr(owner, name, donated)\n          "
+        "      if replacement == 'segment_pair':\n"
+        "                    venues_module._NATIV"
+        "E_SEGMENT_SUPPLIER = (donated, donated._"
+        "_code__, donated.__globals__, donated.__"
+        "closure__, tuple(cell.cell_contents for "
+        "cell in donated.__closure__ or ()), dona"
+        "ted.__defaults__, donated.__kwdefaults__"
+        ")"
+    )
+    # The original accessor branch uses 16 spaces, the ordinary branch 8.
+    program = program.replace(arm, armed, 1)
+    program = program.replace(
+        "        " + arm + "\n        try:",
+        "        "
+        + armed.replace("                if", "        if").replace(
+            "                    venues", "            venues"
+        )
+        + "\n        try:",
+        1,
+    )
+    restore = "setattr(owner, name, original)"
+    lines = program.splitlines(keepends=True)
+    restored = []
+    for line in lines:
+        restored.append(line)
+        if line.strip() == restore:
+            prefix = line[: len(line) - len(line.lstrip())]
+            restored.extend(
+                (
+                    prefix + "if replacement == 'segment_pair':\n",
+                    prefix
+                    + "    venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n",
+                )
+            )
+    program = "".join(restored)
+    alias_assertion = "assert getattr(profiles, alias) is original"
+    assert program.count(alias_assertion) == 2
+    return program.replace(
+        alias_assertion,
+        (
+            "assert (profiles.NativePaperProfileInput"
+            "s.__dict__['_segment_configuration'][0]["
+            "0] is earlier_segment_origin if replacem"
+            "ent.startswith('segment') else getattr(p"
+            "rofiles, alias) is original)"
+        ),
+    )
+
+
+@pytest.mark.parametrize("replacement", ["segment_guard", "segment_pair"])
+def test_defining_segment_guard_donor_before_first_profile_import_never_runs(
+    tmp_path: Path,
+    replacement: str,
+) -> None:
+    """Real original Core/market driver; do not nominate a replacement as native authority."""
+    root = Path(__file__).resolve().parents[3]
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-W",
+            "error",
+            "-c",
+            _segment_preimport_program(),
+            str(root),
+            str(tmp_path / "child"),
+            replacement,
+        ],
+        cwd=root,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stdout.splitlines() == ["PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK"]
+
+
+@contextmanager
+def _actual_constructor_enum_truth_observer() -> Iterator[list[int]]:
+    """Arm only after original guard returns; no Clock/Source/Writer is replaced."""
+    constructor = financial_module.NativePaperFinancialSource.__init__
+    guard = financial_module.NativePaperFinancialSource._segment_guard
+    assert isinstance(constructor, FunctionType)
+    assert isinstance(guard, FunctionType)
+    tool = next(value for value in range(6) if sys.monitoring.get_tool(value) is None)
+    sys.monitoring.use_tool_id(tool, "native-constructor-enum-truth")
+    absent = object()
+    original = vars(ContractVenue).get("__bool__", absent)
+    counts = [0, 0, 0]
+
+    def donated(_segment: object) -> bool:
+        counts[0] += 1
+        return True
+
+    def restore() -> None:
+        if original is absent:
+            if "__bool__" in vars(ContractVenue):
+                type.__delattr__(ContractVenue, "__bool__")
+        else:
+            type.__setattr__(ContractVenue, "__bool__", original)
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        if code is guard.__code__ and value is ContractVenue.USD_M:
+            counts[1] += 1
+            type.__setattr__(ContractVenue, "__bool__", donated)
+        elif code is constructor.__code__:
+            counts[2] += 1
+            restore()
+
+    sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
+    sys.monitoring.set_local_events(tool, guard.__code__, sys.monitoring.events.PY_RETURN)
+    sys.monitoring.set_local_events(tool, constructor.__code__, sys.monitoring.events.PY_RETURN)
+    try:
+        yield counts
+    finally:
+        restore()
+        sys.monitoring.set_local_events(tool, guard.__code__, 0)
+        sys.monitoring.set_local_events(tool, constructor.__code__, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
+        sys.monitoring.free_tool_id(tool)
+
+
+def test_actual_original_financial_constructor_never_truth_tests_guard_enum(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Original complete producer graph; observer grants no native permission."""
+
+    async def scenario() -> None:
+        with _actual_constructor_enum_truth_observer() as counts:
+            async with actual_initial_case(initial_inputs, monkeypatch) as case:
+                assert type(case.financial) is financial_module.NativePaperFinancialSource
+                assert counts[1] > 0
+                assert counts[2] == 1
+                assert counts[0] == 0
+                assert case.financial.policy is not None
+        assert counts[0] == 0
+
+    asyncio.run(scenario())
+
+
+def _assert_original_completion_functions(
+    fresh: tuple[object, ...], retained: tuple[object, ...]
+) -> None:
+    assert len(fresh) == len(retained) == 2
+    for actual, original in zip(fresh, retained, strict=True):
+        assert type(actual) is FunctionType
+        assert type(original) is FunctionType
+        assert actual.__code__ is original.__code__
+        assert actual.__globals__ is original.__globals__
+
+
+@pytest.mark.parametrize("boundary", ["financial", "profile"])
+def test_original_completion_rejects_malformed_helper_before_class_lookup(boundary: str) -> None:
+    """Original metadata completion only; no Source/DB/Writer is issued or installed.
+
+    The observer donates after the unchanged original prelude. In particular,
+    PFS's earlier method-classification loop is outside this new-read control.
+    """
+    case: tuple[object, type[object], str, tuple[object, object], type[Exception]]
+    if boundary == "financial":
+        case = (
+            financial_module._make_source_factory,
+            financial_module.NativePaperFinancialSource,
+            "_segment_guard",
+            (financial_module.load_native_flat_financial_source, financial_module._CHECK_SOURCE),
+            financial_module.NativePaperFinancialUnavailableError,
+        )
+    else:
+        assert boundary == "profile"
+        case = (
+            profile_module._make_profile_loader,
+            profile_module.NativePaperProfileInputs,
+            "segment_operations",
+            (profile_module.load_native_paper_profile_inputs, profile_module._CHECK),
+            PaperConfigurationUnavailable,
+        )
+    factory, kind, helper_name, active, error = case
+    assert type(factory) is FunctionType
+    original = vars(kind)[helper_name]
+    donor_calls: list[str] = []
+    armed: list[bool] = []
+
+    class Malformed:
+        def __getattribute__(self, name: str) -> object:
+            if name == "__class__":
+                donor_calls.append(name)
+                return FunctionType
+            return object.__getattribute__(self, name)
+
+    donated = Malformed()
+    target_lines = tuple(
+        instruction.positions.lineno
+        for instruction in dis.get_instructions(factory)
+        if instruction.opname == "LOAD_CONST"
+        and instruction.argval == "_segment_helper_shape"
+        and instruction.positions is not None
+        and instruction.positions.lineno is not None
+    )
+    assert len(target_lines) == 1
+    code = factory.__code__
+
+    def line_seen(observed: CodeType, line: int) -> None:
+        if observed is code and line == target_lines[0] and not armed:
+            assert vars(kind)[helper_name] is original
+            armed.append(True)
+            type.__setattr__(kind, helper_name, donated)
+
+    tool = next(value for value in range(6) if sys.monitoring.get_tool(value) is None)
+    sys.monitoring.use_tool_id(tool, "original-completion-helper-kind")
+    sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, line_seen)
+    sys.monitoring.set_local_events(tool, code, sys.monitoring.events.LINE)
+    try:
+        with pytest.raises(error, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
+            factory()
+    finally:
+        type.__setattr__(kind, helper_name, original)
+        sys.monitoring.set_local_events(tool, code, 0)
+        sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, None)
+        sys.monitoring.free_tool_id(tool)
+    assert armed == [True]
+    assert donor_calls == []
+    restored = factory()
+    _assert_original_completion_functions(restored, active)
+    assert vars(kind)[helper_name] is original
+    if boundary == "financial":
+        assert active == (
+            financial_module.load_native_flat_financial_source,
+            financial_module._CHECK_SOURCE,
+        )
+    else:
+        assert active == (profile_module.load_native_paper_profile_inputs, profile_module._CHECK)
+
+
+__all__ = ["initial_inputs"]

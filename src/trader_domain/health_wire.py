@@ -251,3 +251,122 @@ def encode_reply(value: CoreReply) -> bytes:
 
 def decode_reply(frame: bytes) -> CoreReply:
     return _decode(frame, _REPLY)
+
+
+def health_http_check() -> None:
+    """Authenticate the defining health sources before a consumer invokes them."""
+    if HEALTH_HTTP_ORIGINALS is not _HEALTH_HTTP_ORIGINALS:
+        raise WireError("invalid message")
+    for name, model, namespace in _HEALTH_HTTP_MODELS:
+        if globals().get(name) is not model:
+            raise WireError("invalid message")
+        current = type.__getattribute__(model, "__dict__")
+        if len(current) != len(namespace) or any(
+            current.get(key, _HEALTH_HTTP_ABSENT) is not value for key, value in namespace
+        ):
+            raise WireError("invalid message")
+    for owner, name, function, code in _HEALTH_HTTP_METHODS:
+        current = type.__getattribute__(owner, "__dict__").get(name)
+        if current is not function or getattr(function, "__code__", None) is not code:
+            raise WireError("invalid message")
+    for name, function, code, namespace, bindings in _HEALTH_HTTP_FUNCTIONS:
+        if (
+            globals().get(name) is not function
+            or getattr(function, "__code__", None) is not code
+            or getattr(function, "__globals__", None) is not namespace
+            or any(namespace.get(key, _HEALTH_HTTP_ABSENT) is not value for key, value in bindings)
+        ):
+            raise WireError("invalid message")
+
+
+def health_http_request(request_id: str) -> bytes:
+    """Encode only the original public health request; no caller-selected verb."""
+    health_http_check()
+    return encode_request(HealthRequest(v=1, request_id=request_id, verb="health"))
+
+
+def health_http_state(frame: bytes, request_id: str) -> str:
+    """Read the closed original reply after all transport/cleanup suspension."""
+    health_http_check()
+    value = decode_reply(frame)
+    health_http_check()
+    if type(value) is not HealthReply:
+        raise WireError("invalid message")
+    # The declaring class namespaces above are checked before native storage access;
+    # no newly installed field/property or model getter is allowed to execute.
+    data = object.__getattribute__(value, "__dict__")
+    if type(data) is not dict:
+        raise WireError("invalid message")
+    if (
+        type(data.get("v")) is not int
+        or data["v"] != 1
+        or data.get("request_id") != request_id
+        or data.get("verb") != "health"
+    ):
+        raise WireError("invalid message")
+    health = data.get("health")
+    if type(health) is not CoreHealth:
+        raise WireError("invalid message")
+    health_data = object.__getattribute__(health, "__dict__")
+    if type(health_data) is not dict:
+        raise WireError("invalid message")
+    state: object = health_data.get("service_state")
+    if type(state) is not str or state not in ("STARTING", "RUNNING", "STOPPING"):
+        raise WireError("invalid message")
+    health_http_check()
+    return state
+
+
+# Passive declarations are made by the real producer, before a Dash consumer can
+# import it. Consumers retain this original tuple, never re-capture live aliases.
+_HEALTH_HTTP_ABSENT: Final = object()
+_HEALTH_HTTP_MODELS: Final = tuple(
+    (name, model, tuple(type.__getattribute__(model, "__dict__").items()))
+    for name, model in (
+        ("_Wire", _Wire),
+        ("HealthRequest", HealthRequest),
+        ("HealthReply", HealthReply),
+        ("ErrorReply", ErrorReply),
+        ("CoreHealth", CoreHealth),
+        ("MarketHealth", MarketHealth),
+    )
+)
+_HEALTH_HTTP_METHODS: Final = tuple(
+    (owner, name, function, getattr(function, "__code__", None))
+    for owner, names in (
+        (BaseModel, ("model_dump",)),
+        (TypeAdapter, ("validate_python", "validate_json")),
+    )
+    for name in names
+    for function in (type.__getattribute__(owner, "__dict__")[name],)
+)
+_HEALTH_HTTP_ORIGINALS: Final = (
+    (health_http_check, health_http_check.__code__),
+    (health_http_request, health_http_request.__code__),
+    (health_http_state, health_http_state.__code__),
+    (frame_length, frame_length.__code__),
+)
+HEALTH_HTTP_ORIGINALS: Final = _HEALTH_HTTP_ORIGINALS
+_HEALTH_HTTP_FUNCTIONS: Final = tuple(
+    (
+        name,
+        function,
+        getattr(function, "__code__"),
+        getattr(function, "__globals__"),
+        tuple(
+            (key, getattr(function, "__globals__").get(key, _HEALTH_HTTP_ABSENT))
+            for key in getattr(function, "__code__").co_names
+            if key != "_HEALTH_HTTP_FUNCTIONS"
+        ),
+    )
+    for name, function in (
+        ("frame_length", frame_length),
+        ("_pack", _pack),
+        ("_decode", _decode),
+        ("encode_request", encode_request),
+        ("decode_reply", decode_reply),
+        ("health_http_check", health_http_check),
+        ("health_http_request", health_http_request),
+        ("health_http_state", health_http_state),
+    )
+)

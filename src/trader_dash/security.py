@@ -359,6 +359,46 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
 
+    def _health_current(self, facts: retained.RequestFacts) -> None:
+        self._check()
+        if type(facts) is not _FACTS or facts.kind is not retained.RequestKind.HEALTHZ:
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        try:
+            native = _FACTS(**{item.name: getattr(facts, item.name) for item in fields(_FACTS)})
+        except (TypeError, ValueError):
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        decision = retained.check_request(native, self._policy, None)
+        if decision.reason is not None:
+            self._refuse(decision.reason)
+        self._check()
+
+    @contextmanager
+    def healthz(self, facts: retained.RequestFacts) -> Iterator[None]:
+        """Fresh public watchdog metadata only; no cookie, CSRF or activity."""
+        try:
+            self._health_current(facts)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        try:
+            yield None
+        except AdmissionRefusedError:
+            raise
+        except BaseException as primary:
+            try:
+                self._health_current(facts)
+            except AdmissionRefusedError:
+                BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_REFUSED")
+            except _EXPECTED_SOURCE:
+                try:
+                    self._refuse(AdmissionReason.OWNER_HELD)
+                except AdmissionRefusedError:
+                    BaseException.add_note(primary, "PORTAL_HEALTH_POSTCHECK_HELD")
+            raise
+        try:
+            self._health_current(facts)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+
     def _read_current(self, facts: retained.RequestFacts, cookie: object) -> None:
         self._check()
         for owner, name, function, code, bindings in _READ_SOURCES:
@@ -548,10 +588,14 @@ _HTTP_METHOD_SOURCES: Final = tuple(
         "_cookie",
         "_call",
         "paired_write",
+        "_health_current",
+        "healthz",
     )
 )
 _HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")
 _HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__
+_HTTP_HEALTH_BODY: Final = _Definition.of(PortalSecurity.healthz, "__wrapped__")
+_HTTP_HEALTH_CLOSURE: Final = PortalSecurity.healthz.__closure__
 _HTTP_JSON_SOURCES: Final = tuple(
     (
         name,
@@ -583,6 +627,19 @@ def http_source_declarations() -> None:
         except ValueError as error:
             raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error
         if write_body is not _HTTP_WRITE_BODY.function:
+            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
+        _HTTP_HEALTH_BODY.check()
+        if (
+            PortalSecurity.healthz.__closure__ is not _HTTP_HEALTH_CLOSURE
+            or _HTTP_HEALTH_CLOSURE is None
+            or len(_HTTP_HEALTH_CLOSURE) != 1
+        ):
+            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
+        try:
+            health_body = _HTTP_HEALTH_CLOSURE[0].cell_contents
+        except ValueError as error:
+            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error
+        if health_body is not _HTTP_HEALTH_BODY.function:
             raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
         for name, function, code, bindings in _HTTP_JSON_SOURCES:
             if (

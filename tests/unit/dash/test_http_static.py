@@ -1150,16 +1150,18 @@ _HTTP4_SOURCE_CALLS: list[str] = []
 
 
 def static_scope_code_donor(_owner: object, _facts: object, _error: object) -> None:
+    """Native module-function negative DATA matches the original docstring flag."""
     _HTTP4_SOURCE_CALLS.append("foreign-static-source")
 
 
-def static_body_code_donor(_owner: object, _facts: object) -> Iterator[None]:
-    _HTTP4_SOURCE_CALLS.append("foreign-static-source")
-    yield None
+class NativeCodeDonors:
+    def static_body(_owner: object, _facts: object) -> Iterator[None]:
+        """Native method-shaped negative DATA, not an installed product callback."""
+        _HTTP4_SOURCE_CALLS.append("foreign-static-source")
+        yield None
 
-
-def definition_check_code_donor(_definition: object) -> None:
-    _HTTP4_SOURCE_CALLS.append("foreign-definition-check")
+    def definition_check(_definition: object) -> None:
+        _HTTP4_SOURCE_CALLS.append("foreign-definition-check")
 
 
 def compatible_native_code(target: object, donor: object) -> CodeType:
@@ -1230,7 +1232,7 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
                         mutation.setattr(
                             original_body,
                             "__code__",
-                            compatible_native_code(original_body, static_body_code_donor),
+                            compatible_native_code(original_body, NativeCodeDonors.static_body),
                         )
                     elif fault == "wrapper-closure":
                         mutation.setattr(closure[0], "cell_contents", generator_donor)
@@ -1292,7 +1294,7 @@ def definition_verifier_drift(
             mutation.setattr(owner, "check", alias)
         else:
             mutation.setattr(
-                original, "__code__", compatible_native_code(original, definition_check_code_donor)
+                original, "__code__", compatible_native_code(original, NativeCodeDonors.definition_check)
             )
         yield
     current = type.__getattribute__(owner, "__dict__")

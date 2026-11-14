@@ -63,7 +63,6 @@ def test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly
     pragmas: list[object] = []
     original_profile = threading.getprofile()
     opening = vars(WriterConnection)["open"].__func__.__code__
-    query = WriterConnection.query.__code__
     main_thread = threading.get_ident()
 
     def observe(frame: FrameType, event: str, argument: object) -> None:
@@ -74,12 +73,8 @@ def test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly
             and argument.settings.path == market_settings.path
         ):
             opened.append((argument.settings.synchronous, threading.get_ident()))
-        if (
-            event == "return"
-            and frame.f_code is query
-            and frame.f_locals.get("sql") == "PRAGMA synchronous"
-        ):
-            pragmas.append(argument)
+            # Read both genuine handles on their owning thread, after original open returns.
+            pragmas.append(argument.query("PRAGMA synchronous"))
 
     threading.setprofile(observe)
     try:
@@ -112,6 +107,7 @@ def test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly
     assert all(thread != main_thread for _mode, thread in opened)
     assert [(1,)] in pragmas
     assert [(2,)] in pragmas
+    assert pragmas == [[(2,)], [(1,)]]
     assert owner.closed
     assert all(not thread.is_alive() for thread in owner._executor._threads)
 
@@ -533,6 +529,7 @@ class _FinalCallerClockFault:
         self.error = OSError("one-shot final caller Clock observation failed")
         self.failures = self.retirements = 0
         self.completed: list[tuple[Future[SchemaFact], SchemaFact, threading.Event]] = []
+        self.result_call: tuple[Future[SchemaFact], threading.Event] | None = None
         self.operations: list[str] = []
         self.store_closes: list[Store] = []
 
@@ -554,16 +551,29 @@ class _FinalCallerClockFault:
         caller = frame.f_back
         if (
             self.enabled
-            and event == "return"
+            and event in ("call", "return")
             and frame.f_code is Future.result.__code__
             and caller is not None
             and caller.f_code is MarketSchemaOwner._call.__code__
             and caller.f_locals.get("self") is self.owner
             and caller.f_locals.get("operation") == "observe"
         ):
-            future, cancelled = frame.f_locals["self"], caller.f_locals["cancelled"]
+            if event == "call":
+                future, cancelled = frame.f_locals["self"], caller.f_locals["cancelled"]
+                assert type(future) is Future
+                assert future is caller.f_locals["future"]
+                assert type(cancelled) is threading.Event
+                assert self.result_call is None
+                self.result_call = (future, cancelled)
+                return
+            # Future.result clears its own self in finally on Python 3.14.
+            # Correlate the retained original entry with the genuine caller at return.
+            assert self.result_call is not None
+            future, cancelled = self.result_call
+            self.result_call = None
             assert type(future) is Future
             assert future is caller.f_locals["future"]
+            assert cancelled is caller.f_locals["cancelled"]
             assert future.done()
             assert not future.cancelled()
             assert future.exception() is None
@@ -587,6 +597,7 @@ class _FinalCallerClockFault:
         assert self.failures == 1
         assert not self.armed
         assert not self.enabled
+        assert self.result_call is None
         assert len(self.completed) == 1
         future, actual, cancelled = self.completed[0]
         assert type(future) is Future

@@ -883,3 +883,12 @@ Defining-origin metadata placement: check the actual architecture forbidden and 
 PR prose newline custody (2026-11-14): normalize API-provided CRLF prose to LF before serialization, then write exact UTF-8 bytes for --body-file. Windows text-mode writing can turn an existing CRLF into CRCRLF. Preserve the first raw mismatch/refusal and stop dependent commits until exact normalized read-back succeeds; never treat a body serialization error as product or phase acceptance.
 
 Literal selector preparation (2026-11-14): validate every supplied parameter ID against the actual runner support before creating its label/worktree; a function-name AST match alone is insufficient. When every parameter of a function is in the original failed report, a grouped function selector is allowed only after frozen literal decorator expansion proves exactly the same failed case set; retain partially failed functions as exact IDs. Preserve pre-dispatch refusals as preparation evidence with zero test execution, then correct only selector metadata without replaying passed cases or changing product/test bodies.
+
+
+2026-11-14 actual market observer failures: Observe each native writer mode on the original
+WriterConnection.open return, on its owning thread; a particular higher-level query call is not
+evidence that every mode ran that query. Preserve real FULL then NORMAL values and close/reader
+checks. Python 3.14 Future.result clears its own self before its return profile event: retain the
+exact Future and cancellation object at the original call event, correlate them with the genuine
+caller at return, clear the retained pair, then inject the one-shot Clock fault. Do not weaken
+production currentness, poisoning, deadlines or cleanup to repair an observer.

@@ -12,6 +12,7 @@ import inspect
 import json
 import os
 import sys
+from collections.abc import Mapping
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,13 +30,14 @@ from trader.sys.service import app as service_app
 from trader.sys.service import server
 from trader_dash import app, core
 from trader_dash.security import AdmissionRefusedError, PortalSecurity
+from trader_domain import canonical_json as canonical_source
 from trader_domain import health_wire as wire
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.market_quality import aggregate_global, excluded_verdict
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
-    from types import FrameType
+    from types import CodeType, FrameType, FunctionType
 
     from starlette.types import Message, Receive, Scope, Send
 
@@ -1006,6 +1008,167 @@ def test_foreign_market_family_is_refused_before_unowned_union_validator_dispatc
             assert value.http.observation() == before
             assert original_callback.__code__ is original_code
             assert wire.decode_reply(original_frame) == other
+            empty_health(await probe(value), 200)
+
+    asyncio.run(run())
+
+
+@contextmanager
+def callback_dispatch_trace(code: CodeType) -> Iterator[list[str]]:
+    previous = sys.getprofile()
+    calls: list[str] = []
+
+    def observe(frame: FrameType, event: str, _result: object) -> None:
+        if event == "call" and frame.f_code is code:
+            calls.append("CHANGED_CALLBACK_DISPATCH")
+
+    sys.setprofile(observe)
+    try:
+        yield calls
+    finally:
+        sys.setprofile(previous)
+
+
+@pytest.mark.parametrize("target", ["_plain", "_unique_keys"])
+def test_same_project_json_callback_code_refuses_before_dispatch_and_restores_health(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    rig, state = health_producers()
+    state.service_state = "RUNNING"
+
+    def foreign(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("FOREIGN_PROJECT_JSON_CALLBACK")
+
+    async def run() -> None:
+        async with health_data(tmp_path, monkeypatch, rig, state) as value:
+            empty_health(await probe(value), 200)
+            wire.health_http_check()
+            before = value.http.observation()
+            callback = cast("FunctionType", inspect.getattr_static(canonical_source, target))
+            original_code = callback.__code__
+            assert original_code.co_freevars == foreign.__code__.co_freevars == ()
+            with monkeypatch.context() as changed:
+                changed.setattr(callback, "__code__", foreign.__code__)
+                with callback_dispatch_trace(foreign.__code__) as calls:
+                    reply = await probe(value)
+            empty_health(reply, 503)
+            assert calls == []
+            assert callback.__code__ is original_code
+            assert value.http.observation() == before
+            wire.health_http_check()
+            empty_health(await probe(value), 200)
+
+    asyncio.run(run())
+
+
+def test_actual_mapping_instancecheck_code_is_checked_before_project_json_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig, state = health_producers()
+    state.service_state = "RUNNING"
+
+    def foreign(_cls: type[object], _value: object) -> bool:
+        raise AssertionError("FOREIGN_MAPPING_INSTANCECHECK")
+
+    async def run() -> None:
+        async with health_data(tmp_path, monkeypatch, rig, state) as value:
+            empty_health(await probe(value), 200)
+            wire.health_http_check()
+            before = value.http.observation()
+            callback = cast(
+                "FunctionType",
+                inspect.getattr_static(type(Mapping), "__instancecheck__"),
+            )
+            assert inspect.getattr_static(canonical_source, "Mapping") is Mapping
+            original_code = callback.__code__
+            assert callback.__closure__ is None
+            assert original_code.co_freevars == foreign.__code__.co_freevars == ()
+            refused = False
+            # This stdlib method is shared by unrelated ASGI ABCs. Only the
+            # synchronous health source check runs during its temporary fault.
+            with callback_dispatch_trace(foreign.__code__) as calls:
+                callback.__code__ = foreign.__code__
+                try:
+                    try:
+                        wire.health_http_check()
+                    except ValueError:
+                        refused = True
+                finally:
+                    callback.__code__ = original_code
+            assert refused
+            assert calls == []
+            assert value.http.observation() == before
+            wire.health_http_check()
+            empty_health(await probe(value), 200)
+
+    asyncio.run(run())
+
+
+def getter_donor_code(*, has_cell: bool) -> CodeType:
+    def foreign(_self: object, _name: str) -> object:
+        raise AssertionError("FOREIGN_MODEL_GETTER")
+
+    captured: object = None
+
+    def foreign_cell(_self: object, _name: str) -> object:
+        if captured is None:
+            raise AssertionError("FOREIGN_MODEL_GETTER_CELL")
+        raise AssertionError("FOREIGN_MODEL_GETTER_CELL_VALUE")
+
+    return foreign_cell.__code__ if has_cell else foreign.__code__
+
+
+@pytest.mark.parametrize(
+    "fault", ["base_code", "meta_code", "base_cell_replaced", "base_cell_empty"]
+)
+def test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    rig, state = health_producers()
+    state.service_state = "RUNNING"
+
+    async def run() -> None:
+        async with health_data(tmp_path, monkeypatch, rig, state) as value:
+            empty_health(await probe(value), 200)
+            wire.health_http_check()
+            before = value.http.observation()
+            owner = type(wire.HealthRequest) if fault == "meta_code" else BaseModel
+            callback = cast("FunctionType", inspect.getattr_static(owner, "__getattr__"))
+            original_code = callback.__code__
+            closure = callback.__closure__
+            original_content: object = None
+            changed_code = getter_donor_code(has_cell=fault != "meta_code")
+            if fault != "meta_code":
+                assert closure is not None
+                assert len(closure) == 1
+                original_content = closure[0].cell_contents
+                assert original_content is BaseModel
+            if fault.endswith("_code"):
+                assert len(changed_code.co_freevars) == len(original_code.co_freevars)
+            trace_code = changed_code if fault.endswith("_code") else original_code
+            refused = False
+            with callback_dispatch_trace(trace_code) as calls:
+                try:
+                    if fault.endswith("_code"):
+                        callback.__code__ = changed_code
+                    else:
+                        assert closure is not None
+                        if fault == "base_cell_empty":
+                            del closure[0].cell_contents
+                        else:
+                            closure[0].cell_contents = object()
+                    try:
+                        wire.health_http_check()
+                    except ValueError:
+                        refused = True
+                finally:
+                    callback.__code__ = original_code
+                    if closure is not None:
+                        closure[0].cell_contents = original_content
+            assert refused
+            assert calls == []
+            assert value.http.observation() == before
+            wire.health_http_check()
             empty_health(await probe(value), 200)
 
     asyncio.run(run())

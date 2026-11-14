@@ -5974,6 +5974,7 @@ def _assert_portal_market_frame(tree: ast.Module) -> None:
 
 
 def _portal_market_owned_try(method: ast.AsyncFunctionDef, awaited: str) -> ast.Try:
+    assert method.name in {"__aenter__", "next"}
     owned = [node for node in method.body if isinstance(node, ast.Try)]
     assert len(owned) == 1
     expected = ast.parse(
@@ -5991,19 +5992,20 @@ def _portal_market_owned_try(method: ast.AsyncFunctionDef, awaited: str) -> ast.
     assert [ast.dump(node) for node in owned[0].handlers] == [
         ast.dump(node) for node in expected.handlers
     ]
-    _portal_core_statements(owned[0].finalbody, 'if task.done():\n    storage["_operation"] = None')
+    assert len(owned[0].finalbody) == 1
+    terminal = "task is not None and task.done()" if method.name == "next" else "task.done()"
+    _portal_core_statements(owned[0].finalbody, f'if {terminal}:\n    storage["_operation"] = None')
     _portal_market_sequence(owned[0].body, (awaited, "check()"))
     return owned[0]
 
 
 def _assert_portal_market_updates(tree: ast.Module) -> None:
     method = _portal_market_method(tree, "next")
-    assert len(method.body) == 8
+    assert len(method.body) == 7
     _portal_market_sequence(
         method.body,
         (
             "check, close, _sources = _market_scope(self)",
-            "check()",
             'storage = object.__getattribute__(self, "__dict__")',
             "refused = PortalCoreRefusedError()",
         ),
@@ -6012,11 +6014,22 @@ def _assert_portal_market_updates(tree: ast.Module) -> None:
         method.body,
         (
             "_require(condition=self._entered and self._operation is None)",
-            "task = self._operation = asyncio.create_task(self._frame_read())",
+            "task: asyncio.Task[bytes | None] | None = None",
             "update: hw.MarketUpdate | None = None",
         ),
     )
     owned = _portal_market_owned_try(method, "frame = await task")
+    assert len(owned.body) == 5
+    _portal_market_sequence(
+        owned.body,
+        (
+            "check()",
+            "task = self._operation = asyncio.create_task(self._frame_read())",
+            "frame = await task",
+            "check()",
+        ),
+    )
+    _portal_core_calls(method, "_market_scope(self)")
     updates = [node for node in owned.body if isinstance(node, ast.If)]
     assert len(updates) == 1
     assert ast.dump(updates[0].test) == ast.dump(ast.parse("frame is not None", mode="eval").body)
@@ -6256,7 +6269,7 @@ def test_portal_market_annotation_bindings_cannot_move_into_runtime() -> None:
             "_MARKET_WIRE_ORIGINALS[3][0](frame, self._request_id)",
             '_MARKET_WIRE_ORIGINALS[3][0](frame, "foreign")',
         ),
-        ("_MarketChannel", "next", "if task.done():", "if True:"),
+        ("_MarketChannel", "next", "if task is not None and task.done():", "if True:"),
         ("_MarketChannel", "close", "task.cancel()", "pass"),
         (
             "_MarketChannel",
@@ -6305,6 +6318,107 @@ def test_portal_market_fourth_channel_refuses_same_raw_mutants(
     _assert_portal_market_context(tree)
     declaration = tree if owner == "module" else _portal_core_class(tree, owner)
     selected = _portal_core_function(declaration, method)
+    assert selected.end_lineno is not None
+    lines = source.splitlines(keepends=True)
+    span = "".join(lines[selected.lineno - 1 : selected.end_lineno])
+    assert span.count(before) == 1
+    replaced = span.replace(before, after, 1)
+    assert replaced.replace(after, before, 1) == span
+    changed = (
+        "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+    )
+    original = scan_scope_law(tree, "src/trader_dash/core.py")
+    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_portal_market_context(ast.parse(changed))
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (
+            "check, close, _sources = _market_scope(self)",
+            "check, close, _sources = (_require, self.close, _require)",
+        ),
+        (
+            "check, close, _sources = _market_scope(self)",
+            "check, close, _sources = _market_scope(self)\n        check()",
+        ),
+        (
+            "        try:\n            check()\n            task = self._operation",
+            "        check()\n        try:\n            task = self._operation",
+        ),
+        (
+            "        try:\n            check()\n            task = self._operation",
+            "        try:\n            pass\n            task = self._operation",
+        ),
+        (
+            "        try:\n            check()\n            task = self._operation",
+            (
+                "        try:\n            if False:\n                check()\n"
+                "            task = self._operation"
+            ),
+        ),
+        (
+            (
+                "            check()\n            task = self._operation = "
+                "asyncio.create_task(self._frame_read())"
+            ),
+            (
+                "            task = self._operation = asyncio.create_task(self._frame_read())\n"
+                "            check()"
+            ),
+        ),
+        (
+            (
+                "        _require(condition=self._entered and self._operation is None)\n"
+                "        task: asyncio.Task[bytes | None] | None = None\n"
+                "        update: hw.MarketUpdate | None = None\n        try:\n            check()"
+            ),
+            (
+                "        pass\n        task: asyncio.Task[bytes | None] | None = None\n"
+                "        update: hw.MarketUpdate | None = None\n        try:\n"
+                "            _require(condition=self._entered and self._operation is None)\n"
+                "            check()"
+            ),
+        ),
+        ("if task is not None and task.done():", "if task.done():"),
+        (
+            (
+                "        except (OSError, TimeoutError, WireError, ValueError, "
+                "asyncio.IncompleteReadError):\n            try:\n                await close()"
+            ),
+            (
+                "        except (OSError, TimeoutError, WireError, ValueError, "
+                "asyncio.IncompleteReadError):\n            try:\n                close()"
+            ),
+        ),
+        ("raise refused from secondary", "raise secondary from refused"),
+    ],
+    ids=[
+        "untrusted-closer",
+        "extra-unowned-check",
+        "check-outside-fence",
+        "check-omitted",
+        "check-neutralized",
+        "task-before-check",
+        "concurrent-refusal-cleans-existing-read",
+        "unadmitted-task-finally",
+        "unawaited-retirement",
+        "secondary-masks-refusal",
+    ],
+)
+def test_portal_market_initial_currentness_failure_requires_owned_refusal_and_retirement(
+    before: str, after: str
+) -> None:
+    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    _assert_portal_market_context(tree)
+    selected = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "next")
     assert selected.end_lineno is not None
     lines = source.splitlines(keepends=True)
     span = "".join(lines[selected.lineno - 1 : selected.end_lineno])

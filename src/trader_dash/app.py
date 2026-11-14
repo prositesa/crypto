@@ -336,6 +336,7 @@ class _HTTP:
             reply = await self._client.disable(
                 self._security, value.facts, value.cookie, provider, digest
             )
+            core_source._disable_sources()  # noqa: SLF001 -- Recheck the original closed wire after the actual cleanup await, before class/bytes consumption.
             self._check()
             if type(reply) is aw.AdminRefusedV2:
                 return _Reply(_SAFE_BODY, status=409)

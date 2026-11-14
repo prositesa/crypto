@@ -20,7 +20,13 @@ from pydantic import (
     model_validator,
 )
 
-from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+from trader_domain.canonical_json import (
+    HEALTH_CANONICAL_ORIGINALS,
+    CanonicalJsonError,
+    canonical_bytes,
+    health_canonical_check,
+    loads_strict,
+)
 from trader_domain.market_models import SymbolSnapshot
 from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
 
@@ -284,6 +290,62 @@ def _health_http_storage_check() -> None:
             raise _HEALTH_HTTP_ERROR("invalid message")
 
 
+def _health_http_methods_check() -> None:
+    for (
+        owner,
+        name,
+        descriptor,
+        function,
+        code,
+        namespace,
+        bindings,
+        closure,
+        contents,
+    ) in _HEALTH_HTTP_METHODS:
+        current = type.__getattribute__(owner, "__dict__").get(name)
+        if (
+            current is not descriptor
+            or function.__code__ is not code
+            or function.__globals__ is not namespace
+            or function.__closure__ is not closure
+            or any(namespace.get(key, _HEALTH_HTTP_ABSENT) is not value for key, value in bindings)
+        ):
+            raise _HEALTH_HTTP_ERROR("invalid message")
+        if closure is not None:
+            try:
+                if len(closure) != len(contents) or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure, contents, strict=True)
+                ):
+                    raise _HEALTH_HTTP_ERROR("invalid message")
+            except ValueError:
+                raise _HEALTH_HTTP_ERROR("invalid message") from None
+
+
+def _health_http_canonical_check() -> None:
+    function, code, namespace, bindings, closure, contents, missing = (
+        _HEALTH_HTTP_CANONICAL_ORIGINALS
+    )
+    if (
+        function is not health_canonical_check
+        or function.__code__ is not code
+        or function.__globals__ is not namespace
+        or function.__closure__ is not closure
+        or any(namespace.get(key, missing) is not value for key, value in bindings)
+    ):
+        raise _HEALTH_HTTP_ERROR("invalid message")
+    if closure is not None:
+        try:
+            if len(closure) != len(contents) or any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure, contents, strict=True)
+            ):
+                raise _HEALTH_HTTP_ERROR("invalid message")
+        except ValueError:
+            raise _HEALTH_HTTP_ERROR("invalid message") from None
+    function()
+
+
 def health_http_check() -> None:
     """Authenticate the defining health sources before a consumer invokes them."""
     if HEALTH_HTTP_ORIGINALS is not _HEALTH_HTTP_ORIGINALS:
@@ -294,15 +356,6 @@ def health_http_check() -> None:
         current = type.__getattribute__(model, "__dict__")
         if len(current) != len(class_bindings) or any(
             current.get(key, _HEALTH_HTTP_ABSENT) is not value for key, value in class_bindings
-        ):
-            raise _HEALTH_HTTP_ERROR("invalid message")
-    for owner, name, descriptor, function, code, namespace, bindings in _HEALTH_HTTP_METHODS:
-        current = type.__getattribute__(owner, "__dict__").get(name)
-        if (
-            current is not descriptor
-            or function.__code__ is not code
-            or function.__globals__ is not namespace
-            or any(namespace.get(key, _HEALTH_HTTP_ABSENT) is not value for key, value in bindings)
         ):
             raise _HEALTH_HTTP_ERROR("invalid message")
     for codec_name, codec, codec_code, codec_namespace, codec_bindings in _HEALTH_HTTP_FUNCTIONS:
@@ -319,6 +372,8 @@ def health_http_check() -> None:
             )
         ):
             raise _HEALTH_HTTP_ERROR("invalid message")
+    _health_http_canonical_check()
+    _health_http_methods_check()
     _health_http_storage_check()
 
 
@@ -377,6 +432,7 @@ def health_http_state(frame: bytes, request_id: str) -> str:
 _HEALTH_HTTP_ABSENT: Final = object()
 _HEALTH_HTTP_ERROR: Final = ValueError
 _HEALTH_HTTP_NAMESPACE: Final = health_http_check.__globals__
+_HEALTH_HTTP_CANONICAL_ORIGINALS: Final = HEALTH_CANONICAL_ORIGINALS
 _HEALTH_HTTP_ADAPTERS: Final = tuple(
     (name, adapter, type(adapter), tuple(object.__getattribute__(adapter, "__dict__").items()))
     for name, adapter in (("_REQUEST", _REQUEST), ("_REPLY", _REPLY))
@@ -432,10 +488,13 @@ _HEALTH_HTTP_METHODS: Final = tuple(
             (key, function.__globals__.get(key, _HEALTH_HTTP_ABSENT))
             for key in function.__code__.co_names
         ),
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
     )
     for owner, names in (
         (_Wire, ("native_version",)),
-        (BaseModel, ("__init__", "model_dump")),
+        (BaseModel, ("__init__", "__getattr__", "model_dump")),
+        (type(_Wire), ("__getattr__",)),
         (TypeAdapter, ("validate_python", "validate_json")),
     )
     for name in names
@@ -465,6 +524,8 @@ _HEALTH_HTTP_FUNCTIONS: Final = tuple(
         ("loads_strict", loads_strict),
         ("health_http_check", health_http_check),
         ("_health_http_storage_check", _health_http_storage_check),
+        ("_health_http_methods_check", _health_http_methods_check),
+        ("_health_http_canonical_check", _health_http_canonical_check),
         ("health_http_request", health_http_request),
         ("health_http_state", health_http_state),
     )

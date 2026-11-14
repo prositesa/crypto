@@ -98,6 +98,7 @@ from trader.sys.service.paper_primary_effects import (
     complete_primary_effects_pending,
 )
 from trader_domain import clock as domain_clock
+from trader_domain import market_quality as quality_data
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -2833,12 +2834,132 @@ def _actual_manual_top_gate_ready(
     )
 
 
+def _actual_manual_quality_input(row: quality_data.InputVerdict) -> dict[str, object]:
+    keys = {
+        "age_ms",
+        "bad",
+        "counted",
+        "cover_age_ms",
+        "deadline_ms",
+        "deviation_cbps",
+        "excess_ms",
+        "frames",
+        "lag_p95_ms",
+        "lag_plus_uncertainty_ms",
+        "limit_ms",
+        "local_update_id",
+        "loop_p99_ms",
+        "minimum",
+        "mismatch_streak",
+        "proof_age_ms",
+        "proof_pending",
+        "rate_milli",
+        "reconnects",
+        "rest_update_id",
+        "resyncs",
+        "rtt_fapi_ms",
+        "rtt_dapi_ms",
+        "samples",
+        "scored",
+        "silence_ms",
+        "storm_n",
+        "verify_age_ms",
+        "waited_ms",
+    }
+    evidence = tuple(
+        (name, value)
+        for name, value in row.evidence[:16]
+        if type(name) is str
+        and name in keys
+        and type(value) is int
+        and -(1 << 63) <= value < 1 << 63
+    )
+    return {
+        "kind": row.kind.value,
+        "state": row.state.value,
+        "status": row.status.value,
+        "reasons": tuple(reason.value for reason in row.reasons[:16]),
+        "evidence": evidence,
+        "complete": len(row.reasons) <= 16 and len(evidence) == len(row.evidence),
+    }
+
+
+def _actual_manual_symbol_quality(verdict: quality_data.SymbolVerdict) -> dict[str, object]:
+    return {
+        "state": verdict.state.value,
+        "own_state": verdict.own_state.value,
+        "gate_open": verdict.gate_open,
+        "excluded": verdict.excluded,
+        "provisional": verdict.provisional,
+        "book_judged": verdict.book_judged,
+        "reasons": tuple(reason.value for reason in verdict.reasons[:16]),
+        "codes": tuple(code.value for code in verdict.ntc_codes[:6]),
+        "inputs": tuple(_actual_manual_quality_input(row) for row in verdict.inputs[:6]),
+        "complete": len(verdict.reasons) <= 16
+        and len(verdict.ntc_codes) <= 6
+        and len(verdict.inputs) <= 6,
+    }
+
+
+def _actual_manual_global_quality(verdict: quality_data.GlobalVerdict) -> dict[str, object]:
+    return {
+        "state": verdict.state.value,
+        "allows_entries": verdict.allows_entries,
+        "clock_state": None if verdict.clock_state is None else verdict.clock_state.value,
+        "rest_state": verdict.rest_state.value,
+        "reasons": tuple(reason.value for reason in verdict.reasons[:16]),
+        "codes": tuple(code.value for code in verdict.ntc_codes[:6]),
+        "inputs": tuple(_actual_manual_quality_input(row) for row in verdict.inputs[:6]),
+        "connections": tuple(
+            (row.connection_id[:96], _actual_manual_quality_input(row.verdict))
+            for row in verdict.connections[:8]
+        ),
+        "complete": len(verdict.reasons) <= 16
+        and len(verdict.ntc_codes) <= 6
+        and len(verdict.inputs) <= 6
+        and len(verdict.connections) <= 8,
+    }
+
+
+def _actual_manual_top_gate_failure(
+    reads: actor_cases._NativeHubReads, key: InstrumentKey, before: int
+) -> str:
+    detail: dict[str, object] = {"data_unknown": True}
+    try:
+        snapshot = reads.hub.view.symbol(key.symbol)
+        verdict = reads.hub.view.verdict(key.symbol)
+        paired = reads.hub._store._published_quality_values()
+        detail = {
+            "data_unknown": False,
+            "hub_running": reads.hub.running,
+            "hub_live_tasks": reads.hub.live_tasks,
+            "snapshot_present": snapshot is not None,
+            "top_present": snapshot is not None and snapshot.top is not None,
+            "top_receipt_present": snapshot is not None
+            and snapshot.top_received_mono_ns is not None,
+            "top_receipt_advanced": snapshot is not None
+            and snapshot.top_received_mono_ns is not None
+            and snapshot.top_received_mono_ns > before,
+            "symbol": _actual_manual_symbol_quality(verdict),
+            "same_published_symbol": paired is not None and paired[0].get(key.symbol) is verdict,
+            "same_published_pass": paired is not None
+            and paired[1].as_of_mono_ns == verdict.as_of_mono_ns,
+            "global": None if paired is None else _actual_manual_global_quality(paired[1]),
+            "scope": "ASSERT_FAILURE_DATA_ONLY_NOT_AUTHORITY_OR_PERFORMANCE",
+        }
+    except Exception:  # noqa: BLE001 -- Metadata cannot replace the original bounded setup failure.
+        detail["data_unknown"] = True
+    return "no fresh actual manual top and open gate: " + json.dumps(detail, sort_keys=True)
+
+
 async def _wait_actual_manual_top_gate(
     reads: actor_cases._NativeHubReads, key: InstrumentKey, deadline: int
 ) -> int:
     before = _actual_manual_top_reception(reads, key)
     while not _actual_manual_top_gate_ready(reads, key, before):
-        assert reads.clock.monotonic_ns() < deadline, "no fresh actual manual top and open gate"
+        assert reads.clock.monotonic_ns() < deadline, _actual_manual_top_gate_failure(
+            reads, key, before
+        )
         await asyncio.sleep(0.02)
     return before
 

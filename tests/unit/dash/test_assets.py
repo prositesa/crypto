@@ -22,6 +22,7 @@ import zipfile
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from types import CodeType
 from typing import TYPE_CHECKING, cast
 from urllib.parse import urljoin
 
@@ -33,6 +34,8 @@ from trader_domain.portal_security import ResponseKind
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from types import FrameType
+
+    from _typeshed import TraceFunction
 
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Linux asset mechanics")
@@ -611,3 +614,340 @@ print(len(_SPECS))
         timeout=_BUILD_TIMEOUT_S,
     )
     assert imported.stdout == b"6\n"
+
+
+# These controls interpose only in the current thread at the exact original
+# defining/native operation. Synthetic exceptions are DATA, never real OOM or
+# deployed/native ownership qualification. Earlier 39 cases remain unchanged.
+
+
+def _repair_cleanup_extras(
+    before: dict[int, tuple[int, int, int]],
+    owned: dict[int, tuple[int, int, int]],
+) -> None:
+    for descriptor, identity in owned.items():
+        if descriptor not in before:
+            try:
+                current = os.fstat(descriptor)
+            except OSError as error:
+                if error.errno != errno.EBADF:
+                    raise
+            else:
+                if (current.st_dev, current.st_ino, current.st_mode) == identity:
+                    os.close(descriptor)
+
+
+def _repair_foreign(*_args: object, **_kwargs: object) -> None:
+    return None
+
+
+@pytest.mark.parametrize("via_owner", [False, True])
+@pytest.mark.parametrize("interpose", ["read", "close"])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "_CLOSE",
+        "_FSTAT",
+        "_identity",
+        "_finish",
+        "_close_all",
+        "finish-code",
+        "close-code",
+        "field",
+    ],
+)
+def test_actual_read_source_hold_uses_only_retained_original_retirement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, interpose: str, mutation: str
+) -> None:
+    assets.PortalAssets()
+    row = _spec(("app.js",))
+    foreign: list[str] = []
+    owned: dict[int, tuple[int, int, int]] = {}
+    with _asset_files(tmp_path) as files:
+        before = _fd_state()
+        with monkeypatch.context() as patch:
+            with _repair_source_observer(patch, mutation, owned, foreign, interpose) as changed:
+                try:
+                    if via_owner:
+                        assets.PortalAssets()
+                    else:
+                        assets._read(files.descriptor, row)
+                except assets.PortalAssetsHeldError as error:
+                    outcome: assets.PortalAssetsHeldError | None = error
+                else:
+                    outcome = None
+            after_failure = _fd_state()
+            _repair_cleanup_extras(before, owned)
+        healthy_value = assets.PortalAssets().select("/")
+        restored = assets._read(files.descriptor, row)
+        after_restore = _fd_state()
+    assert changed == ["CHANGED"]
+    assert type(outcome) is assets.PortalAssetsHeldError
+    assert foreign == []
+    assert owned
+    assert before == after_failure == after_restore
+    assert type(healthy_value) is assets.PortalAsset
+    assert restored == _package_root().joinpath(*row.relative).read_bytes()
+
+
+@pytest.mark.parametrize("kind", ["handle", "asset"])
+@pytest.mark.parametrize("raises", [False, True])
+def test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open(
+    monkeypatch: pytest.MonkeyPatch, kind: str, raises: bool
+) -> None:
+    assets.PortalAssets()
+    owner = assets._Handle if kind == "handle" else assets.PortalAsset
+    foreign: list[str] = []
+    opened: list[str] = []
+    original_open = os.open
+    previous = sys.getprofile()
+    before = _fd_state()
+
+    def donor(cls: type[object], *_args: object, **_kwargs: object) -> object:
+        foreign.append("FOREIGN_NEW")
+        if raises:
+            raise LookupError("synthetic constructor DATA")
+        return object.__new__(cls)
+
+    def observe(_frame: FrameType, event: str, argument: object) -> None:
+        if event == "c_call" and argument is original_open:
+            opened.append("OPEN")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(owner, "__new__", staticmethod(donor))
+        sys.setprofile(observe)
+        try:
+            try:
+                assets.PortalAssets()
+            except assets.PortalAssetsHeldError as error:
+                outcome: assets.PortalAssetsHeldError | None = error
+            else:
+                outcome = None
+        finally:
+            sys.setprofile(previous)
+    after_failure = _fd_state()
+    restored = assets.PortalAssets().select("/")
+    after_restore = _fd_state()
+    assert type(outcome) is assets.PortalAssetsHeldError
+    assert foreign == []
+    assert opened == []
+    assert type(restored) is assets.PortalAsset
+    assert before == after_failure == after_restore
+
+
+@pytest.mark.parametrize("at", ["constructor", "receipt"])
+def test_post_open_allocation_failure_retires_the_actual_acquired_descriptor(
+    tmp_path: Path, at: str
+) -> None:
+    row = _spec(("app.js",))
+    assets.PortalAssets()
+    original_init_code = assets._Handle.__init__.__code__
+    open_code = assets._open.__code__
+    native_stat = os.fstat
+    primary = MemoryError("synthetic receipt allocation DATA")
+    owned: dict[int, tuple[int, int, int]] = {}
+    reached = False
+    previous = sys.getprofile()
+    with _asset_files(tmp_path) as files:
+        before = _fd_state()
+
+        def observe(frame: FrameType, event: str, argument: object) -> None:
+            nonlocal reached
+            constructor = event == "call" and frame.f_code is original_init_code
+            receipt = (
+                event == "c_call"
+                and frame.f_code is open_code
+                and getattr(argument, "__name__", None) == "append"
+                and getattr(argument, "__self__", None) is frame.f_locals.get("handles")
+            )
+            if not reached and (
+                (at == "constructor" and constructor) or (at == "receipt" and receipt)
+            ):
+                descriptor = frame.f_locals["descriptor"]
+                info = native_stat(descriptor)
+                owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+                reached = True
+                raise primary
+
+        sys.setprofile(observe)
+        try:
+            try:
+                assets._read(files.descriptor, row)
+            except MemoryError as error:
+                outcome: MemoryError | None = error
+            else:
+                outcome = None
+        finally:
+            sys.setprofile(previous)
+            after_failure = _fd_state()
+            _repair_cleanup_extras(before, owned)
+        healthy = assets._read(files.descriptor, row)
+        after_restore = _fd_state()
+    assert reached
+    assert outcome is primary
+    assert owned
+    assert before == after_failure == after_restore
+    assert healthy == _package_root().joinpath(*row.relative).read_bytes()
+
+
+def test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt(
+    tmp_path: Path,
+) -> None:
+    row = _spec(("app.js",))
+    primary = MemoryError("synthetic allocation DATA")
+    secondary = OSError("synthetic original-close DATA")
+    owned: dict[int, tuple[int, int, int]] = {}
+    with _asset_files(tmp_path) as files:
+        before = _fd_state()
+        with _repair_allocation_and_close_fault(primary, secondary, owned) as effects:
+            try:
+                assets._read(files.descriptor, row)
+            except MemoryError as error:
+                outcome: MemoryError | None = error
+            else:
+                outcome = None
+        after_failure = _fd_state()
+        _repair_cleanup_extras(before, owned)
+        healthy = assets._read(files.descriptor, row)
+        after_restore = _fd_state()
+    assert effects == ["ALLOCATED", "CLOSE_ATTEMPTED"]
+    assert outcome is primary
+    assert outcome.__cause__ is secondary
+    assert set(after_failure) - set(before) == set(owned)
+    assert before == after_restore
+    assert healthy == _package_root().joinpath(*row.relative).read_bytes()
+
+
+@contextmanager
+def _repair_source_observer(
+    patch: pytest.MonkeyPatch,
+    mutation: str,
+    owned: dict[int, tuple[int, int, int]],
+    foreign: list[str],
+    interpose: str,
+) -> Iterator[list[str]]:
+    read_code = assets._read_bytes.__code__
+    init_code = assets._Handle.__init__.__code__
+    native_read, native_stat, native_close = os.read, os.fstat, os.close
+    retire_code = next(
+        item
+        for item in assets._close_all.__code__.co_consts
+        if isinstance(item, CodeType) and item.co_name == "retire"
+    )
+    foreign_code = _repair_foreign.__code__
+    changed: list[str] = []
+    previous = sys.getprofile()
+
+    def observe(frame: FrameType, event: str, argument: object) -> None:
+        if event == "call" and frame.f_code is foreign_code:
+            foreign.append("FOREIGN")
+        if event == "call" and frame.f_code is init_code:
+            descriptor = frame.f_locals["descriptor"]
+            info = native_stat(descriptor)
+            owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+        read = interpose == "read" and frame.f_code is read_code and argument is native_read
+        close = interpose == "close" and frame.f_code is retire_code and argument is native_close
+        if event == "c_call" and (read or close) and not changed:
+            changed.append("CHANGED")
+            if mutation == "field":
+                patch.setattr(assets._Handle, "descriptor", property(_repair_foreign))
+            elif mutation in {"finish-code", "close-code"}:
+                target = assets._finish if mutation == "finish-code" else assets._close_all
+                patch.setattr(target, "__code__", foreign_code)
+            else:
+                patch.setattr(assets, mutation, _repair_foreign)
+
+    sys.setprofile(observe)
+    try:
+        yield changed
+    finally:
+        sys.setprofile(previous)
+
+
+@contextmanager
+def _repair_allocation_and_close_fault(
+    primary: MemoryError,
+    secondary: OSError,
+    owned: dict[int, tuple[int, int, int]],
+    *,
+    read_first: bool = False,
+) -> Iterator[list[str]]:
+    init_code, open_code = assets._Handle.__init__.__code__, assets._open.__code__
+    read_code = assets._read_bytes.__code__
+    retire_code = next(
+        item
+        for item in assets._close_all.__code__.co_consts
+        if isinstance(item, CodeType) and item.co_name == "retire"
+    )
+    close_code, primary_code = (retire_code, read_code) if read_first else (open_code, open_code)
+    native_close, native_stat, native_read = os.close, os.fstat, os.read
+    effects: list[str] = []
+    previous, previous_trace = sys.getprofile(), sys.gettrace()
+
+    def close_observer(frame: FrameType, event: str, argument: object) -> None:
+        if event == "c_call" and frame.f_code is close_code and argument is native_close:
+            effects.append("CLOSE_ATTEMPTED")
+            raise secondary
+
+    def allocation_observer(frame: FrameType, event: str, argument: object) -> None:
+        if event == "call" and frame.f_code is init_code:
+            descriptor = frame.f_locals["descriptor"]
+            info = native_stat(descriptor)
+            owned[descriptor] = (info.st_dev, info.st_ino, info.st_mode)
+            if not read_first and not effects:
+                effects.append("ALLOCATED")
+                raise primary
+        if (
+            read_first
+            and event == "c_call"
+            and frame.f_code is read_code
+            and argument is native_read
+        ):
+            effects.append("READ_REACHED")
+            raise primary
+
+    def trace(frame: FrameType, event: str, argument: object) -> TraceFunction | None:
+        if (
+            event == "exception"
+            and frame.f_code is primary_code
+            and "CLOSE_ATTEMPTED" not in effects
+        ):
+            error = argument[1] if isinstance(argument, tuple) else None
+            if error is primary:
+                sys.setprofile(close_observer)
+        return trace
+
+    sys.settrace(trace)
+    sys.setprofile(allocation_observer)
+    try:
+        yield effects
+    finally:
+        sys.setprofile(previous)
+        sys.settrace(previous_trace)
+
+
+def test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors() -> None:
+    primary = MemoryError("synthetic actual-read DATA")
+    secondary = OSError("synthetic original retirement DATA")
+    owned: dict[int, tuple[int, int, int]] = {}
+    before = _fd_state()
+    with _repair_allocation_and_close_fault(primary, secondary, owned, read_first=True) as effects:
+        try:
+            assets.PortalAssets()
+        except MemoryError as error:
+            outcome: MemoryError | None = error
+        else:
+            outcome = None
+    after_failure = _fd_state()
+    outstanding = set(after_failure) - set(before)
+    _repair_cleanup_extras(before, owned)
+    healthy = assets.PortalAssets().select("/")
+    after_restore = _fd_state()
+    assert effects == ["READ_REACHED", "CLOSE_ATTEMPTED"]
+    assert outcome is primary
+    assert outcome.__cause__ is secondary
+    assert len(owned) > 1
+    assert len(outstanding) == 1
+    assert outstanding <= set(owned)
+    assert before == after_restore
+    assert type(healthy) is assets.PortalAsset

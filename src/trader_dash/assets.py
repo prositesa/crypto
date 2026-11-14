@@ -13,9 +13,13 @@ import sys
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
-from typing import Final, NamedTuple
+from typing import TYPE_CHECKING, Final, NamedTuple, cast
 
 from trader_domain.portal_security import ResponseKind
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import MemberDescriptorType
 
 _ABSENT: Final = object()
 _READ_BYTES: Final = 65_536
@@ -142,35 +146,97 @@ def _directory_identity(info: os.stat_result) -> tuple[int, ...]:
 
 
 def _open(name: str, flags: int, handles: list[_Handle], parent: int | None = None) -> int:
+    native_close, native_stat = _CLOSE, _FSTAT
+    error_kind, held_error = BaseException, RuntimeError
+    handle: _Handle | None = None
+    original: tuple[int, int] | None = None
     descriptor = _OPEN(name, flags, dir_fd=parent)
-    handle = _Handle(descriptor)
-    handles.append(handle)
-    handle.identity = _identity(_FSTAT(descriptor))
+    registered = False
+    try:
+        info = native_stat(descriptor)
+        original = info.st_dev, info.st_ino
+        if (
+            _origin is not _ORIGINAL_ORIGIN
+            or _ORIGINAL_ORIGIN.__code__ is not _ORIGINAL_ORIGIN_CODE
+        ):
+            raise PortalAssetsHeldError
+        _ORIGINAL_ORIGIN()
+        identity = _identity(info)
+        _ORIGINAL_ORIGIN()
+        handle = _Handle(descriptor, identity)
+        handles.append(handle)
+        registered = True
+    except error_kind as primary:
+        if not registered:
+            if handle is not None and handles and handles[-1] is handle:
+                handles.pop()
+            try:
+                if original is not None:
+                    current = native_stat(descriptor)
+                    if (current.st_dev, current.st_ino) != original:
+                        raise held_error("PORTAL_ASSETS_OPEN_CLOSE_IDENTITY_HOLD")
+                native_close(descriptor)
+            except error_kind as secondary:
+                raise primary from secondary
+        raise
     return descriptor
 
 
-def _close_all(handles: list[_Handle]) -> None:
-    failure: BaseException | None = None
-    for handle in reversed(handles):
+def _close_all() -> Callable[[list[_Handle]], None]:
+    """Declare this operation's native retirement before any descriptor opens."""
+    native_close, native_stat = _CLOSE, _FSTAT
+    descriptor_slot = cast("MemberDescriptorType", _GETATTR(_Handle, "descriptor"))
+    identity_slot = cast("MemberDescriptorType", _GETATTR(_Handle, "identity"))
+    descriptor_get = cast("Callable[[_Handle, type[_Handle]], int]", descriptor_slot.__get__)
+    descriptor_set = descriptor_slot.__set__
+    identity_get = cast(
+        "Callable[[_Handle, type[_Handle]], tuple[int, ...] | None]", identity_slot.__get__
+    )
+    handle_kind = _Handle
+    error_kind, held_error = BaseException, RuntimeError
+    count, add_note = len, BaseException.add_note
+
+    def retire(handles: list[_Handle]) -> None:
+        failure: BaseException | None = None
+        index = count(handles) - 1
+        while index >= 0:
+            handle = handles[index]
+            try:
+                descriptor = descriptor_get(handle, handle_kind)
+                identity = identity_get(handle, handle_kind)
+                if identity is not None:
+                    info = native_stat(descriptor)
+                    if (info.st_dev, info.st_ino) != identity[:2]:
+                        raise held_error("PORTAL_ASSETS_CLOSE_IDENTITY_HOLD")
+                native_close(descriptor)
+                descriptor_set(handle, -1)
+            except error_kind as error:
+                if failure is None:
+                    failure = error
+            index -= 1
+        if failure is not None:
+            try:
+                add_note(failure, "PORTAL_ASSETS_UNRETIRED_OWNED_FD_HOLD")
+            except error_kind as secondary:
+                raise failure from secondary
+            raise failure
+
+    return retire
+
+
+def _finish(
+    retire: Callable[[list[_Handle]], None],
+) -> Callable[[list[_Handle], BaseException], None]:
+    """Retain original retirement and error precedence before the operation."""
+    error_kind = BaseException
+
+    def failed(handles: list[_Handle], primary: BaseException) -> None:
         try:
-            if handle.identity is not None:
-                current = _identity(_FSTAT(handle.descriptor))
-                _require(condition=current[:2] == handle.identity[:2])
-            _CLOSE(handle.descriptor)
-        except BaseException as error:  # noqa: BLE001 -- All owned descriptors must be attempted; retain the original failure.
-            if failure is None:
-                failure = error
-            else:
-                failure.add_note("PORTAL_ASSETS_SECONDARY_CLOSE_HOLD")
-    if failure is not None:
-        raise failure
+            retire(handles)
+        except error_kind as secondary:
+            raise primary from secondary
 
-
-def _finish(handles: list[_Handle], primary: BaseException) -> None:
-    try:
-        _close_all(handles)
-    except BaseException as secondary:
-        raise primary from secondary
+    return failed
 
 
 def _file_current(parent: int, name: str, descriptor: int, original: tuple[int, ...]) -> None:
@@ -215,6 +281,8 @@ def _read(root_fd: int, spec: _Spec) -> bytes:
         and any(spec is original for original in _SPECS)
     )
     root_identity = _directory_identity(_FSTAT(root_fd))
+    close_all = _close_all()
+    finish = _finish(close_all)
     handles: list[_Handle] = []
     directories: list[tuple[int, str, int, tuple[int, ...]]] = []
     parent = root_fd
@@ -241,10 +309,11 @@ def _read(root_fd: int, spec: _Spec) -> bytes:
         _require(condition=_directory_identity(_FSTAT(root_fd)) == root_identity)
         _ORIGINAL_ORIGIN()
     except BaseException as primary:
-        _finish(handles, primary)
+        finish(handles, primary)
         raise
     else:
-        _close_all(handles)
+        close_all(handles)
+        _ORIGINAL_ORIGIN()
         return body
 
 
@@ -264,12 +333,15 @@ def _anchors(handles: list[_Handle]) -> list[tuple[int, str, int, tuple[int, ...
 def _load() -> tuple[tuple[_Spec, PortalAsset, bytes], ...]:
     _ORIGINAL_ORIGIN()
     _require(condition=sys.platform == "linux")
+    close_all = _close_all()
+    finish = _finish(close_all)
     handles: list[_Handle] = []
     try:
         anchors = _anchors(handles)
         result: list[tuple[_Spec, PortalAsset, bytes]] = []
         for spec in _SPECS:
             body = _read(anchors[-1][2], spec)
+            _ORIGINAL_ORIGIN()
             asset = PortalAsset(
                 spec.route, body, spec.media_type, spec.sha256, spec.size, spec.kind
             )
@@ -282,10 +354,11 @@ def _load() -> tuple[tuple[_Spec, PortalAsset, bytes], ...]:
             )
         _ORIGINAL_ORIGIN()
     except BaseException as primary:
-        _finish(handles, primary)
+        finish(handles, primary)
         raise
     else:
-        _close_all(handles)
+        close_all(handles)
+        _ORIGINAL_ORIGIN()
         return tuple(result)
 
 
@@ -364,6 +437,8 @@ def _origin() -> None:
         and inspect.getattr_static is _GETATTR
         and stat.S_ISDIR is _ISDIR
         and stat.S_ISREG is _ISREG
+        and type(_Handle) is type
+        and type(PortalAsset) is type
     ):
         raise PortalAssetsHeldError
     for function, code, bindings in _DECLARATIONS:
@@ -385,11 +460,20 @@ _METHODS: Final = tuple(
     for owner, names in (
         (
             PortalAssets,
-            ("__init__", "select", "check", "_entries", "_original", "__getattribute__"),
+            (
+                "__init__",
+                "select",
+                "check",
+                "_entries",
+                "_original",
+                "__getattribute__",
+                "__setattr__",
+            ),
         ),
         (
             PortalAsset,
             (
+                "__new__",
                 "__init__",
                 "path",
                 "body",
@@ -401,7 +485,10 @@ _METHODS: Final = tuple(
             ),
         ),
         (_Spec, ("relative", "route", "sha256", "size", "media_type", "kind", "__getattribute__")),
-        (_Handle, ("__init__", "descriptor", "identity", "__getattribute__")),
+        (
+            _Handle,
+            ("__new__", "__init__", "descriptor", "identity", "__getattribute__", "__setattr__"),
+        ),
     )
     for name in names
 )

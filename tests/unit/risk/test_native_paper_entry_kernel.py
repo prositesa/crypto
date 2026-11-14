@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from hashlib import sha256
+from types import FunctionType
 
 import pytest
 from pydantic import TypeAdapter
@@ -13,6 +14,7 @@ from tests.unit.risk.test_paper_native_issuer import (
     _paper_dispatch_record,
 )
 from tests.unit.risk.test_reservations import _reserved, _spec
+from trader.risk import paper_prepared as prepared_module
 from trader.risk.memory_store import (
     Committed,
     DecisionReceipt,
@@ -212,3 +214,34 @@ def test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trad
     with pytest.raises(InvalidCommit, match="lifecycle"):
         _transition(ledger, _lifecycle(Dispatch(spec.original.reservation_id, foreign)))
     assert ledger.items[0].binding is None
+
+
+def test_unissued_entry_loan_shell_cannot_acquire_or_retire_closed_registry() -> None:
+    # Hostile MODEL shells remain DATA; no approval, Source, Stage or Work is issued.
+    namespace = vars(prepared_module)
+    for name in ("_LEASES", "_ENTRY_LOANS", "_ENTRY_CLAIMED", "_ENTRY_STAGE_CLAIMED"):
+        assert name not in namespace
+    loan_kind = prepared_module._entry_loan_type()
+    shell = object.__new__(loan_kind)
+    with pytest.raises(InvalidCommit, match=r"^PAPER_ENTRY_UNISSUED_OR_RETIRED_LOAN$"):
+        prepared_module._check_native_paper_entry(shell, caller=True)
+    with pytest.raises(InvalidCommit, match=r"^PAPER_ENTRY_ORIGINAL_RETIREMENT_LOAN_REQUIRED$"):
+        prepared_module._finish_native_paper_entry(shell)
+    for name in (
+        "_claim_native_paper_entry",
+        "_check_native_paper_entry",
+        "_finish_native_paper_entry",
+    ):
+        function = namespace[name]
+        assert type(function) is FunctionType
+        assert "loans" in function.__code__.co_freevars
+    for name in (
+        "_complete_prepared_registry",
+        "_build_prepared_capture",
+        "_build_prepared_observation",
+        "_complete_entry_registries",
+        "_build_entry_claim",
+        "_build_entry_check",
+        "_build_entry_finish",
+    ):
+        assert name not in namespace

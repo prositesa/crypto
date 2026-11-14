@@ -2969,6 +2969,8 @@ def _operating_preparation_data(
     if type(module) is not ModuleType or vars(module) is not namespace:
         raise InvalidCommit("PAPER_OPERATING_PREPARATION_DEFINING_EOF_REQUIRED")
     kinds = tuple(namespace.get(name) for name in ("_RuntimeMetadata", "_Surface"))
+    registry_names = ("NativePaperPreparedEntry", "_Capture", "_EntryLoan", "MethodType")
+    registry_kinds = tuple(namespace.get(name) for name in registry_names)
     names = (
         "_runtime_capture",
         "_runtime_storage",
@@ -2978,9 +2980,27 @@ def _operating_preparation_data(
         "_module",
         "_configuration_association",
         "_PUBLISHER_CHECK",
+        "_prepared_capture",
+        "_prepare_native_paper_entry",
+        "_claim_native_paper_entry",
+        "_check_native_paper_entry",
+        "_finish_native_paper_entry",
+        "_prepared_registry_current",
+        "_prepared_function_current",
+        "_prepared_original_task",
+        "_prepared_retained_receipt",
+        "_prepared_original_caller",
+        "_ENGINE_METADATA_CHECK",
+        "_engine_metadata_origin",
+        "_prepared_engine_carrier",
+        "_prepared_engine_carrier_current",
+        "_prepared_is_tuple",
+        "_prepared_is_function",
+        "_prepared_is_method",
+        "_prepared_is_function_record",
     )
     if (
-        any(type(kind) is not type for kind in kinds)
+        any(type(kind) is not type for kind in (*kinds, *registry_kinds))
         or any(type(namespace.get(name)) is not FunctionType for name in names)
         or "_NATIVE_OPERATING_PREPARATION_COMPLETION" in namespace
         or any(
@@ -3021,7 +3041,12 @@ def _operating_preparation_data(
         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_STORAGE_REQUIRED")
     classes = tuple(
         (name, kind, kind.__mro__, tuple(vars(kind).items()))
-        for name, kind in (("_RuntimeMetadata", metadata_kind), ("_Surface", surface_kind))
+        for name, kind in (
+            ("_RuntimeMetadata", metadata_kind),
+            ("_Surface", surface_kind),
+            *zip(registry_names, registry_kinds, strict=True),
+        )
+        if type(kind) is type
     )
     contained = namespace["_runtime_metadata_issued"]
     nested = dict(
@@ -3051,6 +3076,16 @@ def _operating_preparation_data(
     ).get("query_snapshot")
     if type(query_snapshot) is not FunctionType:
         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    wrapper = namespace["_prepare_native_paper_entry"]
+    underlying = dict(
+        zip(
+            wrapper.__code__.co_freevars,
+            (cell.cell_contents for cell in wrapper.__closure__ or ()),
+            strict=True,
+        )
+    ).get("func")
+    if type(underlying) is not FunctionType or vars(wrapper).get("__wrapped__") is not underlying:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
     functions = tuple(
         (
             name,
@@ -3067,10 +3102,12 @@ def _operating_preparation_data(
             (None, nested),
             (None, query_current),
             (None, query_snapshot),
+            ("_prepare_native_paper_entry.__wrapped__", underlying),
             *(
                 (None, fn)
-                for kind in kinds
-                for fn in vars(kind).values()
+                for kind in (*kinds, *registry_kinds)
+                for item in vars(kind).values()
+                for fn in (item.fget if type(item) is property else item,)
                 if type(fn) is FunctionType
             ),
         )
@@ -3190,7 +3227,15 @@ def _make_operating_runtime_declaration() -> tuple[
                 for name, kind, mro, layout in classes
             )
             or any(
-                (name is not None and namespace.get(name) is not fn)
+                (
+                    name is not None
+                    and (
+                        vars(namespace["_prepare_native_paper_entry"]).get("__wrapped__")
+                        if name == "_prepare_native_paper_entry.__wrapped__"
+                        else namespace.get(name)
+                    )
+                    is not fn
+                )
                 or fn.__code__ is not code
                 or fn.__globals__ is not scope
                 or fn.__closure__ is not closure

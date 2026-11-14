@@ -721,11 +721,12 @@ def market_contract_family_check() -> None:
         ):
             raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
         function()
-    for owner, metaclass, mro, bindings in _MARKET_CONTRACT_FAMILY_CLASSES:
+    for name, owner, metaclass, mro, bindings in _MARKET_CONTRACT_FAMILY_CLASSES:
         current_mro = type.__getattribute__(owner, "__mro__")
         current = type.__getattribute__(owner, "__dict__")
         if (
-            type(owner) is not metaclass
+            _MARKET_CONTRACT_FAMILY_NAMESPACE.get(name, _MARKET_CONTRACT_FAMILY_ABSENT) is not owner
+            or type(owner) is not metaclass
             or len(current_mro) != len(mro)
             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
             or len(current) != len(bindings)
@@ -758,9 +759,11 @@ def market_contract_family_check() -> None:
 
 _MARKET_CONTRACT_FAMILY_ABSENT: Final = object()
 _MARKET_CONTRACT_FAMILY_ERROR: Final = ValueError
+_MARKET_CONTRACT_FAMILY_NAMESPACE: Final = globals()
 _MARKET_CONTRACT_FAMILY_DEPENDENCIES: Final = (MARKET_EXCHANGE_MODELS_ORIGINALS,)
 _MARKET_CONTRACT_FAMILY_CLASSES: Final = tuple(
     (
+        owner.__name__,
         owner,
         type(owner),
         type.__getattribute__(owner, "__mro__"),

@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -21,6 +22,7 @@ from tests.unit.dash import test_core as native_core
 from tests.unit.dash import test_devices as device_data
 from tests.unit.dash import test_security as native_security
 from trader_dash import app
+from trader_dash import core as core_module
 from trader_dash import security as security_module
 from trader_dash.core import PortalCoreClient
 from trader_dash.security import MAX_BODY_BYTES, PAIR_PATH, AdmissionRefusedError
@@ -43,6 +45,65 @@ if TYPE_CHECKING:
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
 PATH = "/api/v1/brains/" + P.value
+app._sources()
+_HTTP_ORIGINAL_SOURCES = app._SOURCES
+_HTTP_NATIVE_GETEUID = os.geteuid if sys.platform == "linux" else None
+
+
+def _http_role_sources() -> tuple[app._Operation, ...]:
+    """Adapt one retained role expectation; this is not native authority proof."""
+    assert _HTTP_NATIVE_GETEUID is not None
+    assert os.geteuid is _HTTP_NATIVE_GETEUID
+    role_data = core_module._PORTAL_UID
+    assert type(role_data) is int
+    assert role_data == _HTTP_NATIVE_GETEUID()
+    assert core_module._CORE_UID is role_data
+    reads = [
+        row
+        for row in _HTTP_ORIGINAL_SOURCES
+        if row.owner is PortalCoreClient and row.name == "read"
+    ]
+    assert len(reads) == 1
+    original = reads[0]
+    role_bindings = [value for key, value in original.bindings if key == "_PORTAL_UID"]
+    assert len(role_bindings) == 1
+    assert type(role_bindings[0]) is int
+    assert role_bindings[0] == 1002
+    adapted = replace(
+        original,
+        bindings=tuple(
+            (binding[0], role_data) if binding[0] == "_PORTAL_UID" else binding
+            for binding in original.bindings
+        ),
+    )
+    return tuple(adapted if row is original else row for row in _HTTP_ORIGINAL_SOURCES)
+
+
+def _http_prior_sources() -> tuple[app._Operation, ...]:
+    app._sources()
+    prior = app._SOURCES
+    if prior is _HTTP_ORIGINAL_SOURCES:
+        return prior
+    expected = _http_role_sources()
+    assert len(prior) == len(expected)
+    for actual, original, adapted in zip(prior, _HTTP_ORIGINAL_SOURCES, expected, strict=True):
+        if adapted is original:
+            assert actual is original
+            continue
+        assert type(actual) is app._Operation
+        assert actual.owner is original.owner
+        assert actual.name is original.name
+        assert actual.raw is original.raw
+        assert actual.function is original.function
+        assert actual.code is original.code
+        assert len(actual.bindings) == len(adapted.bindings)
+        assert all(
+            key == expected_key and value is expected_value
+            for (key, value), (expected_key, expected_value) in zip(
+                actual.bindings, adapted.bindings, strict=True
+            )
+        )
+    return prior
 
 
 @dataclass
@@ -184,18 +245,50 @@ class HTTPData:
 
 @asynccontextmanager
 async def http_data(tmp_path: Path, patch: pytest.MonkeyPatch) -> AsyncIterator[HTTPData]:
-    async with native_core.portal_case(tmp_path, patch) as core:
-        with native_security.owners(tmp_path) as (custody, security, clock, entropy):
-            application = app.compose_http_app(security, core.client)
-            yield HTTPData(
-                application,
-                core,
-                custody,
-                security,
-                clock,
-                entropy,
-                tmp_path / "native-custody-DATA",
-            )
+    prior = _http_prior_sources()
+    primary: BaseException | None = None
+    try:
+        async with native_core.portal_case(tmp_path, patch) as core:
+            try:
+                with patch.context() as source_data:
+                    source_data.setattr(app, "_SOURCES", _http_role_sources())
+                    with native_security.owners(tmp_path) as (custody, security, clock, entropy):
+                        try:
+                            application = app.compose_http_app(security, core.client)
+                            yield HTTPData(
+                                application,
+                                core,
+                                custody,
+                                security,
+                                clock,
+                                entropy,
+                                tmp_path / "native-custody-DATA",
+                            )
+                        except BaseException as error:
+                            primary = error
+                            raise
+            except BaseException as error:
+                if primary is None:
+                    primary = error
+                raise
+            finally:
+                assert app._SOURCES is prior
+    except BaseException as error:
+        if primary is None:
+            primary = error
+            raise
+        if error is primary:
+            raise
+        primary.add_note("HTTP_ROLE_DATA_CONTEXT_CLEANUP_FAILED")
+        raise primary from None
+    finally:
+        try:
+            app._sources()
+        except BaseException:
+            if primary is None:
+                raise
+            primary.add_note("HTTP_ROLE_DATA_SOURCE_RESTORATION_FAILED")
+            raise primary from None
 
 
 def test_original_paired_http_read_reaches_native_core_without_mutation(

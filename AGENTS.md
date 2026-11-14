@@ -859,6 +859,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 2026-11-14 repeated safety-check roles: Bind repeated guards to their owned control-flow role, order and adjacency, including after awaited cleanup. Mutation controls must accept the healthy baseline first and reject moved or neutralized guards without changing raw capability findings.
 
+- A hostile inherited `__new__` fixture may leave CPython's native constructor slot changed after the Python attribute is removed. Isolate that real class mutation in an original bounded child, retain its refusal/effect/FD observations, and keep healthy-before/after controls in the pristine parent. Namespace restoration is not a native-slot-reset proof; never repair C memory, reload product definitions or weaken the source guard to make the fixture pass.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

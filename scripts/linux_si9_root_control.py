@@ -7,11 +7,13 @@ initialize a vault or establish any production Role, installation or key authori
 import __future__
 
 import ast
+import builtins
 import ctypes
 import errno
 import fnmatch
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -22,11 +24,13 @@ import stat
 import struct
 import subprocess
 import sys
+import tarfile
 import time
 from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path, PurePosixPath
 from threading import Event
+from types import ModuleType
 from typing import Any, cast
 
 FORMAT = "linux-gate.root-control.si9-fd3.v1"
@@ -1563,6 +1567,759 @@ def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PL
     }
 
 
+RELEASE_CASE = "release-native-observe-hold"
+RELEASE_FORMAT = "linux-gate.root-control.release-native-observe-hold.v1"
+RELEASE_LIBRARY = ("supervisor.py", "supervisor_image.py", "trader_release.py", "release_manifest.py")
+RELEASE_PREFIXES = (
+    "/usr/local/lib/trader-vps", "/usr/local/lib/python3.14/site-packages/deploy",
+    "/opt/trader", "/run/trader-vps", "/data/releases",
+)
+RELEASE_BACKEND = "setuptools==84.0.0"
+RELEASE_BACKEND_SHA = "51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670"
+RELEASE_SOURCE_FD = 5
+RELEASE_PACK_FD = 6
+RELEASE_STAGE_LIMIT = 256 * 1024 * 1024
+
+
+class _ReleaseAnchor:
+    """Held native ancestry, including the Root-owned /data/s below UID1000's /data."""
+
+    def __init__(self, path: Path) -> None:
+        require(path.is_absolute())
+        self.fds: list[int] = []
+        self.edges: list[tuple[int, str, int, tuple[int, ...]]] = []
+        try:
+            root = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            self.fds.append(root)
+            self.root = self.identity(os.fstat(root))
+            require(self.root[3:5] == (0, 0))
+            current = root
+            for i, name in enumerate(path.parts[1:]):
+                child = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                                dir_fd=current)
+                self.fds.append(child)
+                identity = self.identity(os.fstat(child))
+                allowed = {(0, 0), (1000, 1000)} if i == 0 and name == "data" else {(0, 0)}
+                require(identity[3:5] in allowed and not identity[2] & 0o022)
+                self.edges.append((current, name, child, identity))
+                current = child
+            self.fd = current
+            self.check()
+        except BaseException:
+            self.close()
+            raise
+
+    @staticmethod
+    def identity(info: os.stat_result) -> tuple[int, ...]:
+        require(stat.S_ISDIR(info.st_mode))
+        return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+    def check(self) -> None:
+        require(self.fds and self.identity(os.fstat(self.fds[0])) == self.root)
+        for parent, name, child, identity in self.edges:
+            require(self.identity(os.fstat(child)) == identity)
+            require(self.identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == identity)
+
+    def close(self) -> None:
+        closing, self.fds = tuple(reversed(self.fds)), []
+        _role_close(closing)
+
+
+class _ReleaseTrees:
+    """Only pre-absent finite test prefixes; never adopt/remove the shared /data/s."""
+
+    def __init__(self, nonce: str) -> None:
+        require(re.fullmatch(r"[0-9a-f]{32}", nonce) is not None)
+        self.build = "/data/s/" + RELEASE_CASE + "-" + nonce
+        self.names = (*RELEASE_PREFIXES, self.build)
+        self.anchors: dict[Path, _ReleaseAnchor] = {}
+        self.prefixes: dict[str, _OwnedPrefix] = {}
+        try:
+            for raw in self.names:
+                path = Path(raw)
+                if path.parent not in self.anchors:
+                    self.anchors[path.parent] = _ReleaseAnchor(path.parent)
+                parent = self.anchors[path.parent]
+                parent.check()
+                try:
+                    os.stat(path.name, dir_fd=parent.fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise ControlError("RELEASE_NATIVE_PREFIX_ALREADY_EXISTS")
+                self.prefixes[raw] = _OwnedPrefix(parent.fd, path.name)
+        except BaseException:
+            self.close()
+            raise
+
+    def check_parents(self) -> None:
+        for anchor in self.anchors.values():
+            anchor.check()
+
+    def create(self, timer: int, directory: int) -> None:
+        self.check_parents()
+        for i, (raw, prefix) in enumerate(self.prefixes.items()):
+            _role_active(timer)
+            prefix.create()
+            record = json.dumps({"path": raw, "identity": prefix.identity}, sort_keys=True).encode()
+            _role_write(directory, f"release-prefix-{i}.json", record, 0o444, timer)
+            uid, gid, mode = (1003, 1004, 0o750) if raw == "/data/releases" else (0, 0, 0o755)
+            if raw == "/run/trader-vps":
+                uid, gid, mode = 0, 1004, 0o750
+            os.fchown(prefix.fd, uid, gid)
+            os.fchmod(prefix.fd, mode)
+            actual = os.fstat(prefix.fd)
+            prefix.root_attributes = actual.st_mode, actual.st_uid, actual.st_gid
+            prefix.check_root()
+            self.check_parents()
+        # Equivalent original make_private FD primitive: unchanged parent0755, spot1000:0700.
+        build = self.prefixes[self.build]
+        os.mkdir("spot", mode=0o700, dir_fd=build.fd)
+        os.chown("spot", 1000, 1000, dir_fd=build.fd, follow_symlinks=False)
+        self.check_parents()
+
+    def close(self) -> None:
+        failures: list[BaseException] = []
+        for item in (*self.prefixes.values(), *self.anchors.values()):
+            try:
+                item.close()
+            except (OSError, ControlError) as failure:
+                failures.append(failure)
+        if failures:
+            raise ExceptionGroup("RELEASE_NATIVE_TREE_FD_RETIREMENT_UNCONFIRMED", failures)
+
+
+def _release_gate(source: bytes, filename: str) -> ModuleType:
+    module = ModuleType("_release_governed_gate")
+    module.__file__ = filename
+    previous = sys.modules.get(module.__name__)
+    sys.modules[module.__name__] = module
+    try:
+        exec(compile(source, filename, "exec", dont_inherit=True), vars(module))  # noqa: S102 -- Current verified public Root source, or UID1000 public DATA only.
+    finally:
+        if previous is None:
+            sys.modules.pop(module.__name__, None)
+        else:
+            sys.modules[module.__name__] = previous
+    return module
+
+
+def _release_modules(gate: ModuleType, source: dict[str, bytes]) -> tuple[ModuleType, ...]:
+    verifier = gate._role_captured_helper(  # noqa: SLF001 -- Original closed captured-source loader.
+        "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"])
+    bundle = gate._role_captured_helper(  # noqa: SLF001
+        "scripts/deploy/build_bundle.py", source["scripts/deploy/build_bundle.py"],
+        dependencies={"deploy.router.release_manifest": verifier})
+    safebox = gate._role_captured_helper(  # noqa: SLF001
+        "scripts/deploy/build_sbox_bootstrap.py", source["scripts/deploy/build_sbox_bootstrap.py"])
+    context = gate._role_captured_helper(  # noqa: SLF001
+        "scripts/deploy/build_image_context.py", source["scripts/deploy/build_image_context.py"],
+        dependencies={"deploy.router.release_manifest": verifier,
+                      "scripts.deploy.build_sbox_bootstrap": safebox})
+    return verifier, bundle, context
+
+
+def _release_payload(raw: bytes) -> dict[str, Any]:
+    require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
+    body = json.loads(raw, object_pairs_hook=_role_pairs)
+    require(type(body) is dict and set(body) == {
+        "format", "case", "head", "source_archive_sha256", "source_files", "source_sha256",
+        "artifacts"})
+    require(body["format"] == "linux-gate.release-native-payload.v1" and body["case"] == RELEASE_CASE)
+    require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
+    pins = body["source_files"]
+    require(type(pins) is dict and 0 < len(pins) <= ROLE_FILE_COUNT_LIMIT)
+    require(all(_role_source_name(name) and _role_hex(pin) for name, pin in pins.items()))
+    canonical = json.dumps(pins, sort_keys=True, separators=(",", ":")).encode("ascii")
+    require(body["source_sha256"] == hashlib.sha256(canonical).hexdigest())
+    require(type(body["artifacts"]) is dict and set(body["artifacts"]) == {"release-inputs.json"})
+    for row in body["artifacts"].values():
+        require(type(row) is dict and set(row) == {"sha256", "size"} and _role_hex(row["sha256"]))
+        require(type(row["size"]) is int and 0 < row["size"] <= ROLE_MANIFEST_LIMIT)
+    encoded = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    require(encoded == raw)
+    return cast("dict[str, Any]", body)
+
+
+def _release_recipe(
+    raw: bytes, document: dict[str, Any], gate: ModuleType
+) -> dict[str, Any]:
+    body = json.loads(raw, object_pairs_hook=_role_pairs)
+    require(type(body) is dict and set(body) == {
+        "format", "case", "head", "tree", "metadata", "ignored", "source_files", "source_date_epoch"})
+    require(body["format"] == "linux-gate.release-native-inputs.v1" and body["case"] == RELEASE_CASE)
+    require(body["head"] == document["head"] and _role_hex(body["tree"], 40))
+    require(type(body["metadata"]) is list and type(body["ignored"]) is list)
+    require(all(type(row) is list and len(row) == 3 and all(type(x) is str for x in row)
+                for row in body["metadata"]))
+    encoded = b"".join(f"{mode} blob {oid}\t{name}\0".encode("ascii")
+                       for name, mode, oid in body["metadata"])
+    rows = gate._public_metadata_rows(encoded)  # noqa: SLF001 -- Complete metadata before source census.
+    require(all(type(name) is str for name in body["ignored"]))
+    ignored = ("\0".join(body["ignored"]) + "\0").encode("ascii") if body["ignored"] else b""
+    public = gate._public_metadata_filter(rows, ignored)  # noqa: SLF001
+    require({row[0] for row in public} == set(document["source_files"]))
+    require(body["source_files"] == document["source_files"])
+    require(type(body["source_date_epoch"]) is int and 315532800 <= body["source_date_epoch"] <= 4102444800)
+    return cast("dict[str, Any]", body)
+
+
+def _release_pack_source() -> dict[str, bytes]:
+    require(os.getresuid() == (1000, 1000, 1000) and os.getresgid() == (1000, 1000, 1000))
+    size = os.fstat(RELEASE_PACK_FD).st_size
+    require(0 < size <= RELEASE_STAGE_LIMIT)
+    packed = os.pread(RELEASE_PACK_FD, size + 1, 0)
+    require(len(packed) == size)
+    source: dict[str, bytes] = {}
+    with tarfile.open(fileobj=io.BytesIO(packed), mode="r:gz") as archive:
+        for member in archive:
+            if member.isdir() or member.name == "job.json":
+                continue
+            require(member.isfile() and member.name.startswith("work/") and not member.linkname)
+            name = member.name.removeprefix("work/")
+            require(_role_source_name(name) and name not in source)
+            stream = archive.extractfile(member)
+            require(stream is not None)
+            with cast("io.BufferedReader", stream) as reader:
+                source[name] = reader.read(member.size + 1)
+            require(len(source[name]) == member.size)
+    return source
+
+
+def _release_build_command(argv: tuple[str, ...], directory: Path) -> None:
+    subprocess.run(argv, cwd=directory, env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(directory),
+                   "TMPDIR": str(directory), "LANG": "C.UTF-8", "PIP_NO_INPUT": "1"},
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   timeout=ROLE_SECONDS, check=True)
+
+
+def _release_native_build() -> int:
+    """Fixed internal UID1000 entry; fixed public FDs confer no Root authority."""
+    require(sys.platform == "linux" and os.uname().machine == "aarch64")
+    require(sys.version_info[:3] == (3, 14, 8) and os.getgroups() == [])
+    source = _release_pack_source()
+    stage = Path.cwd()
+    require(stage.name == "spot" and re.fullmatch(RELEASE_CASE + r"-[0-9a-f]{32}", stage.parent.name))
+    tool = stage / "tool"
+    if Path(sys.prefix) != tool:
+        _release_build_command((sys.executable, "-I", "-B", "-m", "venv", "--copies", str(tool)), stage)
+        os.lseek(RELEASE_SOURCE_FD, 0, os.SEEK_SET)
+        program = str(tool / "bin/python")
+        os.execve(program, (program, "-I", "-B", "/proc/self/fd/5", "--release-native-build"),
+                  {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(stage), "LANG": "C.UTF-8"})
+    gate = _release_gate(source["scripts/linux_gate.py"], str(stage / "public/scripts/linux_gate.py"))
+    verifier, builder, _context = _release_modules(gate, source)
+    dev = {row.name: row for row in verifier.parse_lock(source["requirements-dev.lock"])}
+    require(dev["setuptools"].version == "84.0.0" and dev["setuptools"].hashes == {RELEASE_BACKEND_SHA})
+    backend = (RELEASE_BACKEND + " --hash=sha256:" + RELEASE_BACKEND_SHA + "\n").encode("ascii")
+    (stage / "backend.lock").write_bytes(backend)
+    (stage / "requirements.lock").write_bytes(source["requirements.lock"])
+    for name in ("runtime-wheels", "backend-wheels"):
+        (stage / name).mkdir(mode=0o700)
+    pip = (sys.executable, "-I", "-B", "-m", "pip", "--isolated")
+    for lock, destination in (("requirements.lock", "runtime-wheels"), ("backend.lock", "backend-wheels")):
+        _release_build_command((*pip, "download", "--require-hashes", "--only-binary=:all:",
+                                "--no-deps", "--dest", str(stage / destination), "-r", str(stage / lock)), stage)
+    _release_build_command((*pip, "install", "--no-index", "--require-hashes", "--no-deps",
+                            "--no-cache-dir", "--find-links", str(stage / "backend-wheels"),
+                            "-r", str(stage / "backend.lock")), stage)
+    recipe = json.loads((stage / "release-inputs.json").read_bytes(), object_pairs_hook=_role_pairs)
+    snapshot = builder.snapshot_of(source, recipe["head"], dirty=False)
+    target = verifier.Target("cp314", "manylinux_2_41_aarch64")
+    epoch = recipe["source_date_epoch"]
+    project = builder.offline_project_wheel(snapshot, target, stage / "project-wheel", epoch)
+    wheel = project.read_bytes()
+    builder.qualify_project(snapshot, project.name, wheel, target)
+    metadata = builder.project_of(snapshot)
+    spec = verifier.ReleaseSpec(metadata.name, metadata.version, snapshot.identity, epoch, target, "0.2.1",
+                               (verifier.SchemaRange("core.db", 0, 0), verifier.SchemaRange("market.db", 0, 0)))
+    wheels = {path.name: path.read_bytes() for path in (stage / "runtime-wheels").iterdir()}
+    packed = builder.pack_bundle(spec, snapshot, (project.name, wheel), source["requirements.lock"], wheels)
+    (stage / "bundle.tar").write_bytes(packed)
+    return 0
+
+
+def _release_stage_bytes(parent: int, name: str, limit: int) -> bytes:
+    """Untrusted UID1000 DATA only; no execution/import from this mutable stage."""
+    require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
+    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
+    try:
+        before = os.fstat(fd)
+        require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_uid == 1000)
+        require(0 < before.st_size <= limit)
+        data = os.pread(fd, before.st_size + 1, 0)
+        require(len(data) == before.st_size)
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(os.fstat(fd)))
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(
+            os.stat(name, dir_fd=parent, follow_symlinks=False)))
+        return data
+    finally:
+        os.close(fd)
+
+
+def _release_stage_directory(parent: int, name: str) -> int:
+    fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
+    try:
+        meta = os.fstat(fd)
+        require(stat.S_ISDIR(meta.st_mode) and (meta.st_uid, meta.st_gid) == (1000, 1000))
+        require(_ReleaseAnchor.identity(meta) == _ReleaseAnchor.identity(
+            os.stat(name, dir_fd=parent, follow_symlinks=False)))
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
+def _release_drop(purpose: str) -> None:
+    """Only the two literal unprivileged roles inside this closed test purpose."""
+    require(purpose in {"build", "observe"})
+    uid, gid = (1000, 1000) if purpose == "build" else (1003, 1004)
+    libc = ctypes.CDLL(None, use_errno=True)
+    for capability in range(64):
+        require(libc.prctl(24, capability, 0, 0, 0) == 0 or ctypes.get_errno() == errno.EINVAL)
+    require(libc.prctl(47, 4, 0, 0, 0) == 0)
+    require(libc.prctl(38, 1, 0, 0, 0) == 0)
+    os.setgroups([])
+    os.setresgid(gid, gid, gid)
+    os.setresuid(uid, uid, uid)
+    require(os.getresuid() == (uid, uid, uid) and os.getresgid() == (gid, gid, gid))
+    require(os.getgroups() == [])
+
+
+def _release_native_child(pid: int, descriptor: int, purpose: str) -> dict[str, Any]:
+    uid, gid = (1000, 1000) if purpose == "build" else (1003, 1004)
+    require(not select.select([descriptor], [], [], 0)[0])
+    proc = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        parent, birth = _RoleChildren._record(proc, pid)  # noqa: SLF001 -- Native held-child birth only.
+        require(parent == os.getpid() and birth > 0)
+        child = os.open(str(pid), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                        dir_fd=proc)
+        try:
+            fd = os.open("status", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=child)
+            try:
+                raw = os.read(fd, _ROLE_PROC_LIMIT + 1)
+                require(len(raw) <= _ROLE_PROC_LIMIT and not os.read(fd, 1))
+            finally:
+                os.close(fd)
+        finally:
+            os.close(child)
+        fields = dict(line.split(":", 1) for line in raw.decode("ascii").splitlines() if ":" in line)
+        require([int(x) for x in fields["Uid"].split()] == [uid] * PROC_UID_FIELDS)
+        require([int(x) for x in fields["Gid"].split()] == [gid] * PROC_UID_FIELDS)
+        require(not fields["Groups"].split() and fields["NoNewPrivs"].strip() == "1")
+        caps = {name: int(fields[name], 16) for name in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")}
+        require(not any(caps.values()))
+        require(_RoleChildren._record(proc, pid) == (parent, birth))  # noqa: SLF001
+        require(not select.select([descriptor], [], [], 0)[0])
+        return {"pid": pid, "start_ticks": birth, "uid": [uid] * PROC_UID_FIELDS,
+                "gid": [gid] * PROC_UID_FIELDS, "groups": [], "caps": caps, "no_new_privs": True}
+    finally:
+        os.close(proc)
+
+
+def _release_build_child(script: int, pack: int, ready: int, proceed: int, stage: int) -> None:
+    """Parent-owned immutable public FDs only; original timer/Root descriptors never survive."""
+    import fcntl  # noqa: PLC0415 -- Only this native Linux fixed child.
+
+    copies = [fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 64) for fd in (script, pack, ready, proceed, stage)]
+    os.close(3)  # No unprivileged child can reset the controller timer.
+    for name in os.listdir("/proc/self/fd"):
+        fd = int(name)
+        if fd > 2 and fd not in copies:
+            with suppress(OSError):
+                os.close(fd)
+    os.dup2(copies[0], RELEASE_SOURCE_FD, inheritable=True)
+    os.dup2(copies[1], RELEASE_PACK_FD, inheritable=True)
+    os.fchdir(copies[4])
+    os.close(copies[4])
+    os.setsid()
+    _release_drop("build")
+    require(os.write(copies[2], b"R") == 1 and os.read(copies[3], 1) == b"G")
+    _role_close(tuple(copies[:4]))
+    program = "/usr/local/bin/python3"
+    os.execve(program, (program, "-I", "-B", "/proc/self/fd/5", "--release-native-build"),
+              {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": "/"})
+
+
+def _release_build_start(
+    work: Path, base: Path, trees: _ReleaseTrees, recipe: bytes, timer: int
+) -> dict[str, Any]:
+    trees.check_parents()
+    build = trees.prefixes[trees.build]
+    spot = _release_stage_directory(build.fd, "spot")
+    script = pack = reader = writer = go_reader = go_writer = descriptor = -1
+    try:
+        _role_write(spot, "release-inputs.json", recipe, 0o444, timer)
+        script = os.open(work / "scripts/linux_si9_root_control.py", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        pack = os.open(base / "snapshot.tar.gz", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        for fd in (script, pack):
+            meta = os.fstat(fd)
+            require(stat.S_ISREG(meta.st_mode) and meta.st_uid == 0 and meta.st_nlink == 1)
+            require(not meta.st_mode & 0o022)
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        go_reader, go_writer = os.pipe2(os.O_CLOEXEC)
+        pid = os.fork()
+        if pid == 0:
+            try:
+                _release_build_child(script, pack, writer, go_reader, spot)
+            finally:
+                os._exit(1)
+        descriptor = os.pidfd_open(pid, 0)
+        os.close(writer)
+        writer = -1
+        os.close(go_reader)
+        go_reader = -1
+        ready = select.select([reader, descriptor, timer], [], [], None)[0]
+        _role_active(timer)
+        require(reader in ready and os.read(reader, 1) == b"R")
+        witness = _release_native_child(pid, descriptor, "build")
+        trees.check_parents()
+        require(os.write(go_writer, b"G") == 1)
+        require(_wait(pid, timer) == 0)
+        trees.check_parents()
+        witness["wait_status"] = 0
+        return witness
+    finally:
+        _role_close((spot, script, pack, reader, writer, go_reader, go_writer, descriptor))
+
+
+def _release_copy_artifacts(
+    trees: _ReleaseTrees, directory: int, timer: int
+) -> dict[str, bytes]:
+    """Copy first; all subsequent Root qualification uses only protected immutable copies."""
+    trees.check_parents()
+    spot = _release_stage_directory(trees.prefixes[trees.build].fd, "spot")
+    found: dict[str, bytes] = {}
+    try:
+        for subdirectory in ("runtime-wheels", "backend-wheels", "project-wheel"):
+            child = _release_stage_directory(spot, subdirectory)
+            try:
+                names = os.listdir(child)
+                require(0 < len(names) <= 256)
+                for name in sorted(names):
+                    require(name.endswith(".whl"))
+                    trees.check_parents()
+                    found[subdirectory + "/" + name] = _release_stage_bytes(child, name, RELEASE_STAGE_LIMIT)
+            finally:
+                os.close(child)
+        found["bundle.tar"] = _release_stage_bytes(spot, "bundle.tar", RELEASE_STAGE_LIMIT)
+        require(sum(map(len, found.values())) <= RELEASE_STAGE_LIMIT)
+        copied: dict[str, bytes] = {}
+        for i, (name, data) in enumerate(sorted(found.items())):
+            _role_write(directory, f"native-artifact-{i}.bin", data, 0o444, timer)
+            copied[name] = _role_file_bytes(directory, f"native-artifact-{i}.bin", RELEASE_STAGE_LIMIT)
+        require(copied == found)
+        trees.check_parents()
+        return copied
+    finally:
+        os.close(spot)
+
+
+def _release_qualify(
+    modules: tuple[ModuleType, ...], source: dict[str, bytes], recipe: dict[str, Any],
+    artifacts: dict[str, bytes],
+) -> tuple[dict[str, bytes], bytes]:
+    verifier, builder, context = modules
+    target = verifier.Target("cp314", "manylinux_2_41_aarch64")
+    snapshot = builder.snapshot_of(source, recipe["head"], dirty=False)
+    metadata = builder.project_of(snapshot)
+    require(metadata.backend_pin == RELEASE_BACKEND)
+    backend = {name: data for name, data in artifacts.items() if name.startswith("backend-wheels/")}
+    require(len(backend) == 1 and hashlib.sha256(next(iter(backend.values()))).hexdigest() == RELEASE_BACKEND_SHA)
+    projects = {name.removeprefix("project-wheel/"): data for name, data in artifacts.items()
+                if name.startswith("project-wheel/")}
+    require(len(projects) == 1)
+    project = next(iter(projects.items()))
+    builder.qualify_project(snapshot, *project, target)
+    wheels = {name.removeprefix("runtime-wheels/"): data for name, data in artifacts.items()
+              if name.startswith("runtime-wheels/")}
+    spec = verifier.ReleaseSpec(metadata.name, metadata.version, snapshot.identity,
+                               recipe["source_date_epoch"], target, "0.2.1",
+                               (verifier.SchemaRange("core.db", 0, 0), verifier.SchemaRange("market.db", 0, 0)))
+    packed = builder.pack_bundle(spec, snapshot, project, source["requirements.lock"], wheels)
+    require(packed == artifacts["bundle.tar"])
+    manifest = verifier.validate_bundle(packed)
+    require({row.name: (row.minimum, row.maximum) for row in manifest.spec.schemas}
+            == {"core.db": (0, 0), "market.db": (0, 0)})  # Declarations only, never observed facts.
+    safebox = {name: data for name, data in wheels.items()
+               if hashlib.sha256(data).hexdigest().encode("ascii") in source["deps/locks/safebox.lock"]}
+    return context.context_files(source, safebox, target, source_head=recipe["head"]), packed
+
+
+def _release_install_context(
+    trees: _ReleaseTrees, source: dict[str, bytes], context: dict[str, bytes], timer: int
+) -> None:
+    trees.check_parents()
+    library = trees.prefixes["/usr/local/lib/trader-vps"]
+    for name in RELEASE_LIBRARY:
+        require(context[name] == source["deploy/router/" + name])
+        _role_write(library.fd, name, context[name], 0o644, timer)
+    namespace = trees.prefixes["/usr/local/lib/python3.14/site-packages/deploy"]
+    os.mkdir("router", mode=0o755, dir_fd=namespace.fd)
+    router = os.open("router", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                     dir_fd=namespace.fd)
+    try:
+        for name in ("release_manifest.py", "trader_release.py"):
+            _role_write(router, name, context[name], 0o644, timer)
+    finally:
+        os.close(router)
+    _role_write(trees.prefixes["/opt/trader"].fd, "context-manifest.json",
+                context["context-manifest.json"], 0o444, timer)
+    trees.check_parents()
+
+
+def _release_image() -> tuple[ModuleType, Any, ModuleType]:
+    path = Path("/usr/local/lib/trader-vps/supervisor_image.py")
+    data = _role_source_data(path)
+    spec = importlib.util.spec_from_file_location("_native_release_fixture_image", path)
+    require(spec is not None and spec.loader is not None)
+    module = importlib.util.module_from_spec(cast("Any", spec))
+    sys.modules[module.__name__] = module
+    exec(compile(data, str(path), "exec", dont_inherit=True), vars(module))  # noqa: S102 -- Actual pinned Root-owned installed source only.
+    module._release_image_identity()  # noqa: SLF001 -- Original native IMAGE/context/interpreter guard.
+    native = __import__("deploy.router.trader_release", fromlist=("NativeReleasePorts",))
+    require(_role_source_data(Path(native.__file__)) == _role_source_data(
+        Path("/usr/local/lib/trader-vps/trader_release.py")))
+    return module, module.load_kernel(), native
+
+
+def _release_consumer_child(
+    native: ModuleType, digest: str, ready: int, proceed: int, report: int
+) -> None:
+    keep = {ready, proceed, report}
+    for name in os.listdir("/proc/self/fd"):
+        descriptor = int(name)
+        if descriptor > 2 and descriptor not in keep:
+            with suppress(OSError):
+                os.close(descriptor)
+    os.setsid()
+    _release_drop("observe")
+    require(os.write(ready, b"R") == 1 and os.read(proceed, 1) == b"G")
+    _role_close((ready, proceed))
+    directory = native.Directory(Path("/data/releases"), 1003, 1004)
+    try:
+        port = native.NativeReleasePorts(directory)
+        observed = port.observe(digest)
+        require(type(observed) is native.NativeFactsUnavailable)
+        require(observed.bundle_sha256 == digest and observed.reason == "SCHEMA_EXPORTS_UNAVAILABLE")
+        require(port.last_reason == "SCHEMA_EXPORTS_UNAVAILABLE")
+        encoded = json.dumps({"bundle_sha256": digest, "reason": observed.reason,
+                              "schemas": None, "platform_facts_constructed": False}).encode("ascii")
+        require(os.write(report, encoded) == len(encoded))
+    finally:
+        directory.close()
+        os.close(report)
+
+
+def _release_consumer_start(native: ModuleType, digest: str, timer: int) -> tuple[int, int, int, dict[str, Any]]:
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    ready_reader, ready_writer = os.pipe2(os.O_CLOEXEC)
+    go_reader, go_writer = os.pipe2(os.O_CLOEXEC)
+    descriptor = -1
+    try:
+        pid = os.fork()
+        if pid == 0:
+            try:
+                _release_consumer_child(native, digest, ready_writer, go_reader, writer)
+            finally:
+                os._exit(0 if sys.exc_info()[0] is None else 1)
+        descriptor = os.pidfd_open(pid, 0)
+        os.close(writer)
+        writer = -1
+        ready = select.select([ready_reader, descriptor, timer], [], [], None)[0]
+        _role_active(timer)
+        require(ready_reader in ready and os.read(ready_reader, 1) == b"R")
+        witness = _release_native_child(pid, descriptor, "observe")
+        require(os.write(go_writer, b"G") == 1)
+        result = pid, descriptor, reader, witness
+        reader = descriptor = -1
+        return result
+    finally:
+        _role_close((reader, writer, ready_reader, ready_writer, go_reader, go_writer, descriptor))
+
+
+def _release_poll_observe(
+    supervisor: Any, native: ModuleType, digest: str, trees: _ReleaseTrees, timer: int
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    pid, descriptor, reader, witness = _release_consumer_start(native, digest, timer)
+    image_run: Any = None
+    try:
+        while True:
+            _role_active(timer)
+            trees.check_parents()
+            ready = select.select([timer, supervisor.control, descriptor], [], [], 0.25)[0]
+            _role_active(timer)
+            now = supervisor.clock.mono_ns()
+            if supervisor.control in ready:
+                supervisor._control_request(now)
+            if supervisor._release_run is not None:
+                image_run = supervisor._release_run
+            supervisor._release_tick(now)
+            if descriptor in ready:
+                break
+        require(_wait(pid, timer) == 0)
+        response = os.read(reader, METADATA_RECEIPT_LIMIT + 1)
+        require(len(response) <= METADATA_RECEIPT_LIMIT and not os.read(reader, 1))
+        consumer = json.loads(response, object_pairs_hook=_role_pairs)
+        require(consumer == {"bundle_sha256": digest, "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+                             "schemas": None, "platform_facts_constructed": False})
+        require(image_run is not None and image_run.reaped and image_run.wait_status == 0)
+        require(image_run.uids == (0, 0, 0, 0) and image_run.eof and not image_run.failed)
+        require(supervisor._release_run is None)
+        reply = supervisor._release_result
+        require(type(reply) is dict and reply["state"] == "HOLD")
+        require(reply["reason"] == "SCHEMA_EXPORTS_UNAVAILABLE" and reply["bundle_sha256"] == digest)
+        require(reply["observation"]["schemas"] is None)
+        witness["wait_status"] = 0
+        image = {"pid": image_run.child.pid, "start_ticks": image_run.group.start,
+                 "uid": list(image_run.uids), "wait_status": image_run.wait_status,
+                 "eof": image_run.eof, "reaped": image_run.reaped}
+        return cast("dict[str, Any]", reply), witness, image
+    finally:
+        _role_close((reader, descriptor))
+
+
+def _release_observe(
+    packed: bytes, trees: _ReleaseTrees, timer: int
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    _image, kernel, native = _release_image()
+    directory = native.Directory(Path("/data/releases"), 1003, 1004)
+    control = keys = supervisor = None
+    try:
+        manifest = native.rm.validate_bundle(packed)
+        digest = hashlib.sha256(packed).hexdigest()
+        receiver = native.Receiver(directory, native.NativeCommands(), None, None)
+        receiver._stage(packed, manifest, digest)
+        trees.check_parents()
+        control = kernel.SafeDirectory(Path("/run/trader-vps"), 0)
+        keys = kernel.KeyPayload(bytearray())
+        sink = kernel.LogSink.for_unpersisted_output(control, keys, io.StringIO())
+        supervisor = kernel.Supervisor.for_maintenance(
+            kernel.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/")),
+            clock=kernel.NativeClock(), keys=keys, run=control, logs=sink)
+        supervisor.bind_release_channel()
+        supervisor.listen(1004)
+        return _release_poll_observe(supervisor, native, digest, trees, timer)
+    finally:
+        errors: list[BaseException] = []
+        for resource in (supervisor, keys, control, directory):
+            if resource is not None:
+                try:
+                    resource.close()
+                except BaseException as error:
+                    errors.append(error)
+        if errors:
+            raise ExceptionGroup("RELEASE_NATIVE_OBSERVE_CLEANUP_UNCONFIRMED", errors)
+
+
+def _release_cleanup(
+    trees: _ReleaseTrees | None, owner: _RoleChildren | None, descriptors: tuple[int, ...]
+) -> list[str]:
+    cleanup = -1
+    failures: list[BaseException] = []
+    removed: list[str] = []
+    try:
+        try:
+            cleanup = _timer(2)  # Original single containment budget, never renewed.
+            if owner is not None:
+                owner.retire(cleanup)
+            if trees is not None:
+                require(owner is not None and not owner.enabled and not owner.children())
+                trees.check_parents()
+                for raw, prefix in reversed(list(trees.prefixes.items())):
+                    if prefix.created:
+                        prefix.seal(lambda: _role_active(cleanup))
+                        trees.check_parents()
+                        prefix.remove(lambda: _role_active(cleanup))
+                        removed.append(raw)
+                trees.check_parents()
+        except BaseException as error:
+            failures.append(error)
+    finally:
+        if trees is not None:
+            try:
+                trees.close()
+            except BaseException as error:
+                failures.append(error)
+        try:
+            _role_close((*descriptors, cleanup))
+        except BaseException as error:
+            failures.append(error)
+    if failures:
+        raise ExceptionGroup("RELEASE_NATIVE_CLEANUP_UNCONFIRMED", failures)
+    return removed
+
+
+def run_native_release() -> dict[str, Any]:
+    """Only genuine native first observe/HOLD; no Core exec, schema facts or activation."""
+    require(sys.platform == "linux" and os.uname().machine == "aarch64")
+    require(sys.version_info[:3] == (3, 14, 8) and os.getresuid() == (0, 0, 0))
+    require(os.getresgid() == (0, 0, 0) and os.confstr("CS_GNU_LIBC_VERSION") == "glibc 2.41")
+    timer = 3
+    require(str(Path("/proc/self/fd/3").readlink()) == "anon_inode:[timerfd]")
+    _role_active(timer)
+    work = Path(__file__).resolve().parent.parent
+    base = work.parent.parent
+    require(base.parent == Path("/scratch/linux-gate-installed-role") and work == base / "source/work")
+    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+    directory = payload = -1
+    trees: _ReleaseTrees | None = None
+    owner: _RoleChildren | None = None
+    signals = _RoleSignals()
+    try:
+        directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        document = _release_payload(_role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT))
+        gate_data = _role_source_data(work / "scripts/linux_gate.py")
+        require(hashlib.sha256(gate_data).hexdigest() == document["source_files"]["scripts/linux_gate.py"])
+        gate = _release_gate(gate_data, str(work / "scripts/linux_gate.py"))
+        payload = os.open("payload", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                          dir_fd=directory)
+        require(set(os.listdir(payload)) == {"release-inputs.json"})
+        raw = _role_file_bytes(payload, "release-inputs.json", ROLE_MANIFEST_LIMIT)
+        require(document["artifacts"]["release-inputs.json"] == {
+            "sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw)})
+        recipe = _release_recipe(raw, document, gate)
+        source = _role_source_census(work, document, timer)
+        require(hashlib.sha256(_role_source_data(base / "snapshot.tar.gz")).hexdigest()
+                == document["source_archive_sha256"])
+        modules = _release_modules(gate, source)
+        owner = _RoleChildren()
+        trees = _ReleaseTrees(base.name[-32:])
+        trees.create(timer, directory)
+        build_witness = _release_build_start(work, base, trees, raw, timer)
+        artifacts = _release_copy_artifacts(trees, directory, timer)
+        context, packed = _release_qualify(modules, source, recipe, artifacts)
+        _release_install_context(trees, source, context, timer)
+        reply, consumer_witness, image_witness = _release_observe(packed, trees, timer)
+        require(_role_source_census(work, document, timer) == source)
+        require(_role_file_bytes(payload, "release-inputs.json", ROLE_MANIFEST_LIMIT) == raw)
+        trees.check_parents()
+    finally:
+        signals.retiring = True
+        try:
+            removed = _release_cleanup(trees, owner, (payload, directory))
+        finally:
+            signals.close()
+    require(not signals.interrupted)
+    _role_active(timer)
+    return {
+        "format": RELEASE_FORMAT, "case": RELEASE_CASE, "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()), "root_pid": os.getpid(), "machine": os.uname().machine,
+        "python_version": ".".join(map(str, sys.version_info[:3])), "source_head": document["head"],
+        "source_sha256": document["source_sha256"], "source_files": len(source),
+        "source_before_after_held": True, "declared_candidate_schemas": {"core.db": [0, 0], "market.db": [0, 0]},
+        "observed_schemas": None, "root_reply": reply, "build_child": build_witness,
+        "consumer_child": consumer_witness, "image_child": image_witness,
+        "bundle_sha256": hashlib.sha256(packed).hexdigest(),
+        "context_sha256": hashlib.sha256(context["context-manifest.json"]).hexdigest(),
+        "cleanup": "COMPLETE", "removed_prefixes": removed,
+        "platform_facts_constructed": False, "selfcheck_accepted": False, "activation_accepted": False,
+        "full_native_image_accepted": False, "phase_accepted": False,
+    }
+
+
+def _child(read_fd: int, report_fd: int) -> None:
 def _child(read_fd: int, report_fd: int) -> None:
     """Only a fork of this fixed control enters here; neither FD comes from a caller."""
     fifo = os.dup(read_fd)
@@ -1762,6 +2519,8 @@ def run() -> dict[str, Any]:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--release-native-build"]:
+        return _release_native_build()
     require(sys.argv[1:] == [CASE])
     report = run()
     print(MARKER + json.dumps({"root_control": report}), flush=True)

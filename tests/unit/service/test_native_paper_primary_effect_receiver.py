@@ -2797,12 +2797,50 @@ def _finish_preparation_observer(
 
 
 async def _refresh_actual_manual_statistics(
-    reads: actor_cases._NativeHubReads, key: InstrumentKey, case: InitialCase
+    reads: actor_cases._NativeHubReads,
+    key: InstrumentKey,
+    case: InitialCase,
+    *,
+    before_top: int | None = None,
 ) -> None:
     await reads.refresh_statistics(key)
     await actor_cases._refresh_actual_manual_depth(reads, key)
     reads.hub._publisher.run_pass()
     assert not case.owner._works
+    if before_top is not None:
+        assert _actual_manual_top_gate_ready(reads, key, before_top)
+
+
+def _actual_manual_top_reception(reads: actor_cases._NativeHubReads, key: InstrumentKey) -> int:
+    snapshot = reads.hub.view.symbol(key.symbol)
+    assert snapshot is not None
+    assert snapshot.top is not None
+    received = snapshot.top_received_mono_ns
+    assert received is not None
+    return received
+
+
+def _actual_manual_top_gate_ready(
+    reads: actor_cases._NativeHubReads, key: InstrumentKey, before: int
+) -> bool:
+    snapshot = reads.hub.view.symbol(key.symbol)
+    return (
+        snapshot is not None
+        and snapshot.top is not None
+        and snapshot.top_received_mono_ns is not None
+        and snapshot.top_received_mono_ns > before
+        and reads.hub.view.verdict(key.symbol).gate_open
+    )
+
+
+async def _wait_actual_manual_top_gate(
+    reads: actor_cases._NativeHubReads, key: InstrumentKey, deadline: int
+) -> int:
+    before = _actual_manual_top_reception(reads, key)
+    while not _actual_manual_top_gate_ready(reads, key, before):
+        assert reads.clock.monotonic_ns() < deadline, "no fresh actual manual top and open gate"
+        await asyncio.sleep(0.02)
+    return before
 
 
 async def _fresh_actual_manual_funding(
@@ -2835,6 +2873,7 @@ async def _fresh_actual_manual_funding(
     last: funding_source.PaperFundingUnavailableError | None = None
     try:
         case.peer_quiet[0], case.peer_emitting[0] = False, True
+        before_top = await _wait_actual_manual_top_gate(reads, key, deadline)
         while clock.monotonic_ns() < deadline:
             try:
                 _mark_preparation(timeline, "refresh_enter")
@@ -2845,7 +2884,9 @@ async def _fresh_actual_manual_funding(
             except funding_source.PaperFundingUnavailableError as failure:
                 last = failure
             else:
-                if bootstrap_cases._actual_native_mark(source)[1] > before:
+                if bootstrap_cases._actual_native_mark(source)[
+                    1
+                ] > before and _actual_manual_top_gate_ready(reads, key, before_top):
                     break
             await asyncio.sleep(0.02)
         else:
@@ -2860,7 +2901,7 @@ async def _fresh_actual_manual_funding(
     cut = funding.capture(max_age_ns=3 * domain_clock.NS_PER_S)
     funding.validate(cut, max_age_ns=3 * domain_clock.NS_PER_S)
     assert not case.owner._works
-    await _refresh_actual_manual_statistics(reads, key, case)
+    await _refresh_actual_manual_statistics(reads, key, case, before_top=before_top)
     _mark_preparation(timeline, "fresh_validation_return")
 
 

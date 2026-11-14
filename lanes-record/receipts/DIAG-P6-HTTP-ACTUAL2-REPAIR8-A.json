@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-actual2-focused8-20261114",
+ "label": "DIAG-P6-HTTP-ACTUAL2-REPAIR8-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HTTP-ACTUAL2-REPAIR8-A",
+  "--",
+  "tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans",
+  "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+  "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+  "tests/unit/dash/test_app.py::test_owner_initialization_refuses_changed_header_donor_before_foreign_call",
+  "tests/unit/dash/test_app.py::test_owner_initialization_rejects_operand_drift_during_original_header_return"
+ ],
+ "before": {
+  "utc": "2026-11-14T03:42:35Z",
+  "head": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+  "tree": "f85c37b82d1ae76b97716a7ec66d25793f369869",
+  "status_porcelain": [],
+  "tracked_files": 2542,
+  "tracked_index_sha256": "de8d9f73ec6450be5c50f599aa0d682531b4cbc6c220f251b0a7e4b3e2d487da"
+ },
+ "after": {
+  "utc": "2026-11-14T03:43:26Z",
+  "head": "72c0db43a02c157e10201f62feb9fcc9067ad3f0",
+  "tree": "f85c37b82d1ae76b97716a7ec66d25793f369869",
+  "status_porcelain": [],
+  "tracked_files": 2542,
+  "tracked_index_sha256": "de8d9f73ec6450be5c50f599aa0d682531b4cbc6c220f251b0a7e4b3e2d487da"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-HTTP-ACTUAL2-REPAIR8-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

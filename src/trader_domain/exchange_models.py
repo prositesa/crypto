@@ -31,7 +31,7 @@ import re
 from collections.abc import Callable
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
-from typing import Annotated, Final, Literal
+from typing import TYPE_CHECKING, Annotated, Final, Literal, cast
 
 from pydantic import (
     AfterValidator,
@@ -47,6 +47,9 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 from trader_domain.clock import NS_PER_MS
+
+if TYPE_CHECKING:
+    from types import FunctionType
 
 DECIMAL_MAX_DIGITS: Final = 40
 """Most significant digits accepted in one number. Engineering bound; real values have far fewer."""
@@ -837,3 +840,93 @@ class BookTickers(ExchangeModel):
         if len({row.symbol for row in self.rows}) != len(self.rows):
             raise ValueError("duplicate symbol in the order books")
         return self
+
+
+# Original market-channel callbacks are retained by their defining producer.
+def market_exchange_models_check() -> None:
+    """Authenticate only the project callbacks consumed by the native market wire."""
+    for owner, metaclass, mro, bindings in _MARKET_EXCHANGE_MODELS_CLASSES:
+        current_mro = type.__getattribute__(owner, "__mro__")
+        current = type.__getattribute__(owner, "__dict__")
+        if (
+            type(owner) is not metaclass
+            or len(current_mro) != len(mro)
+            or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+            or len(current) != len(bindings)
+            or any(
+                current.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value
+                for key, value in bindings
+            )
+        ):
+            raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+    for function, code, namespace, bindings, closure, contents in _MARKET_EXCHANGE_MODELS_FUNCTIONS:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not namespace
+            or function.__closure__ is not closure
+            or any(
+                namespace.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value
+                for key, value in bindings
+            )
+        ):
+            raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        try:
+            if any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            ):
+                raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        except ValueError:
+            raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED") from None
+
+
+_MARKET_EXCHANGE_MODELS_ABSENT: Final = object()
+_MARKET_EXCHANGE_MODELS_ERROR: Final = ValueError
+_MARKET_EXCHANGE_MODELS_DEPENDENCIES: Final = ()
+_MARKET_EXCHANGE_MODELS_CLASSES: Final = tuple(
+    (
+        owner,
+        type(owner),
+        type.__getattribute__(owner, "__mro__"),
+        tuple(type.__getattribute__(owner, "__dict__").items()),
+    )
+    for owner in (
+        ExchangeModel,
+        ContractType,
+        SymbolStatus,
+    )
+)
+_MARKET_EXCHANGE_MODELS_METHODS: Final = ()
+_MARKET_EXCHANGE_MODELS_FUNCTIONS: Final = tuple(
+    (
+        function,
+        function.__code__,
+        function.__globals__,
+        tuple(
+            (key, function.__globals__.get(key, _MARKET_EXCHANGE_MODELS_ABSENT))
+            for key in function.__code__.co_names
+            if key != "_MARKET_EXCHANGE_MODELS_FUNCTIONS"
+        ),
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
+    )
+    for raw in (
+        market_exchange_models_check,
+        to_decimal,
+        _non_negative,
+        _valid_symbol,
+        _valid_asset,
+        *_MARKET_EXCHANGE_MODELS_METHODS,
+    )
+    for function in (cast("FunctionType", raw),)
+)
+MARKET_EXCHANGE_MODELS_ORIGINALS: Final = (
+    market_exchange_models_check,
+    market_exchange_models_check.__code__,
+    market_exchange_models_check.__globals__,
+    tuple(
+        (key, market_exchange_models_check.__globals__.get(key, _MARKET_EXCHANGE_MODELS_ABSENT))
+        for key in market_exchange_models_check.__code__.co_names
+    ),
+    _MARKET_EXCHANGE_MODELS_ABSENT,
+)

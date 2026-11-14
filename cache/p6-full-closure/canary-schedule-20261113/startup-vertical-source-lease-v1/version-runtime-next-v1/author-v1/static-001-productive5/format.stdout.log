@@ -1,0 +1,350 @@
+unformatted: File would be reformatted
+   --> src\trader\sys\service\brain.py:224:25
+    |
+223 |             baselines = frozenset(
+    -                 provider for provider in snapshot.specs
+224 +                 provider
+225 +                 for provider in snapshot.specs
+226 |                 if not NativeHistory.active_matches(history, provider, snapshot)
+--------------------------------------------------------------------------------
+286 |                 if not self._provider_idle(provider) or not self._server.installation_retired(
+    -                     frozenset({provider}), owner=self,
+287 +                     frozenset({provider}),
+288 +                     owner=self,
+289 |                 ):
+--------------------------------------------------------------------------------
+751 |     for owner, names in (
+    -         (_InstallationOwner, (
+    -             "__init__", "_sample", "check", "before_attach", "refresh", "_refresh_owned",
+    -             "_provider_idle", "start", "_run", "begin_close", "close",
+    -         )),
+    -         (BrainServer, ("installation_retired", "installation_quiescent", "retire_installation_sessions")),
+    -         (BrainRuntime, (
+    -             "_installation_owned", "_installation_hold", "_installation_stage",
+    -             "_installation_resume", "_installation_quiescent", "_installation_commit",
+    -             "_installation_sessions", "check_context_retirement",
+    -         )),
+752 +         (
+753 +             _InstallationOwner,
+754 +             (
+755 +                 "__init__",
+756 +                 "_sample",
+757 +                 "check",
+758 +                 "before_attach",
+759 +                 "refresh",
+760 +                 "_refresh_owned",
+761 +                 "_provider_idle",
+762 +                 "start",
+763 +                 "_run",
+764 +                 "begin_close",
+765 +                 "close",
+766 +             ),
+767 +         ),
+768 +         (
+769 +             BrainServer,
+770 +             ("installation_retired", "installation_quiescent", "retire_installation_sessions"),
+771 +         ),
+772 +         (
+773 +             BrainRuntime,
+774 +             (
+775 +                 "_installation_owned",
+776 +                 "_installation_hold",
+777 +                 "_installation_stage",
+778 +                 "_installation_resume",
+779 +                 "_installation_quiescent",
+780 +                 "_installation_commit",
+781 +                 "_installation_sessions",
+782 +                 "check_context_retirement",
+783 +             ),
+784 +         ),
+785 |         (AccountOperationOwner, ("check_provider_idle",)),
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\sys\service\brain_installation_history.py:80:26
+    |
+79  |             return VersionTransitionData(
+    -                 provider, old.stable_sha256, stable.stable_sha256,
+    -                 previous.record_hash, retired.record_hash, candidate.record_hash,
+80  +                 provider,
+81  +                 old.stable_sha256,
+82  +                 stable.stable_sha256,
+83  +                 previous.record_hash,
+84  +                 retired.record_hash,
+85  +                 candidate.record_hash,
+86  |             )
+--------------------------------------------------------------------------------
+128 |                     prefix.accepted.get(record.accepted_record_hash)
+    -                     if record.accepted_record_hash is not None else None
+129 +                     if record.accepted_record_hash is not None
+130 +                     else None
+131 |                 )
+--------------------------------------------------------------------------------
+148 |     def __init__(
+    -         self, runtime: BrainRuntime, server: BrainServer, owner: _InstallationOwner,
+149 +         self,
+150 +         runtime: BrainRuntime,
+151 +         server: BrainServer,
+152 +         owner: _InstallationOwner,
+153 |     ) -> None:
+--------------------------------------------------------------------------------
+157 |         if (
+    -             type(runtime) is not BrainRuntime or type(server) is not BrainServer
+    -             or type(owner) is not _InstallationOwner or server.runtime is not runtime
+158 +             type(runtime) is not BrainRuntime
+159 +             or type(server) is not BrainServer
+160 +             or type(owner) is not _InstallationOwner
+161 +             or server.runtime is not runtime
+162 |             or runtime._installation_owner is not owner
+    -             or server._installation is not owner or owner._history is not None
+163 +             or server._installation is not owner
+164 +             or owner._history is not None
+165 |         ):
+--------------------------------------------------------------------------------
+182 |                 raise InstallationHistoryError
+    -             actual = next((value for value in (self, *self._original) if type(value) is defining), None)
+183 +             actual = next(
+184 +                 (value for value in (self, *self._original) if type(value) is defining), None
+185 +             )
+186 |             if actual is not None:
+187 |                 if name in vars(actual):
+188 |                     raise InstallationHistoryError
+189 |                 bound = getattr(actual, name, None)
+    -                 if type(bound) is not MethodType or bound.__self__ is not actual or bound.__func__ is not source:
+190 +                 if (
+191 +                     type(bound) is not MethodType
+192 +                     or bound.__self__ is not actual
+193 +                     or bound.__func__ is not source
+194 +                 ):
+195 |                     raise InstallationHistoryError
+196 |         runtime, server, owner, journal, clock = self._original
+197 |         if (
+    -             self._failed or type(self) is not NativeHistory
+    -             or type(runtime) is not BrainRuntime or type(server) is not BrainServer
+    -             or type(owner) is not _InstallationOwner or type(journal) is not BrainJournal
+198 +             self._failed
+199 +             or type(self) is not NativeHistory
+200 +             or type(runtime) is not BrainRuntime
+201 +             or type(server) is not BrainServer
+202 +             or type(owner) is not _InstallationOwner
+203 +             or type(journal) is not BrainJournal
+204 |             or (self.runtime, self.server, self.owner, self.journal, self.clock) != self._original
+    -             or runtime.journal is not journal or runtime.clock is not clock
+    -             or runtime._installation_owner is not owner or server._installation is not owner
+    -             or owner._history is not self or owner.runtime is not runtime
+205 +             or runtime.journal is not journal
+206 +             or runtime.clock is not clock
+207 +             or runtime._installation_owner is not owner
+208 +             or server._installation is not owner
+209 +             or owner._history is not self
+210 +             or owner.runtime is not runtime
+211 |             or owner._server is not server
+--------------------------------------------------------------------------------
+245 |         if (
+    -             self.owner._closed or self.owner._candidate is not snapshot or provider not in snapshot.specs
+246 +             self.owner._closed
+247 +             or self.owner._candidate is not snapshot
+248 +             or provider not in snapshot.specs
+249 |             or self.runtime._specs[provider] != snapshot.specs[provider]
+    -             or provider not in self.runtime._installation_holds or provider in self._active
+250 +             or provider not in self.runtime._installation_holds
+251 +             or provider in self._active
+252 |         ):
+--------------------------------------------------------------------------------
+256 |         record = InstallationObservationRecordV1(
+    -             at_utc_ns=self.clock.now_utc_ns(), provider_id=provider, stage="ACCEPTED",
+257 +             at_utc_ns=self.clock.now_utc_ns(),
+258 +             provider_id=provider,
+259 +             stage="ACCEPTED",
+260 |             source_json=snapshot.data.decode("utf-8"),
+--------------------------------------------------------------------------------
+282 |         record = InstallationObservationRecordV1(
+    -             at_utc_ns=self.clock.now_utc_ns(), provider_id=provider, stage="RETIRED",
+    -             source_json=None, source_sha256=None, previous_accepted_record_hash=None,
+283 +             at_utc_ns=self.clock.now_utc_ns(),
+284 +             provider_id=provider,
+285 +             stage="RETIRED",
+286 +             source_json=None,
+287 +             source_sha256=None,
+288 +             previous_accepted_record_hash=None,
+289 |             accepted_record_hash=active.record_hash,
+--------------------------------------------------------------------------------
+336 |     for owner, names in (
+    -         (NativeHistory, (
+    -             "__init__", "check_binding", "_current_prefix", "active_matches", "_idle",
+    -             "accept", "retire", "transition", "consume", "check_consumption",
+    -         )),
+337 +         (
+338 +             NativeHistory,
+339 +             (
+340 +                 "__init__",
+341 +                 "check_binding",
+342 +                 "_current_prefix",
+343 +                 "active_matches",
+344 +                 "_idle",
+345 +                 "accept",
+346 +                 "retire",
+347 +                 "transition",
+348 +                 "consume",
+349 +                 "check_consumption",
+350 +             ),
+351 +         ),
+352 |         (BrainJournal, ("append", "replay")),
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\sys\service\server.py:812:30
+    |
+811 |         return not (
+    -             self._retirements or self._cleanups
+    -             or any(session.provider_id in providers for session, _channel, _task in self._connections.values())
+812 +             self._retirements
+813 +             or self._cleanups
+814 +             or any(
+815 +                 session.provider_id in providers
+816 +                 for session, _channel, _task in self._connections.values()
+817 +             )
+818 |             or any(RUNNER_UID_OF[provider] in self._peers for provider in providers)
+    |
+
+unformatted: File would be reformatted
+    --> src\trader_domain\brain_records.py:810:18
+     |
+809  |     fields = {
+     -         "format", "boot_id", "time_namespace", "published_mono_ns",
+     -         "observation_max_age_ms", "release", "observations",
+810  +         "format",
+811  +         "boot_id",
+812  +         "time_namespace",
+813  +         "published_mono_ns",
+814  +         "observation_max_age_ms",
+815  +         "release",
+816  +         "observations",
+817  |     }
+--------------------------------------------------------------------------------
+823  |     if type(release) is not dict or set(release) != {
+     -         "sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256",
+824  +         "sv",
+825  +         "seq",
+826  +         "bundle_sha256",
+827  +         "table_sha256",
+828  +         "receipt_sha256",
+829  |     }:
+--------------------------------------------------------------------------------
+835  |     row_fields = {
+     -         "format", "provider_id", "runner_uid", "cli_uid", "sv", "seq",
+     -         "bundle_sha256", "table_sha256", "receipt_sha256", "tree_pin_sha256",
+     -         "tree_sha256", "cli_version", "stdout_sha256", "stderr_sha256", "measured_mono_ns",
+836  +         "format",
+837  +         "provider_id",
+838  +         "runner_uid",
+839  +         "cli_uid",
+840  +         "sv",
+841  +         "seq",
+842  +         "bundle_sha256",
+843  +         "table_sha256",
+844  +         "receipt_sha256",
+845  +         "tree_pin_sha256",
+846  +         "tree_sha256",
+847  +         "cli_version",
+848  +         "stdout_sha256",
+849  +         "stderr_sha256",
+850  +         "measured_mono_ns",
+851  |     }
+--------------------------------------------------------------------------------
+873  |     return InstallationSourceData(
+     -         canonical_sha256({
+     -             "format": "brain.current-status-installation/v1", "release": release,
+     -             "provider_id": provider.value, "runner_uid": row["runner_uid"],
+     -             "cli_version": row["cli_version"], "tree_sha256": row["tree_sha256"],
+     -         }),
+     -         row["cli_version"], value["boot_id"], value["time_namespace"],
+874  +         canonical_sha256(
+875  +             {
+876  +                 "format": "brain.current-status-installation/v1",
+877  +                 "release": release,
+878  +                 "provider_id": provider.value,
+879  +                 "runner_uid": row["runner_uid"],
+880  +                 "cli_version": row["cli_version"],
+881  +                 "tree_sha256": row["tree_sha256"],
+882  +             }
+883  +         ),
+884  +         row["cli_version"],
+885  +         value["boot_id"],
+886  +         value["time_namespace"],
+887  |     )
+--------------------------------------------------------------------------------
+917  |         elif (
+     -             self.source_json is not None or self.source_sha256 is not None
+     -             or self.previous_accepted_record_hash is not None or self.accepted_record_hash is None
+918  +             self.source_json is not None
+919  +             or self.source_sha256 is not None
+920  +             or self.previous_accepted_record_hash is not None
+921  +             or self.accepted_record_hash is None
+922  |         ):
+--------------------------------------------------------------------------------
+941  |         fields = {
+     -             "format": "brain.current-status-version-event/v1", "provider_id": self.provider_id.value,
+942  +             "format": "brain.current-status-version-event/v1",
+943  +             "provider_id": self.provider_id.value,
+944  |         }
+945  |         for name in (
+     -             "previous_installation_sha256", "stable_installation_sha256",
+     -             "old_accepted_record_hash", "old_retired_record_hash", "new_accepted_record_hash",
+946  +             "previous_installation_sha256",
+947  +             "stable_installation_sha256",
+948  +             "old_accepted_record_hash",
+949  +             "old_retired_record_hash",
+950  +             "new_accepted_record_hash",
+951  |         ):
+--------------------------------------------------------------------------------
+995  |         operation = CurrentStatusOperationData(
+     -             purpose=self.purpose, provider=self.provider_id, account_id=self.account_id,
+996  +             purpose=self.purpose,
+997  +             provider=self.provider_id,
+998  +             account_id=self.account_id,
+999  |             account_add_record_hash=self.account_add_record_hash,
+     -             activation_record_hash=self.activation_record_hash, context_generation=self.context_generation,
+     -             start_nonce=self.start_nonce, boot_id=self.boot_id, time_namespace=self.time_namespace,
+1000 +             activation_record_hash=self.activation_record_hash,
+1001 +             context_generation=self.context_generation,
+1002 +             start_nonce=self.start_nonce,
+1003 +             boot_id=self.boot_id,
+1004 +             time_namespace=self.time_namespace,
+1005 |             stable_installation_sha256=self.stable_installation_sha256,
+--------------------------------------------------------------------------------
+1009 |         transition = VersionTransitionData(
+     -             self.provider_id, self.previous_installation_sha256, self.stable_installation_sha256,
+     -             self.old_accepted_record_hash, self.old_retired_record_hash, self.new_accepted_record_hash,
+1010 +             self.provider_id,
+1011 +             self.previous_installation_sha256,
+1012 +             self.stable_installation_sha256,
+1013 +             self.old_accepted_record_hash,
+1014 +             self.old_retired_record_hash,
+1015 +             self.new_accepted_record_hash,
+1016 |         )
+--------------------------------------------------------------------------------
+1025 |         document = {
+     -             "format": "brain.account-current-status-context.v1", "purpose": self.purpose,
+     -             "provider_id": self.provider_id.value, "runner_uid": UID_OF[self.provider_id] + 30,
+     -             "account_id": self.account_id, "account_add_record_hash": self.account_add_record_hash,
+1026 +             "format": "brain.account-current-status-context.v1",
+1027 +             "purpose": self.purpose,
+1028 +             "provider_id": self.provider_id.value,
+1029 +             "runner_uid": UID_OF[self.provider_id] + 30,
+1030 +             "account_id": self.account_id,
+1031 +             "account_add_record_hash": self.account_add_record_hash,
+1032 |             "activation_record_hash": self.activation_record_hash,
+     -             "context_generation": self.context_generation, "start_nonce": self.start_nonce,
+     -             "boot_id": self.boot_id, "time_namespace": self.time_namespace,
+     -             "issued_mono_ns": self.issued_mono_ns, "expires_mono_ns": self.expires_mono_ns,
+1033 +             "context_generation": self.context_generation,
+1034 +             "start_nonce": self.start_nonce,
+1035 +             "boot_id": self.boot_id,
+1036 +             "time_namespace": self.time_namespace,
+1037 +             "issued_mono_ns": self.issued_mono_ns,
+1038 +             "expires_mono_ns": self.expires_mono_ns,
+1039 |             "stable_installation_sha256": self.stable_installation_sha256,
+     |
+
+4 files would be reformatted, 1 file already formatted

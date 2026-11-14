@@ -1,0 +1,15 @@
+from pathlib import Path
+import ast,dis,hashlib,json,subprocess,types
+p=Path(r'\\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1');w=Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1');logical='tests/unit/binance_market/test_quote_statistics_24h_observation.py';q=p/'adapter-candidate'/logical;old=(p/'adapter-delivery-r2'/logical).read_bytes();new=q.read_bytes();assert new.replace(b'    original: object\n',b'',1)==old
+original=ast.parse(old.decode());tree=ast.parse(new.decode());scope=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_property_clock_subject');assert isinstance(scope.body[0],ast.AnnAssign) and ast.unparse(scope.body[0])=='original: object';scope.body.pop(0);assert ast.dump(tree,include_attributes=False)==ast.dump(original,include_attributes=False)
+def code_of(raw):
+ module=compile(raw.decode(),logical,'exec')
+ return next(item for item in module.co_consts if isinstance(item,types.CodeType) and item.co_name=='_property_clock_subject')
+a,b=code_of(old),code_of(new);fields=['co_code','co_consts','co_names','co_varnames','co_freevars','co_cellvars','co_flags','co_argcount','co_posonlyargcount','co_kwonlyargcount'];assert all(getattr(a,name)==getattr(b,name) for name in fields)
+rows=[]
+for mode in ['check','format']:
+ argv=['C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe','-I','-B','-m','ruff',mode,'--config',str(w/'pyproject.toml'),'--stdin-filename',logical]
+ if mode=='format':argv.append('--check')
+ argv.append('-');r=subprocess.run(argv,cwd=w,input=new.decode(),capture_output=True,text=True,encoding='utf-8');name='ADAPTER_TEST_TYPED_R3_'+mode+'.txt';(p/name).write_text(r.stdout+r.stderr,encoding='utf-8');rows.append({'mode':mode,'command':argv,'exit':r.returncode,'receipt':name});print(mode,r.returncode,r.stdout,r.stderr)
+proof={'status':'SOLE_NEW_TEST_LOCAL_OBJECT_ANNOTATION','before':hashlib.sha256(old).hexdigest(),'after':hashlib.sha256(new).hexdigest(),'whole_RAW_inverse':'Remove exactly one original: object local annotation -> exact R2 entiretest bytes','whole_AST_inverse':True,'actual_subject_code_fields_exact_except_locations':fields,'new_runtime_behavior':'NONE; original real FunctionType guard/donor/callback/assertions unchanged','54_literal_cases':'UNCHANGED','ruff':rows,'Mypy':'UNRUN_HOLD_NEXT_COMBINED12','runtime':'UNRUN'}
+(p/'ADAPTER_TEST_TYPED_R3_PROOF.json').write_text(json.dumps(proof,indent=2),encoding='utf-8');assert all(row['exit']==0 for row in rows);print('proof',hashlib.sha256((p/'ADAPTER_TEST_TYPED_R3_PROOF.json').read_bytes()).hexdigest());print('test',hashlib.sha256(new).hexdigest())

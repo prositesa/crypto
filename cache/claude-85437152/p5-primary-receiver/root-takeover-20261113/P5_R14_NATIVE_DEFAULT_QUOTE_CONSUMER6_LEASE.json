@@ -1,0 +1,40 @@
+{
+  "status": "CLAIMED_CACHE_SOURCE_ONLY_NATIVE_DEFAULT_CONSUMER6",
+  "owner": "RootCodex01a1d35d / recovery_source / win-naji / PR181",
+  "branch": "claude/p5-primary-receiver",
+  "source_head": "854012fc2269cab7b53f28026c89f1a183287d77",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "amendment": "P5AMENDMENT5; only native USD-M publicDATA, no Core exchange write/LIVE/financial readiness",
+  "proposal_sha256": "efa08abf833b7dc8663fe482497d3b581112691ea0213e65493f537494f652cc",
+  "files": {
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "src/trader/sys/service/paper_service.py": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+    "tests/unit/risk/test_collector.py": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+    "tests/unit/service/test_runtime_inputs.py": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+    "tests/unit/service/test_native_paper_service.py": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4"
+  },
+  "design": {
+    "producer": "reuse real Source.quote_statistics_24h_snapshot and original Source._validate_quote_statistics_24h_read before fields; cache actual issued reading keyed key/sameHub, no copied-data witness",
+    "consumer": "service-owned native quote/cache; original collector reads same owned consumer, not HubRiskInputs diagnostic subclass",
+    "refresh": "await producer in actual collector async market path; cache only after real validation and current source checks; cancellation/failedrefresh cannot publish stale borrowed candidate",
+    "time": "volume and lastprice event time is exact close_ms*NS_PER_MS; received component times need actual owned RepositoryClock/monotonic conservative bracket, not host UTC or restamp; retain all existing risk age thresholds",
+    "default": "actual native Service/RuntimeInputs construction uses original consumer; missing registry/account/protection/census stays held; bootstrap rootjoin later"
+  },
+  "required_controls": [
+    "original validHub read -> ownedcache -> original collector MarketQuote actual volume/lastprice/closeTime",
+    "missing/stale/future/foreigncopiedreading and crossHub refuse without favorable cache",
+    "actual cancellation preserves firstcause and no partial cache publication",
+    "default wiring consumes nativeclass/Source, no diagnosticVA dependency",
+    "old reduction INV20 path refresh0 and all financial/root/horizon limits unchanged"
+  ],
+  "exclusions": [
+    "all8Hub13producerfiles",
+    "bootstrap authoring",
+    "legacyHubRiskInputs",
+    "Git/physicalsource/imports/tests/runtime/Docker/API/router/credentials"
+  ],
+  "dependency": "Actual Hub13 frozen API shape may be reused; original suppliers custody SOURCE finding H-R14-01 must be corrected/qualified before consumer runtime. No DATA becomes READY/ENTRY; no account/registry/recon/protection/financial grant from new port.",
+  "scope_rules": "Keep original reduction earlyreturn zero-refresh; add explicit awaited market read seam only where actual quote needed. Refresh can deny/produce actual DATA; no old intent/deadline restamp, freshness extension, source spoof or favorable fallback. Missing other authorities remain held. Existing original default owner must actually use same cache; isolated new helper does not close default.",
+  "at": "2026-11-14T01:16:36.079195+00:00"
+}

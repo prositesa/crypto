@@ -1,0 +1,9 @@
+from pathlib import Path
+import ast,hashlib,json,subprocess,sys
+sys.stdout.reconfigure(encoding='utf-8')
+p=Path(r'\\?\C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\native-execution-prerequisites-20261107\native-paper-entry-preflight-v1\nonempty-recovery-v1\s0b-replay-index-v1\work-lifetime-refusal-v1\market-child\expiry-outcome\prewrite-stale-repair-v1\clock-publication-remedy-v1\genuine-quote-statistics-producer-r14-v1');w=Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1');py='C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe';rows=[]
+for logical in ['src/trader/adapters/binance/market_client.py','tests/unit/binance_market/test_quote_statistics_24h_observation.py']:
+ q=p/'adapter-candidate'/logical;s=q.read_text(encoding='utf-8');ast.parse(s,filename=logical);compile(s,logical,'exec');before=hashlib.sha256(q.read_bytes()).hexdigest()
+ args=[py,'-I','-B','-m','ruff','format','--config',str(w/'pyproject.toml'),'--stdin-filename',logical,'-'];r=subprocess.run(args,cwd=w,input=s,capture_output=True,text=True,encoding='utf-8');assert r.returncode==0,(logical,r.stderr);q.write_bytes(r.stdout.encode('utf-8'))
+ args=[py,'-I','-B','-m','ruff','check','--config',str(w/'pyproject.toml'),'--stdin-filename',logical,'-'];r=subprocess.run(args,cwd=w,input=r.stdout,capture_output=True,text=True,encoding='utf-8');name='ADAPTER_CLOCK_STATIC1_'+q.stem+'.txt';(p/name).write_text(r.stdout+r.stderr,encoding='utf-8');rows.append({'logical':logical,'before_format':before,'sha256':hashlib.sha256(q.read_bytes()).hexdigest(),'compile':'PASS_NO_EXECUTION','ruff_exit':r.returncode,'receipt':name,'command':args});print(logical,r.returncode,r.stdout[:6000],r.stderr[:1000])
+(p/'ADAPTER_CLOCK_STATIC1.json').write_text(json.dumps({'results':rows,'canonical_config_sha256':hashlib.sha256((w/'pyproject.toml').read_bytes()).hexdigest(),'runtime':'UNRUN','Mypy':'HOLD','unchanged2_reused':'ADAPTER_STATIC4 exact endpoint/parser'},indent=2),encoding='utf-8')

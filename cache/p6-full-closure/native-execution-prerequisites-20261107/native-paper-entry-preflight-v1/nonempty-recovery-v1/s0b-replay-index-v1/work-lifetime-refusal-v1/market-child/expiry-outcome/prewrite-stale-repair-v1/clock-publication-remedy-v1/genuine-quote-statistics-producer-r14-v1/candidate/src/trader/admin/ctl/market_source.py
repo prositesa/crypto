@@ -24,12 +24,10 @@ from typing import TYPE_CHECKING, Any, Final, Protocol, cast
 from pydantic import BaseModel
 
 import trader_domain as _quality_parent
-from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance import market_client as _quote_statistics_client_module
-from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h
-from trader.marketdata import session as _quote_statistics_hub_module
-
+from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
+from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h
 from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
 from trader.admin.ctl.paper_clock_binding import (
     _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,
@@ -45,6 +43,7 @@ from trader.admin.ctl.paper_clock_binding import (
 )
 from trader.config import keys
 from trader.config.settings import Settings
+from trader.marketdata import session as _quote_statistics_hub_module
 from trader.marketdata.book_sync import BookSynchroniser
 from trader.marketdata.book_sync import (
     BookTarget as _NQTarget,
@@ -131,7 +130,12 @@ from trader_domain.clock_plan import (
 )
 from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map
 from trader_domain.contract_family import ContractRecord, ContractVenue
-from trader_domain.market_models import BookTop, DataSource, HubQuoteStatistics24hRead, SymbolSnapshot
+from trader_domain.market_models import (
+    BookTop,
+    DataSource,
+    HubQuoteStatistics24hRead,
+    SymbolSnapshot,
+)
 from trader_domain.market_models import StreamHost as _NQHost
 from trader_domain.market_quality import (
     BASELINE_STEP_NS,
@@ -550,8 +554,11 @@ class BinanceMarketSource:
     async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead:
         """The actual bound Hub measures this optional public read; DATA grants no entry."""
         operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
-        if (operation is not _CONTRACT_SOURCE_CONTEXT or operation.__code__ is not code
-            or operation.__globals__ is not home):
+        if (
+            operation is not _CONTRACT_SOURCE_CONTEXT
+            or operation.__code__ is not code
+            or operation.__globals__ is not home
+        ):
             raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
         operation(self)
         _repository, hub, _clock, _operations = _native_graph(self)
@@ -569,8 +576,11 @@ class BinanceMarketSource:
     def _validate_quote_statistics_24h_read(self, reading: HubQuoteStatistics24hRead) -> None:
         """Validate original read ownership and DATA only; no ENTRY/READY is issued."""
         operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
-        if (operation is not _CONTRACT_SOURCE_CONTEXT or operation.__code__ is not code
-            or operation.__globals__ is not home):
+        if (
+            operation is not _CONTRACT_SOURCE_CONTEXT
+            or operation.__code__ is not code
+            or operation.__globals__ is not home
+        ):
             raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
         operation(self)
         _repository, hub, _clock, _operations = _native_graph(self)
@@ -2960,16 +2970,49 @@ _QUOTE_STATISTICS_HUB_VALIDATE = vars(MarketHub)["_validate_quote_statistics_24h
 _QUOTE_STATISTICS_RISK_CHECK = vars(BinanceMarketSource)["_check_risk_client"]
 _QUOTE_STATISTICS_ROLES = tuple(
     (
-        owner, name, fn, fn.__code__, fn.__globals__, fn.__closure__,
+        owner,
+        name,
+        fn,
+        fn.__code__,
+        fn.__globals__,
+        fn.__closure__,
         tuple(cell.cell_contents for cell in fn.__closure__ or ()),
-        fn.__defaults__, fn.__kwdefaults__,
+        fn.__defaults__,
+        fn.__kwdefaults__,
     )
     for owner, names in (
-        (vars(MarketHub), ("quote_statistics_24h_snapshot", "_quote_statistics_24h_metadata", "_validate_quote_statistics_24h_read")),
-        (vars(BinanceMarketClient), ("fetch_usdm_quote_statistics_24h_observed", "_get_observed", "_whole")),
+        (
+            vars(MarketHub),
+            (
+                "quote_statistics_24h_snapshot",
+                "_quote_statistics_24h_metadata",
+                "_validate_quote_statistics_24h_read",
+            ),
+        ),
+        (
+            vars(BinanceMarketClient),
+            ("fetch_usdm_quote_statistics_24h_observed", "_get_observed", "_whole"),
+        ),
         (vars(BinanceMarketSource), ("_check_risk_client",)),
-        (vars(_quote_statistics_hub_module), ("_quote_statistics_object", "_quote_statistics_object_current", "_new_quote_statistics_origin", "_require_quote_statistics_origin")),
-        (vars(_quote_statistics_client_module), ("_quote_statistics_callback_functions", "_capture_quote_statistics_callbacks", "_require_quote_statistics_callbacks", "_build_quote_statistics_verify", "_quote_statistics_boundary")),
+        (
+            vars(_quote_statistics_hub_module),
+            (
+                "_quote_statistics_object",
+                "_quote_statistics_object_current",
+                "_new_quote_statistics_origin",
+                "_require_quote_statistics_origin",
+            ),
+        ),
+        (
+            vars(_quote_statistics_client_module),
+            (
+                "_quote_statistics_callback_functions",
+                "_capture_quote_statistics_callbacks",
+                "_require_quote_statistics_callbacks",
+                "_build_quote_statistics_verify",
+                "_quote_statistics_boundary",
+            ),
+        ),
         (globals(), ("parse_usdm_quote_statistics_24h",)),
     )
     for name in names
@@ -2977,25 +3020,60 @@ _QUOTE_STATISTICS_ROLES = tuple(
 )
 
 
-def _quote_statistics_source_check(source: BinanceMarketSource, hub: MarketHub) -> None:
-    for owner, name, fn, code, home, closure, cells, defaults, keywords in _QUOTE_STATISTICS_ROLES:
-        if (
-            type(fn) is not FunctionType or owner.get(name) is not fn
-            or fn.__code__ is not code or fn.__globals__ is not home
-            or fn.__closure__ is not closure or fn.__defaults__ is not defaults
-            or fn.__kwdefaults__ is not keywords
-            or any(cell.cell_contents is not value for cell, value in zip(closure or (), cells, strict=True))
-        ):
-            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_OPERATION_REQUIRED")
-    metadata = _QUOTE_STATISTICS_HUB_METADATA(hub)
-    if metadata is not None:
-        operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
-        if (type(metadata) is not tuple or len(metadata) != 8
-            or metadata[1] is not source._risk_client or hub._stats is not source._risk_client
-            or metadata[2] is not operation or metadata[3] is not operation.__code__
-            or metadata[4] is not operation.__globals__ or metadata[5] is not operation.__closure__
-            or metadata[6] is not operation.__defaults__ or metadata[7] is not operation.__kwdefaults__):
-            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SUPPLIER_REQUIRED")
+def _build_quote_statistics_source_check() -> FunctionType:
+    roles, metadata_reader, client_kind = (
+        _QUOTE_STATISTICS_ROLES,
+        _QUOTE_STATISTICS_HUB_METADATA,
+        BinanceMarketClient,
+    )
+    raw_type, raw_vars, raw_any, raw_zip, raw_len, raw_get = (
+        type,
+        vars,
+        any,
+        zip,
+        len,
+        object.__getattribute__,
+    )
+    function_kind, error, width = FunctionType, ValueError, 8
+
+    def _quote_statistics_source_check(source: BinanceMarketSource, hub: MarketHub) -> None:
+        for owner, name, fn, code, home, closure, cells, defaults, keywords in roles:
+            if (
+                raw_type(fn) is not function_kind
+                or owner.get(name) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or raw_any(
+                    cell.cell_contents is not value
+                    for cell, value in raw_zip(closure or (), cells, strict=True)
+                )
+            ):
+                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_OPERATION_REQUIRED")
+        metadata = metadata_reader(hub)
+        if metadata is not None:
+            source_fields, hub_fields = raw_get(source, "__dict__"), raw_get(hub, "__dict__")
+            operation = raw_vars(client_kind)["fetch_usdm_quote_statistics_24h_observed"]
+            if (
+                raw_type(metadata) is not tuple
+                or raw_len(metadata) != width
+                or metadata[1] is not source_fields["_risk_client"]
+                or hub_fields["_stats"] is not source_fields["_risk_client"]
+                or metadata[2] is not operation
+                or metadata[3] is not operation.__code__
+                or metadata[4] is not operation.__globals__
+                or metadata[5] is not operation.__closure__
+                or metadata[6] is not operation.__defaults__
+                or metadata[7] is not operation.__kwdefaults__
+            ):
+                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_SUPPLIER_REQUIRED")
+
+    return cast("FunctionType", _quote_statistics_source_check)
+
+
+_quote_statistics_source_check = _build_quote_statistics_source_check()
 
 
 def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One finite defining closure validates its fixed graph before binding; original source bodies remain intact.
@@ -3135,9 +3213,17 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
         ("MarketHub", MarketHub),
         ("HubQuoteStatistics24hRead", HubQuoteStatistics24hRead),
         ("_quote_statistics_source_check", _quote_statistics_source_check),
+        ("parse_usdm_quote_statistics_24h", parse_usdm_quote_statistics_24h),
     )
     quote_checker = _quote_statistics_source_check
-    quote_code, quote_home = quote_checker.__code__, quote_checker.__globals__
+    quote_code, quote_home, quote_closure, quote_defaults, quote_keywords = (
+        quote_checker.__code__,
+        quote_checker.__globals__,
+        quote_checker.__closure__,
+        quote_checker.__defaults__,
+        quote_checker.__kwdefaults__,
+    )
+    quote_cells = tuple(cell.cell_contents for cell in quote_closure or ())
 
     native_values = next(
         operation for name, operation, _code in root_helpers if name == "_native_bundle_values"
@@ -3178,14 +3264,37 @@ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One f
     def context(source: BinanceMarketSource) -> _ContractSourceContext | None:
         if (
             any(namespace.get(name) is not value for name, value in quote_bindings)
-            or quote_checker.__code__ is not quote_code or quote_checker.__globals__ is not quote_home
+            or quote_checker.__code__ is not quote_code
+            or quote_checker.__globals__ is not quote_home
+            or quote_checker.__closure__ is not quote_closure
+            or quote_checker.__defaults__ is not quote_defaults
+            or quote_checker.__kwdefaults__ is not quote_keywords
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(quote_closure or (), quote_cells, strict=True)
+            )
             or any(
                 owner.get(name) is not operation
-                or operation.__code__ is not code or operation.__globals__ is not home
-                or operation.__closure__ is not closure or operation.__defaults__ is not defaults
+                or operation.__code__ is not code
+                or operation.__globals__ is not home
+                or operation.__closure__ is not closure
+                or operation.__defaults__ is not defaults
                 or operation.__kwdefaults__ is not keywords
-                or any(cell.cell_contents is not value for cell, value in zip(closure or (), cells, strict=True))
-                for owner, name, operation, code, home, closure, cells, defaults, keywords in quote_roles
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), cells, strict=True)
+                )
+                for (
+                    owner,
+                    name,
+                    operation,
+                    code,
+                    home,
+                    closure,
+                    cells,
+                    defaults,
+                    keywords,
+                ) in quote_roles
             )
             or any(
                 owner.get(name) is not operation

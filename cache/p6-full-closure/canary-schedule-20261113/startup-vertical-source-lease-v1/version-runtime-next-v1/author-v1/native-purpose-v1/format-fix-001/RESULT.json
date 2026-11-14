@@ -1,0 +1,39 @@
+{
+  "before": {
+    "tests/safebox/attestd/test_current_status_version.py": "b2b737b10aff47586e09b254c34f1aba072e1b24c23f7c1d842351bf7e11da9d",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "d96704b7538c48f84f6bb857e0fd1bf1f36928487568275b6fe0c65e572a22dc"
+  },
+  "after": {
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf"
+  },
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "I",
+        "--fix",
+        "tests/unit/deploy/test_brain_current_status_version_root.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "tests/safebox/attestd/test_current_status_version.py",
+        "tests/unit/deploy/test_brain_current_status_version_root.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "source_only_corrections": [
+    "Read actual codec421-433: outer native request version is STRING2; NativeInt2 is nested CheckV2, so new wire assertion corrected before any test run.",
+    "Native444 original file restoration uses replacement+rename instead of write-to-readonly, preserving actual ordinaryUID mechanics.",
+    "Root tuple membership preserves typed AccountError for JSON arrays/maps rather than introducing unhashable-set TypeError."
+  ],
+  "no_tests_run": true
+}

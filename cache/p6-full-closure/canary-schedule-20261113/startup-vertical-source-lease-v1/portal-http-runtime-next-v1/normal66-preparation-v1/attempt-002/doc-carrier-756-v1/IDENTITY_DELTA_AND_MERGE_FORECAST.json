@@ -1,0 +1,253 @@
+{
+  "utc": "2026-11-14T01:05:16.768413+00:00",
+  "previous_observed_main": "5b585d7cad0d5ac69c9a16b0faa67d06387d0e26",
+  "current_main": "756dd08c6bfcb93578c7469053a86b55d64f2dfa",
+  "main_parent_exact": [
+    "5b585d7cad0d5ac69c9a16b0faa67d06387d0e26"
+  ],
+  "main_incremental_delta": {
+    "docs/HANDOFF.md": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2deea7987613f2fafa02be1bf5a34b108b455d12"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5a6df37bddc01a34c6a9d10b07a1b5281ea71418"
+      }
+    }
+  },
+  "main_advance_kind": "HANDOFF_ONLY_MEASURED_NOT_ASSUMED_BY_EXTENSION",
+  "product_authority_doc_blobs_same": [
+    "docs/spec/master-prompt.md",
+    "docs/spec/readme-answers.md",
+    "docs/spec/RULES-PRECEDENCE.md",
+    "docs/spec/dev-error-protection.md"
+  ],
+  "runtime_package_grant_config_inputs_changed": false,
+  "head195": "eedd226091e307f01ac47713afe1e9f21b06a004",
+  "HTTP_codefreeze_to_recorded195_delta": {
+    "docs/HANDOFF.md": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ebe2a12833d02c9daf62eaba6aef527be06b2a05"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0ed99819869fb231583093e930872d1976bc992c"
+      }
+    }
+  },
+  "normal64_tested_source": "0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120",
+  "normal64_actual_A_B": [
+    "6b5b311a5006e0f12791860a65ddf561fa1d05006a88cdbfa8798ac28f07b791",
+    "0aa7052b12d192011c617fab5b4535a24a5021e8e4e7413bb33a43c2032c794f"
+  ],
+  "HTTP_codefreeze": "0e5f8f011fe9b928d407eece3c63c8229194c742",
+  "HTTP_actual_PG66": "9a802-prefix actualfull hash in prior PREPARATION.json",
+  "carry_reuse": "Reuse actual original PG and receipts as evidence on THEIR recorded heads, linked by explicit runtime+authority input IdentityDelta to document-only carriers. Never relabel or rewrite a previous receipt/PG as an execution on a new HEAD/tree.",
+  "source_adapter_mechanics": "Unmodified normal66 reads HEAD/TREE from P/RESULT and demands before-capture == P/AFTER (includes HEAD/tree/all RAW docs). A new final Git HEAD needs an ACTUAL new original PG to drive this same adapter on that HEAD. Logical/static evidence can be reused; a fabricated PG with edited IDs cannot. Alternatively Root may retain actual0e5f as its final runtime freeze and apply the documented doc-carrier identity bridge without claiming the carrier was itself tested.",
+  "no_green_test_replay_due_only_to_docs": true,
+  "recommendation": "Do not replay64 A/B, healthy1, or73 merely for these verified doc-only changes. Root reconcile current-main/stack docs once, verify runtime+package/grant/config+authority identity and final actual scope; if final target is a new Git HEAD, obtain its cheap canonical preGate exactly once, then first NORMAL66 only on that final selected source. If actual PG scope is no longer66, do not bypass the fixed guard; Root qualifies the changed scope first.",
+  "minimal_dependency_order": [
+    "If193 is not required on main alone, use194 as the combined current-main carrier of already-ancestral193; ordinary merge MAIN756\u2192194, then resulting194\u2192195.193 remains an explicitly included dependency with its exact bbe head, not falsely standalone-green.",
+    "If Root explicitly wants all three branches independently refreshed, MAIN756\u2192193, then updated193\u2192194, then updated194\u2192195. Avoid three unrelated main merges of the same shared docs; keep193 standalone identity/debt separate."
+  ],
+  "merge_forecast": {
+    "193": {
+      "head": "bbe787f1ffe384455d391f2b46cf012115073607",
+      "merge_base": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+      "docs": [
+        {
+          "path": "AGENTS.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 1,
+          "start_marker_lines_in_forecast_output": [
+            902
+          ],
+          "forecast_stdout_sha256": "106dcf4db284ecb654820780c21134f49c1b13e8e6657ab6a272ba2fef216524",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/HANDOFF.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 28,
+          "start_marker_lines_in_forecast_output": [
+            9,
+            163,
+            171,
+            178,
+            186,
+            194,
+            202,
+            210,
+            218,
+            226,
+            234,
+            242,
+            250,
+            257,
+            265,
+            273,
+            280,
+            287,
+            294,
+            302,
+            309,
+            316,
+            400,
+            2194,
+            2397,
+            2435,
+            2450,
+            2553
+          ],
+          "forecast_stdout_sha256": "a447c8919844928e60f345c7fb7f1593aae7a4780b1952d97d5c0a74c8c074d4",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/spec/mistakes-ledger.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 1,
+          "start_marker_lines_in_forecast_output": [
+            372
+          ],
+          "forecast_stdout_sha256": "b66686a4a07d0a4e2cc650ccb99797f4cdbfb46097c0fa912150222de0656109",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "status": "IDENTICAL_NO_CONFLICT"
+        },
+        {
+          "path": "docs/evidence/phase-5/report.md",
+          "status": "ONE_SIDED_CHANGE_NO_CONFLICT",
+          "candidate_changed": false,
+          "main_changed": true
+        }
+      ]
+    },
+    "194": {
+      "head": "94e6bcb54421a9e720f9e3d3863fec1cd3ecb44e",
+      "merge_base": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+      "docs": [
+        {
+          "path": "AGENTS.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 2,
+          "start_marker_lines_in_forecast_output": [
+            832,
+            926
+          ],
+          "forecast_stdout_sha256": "0be10272d8c76b95bb6bfd310ee5b5a2719c23c3f1ca9b7279fda8e7551986a4",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/HANDOFF.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 12,
+          "start_marker_lines_in_forecast_output": [
+            9,
+            189,
+            197,
+            204,
+            212,
+            220,
+            228,
+            236,
+            294,
+            2344,
+            2383,
+            2493
+          ],
+          "forecast_stdout_sha256": "6f65baaba04e3b830870a81c4bab4f8e75eb01b587f64e10113156fbd6bea56c",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/spec/mistakes-ledger.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 1,
+          "start_marker_lines_in_forecast_output": [
+            487
+          ],
+          "forecast_stdout_sha256": "7d711cde4f46bca76b75090ecdcb6e0caaec0e08c921dc878f3d5db6dc3601fb",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "status": "IDENTICAL_NO_CONFLICT"
+        },
+        {
+          "path": "docs/evidence/phase-5/report.md",
+          "status": "ONE_SIDED_CHANGE_NO_CONFLICT",
+          "candidate_changed": false,
+          "main_changed": true
+        }
+      ]
+    },
+    "195": {
+      "head": "eedd226091e307f01ac47713afe1e9f21b06a004",
+      "merge_base": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+      "docs": [
+        {
+          "path": "AGENTS.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 2,
+          "start_marker_lines_in_forecast_output": [
+            832,
+            926
+          ],
+          "forecast_stdout_sha256": "72181424c7f70ad0fdd38672b00f68362774cb75df8dc91b4a29465da2d79699",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/HANDOFF.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 12,
+          "start_marker_lines_in_forecast_output": [
+            9,
+            190,
+            198,
+            205,
+            213,
+            221,
+            229,
+            237,
+            297,
+            2347,
+            2387,
+            2497
+          ],
+          "forecast_stdout_sha256": "4ae7cb3ebcfaa807b61b2214de7df598a0072abf79db326eb75139b79cf572a5",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/spec/mistakes-ledger.md",
+          "status": "TEXTUAL_CONFLICT_FORECAST",
+          "exit_conflict_count": 1,
+          "start_marker_lines_in_forecast_output": [
+            487
+          ],
+          "forecast_stdout_sha256": "a344994e0b76b5155e785906ecf5f110cca26f33cc8d472e7fdf8800e73fbc3e",
+          "note": "Read-only git merge-file --stdout on ignored evidence copies only, not a Git merge/index/worktree change or authoritative merge result."
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "status": "IDENTICAL_NO_CONFLICT"
+        },
+        {
+          "path": "docs/evidence/phase-5/report.md",
+          "status": "ONE_SIDED_CHANGE_NO_CONFLICT",
+          "candidate_changed": false,
+          "main_changed": true
+        }
+      ]
+    }
+  },
+  "no_source_Git_index_HF_merge_or_test_action": true,
+  "Root_dispatch_only": true
+}

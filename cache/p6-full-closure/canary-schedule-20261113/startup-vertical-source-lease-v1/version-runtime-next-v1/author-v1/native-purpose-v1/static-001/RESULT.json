@@ -1,0 +1,87 @@
+{
+  "utc": "2026-11-14T00:47:37.205209+00:00",
+  "source_before": {
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/safebox/attestd/test_current_status_version.py": "e1e2869498640c914ee0acc9ea64f314bf6ec898085b9169cf535fc322272a74",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "d96704b7538c48f84f6bb857e0fd1bf1f36928487568275b6fe0c65e572a22dc"
+  },
+  "source_after": {
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/safebox/attestd/test_current_status_version.py": "e1e2869498640c914ee0acc9ea64f314bf6ec898085b9169cf535fc322272a74",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "d96704b7538c48f84f6bb857e0fd1bf1f36928487568275b6fe0c65e572a22dc"
+  },
+  "dependency_before": {
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426"
+  },
+  "dependency_after": {
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "src/trader_safebox/attestd/status_protocol.py": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+    "tests/safebox/attestd/test_current_status_context.py": "1eeb22f665d85f6d4dd956e56966dee43b3f92f8a4505f93b9d600287d47a8aa",
+    "tests/unit/deploy/test_brain_current_status_root.py": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426"
+  },
+  "own_sources_held": true,
+  "dependencies_held": true,
+  "commands": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_safebox/attestd/accounts.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/safebox/attestd/test_current_status_version.py",
+        "tests/unit/deploy/test_brain_current_status_version_root.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 1,
+      "stdout_sha256": "fa60a072d6bb6baf9c2103ad48f75e93713630d9f4b9743785a7265b0c4ba975",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_safebox/attestd/accounts.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/safebox/attestd/test_current_status_version.py",
+        "tests/unit/deploy/test_brain_current_status_version_root.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 1,
+      "stdout_sha256": "a7d0222c57365331b10d619e6f05e5454e7c7a05d9401d2aaafe1a8d25acdfcf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\native-purpose-v1\\static-001\\mypy-cache",
+        "src/trader_safebox/attestd/accounts.py",
+        "deploy/router/brain_account_homes.py",
+        "tests/safebox/attestd/test_current_status_version.py",
+        "tests/unit/deploy/test_brain_current_status_version_root.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "tool_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe": "e50a538d48060d27d0f64e4879ea4136e2fc2b1340ebed2cd5aba8dcf8a90ef2"
+  },
+  "source_static_only": true,
+  "product_imports_or_pytest_native": false,
+  "all_pass": false
+}

@@ -1,0 +1,12 @@
+{
+  "status": "TYPING_RED1_PRESERVED_NOT_SOURCE_CUSTODY_REGRESSION",
+  "receipt_sha256": "7dbf194b508522d1ad57d1ed8ef7f599be6869b960c7023be4fbab1c54d6cf86",
+  "exit": 1,
+  "identity_qualified": true,
+  "fullcontext_files": 2093,
+  "context_changes": {},
+  "cause": "guard is real runtime refusal, but original global first assignment infers object; module flow narrowing does not type the later constructor global use",
+  "proposed_narrow_delta": "checked extraction temporary then retained same-object _GUARD_PROFILE; same original RHS/table/key/call/whole method bodies; no cast/Any",
+  "status_next": "ROOT_DISPOSITION_PENDING_NO_NEW_CANDIDATE",
+  "runtime": "UNRUN"
+}

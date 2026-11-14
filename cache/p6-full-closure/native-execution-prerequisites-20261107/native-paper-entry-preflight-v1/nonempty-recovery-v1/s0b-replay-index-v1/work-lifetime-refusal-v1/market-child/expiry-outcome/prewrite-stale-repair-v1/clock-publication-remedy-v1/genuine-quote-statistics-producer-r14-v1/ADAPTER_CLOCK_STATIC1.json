@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "logical": "src/trader/adapters/binance/market_client.py",
+      "before_format": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+      "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+      "compile": "PASS_NO_EXECUTION",
+      "ruff_exit": 0,
+      "receipt": "ADAPTER_CLOCK_STATIC1_market_client.txt",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/adapters/binance/market_client.py",
+        "-"
+      ]
+    },
+    {
+      "logical": "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+      "before_format": "5e856a3f2b1d6b061eff61b2e2b3018c3a9e1372c1035c6d8943c24951bc9843",
+      "sha256": "592ebf25b9db1bcc80536596d3a1d3e768bfd4a009257a7b834759edbc08e807",
+      "compile": "PASS_NO_EXECUTION",
+      "ruff_exit": 0,
+      "receipt": "ADAPTER_CLOCK_STATIC1_test_quote_statistics_24h_observation.txt",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+        "-"
+      ]
+    }
+  ],
+  "canonical_config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "runtime": "UNRUN",
+  "Mypy": "HOLD",
+  "unchanged2_reused": "ADAPTER_STATIC4 exact endpoint/parser"
+}

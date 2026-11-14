@@ -1,0 +1,10 @@
+{
+  "status": "AST_SOURCE_EQUIVALENCE_ONLY",
+  "original_sha256": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+  "after_sha256": "8ec91d3502f723c5e1c930f7d7bbf2fe7a76cb7f43ae60e5830c5df60e4ec984",
+  "exact_old_dict_expression": "{} if rest_pool is None else {rest_pool: same original callable}",
+  "omitted_None_case": "same empty dict passed via **; original HubParts.__init__ rest_pool default _no_rest_pool identity remains binding used by Python; no explicit substitute or lookup",
+  "provided_case": "same one key and identical caller supplied object; same is None condition, no truth-value conversion",
+  "proof": "SOURCE_PROJECTION_TYPING13_R2.json restores entire original hubrig module AST and raw bytes by removing only TypedDict/import/local annotation and re-inlining exact original expression",
+  "runtime": "UNRUN"
+}

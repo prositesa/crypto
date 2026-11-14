@@ -1,0 +1,146 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -242,7 +242,7 @@
+ 
+ _FUNDING = dict(_OWNER_METHODS)
+ _guard_profile_candidate = dict(_LOCAL_FUNCTIONS)["_BUILD_GUARD_PROFILE_NATIVE"]
+-if not isinstance(_guard_profile_candidate, FunctionType):
++if type(_guard_profile_candidate) is not FunctionType:
+     raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+ _GUARD_PROFILE = _guard_profile_candidate
+ del _guard_profile_candidate
+@@ -5840,7 +5840,7 @@
+     segment_fields = vars
+     segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
+     segment_function = segment_fields(segment_kind)["_segment_guard"]
+-    if not isinstance(segment_function, FunctionType):
++    if type(segment_function) is not FunctionType:
+         raise NativePaperFinancialUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+     (
+         segment_original,
+--- a/src/trader/sys/service/paper_profiles.py
++++ b/src/trader/sys/service/paper_profiles.py
+@@ -441,7 +441,7 @@
+     segment_fields = vars
+     segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
+     segment_function = segment_fields(segment_kind)["segment_operations"]
+-    if not isinstance(segment_function, FunctionType):
++    if type(segment_function) is not FunctionType:
+         raise PaperConfigurationUnavailable("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+     (
+         segment_original,
+--- a/tests/unit/service/test_paper_profiles.py
++++ b/tests/unit/service/test_paper_profiles.py
+@@ -7,6 +7,7 @@
+ 
+ import asyncio
+ import copy
++import dis
+ import os
+ import sys
+ import threading
+@@ -51,6 +52,7 @@
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterThread
+ from trader.sys.service import paper_financial_source as financial_module
++from trader.sys.service import paper_profiles as profile_module
+ from trader.sys.service.paper_configuration import (
+     _SETTINGS_VALUE_IDENTITY,
+     NativePaperConfiguration,
+@@ -1109,4 +1111,96 @@
+     asyncio.run(scenario())
+ 
+ 
++def _assert_original_completion_functions(
++    fresh: tuple[object, ...], retained: tuple[object, ...]
++) -> None:
++    assert len(fresh) == len(retained) == 2
++    for actual, original in zip(fresh, retained, strict=True):
++        assert type(actual) is FunctionType
++        assert type(original) is FunctionType
++        assert actual.__code__ is original.__code__
++        assert actual.__globals__ is original.__globals__
++
++
++@pytest.mark.parametrize("boundary", ["financial", "profile"])
++def test_original_completion_rejects_malformed_helper_before_class_lookup(boundary: str) -> None:
++    """Original metadata completion only; no Source/DB/Writer is issued or installed.
++
++    The observer donates after the unchanged original prelude. In particular,
++    PFS's earlier method-classification loop is outside this new-read control.
++    """
++    case: tuple[object, type[object], str, tuple[object, object], type[Exception]]
++    if boundary == "financial":
++        case = (
++            financial_module._make_source_factory,
++            financial_module.NativePaperFinancialSource,
++            "_segment_guard",
++            (financial_module.load_native_flat_financial_source, financial_module._CHECK_SOURCE),
++            financial_module.NativePaperFinancialUnavailableError,
++        )
++    else:
++        assert boundary == "profile"
++        case = (
++            profile_module._make_profile_loader,
++            profile_module.NativePaperProfileInputs,
++            "segment_operations",
++            (profile_module.load_native_paper_profile_inputs, profile_module._CHECK),
++            PaperConfigurationUnavailable,
++        )
++    factory, kind, helper_name, active, error = case
++    assert type(factory) is FunctionType
++    original = vars(kind)[helper_name]
++    donor_calls: list[str] = []
++    armed: list[bool] = []
++
++    class Malformed:
++        def __getattribute__(self, name: str) -> object:
++            if name == "__class__":
++                donor_calls.append(name)
++                return FunctionType
++            return object.__getattribute__(self, name)
++
++    donated = Malformed()
++    target_lines = tuple(
++        instruction.positions.lineno
++        for instruction in dis.get_instructions(factory)
++        if instruction.opname == "LOAD_CONST"
++        and instruction.argval == "_segment_helper_shape"
++        and instruction.positions.lineno is not None
++    )
++    assert len(target_lines) == 1
++    code = factory.__code__
++
++    def line_seen(observed: CodeType, line: int) -> None:
++        if observed is code and line == target_lines[0] and not armed:
++            assert vars(kind)[helper_name] is original
++            armed.append(True)
++            type.__setattr__(kind, helper_name, donated)
++
++    tool = next(value for value in range(6) if sys.monitoring.get_tool(value) is None)
++    sys.monitoring.use_tool_id(tool, "original-completion-helper-kind")
++    sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, line_seen)
++    sys.monitoring.set_local_events(tool, code, sys.monitoring.events.LINE)
++    try:
++        with pytest.raises(error, match=r"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$"):
++            factory()
++    finally:
++        type.__setattr__(kind, helper_name, original)
++        sys.monitoring.set_local_events(tool, code, 0)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, None)
++        sys.monitoring.free_tool_id(tool)
++    assert armed == [True]
++    assert donor_calls == []
++    restored = factory()
++    _assert_original_completion_functions(restored, active)
++    assert vars(kind)[helper_name] is original
++    if boundary == "financial":
++        assert active == (
++            financial_module.load_native_flat_financial_source,
++            financial_module._CHECK_SOURCE,
++        )
++    else:
++        assert active == (profile_module.load_native_paper_profile_inputs, profile_module._CHECK)
++
++
+ __all__ = ["initial_inputs"]

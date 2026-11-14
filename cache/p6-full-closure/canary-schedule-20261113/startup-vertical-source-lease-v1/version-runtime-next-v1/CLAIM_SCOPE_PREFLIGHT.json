@@ -1,0 +1,621 @@
+{
+  "schema": "p6.version.productive-durable-admission.claim-scope-preflight.v1",
+  "utc": "2026-11-14T00:21:32.997006+00:00",
+  "status": "READ_ONLY_SCOPE_QUALIFIED_NO_SOURCE_LEASE",
+  "owner": "/root/p6_transport_continuation; Root retains claims/Git/HANDOFF/source release/gates/deployment",
+  "basis": {
+    "contract02_sha256": "06171a4011fd818f00c2b767ecb20b11ef75b140edb6f2da4956feb9004b95bb",
+    "contract03_sha256": "2730dc23ebde46cf8ea9b62233df65a6a913984c9bcda74c486f83d6bbdc6f88",
+    "accepted_targeted_contract04_sha256": "f1d84dd2c8ac10a2cfa235a6b395c021b5e6d6e894842c67c3458b1ec2dc363a",
+    "contract04_unchanged": true,
+    "no_contract_redecision": true
+  },
+  "base_identity": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-core-ipc",
+    "head": "0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120",
+    "tree": "d38274903e44b1be4c5f08519b595139ab7d41e0",
+    "tracked_count": 2539,
+    "identity_source_receipt": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-runtime-next-v1\\dependency-current193-fixture4-v1\\RESULT.json",
+    "identity_receipt_sha256": "7d930a660e78b0a9348c6c77e09394bc98167a597d9310d9b838df229212aeb4",
+    "identity_limit": "Existing pinned receipt plus actual named source hashes. No Git query/fetch/status/merge or claimed current Git cleanliness."
+  },
+  "source21_before": {
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+    "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+  },
+  "source21_after": {
+    "src/trader/sys/service/brain.py": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+    "src/trader/sys/service/brain_installation.py": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "src/trader/agent/brain/runtime.py": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/brain_account_operation.py": "f6a639aa097c7ae4c129121f66e27c887fdfae64cebf0e74d7d5f3f8b7178d7c",
+    "src/trader/sys/service/brain_current_status.py": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+    "src/trader/sys/service/brain_status_current.py": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+    "src/trader/sys/service/brain_account_context.py": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "deploy/router/brain_account_homes.py": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_domain/brain_wire.py": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+    "src/trader_safebox/attestd/accounts.py": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+    "src/trader_safebox/attestd/status_current_wire.py": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+    "src/trader_safebox/attestd/status_identity_match.py": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+    "src/trader_harness/supervisor/account_control.py": "67554c6a5d52d03a4051c5b6a59ef5ba289c7e758b028ae9e8d1ad557ff490ea",
+    "src/trader_harness/supervisor/control_worker.py": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+    "deploy/router/brain_root_policy.py": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+  },
+  "all21_exact_vs_contract03": true,
+  "effective_inputs": {
+    ".cache/brain-design/PLAN.md": {
+      "expected_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "canonical_sha256_before": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "canonical_sha256_after": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "expected_sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "canonical_sha256_before": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "base_worktree_sha256_before": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "canonical_sha256_after": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "base_worktree_sha256_after": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727"
+    },
+    "docs/spec/readme-answers.md": {
+      "expected_sha256": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "canonical_sha256_before": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "base_worktree_sha256_before": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "canonical_sha256_after": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "base_worktree_sha256_after": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": {
+      "expected_sha256": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "canonical_sha256_before": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "canonical_sha256_after": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+    },
+    ".cache/si-design/PLAN.md": {
+      "expected_sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+      "canonical_sha256_before": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+      "canonical_sha256_after": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+    }
+  },
+  "constructor_and_callers": {
+    "current_owner_actual_signature": "CurrentStatusOwner(runtime: BrainRuntime, files: SettingsFile, contexts: AccountContextPublisher, producer: CoreStatusCurrentProducer)",
+    "current_owner_definition": {
+      "path": "src/trader/sys/service/brain_current_status.py",
+      "line": 51
+    },
+    "sole_direct_call": [
+      {
+        "path": "src/trader/sys/service/brain.py",
+        "line": 595,
+        "expression": "CurrentStatusOwner(server.runtime, files, contexts, listener.producer)",
+        "file_sha256_before": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620"
+      }
+    ],
+    "helper_actual_signature": "_bind_current_status(server: BrainServer, files: SettingsFile, contexts: AccountContextPublisher, listener: BrainStatusListener) -> CurrentStatusOwner",
+    "helper_definition": {
+      "path": "src/trader/sys/service/brain.py",
+      "line": 589
+    },
+    "helper_callers": [
+      {
+        "path": "src/trader/sys/service/brain.py",
+        "line": 658,
+        "expression": "_bind_current_status(server, settings_file, contexts, status_listener)",
+        "file_sha256_before": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620"
+      },
+      {
+        "path": "tests/unit/service/test_brain_current_status.py",
+        "line": 243,
+        "expression": "brain._bind_current_status(server, files, contexts, listener)",
+        "file_sha256_before": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac"
+      }
+    ],
+    "mandatory_history_delta": "Add one required concrete original history argument to CurrentStatusOwner and _bind_current_status; compose same actual native installation owner/runtime/server/journal/Clock before owner binding/tasks. No optional default, readiness flag, callback DTO, detached replay authority, or new producer constructor parameter.",
+    "factory_order_constraint": {
+      "current_owner_constructed_line": 658,
+      "service_constructed_line": 659,
+      "native_installation_bind_line": 672,
+      "original_installation_owner_constructed_in": "BrainService._bind_installation, brain.py:397-403, _InstallationOwner(...) at400",
+      "required": "Resolve composition order only inside already-leased brain.py: obtain SAME native history from SAME original installation owner before constructing CurrentStatusOwner. Existing _bind_installation construction happens too late to simply append a constructor argument. Retain no tasks/sessions/queue before composition; preserve primary/cleanup and exact native owner custody. No extra source-path companion is proven by this order constraint."
+    },
+    "existing_test_fixture_companion": "tests/unit/service/test_brain_current_status.py::startup_data currently calls helper243 before InstallationData255. Compose genuine original native owner/history mechanics in fixture setup before required argument; ordinary-UID/InstallationData leaves remain DATA, not native production approval. Preserve all old business test oracles/payloads.",
+    "producer_actual_signature": "CoreStatusCurrentProducer(runtime: BrainRuntime, contexts: AccountContextPublisher)",
+    "producer_definition": {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "line": 116
+    },
+    "producer_calls_preserved": [
+      {
+        "path": "src/trader/sys/service/brain_status_listener.py",
+        "line": 58,
+        "expression": "CoreStatusCurrentProducer(runtime, publisher)",
+        "file_sha256_before": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+      },
+      {
+        "path": "tests/unit/brain/test_account_operation_current_rpc.py",
+        "line": 866,
+        "expression": "CoreStatusCurrentProducer(runtime, owner.contexts)",
+        "file_sha256_before": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75"
+      },
+      {
+        "path": "tests/unit/service/test_brain_status_current.py",
+        "line": 86,
+        "expression": "CoreStatusCurrentProducer(value.runtime, value.publisher)",
+        "file_sha256_before": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+      },
+      {
+        "path": "tests/unit/service/test_brain_status_current.py",
+        "line": 171,
+        "expression": "CoreStatusCurrentProducer(value.runtime, value.publisher)",
+        "file_sha256_before": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+      },
+      {
+        "path": "tests/unit/service/test_brain_status_current.py",
+        "line": 233,
+        "expression": "CoreStatusCurrentProducer(value.runtime, foreign)",
+        "file_sha256_before": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+      }
+    ],
+    "producer_constructor_change_needed": false,
+    "producer_caller_file_expansion_allowed": false,
+    "enumeration_scope": "Exact identifiers/import references searched across src/tests/deploy Python sources, then calls/signatures parsed with stdlib AST. This is repository source-call enumeration, not an all-heap/process census."
+  },
+  "original17_scope": [
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+      "allowed_delta": "02 fact codec + selected consumption closed model/kind/privateeventID/helpercontext relation + one reader8 for both. Reuse original strict helpers/ID function; preserve alloldpairs."
+    },
+    {
+      "path": "src/trader/sys/service/brain_installation_history.py",
+      "role": "product",
+      "exists_before": false,
+      "sha256_before": null,
+      "allowed_delta": "02 productive same-native-owner fact custody plus verified fact-chain/consumption replay lookup; no independent selector/retry or live authority from history."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "6613c60f0c963f28fa9a2c39cbf9f592bcf41251d03040d894a5d30cc0c03620",
+      "allowed_delta": "02 held commit/nativehistory/factory/close changes; wire SAME concrete history into existing CurrentStatusOwner before tasks, one notification only after original real restoration; Root-only serialized owner."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "1df8beaa5833eb670020b8ed5f08e97ce2f200ea08116acd56b617ebe13f6e33",
+      "allowed_delta": "02 installation-held commit; CurrentStatusIntent fixedpurpose allowlist adds VERIFIED_VERSION. Original admitted/outbox/firstsend/debt/business stays; existing owner.check_intent provides new durableproof. No new local port operation needed."
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "allowed_delta": "02 exact native registry/cleanup retirement postcondition only; old actual postecho notify wiring retained."
+    },
+    {
+      "path": "src/trader/sys/service/brain_current_status.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "ca05e0ad69903ce710d60516fb381e4823beb4520ae42f2eb8e51dffbb8ecd33",
+      "allowed_delta": "Same selector/reserver originalproducer binding, before-effect Journal append+replay event denial, definingappend capsule/current intent binding, original cleanup/firstprimary."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "afc082f3974e301fa9fcaa407fde890f42aa682c4fbfdfb077178d8a49cbe837",
+      "allowed_delta": "Captured VERSION seed from original native history+Session/HUMAN; purpose-specific prepare/bind/current/revalidate and completion checks; preserve genuine STARTUP path/method semantics."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "c7538f45d10d8593b3d25f61034e3ec5885c8f8d00786b588f46d05fa97cff55",
+      "allowed_delta": "Exact16 currentcontext/returnedintent purpose allowlist permits only STARTUP or VERIFIED_VERSION; same native publication/provenance/recovery/FS operations, no data adoption or extra fields."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_query.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "allowed_delta": "Same request/reply20/denied5 ABI, explicit fixedpurpose dispatch to actual original VERSION producer branch; all original Startup/V1 paths held."
+    },
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "allowed_delta": "Independent original16-field native STATUS binding admits selected fixed VERIFIED_VERSION purpose under same actual peer/context/source; no arbitrarypurpose and no new executor."
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "role": "product",
+      "exists_before": true,
+      "sha256_before": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "allowed_delta": "Independent original16-field grammar admits selected fixed VERIFIED_VERSION purpose, same AccountContext/helperversion2/argv and unchanged per-op _prepare idempotency. No newRootAPI/field."
+    },
+    {
+      "path": "tests/unit/domain/test_brain_records_installation.py",
+      "role": "new_meaningful_test",
+      "exists_before": false,
+      "sha256_before": null
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_history.py",
+      "role": "new_meaningful_test",
+      "exists_before": false,
+      "sha256_before": null
+    },
+    {
+      "path": "tests/unit/domain/test_brain_version_status_consumption.py",
+      "role": "new_meaningful_test",
+      "exists_before": false,
+      "sha256_before": null
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status_version.py",
+      "role": "new_meaningful_test",
+      "exists_before": false,
+      "sha256_before": null
+    },
+    {
+      "path": "tests/safebox/attestd/test_current_status_version.py",
+      "role": "new_meaningful_test",
+      "exists_before": false,
+      "sha256_before": null
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_current_status_version_root.py",
+      "role": "new_meaningful_test",
+      "exists_before": false,
+      "sha256_before": null
+    }
+  ],
+  "additional10_compatibility_companions": [
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "sha256_before": "3a59b5b05b641a26f09a07c5a064bfbe7dfaa3da373fd6a49d3b703f9916c3ac",
+      "role": "mandatory_concrete_history_fixture",
+      "actual_lines": [
+        243,
+        255
+      ],
+      "bounded_delta": "Only original startup_data setup and its _bind_current_status call: construct/bind the same actual NativeHistory/native installation-owner composition before mandatory CurrentStatusOwner history argument. Preserve all existing test assertions/payloads and healthy STARTUP behavior; no optional history None/flag/foreign callback or history restored as live permission."
+    },
+    {
+      "path": "tests/unit/brain/record_builders.py",
+      "sha256_before": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+      "role": "closed_sample_fixture",
+      "actual_lines": [
+        193,
+        204,
+        363,
+        372
+      ],
+      "bounded_delta": "Append one strict synthetic record of each of the two new kinds to original sample_records, after all existing22, using actual closed models. Preserve all original22 construction AST/order/payloads; especially original17 corpus. Existing generic roundtrip/strict controls require SAMPLES to cover all RecordKind. No importing new tests as fixture authority."
+    },
+    {
+      "path": "tests/unit/brain/test_records.py",
+      "sha256_before": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+      "role": "closed_enum_modern_suffix",
+      "actual_lines": [
+        105,
+        112,
+        122,
+        500,
+        503,
+        509
+      ],
+      "bounded_delta": "Append INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION only to two explicit modern-kind/version1 suffix tuples in test_dispatch_kind_is_appended_without_replacing_old_v1_corpus. Keep original17 corpus/LINES/GOLDEN_TIP/first18 enum prefix exact; generic kind tests gain two each from original enum without mirrored test bodies."
+    },
+    {
+      "path": "tests/unit/brain/test_record_v2.py",
+      "sha256_before": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa",
+      "role": "current_reader_pair_metadata",
+      "actual_lines": [
+        69,
+        117
+      ],
+      "bounded_delta": "Only current reader revision7->8 and pair count25->27 assertions. Preserve all prior version1/version2 semantics, unsupported-pair checks, payloads, independent golden3527, and unrelated assertions."
+    },
+    {
+      "path": "tests/unit/brain/test_canary_verdict_journal.py",
+      "sha256_before": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "role": "current_reader_pair_metadata",
+      "actual_lines": [
+        119,
+        120
+      ],
+      "bounded_delta": "Only current reader revision7->8 and pair count25->27 assertions. Preserve CanaryVerdict model/payload/golden7b40, original native journal controls, and exact literal frozen revision6 vocabulary negative test as historical DATA; no installed rollback claim."
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "sha256_before": "86e3a47375fc141a3f00968ac1954b815e15b494018123481e848f47dc6a8c38",
+      "role": "same_commit_integrity_metadata",
+      "actual_lines": [
+        1621
+      ],
+      "bounded_delta": "Update ONLY existing FILE(accounts.py) sha after code freeze and append ONE FILE row for new tests/safebox/attestd/test_current_status_version.py. Same source/test commit. Total321->322, physical FILE310->311, INVARIANT7/PIN4/lock4 unchanged; preserve all other rows/order/bytes except exact hash+one appended row."
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256_before": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+      "role": "literal_homes_pin_only",
+      "actual_lines": [
+        96
+      ],
+      "bounded_delta": "Update ONLY _PRODUCTION_HOME_SHA from original c0ede44b... to final reviewed brain_account_homes.py SHA caused by fixed purpose allowlist. Whole-source inverse must restore original policy; all argv/UID/roles/grants/spawn/Root ABI/policy functions fixed."
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "sha256_before": "70554f4363a7c09183cdc8488b6d21c57d9bc1a1df8ddf82aabbc4655c8de328",
+      "role": "literal_homes_and_policy_pins_only",
+      "actual_lines": [
+        52,
+        53
+      ],
+      "bounded_delta": "Update ONLY two original _PINS values for brain_account_homes.py and pin-only brain_root_policy.py, after final exact source hashes. All test bodies/payloads/assertions/other pins and original native cleanup logic fixed."
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "sha256_before": "fe9539c83b813089ad13ab9184b3d36d0bc4821766a318e0edfff7689d9f5d46",
+      "role": "literal_homes_and_policy_pins_only",
+      "actual_lines": [
+        47,
+        48
+      ],
+      "bounded_delta": "Update ONLY two original _PINS values for brain_account_homes.py and pin-only brain_root_policy.py; old cancel/accounting/cleanup oracles/payloads/other pins fixed."
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "sha256_before": "81a6e0e651f063659d19c9e9b5bcd4ccd1b901cd060a30247d9bf6862d8cd5df",
+      "role": "literal_homes_pin_only",
+      "actual_lines": [
+        172
+      ],
+      "bounded_delta": "Update ONLY brain_account_homes.py literal in test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels. closed25 refers to original image context module set, NOT record-pair25; do not rename or change25-module inventory/assertions."
+    }
+  ],
+  "finite_claim_summary": {
+    "base_paths": 17,
+    "compatibility_companion_paths": 10,
+    "total_exact_paths": 27,
+    "existing_paths": 20,
+    "new_paths": 7,
+    "paths": [
+      "src/trader_domain/brain_records.py",
+      "src/trader/sys/service/brain_installation_history.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/brain_current_status.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_status_query.py",
+      "src/trader_safebox/attestd/accounts.py",
+      "deploy/router/brain_account_homes.py",
+      "tests/unit/domain/test_brain_records_installation.py",
+      "tests/unit/service/test_brain_installation_history.py",
+      "tests/unit/domain/test_brain_version_status_consumption.py",
+      "tests/unit/service/test_brain_current_status_version.py",
+      "tests/safebox/attestd/test_current_status_version.py",
+      "tests/unit/deploy/test_brain_current_status_version_root.py",
+      "tests/unit/service/test_brain_current_status.py",
+      "tests/unit/brain/record_builders.py",
+      "tests/unit/brain/test_records.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/brain/test_canary_verdict_journal.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "deploy/router/brain_root_policy.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/deploy/test_image_context.py"
+    ],
+    "query_path_caveat_from04": "brain_status_query.py remains selected routing path; if actual reviewed implementation proves unchanged typed original getters satisfy fixed dual purpose without changing STARTUP meanings, keep it bytefixed rather than edit to fill count. No other path may silently enter this finite claim."
+  },
+  "reader_and_existing_fixture_obligations": {
+    "observed_current_reader": 7,
+    "observed_kind_count": 22,
+    "observed_pair_count": 25,
+    "selected_first_unreleased_target": {
+      "reader": 8,
+      "kinds": 24,
+      "pairs": 27
+    },
+    "target_condition": "Both new closed v1 kinds must be in SAME first unreleased reader8. If reader8 has already actually been shipped at implementation/release time, this source plan must be requalified for9; do not claim installed8 from proposal.",
+    "current_assertion_sites": [
+      {
+        "path": "tests/unit/brain/test_record_v2.py",
+        "function": "test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable",
+        "line": 69,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "path": "tests/unit/brain/test_record_v2.py",
+        "function": "test_v2_terminal_has_an_independent_literal_golden_and_exact_pair",
+        "line": 117,
+        "from": 25,
+        "to": 27
+      },
+      {
+        "path": "tests/unit/brain/test_canary_verdict_journal.py",
+        "function": "test_new_canary_kind_has_independent_literal_golden_and_exact_native_version",
+        "line": 119,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "path": "tests/unit/brain/test_canary_verdict_journal.py",
+        "function": "test_new_canary_kind_has_independent_literal_golden_and_exact_native_version",
+        "line": 120,
+        "from": 25,
+        "to": 27
+      }
+    ],
+    "sample_records_closed_contract": "record_builders.sample_records193-372 returns one model per original22 enum kinds; test_records105-109 requires exact sample/model coverage. Append exactly two strict new model samples while preserving all prior values and order.",
+    "existing_generic_controls_affected_without_body_edits": [
+      {
+        "selector": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself",
+        "enum_cases_before": 22,
+        "enum_cases_after": 24
+      },
+      {
+        "selector": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float",
+        "enum_cases_before": 22,
+        "enum_cases_after": 24
+      }
+    ],
+    "old_goldens_must_stay_exact": {
+      "original17_tip": "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5",
+      "terminal_v2": "3527fd4fd0f173f95087a59b5d911b04ce81952b23d1fdbe4eb9afe020037b6e",
+      "canary_v1": "7b40d90b01a9c05be5c182c1a381968c8f875bc8920d87f0d629235d4868b8ff"
+    },
+    "historical_revision6_negative": {
+      "path": "tests/unit/brain/test_canary_verdict_journal.py",
+      "function": "test_new_kind_is_unknown_to_the_exact_unchanged_codec_with_frozen_revision_six_vocabulary",
+      "line": 150,
+      "function_ast_sha256": "7917a962744aa236d1f1afc24e1a0307425768faf24630411e392de2d345b090",
+      "frozen_literal_kinds": 21,
+      "change_needed": false,
+      "limit": "Keep literal original revision6 vocabulary/decoder negative DATA control exact; never widen it or infer installed rollback acceptance."
+    },
+    "capability_fingerprint": {
+      "path": "src/trader_domain/brain_records.py",
+      "function": "record_capability_sha256",
+      "line": 1663,
+      "function_ast_sha256_before": "32b5bc3719f7d2250f900a5a4b6fc2671c0fff0cfe601919393bfb855e7a3065",
+      "inputs": "Exact reader_revision and sorted closed(kind.value,nativeversion) pairs through original canonical_sha256",
+      "effect": "Output fingerprint necessarily changes when reader7/25 becomes reader8/27; preserve original function AST/canonicalization. No hardcoded capability fingerprint or external compiled-capability consumer found in bounded src/tests/deploy/scripts symbol search. New tests should independently bind exact8/27 vocabulary, not copy a fresh function result as a literal oracle. Native installer/reader/rollback proof remains separate OPEN."
+    },
+    "dynamic_consumers_kept_bytefixed": [
+      "src/trader/agent/brain/journal.py",
+      "src/trader/agent/brain/providers_state.py",
+      "src/trader/agent/brain/canary_history.py"
+    ],
+    "existing_other_sample_callers_fixed": {
+      "tests/unit/service/test_brain_account_context.py": [
+        148,
+        262
+      ],
+      "tests/unit/brain/test_invocation_runtime.py": [
+        57,
+        117,
+        170,
+        185
+      ],
+      "reason": "They select existing fixed kinds from samples, not full enum/count/pair25. Existing sample AST/values held; no caller changes justified."
+    },
+    "other_existing_source_guards_fixed": [
+      "tests/unit/brain/test_admin_accounts.py:612-636 requires exact existing HUMAN mutation/source-reader sets; use original Book/provenance APIs instead of adding new direct HUMAN writer references or widening guard without source proof.",
+      "tests/unit/brain/test_ensemble_determinism.py:64+ checks L0 records remain deterministic/no IO/imports. No waiver/change justified by new closed models."
+    ],
+    "no_schema_waiver": true
+  },
+  "manifest_integrity_companion": {
+    "path": "src/trader_safebox/data/MANIFEST.toml",
+    "sha256_before": "86e3a47375fc141a3f00968ac1954b815e15b494018123481e848f47dc6a8c38",
+    "top_level_keys": [
+      "format",
+      "file",
+      "lock"
+    ],
+    "total_file_rows_before": 321,
+    "row_kinds_before": {
+      "FILE": 310,
+      "INVARIANT": 7,
+      "PIN": 4
+    },
+    "lock_rows_before": 4,
+    "accounts_exact_row_before": {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "kind": "FILE",
+      "sha256": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c"
+    },
+    "new_FILE_row_path": "tests/safebox/attestd/test_current_status_version.py",
+    "new_row_absent_before": true,
+    "expected_after": {
+      "total_file_rows": 322,
+      "FILE": 311,
+      "INVARIANT": 7,
+      "PIN": 4,
+      "lock": 4
+    },
+    "same_commit_requirement": "Freeze final accounts/test bytes then replace single accounts SHA and append single test FILE row in SAME ordinary source+test+manifest commit. Prove whole-byte inverse and deep TOML equality of other320 rows, all4 lock rows, all PIN/INVARIANT values/order/format. Final hashes cannot be fabricated before source exists. No other original17 path is a current manifest FILE row matched in the selected-source lookup."
+  },
+  "root_literal_hash_chain": {
+    "homes_before": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+    "policy_before": "cd7028366153fe6cdd46ed20c22fc09ba5f5d384797538e3c2396eb9538be6cf",
+    "policy_pin_site": "deploy/router/brain_root_policy.py:96 _PRODUCTION_HOME_SHA",
+    "existing_test_sites": [
+      {
+        "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "homes_line": 53,
+        "policy_line": 52
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "homes_line": 47,
+        "policy_line": 48
+      },
+      {
+        "path": "tests/unit/deploy/test_image_context.py",
+        "homes_line": 172
+      }
+    ],
+    "order": "After reviewed final Homes purpose-only grammar freeze, compute its real SHA; replace policy single SHA; compute final whole policy SHA; replace the five test literals. Whole-source inverses after literal reversal must restore all four old files. Original brain_spawn_helper.py and other pins/argv/UID/leases/context16/CheckV2 remain fixed. No signing/release/installed/native acceptance supplied by pin metadata."
+  },
+  "important_fixed_source_pins": {
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75",
+    "tests/unit/service/test_brain_status_current.py": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c",
+    "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+    "src/trader/agent/brain/canary_history.py": "9ed66f2261e88ccfc1156c72f9edaa6ad93bf67c22b30f5c8905fba4b850f266",
+    "src/trader/agent/brain/journal.py": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "tests/unit/service/test_brain_account_context.py": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9",
+    "tests/unit/brain/test_invocation_runtime.py": "457b2be4708e51a1a882b3d4bfd2ea1abca83f7e1ca8f6d5aa3ed3bf632b540f",
+    "tests/unit/brain/test_admin_accounts.py": "9867cbe6ffbdf4d445b9ca1c9757b05e0279878c3f7a5347895f67a419eb2462",
+    "tests/unit/brain/test_ensemble_determinism.py": "2a7aae079fcbd1410b3eea3317023bc882f9b3c0aa16a5cd1be83e78fa4d4662"
+  },
+  "source_proof": {
+    "all21_source_inputs_unchanged_before_after": true,
+    "all10_compatibility_sources_unchanged_before_after": true,
+    "all_named_fixed_inputs_unchanged_before_after": true,
+    "new_history_and6_test_paths_absent_before": true,
+    "only_requested_evidence_file_written": true,
+    "product_imports": false,
+    "pytest_or_collection": false,
+    "static_tools_or_native_or_Docker": false,
+    "Git_or_HF_or_memory_or_router": false
+  },
+  "method_and_bounds": {
+    "reads": "Explicit named source files, accepted02/03/04 and pinned existing0ab bridge; ripgrep symbol/literal-hash searches plus stdlib AST/TOML/bytes only. No old completed gate/source review rerun. No code or new branch/claim created.",
+    "search_correction": "An early generic25 regex included irrelevant public fixture rows and exceeded output budget; replaced with exact reader/pair symbols and exact actual source SHA literals. No source mutation or imported execution; no need for broad fixture scope.",
+    "remaining_before_execution": "Root must track finite claim/source owners on isolated0ab branch and release before edits; current source remains HOLD. Native reader/installer/rollback cohort and source-time purpose/runtime/gates remain OPEN."
+  },
+  "authority_limit": "This is compatibility-source scope preparation, not source implementation, independent implementation approval, runtime/gate/fullPhase6 acceptance, installed reader8 qualification, real-signin authorization or deployment release. Accepted04 event key/purpose bounds are reused unchanged. No new feature/API/grant or routine approval question."
+}

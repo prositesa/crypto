@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -242,6 +242,8 @@
+ 
+ _FUNDING = dict(_OWNER_METHODS)
+ _GUARD_PROFILE = dict(_LOCAL_FUNCTIONS)["_BUILD_GUARD_PROFILE_NATIVE"]
++if not isinstance(_GUARD_PROFILE, FunctionType):
++    raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+ _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+ 
+ 

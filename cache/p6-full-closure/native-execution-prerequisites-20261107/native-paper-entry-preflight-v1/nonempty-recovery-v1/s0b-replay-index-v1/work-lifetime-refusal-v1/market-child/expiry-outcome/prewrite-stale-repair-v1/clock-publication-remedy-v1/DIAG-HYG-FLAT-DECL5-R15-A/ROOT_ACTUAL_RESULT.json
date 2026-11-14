@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-14T00:12:41.442959+00:00",
+  "source_head": "bb201aedb2722921c89fa2ae0bf2198f3717fe28",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-HYG-FLAT-DECL5-R15-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "passed": 5
+  },
+  "seconds": 21.1,
+  "pins": {
+    "receipt.json": {
+      "sha256": "565ac9f4a18def3d27c4f6bc94ebd338945d1065769537aaf8120ef39a8489aa",
+      "bytes": 1349
+    },
+    "summary.json": {
+      "sha256": "98ad4381016f36a43d554906dd2b04c174e4bcafab54ae5e5fb44c1721cd2d32",
+      "bytes": 754
+    },
+    "pytest-A.log": {
+      "sha256": "46d07ea2d492fec96b244c84f5230e81795210b9f2e933d9a7b24105d95d81e8",
+      "bytes": 1284
+    }
+  },
+  "source2589meta2588RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-HYG-FLAT-DECL5-R15-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

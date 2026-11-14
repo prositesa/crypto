@@ -1,0 +1,107 @@
+[
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 94,
+      "row": 2080
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "(owner, tuple(vars(owner).items()), owner.__mro__) for owner in classes",
+          "end_location": {
+            "column": 94,
+            "row": 2080
+          },
+          "location": {
+            "column": 21,
+            "row": 2080
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 21,
+      "row": 2080
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 2080,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 10,
+      "row": 2101
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\n            (\n                fn,\n                fn.__code__,\n                fn.__globals__,\n                fn.__closure__,\n                tuple((cell.cell_contents for cell in fn.__closure__ or ())),\n                fn.__defaults__,\n                fn.__kwdefaults__,\n            )\n            for fn in (\n                *helpers,\n                *(\n                    fn\n                    for owner in classes\n                    for fn in vars(owner).values()\n                    if type(fn) is FunctionType\n                ),\n            )\n        ",
+          "end_location": {
+            "column": 10,
+            "row": 2101
+          },
+          "location": {
+            "column": 9,
+            "row": 2082
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 9,
+      "row": 2082
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 2082,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 18,
+      "row": 2135
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\n                    name\n                    for name in fixed.get(\"__slots__\", ())\n                    if name not in (\"__dict__\", \"__weakref__\")\n                ",
+          "end_location": {
+            "column": 18,
+            "row": 2135
+          },
+          "location": {
+            "column": 17,
+            "row": 2131
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 17,
+      "row": 2131
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 2131,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  }
+]

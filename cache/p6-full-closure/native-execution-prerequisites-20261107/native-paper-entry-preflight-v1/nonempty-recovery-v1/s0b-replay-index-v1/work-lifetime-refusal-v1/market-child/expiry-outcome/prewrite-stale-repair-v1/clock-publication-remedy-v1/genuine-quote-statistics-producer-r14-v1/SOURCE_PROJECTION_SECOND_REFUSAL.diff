@@ -1,0 +1,10 @@
+--- original
++++ projected
+@@ -94,6 +94,7 @@
+     from trader.store.connection import WriterConnection
+     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+     from trader_domain.risk_ports import GateAnswer
++    from trader_domain.venues import InstrumentKey
+ initial_inputs = system_cases.initial_inputs
+ __all__ = ['initial_inputs']
+ _Debts = tuple['PaperPrimaryEffectDebt', ...]

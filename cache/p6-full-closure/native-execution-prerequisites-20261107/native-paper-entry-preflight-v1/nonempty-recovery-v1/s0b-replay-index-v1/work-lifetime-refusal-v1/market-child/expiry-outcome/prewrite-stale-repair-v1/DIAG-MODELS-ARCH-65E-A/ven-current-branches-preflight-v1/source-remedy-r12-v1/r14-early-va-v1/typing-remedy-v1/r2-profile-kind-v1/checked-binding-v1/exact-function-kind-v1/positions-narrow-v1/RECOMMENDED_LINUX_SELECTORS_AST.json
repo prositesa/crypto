@@ -1,0 +1,1200 @@
+{
+  "status": "AST_ONLY_SELECTORS_NOT_PYTEST_COLLECTION_OR_EXECUTION",
+  "source_freeze_sha256": "96775d60fd3b707356f4dc930af60cf14592008d76aa2d1ba231390d15439d86",
+  "whole_owned7_test_files": [
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/domain/test_usdm_funding_history.py",
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/recon/test_account_reader.py",
+    "tests/unit/service/test_binance_capabilities.py",
+    "tests/unit/service/test_paper_profiles.py"
+  ],
+  "rationale": "all seven own test files change or import changed original venue/Source guards; original scanner gains11 exact rows while original20 and algorithms retained",
+  "whole7_inventory": [
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "sha256": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+      "test_definitions": 37,
+      "AST_resolved_cases": 100,
+      "unresolved_case_functions": 5,
+      "functions": [
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_a_violating_snippet_is_flagged_by_its_rule",
+          "parametrize": [
+            {
+              "literal_names": [
+                "label",
+                "source",
+                "rule"
+              ],
+              "values_ast": "[case[1:] for case in VIOLATING]",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_a_clean_snippet_is_not_flagged",
+          "parametrize": [
+            {
+              "literal_names": [
+                "label",
+                "source"
+              ],
+              "values_ast": "[c[1:] for c in CLEAN]",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_venue_text_rule_fires_on_code_and_not_on_prose",
+          "parametrize": [
+            {
+              "literal_names": [
+                "source",
+                "named"
+              ],
+              "values_ast": "[(\"HOST = 'fapi.example.org'\\n\", True), (\"PATH = '/dapi/v1/order'\\n\", True), (\"MODULE = 'trader.adapters.binance'\\n\", True), ('fapi_host = 1\\n', True), ('def f():\\n    return 1  # read from dapi\\n', True), ('from x import binance_rows\\n', True), ('\"\"\"Docstrings are prose: fapi, dapi and binance.\"\"\"\\n', False), (\"VENUE = 'BINANCE'\\nNAME = 'Binance'\\nBINANCE_SEGMENTS = ()\\n\", False), (\"__all__ = ['require_binance_segment']\\nrequire_binance_segment(x)\\n\", False), ('X = 1\\n\"\"\"An attribute docstring that names fapi.\"\"\"\\n', False), (\"HOST = 'futures.kraken.com'\\n\", True), (\"HOST = 'FUTURES.KRAKEN.COM'\\n\", True), (\"PATH = '/derivatives/api/v3/tickers/kraken'\\n\", True), (\"SYMBOL = 'PF_XBTUSD'\\n\", True), (\"CURRENCY = 'xbt'\\n\", True), ('def kraken_rows():\\n    return 1\\n', True), ('xbt_price = 1\\n', True), ('def f():\\n    return 1  # the kraken row\\n', True), ('def kraken_ml_long():\\n    return 1\\n', True), ('\"\"\"Docstrings are prose: kraken, XBT and futures.kraken.com.\"\"\"\\n', False), (\"VENUE = 'KRAKEN'\\nNAME = 'Kraken'\\nKRAKEN_PF = 1\\n\", False), ('X = 1\\n\"\"\"An attribute docstring that names PF_XBTUSD on kraken.\"\"\"\\n', False)]",
+              "AST_rows": 22
+            }
+          ],
+          "AST_cases": 22
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_allowed_kraken_kernel_names_are_identifiers_of_one_file_only",
+          "parametrize": [
+            {
+              "literal_names": [
+                "source",
+                "named"
+              ],
+              "values_ast": "[('def kraken_ml_long():\\n    return _kraken_stop()\\n', False), ('def kraken_rows():\\n    return 1\\n', True), (\"HOST = 'futures.kraken.com'\\n\", True), ('x = 1  # the kraken_ml_long row\\n', True), (\"NAME = 'kraken_hourly_rate'\\n\", True)]",
+              "AST_rows": 5
+            }
+          ],
+          "AST_cases": 5
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_scans_look_at_real_files",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_only_the_validated_margin_model_discriminator_is_clean",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_a_copied_typed_margin_model_branch_is_still_unlisted",
+          "parametrize": [
+            {
+              "literal_names": [
+                "label",
+                "source"
+              ],
+              "values_ast": "[('src/trader_domain/other.py', _MODELED_CASH_SOURCE), (_RISK_VERIFY, _MODELED_CASH_SOURCE.replace('def approval_pool_requirement_usd', 'def other'))]",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_typed_model_registration_does_not_cover_broken_lineage",
+          "parametrize": [
+            {
+              "literal_names": [
+                "old",
+                "new"
+              ],
+              "values_ast": "[('spec.margin_model.value', 'spec.venue.value'), ('spec.margin_model.value', 'raw_input'), (_MODELED_CASH_GUARD, ''), (\"raise TypeError('exact margin model required')\", 'pass'), ('type(spec.margin_model)', 'type(other.margin_model)'), (_MODELED_CASH_BINDING, ''), (_MODELED_CASH_BINDING, _MODELED_CASH_BINDING + '    model = raw_input\\n'), (_MODELED_CASH_BINDING, '    spec = other\\n' + _MODELED_CASH_BINDING), (_MODELED_CASH_BINDING, '    spec.margin_model = other\\n' + _MODELED_CASH_BINDING), (\"{'BYBIT_LINEAR', 'OKX_SWAP'}\", \"{'BYBIT_LINEAR', 'KRAKEN_PF'}\"), (\"{'BYBIT_LINEAR', 'OKX_SWAP'}\", \"{'BYBIT_LINEAR', 'OKX_SWAP', 'USD_M'}\"), ('if model in', 'if other in')]",
+              "AST_rows": 12
+            }
+          ],
+          "AST_cases": 12
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_typed_model_lineage_must_precede_the_branch",
+          "parametrize": [
+            {
+              "literal_names": "late",
+              "values_ast": "['guard', 'binding']",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_a_real_segment_branch_in_the_typed_model_function_is_not_exempt",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_duplicate_typed_model_discriminators_are_not_exempt",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_a_real_segment_comparison_on_the_registered_line_is_not_exempt",
+          "parametrize": [
+            {
+              "literal_names": "operand",
+              "values_ast": "['spec.venue', 'model']",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_typed_model_identity_cannot_be_shadowed",
+          "parametrize": [
+            {
+              "literal_names": [
+                "old",
+                "new"
+              ],
+              "values_ast": "[('    if type(spec.margin_model)', '    MarginModel = ContractVenue\\n    if type(spec.margin_model)'), ('(spec):', '(spec, MarginModel):'), ('def approval_pool_requirement_usd', 'MarginModel = ContractVenue\\n\\ndef approval_pool_requirement_usd'), ('from trader_domain.venues import MarginModel', 'from elsewhere import MarginModel'), ('from trader_domain.venues import MarginModel\\n', ''), ('from trader_domain.venues import MarginModel', 'from trader_domain.venues import MarginModel as Other'), ('    if type(spec.margin_model)', '    type = fake_type\\n    if type(spec.margin_model)'), ('(spec):', '(spec, type):')]",
+              "AST_rows": 8
+            }
+          ],
+          "AST_cases": 8
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_e1_write_registration_preserves_all_fifteen_original_guarded_sites",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_e1_write_branch_registration_still_requires_the_native_guard",
+          "parametrize": [
+            {
+              "literal_names": [
+                "label",
+                "source",
+                "detail"
+              ],
+              "values_ast": "[(_OUTCOMES, _WRITE_BRANCH_SOURCE.replace('    require_binance_segment(segment)\\n', ''), 'unguarded branch in _write_rejection'), (_OUTCOMES, _WRITE_BRANCH_SOURCE.replace('require_binance_segment(segment)', 'require_binance_segment(other)'), 'unguarded branch in _write_rejection'), (_OUTCOMES, _WRITE_BRANCH_SOURCE.replace('    require_binance_segment(segment)\\n', '') + '    require_binance_segment(segment)\\n', 'unguarded branch in _write_rejection'), ('src/trader_domain/copied_outcomes.py', _WRITE_BRANCH_SOURCE, 'unlisted branch in _write_rejection'), (_OUTCOMES, _WRITE_BRANCH_SOURCE.replace('def _write_rejection', 'def copied_write_rejection'), 'unlisted branch in copied_write_rejection')]",
+              "AST_rows": 5
+            }
+          ],
+          "AST_cases": 5
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_e1_mapping_registration_is_exact_to_its_file_name_and_binance_keys",
+          "parametrize": [
+            {
+              "literal_names": "name",
+              "values_ast": "['WRITE_REJECTED_EXTRA', 'WRITE_INDETERMINATE_EXTRA', '_WRITE_CLOCK', '_WRITE_CONFLICT', '_WRITE_REJECTION_RULES']",
+              "AST_rows": 5
+            }
+          ],
+          "AST_cases": 5
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_private_write_rejection_refuses_foreign_segments_before_any_lookup",
+          "parametrize": [
+            {
+              "literal_names": "segment",
+              "values_ast": "[ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]",
+              "AST_rows": 3
+            }
+          ],
+          "AST_cases": 3
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_risk_inputs_branch_on_no_segment",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_only_the_vocabulary_iterates_the_segments",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments",
+          "parametrize": [
+            {
+              "literal_names": [
+                "label",
+                "name"
+              ],
+              "values_ast": "sorted(BINANCE_SCOPED_MAPPINGS)",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_private_tables_of_the_vocabulary_are_total",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_tables_are_read_only",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_the_l0_vocabulary_lives_where_the_plan_puts_it",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_e2_query_row_still_requires_its_native_guard",
+          "parametrize": [
+            {
+              "literal_names": "fault",
+              "values_ast": "['missing', 'wrong', 'late', 'file', 'name']",
+              "AST_rows": 5
+            }
+          ],
+          "AST_cases": 5
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_e8_exact_binance_branch_registrations_require_the_early_native_guard",
+          "parametrize": [
+            {
+              "literal_names": "function",
+              "values_ast": "['_number', '_amend_params', '_gate_shape']",
+              "AST_rows": 3
+            },
+            {
+              "literal_names": "mutation",
+              "values_ast": "['missing', 'wrong-operand', 'late']",
+              "AST_rows": 3
+            }
+          ],
+          "AST_cases": 9
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_native_paper_guard_model_is_clean_only_at_its_actual_site",
+          "parametrize": [
+            {
+              "literal_names": "site",
+              "values_ast": "sorted(NATIVE_PAPER_GUARDED_BRANCHES)",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        },
+        {
+          "selector": "tests/architecture/test_venue_static.py::test_native_paper_guard_model_refuses_missing_foreign_or_non_dominating_calls",
+          "parametrize": [
+            {
+              "literal_names": "fault",
+              "values_ast": "['missing', 'late', 'wrong_operand', 'copied_function', 'foreign_file', 'second_operand']",
+              "AST_rows": 6
+            },
+            {
+              "literal_names": "site",
+              "values_ast": "sorted(NATIVE_PAPER_GUARDED_BRANCHES)",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/domain/test_usdm_funding_history.py",
+      "sha256": "66e59b2a8379d8c033629d2f9cba8c3a7392ac683d82b399049e9d320fdf53a3",
+      "test_definitions": 7,
+      "AST_resolved_cases": 25,
+      "unresolved_case_functions": 0,
+      "functions": [
+        {
+          "selector": "tests/unit/domain/test_usdm_funding_history.py::test_page_preserves_duplicate_order_signed_zero_and_opaque_type",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_usdm_funding_history.py::test_request_refuses_foreign_segment_bad_window_and_non_native_scalars",
+          "parametrize": [
+            {
+              "literal_names": "change",
+              "values_ast": "[{'venue': ContractVenue.COIN_M}, {'symbol': 'btcusdt'}, {'symbol': 'BTC USDT'}, {'limit': True}, {'limit': 0}, {'limit': 1001}, {'start_ms': -1}, {'start_ms': 2, 'end_ms': 1}, {'end_ms': True}]",
+              "AST_rows": 9
+            }
+          ],
+          "AST_cases": 9
+        },
+        {
+          "selector": "tests/unit/domain/test_usdm_funding_history.py::test_known_row_fields_never_coerce_unknown_values",
+          "parametrize": [
+            {
+              "literal_names": "change",
+              "values_ast": "[{'funding_rate': 0.1}, {'funding_rate': Decimal('NaN')}, {'funding_time_ms': True}, {'mark_price': Decimal(-1)}, {'rate_type': 7}]",
+              "AST_rows": 5
+            }
+          ],
+          "AST_cases": 5
+        },
+        {
+          "selector": "tests/unit/domain/test_usdm_funding_history.py::test_inclusive_window_and_complete_page_refuse_instrument_or_count_mismatch",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_usdm_funding_history.py::test_usdm_history_guard_refuses_every_other_segment_with_original_error",
+          "parametrize": [
+            {
+              "literal_names": "segment",
+              "values_ast": "[ContractVenue.COIN_M, ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        },
+        {
+          "selector": "tests/unit/domain/test_usdm_funding_history.py::test_usdm_history_authenticates_defining_supplier_before_getter_or_guard",
+          "parametrize": [
+            {
+              "literal_names": "fault",
+              "values_ast": "['getter_alias', 'getter_code', 'guard_alias', 'guard_code']",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        },
+        {
+          "selector": "tests/unit/domain/test_usdm_funding_history.py::test_usdm_history_retains_original_type_error_before_symbol_interpretation",
+          "parametrize": [],
+          "AST_cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/domain/test_venues.py",
+      "sha256": "5ff75cbcd46cf31f9be4cb0ed0b14cc7ffca4a1bc45fcd6c4bddb8b58681e9fb",
+      "test_definitions": 43,
+      "AST_resolved_cases": 122,
+      "unresolved_case_functions": 3,
+      "functions": [
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_members_are_the_plans_in_the_plans_order",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+          "parametrize": [
+            {
+              "literal_names": [
+                "segment",
+                "venue"
+              ],
+              "values_ast": "sorted(VENUE_OF.items())",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segments_of_is_the_inverse_of_venue_of_in_member_order",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_binance_segments_are_usd_m_then_coin_m",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_value_that_is_not_a_segment_is_a_type_error",
+          "parametrize": [
+            {
+              "literal_names": "value",
+              "values_ast": "['USD_M', None, 1, VenueId.BINANCE, MarginModel.BINANCE_USDM]",
+              "AST_rows": 5
+            }
+          ],
+          "AST_cases": 5
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_guard_returns_a_binance_segment_itself",
+          "parametrize": [
+            {
+              "literal_names": "segment",
+              "values_ast": "[USD_M, COIN_M]",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_guard_refuses_the_segment_of_another_venue_and_names_it",
+          "parametrize": [
+            {
+              "literal_names": [
+                "segment",
+                "venue"
+              ],
+              "values_ast": "[(BYBIT_LINEAR, 'BYBIT'), (OKX_SWAP, 'OKX'), (KRAKEN_PF, 'KRAKEN')]",
+              "AST_rows": 3
+            }
+          ],
+          "AST_cases": 3
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+          "parametrize": [
+            {
+              "literal_names": [
+                "segment",
+                "unit"
+              ],
+              "values_ast": "sorted(UNIT_OF.items())",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_margin_model_of_each_segment",
+          "parametrize": [
+            {
+              "literal_names": [
+                "segment",
+                "model"
+              ],
+              "values_ast": "sorted(MODEL_OF.items())",
+              "AST_rows": null
+            }
+          ],
+          "AST_cases": null
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_text_form_of_an_instrument_key_and_its_parse",
+          "parametrize": [
+            {
+              "literal_names": [
+                "segment",
+                "symbol",
+                "text"
+              ],
+              "values_ast": "[(USD_M, 'BTCUSDT', 'USD_M:BTCUSDT'), (COIN_M, 'BTCUSD_PERP', 'COIN_M:BTCUSD_PERP'), (BYBIT_LINEAR, 'BTCUSDT', 'BYBIT_LINEAR:BTCUSDT'), (BYBIT_LINEAR, 'SHIB1000USDT', 'BYBIT_LINEAR:SHIB1000USDT'), (OKX_SWAP, 'BTC-USDT-SWAP', 'OKX_SWAP:BTC-USDT-SWAP'), (KRAKEN_PF, 'PF_XBTUSD', 'KRAKEN_PF:PF_XBTUSD'), (USD_M, '币安人生USDT', 'USD_M:币安人生USDT'), (USD_M, '哈基米USDT', 'USD_M:哈基米USDT')]",
+              "AST_rows": 8
+            }
+          ],
+          "AST_cases": 8
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_one_symbol_on_two_segments_gives_two_keys",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_an_instrument_key_is_frozen",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_an_instrument_key_refuses_a_symbol_that_is_not_one",
+          "parametrize": [
+            {
+              "literal_names": "symbol",
+              "values_ast": "['', 'btcusdt', 'BTC USDT', 'BTCUSDT\\n', 'A' * 65, 5, None]",
+              "AST_rows": 7
+            }
+          ],
+          "AST_cases": 7
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_an_instrument_key_refuses_a_segment_that_is_not_one",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_parse_refuses_a_text_that_is_not_a_key",
+          "parametrize": [
+            {
+              "literal_names": "text",
+              "values_ast": "['USD_MBTCUSDT', 'SPOT:BTCUSDT', ':BTCUSDT', 'USD_M:', 'usd_m:BTCUSDT', 'USD_M :BTC']",
+              "AST_rows": 6
+            }
+          ],
+          "AST_cases": 6
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_parse_refuses_what_is_not_text",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_text_form_round_trips_for_every_segment_and_symbol",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_coin_key_accepts_upper_case_ascii_digits_and_cjk_ideographs",
+          "parametrize": [
+            {
+              "literal_names": "text",
+              "values_ast": "['BTC', 'ETH', '1000PEPE', 'SHIB', 'OKB', '币安人生', '哈基米', 'A', 'Z' * 20, '㐀䶿一鿿']",
+              "AST_rows": 10
+            }
+          ],
+          "AST_cases": 10
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_coin_key_refuses_anything_else",
+          "parametrize": [
+            {
+              "literal_names": "text",
+              "values_ast": "['', 'btc', 'Btc', 'BTC-USDT', 'BTC_USDT', 'BTC USDT', 'BTC\\n', 'Z' * 21, 'ÄBC', 'ＢＴＣ', 'БТЦ', 'BTC.', 'ㄅ', '龰\\u3000']",
+              "AST_rows": 14
+            }
+          ],
+          "AST_cases": 14
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_coin_key_is_text",
+          "parametrize": [
+            {
+              "literal_names": "value",
+              "values_ast": "[None, 1, b'BTC', Decimal(1)]",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_coin_key_field_validates_in_a_model",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_descriptor_that_disagrees_with_the_tables_is_refused",
+          "parametrize": [
+            {
+              "literal_names": "changes",
+              "values_ast": "[{'segments': (USD_M,)}, {'segments': (COIN_M, USD_M)}, {'segments': (USD_M, COIN_M, OKX_SWAP)}, {'segments': (USD_M, COIN_M, KRAKEN_PF)}, {'display_name': ''}, {'display_name': 'Bin\\nance'}, {'credential_kinds': ()}, {'credential_kinds': (CredentialKind.HMAC, CredentialKind.HMAC)}, {'credential_kinds': ('HMAC',)}]",
+              "AST_rows": 9
+            }
+          ],
+          "AST_cases": 9
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_descriptor_names_a_venue",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_every_exported_name_exists_and_the_segment_words_are_the_same_objects",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_module_is_pure_l0",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_main_account_rule_is_written_on_its_margin_model",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_row_is_a_venue_row_with_its_line_since_kr1",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_liquidation_estimate_checks_its_arguments",
+          "parametrize": [
+            {
+              "literal_names": [
+                "changes",
+                "message"
+              ],
+              "values_ast": "[({'contract_size': Decimal(1)}, 'has no contract size'), ({'contract_value': Decimal(1)}, 'has no contract value'), ({'side': PositionDirection.FLAT}, 'LONG or SHORT'), ({'quantity': Decimal(0)}, 'quantity'), ({'tick': Decimal(0)}, 'tick'), ({'venue_terms': None}, 'needs its VenueMarginTerms')]",
+              "AST_rows": 6
+            }
+          ],
+          "AST_cases": 6
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_cost_to_open_is_refused_and_its_funding_needs_its_caps",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_other_rows_of_the_margin_arithmetic_are_unchanged",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_admits_crypto_perpetuals_only",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_only_the_kraken_segment_has_the_step_minimum_and_the_usd_pool",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_a_kraken_spec_carries_no_size_field_and_no_minimum_notional",
+          "parametrize": [
+            {
+              "literal_names": [
+                "changes",
+                "message"
+              ],
+              "values_ast": "[({'min_notional': Decimal(5)}, 'a Kraken perpetual contract has no minimum notional'), ({'contract_size': Decimal(1)}, 'a Kraken perpetual contract has no contract size'), ({'contract_value': Decimal(1)}, 'a Kraken perpetual contract has no contract value'), ({'quantity_unit': QuantityUnit.CONTRACT_LINEAR}, 'the quantity unit'), ({'min_qty': Decimal('0.0002')}, 'minimum quantity is its step'), ({'min_qty': Decimal(0)}, 'minimum quantity is its step'), ({'market_min_qty': Decimal('0.001')}, 'minimum quantity is its step')]",
+              "AST_rows": 7
+            }
+          ],
+          "AST_cases": 7
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_original_segment_completion_retains_the_public_total_vocabulary",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segment_completion_refuses_changed_originals_before_the_donor",
+          "parametrize": [
+            {
+              "literal_names": "name",
+              "values_ast": "['_segment', 'venue_of', 'require_binance_segment', 'margin_model_of']",
+              "AST_rows": 4
+            },
+            {
+              "literal_names": "fault",
+              "values_ast": "['alias', 'code']",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 8
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segment_completion_refuses_equal_replacement_tables_and_restores",
+          "parametrize": [
+            {
+              "literal_names": "name",
+              "values_ast": "['_VENUE_OF_SEGMENT', '_MARGIN_MODELS', 'BINANCE_SEGMENTS']",
+              "AST_rows": 3
+            }
+          ],
+          "AST_cases": 3
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segment_completion_refuses_consumed_namespace_alias_before_call",
+          "parametrize": [
+            {
+              "literal_names": "name",
+              "values_ast": "['isinstance', 'TypeError', 'ValueError']",
+              "AST_rows": 3
+            }
+          ],
+          "AST_cases": 3
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segment_completion_refuses_enum_hash_donor_before_table_lookup",
+          "parametrize": [
+            {
+              "literal_names": "kind",
+              "values_ast": "[ContractVenue, VenueId, MarginModel]",
+              "AST_rows": 3
+            }
+          ],
+          "AST_cases": 3
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segment_completion_refuses_value_property_code_and_member_storage_donation",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segment_completion_refuses_direct_enum_member_alias_donation",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/domain/test_venues.py::test_segment_completion_checks_actual_enum_descriptor_links_before_foreign_error",
+          "parametrize": [],
+          "AST_cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/paper/test_native_flat_pool.py",
+      "sha256": "f52116159139d06e85d3aa9e949d33a2251529a92677ea74d37bb752b31fa6c4",
+      "test_definitions": 5,
+      "AST_resolved_cases": 9,
+      "unresolved_case_functions": 0,
+      "functions": [
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_two_native_flat_symbols_share_one_seed_and_no_selected_or_posted_capital",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_legacy_state_wire_omits_native_fields_and_native_genesis_cannot_use_it",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_native_policy_rejects_mixed_legacy_funding_and_flat_reference_modes",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_original_cash_kernel_refuses_unfunded_new_margin_or_pending_fee_buffer",
+          "parametrize": [
+            {
+              "literal_names": "filled",
+              "values_ast": "[False, True]",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/unit/paper/test_native_flat_pool.py::test_native_flat_model_guard_does_not_adopt_a_foreign_profile_key",
+          "parametrize": [
+            {
+              "literal_names": "segment",
+              "values_ast": "[ContractVenue.COIN_M, ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/recon/test_account_reader.py",
+      "sha256": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+      "test_definitions": 8,
+      "AST_resolved_cases": 17,
+      "unresolved_case_functions": 1,
+      "functions": [
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_the_reconciled_account_is_served_and_goes_stale_after_its_age",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_no_facts_or_no_read_is_no_account",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config",
+          "parametrize": [
+            {
+              "literal_names": "fault",
+              "values_ast": "['missing', 'incomplete', 'duplicate', 'other-key', 'unknown-margin', 'missing-leverage', 'known-leverage', 'supplement']",
+              "AST_rows": 8
+            }
+          ],
+          "AST_cases": 8
+        },
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models",
+          "parametrize": [
+            {
+              "literal_names": "segment",
+              "values_ast": "[ContractVenue.COIN_M, ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        },
+        {
+          "selector": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown",
+          "parametrize": [
+            {
+              "literal_names": "segment",
+              "values_ast": "list(ContractVenue)",
+              "AST_rows": null
+            },
+            {
+              "literal_names": "unknown",
+              "values_ast": "[False, True]",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": null
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_binance_capabilities.py",
+      "sha256": "7a294ac1346369e4abccee67f4c8ebc5f0980757b379663f50bf5fc1f93d1607",
+      "test_definitions": 7,
+      "AST_resolved_cases": 16,
+      "unresolved_case_functions": 0,
+      "functions": [
+        {
+          "selector": "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+          "parametrize": [
+            {
+              "literal_names": "changed",
+              "values_ast": "['expired', 'stale-listing', 'future-listing', 'foreign-key']",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        },
+        {
+          "selector": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data",
+          "parametrize": [
+            {
+              "literal_names": "replacement",
+              "values_ast": "['approval-copy', 'result-after-await', 'risk-owner', 'risk-method']",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        },
+        {
+          "selector": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_changed_supplier_without_registry_or_financial_effect",
+          "parametrize": [
+            {
+              "literal_names": "fault",
+              "values_ast": "['getter_alias', 'getter_code', 'guard_alias', 'guard_code']",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_paper_profiles.py",
+      "sha256": "31f4f54e38aadecf5e9958fe2784ee661aa3d00477ac4d377bc53eefdcaa2d21",
+      "test_definitions": 17,
+      "AST_resolved_cases": 47,
+      "unresolved_case_functions": 0,
+      "functions": [
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_actual_mixed_core_configuration_uses_original_value_codecs_without_float_hashing",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_original_core_load_selects_owned_profile_for_original_venue_core",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_loan_refuses_real_changed_or_unavailable_core",
+          "parametrize": [
+            {
+              "literal_names": "boundary",
+              "values_ast": "['changed', 'closed', 'expired', 'writer_busy']",
+              "AST_rows": 4
+            }
+          ],
+          "AST_cases": 4
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_foreign_store_copied_shell_and_constructor_replay_never_make_owned_loan",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_profiles_require_actual_bound_market_and_measured_latency",
+          "parametrize": [
+            {
+              "literal_names": "boundary",
+              "values_ast": "['foreign_clock', 'no_rtt', 'stale_rtt', 'unsupported', 'closed_listing']",
+              "AST_rows": 5
+            }
+          ],
+          "AST_cases": 5
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_replaced_constructor_and_original_core_method_refuse_before_callback",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_foreign_controller_owner_metadata_cannot_replace_actual_bound_repository",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_actual_zero_market_minimum_filter_is_explicitly_unsupported",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_actual_profile_preserves_limit121_and_refuses_market121_before_new_order",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_cancelled_observer_does_not_cancel_actual_read_or_create_financial_effects",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_real_runtime_original_configuration_matches_loan_before_risk_starts",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import",
+          "parametrize": [
+            {
+              "literal_names": "replacement",
+              "values_ast": "['accessor', 'startup', 'generation', 'observe', 'compiler', 'seed', 'repository_init', 'capture', 'capture_rows', 'hub', 'links', 'risk_links', 'instrument']",
+              "AST_rows": 13
+            }
+          ],
+          "AST_cases": 13
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_owned_profile_loan_checks_new_supplier_before_any_donor",
+          "parametrize": [
+            {
+              "literal_names": "fault",
+              "values_ast": "['getter_alias', 'getter_code', 'guard_alias', 'guard_code', 'helper_code', 'helper_defaults', 'checker_alias', 'checker_code', 'primitive_alias', 'root_record_alias']",
+              "AST_rows": 10
+            }
+          ],
+          "AST_cases": 10
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_original_financial_factory_fences_new_helper_before_argument_interpretation",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs",
+          "parametrize": [
+            {
+              "literal_names": "replacement",
+              "values_ast": "['segment_guard', 'segment_pair']",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_actual_original_financial_constructor_never_truth_tests_guard_enum",
+          "parametrize": [],
+          "AST_cases": 1
+        },
+        {
+          "selector": "tests/unit/service/test_paper_profiles.py::test_original_completion_rejects_malformed_helper_before_class_lookup",
+          "parametrize": [
+            {
+              "literal_names": "boundary",
+              "values_ast": "['financial', 'profile']",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        }
+      ]
+    }
+  ],
+  "actual_early_VA_dependency_controls": [
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "sha256": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+      "functions": [
+        {
+          "selector": "tests/unit/ctl/test_virtual_account_wiring.py::test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock",
+          "parametrize": [
+            {
+              "literal_names": "book",
+              "values_ast": "[RiskBook.PAPER, RiskBook.SIMULATION]",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/unit/ctl/test_virtual_account_wiring.py::test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations",
+          "parametrize": [],
+          "AST_cases": 1
+        }
+      ],
+      "reason": "actual early VA original checker/table and held guard completion / ordering-source dependency; narrow affected controls, not fullfile replay"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+      "functions": [
+        {
+          "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_default_activation_retains_actual_clock_and_model_origins",
+          "parametrize": [
+            {
+              "literal_names": "book",
+              "values_ast": "[RiskBook.PAPER, RiskBook.SIMULATION]",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories",
+          "parametrize": [
+            {
+              "literal_names": "field",
+              "values_ast": "['rule', 'smaller', 'larger']",
+              "AST_rows": 3
+            }
+          ],
+          "AST_cases": 3
+        },
+        {
+          "selector": "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata",
+          "parametrize": [
+            {
+              "literal_names": "kind",
+              "values_ast": "[ActorKind, KeyClass]",
+              "AST_rows": 2
+            },
+            {
+              "literal_names": "field",
+              "values_ast": "['value', '__getattribute__']",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 4
+        }
+      ],
+      "reason": "actual early VA original checker/table and held guard completion / ordering-source dependency; narrow affected controls, not fullfile replay"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_guard_wiring.py",
+      "sha256": "ed93ee122839e7a085732c408bc43359caedeb418c46b2fd5d0c6dd73ce62ddf",
+      "functions": [
+        {
+          "selector": "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time",
+          "parametrize": [
+            {
+              "literal_names": "book",
+              "values_ast": "[RiskBook.PAPER, RiskBook.SIMULATION]",
+              "AST_rows": 2
+            }
+          ],
+          "AST_cases": 2
+        },
+        {
+          "selector": "tests/unit/ctl/test_paper_guard_wiring.py::test_real_loader_return_cannot_donate_guard_implementation_before_callbacks",
+          "parametrize": [
+            {
+              "literal_names": "attack",
+              "values_ast": "['rule_binding', 'rule_postinit', 'ceiling_enum_value', 'profile_builder', 'gr1_builder', 'canary_enum_value', 'clock_read']",
+              "AST_rows": 7
+            }
+          ],
+          "AST_cases": 7
+        }
+      ],
+      "reason": "actual early VA original checker/table and held guard completion / ordering-source dependency; narrow affected controls, not fullfile replay"
+    }
+  ],
+  "literal_cases_newguard": [
+    "tests/unit/service/test_paper_profiles.py::test_original_completion_rejects_malformed_helper_before_class_lookup[financial]",
+    "tests/unit/service/test_paper_profiles.py::test_original_completion_rejects_malformed_helper_before_class_lookup[profile]"
+  ],
+  "counts_scope": "AST parameter lengths only; excludes dynamic fixture expansion, skip/xfail runtime conditions, pytest collection; unresolved values remain explicit",
+  "runtime": "UNRUN",
+  "wholephase_gate": "OPEN"
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "cell": null,
+    "code": "SIM117",
+    "end_location": {
+      "column": 23,
+      "row": 45
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 42
+    },
+    "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+    "name": "multiple-with-statements",
+    "noqa_row": 42,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-with-statements"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 66,
+      "row": 81
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "            assert quote is not None\n            assert quote.volume is not None\n",
+          "end_location": {
+            "column": 1,
+            "row": 82
+          },
+          "location": {
+            "column": 1,
+            "row": 81
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 13,
+      "row": 81
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  }
+]

@@ -97,13 +97,13 @@ from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
     FundingSample,
-    VolumeSample,
     GlobalQuality,
     GuardOrigin,
     NativePaperSourceV2,
     OperatingFacts,
     ReconciliationStatus,
     VenueOperatingFacts,
+    VolumeSample,
     depth_sample,
 )
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
@@ -709,11 +709,15 @@ def _declared_quote_statistics_peer(initial: InitialInputs) -> Iterator[None]:
         assert message.method == "GET"
         assert message.query == {"symbol": "BTCUSDT"}
         closed = rig.futures.server_time_ms()
-        return json_reply({
-            "symbol": "BTCUSDT", "quoteVolume": str(827800 * 24 * 60),
-            "lastPrice": str(82750 + closed // 60_000 % 71),
-            "openTime": closed - 24 * 60 * 60 * 1000, "closeTime": closed,
-        })
+        return json_reply(
+            {
+                "symbol": "BTCUSDT",
+                "quoteVolume": str(827800 * 24 * 60),
+                "lastPrice": str(82750 + closed // 60_000 % 71),
+                "openTime": closed - 24 * 60 * 60 * 1000,
+                "closeTime": closed,
+            }
+        )
 
     rig.futures.route(path, statistics)
     try:
@@ -1696,8 +1700,10 @@ class _NativeHubReads(HubRiskInputs):
         self.depths = {}
         self.public_read_gaps = []
         self.native_funding = funding
-        self.statistics_source = hub._store._source_writer
-        assert type(self.statistics_source) is original_market_source.BinanceMarketSource
+        statistics_source = hub._store._source_writer
+        assert type(statistics_source) is original_market_source.BinanceMarketSource
+        assert isinstance(statistics_source, original_market_source.BinanceMarketSource)
+        self.statistics_source = statistics_source
         assert self.statistics_source._hub_required() is hub
         self.statistics: dict[InstrumentKey, HubQuoteStatistics24hRead] = {}
         self.statistics_max_age_ns = policy_terms_from_settings(
@@ -1717,6 +1723,7 @@ class _NativeHubReads(HubRiskInputs):
             last_rate=row.last_rate,
             as_of_utc_ns=row.utc_ns,
         )
+
     async def refresh_statistics(self, key: InstrumentKey) -> None:
         reading = await self.statistics_source.quote_statistics_24h_snapshot(key.symbol)
         self.statistics_source._validate_quote_statistics_24h_read(reading)
@@ -1748,7 +1755,6 @@ class _NativeHubReads(HubRiskInputs):
                 as_of_utc_ns=statistics.close_ms * NS_PER_MS,
             ),
         )
-
 
 
 @dataclass
@@ -1858,10 +1864,14 @@ async def _refresh_actual_manual_depth(reads: _NativeHubReads, key: InstrumentKe
     assert snapshot.record.venue is key.segment
     depth = await reads.hub.depth_snapshot(key.symbol, 1000)
     reads.depths[key] = depth_sample(
-        key.symbol, reads.moment(depth.taken_mono_ns), depth.snapshot.bids, depth.snapshot.asks,
+        key.symbol,
+        reads.moment(depth.taken_mono_ns),
+        depth.snapshot.bids,
+        depth.snapshot.asks,
         bids_whole=len(depth.snapshot.bids) < depth.limit,
         asks_whole=len(depth.snapshot.asks) < depth.limit,
-        band_fraction=DEPTH_BAND_FRACTION, contract_size=snapshot.record.contract_size,
+        band_fraction=DEPTH_BAND_FRACTION,
+        contract_size=snapshot.record.contract_size,
         contract_value=None,
     )
 
@@ -1944,7 +1954,9 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                 while True:
                     candles = market.hub.candles
                     coverage = (
-                        None if candles is None else candles.coverage(selection.symbol, Timeframe.D1)
+                        None
+                        if candles is None
+                        else candles.coverage(selection.symbol, Timeframe.D1)
                     )
                     if (
                         coverage is not None

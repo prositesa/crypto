@@ -1,0 +1,10 @@
+--- R2/tests/unit/binance_market/test_quote_statistics_24h_observation.py
++++ R3/tests/unit/binance_market/test_quote_statistics_24h_observation.py
+@@ -470,6 +470,7 @@
+ 
+ 
+ def _property_clock_subject(clock: _PropertyClock, mutation: str) -> tuple[FunctionType, CodeType]:
++    original: object
+     if mutation == "getter":
+         slot = vars(_PropertyClock)["monotonic_ns"]
+         assert isinstance(slot, property)

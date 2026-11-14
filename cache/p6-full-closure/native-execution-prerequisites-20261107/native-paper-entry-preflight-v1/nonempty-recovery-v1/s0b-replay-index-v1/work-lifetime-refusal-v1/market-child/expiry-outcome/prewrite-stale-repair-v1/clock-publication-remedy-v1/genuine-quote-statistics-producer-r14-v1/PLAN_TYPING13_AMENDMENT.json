@@ -1,0 +1,48 @@
+{
+  "status": "PLAN_BEFORE_SOURCE_R14",
+  "claim_sha256": "420ff23d82ec630e79aa155b8f31f629bf01c628e36d1d533241089d79b7d6e2",
+  "release": "RootnormalSync75026terminal1LOCK_HELD; no lockbreak/cachemirrorUNCONFIRMED; Root explicitcacheauthorrelease.",
+  "source_files": [
+    "src/trader_domain/market_models.py",
+    "src/trader_domain/market_ports.py",
+    "src/trader/adapters/binance/market_endpoints.py",
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader/adapters/binance/market_client.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/admin/ctl/market_real_wiring.py",
+    "src/trader/admin/ctl/market_source.py",
+    "tests/unit/service/test_native_paper_order_records.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+    "tests/unit/marketdata/hubrig.py"
+  ],
+  "before_pins": {
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader/adapters/binance/market_endpoints.py": "300dd2cfdde9179e6fb01fd5bda9e46cec3dc7ab98af2a51090de26b77ea1f4c",
+    "src/trader/adapters/binance/parse_market_rest.py": "e416d2571041f4cf47344940c5ba604bbaa032ab0ac7f3915f967de64e987a47",
+    "src/trader/adapters/binance/market_client.py": "c71915ee4a597273644ba259ddcdf70c21efad3b2ce946b82956286e71bdb19e",
+    "src/trader/marketdata/session.py": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+    "src/trader/admin/ctl/market_real_wiring.py": "38596f340b5c77d76efa32e13494c0dd203c367455882af128654c078ba47f76",
+    "src/trader/admin/ctl/market_source.py": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+    "tests/unit/service/test_native_paper_order_records.py": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "44e3f756e01572c7ee4d973cfb993feba8b65f1677fe190c5a1668964b00ef3f",
+    "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792"
+  },
+  "ABI": {
+    "Stats24h": "immutable symbol+USD-Msegment+quote_volume+last_price+open/close_ms",
+    "ObservedStats24h": "immutable payload+bodyavailable/pageacceptedmono+bodysha",
+    "HubStatsRead": "immutable originalHub-measured observation+completionmono; no UTCauthority",
+    "QuoteStatsReadPort": "new narrow asyncmethod, existingMarketRest7 untouched",
+    "HubParts.stats": "keywordonly optional=None, no existingpositionalABIchange",
+    "Hubmethod": "one selectedTRADINGsymbol USD-M originalobservedREAD once; no WS/Root/SymbolSnapshotchanges"
+  },
+  "sourceage": "closeTime is originalwindowend eventtimestamp, originalbodyreceipt kept; old configuredpriceage/Clock/sourceguards only, no nowstamp or TTLresample.",
+  "request": "NEW validatedmanualrequest exactlyonce afterhealthyproducers atoriginalcycleissuance seam; oldheldintent neverrewritten.",
+  "auth": "PrivateHub-owned immutable suppliercarrier; bounded weakidentity custody ifneeded, no globallystrongownercycle/rawmutablemap/publicrecorder. Source defining originalroles+exactworldlinks beforelookup/afterawait, class/code/cell/alias controls.",
+  "preserve": "Alloldoracles/limits/deadline/RootStampWork checks unchanged; defaultproductionconsumerOPEN; execution_bootstrap readonlydeferredVEN19.",
+  "checks": "AST/projection/inverse before Ruff/format then serializedcanonicalMypy onlyonstablefrozenfreshRootcontext. No productimports/tests/runtime/native/Git/networkAPI byauthor.",
+  "runtime": "UNRUN",
+  "typing13_amendment_sha256": "2e989857b2676258bcc8942347bbfbfc9266382bacec5378f7c14de3c3c257fc"
+}

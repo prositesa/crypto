@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 41,
+      "row": 113
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport faulthandler\nimport json\nimport sys\nimport threading\nfrom contextlib import asynccontextmanager, contextmanager\nfrom dataclasses import dataclass, field, replace\nfrom decimal import Decimal\nfrom itertools import pairwise\nfrom types import FunctionType, GetSetDescriptorType, MemberDescriptorType\nfrom typing import TYPE_CHECKING, cast\nfrom unittest.mock import patch\n\nimport pytest\nfrom pydantic import BaseModel, TypeAdapter\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.binance_market.rest_support import raw_body\nfrom tests.unit.binance_market.support import load_mark_arrays\nfrom tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply\nfrom tests.unit.ctl import test_market_loopback_hub as controlled_peer\nfrom tests.unit.risk import test_native_paper_prepared_entry as prepared_cases\nfrom tests.unit.risk.engine_support import entry_case, on_book\nfrom tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap\nfrom tests.unit.service import test_native_paper_read_data as read_cases\nfrom trader.adapters.base.transport import HttpResponse\nfrom trader.adapters.base.transport.faults import TransportFault\nfrom trader.adapters.base.transport.httpx2_transport import Httpx2Transport\nfrom trader.adapters.binance.client import ReadClient\nfrom trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow\nfrom trader.adapters.binance.parse_stream import BinanceStreamDecoder\nfrom trader.adapters.binance.trade_endpoints import WRITE_TABLE\nfrom trader.adapters.paper.venue import PaperVenue\nfrom trader.admin.ctl import market_source as original_market_source\nfrom trader.admin.ctl.market_real_wiring import AsyncioWaiter\nfrom trader.admin.ctl.risk_wiring import HubRiskInputs\nfrom trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256\nfrom trader.config.keys import REGISTERED_KEYS\nfrom trader.execution import dispatch as original_dispatch\nfrom trader.execution.dispatch import send_window\nfrom trader.execution.engine import ExecEngine, ExecStatus, ExecTiming\nfrom trader.execution.intake import IntentIntake, OccupiedInstruments\nfrom trader.marketdata.candle_store import CandleStore, HistoryMerge\nfrom trader.marketdata.history import PagingWorker, SeriesJob\nfrom trader.marketdata.publisher import VerdictPublisher\nfrom trader.risk import market_source as copy_callers\nfrom trader.risk import native_paper as native_module\nfrom trader.risk.engine import RiskEngine\nfrom trader.risk.inputs import (\n    GuardSources,\n    MarketQuote,\n    NativeStageAUnavailable,\n    OwnedInstruments,\n    RepositoryClock,\n    RiskCollector,\n    SyntheticBrackets,\n    VenueSources,\n)\nfrom trader.risk.market_source import OwnedMarketController\nfrom trader.risk.memory_store import EvaluationRequest, InvalidCommit\nfrom trader.risk.paper_leverage import PaperLeverageBound\nfrom trader.store.audit_db import AuditLog\nfrom trader.store.repos.events import read_events\nfrom trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent\nfrom trader.sys.power.boot import read_boot_id\nfrom trader.sys.service import paper_order_records as records_module\nfrom trader.sys.service.paper_entry import NativePaperEntryAdmission\nfrom trader.sys.service.paper_entry_publication import NativePaperEntryPublication\nfrom trader.sys.service.paper_funding import NativePaperFunding\nfrom trader.sys.service.paper_order_records import NativePaperOrderRecords\nfrom trader.sys.service.paper_plans import NativePaperPlans\nfrom trader_domain import market_source as copy_values\nfrom trader_domain.candles import Candle, Timeframe, parse_timeframe\nfrom trader_domain.canonical_json import canonical_bytes\nfrom trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock\nfrom trader_domain.contract_family import ContractVenue\nfrom trader_domain.exec_ids import DispatchKey, DispatchPurpose\nfrom trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState\nfrom trader_domain.market_models import BookTop, HubQuoteStatistics24hRead, KlineBar, KlinePage\nfrom trader_domain.market_ports import (\n    BookTopEvent,\n    MarketRestError,\n    MarketRestFault,\n    MarkPriceEvents,\n)\nfrom trader_domain.market_quality import BookPolicy, QualityPolicy\nfrom trader_domain.market_source import (\n    MarketSourcePublishStatus,\n    _copy_market_value,\n    _SourceOperations,\n)\nfrom trader_domain.paper_financial import native_paper_projection\nfrom trader_domain.risk_inputs import (\n    DEPTH_BAND_FRACTION,\n    FundingSample,\n    GlobalQuality,\n    GuardOrigin,\n    NativePaperSourceV2,\n    OperatingFacts,\n    ReconciliationStatus,\n    VenueOperatingFacts,\n    VolumeSample,\n    depth_sample,\n)\nfrom trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent\nfrom trader_domain.risk_limits import LimitSetStatus, RiskLimitSet\nfrom trader_domain.risk_records import plain_object\nfrom trader_domain.venue_models import VenueScope\nfrom trader_domain.venues import VenueId\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 115
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  }
+]

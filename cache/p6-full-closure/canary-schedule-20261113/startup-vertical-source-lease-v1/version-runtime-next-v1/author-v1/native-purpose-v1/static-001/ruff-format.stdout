@@ -1,0 +1,30 @@
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_current_status_version.py:102:26
+    |
+101 |
+    - @pytest.mark.parametrize("field", ["source_event_id", "old_accepted_record_hash", "new_accepted_record_hash"])
+102 + @pytest.mark.parametrize(
+103 +     "field", ["source_event_id", "old_accepted_record_hash", "new_accepted_record_hash"]
+104 + )
+105 | def test_version_source_history_never_expands_the_native_context(field: str) -> None:
+--------------------------------------------------------------------------------
+167 |     clock = _ClockData()
+    -     loader = accounts.AccountBindings(clock, profiles(), identity=IdentityData(change=changed_after_read))
+168 +     loader = accounts.AccountBindings(
+169 +         clock, profiles(), identity=IdentityData(change=changed_after_read)
+170 +     )
+171 |     before = len(tuple(Path("/proc/self/fd").iterdir()))
+    |
+
+unformatted: File would be reformatted
+  --> tests\unit\deploy\test_brain_current_status_version_root.py:63:26
+   |
+62 |
+   - @pytest.mark.parametrize("field", ["source_event_id", "old_accepted_record_hash", "new_accepted_record_hash"])
+63 + @pytest.mark.parametrize(
+64 +     "field", ["source_event_id", "old_accepted_record_hash", "new_accepted_record_hash"]
+65 + )
+66 | def test_root_version_does_not_accept_history_as_new_context_fields(field: str) -> None:
+   |
+
+2 files would be reformatted, 2 files already formatted

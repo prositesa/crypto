@@ -1,0 +1,230 @@
+{
+  "schema": "p6.version.native-purpose-companions.source-checkpoint.v1",
+  "utc": "2026-11-14T00:50:58.142746+00:00",
+  "status": "FROZEN_SOURCE_STATIC6PASS_ALL33_NEW_CASES_UNRUN",
+  "owner": "/root/p6_transport_continuation/version_native_purpose under same parent finite29 claim; parent alone Git/HF/MF/pins",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+  "base_claim_sha256": "63a8d90119b0307b52182d337d0d46852020a8d47a2a04fcf8825fe37eb7c300",
+  "extension29_sha256": "8a3d31aad942a72c08f5bd33019aee699208da33357400b62c6a8e1d2ac30b47",
+  "extension_claim_commit_reported_by_parent": "457b69b358403bb04bdd636f93509c7c453467a7",
+  "sources6": {
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf"
+  },
+  "source_snapshots": "checkpoint-001-final/SOURCE/<same relative path>",
+  "proof": [
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "sha256_before": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "sha256_after": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+      "old_literal": "or row[\"purpose\"] != \"STARTUP\"",
+      "new_literal": "or row[\"purpose\"] not in {\"STARTUP\", \"VERIFIED_VERSION\"}",
+      "whole_byte_inverse": true,
+      "original_named_functions": 31,
+      "only_changed_function_or_decorator": "_decode_current_status",
+      "all_other_original_function_AST_exact": true,
+      "test_body_exact": null
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "sha256_before": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "sha256_after": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "old_literal": "if model or row[\"purpose\"] != \"STARTUP\":",
+      "new_literal": "if model or row[\"purpose\"] not in (\"STARTUP\", \"VERIFIED_VERSION\"):",
+      "whole_byte_inverse": true,
+      "original_named_functions": 55,
+      "only_changed_function_or_decorator": "_current_status_reference",
+      "all_other_original_function_AST_exact": true,
+      "test_body_exact": null
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_protocol.py",
+      "sha256_before": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+      "sha256_after": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+      "old_literal": "or self.purpose != \"STARTUP\"",
+      "new_literal": "or self.purpose not in {\"STARTUP\", \"VERIFIED_VERSION\"}",
+      "whole_byte_inverse": true,
+      "original_named_functions": 33,
+      "only_changed_function_or_decorator": "StatusBindingV2.__post_init__",
+      "all_other_original_function_AST_exact": true,
+      "test_body_exact": null
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_current_status_root.py",
+      "sha256_before": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+      "sha256_after": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+      "old_literal": "(\"purpose\", \"VERIFIED_VERSION\"),",
+      "new_literal": "(\"purpose\", \"VERIFIED_VERSION_EXTRA\"),",
+      "whole_byte_inverse": true,
+      "original_named_functions": 13,
+      "only_changed_function_or_decorator": "test_current_status_refuses_invalid_shape_even_with_fresh_operation_hash",
+      "all_other_original_function_AST_exact": true,
+      "test_body_exact": true
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "tests/safebox/attestd/test_current_status_version.py::test_version_context_uses_original_binding_and_no_sid_wire",
+      "line": 65,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/safebox/attestd/test_current_status_version.py::test_only_fixed_version_purpose_is_admitted_even_with_matching_operation",
+      "line": 86,
+      "literal_cases": 8,
+      "parametrize": [
+        {
+          "names": [
+            "purpose"
+          ],
+          "literal_count": 8
+        }
+      ]
+    },
+    {
+      "selector": "tests/safebox/attestd/test_current_status_version.py::test_startup_operation_cannot_be_relabelled_version",
+      "line": 96,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/safebox/attestd/test_current_status_version.py::test_version_source_history_never_expands_the_native_context",
+      "line": 106,
+      "literal_cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "field"
+          ],
+          "literal_count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/safebox/attestd/test_current_status_version.py::test_version_actual_file_rechecks_then_restored_source_is_healthy",
+      "line": 125,
+      "literal_cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "changed_after_read"
+          ],
+          "literal_count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_original_root_context_retains_exact16_and_original_launch",
+      "line": 26,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_root_refuses_other_purposes_with_recomputed_data_hash",
+      "line": 47,
+      "literal_cases": 8,
+      "parametrize": [
+        {
+          "names": [
+            "purpose"
+          ],
+          "literal_count": 8
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_current_status_version_root.py::test_root_version_refuses_original_startup_operation_id",
+      "line": 55,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_current_status_version_root.py::test_root_version_does_not_accept_history_as_new_context_fields",
+      "line": 65,
+      "literal_cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "field"
+          ],
+          "literal_count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_cannot_be_promoted_to_another_root_launch",
+      "line": 75,
+      "literal_cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "argument",
+            "value"
+          ],
+          "literal_count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_current_status_version_root.py::test_version_raw_refresh_keeps_original_operation_and_changes_context_only",
+      "line": 84,
+      "literal_cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "literal_count": 2
+        }
+      ]
+    }
+  ],
+  "new_test_functions": 11,
+  "new_literal_cases": 33,
+  "new_cases_by_file": {
+    "tests/safebox/attestd/test_current_status_version.py": 15,
+    "tests/unit/deploy/test_brain_current_status_version_root.py": 18
+  },
+  "old_root_negative_rule": "Only original negative purpose literal becomes VERIFIED_VERSION_EXTRA; original helper, 16fields, all original test bodies/other params/oracles/golden unchanged. New fixed VERIFIED_VERSION positive is in dedicated new test. This is contract expansion, not changing an old failure to pass.",
+  "causal_subjects": [
+    "Actual original accounts._decode_current_status -> original StatusBindingV2.__post_init__/validate_status_binding_v2 with independent purpose-bound golden b8c007...; no Core validator import.",
+    "Actual original AccountBindings.for_current_status reads real temporary regular file with original nofollow/fstat/path/identity/after-read recheck. Explicit ordinaryUID/RO ancestry/identityclock DATA leaves, actual file replacement after first read then exact source restoration+healthy reopen and descriptor count before final oracles.",
+    "Actual original Root decode_context/_current_status_reference -> AccountContext on exact16 keys. Existing launch/provision/claim/nativeRoot authority remains absent from these grammar tests.",
+    "Two closed allowed purposes only; independently rehashed unknown/compound purpose refused; oldSTARTUP opID cannot relabel VERSION; history refs rejected as new native fields; raw/window observations change contextSHA without a new operation."
+  ],
+  "static_result": {
+    "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\native-purpose-v1\\static-002\\RESULT.json",
+    "sha256": "cda4014ea55d6e00d4048763017bedf587015b6929d9d5abd6fd8e936f0e82f8",
+    "all_pass": true,
+    "source_before_after_exact": true,
+    "Ruff_check_format_strictMypy": "all exit0; exact canonical tools/commands/raw outputs in static-002/RESULT.json"
+  },
+  "retained_failures": {
+    "initial_static4": {
+      "path": "static-001/RESULT.json",
+      "sha256": "28cc9c690dbc79d44a511827f5153f1e56cbdcaa5188de305e8e3d1397a34635",
+      "result": "Ruff4 findings/format2 files; strictMypy0; no product run."
+    },
+    "correction": "format-fix-001/RESULT.json preserves ownnew2 source-only correction notes; no payload/oracle relaxation. Before-source read EOF IndexError/missing proposed rg paths recorded in BEFORE.json."
+  },
+  "unchanged_wire_authority": "Root16/CheckV2 nativeint2/identity20/outer helper status versionSTRING2/V1/CALL STATUS argv/UID/modes/grants/SlotPool/defaults unchanged; no new fields or native grant. Original codec functions bytefixed except StatusBindingV2 purpose predicate.",
+  "parent_remaining_metadata": [
+    "Update existing MF accounts.py SHA d0481... and status_protocol.py SHA e6d13... plus one new SafeBox test FILE row; total322 only; all other rows/PIN/INVARIANT/locks fixed.",
+    "Final Homes actualSHA in sources6 needs original RootPolicy singleSHA and named deploy literal-pin chain after parent freeze; no child pin/policy edit."
+  ],
+  "runtime_and_acceptance": {
+    "new_runtime_tests": "UNRUN",
+    "native_roles_or_approval": "UNQUALIFIED",
+    "reader8_or_writer_activation": "UNQUALIFIED; remains Root release STOP",
+    "fullPhase6_or_deployment": "OPEN",
+    "product_imports_or_pytest_or_Docker_router_native": false,
+    "source_independent_review": "Parent integrated batch pending; no self C0 claim"
+  },
+  "handoff": "All six now HOLD for parent exact source preservation/final union qualification. No child Git/HF/docs/MF/pins operations."
+}

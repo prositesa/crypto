@@ -1,0 +1,24 @@
+{
+  "status": "CLOSED_0_SOURCE_FINDINGS_ADAPTER4_ONLY",
+  "reviewer": "RootCodex01a1d35d / win-naji (nonauthor)",
+  "freeze_sha256": "8a945b7e5f8de73706f2a52063b186397e673dd3f19db24811f04e1019bedb5a",
+  "files": {
+    "src/trader/adapters/binance/market_endpoints.py": "d4de27b8d593e71a76f1a8c5a0f80cb95f34fd391ebb05c29e0bf68bb76affa0",
+    "src/trader/adapters/binance/parse_market_rest.py": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py": "aeb9944822d5088c2612f220b615359ce7e8af08998e7883a33c20c541c68e9d"
+  },
+  "review": [
+    "Exact explicit unsigned USD-M single-symbol endpoint, weights1/40, shared original budget/cooldown and _get_observed transport receipts; original methods preserved.",
+    "Strict native one-object parse, exact symbol/segment, finite original decimal/window values; local malformed symbol sends no request. No UTC freshness restamp or favorable production facts.",
+    "Original _whole error mapping; actual Clock callback retained once including property-returned callable. Definition/Code/cell/default/operand fences before parser, Clock call and observation creation after await; one transient DATA witness without publication/financial authority.",
+    "54 AST cases: strict malformed data, exact real loopback unsigned request/body SHA and receipt ordering, budget/cooldown, interruption identity, after-await/parser Code and alias donors rejected before callback with healthy restoration; property getter once and returned callback cases. Test-only R3 annotation preserves R2 runtime bodies/oracles."
+  ],
+  "findings": [],
+  "limits": [
+    "Source review only. First Mypy12 RED35 preserved, updated13 typing pending. Tests UNRUN.",
+    "Other9 Hub/Source/fixture13 independent review pending; final whole-train review and full Phase5 acceptance remain OPEN.",
+    "Optional public DATA API is not default native refresh/cache/consumer or READY/ENTRY authority."
+  ],
+  "at": "2026-11-14T01:01:08.780579+00:00"
+}

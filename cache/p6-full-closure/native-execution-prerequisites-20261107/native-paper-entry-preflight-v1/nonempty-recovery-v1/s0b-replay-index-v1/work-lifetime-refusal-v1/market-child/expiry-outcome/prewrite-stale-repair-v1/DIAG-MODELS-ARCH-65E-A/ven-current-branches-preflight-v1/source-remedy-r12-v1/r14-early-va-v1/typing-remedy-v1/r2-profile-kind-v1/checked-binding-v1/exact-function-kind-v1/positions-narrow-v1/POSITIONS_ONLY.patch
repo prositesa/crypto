@@ -1,0 +1,10 @@
+--- a/tests/unit/service/test_paper_profiles.py
++++ b/tests/unit/service/test_paper_profiles.py
+@@ -1166,6 +1166,7 @@
+         for instruction in dis.get_instructions(factory)
+         if instruction.opname == "LOAD_CONST"
+         and instruction.argval == "_segment_helper_shape"
++        and instruction.positions is not None
+         and instruction.positions.lineno is not None
+     )
+     assert len(target_lines) == 1

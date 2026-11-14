@@ -1,0 +1,1393 @@
+--- a/src/trader_domain/market_models.py
++++ b/src/trader_domain/market_models.py
+@@ -767,3 +767,89 @@
+             raise ValueError("the top belongs to another symbol")
+         if self.mark is not None and self.mark.symbol != self.record.symbol:
+             raise ValueError("the mark price belongs to another symbol")
++
++
++_QUOTE_STATISTICS_SHA256_HEX_LENGTH = 64
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class UsdMQuoteStatistics24h:
++    """Actual USD-M rolling-window statistics; close_ms is not a local receipt time."""
++
++    symbol: str
++    venue: ContractVenue
++    quote_volume: Decimal
++    last_price: Decimal
++    open_ms: int
++    close_ms: int
++
++    def __post_init__(self) -> None:
++        _raise_on(
++            _first_fault(
++                _symbol_fault(self.symbol),
++                _decimal_fault("quote_volume", self.quote_volume),
++                _decimal_fault("last_price", self.last_price),
++                _int_fault("open_ms", self.open_ms),
++                _int_fault("close_ms", self.close_ms),
++            )
++        )
++        if self.venue is not ContractVenue.USD_M:
++            raise ValueError("24h statistics require the original USD-M segment")
++        if self.last_price <= 0 or self.open_ms > self.close_ms:
++            raise ValueError("24h statistics have an invalid price or window")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class QuoteStatistics24hObservation:
++    """Original body and parsing samples; DATA without owned UTC or caller authority."""
++
++    statistics: UsdMQuoteStatistics24h
++    body_available_mono_ns: int
++    page_accepted_mono_ns: int
++    body_sha256: str
++
++    def __post_init__(self) -> None:
++        _raise_on(
++            _first_fault(
++                _int_fault("body_available_mono_ns", self.body_available_mono_ns),
++                _int_fault("page_accepted_mono_ns", self.page_accepted_mono_ns),
++            )
++        )
++        if type(self.statistics) is not UsdMQuoteStatistics24h:
++            raise ValueError("24h observation requires exact statistics DATA")
++        if self.body_available_mono_ns > self.page_accepted_mono_ns:
++            raise ValueError("24h observation body and parsing samples are reversed")
++        if (
++            type(self.body_sha256) is not str
++            or len(self.body_sha256) != _QUOTE_STATISTICS_SHA256_HEX_LENGTH
++            or any(char not in "0123456789abcdef" for char in self.body_sha256)
++        ):
++            raise ValueError("24h observation requires the original body SHA256")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True, eq=False, weakref_slot=True)
++class HubQuoteStatistics24hRead:
++    """One actual selected Hub read; its measured close time is never freshly stamped."""
++
++    symbol: str
++    venue: ContractVenue
++    observation: QuoteStatistics24hObservation
++    completed_mono_ns: int
++
++    def __post_init__(self) -> None:
++        _raise_on(
++            _first_fault(
++                _symbol_fault(self.symbol),
++                _int_fault("completed_mono_ns", self.completed_mono_ns),
++            )
++        )
++        if type(self.observation) is not QuoteStatistics24hObservation:
++            raise ValueError("Hub 24h read requires exact observed DATA")
++        statistics = self.observation.statistics
++        if (
++            self.venue is not ContractVenue.USD_M
++            or statistics.venue is not self.venue
++            or statistics.symbol != self.symbol
++            or self.observation.page_accepted_mono_ns > self.completed_mono_ns
++        ):
++            raise ValueError("Hub 24h read changed its selected symbol, segment or samples")
+--- a/src/trader_domain/market_ports.py
++++ b/src/trader_domain/market_ports.py
+@@ -56,6 +56,7 @@
+     Listing,
+     MarkPriceBatch,
+     MarkPriceTick,
++    QuoteStatistics24hObservation,
+     SessionState,
+     StreamHost,
+     StreamKind,
+@@ -668,3 +669,11 @@
+     def global_verdict(self) -> GlobalVerdict:
+         """The data-quality verdict of the feed as a whole (OK, DEGRADED, NO_TRADE or UNKNOWN)."""
+         ...
++
++
++class QuoteStatistics24hRest(Protocol):
++    """Optional selected USD-M read; the original seven-method MarketRest is unchanged."""
++
++    async def fetch_usdm_quote_statistics_24h_observed(
++        self, *, symbol: str
++    ) -> QuoteStatistics24hObservation: ...
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -42,9 +42,10 @@
+ import asyncio
+ import math
+ from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
+-from dataclasses import dataclass, replace
+-from types import MappingProxyType
+-from typing import Any, Final, Self
++from dataclasses import dataclass, field, replace
++from types import CellType, CodeType, FunctionType, MappingProxyType, ModuleType
++from typing import TYPE_CHECKING, Any, Final, Self, cast
++from weakref import ReferenceType, WeakKeyDictionary, ref
+ 
+ from trader.marketdata.book_sync import (
+     BookHealth,
+@@ -117,11 +118,20 @@
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+ from trader_domain.clock_service import OwnedClockService
+ from trader_domain.contract_family import ContractVenue
+-from trader_domain.market_models import Listing, StreamHost, StreamKind, stream_host_for
++from trader_domain.market_models import (
++    HubQuoteStatistics24hRead,
++    Listing,
++    QuoteStatistics24hObservation,
++    StreamHost,
++    StreamKind,
++    UsdMQuoteStatistics24h,
++    stream_host_for,
++)
+ from trader_domain.market_ports import (
+     DEPTH_SNAPSHOT_WEIGHTS,
+     MarketRestError,
+     MarketRestFault,
++    QuoteStatistics24hRest,
+     RateLimitSink,
+     StreamCatalog,
+     StreamDecoder,
+@@ -210,6 +220,7 @@
+     rate_sink: RateLimitSink
+     rest_pool: Callable[[], RestPoolHealth | None] = _no_rest_pool
+     candles: CandleFactsSource | None = None
++    stats: QuoteStatistics24hRest | None = field(default=None, kw_only=True)
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+@@ -568,7 +579,13 @@
+         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
+         self._manager = SubscriptionManager(parts.catalog, settings)
+         self._rtt = parts.rest.window
+-        self._rest = parts.rest
++        self._rest, self._stats, self._statistics_origin = (
++            parts.rest,
++            parts.stats,
++            None
++            if parts.stats is None
++            else _new_quote_statistics_origin(self, parts.stats, parts.clock),
++        )
+         catalog, depth_speed_ms = parts.catalog, settings.depth_speed_ms
+         self._sync = BookSynchroniser(
+             parts.clock,
+@@ -924,6 +941,20 @@
+     def set_kline_handler(self, handler: KlineHandler | None) -> None:
+         """Choose where the stream klines of listed symbols go (task T14); None: nowhere."""
+         self._store.set_kline_handler(handler)
++
++    if TYPE_CHECKING:
++
++        async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead: ...
++
++    if TYPE_CHECKING:
++
++        def _quote_statistics_24h_metadata(self) -> tuple[object, ...] | None: ...
++
++    if TYPE_CHECKING:
++
++        def _validate_quote_statistics_24h_read(
++            self, reading: HubQuoteStatistics24hRead
++        ) -> None: ...
+ 
+     async def depth_snapshot(self, symbol: str, limit: int) -> DepthRead:
+         """A REST depth snapshot of a TRADING symbol, for an entry on a symbol without a local book.
+@@ -1664,6 +1695,517 @@
+     return original, require
+ 
+ 
++_StatisticsFunction = tuple[
++    FunctionType, CodeType, object, tuple[CellType, ...] | None, tuple[object, ...], object, object
++]
++_StatisticsObject = tuple[
++    object,
++    type,
++    tuple[type, ...],
++    tuple[tuple[type, tuple[tuple[str, object], ...]], ...],
++    tuple[_StatisticsFunction, ...],
++    tuple[tuple[str, bool, object], ...],
++    tuple[tuple[dict[str, object], dict[str, object], str, bool, object], ...],
++]
++
++
++def _quote_statistics_object(value: object, method: str) -> tuple[_StatisticsObject, FunctionType]:
++    kind = type(value)
++    lineage = kind.__mro__
++    layouts = tuple((base, tuple(vars(base).items())) for base in lineage)
++    functions = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for base in lineage
++        for fn in vars(base).values()
++        if type(fn) is FunctionType
++    )
++    operation = next((vars(base)[method] for base in lineage if method in vars(base)), None)
++    if type(operation) is not FunctionType:
++        raise MarketRestError(
++            MarketRestFault.UNREADABLE, "24h statistics original callback required"
++        )
++    own = object.__getattribute__(value, "__dict__")
++    if type(own) is not dict or method in own:
++        raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics callback was shadowed")
++    links = tuple(
++        (name, name in own, own.get(name))
++        for name in ("_client", "_clock", "_budgets", "_exchange_now", "_source_operations")
++    )
++    operands = tuple(
++        (
++            operation.__globals__,
++            operation.__builtins__,
++            name,
++            name in operation.__globals__,
++            operation.__globals__.get(name)
++            if name in operation.__globals__
++            else operation.__builtins__.get(name),
++        )
++        for name in operation.__code__.co_names
++    ) + tuple(
++        (vars(module), operation.__builtins__, name, True, vars(module)[name])
++        for module in (operation.__globals__.get(alias) for alias in operation.__code__.co_names)
++        if type(module) is ModuleType
++        for name in operation.__code__.co_names
++        if name in vars(module)
++    )
++    return (value, kind, lineage, layouts, functions, links, operands), operation
++
++
++def _quote_statistics_object_current(snapshot: _StatisticsObject) -> None:
++    value, kind, lineage, layouts, functions, links, operands = snapshot
++    if type(value) is not kind or kind.__mro__ is not lineage:
++        raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics supplier kind changed")
++    for base, layout in layouts:
++        current = vars(base)
++        if len(current) != len(layout) or any(
++            current.get(name) is not item for name, item in layout
++        ):
++            raise MarketRestError(
++                MarketRestFault.UNREADABLE, "24h statistics supplier layout changed"
++            )
++    for fn, code, scope, closure, cells, defaults, keywords in functions:
++        if (
++            fn.__code__ is not code
++            or fn.__globals__ is not scope
++            or fn.__closure__ is not closure
++            or fn.__defaults__ is not defaults
++            or fn.__kwdefaults__ is not keywords
++            or any(
++                cell.cell_contents is not item
++                for cell, item in zip(closure or (), cells, strict=True)
++            )
++        ):
++            raise MarketRestError(
++                MarketRestFault.UNREADABLE, "24h statistics supplier Code changed"
++            )
++    if any(
++        (name in home) is not present
++        or (home.get(name) is not item if present else builtin.get(name) is not item)
++        for home, builtin, name, present, item in operands
++    ):
++        raise MarketRestError(
++            MarketRestFault.UNREADABLE, "24h statistics callback operands changed"
++        )
++    own = object.__getattribute__(value, "__dict__")
++    if type(own) is not dict or any(
++        name in own
++        for base, layout in layouts
++        for name, operation in layout
++        if type(operation) is FunctionType
++    ):
++        raise MarketRestError(
++            MarketRestFault.UNREADABLE, "24h statistics supplier operation shadowed"
++        )
++    if any(
++        (name in own) is not present or (present and own[name] is not item)
++        for name, present, item in links
++    ):
++        raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics supplier links changed")
++
++
++@dataclass(frozen=True, slots=True, weakref_slot=True)
++class _QuoteStatisticsOrigin:
++    port: QuoteStatistics24hRest
++    clock: Clock
++    operation: FunctionType
++    monotonic: FunctionType
++    suppliers: tuple[_StatisticsObject, _StatisticsObject]
++    measurements: WeakKeyDictionary[HubQuoteStatistics24hRead, tuple[object, ...]]
++
++
++_StatisticsRegistry = WeakKeyDictionary[
++    object,
++    tuple[
++        ReferenceType[_QuoteStatisticsOrigin],
++        ReferenceType[WeakKeyDictionary[HubQuoteStatistics24hRead, tuple[object, ...]]],
++        ReferenceType[FunctionType],
++        ReferenceType[FunctionType],
++    ],
++]
++
++
++def _build_quote_statistics_create(
++    originals: FunctionType, records: _StatisticsRegistry
++) -> FunctionType:
++    kind, raw_type = (MarketHub, type)
++    scope, error, fault_unreadable = (globals(), MarketRestError, MarketRestFault.UNREADABLE)
++    originals_code, snapshot, origin_kind = (
++        originals.__code__,
++        _quote_statistics_object,
++        _QuoteStatisticsOrigin,
++    )
++    weak_map_kind, raw_ref = (WeakKeyDictionary, ref)
++
++    def create(
++        hub: object, port: QuoteStatistics24hRest | None, clock: Clock
++    ) -> _QuoteStatisticsOrigin | None:
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original definitions guard changed")
++        originals()
++        if raw_type(hub) is not kind:
++            raise error(fault_unreadable, "24h statistics original Hub class required")
++        if hub in records:
++            raise error(fault_unreadable, "24h statistics origin already issued")
++        if port is None:
++            return None
++        supplier, operation = snapshot(port, "fetch_usdm_quote_statistics_24h_observed")
++        clock_supplier, monotonic = snapshot(clock, "monotonic_ns")
++        origin = origin_kind(
++            port, clock, operation, monotonic, (supplier, clock_supplier), weak_map_kind()
++        )
++        records[hub] = (
++            raw_ref(origin),
++            raw_ref(origin.measurements),
++            raw_ref(operation),
++            raw_ref(monotonic),
++        )
++        return origin
++
++    return cast("FunctionType", create)
++
++
++def _build_quote_statistics_require(
++    originals: FunctionType, records: _StatisticsRegistry
++) -> FunctionType:
++    kind, raw_type = (MarketHub, type)
++    scope, error, fault_unreadable = (globals(), MarketRestError, MarketRestFault.UNREADABLE)
++    originals_code, origin_kind = (originals.__code__, _QuoteStatisticsOrigin)
++    raw_get, raw_type, weak_map_kind, current = (
++        object.__getattribute__,
++        type,
++        WeakKeyDictionary,
++        _quote_statistics_object_current,
++    )
++
++    def require(
++        hub: object, *, expected: _QuoteStatisticsOrigin | None = None
++    ) -> _QuoteStatisticsOrigin:
++        if originals.__code__ is not originals_code or originals.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original definitions guard changed")
++        originals()
++        if raw_type(hub) is not kind:
++            raise error(fault_unreadable, "24h statistics original Hub class required")
++        reference = records.get(hub)
++        if reference is None:
++            raise error(fault_unreadable, "24h statistics original Hub origin required")
++        origin = reference[0]()
++        if origin is None:
++            raise error(fault_unreadable, "24h statistics original Hub origin required")
++        own = raw_get(hub, "__dict__")
++        if (
++            raw_type(origin) is not origin_kind
++            or own.get("_statistics_origin") is not origin
++            or (expected is not None and origin is not expected)
++            or (own.get("_stats") is not origin.port)
++            or (own.get("_clock") is not origin.clock)
++            or (
++                reference[1]() is not origin.measurements
++                or reference[2]() is not origin.operation
++                or (reference[3]() is not origin.monotonic)
++            )
++            or (raw_type(origin.measurements) is not weak_map_kind)
++        ):
++            raise error(fault_unreadable, "24h statistics original Hub origin required")
++        for supplier in origin.suppliers:
++            current(supplier)
++        return origin
++
++    return cast("FunctionType", require)
++
++
++def _build_quote_statistics_fingerprint() -> FunctionType:
++    raw_type, error, fault_unreadable = (type, MarketRestError, MarketRestFault.UNREADABLE)
++    read_kind, observed_kind, statistics_kind = (
++        HubQuoteStatistics24hRead,
++        QuoteStatistics24hObservation,
++        UsdMQuoteStatistics24h,
++    )
++
++    def fingerprint(reading: HubQuoteStatistics24hRead) -> tuple[object, ...]:
++        if raw_type(reading) is not read_kind or raw_type(reading.observation) is not observed_kind:
++            raise error(fault_unreadable, "24h statistics original measured DATA required")
++        observed = reading.observation
++        statistics = observed.statistics
++        if raw_type(statistics) is not statistics_kind:
++            raise error(fault_unreadable, "24h statistics original payload DATA required")
++        return (
++            reading.symbol,
++            reading.venue,
++            observed,
++            reading.completed_mono_ns,
++            observed.body_available_mono_ns,
++            observed.page_accepted_mono_ns,
++            observed.body_sha256,
++            statistics,
++            statistics.symbol,
++            statistics.venue,
++            statistics.quote_volume,
++            statistics.last_price,
++            statistics.open_ms,
++            statistics.close_ms,
++        )
++
++    return cast("FunctionType", fingerprint)
++
++
++def _build_quote_statistics_quote_statistics_24h_snapshot(
++    require: FunctionType, fingerprint: FunctionType
++) -> FunctionType:
++    scope, error, fault_unreadable, fault_rejected = (
++        globals(),
++        MarketRestError,
++        MarketRestFault.UNREADABLE,
++        MarketRestFault.REJECTED,
++    )
++    raw_type, venue_usdm = (type, ContractVenue.USD_M)
++    require_code, fingerprint_code = (require.__code__, fingerprint.__code__)
++    read_kind, observed_kind = (HubQuoteStatistics24hRead, QuoteStatistics24hObservation)
++
++    async def quote_statistics_24h_snapshot(
++        self: MarketHub, symbol: str
++    ) -> HubQuoteStatistics24hRead:
++        """Measure one actual selected USD-M public read; unsupported parts stay unavailable."""
++        if require.__code__ is not require_code or require.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original origin guard changed")
++        origin = require(self)
++        record = self._tracker.record(symbol)
++        if record is None or not record.is_trading or record.venue is not venue_usdm:
++            raise error(fault_rejected, "24h statistics require a listed TRADING USD-M symbol")
++        observation: QuoteStatistics24hObservation = await origin.operation(
++            origin.port, symbol=record.symbol
++        )
++        if require.__code__ is not require_code or require.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original origin guard changed")
++        require(self, expected=origin)
++        if raw_type(observation) is not observed_kind:
++            raise error(fault_unreadable, "24h statistics returned another type")
++        completed: int = origin.monotonic(origin.clock)
++        result = read_kind(
++            symbol=record.symbol,
++            venue=record.venue,
++            observation=observation,
++            completed_mono_ns=completed,
++        )
++        if fingerprint.__code__ is not fingerprint_code or fingerprint.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original measured-field guard changed")
++        origin.measurements[result] = fingerprint(result)
++        return result
++
++    return cast("FunctionType", quote_statistics_24h_snapshot)
++
++
++def _build_quote_statistics_quote_statistics_24h_metadata(require: FunctionType) -> FunctionType:
++    scope, error, fault_unreadable = (globals(), MarketRestError, MarketRestFault.UNREADABLE)
++    require_code = require.__code__
++
++    def _quote_statistics_24h_metadata(self: MarketHub) -> tuple[object, ...] | None:
++        """Read-only metadata, not registration or authority from a statistics DTO."""
++        if self._stats is None:
++            if self._statistics_origin is not None:
++                raise error(fault_unreadable, "24h statistics origin changed")
++            return None
++        if require.__code__ is not require_code or require.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original origin guard changed")
++        origin = require(self)
++        return (
++            None,
++            origin.port,
++            origin.operation,
++            origin.operation.__code__,
++            origin.operation.__globals__,
++            origin.operation.__closure__,
++            origin.operation.__defaults__,
++            origin.operation.__kwdefaults__,
++        )
++
++    return cast("FunctionType", _quote_statistics_24h_metadata)
++
++
++def _build_quote_statistics_validate_quote_statistics_24h_read(
++    require: FunctionType, fingerprint: FunctionType
++) -> FunctionType:
++    scope, error, fault_unreadable = (globals(), MarketRestError, MarketRestFault.UNREADABLE)
++    require_code, fingerprint_code, raw_any, raw_zip = (
++        require.__code__,
++        fingerprint.__code__,
++        any,
++        zip,
++    )
++
++    def _validate_quote_statistics_24h_read(
++        self: MarketHub, reading: HubQuoteStatistics24hRead
++    ) -> None:
++        if require.__code__ is not require_code or require.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original origin guard changed")
++        origin = require(self)
++        if fingerprint.__code__ is not fingerprint_code or fingerprint.__globals__ is not scope:
++            raise error(fault_unreadable, "24h statistics original measured-field guard changed")
++        values = fingerprint(reading)
++        original = origin.measurements.get(reading)
++        if original is None or raw_any(
++            (first is not second for first, second in raw_zip(values, original, strict=True))
++        ):
++            raise error(fault_unreadable, "24h statistics actual same-Hub read required")
++
++    return cast("FunctionType", _validate_quote_statistics_24h_read)
++
++
++def _complete_quote_statistics_origins() -> tuple[
++    Callable[[object, QuoteStatistics24hRest | None, Clock], _QuoteStatisticsOrigin | None],
++    Callable[..., _QuoteStatisticsOrigin],
++]:
++    """Weak values authenticate original Hub-owned carriers without owner cycles."""
++    records: _StatisticsRegistry = WeakKeyDictionary()
++    scope, kind = (globals(), MarketHub)
++    origin_kind, read_kind, observed_kind = (
++        _QuoteStatisticsOrigin,
++        HubQuoteStatistics24hRead,
++        QuoteStatistics24hObservation,
++    )
++    read_hash, read_equal = (object.__hash__, object.__eq__)
++    snapshot, current = (_quote_statistics_object, _quote_statistics_object_current)
++    raw_type, error, fault_kind = (type, MarketRestError, MarketRestFault)
++    raw_any, raw_vars, raw_len, raw_zip = (any, vars, len, zip)
++    raw_dict, raw_list, raw_tuple = (dict, list, tuple)
++    (fault_unreadable,) = (fault_kind.UNREADABLE,)
++    classes = (
++        origin_kind,
++        read_kind,
++        observed_kind,
++        observed_kind.__post_init__.__globals__["UsdMQuoteStatistics24h"],
++        WeakKeyDictionary,
++    )
++    model_scope = observed_kind.__post_init__.__globals__
++    helpers = (
++        snapshot,
++        current,
++        *(
++            model_scope[name]
++            for name in (
++                "_raise_on",
++                "_first_fault",
++                "_symbol_fault",
++                "_int_fault",
++                "_decimal_fault",
++            )
++        ),
++    )
++    layouts = tuple((owner, tuple(vars(owner).items()), owner.__mro__) for owner in classes)
++    functions = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in (
++            *helpers,
++            *(fn for owner in classes for fn in vars(owner).values() if type(fn) is FunctionType),
++        )
++    )
++    operands = tuple(
++        (
++            (
++                fn.__globals__,
++                fn.__builtins__,
++                name,
++                name in fn.__globals__,
++                fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
++            )
++            for fn, *_ in functions
++            for name in fn.__code__.co_names
++        )
++    )
++
++    def originals() -> None:
++        if read_kind.__hash__ is not read_hash or read_kind.__eq__ is not read_equal:
++            raise error(fault_unreadable, "24h statistics measured DATA identity slots changed")
++        if (
++            scope.get("MarketHub") is not kind
++            or scope.get("_QuoteStatisticsOrigin") is not origin_kind
++            or scope.get("_quote_statistics_object") is not snapshot
++            or (scope.get("_quote_statistics_object_current") is not current)
++        ):
++            raise error(fault_unreadable, "24h statistics defining aliases changed")
++        for owner, layout, mro in layouts:
++            actual, fixed = (raw_dict(raw_vars(owner)), raw_dict(layout))
++            cache = actual.pop("__slotnames__", None) if "__slotnames__" not in fixed else None
++            slots = raw_tuple(
++                name
++                for name in fixed.get("__slots__", ())
++                if name not in ("__dict__", "__weakref__")
++            )
++            if (
++                owner.__mro__ is not mro
++                or raw_len(actual) != raw_len(layout)
++                or (
++                    cache is not None
++                    and (raw_type(cache) is not raw_list or cache != raw_list(slots))
++                )
++                or raw_any((actual.get(name) is not value for name, value in layout))
++            ):
++                raise error(fault_unreadable, "24h statistics defining DATA changed")
++        for fn, code, home, closure, cells, defaults, keywords in functions:
++            if (
++                fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not closure
++                or (fn.__defaults__ is not defaults)
++                or (fn.__kwdefaults__ is not keywords)
++                or raw_any(
++                    (
++                        cell.cell_contents is not value
++                        for cell, value in raw_zip(closure or (), cells, strict=True)
++                    )
++                )
++            ):
++                raise error(fault_unreadable, "24h statistics defining Code changed")
++        if raw_any(
++            (
++                (name in home) is not present
++                or (home.get(name) is not value if present else builtin.get(name) is not value)
++                for home, builtin, name, present, value in operands
++            )
++        ):
++            raise error(fault_unreadable, "24h statistics defining operands changed")
++
++    original_guard = cast("FunctionType", originals)
++    create = _build_quote_statistics_create(original_guard, records)
++    require = _build_quote_statistics_require(original_guard, records)
++    fingerprint = _build_quote_statistics_fingerprint()
++    quote_statistics_24h_snapshot = _build_quote_statistics_quote_statistics_24h_snapshot(
++        require, fingerprint
++    )
++    _quote_statistics_24h_metadata = _build_quote_statistics_quote_statistics_24h_metadata(require)
++    _validate_quote_statistics_24h_read = (
++        _build_quote_statistics_validate_quote_statistics_24h_read(require, fingerprint)
++    )
++    type.__setattr__(kind, "quote_statistics_24h_snapshot", quote_statistics_24h_snapshot)
++    type.__setattr__(kind, "_quote_statistics_24h_metadata", _quote_statistics_24h_metadata)
++    type.__setattr__(
++        kind, "_validate_quote_statistics_24h_read", _validate_quote_statistics_24h_read
++    )
++    layouts = (*layouts, (kind, tuple(vars(kind).items()), kind.__mro__))
++    return (create, require)
++
++
++_new_quote_statistics_origin, _require_quote_statistics_origin = (
++    _complete_quote_statistics_origins()
++)
++
++
+ _NATIVE_PAPER_HUB_READ_COMPLETION, _require_native_paper_hub_reads = (
+     _complete_native_paper_hub_reads()
+ )
+--- a/src/trader/admin/ctl/market_real_wiring.py
++++ b/src/trader/admin/ctl/market_real_wiring.py
+@@ -303,6 +303,7 @@
+                     catalog=BinanceStreamCatalog(),
+                     decoder=BinanceStreamDecoder(),
+                     rest=bundle.metered_rest,
++                    stats=bundle.market,
+                     clock_service=bundle.service,
+                     source_writer=source.writer,
+                     clock=clock,
+@@ -381,6 +382,7 @@
+                 catalog=BinanceStreamCatalog(),
+                 decoder=BinanceStreamDecoder(),
+                 rest=bundle.metered_rest,
++                stats=bundle.market,
+                 clock_service=bundle.service,
+                 source_writer=source.writer,
+                 clock=clock,
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -24,8 +24,10 @@
+ from pydantic import BaseModel
+ 
+ import trader_domain as _quality_parent
++from trader.adapters.binance import market_client as _quote_statistics_client_module
+ from trader.adapters.binance.client import ReadClient
+ from trader.adapters.binance.market_client import BinanceMarketClient
++from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h
+ from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
+ from trader.admin.ctl.paper_clock_binding import (
+     _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,
+@@ -41,6 +43,7 @@
+ )
+ from trader.config import keys
+ from trader.config.settings import Settings
++from trader.marketdata import session as _quote_statistics_hub_module
+ from trader.marketdata.book_sync import BookSynchroniser
+ from trader.marketdata.book_sync import (
+     BookTarget as _NQTarget,
+@@ -127,7 +130,12 @@
+ )
+ from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map
+ from trader_domain.contract_family import ContractRecord, ContractVenue
+-from trader_domain.market_models import BookTop, DataSource, SymbolSnapshot
++from trader_domain.market_models import (
++    BookTop,
++    DataSource,
++    HubQuoteStatistics24hRead,
++    SymbolSnapshot,
++)
+ from trader_domain.market_models import StreamHost as _NQHost
+ from trader_domain.market_quality import (
+     BASELINE_STEP_NS,
+@@ -543,8 +551,46 @@
+         terminal = self._risk_validation_slots.get(invocation)
+         self._check_risk_terminal(invocation, terminal)
+ 
++    async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead:
++        """The actual bound Hub measures this optional public read; DATA grants no entry."""
++        operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
++        if (
++            operation is not _CONTRACT_SOURCE_CONTEXT
++            or operation.__code__ is not code
++            or operation.__globals__ is not home
++        ):
++            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
++        operation(self)
++        _repository, hub, _clock, _operations = _native_graph(self)
++        _quote_statistics_source_check(self, hub)
++        _QUOTE_STATISTICS_RISK_CHECK(self)
++        result = await _QUOTE_STATISTICS_HUB_READ(hub, symbol)
++        operation(self)
++        _native_graph(self)
++        _quote_statistics_source_check(self, hub)
++        _QUOTE_STATISTICS_RISK_CHECK(self)
++        if type(result) is not HubQuoteStatistics24hRead:
++            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_RESULT_REQUIRED")
++        return result
++
++    def _validate_quote_statistics_24h_read(self, reading: HubQuoteStatistics24hRead) -> None:
++        """Validate original read ownership and DATA only; no ENTRY/READY is issued."""
++        operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
++        if (
++            operation is not _CONTRACT_SOURCE_CONTEXT
++            or operation.__code__ is not code
++            or operation.__globals__ is not home
++        ):
++            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
++        operation(self)
++        _repository, hub, _clock, _operations = _native_graph(self)
++        _quote_statistics_source_check(self, hub)
++        _QUOTE_STATISTICS_RISK_CHECK(self)
++        _QUOTE_STATISTICS_HUB_VALIDATE(hub, reading)
++
+     def _check_links(self, hub: MarketHub) -> None:
+         """Validate native collaborator identities, never a copied equality/token."""
++        _quote_statistics_source_check(self, hub)
+         store, tracker, sync = hub._store, hub._tracker, hub._sync  # noqa: SLF001 - fixed native producer/controller private protocol
+         refresher, schedule, reconciler = hub._universe, hub._schedule, hub._reconciler  # noqa: SLF001 - fixed native producer/controller private protocol
+         publisher, parts = hub._publisher, hub._supervisor._parts  # noqa: SLF001 - fixed native producer/controller private protocol
+@@ -2339,6 +2385,8 @@
+                 "_complete_native_quality",
+                 "_validate_native_quality_update",
+                 "_check_links",
++                "quote_statistics_24h_snapshot",
++                "_validate_quote_statistics_24h_read",
+                 "_hub_required",
+                 "_registered",
+                 "_source_begin",
+@@ -2916,6 +2964,118 @@
+     fields: Callable[[object, type[object]], dict[str, Any]]
+ 
+ 
++_QUOTE_STATISTICS_HUB_READ = vars(MarketHub)["quote_statistics_24h_snapshot"]
++_QUOTE_STATISTICS_HUB_METADATA = vars(MarketHub)["_quote_statistics_24h_metadata"]
++_QUOTE_STATISTICS_HUB_VALIDATE = vars(MarketHub)["_validate_quote_statistics_24h_read"]
++_QUOTE_STATISTICS_RISK_CHECK = vars(BinanceMarketSource)["_check_risk_client"]
++_QUOTE_STATISTICS_ROLES = tuple(
++    (
++        owner,
++        name,
++        fn,
++        fn.__code__,
++        fn.__globals__,
++        fn.__closure__,
++        tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++        fn.__defaults__,
++        fn.__kwdefaults__,
++    )
++    for owner, names in (
++        (
++            vars(MarketHub),
++            (
++                "quote_statistics_24h_snapshot",
++                "_quote_statistics_24h_metadata",
++                "_validate_quote_statistics_24h_read",
++            ),
++        ),
++        (
++            vars(BinanceMarketClient),
++            ("fetch_usdm_quote_statistics_24h_observed", "_get_observed", "_whole"),
++        ),
++        (vars(BinanceMarketSource), ("_check_risk_client",)),
++        (
++            vars(_quote_statistics_hub_module),
++            (
++                "_quote_statistics_object",
++                "_quote_statistics_object_current",
++                "_new_quote_statistics_origin",
++                "_require_quote_statistics_origin",
++            ),
++        ),
++        (
++            vars(_quote_statistics_client_module),
++            (
++                "_quote_statistics_callback_functions",
++                "_capture_quote_statistics_callbacks",
++                "_require_quote_statistics_callbacks",
++                "_build_quote_statistics_verify",
++                "_quote_statistics_boundary",
++            ),
++        ),
++        (globals(), ("parse_usdm_quote_statistics_24h",)),
++    )
++    for name in names
++    for fn in (cast("FunctionType", owner[name]),)
++)
++
++
++def _build_quote_statistics_source_check() -> FunctionType:
++    roles, metadata_reader, client_kind = (
++        _QUOTE_STATISTICS_ROLES,
++        _QUOTE_STATISTICS_HUB_METADATA,
++        BinanceMarketClient,
++    )
++    raw_type, raw_vars, raw_any, raw_zip, raw_len, raw_get = (
++        type,
++        vars,
++        any,
++        zip,
++        len,
++        object.__getattribute__,
++    )
++    function_kind, error, width = FunctionType, ValueError, 8
++
++    def _quote_statistics_source_check(source: BinanceMarketSource, hub: MarketHub) -> None:
++        for owner, name, fn, code, home, closure, cells, defaults, keywords in roles:
++            if (
++                raw_type(fn) is not function_kind
++                or owner.get(name) is not fn
++                or fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not closure
++                or fn.__defaults__ is not defaults
++                or fn.__kwdefaults__ is not keywords
++                or raw_any(
++                    cell.cell_contents is not value
++                    for cell, value in raw_zip(closure or (), cells, strict=True)
++                )
++            ):
++                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_OPERATION_REQUIRED")
++        metadata = metadata_reader(hub)
++        if metadata is not None:
++            source_fields, hub_fields = raw_get(source, "__dict__"), raw_get(hub, "__dict__")
++            operation = raw_vars(client_kind)["fetch_usdm_quote_statistics_24h_observed"]
++            if (
++                raw_type(metadata) is not tuple
++                or raw_len(metadata) != width
++                or metadata[1] is not source_fields["_risk_client"]
++                or hub_fields["_stats"] is not source_fields["_risk_client"]
++                or metadata[2] is not operation
++                or metadata[3] is not operation.__code__
++                or metadata[4] is not operation.__globals__
++                or metadata[5] is not operation.__closure__
++                or metadata[6] is not operation.__defaults__
++                or metadata[7] is not operation.__kwdefaults__
++            ):
++                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_SUPPLIER_REQUIRED")
++
++    return cast("FunctionType", _quote_statistics_source_check)
++
++
++_quote_statistics_source_check = _build_quote_statistics_source_check()
++
++
+ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One finite defining closure validates its fixed graph before binding; original source bodies remain intact.
+     [BinanceMarketSource], _ContractSourceContext | None
+ ]:
+@@ -2929,6 +3089,7 @@
+                 "_controller",
+                 "_operations",
+                 "_risk_operations",
++                "_risk_client",
+                 "_ready",
+                 "_attempted",
+             ),
+@@ -2946,6 +3107,8 @@
+                 "_candle_links",
+                 "_supervisor",
+                 "_rest",
++                "_stats",
++                "_statistics_origin",
+             ),
+         ),
+         (
+@@ -3005,6 +3168,9 @@
+         "_series_updates",
+         "_consume",
+         "_check_links",
++        "quote_statistics_24h_snapshot",
++        "_validate_quote_statistics_24h_read",
++        "_check_risk_client",
+     )
+     methods = tuple(
+         (name, cast("FunctionType", vars(BinanceMarketSource)[name])) for name in source_names
+@@ -3031,9 +3197,33 @@
+             "_native_bundle_values",
+             "_scope_valid",
+             "_bound",
++            "_native_graph",
+         )
+     )
+     namespace = globals()
++    quote_roles = _QUOTE_STATISTICS_ROLES
++    quote_bindings = (
++        ("_QUOTE_STATISTICS_ROLES", quote_roles),
++        ("_QUOTE_STATISTICS_HUB_READ", _QUOTE_STATISTICS_HUB_READ),
++        ("_QUOTE_STATISTICS_HUB_METADATA", _QUOTE_STATISTICS_HUB_METADATA),
++        ("_QUOTE_STATISTICS_HUB_VALIDATE", _QUOTE_STATISTICS_HUB_VALIDATE),
++        ("_QUOTE_STATISTICS_RISK_CHECK", _QUOTE_STATISTICS_RISK_CHECK),
++        ("BinanceMarketSource", BinanceMarketSource),
++        ("BinanceMarketClient", BinanceMarketClient),
++        ("MarketHub", MarketHub),
++        ("HubQuoteStatistics24hRead", HubQuoteStatistics24hRead),
++        ("_quote_statistics_source_check", _quote_statistics_source_check),
++        ("parse_usdm_quote_statistics_24h", parse_usdm_quote_statistics_24h),
++    )
++    quote_checker = _quote_statistics_source_check
++    quote_code, quote_home, quote_closure, quote_defaults, quote_keywords = (
++        quote_checker.__code__,
++        quote_checker.__globals__,
++        quote_checker.__closure__,
++        quote_checker.__defaults__,
++        quote_checker.__kwdefaults__,
++    )
++    quote_cells = tuple(cell.cell_contents for cell in quote_closure or ())
+ 
+     native_values = next(
+         operation for name, operation, _code in root_helpers if name == "_native_bundle_values"
+@@ -3073,7 +3263,40 @@
+ 
+     def context(source: BinanceMarketSource) -> _ContractSourceContext | None:
+         if (
+-            any(
++            any(namespace.get(name) is not value for name, value in quote_bindings)
++            or quote_checker.__code__ is not quote_code
++            or quote_checker.__globals__ is not quote_home
++            or quote_checker.__closure__ is not quote_closure
++            or quote_checker.__defaults__ is not quote_defaults
++            or quote_checker.__kwdefaults__ is not quote_keywords
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(quote_closure or (), quote_cells, strict=True)
++            )
++            or any(
++                owner.get(name) is not operation
++                or operation.__code__ is not code
++                or operation.__globals__ is not home
++                or operation.__closure__ is not closure
++                or operation.__defaults__ is not defaults
++                or operation.__kwdefaults__ is not keywords
++                or any(
++                    cell.cell_contents is not value
++                    for cell, value in zip(closure or (), cells, strict=True)
++                )
++                for (
++                    owner,
++                    name,
++                    operation,
++                    code,
++                    home,
++                    closure,
++                    cells,
++                    defaults,
++                    keywords,
++                ) in quote_roles
++            )
++            or any(
+                 owner.get(name) is not operation
+                 or operation.__code__ is not code
+                 or operation.__globals__ is not owner
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -52,6 +52,7 @@
+ from trader.risk.engine import RiskEngine
+ from trader.risk.inputs import (
+     GuardSources,
++    MarketQuote,
+     NativeStageAUnavailable,
+     OwnedInstruments,
+     RepositoryClock,
+@@ -79,7 +80,7 @@
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+-from trader_domain.market_models import BookTop, KlineBar, KlinePage
++from trader_domain.market_models import BookTop, HubQuoteStatistics24hRead, KlineBar, KlinePage
+ from trader_domain.market_ports import (
+     BookTopEvent,
+     MarketRestError,
+@@ -102,6 +103,7 @@
+     OperatingFacts,
+     ReconciliationStatus,
+     VenueOperatingFacts,
++    VolumeSample,
+     depth_sample,
+ )
+ from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+@@ -694,6 +696,39 @@
+     assert {(row.top.symbol, row.top.venue_tag) for row in tops} == expected
+     assert {(row.symbol, row.venue_tag) for row in arrays[0].ticks} == expected
+     assert len(arrays[0].ticks) == 61
++
++
++@contextmanager
++def _declared_quote_statistics_peer(initial: InitialInputs) -> Iterator[None]:
++    """Declared statistics of the same peer price/quote-volume path, not a Source DTO."""
++    rig = initial[0]
++    path = "/fapi/v1/ticker/24hr"
++    previous = rig.futures.routes.get(path)
++
++    def statistics(message: Recorded) -> Reply:
++        assert message.method == "GET"
++        assert message.query == {"symbol": "BTCUSDT"}
++        closed = rig.futures.server_time_ms()
++        return json_reply(
++            {
++                "symbol": "BTCUSDT",
++                "quoteVolume": str(827800 * 24 * 60),
++                "lastPrice": str(82750 + closed // 60_000 % 71),
++                "openTime": closed - 24 * 60 * 60 * 1000,
++                "closeTime": closed,
++            }
++        )
++
++    rig.futures.route(path, statistics)
++    try:
++        yield
++    finally:
++        if previous is None:
++            rig.futures.routes.pop(path)
++            assert path not in rig.futures.routes
++        else:
++            rig.futures.route(path, previous)
++            assert rig.futures.routes[path] is previous
+ 
+ 
+ @contextmanager
+@@ -1665,6 +1700,15 @@
+         self.depths = {}
+         self.public_read_gaps = []
+         self.native_funding = funding
++        statistics_source = hub._store._source_writer
++        assert type(statistics_source) is original_market_source.BinanceMarketSource
++        assert isinstance(statistics_source, original_market_source.BinanceMarketSource)
++        self.statistics_source = statistics_source
++        assert self.statistics_source._hub_required() is hub
++        self.statistics: dict[InstrumentKey, HubQuoteStatistics24hRead] = {}
++        self.statistics_max_age_ns = policy_terms_from_settings(
++            active.case.runtime._settings
++        ).book_terms.max_price_age_ns
+ 
+     def funding(self, key: InstrumentKey) -> FundingSample | None:
+         cut = self.native_funding.capture(max_age_ns=3 * NS_PER_S)
+@@ -1678,6 +1722,38 @@
+             predicted_rate=row.predicted_rate,
+             last_rate=row.last_rate,
+             as_of_utc_ns=row.utc_ns,
++        )
++
++    async def refresh_statistics(self, key: InstrumentKey) -> None:
++        reading = await self.statistics_source.quote_statistics_24h_snapshot(key.symbol)
++        self.statistics_source._validate_quote_statistics_24h_read(reading)
++        assert reading.symbol == key.symbol
++        assert reading.venue is key.segment
++        self.statistics[key] = reading
++
++    def quote(self, key: InstrumentKey) -> MarketQuote | None:
++        observed = super().quote(key)
++        reading = self.statistics.get(key)
++        if observed is None or reading is None:
++            return observed
++        self.statistics_source._validate_quote_statistics_24h_read(reading)
++        assert reading.symbol == key.symbol
++        assert reading.venue is key.segment
++        statistics = reading.observation.statistics
++        now, mono = self.now(), self.clock.monotonic_ns()
++        if not (
++            0 <= now - statistics.close_ms * NS_PER_MS <= self.statistics_max_age_ns
++            and 0 <= mono - reading.observation.body_available_mono_ns <= self.statistics_max_age_ns
++        ):
++            return observed
++        return replace(
++            observed,
++            last_price=statistics.last_price,
++            last_price_as_of_utc_ns=statistics.close_ms * NS_PER_MS,
++            volume=VolumeSample(
++                quote_volume_24h=statistics.quote_volume,
++                as_of_utc_ns=statistics.close_ms * NS_PER_MS,
++            ),
+         )
+ 
+ 
+@@ -1782,6 +1858,24 @@
+     )
+ 
+ 
++async def _refresh_actual_manual_depth(reads: _NativeHubReads, key: InstrumentKey) -> None:
++    snapshot = reads.hub.view.symbol(key.symbol)
++    assert snapshot is not None
++    assert snapshot.record.venue is key.segment
++    depth = await reads.hub.depth_snapshot(key.symbol, 1000)
++    reads.depths[key] = depth_sample(
++        key.symbol,
++        reads.moment(depth.taken_mono_ns),
++        depth.snapshot.bids,
++        depth.snapshot.asks,
++        bids_whole=len(depth.snapshot.bids) < depth.limit,
++        asks_whole=len(depth.snapshot.asks) < depth.limit,
++        band_fraction=DEPTH_BAND_FRACTION,
++        contract_size=snapshot.record.contract_size,
++        contract_value=None,
++    )
++
++
+ @dataclass
+ class _ControlledManualChain:
+     active: read_cases._Active
+@@ -1814,9 +1908,8 @@
+     )
+     assert case.owner.machine_snapshot().dispatches == ()
+     cycle = _ScriptedM78Cycle()
+-    intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
+-    assert intent.origin is IntentOrigin.MANUAL
+-    cycle.begin()
++    selection = on_book(entry_case(), RiskBook.PAPER)[0]
++    assert selection.origin is IntentOrigin.MANUAL
+     db_ok, audit_ok = await _actual_scripted_health(active)
+     assert db_ok
+     assert audit_ok
+@@ -1827,6 +1920,7 @@
+     with (
+         _declared_history_peer(initial) as pages,
+         _declared_native_streams(active, initial),
++        _declared_quote_statistics_peer(initial),
+         _observe_original_http(
+             http_owner, observe_cost=observe_cost, observe_pages=observe_pages
+         ) as http_trace,
+@@ -1847,30 +1941,32 @@
+             try:
+                 await case.clock.metered_rest.fetch_server_time()
+                 cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+-                while market.hub.view.symbol(intent.symbol) is None:
++                while market.hub.view.symbol(selection.symbol) is None:
+                     assert market.clock.monotonic_ns() < cutoff, (
+                         "actual native listing unavailable before watch admission"
+                     )
+                     await asyncio.sleep(0.002)
+-                watch_result = market.hub.watch((intent.symbol,))
+-                assert intent.symbol in (*watch_result.added, *watch_result.already)
++                watch_result = market.hub.watch((selection.symbol,))
++                assert selection.symbol in (*watch_result.added, *watch_result.already)
+                 assert not watch_result.unknown
+                 assert not watch_result.not_trading
+                 assert not watch_result.over_limit
+                 while True:
+                     candles = market.hub.candles
+                     coverage = (
+-                        None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
++                        None
++                        if candles is None
++                        else candles.coverage(selection.symbol, Timeframe.D1)
+                     )
+                     if (
+                         coverage is not None
+                         and coverage.count >= case.wiring.market_settings().history.min_days
+                         and not coverage.incomplete
+-                        and market.hub.view.verdict(intent.symbol).gate_open
++                        and market.hub.view.verdict(selection.symbol).gate_open
+                     ):
+                         break
+                     if market.clock.monotonic_ns() >= cutoff:
+-                        verdict = market.hub.view.verdict(intent.symbol)
++                        verdict = market.hub.view.verdict(selection.symbol)
+                         quality_data: dict[str, object] = {"grade": "UNKNOWN"}
+                         try:
+                             paired_quality = market.hub._store._published_quality_values()
+@@ -1910,7 +2006,7 @@
+                                 "waited_ms",
+                             }
+                             quality_supported = (
+-                                paired_symbols.get(intent.symbol) is verdict
++                                paired_symbols.get(selection.symbol) is verdict
+                                 and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
+                                 and len(paired_global.inputs) == 6
+                                 and len(verdict.inputs) <= 6
+@@ -1969,7 +2065,7 @@
+                                 frame.value,
+                                 None
+                                 if candles is None
+-                                or (covered := candles.coverage(intent.symbol, frame)) is None
++                                or (covered := candles.coverage(selection.symbol, frame)) is None
+                                 else (covered.count, covered.incomplete, len(covered.gaps)),
+                             )
+                             for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+@@ -1982,7 +2078,7 @@
+                                 book.building,
+                             )
+                             for book in diagnostics.books
+-                            if book.symbol == intent.symbol
++                            if book.symbol == selection.symbol
+                         )
+                         peers = tuple(
+                             peer
+@@ -2059,19 +2155,19 @@
+                         )
+                     await asyncio.sleep(0.002)
+                 assert pages, "history must have crossed the real HTTP peer"
+-                funding = NativePaperFunding(source, (intent.instrument_key,))
++                funding = NativePaperFunding(source, (selection.instrument_key,))
+                 try:
+                     await funding.refresh(
+-                        intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
++                        selection.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
+                     )
+                     reads = _NativeHubReads(active, market.hub, funding)
+                     instruments = OwnedInstruments(case.owner.market_source())
+                     brackets = SyntheticBrackets(instruments)
+-                    snapshot = market.hub.view.symbol(intent.symbol)
++                    snapshot = market.hub.view.symbol(selection.symbol)
+                     assert snapshot is not None
+-                    depth = await market.hub.depth_snapshot(intent.symbol, 1000)
+-                    reads.depths[intent.instrument_key] = depth_sample(
+-                        intent.symbol,
++                    depth = await market.hub.depth_snapshot(selection.symbol, 1000)
++                    reads.depths[selection.instrument_key] = depth_sample(
++                        selection.symbol,
+                         reads.moment(depth.taken_mono_ns),
+                         depth.snapshot.bids,
+                         depth.snapshot.asks,
+@@ -2099,6 +2195,15 @@
+                         brackets=brackets,
+                         clock=RepositoryClock(case.owner),
+                     )
++                    await reads.refresh_statistics(selection.instrument_key)
++                    await _refresh_actual_manual_depth(reads, selection.instrument_key)
++                    market.hub._publisher.run_pass()
++                    document = plain_object(selection)
++                    document["created_utc_ns"] = reads.now()
++                    intent = cycle.parse(canonical_bytes(document))
++                    assert intent.origin is IntentOrigin.MANUAL
++                    assert intent.instrument_key == selection.instrument_key
++                    cycle.begin()
+                     collector = RiskCollector(
+                         case.owner,
+                         venues={
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -118,6 +118,7 @@
+     from trader.store.connection import WriterConnection
+     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+     from trader_domain.risk_ports import GateAnswer
++    from trader_domain.venues import InstrumentKey
+ 
+ initial_inputs = system_cases.initial_inputs
+ __all__ = ["initial_inputs"]
+@@ -2577,6 +2578,15 @@
+     timeline.observer_retired = True
+ 
+ 
++async def _refresh_actual_manual_statistics(
++    reads: actor_cases._NativeHubReads, key: InstrumentKey, case: InitialCase
++) -> None:
++    await reads.refresh_statistics(key)
++    await actor_cases._refresh_actual_manual_depth(reads, key)
++    reads.hub._publisher.run_pass()
++    assert not case.owner._works
++
++
+ async def _fresh_actual_manual_funding(
+     actual: system_cases._ActualSettingChain,
+     case: InitialCase,
+@@ -2632,6 +2642,7 @@
+     cut = funding.capture(max_age_ns=3 * domain_clock.NS_PER_S)
+     funding.validate(cut, max_age_ns=3 * domain_clock.NS_PER_S)
+     assert not case.owner._works
++    await _refresh_actual_manual_statistics(reads, key, case)
+     _mark_preparation(timeline, "fresh_validation_return")
+ 
+ 
+--- a/tests/unit/marketdata/hubrig.py
++++ b/tests/unit/marketdata/hubrig.py
+@@ -15,7 +15,7 @@
+ from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable
+ from dataclasses import dataclass
+ from decimal import Decimal
+-from typing import TYPE_CHECKING, Any, Final
++from typing import TYPE_CHECKING, Any, Final, TypedDict
+ 
+ from tests.contract.stream.fakes import FakeEndpoint, FakePeer
+ from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+@@ -592,6 +592,10 @@
+         await self.hold(seconds)
+ 
+ 
++class _RestPoolArguments(TypedDict, total=False):
++    rest_pool: Callable[[], Any]
++
++
+ def make_hub(
+     *,
+     settings_overrides: dict[str, Any] | None = None,
+@@ -619,6 +623,7 @@
+     rest = FakeMarketRest(clock, waiter, round_trip_ns=round(round_trip_s * S), universe=universe)
+     owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+     sink = RecordingSink()
++    rest_pool_arguments: _RestPoolArguments = {} if rest_pool is None else {"rest_pool": rest_pool}
+     parts = HubParts(
+         transport=transport,
+         catalog=BinanceStreamCatalog(),
+@@ -630,7 +635,7 @@
+         jitter=FixedJitter(1.0),
+         rate_sink=sink,
+         candles=candles,
+-        **({} if rest_pool is None else {"rest_pool": rest_pool}),
++        **rest_pool_arguments,
+         source_writer=RecordingMarketSourceWriter(),
+     )
+     config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=history)

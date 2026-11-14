@@ -1,0 +1,35 @@
+{
+  "utc": "2026-11-14T00:44:28.505778+00:00",
+  "status": "BEFORE_SOURCE_ONLY",
+  "inputs": [
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "sha256": "831a5b357ce2b4c0356384b5bfac6070fb8a6392a01f9ba5d5f07a8c128df13c",
+      "snapshot": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\native-purpose-v1\\before\\src\\trader_safebox\\attestd\\accounts.py"
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "sha256": "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b",
+      "snapshot": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\native-purpose-v1\\before\\deploy\\router\\brain_account_homes.py"
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_protocol.py",
+      "sha256": "8d2b3ddab99ed2e4e49443db2b5c80b88d3a89781e30f3d5b0e4ada2dd7d3569",
+      "snapshot": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\native-purpose-v1\\before\\src\\trader_safebox\\attestd\\status_protocol.py"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_current_status_root.py",
+      "sha256": "cfc9b8fc944125e17c10bd1823009a94e0c25fab7b166f4db885afde2a09e426",
+      "snapshot": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\native-purpose-v1\\before\\tests\\unit\\deploy\\test_brain_current_status_root.py"
+    }
+  ],
+  "out_of_4_readonly_findings": {
+    "status_protocol.py": "StatusBindingV2.__post_init__629 only STARTUP; accounts848 constructs then865 validates original type, so allowlist here alone insufficient. Proposed narrow addedpath one fixedpurpose condition plus MF existing FILESHA; no edit without Root claim.",
+    "old_root_test": "test_brain_current_status_root.py109 has VERIFIED_VERSION negative after exact valid recalculated opID136-140. Proposed invalid literal VERSION replacement only, not body/oracle relaxation; no edit without Root claim."
+  },
+  "preparation_failures": [
+    "Read-only printed range past status_protocol.py EOF caused IndexError before any source edit; bounded range corrected.",
+    "ripgrep included absent proposed/new test paths and returned1/2 for those names; actual present source reads unaffected."
+  ],
+  "no_product_import_or_tests_or_native": true
+}

@@ -1,0 +1,55 @@
+line-too-long: Line too long (110 > 100)
+   --> tests\safebox\attestd\test_current_status_version.py:102:101
+    |
+102 | @pytest.mark.parametrize("field", ["source_event_id", "old_accepted_record_hash", "new_accepted_record_hash"])
+    |                                                                                                     ^^^^^^^^^^
+103 | def test_version_source_history_never_expands_the_native_context(field: str) -> None:
+104 |     row = _version_row()
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\safebox\attestd\test_current_status_version.py:166:101
+    |
+164 |     profile = profiles().for_peer(1133)
+165 |     clock = _ClockData()
+166 |     loader = accounts.AccountBindings(clock, profiles(), identity=IdentityData(change=changed_after_read))
+    |                                                                                                     ^^^^^^
+167 |     before = len(tuple(Path("/proc/self/fd").iterdir()))
+168 |     result = None
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_current_status_version_root.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | import hashlib
+11 | |
+12 | | import pytest
+13 | | from deploy.router import brain_account_homes as homes
+14 | |
+15 | | from tests.unit.deploy import test_brain_current_status_root as old
+   | |___________________________________________________________________^
+16 |
+17 |   _VERSION_GOLDEN = "b8c0073c65f99970b3de206a747a79843b00aad55717b01f9b3984e989445855"
+   |
+help: Organize imports
+   |
+13 | from deploy.router import brain_account_homes as homes
+   -
+14 | from tests.unit.deploy import test_brain_current_status_root as old
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> tests\unit\deploy\test_brain_current_status_version_root.py:63:101
+   |
+63 | @pytest.mark.parametrize("field", ["source_event_id", "old_accepted_record_hash", "new_accepted_record_hash"])
+   |                                                                                                     ^^^^^^^^^^
+64 | def test_root_version_does_not_accept_history_as_new_context_fields(field: str) -> None:
+65 |     row = _version_row()
+   |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option.

@@ -769,6 +769,9 @@ class SymbolSnapshot:
             raise ValueError("the mark price belongs to another symbol")
 
 
+_QUOTE_STATISTICS_SHA256_HEX_LENGTH = 64
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UsdMQuoteStatistics24h:
     """Actual USD-M rolling-window statistics; close_ms is not a local receipt time."""
@@ -818,7 +821,7 @@ class QuoteStatistics24hObservation:
             raise ValueError("24h observation body and parsing samples are reversed")
         if (
             type(self.body_sha256) is not str
-            or len(self.body_sha256) != 64
+            or len(self.body_sha256) != _QUOTE_STATISTICS_SHA256_HEX_LENGTH
             or any(char not in "0123456789abcdef" for char in self.body_sha256)
         ):
             raise ValueError("24h observation requires the original body SHA256")

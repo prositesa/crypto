@@ -1,0 +1,638 @@
+{
+  "status": "SOURCE_SCOPE_STATIC_ONLY_NOT_ACCEPTANCE",
+  "files": [
+    {
+      "logical": "src/trader/admin/ctl/virtual_account.py",
+      "original_sha256": "56782e77e2e94d52b63e07baabb8b21ff18938b3dd8933939c2a330049351d7d",
+      "candidate_sha256": "c246737f0282c91f36086c97ab19138dcb356f0f9f0c053c099c3fdd3552b148",
+      "original_function_count": 48,
+      "intended_changed_original_scopes": [
+        "_hold_guard_operation#1",
+        "_hold_guard_operation.held#1",
+        "_original_native_functions#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 45,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/binance_capabilities.py",
+      "original_sha256": "ea799b79b77e57e141134f39455a40f15267896e966ff9f0da463a2859c7f7dc",
+      "candidate_sha256": "29789630872beab4da600163671c3bb5da081dd725a98136e88069ded340ebd5",
+      "original_function_count": 3,
+      "intended_changed_original_scopes": [
+        "NativeBinanceCapabilities.snapshot#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 2,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/execution_bootstrap.py",
+      "original_sha256": "dcf7a65117b20ed6c3effd1d826403e4a0e66cc8d572cb8e0fce0eb36c878b34",
+      "candidate_sha256": "be2a7ec8619252243c30d66ef4df94644981b44fa10f3fa82e488bbd5b34f1b8",
+      "original_function_count": 37,
+      "intended_changed_original_scopes": [
+        "_paper_keys#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 36,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "original_sha256": "f04b7010354379658d6768add8867034bb244a6a1b36d98e942537d87b83489f",
+      "candidate_sha256": "715d22eccff9048b2b9f78c102612fe11860417fb67023c3774bb39f5dfcc75a",
+      "original_function_count": 217,
+      "intended_changed_original_scopes": [
+        "NativePaperFinancialSource.__init__#1",
+        "_make_source_factory#1",
+        "_make_source_factory.check#1",
+        "_make_source_factory.load#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 213,
+      "new_function_scopes": [
+        "NativePaperFinancialSource._segment_guard#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_funding.py",
+      "original_sha256": "4c3e23b3e7ecd0a7aed790cb5c8fb26ac3dbfbba0a0f5aeee19d13f6b3c9f69f",
+      "candidate_sha256": "469fd48790711bc1dcdc4b0ca11dee3e09045176055a6b908129afd0cc7774cb",
+      "original_function_count": 26,
+      "intended_changed_original_scopes": [
+        "NativePaperFunding.__init__#1",
+        "_snapshot#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 24,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "original_sha256": "11f03b0be3f4af338f811a2ac3cae4b742d88a97a8618a695727ad2f43bd228c",
+      "candidate_sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "original_function_count": 29,
+      "intended_changed_original_scopes": [
+        "NativePaperPlans.__init__#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 28,
+      "new_function_scopes": [
+        "NativePaperPlans._segment_originals#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "original_sha256": "6b7c488ae340109a755f7a60db507b79da9dae4470570647db26c835df7351b7",
+      "candidate_sha256": "756b942691c30c880351a8bdf8a380f3b5e651102dbffbf8f750ae1000fc381c",
+      "original_function_count": 14,
+      "intended_changed_original_scopes": [
+        "_make_profile_loader#1",
+        "_make_profile_loader.check#1",
+        "_make_profile_loader.load#1",
+        "native_usdm_paper_profile#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 10,
+      "new_function_scopes": [
+        "NativePaperProfileInputs.segment_operations#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "original_sha256": "b58d4ff189ff12f8ccaa971ef209a05b7f742bd139e5dcafb8f558c65ad1459d",
+      "candidate_sha256": "dacc8af91d306050424c99dd283086cf88f4fbc72b2f702f52138f2c2e4895d6",
+      "original_function_count": 13,
+      "intended_changed_original_scopes": [
+        "_joined_flat_census#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 12,
+      "new_function_scopes": [
+        "NativePaperRecoveryOperations.segment_operations#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_service.py",
+      "original_sha256": "b5cbd9d25b4ffcad766998f1fee1763fcbbcc2897ed46a57d51dc3e52fef7098",
+      "candidate_sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "original_function_count": 38,
+      "intended_changed_original_scopes": [
+        "NativePaperService.__init__#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 37,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader_domain/paper_native_flat.py",
+      "original_sha256": "49a83a384210a3671d80f2ccc3db4a726a92181d5e47a1ba4c11c3a2efcb25d0",
+      "candidate_sha256": "e7e406cbab3a0c2fe34dd5b12ba34aeda5b42fb84aaf33b9a0b228dd68e190c6",
+      "original_function_count": 8,
+      "intended_changed_original_scopes": [
+        "NativeFlatInstrumentGenesis.paper_only#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 7,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader_domain/recon_model.py",
+      "original_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "candidate_sha256": "1397c4568b210ac8b432a49628fd856cb3a523238c67e03933d42488145e4ccd",
+      "original_function_count": 151,
+      "intended_changed_original_scopes": [
+        "_project_position#1",
+        "same_read_position_config#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 149,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader_domain/usdm_funding_history.py",
+      "original_sha256": "78bd5166c639de58612d50dd7e5e5c990f28c99306523a11ae0ddbb4f9aab4a8",
+      "candidate_sha256": "f2ea7847e925406e6b70e20dd81b86a4461d286d48b9366e3117077695a41f81",
+      "original_function_count": 6,
+      "intended_changed_original_scopes": [
+        "_instrument#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 5,
+      "new_function_scopes": [],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "original_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "candidate_sha256": "9ba2efc33161de5732fb651474a8480389c762de087f2bf8a1572eb839fad55d",
+      "original_function_count": 12,
+      "intended_changed_original_scopes": [],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 12,
+      "new_function_scopes": [
+        "_complete_native_segment_enum_checks#1",
+        "_complete_native_segment_enum_checks.check#1",
+        "_complete_native_segment_supplier#1",
+        "_complete_native_segment_supplier.current#1",
+        "_native_segment_enum_snapshot#1",
+        "_native_segment_member_snapshot#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "tests/architecture/test_venue_static.py",
+      "original_sha256": "3edbeed890c8d7f66cf2d34d2db707559ce129940d69ab91527d183a9efb2d8c",
+      "candidate_sha256": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+      "original_function_count": 76,
+      "intended_changed_original_scopes": [
+        "test_e1_write_registration_preserves_all_fifteen_original_guarded_sites#1",
+        "test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites#1",
+        "test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one#1",
+        "test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch#1"
+      ],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 72,
+      "new_function_scopes": [
+        "_native_guard_model#1",
+        "test_native_paper_guard_model_is_clean_only_at_its_actual_site#1",
+        "test_native_paper_guard_model_refuses_missing_foreign_or_non_dominating_calls#1",
+        "test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "tests/unit/domain/test_usdm_funding_history.py",
+      "original_sha256": "9f8df043a31a9ce100692638af44c30b7a226f689131aa3592ad8fc8514cad49",
+      "candidate_sha256": "66e59b2a8379d8c033629d2f9cba8c3a7392ac683d82b399049e9d320fdf53a3",
+      "original_function_count": 5,
+      "intended_changed_original_scopes": [],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 5,
+      "new_function_scopes": [
+        "_segment_code_donor#1",
+        "test_usdm_history_authenticates_defining_supplier_before_getter_or_guard#1",
+        "test_usdm_history_authenticates_defining_supplier_before_getter_or_guard.donated#1",
+        "test_usdm_history_guard_refuses_every_other_segment_with_original_error#1",
+        "test_usdm_history_retains_original_type_error_before_symbol_interpretation#1",
+        "test_usdm_history_retains_original_type_error_before_symbol_interpretation.ForeignSymbol.__str__#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "tests/unit/domain/test_venues.py",
+      "original_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+      "candidate_sha256": "5ff75cbcd46cf31f9be4cb0ed0b14cc7ffca4a1bc45fcd6c4bddb8b58681e9fb",
+      "original_function_count": 38,
+      "intended_changed_original_scopes": [],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 38,
+      "new_function_scopes": [
+        "_segment_code_donor#1",
+        "test_original_segment_completion_retains_the_public_total_vocabulary#1",
+        "test_segment_completion_checks_actual_enum_descriptor_links_before_foreign_error#1",
+        "test_segment_completion_checks_actual_enum_descriptor_links_before_foreign_error.donated#1",
+        "test_segment_completion_refuses_changed_originals_before_the_donor#1",
+        "test_segment_completion_refuses_changed_originals_before_the_donor.donated#1",
+        "test_segment_completion_refuses_consumed_namespace_alias_before_call#1",
+        "test_segment_completion_refuses_consumed_namespace_alias_before_call.donated#1",
+        "test_segment_completion_refuses_direct_enum_member_alias_donation#1",
+        "test_segment_completion_refuses_enum_hash_donor_before_table_lookup#1",
+        "test_segment_completion_refuses_enum_hash_donor_before_table_lookup.donated#1",
+        "test_segment_completion_refuses_equal_replacement_tables_and_restores#1",
+        "test_segment_completion_refuses_value_property_code_and_member_storage_donation#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "tests/unit/paper/test_native_flat_pool.py",
+      "original_sha256": "538cee943e7ac99c5d2eff51326fa2efedea65c798414cab3dd074236d418895",
+      "candidate_sha256": "f52116159139d06e85d3aa9e949d33a2251529a92677ea74d37bb752b31fa6c4",
+      "original_function_count": 7,
+      "intended_changed_original_scopes": [],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 7,
+      "new_function_scopes": [
+        "test_native_flat_model_guard_does_not_adopt_a_foreign_profile_key#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "tests/unit/recon/test_account_reader.py",
+      "original_sha256": "09d79a046969a0cd0d08bfe4f50e4c4aee03cf23edc6a28b60b8592c38b6cb1d",
+      "candidate_sha256": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+      "original_function_count": 10,
+      "intended_changed_original_scopes": [],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 10,
+      "new_function_scopes": [
+        "test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown#1",
+        "test_v3_usdm_config_qualification_refuses_other_typed_margin_models#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "tests/unit/service/test_binance_capabilities.py",
+      "original_sha256": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+      "candidate_sha256": "7a294ac1346369e4abccee67f4c8ebc5f0980757b379663f50bf5fc1f93d1607",
+      "original_function_count": 19,
+      "intended_changed_original_scopes": [],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 19,
+      "new_function_scopes": [
+        "_segment_code_donor#1",
+        "test_native_capabilities_refuse_changed_supplier_without_registry_or_financial_effect#1",
+        "test_native_capabilities_refuse_changed_supplier_without_registry_or_financial_effect.scenario#1",
+        "test_native_capabilities_refuse_changed_supplier_without_registry_or_financial_effect.scenario.donated#1"
+      ],
+      "whole_raw_inverse": true
+    },
+    {
+      "logical": "tests/unit/service/test_paper_profiles.py",
+      "original_sha256": "475408b05c9b72a9c793ab484fa19a540b4ab3e4f564c8869961d1c00e77dfbc",
+      "candidate_sha256": "29929e71421978c24661ffff8d331b98a796bb2de9335d5e1813a628b1ec956c",
+      "original_function_count": 23,
+      "intended_changed_original_scopes": [],
+      "all_other_old_function_ast_and_raw_exact": true,
+      "unchanged_function_count": 23,
+      "new_function_scopes": [
+        "_actual_constructor_enum_truth_observer#1",
+        "_actual_constructor_enum_truth_observer.donated#1",
+        "_actual_constructor_enum_truth_observer.restore#1",
+        "_actual_constructor_enum_truth_observer.returned#1",
+        "_segment_code_donor#1",
+        "_segment_preimport_program#1",
+        "test_actual_original_financial_constructor_never_truth_tests_guard_enum#1",
+        "test_actual_original_financial_constructor_never_truth_tests_guard_enum.scenario#1",
+        "test_defining_segment_guard_donor_before_first_profile_import_never_runs#1",
+        "test_original_financial_factory_fences_new_helper_before_argument_interpretation#1",
+        "test_owned_profile_loan_checks_new_supplier_before_any_donor#1",
+        "test_owned_profile_loan_checks_new_supplier_before_any_donor.donated#1"
+      ],
+      "whole_raw_inverse": true
+    }
+  ],
+  "whole_raw_inverse_all": true,
+  "old20_literal_exact": true,
+  "new11_disjoint_rows": [
+    [
+      "src/trader/sys/service/binance_capabilities.py",
+      "NativeBinanceCapabilities.snapshot"
+    ],
+    [
+      "src/trader/sys/service/execution_bootstrap.py",
+      "_paper_keys"
+    ],
+    [
+      "src/trader/sys/service/paper_financial_source.py",
+      "NativePaperFinancialSource.__init__"
+    ],
+    [
+      "src/trader/sys/service/paper_funding.py",
+      "NativePaperFunding.__init__"
+    ],
+    [
+      "src/trader/sys/service/paper_funding.py",
+      "_snapshot"
+    ],
+    [
+      "src/trader/sys/service/paper_plans.py",
+      "NativePaperPlans.__init__"
+    ],
+    [
+      "src/trader/sys/service/paper_profiles.py",
+      "native_usdm_paper_profile"
+    ],
+    [
+      "src/trader/sys/service/paper_recovery.py",
+      "_joined_flat_census"
+    ],
+    [
+      "src/trader/sys/service/paper_service.py",
+      "NativePaperService.__init__"
+    ],
+    [
+      "src/trader_domain/paper_native_flat.py",
+      "NativeFlatInstrumentGenesis.paper_only"
+    ],
+    [
+      "src/trader_domain/usdm_funding_history.py",
+      "_instrument"
+    ]
+  ],
+  "scanner_algorithms_unchanged": true,
+  "new_metadata_operational_code_zero_global_name": [
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard",
+      "firstline": 5633,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard.<locals>.<genexpr>",
+      "firstline": 5657,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard.<locals>.<genexpr>",
+      "firstline": 5671,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard.<locals>.<genexpr>",
+      "firstline": 5681,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard.<locals>.<genexpr>",
+      "firstline": 5697,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard.<locals>.<genexpr>",
+      "firstline": 5703,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard.<locals>.<genexpr>",
+      "firstline": 5707,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "qualname": "NativePaperFinancialSource._segment_guard.<locals>.<genexpr>.<genexpr>",
+      "firstline": 5714,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals",
+      "firstline": 555,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals.<locals>.<genexpr>",
+      "firstline": 581,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals.<locals>.<genexpr>",
+      "firstline": 595,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals.<locals>.<genexpr>",
+      "firstline": 605,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals.<locals>.<genexpr>",
+      "firstline": 621,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals.<locals>.<genexpr>",
+      "firstline": 627,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals.<locals>.<genexpr>",
+      "firstline": 631,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_plans.py",
+      "qualname": "NativePaperPlans._segment_originals.<locals>.<genexpr>.<genexpr>",
+      "firstline": 638,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations",
+      "firstline": 313,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations.<locals>.<genexpr>",
+      "firstline": 339,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations.<locals>.<genexpr>",
+      "firstline": 353,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations.<locals>.<genexpr>",
+      "firstline": 363,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations.<locals>.<genexpr>",
+      "firstline": 379,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations.<locals>.<genexpr>",
+      "firstline": 385,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations.<locals>.<genexpr>",
+      "firstline": 389,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_profiles.py",
+      "qualname": "NativePaperProfileInputs.segment_operations.<locals>.<genexpr>.<genexpr>",
+      "firstline": 396,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations",
+      "firstline": 828,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations.<locals>.<genexpr>",
+      "firstline": 854,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations.<locals>.<genexpr>",
+      "firstline": 868,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations.<locals>.<genexpr>",
+      "firstline": 878,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations.<locals>.<genexpr>",
+      "firstline": 894,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations.<locals>.<genexpr>",
+      "firstline": 900,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations.<locals>.<genexpr>",
+      "firstline": 904,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader/sys/service/paper_recovery.py",
+      "qualname": "NativePaperRecoveryOperations.segment_operations.<locals>.<genexpr>.<genexpr>",
+      "firstline": 911,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_enum_checks.<locals>.check",
+      "firstline": 550,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_enum_checks.<locals>.check.<locals>.<genexpr>",
+      "firstline": 559,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_enum_checks.<locals>.check.<locals>.<genexpr>",
+      "firstline": 566,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_enum_checks.<locals>.check.<locals>.<genexpr>",
+      "firstline": 572,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_supplier.<locals>.current",
+      "firstline": 647,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_supplier.<locals>.current.<locals>.<genexpr>",
+      "firstline": 666,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_supplier.<locals>.current.<locals>.<genexpr>",
+      "firstline": 672,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_supplier.<locals>.current.<locals>.<genexpr>",
+      "firstline": 674,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_supplier.<locals>.current.<locals>.<genexpr>",
+      "firstline": 684,
+      "global_name_loads": 0
+    },
+    {
+      "logical": "src/trader_domain/venues.py",
+      "qualname": "_complete_native_segment_supplier.<locals>.current.<locals>.<genexpr>",
+      "firstline": 694,
+      "global_name_loads": 0
+    }
+  ],
+  "no_new_noqa_or_old_wait_movement": true,
+  "runtime": "UNRUN",
+  "known_open": [
+    "R14 VA route source/control delta independent review pending",
+    "Mypy20 pending Root context release",
+    "native runtime/architecture/phase gates pending"
+  ]
+}

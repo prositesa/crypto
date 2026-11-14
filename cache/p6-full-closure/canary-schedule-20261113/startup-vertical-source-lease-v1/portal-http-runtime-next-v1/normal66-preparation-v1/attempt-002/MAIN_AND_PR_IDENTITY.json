@@ -1,0 +1,570 @@
+{
+  "utc": "2026-11-14T00:47:29.344676+00:00",
+  "remote_refs": {
+    "refs/heads/codex/p6-current-status-startup": "bbe787f1ffe384455d391f2b46cf012115073607",
+    "refs/heads/codex/p6-portal-core-ipc": "94e6bcb54421a9e720f9e3d3863fec1cd3ecb44e",
+    "refs/heads/main": "5b585d7cad0d5ac69c9a16b0faa67d06387d0e26"
+  },
+  "github_prs": {
+    "193": {
+      "autoMergeRequest": null,
+      "baseRefName": "main",
+      "body": "يربط فحص الحساب الحالي عند الإقلاع بمسار Core والمشغّل والخزنة وRoot الأصلي، باستخدام STATUS version2 دون إنشاء جلسة دخول صورية. يشارك مسارات السعة والديون والإنهاء القائمة، ولا يمنح جاهزية أو يطلق طلب مزوّد مدفوع.\n\n**المسودة قيد الإكمال.** تُستكمل إشارات الرفض الموثقة، وحالات الانشغال والتعافي وعمر إثباتات المصدر. تغييرات Core الجارية لم تُقبل بعد، والفحوص الفعلية والربط الافتراضي والتأهيل الأصلي والمراجعة المتكاملة والإصدار باقية.\n\n- يحفظ الرأس الحالي نسخة Core9 الثابتة: Ruff والتنسيق وMypy ناجحة؛ 60 حالة غير مشغّلة. هذه نسخة محفوظة، وليست تأهيلًا للتعديلات الجارية.\n- مصدر الخزنة12 محفوظ مع 100 حالة غير مشغّلة؛ فحوصه الساكنة ناجحة على مدخلاتها المسجلة، ويحتاج تأهيل المدخلات المشتركة الأخيرة.\n- MANIFEST يبقي 321 صفًا وأنواع PIN/INVARIANT وملفات القفل؛ تحديث البصمات لا يمنح قبول تشغيل.\n- الأدلة والخطوات والمالكون في docs/HANDOFF.md و.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/.\n\nيعتمد هذا الفرع على العمل المحفوظ في #185 و#189 و#191 و#192؛ تُحسم تبعياته والمراجعة والبوابات على المصدر النهائي قبل الدمج. نجاح نطاق التوقيت المستقل في 7755 اختبارًا يخص مصدره الأصلي، ولا يرقّي هذا المسار أو المرحلة6 إلى مكتملة.\n",
+      "headRefName": "codex/p6-current-status-startup",
+      "headRefOid": "bbe787f1ffe384455d391f2b46cf012115073607",
+      "isDraft": true,
+      "mergeStateStatus": "UNKNOWN",
+      "number": 193,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [],
+      "title": "ربط فحص حساب المزوّد عند الإقلاع بمساره الأصلي",
+      "url": "https://github.com/prositesa/crypto/pull/193"
+    },
+    "194": {
+      "autoMergeRequest": null,
+      "baseRefName": "main",
+      "body": "The portal cannot yet read the existing private account, sign-in, and model projection through Core. This draft adds a required private-portal/v1 projection variant to the existing brain.status/brain.reply transport, an original-owner BrainAdmin binding, a closed portal client, and the production factory binding. Legacy bare reads, v1/v2 goldens, and reader revision 2 remain fixed.\n\nThis is unfinished source work. The initial three-file production checkpoint and its Ruff/Mypy findings are preserved; the author is completing corrections and the two test files. The factory change is also WIP. No new portal runtime acceptance is claimed.\n\nStacked dependencies: #193, #186, #190, and #187. They were integrated with ordinary merge commits; the exact HTTP7 and Pair4 architecture rows and existing controls were retained. The upstream #193 fixture-only repair is included. Its separate diagnostics do not qualify this portal change.\n\nValidation so far: the dependency architecture union passes Ruff and formatting. Remaining: coherent source/static checks, exact client architecture findings, integrated review, genuine healthy and refusal controls, authoritative affected gates, native UID/default/runtime qualification, and verified release/deployment. Phase 6 remains open. No auto-merge is requested.",
+      "headRefName": "codex/p6-portal-core-ipc",
+      "headRefOid": "94e6bcb54421a9e720f9e3d3863fec1cd3ecb44e",
+      "isDraft": true,
+      "mergeStateStatus": "UNKNOWN",
+      "number": 194,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [],
+      "title": "Wire the existing private portal projection through Core IPC",
+      "url": "https://github.com/prositesa/crypto/pull/194"
+    }
+  },
+  "root_prior_main_snapshot": "f58dfd40532bda430848a3a757aec820f4733079",
+  "observed_main_advanced_since_Root_snapshot": true,
+  "tree_counts": {
+    "main": 2487,
+    "pr193": 2513,
+    "pr194": 2539,
+    "tested194": 2539,
+    "http": 2542
+  },
+  "protected_access": "NAME/MODE/OID metadata only; no protected path constructed/stat/read/blob hash",
+  "relationships": {
+    "pr193": {
+      "head": "bbe787f1ffe384455d391f2b46cf012115073607",
+      "merge_base_with_latest_main": "0f94522cd58a9e6520e01b5907d35b2c9507aa48",
+      "latest_main_is_ancestor": false
+    },
+    "pr194": {
+      "head": "94e6bcb54421a9e720f9e3d3863fec1cd3ecb44e",
+      "merge_base_with_latest_main": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+      "latest_main_is_ancestor": false
+    },
+    "http": {
+      "head": "0e5f8f011fe9b928d407eece3c63c8229194c742",
+      "merge_base_with_latest_main": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+      "latest_main_is_ancestor": false
+    }
+  },
+  "main_input_deltas": {
+    "pr193": {
+      "all_paths_changed_on_main_since_base": {
+        "AGENTS.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "5f08c2eff14a0c5e9d557908b88363b8bc53c82d"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "c2234cc3e7c6bac6ed99aa87cfe8e936fe248729"
+          }
+        },
+        "docs/HANDOFF.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "c499dd1f1a504981e39d65a4a94dff5800c37d9b"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "2deea7987613f2fafa02be1bf5a34b108b455d12"
+          }
+        },
+        "docs/evidence/phase-5/report.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "c7a85cc4f390cd6bebe6b0f18593d88476c08b37"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "b5c1fa3b82bf4287829126ba12a526475e07bdc1"
+          }
+        },
+        "docs/spec/mistakes-ledger.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "0840ae61afd0110b2ab75d019f29fa9119da3179"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "a9f78877d317eeb29c3bc7c7c44b80fc5ff544d2"
+          }
+        },
+        "docs/spec/readme-answers.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "937d2ea700caaf0f3d52feff1ac1f20238b58a96"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "90c8f14f8d53201352b7197ebe092a38b801884f"
+          }
+        }
+      },
+      "non_document_paths_changed_on_main": {},
+      "main_non_document_blobs_not_equal_in_candidate": {},
+      "non_document_changed_count": 0,
+      "unequal_main_input_count": 0
+    },
+    "pr194": {
+      "all_paths_changed_on_main_since_base": {
+        "AGENTS.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "2acb66ad932c849ccc3c09da0a61d264508d19af"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "c2234cc3e7c6bac6ed99aa87cfe8e936fe248729"
+          }
+        },
+        "docs/HANDOFF.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "d564ecc2c1bab71eaaadf6e6eb30d3b8b0fa091f"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "2deea7987613f2fafa02be1bf5a34b108b455d12"
+          }
+        },
+        "docs/evidence/phase-5/report.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "c7a85cc4f390cd6bebe6b0f18593d88476c08b37"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "b5c1fa3b82bf4287829126ba12a526475e07bdc1"
+          }
+        },
+        "docs/spec/mistakes-ledger.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "bb640490769110ab3a72948f0e754438d25d75d1"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "a9f78877d317eeb29c3bc7c7c44b80fc5ff544d2"
+          }
+        },
+        "docs/spec/readme-answers.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "eef500f1148d03f0705269ee65e124e28b18c16e"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "90c8f14f8d53201352b7197ebe092a38b801884f"
+          }
+        }
+      },
+      "non_document_paths_changed_on_main": {},
+      "main_non_document_blobs_not_equal_in_candidate": {},
+      "non_document_changed_count": 0,
+      "unequal_main_input_count": 0
+    },
+    "http": {
+      "all_paths_changed_on_main_since_base": {
+        "AGENTS.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "2acb66ad932c849ccc3c09da0a61d264508d19af"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "c2234cc3e7c6bac6ed99aa87cfe8e936fe248729"
+          }
+        },
+        "docs/HANDOFF.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "d564ecc2c1bab71eaaadf6e6eb30d3b8b0fa091f"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "2deea7987613f2fafa02be1bf5a34b108b455d12"
+          }
+        },
+        "docs/evidence/phase-5/report.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "c7a85cc4f390cd6bebe6b0f18593d88476c08b37"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "b5c1fa3b82bf4287829126ba12a526475e07bdc1"
+          }
+        },
+        "docs/spec/mistakes-ledger.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "bb640490769110ab3a72948f0e754438d25d75d1"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "a9f78877d317eeb29c3bc7c7c44b80fc5ff544d2"
+          }
+        },
+        "docs/spec/readme-answers.md": {
+          "before": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "eef500f1148d03f0705269ee65e124e28b18c16e"
+          },
+          "after": {
+            "mode": "100644",
+            "kind": "blob",
+            "oid": "90c8f14f8d53201352b7197ebe092a38b801884f"
+          }
+        }
+      },
+      "non_document_paths_changed_on_main": {},
+      "main_non_document_blobs_not_equal_in_candidate": {},
+      "non_document_changed_count": 0,
+      "unequal_main_input_count": 0
+    }
+  },
+  "193_is_ancestor_of_tested194": true,
+  "tested194_to_current194_changes": {
+    "docs/HANDOFF.md": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fd8304e4eb405ba0190af29a53d0b72126c40290"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "cc1977bb450ea2612ab3ef21d034c00440e1e8d0"
+      }
+    }
+  },
+  "193_to_tested194_non_document_differences": {
+    "src/trader/sys/service/brain.py": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "41a87652dd0b16bcc6e020d8e8e3563535c305c5"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d3530641cd12796b54c7a8fc81893084fa509f90"
+      }
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d10e9e1043b80cf5528853439ffc3bad2d2121df"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9b963e19d899f69b8487aae99ecea55af370f39b"
+      }
+    },
+    "src/trader/sys/service/brain_portal_view.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "954fed1570854064bb1f253eec5d3f66a26ae274"
+      }
+    },
+    "src/trader_dash/__init__.py": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5b611485d87170bca7a8767dfbb2849de3889a90"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8be39b240a0baaac0f58a535626a40ad0583e6ce"
+      }
+    },
+    "src/trader_dash/_device_files.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2d781a9e0803b80365e69fdfa86ae5b31ba27387"
+      }
+    },
+    "src/trader_dash/_device_sources.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "915c922b5aed290f3d7332732a019a691f50defe"
+      }
+    },
+    "src/trader_dash/_device_state.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7503a850fb74f54b6cfc612baf507b4a234302b0"
+      }
+    },
+    "src/trader_dash/core.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4ba13e3885d2e520652d20d0f4e13125bf07b582"
+      }
+    },
+    "src/trader_dash/devices.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fff371aa2c20500f48e0d654eb8a1453900a4e5b"
+      }
+    },
+    "src/trader_dash/pairing.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "aa3c0f6bd9698b727a2d74d5e43ab9284ee3cdf7"
+      }
+    },
+    "src/trader_dash/security.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8cf27be134b17d6c32108260a87fa0a6743c9313"
+      }
+    },
+    "src/trader_domain/brain_adminwire.py": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7ea2f63b07e71e2f0bb6b9029ae67d6f87d8646d"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d7c85903d680a731967c833ab14de6a956bf5199"
+      }
+    },
+    "src/trader_domain/brain_portal_view.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4994f74667fe7997cd16f52bc606312e9842307a"
+      }
+    },
+    "src/trader_domain/portal_devices.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8d0994e2cabb01676d3463fd1753db046a795358"
+      }
+    },
+    "src/trader_domain/portal_http_prelude.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c4af63d78feaaac3d0a0ce012727788c326fb6e1"
+      }
+    },
+    "src/trader_domain/portal_pairing_wire.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a4e1ffbc428eaa25c0caa6fc4a651fb88db56ed8"
+      }
+    },
+    "src/trader_domain/portal_security.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "451170da68504ec667dec0fce4e8cc38b2b115ce"
+      }
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7c3aed47c1a03a02475b64e0640b8b0da73e27bf"
+      }
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7d03f2af9747ebc1562d01af290688dbde6debd9"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bb5b1eab14c1ab699fd77652b68316b0b356df71"
+      }
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "before": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1a9f202f98ef09eebe04561b90265f32e8d54d13"
+      },
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9627b16768340c4ea4b876f9b8bfe649ecfcca90"
+      }
+    },
+    "tests/unit/dash/__init__.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "dd9d1589a3494e5e9045b6c0967977cd3daa325a"
+      }
+    },
+    "tests/unit/dash/test_core.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e2acefa5165cff0a795d13002401f8ae510f8eb5"
+      }
+    },
+    "tests/unit/dash/test_device_sources.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "974bca3fbd6be132e49313285403d2d56e660c1d"
+      }
+    },
+    "tests/unit/dash/test_devices.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "27278f0f30e3d13d5d6dd86f33590e3fa29a1d01"
+      }
+    },
+    "tests/unit/dash/test_pairing.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bc38ebb986c9f0957de3d948d8901c41b2154901"
+      }
+    },
+    "tests/unit/dash/test_security.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "cf2d2a79fb9a57bcf8a665ff868ab9a35b67f728"
+      }
+    },
+    "tests/unit/domain/test_brain_portal_view.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bc864928ff7675557cfdb081f75db0e94e392683"
+      }
+    },
+    "tests/unit/domain/test_portal_devices.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4bbcaab0fc0f35df53d7e45926ad285a9f1fd86c"
+      }
+    },
+    "tests/unit/domain/test_portal_http_prelude.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1e2c50fa6dbd7fc2a37aad6bd483cfb6d603c43c"
+      }
+    },
+    "tests/unit/domain/test_portal_pairing_wire.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "72acff0a9f8b158f2f6a691bf8064a2dbe24af3c"
+      }
+    },
+    "tests/unit/domain/test_portal_security.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ae89f7e716c6d37fd5a141d8d0776f50127adbc2"
+      }
+    },
+    "tests/unit/service/test_brain_portal_view.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "339b136c5a50316bc54ad6e91a7f4d4d1e40c81f"
+      }
+    }
+  }
+}

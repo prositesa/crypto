@@ -1,0 +1,227 @@
+{
+  "files": [
+    {
+      "logical": "src/trader_domain/market_models.py",
+      "before": "07f6743ca8e65844b47568fa56f9dd92cf35682d7ba33560e322cedf7ab3c766",
+      "sha256": "07f6743ca8e65844b47568fa56f9dd92cf35682d7ba33560e322cedf7ab3c766",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "PLR2004",
+          {
+            "column": 41,
+            "row": 821
+          },
+          "Magic value used in comparison, consider replacing `64` with a constant variable"
+        ]
+      ]
+    },
+    {
+      "logical": "src/trader_domain/market_ports.py",
+      "before": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "src/trader/marketdata/session.py",
+      "before": "60f94fd757fd046147a477f8faabd1a48edf86701867cfd6f413a4a157bc9136",
+      "sha256": "caacd74da0681f20b8d04f9e826241bc6257953339876e744febc71a8e375c2c",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "PLR0915",
+          {
+            "column": 9,
+            "row": 556
+          },
+          "Too many statements (52 > 50)"
+        ],
+        [
+          "C901",
+          {
+            "column": 5,
+            "row": 1824
+          },
+          "`_complete_quote_statistics_origins` is too complex (34 > 12)"
+        ],
+        [
+          "PLR0915",
+          {
+            "column": 5,
+            "row": 1824
+          },
+          "Too many statements (105 > 50)"
+        ],
+        [
+          "UP034",
+          {
+            "column": 21,
+            "row": 1888
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 9,
+            "row": 1890
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 17,
+            "row": 1939
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "ANN001",
+          {
+            "column": 45,
+            "row": 2051
+          },
+          "Missing type annotation for function argument `self`"
+        ],
+        [
+          "ANN001",
+          {
+            "column": 40,
+            "row": 2077
+          },
+          "Missing type annotation for function argument `self`"
+        ]
+      ]
+    },
+    {
+      "logical": "src/trader/admin/ctl/market_real_wiring.py",
+      "before": "9dd9f719a2cb315d50c9927429911ccfb999f34de7442adc16197211e6fd29b3",
+      "sha256": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "src/trader/admin/ctl/market_source.py",
+      "before": "3f50e5e521847c903174135bc9c9d2ebe044032795be8a163fbfb0f49825b7b4",
+      "sha256": "50498ea770e06a382bef4db3c5f8de704ab00819e7bf800d9a165c1e82a82816",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "I001",
+          {
+            "column": 1,
+            "row": 8
+          },
+          "Import block is un-sorted or un-formatted"
+        ],
+        [
+          "F401",
+          {
+            "column": 55,
+            "row": 29
+          },
+          "`trader.adapters.binance.parse_market_rest.parse_usdm_quote_statistics_24h` imported but unused"
+        ],
+        [
+          "PLR2004",
+          {
+            "column": 33,
+            "row": 3045
+          },
+          "Magic value used in comparison, consider replacing `8` with a constant variable"
+        ],
+        [
+          "SLF001",
+          {
+            "column": 35,
+            "row": 3046
+          },
+          "Private member accessed: `_risk_client`"
+        ],
+        [
+          "SLF001",
+          {
+            "column": 16,
+            "row": 3047
+          },
+          "Private member accessed: `_stats`"
+        ],
+        [
+          "SLF001",
+          {
+            "column": 34,
+            "row": 3047
+          },
+          "Private member accessed: `_risk_client`"
+        ],
+        [
+          "E501",
+          {
+            "column": 101,
+            "row": 3251
+          },
+          "Line too long (105 > 100)"
+        ]
+      ]
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_order_records.py",
+      "before": "0550a183777c146b95028f4f23b5786227066288156fd22f59409698c0328831",
+      "sha256": "287b9f191ac37a3607ee1fb40633a9f67489db27c873d98383aa95d7f65b1aa7",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "I001",
+          {
+            "column": 1,
+            "row": 3
+          },
+          "Import block is un-sorted or un-formatted"
+        ]
+      ]
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before": "3f4d49a4c0486c3c286fc41878d08871d8821f4e9e07ea20aefae7df6cdb5c7c",
+      "sha256": "3f4d49a4c0486c3c286fc41878d08871d8821f4e9e07ea20aefae7df6cdb5c7c",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "PLR0915",
+          {
+            "column": 11,
+            "row": 2580
+          },
+          "Too many statements (52 > 50)"
+        ]
+      ]
+    },
+    {
+      "logical": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "before": "42b861ee7e6c32116e104e4eaa4910115a6735439453535bc1a8e826bfe264e7",
+      "sha256": "88bfd95ccd0259b1b500ae3be24cde1626cf1e8463d02194fd385d319c9fdf8f",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "SIM117",
+          {
+            "column": 5,
+            "row": 42
+          },
+          "Use a single `with` statement with multiple contexts instead of nested `with` statements"
+        ],
+        [
+          "PT018",
+          {
+            "column": 13,
+            "row": 81
+          },
+          "Assertion should be broken down into multiple parts"
+        ]
+      ]
+    }
+  ],
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,62 @@
+{
+  "status": "SOLE_NEW_TEST_LOCAL_OBJECT_ANNOTATION",
+  "before": "e8dd653b67a6eda1fbbfb9eb1cee313232c9d15c3d4998aeef730f05054233b4",
+  "after": "aeb9944822d5088c2612f220b615359ce7e8af08998e7883a33c20c541c68e9d",
+  "whole_RAW_inverse": "Remove exactly one original: object local annotation -> exact R2 entiretest bytes",
+  "whole_AST_inverse": true,
+  "actual_subject_code_fields_exact_except_locations": [
+    "co_code",
+    "co_consts",
+    "co_names",
+    "co_varnames",
+    "co_freevars",
+    "co_cellvars",
+    "co_flags",
+    "co_argcount",
+    "co_posonlyargcount",
+    "co_kwonlyargcount"
+  ],
+  "new_runtime_behavior": "NONE; original real FunctionType guard/donor/callback/assertions unchanged",
+  "54_literal_cases": "UNCHANGED",
+  "ruff": [
+    {
+      "mode": "check",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+        "-"
+      ],
+      "exit": 0,
+      "receipt": "ADAPTER_TEST_TYPED_R3_check.txt"
+    },
+    {
+      "mode": "format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+        "--check",
+        "-"
+      ],
+      "exit": 1,
+      "receipt": "ADAPTER_TEST_TYPED_R3_format.txt"
+    }
+  ],
+  "Mypy": "UNRUN_HOLD_NEXT_COMBINED12",
+  "runtime": "UNRUN"
+}

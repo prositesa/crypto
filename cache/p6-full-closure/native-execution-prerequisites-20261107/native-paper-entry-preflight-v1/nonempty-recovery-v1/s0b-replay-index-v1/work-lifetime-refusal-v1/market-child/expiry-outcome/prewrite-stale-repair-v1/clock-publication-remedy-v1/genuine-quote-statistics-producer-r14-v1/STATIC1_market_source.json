@@ -1,0 +1,167 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 74,
+      "row": 234
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import sys as _quality_sys\nfrom _thread import LockType\nfrom collections import deque as _nq_deque\nfrom collections.abc import Callable, Mapping\nfrom dataclasses import dataclass, replace\nfrom math import isfinite as _nq_isfinite\nfrom types import (\n    FunctionType,\n    GetSetDescriptorType,\n    MappingProxyType,\n    MemberDescriptorType,\n    MethodType,\n    ModuleType,\n)\nfrom typing import TYPE_CHECKING, Any, Final, Protocol, cast\n\nfrom pydantic import BaseModel\n\nimport trader_domain as _quality_parent\nfrom trader.adapters.binance import market_client as _quote_statistics_client_module\nfrom trader.adapters.binance.client import ReadClient\nfrom trader.adapters.binance.market_client import BinanceMarketClient\nfrom trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h\nfrom trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle\nfrom trader.admin.ctl.paper_clock_binding import (\n    _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,\n)\nfrom trader.admin.ctl.paper_clock_binding import (\n    NativePaperMarketBundle,\n)\nfrom trader.admin.ctl.paper_clock_binding import (\n    _original_is_native_paper_market_bundle as is_native_paper_market_bundle,\n)\nfrom trader.admin.ctl.paper_clock_binding import (\n    _original_native_paper_market_bundle_values as native_paper_market_bundle_values,\n)\nfrom trader.config import keys\nfrom trader.config.settings import Settings\nfrom trader.marketdata import session as _quote_statistics_hub_module\nfrom trader.marketdata.book_sync import BookSynchroniser\nfrom trader.marketdata.book_sync import (\n    BookTarget as _NQTarget,\n)\nfrom trader.marketdata.book_sync import (\n    _Build as _NQBuild,\n)\nfrom trader.marketdata.book_sync import (\n    _Entry as _NQEntry,\n)\nfrom trader.marketdata.book_sync import (\n    _Generation as _NQGeneration,\n)\nfrom trader.marketdata.candle_keeper import CandleKeeper\nfrom trader.marketdata.candle_store import (\n    _CONTRACT_CANDLE_DICT,\n    _CONTRACT_CANDLE_READ_ROLE,\n    _CONTRACT_CANDLE_ROLES,\n    CandleStore,\n)\nfrom trader.marketdata.ingest import (\n    _NATIVE_CONTRACT_INGEST_DICT,\n    _NATIVE_CONTRACT_INGEST_ROLES,\n    FrameIngest,\n    IngestSource,\n)\nfrom trader.marketdata.link import (\n    MAX_RECONNECT_LOG,\n)\nfrom trader.marketdata.link import (\n    ConnectionWatch as _NQWatch,\n)\nfrom trader.marketdata.link import (\n    LinkPolicy as _NQLinkPolicy,\n)\nfrom trader.marketdata.loopmon import LagMonitor as _NQLag\nfrom trader.marketdata.loopmon import LoopLagMonitor as _NQLoop\nfrom trader.marketdata.publisher import UNIVERSE_MARK_LINK, UNIVERSE_TOP_LINK, VerdictPublisher\nfrom trader.marketdata.reconcile import ProofLedger as _NQLedger\nfrom trader.marketdata.reconcile import Reconciler\nfrom trader.marketdata.reconcile import RestRow as _NQRestRow\nfrom trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher\nfrom trader.marketdata.resync import ResyncPolicy as _NQResync\nfrom trader.marketdata.resync import ResyncSettings as _NQResyncSettings\nfrom trader.marketdata.session import MarketHub, _CandleLinks\nfrom trader.marketdata.session import _Books as _NQBooks\nfrom trader.marketdata.state import MarketStateStore\nfrom trader.marketdata.state import _Meta as _NQMeta\nfrom trader.marketdata.subscriptions import ConnectionKey as _NQKey\nfrom trader.marketdata.supervisor import ConnectionSupervisor, SupervisorParts\nfrom trader.marketdata.supervisor import _Connection as _ContractConnection\nfrom trader.marketdata.supervisor import _LinkRunner as _NQRunner\nfrom trader.marketdata.supervisor import _Shared as _ContractShared\nfrom trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck\nfrom trader.marketdata.universe import UniverseTracker\nfrom trader.risk.durable_repository import DurableRiskRepository\nfrom trader.risk.inputs import NativeStageA, NativeStageAUnavailable\nfrom trader.risk.market_source import (\n    _CONTRACT_CONTROLLER_ROLES,\n    _CONTRACT_REDUCER_ROLES,\n    OwnedMarketController,\n    _market_blocked,\n)\nfrom trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository\nfrom trader.risk.native_paper import NativePaperRiskRepository\nfrom trader.risk.paper_config import (\n    _NATIVE_PAPER_ACCOUNT_KEYS,\n    _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION,\n    NativePaperConfigurationOwner,\n    PaperConfigurationOwner,\n    PaperConfigurationUnavailable,\n    _ConfigActive,\n)\nfrom trader.risk.stage_a import _decision_rows, _series\nfrom trader.risk.virtual_account import _OwnedVirtual\nfrom trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe\nfrom trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetState, SystemClock\nfrom trader_domain.clock_plan import (\n    ClockDependency,\n    ClockMismatch,\n    CompiledClockPlan,\n    check_clock_plan,\n    compile_clock_plan,\n)\nfrom trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map\nfrom trader_domain.contract_family import ContractRecord, ContractVenue\nfrom trader_domain.market_models import (\n    BookTop,\n    DataSource,\n    HubQuoteStatistics24hRead,\n    SymbolSnapshot,\n)\nfrom trader_domain.market_models import StreamHost as _NQHost\nfrom trader_domain.market_quality import (\n    BASELINE_STEP_NS,\n    MAX_LAG_SAMPLES,\n    MAX_REST_HOSTS,\n    REST_RTT_SAMPLES,\n    BookFacts,\n    BookPolicy,\n    ConnectionFacts,\n    LinkPhase,\n    QualityPolicy,\n    RestProof,\n)\nfrom trader_domain.market_quality import (\n    ActivityRate as _NQActivity,\n)\nfrom trader_domain.market_quality import (\n    LatencyTracker as _NQLatency,\n)\nfrom trader_domain.market_quality import (\n    RestRttWindow as _NQRtt,\n)\nfrom trader_domain.market_quality import (\n    SampleWindow as _NQWindow,\n)\nfrom trader_domain.market_source import (\n    _BIND_NATIVE_QUALITY_OPERATIONS,\n    MarketControlKind,\n    MarketQualityPass,\n    MarketSeriesSource,\n    MarketSourceFrame,\n    MarketSourcePublishStatus,\n    MarketSourceRead,\n    MarketSourceWriter,\n    OriginalTimeBasis,\n    OwnedBook,\n    OwnedConnection,\n    OwnedInstrument,\n    OwnedInvalidation,\n    OwnedListing,\n    OwnedRiskListing,\n    OwnedSchedule,\n    OwnedSeries,\n    OwnedSession,\n    _BookUpdate,\n    _ConnectionUpdate,\n    _copy_market_value,\n    _InstrumentUpdate,\n    _InvalidationUpdate,\n    _ListingUpdate,\n    _MarketDelta,\n    _MarketUpdate,\n    _NativeOperationLease,\n    _NativeQualityLease,\n    _NativeQualityRun,\n    _NativeQualityUpdate,\n    _NativeQualityValidate,\n    _ProducerCompletion,\n    _ProducerInvocation,\n    _ProducerSlot,\n    _QualityPassOperations,\n    _RiskListingUpdate,\n    _SeriesBindingUpdate,\n    _SeriesContractPriceUpdate,\n    _SeriesUpdate,\n    _SourceFamily,\n    _SourceOperations,\n    _WatchUpdate,\n)\nfrom trader_domain.order_book import BookState\nfrom trader_domain.order_book import LocalOrderBook as _NQBook\nfrom trader_domain.paper_config import PaperRiskSelection, _same_risk_native\nfrom trader_domain.quality_publication import (\n    NativeQualityPassPublication,\n    NativeQualityTime,\n    NativeQualityUnavailableError,\n    _copy_native_history,\n    _NativeQualityRaw,\n    _NativeSymbolRaw,\n    _NativeWindow,\n    _snapshot,\n    copy_native_quality_pass,\n)\nfrom trader_domain.risk_evaluate import derive_inputs\nfrom trader_domain.risk_inputs import (\n    CoinMappingFacts,\n    CoinMatch,\n    InstrumentRiskListing,\n    SeriesCompleteness,\n)\nfrom trader_domain.risk_intent import RiskBook, TradeIntent\nfrom trader_domain.risk_limits import RiskMethod\nfrom trader_domain.risk_stats import BarClock, CoinSeries\nfrom trader_domain.stream_seam import StreamRoute as _NQRoute\nfrom trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 236
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 86,
+      "row": 29
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 30
+          },
+          "location": {
+            "column": 1,
+            "row": 29
+          }
+        }
+      ],
+      "message": "Remove unused import: `trader.adapters.binance.parse_market_rest.parse_usdm_quote_statistics_24h`"
+    },
+    "location": {
+      "column": 55,
+      "row": 29
+    },
+    "message": "`trader.adapters.binance.parse_market_rest.parse_usdm_quote_statistics_24h` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 29,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 34,
+      "row": 3045
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 3045
+    },
+    "message": "Magic value used in comparison, consider replacing `8` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 3045,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 54,
+      "row": 3046
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 3046
+    },
+    "message": "Private member accessed: `_risk_client`",
+    "name": "private-member-access",
+    "noqa_row": 3046,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 26,
+      "row": 3047
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 3047
+    },
+    "message": "Private member accessed: `_stats`",
+    "name": "private-member-access",
+    "noqa_row": 3047,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 53,
+      "row": 3047
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 34,
+      "row": 3047
+    },
+    "message": "Private member accessed: `_risk_client`",
+    "name": "private-member-access",
+    "noqa_row": 3047,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 3251
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 3251
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 3251,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  }
+]

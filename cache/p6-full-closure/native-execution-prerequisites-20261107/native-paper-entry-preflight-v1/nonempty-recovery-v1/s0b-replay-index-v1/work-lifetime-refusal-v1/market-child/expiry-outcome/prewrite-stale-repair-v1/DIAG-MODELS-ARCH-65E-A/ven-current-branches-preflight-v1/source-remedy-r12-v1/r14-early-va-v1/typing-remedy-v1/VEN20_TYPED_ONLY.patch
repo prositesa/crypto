@@ -1,0 +1,441 @@
+--- a/src/trader/admin/ctl/virtual_account.py
++++ b/src/trader/admin/ctl/virtual_account.py
+@@ -17,6 +17,8 @@
+ from decimal import Decimal
+ from pathlib import Path
+ from types import (
++    CellType,
++    CodeType,
+     FunctionType,
+     GetSetDescriptorType,
+     MappingProxyType,
+@@ -24,7 +26,7 @@
+     MethodType,
+     ModuleType,
+ )
+-from typing import Final, Literal, cast
++from typing import TYPE_CHECKING, Final, Literal, cast
+ 
+ from pydantic import BaseModel
+ 
+@@ -1501,26 +1503,37 @@
+ ):
+     raise PaperConfigurationUnavailable("native original segment dependencies required")
+ _paper_segment_home = globals()
+-_paper_segment_builtins = _original_native_functions.__builtins__
++_paper_segment_builtins = object.__getattribute__(_original_native_functions, "__builtins__")
++type _PaperSegmentFunction = tuple[
++    object,
++    CodeType,
++    dict[str, object],
++    tuple[CellType, ...] | None,
++    tuple[object, ...],
++    tuple[object, ...] | None,
++    dict[str, object] | None,
++]
++
++_paper_segment_functions: tuple[_PaperSegmentFunction, ...] = tuple(
++    (
++        operation,
++        operation.__code__,
++        operation.__globals__,
++        operation.__closure__,
++        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
++        operation.__defaults__,
++        operation.__kwdefaults__,
++    )
++    for operation in (
++        _paper_segment_rows[0][2],
++        _venues_module.__dict__["_native_segment_operations"],
++        _original_native_functions,
++        _original_ordering_fields,
++    )
++    if isinstance(operation, FunctionType)
++)
+ _PAPER_SEGMENT_EARLY = (
+-    tuple(
+-        (
+-            operation,
+-            operation.__code__,
+-            operation.__globals__,
+-            operation.__closure__,
+-            tuple(cell.cell_contents for cell in operation.__closure__ or ()),
+-            operation.__defaults__,
+-            operation.__kwdefaults__,
+-        )
+-        for operation in (
+-            _paper_segment_rows[0][2],
+-            _venues_module.__dict__["_native_segment_operations"],
+-            _original_native_functions,
+-            _original_ordering_fields,
+-        )
+-        if isinstance(operation, FunctionType)
+-    ),
++    _paper_segment_functions,
+     _venues_module.__dict__["_NATIVE_SEGMENT_SUPPLIER"],
+     _venues_module.__dict__,
+     _paper_segment_home,
+@@ -1548,7 +1561,7 @@
+     _paper_segment_rows[0],
+     _NATIVE_ABSENT,
+ )
+-del _paper_segment_rows, _paper_segment_home, _paper_segment_builtins
++del _paper_segment_rows, _paper_segment_home, _paper_segment_builtins, _paper_segment_functions
+ 
+ 
+ def _risk_row_origin(row: ConfigRow, key: Key[object]) -> PaperRiskRowOrigin:
+@@ -2163,6 +2176,8 @@
+     check = _original_native_functions
+     check_shape = _PAPER_SEGMENT_EARLY[0][2]
+     original_check = check_shape[0]
++    if not isinstance(original_check, FunctionType):
++        raise PaperConfigurationUnavailable("native original configuration checker changed")
+     primitive_bindings = _PAPER_SEGMENT_EARLY[4]
+     absent = _PAPER_SEGMENT_EARLY[6]
+     kind_of, function_kind, length_of, any_true, paired, error = (
+@@ -2669,6 +2684,9 @@
+         ),
+     )
+ )
++if TYPE_CHECKING:
++    _LOCAL_FUNCTIONS: tuple[tuple[str, object], ...]
++
+ _LOCAL_FUNCTIONS = (
+     ("_fixed_guard_owner", _fixed_guard_owner),
+     ("_hold_guard_operation", _hold_guard_operation),
+--- a/src/trader/sys/service/binance_capabilities.py
++++ b/src/trader/sys/service/binance_capabilities.py
+@@ -109,7 +109,7 @@
+         registry = self._registry.source
+         if type(registry) is not NativeImageRegistry:
+             raise RuntimeError("NATIVE_BINANCE_REGISTRY_CHANGED")
+-        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+         segment_size = 7
+         if type(segment_role) is not tuple or len(segment_role) != segment_size:
+             raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -244,7 +244,7 @@
+     """All actually listed contracts in the existing funded native profile scope."""
+     if type(listing) is not Listing:
+         raise RuntimeInputsUnavailableError("PAPER_CURRENT_USDM_LISTING_REQUIRED")
+-    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+     segment_size = 7
+     if type(segment_role) is not tuple or len(segment_role) != segment_size:
+         raise RuntimeInputsUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -857,15 +857,15 @@
+             or any(type(key) is not InstrumentKey for key in keys)
+             or len(set(keys)) != len(keys)
+             or (
+-                (require_binance_segment := self._segment_guard)
+-                and any(
++                (require_binance_segment := self._segment_guard),
++                any(
+                     (
+                         require_binance_segment(key.segment),
+                         key.segment is not ContractVenue.USD_M,
+                     )[1]
+                     for key in keys
+-                )
+-            )
++                ),
++            )[1]
+         ):
+             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
+         if vars(NativePaperFunding).get("__init__") is not _FUNDING["__init__"]:
+@@ -5835,6 +5835,18 @@
+     segment_kind = NativePaperFinancialSource
+     segment_fields = vars
+     segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
++    segment_function = segment_fields(segment_kind)["_segment_guard"]
++    if not isinstance(segment_function, FunctionType):
++        raise NativePaperFinancialUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    (
++        segment_original,
++        segment_code,
++        segment_namespace,
++        segment_cells,
++        segment_values,
++        segment_defaults,
++        segment_keywords,
++    ) = segment_shape
+     segment_configuration = segment_fields(segment_kind)["_segment_configuration"]
+     segment_class = segment_fields(segment_kind).get("__class__")
+     segment_any = any
+@@ -5846,20 +5858,21 @@
+         if (
+             type(source) is not kind
+             or (
+-                segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++                segment_function is not segment_original
++                or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+                 or segment_fields(segment_kind).get("_segment_configuration")
+                 is not segment_configuration
+                 or segment_fields(segment_kind).get("__class__") is not segment_class
+-                or segment_fields(segment_kind).get("_segment_guard") is not segment_shape[0]
+-                or segment_shape[0].__code__ is not segment_shape[1]
+-                or segment_shape[0].__globals__ is not segment_shape[2]
+-                or segment_shape[0].__closure__ is not segment_shape[3]
+-                or segment_shape[0].__defaults__ is not segment_shape[5]
+-                or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++                or segment_fields(segment_kind).get("_segment_guard") is not segment_original
++                or segment_function.__code__ is not segment_code
++                or segment_function.__globals__ is not segment_namespace
++                or segment_function.__closure__ is not segment_cells
++                or segment_function.__defaults__ is not segment_defaults
++                or segment_function.__kwdefaults__ is not segment_keywords
+                 or segment_any(
+                     cell.cell_contents is not value
+                     for cell, value in segment_paired(
+-                        segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                        segment_function.__closure__ or (), segment_values, strict=True
+                     )
+                 )
+             )
+@@ -5898,20 +5911,21 @@
+         if (
+             vars(kind).get("__init__") is not constructor
+             or (
+-                segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++                segment_function is not segment_original
++                or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+                 or segment_fields(segment_kind).get("_segment_configuration")
+                 is not segment_configuration
+                 or segment_fields(segment_kind).get("__class__") is not segment_class
+-                or segment_fields(segment_kind).get("_segment_guard") is not segment_shape[0]
+-                or segment_shape[0].__code__ is not segment_shape[1]
+-                or segment_shape[0].__globals__ is not segment_shape[2]
+-                or segment_shape[0].__closure__ is not segment_shape[3]
+-                or segment_shape[0].__defaults__ is not segment_shape[5]
+-                or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++                or segment_fields(segment_kind).get("_segment_guard") is not segment_original
++                or segment_function.__code__ is not segment_code
++                or segment_function.__globals__ is not segment_namespace
++                or segment_function.__closure__ is not segment_cells
++                or segment_function.__defaults__ is not segment_defaults
++                or segment_function.__kwdefaults__ is not segment_keywords
+                 or segment_any(
+                     cell.cell_contents is not value
+                     for cell, value in segment_paired(
+-                        segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                        segment_function.__closure__ or (), segment_values, strict=True
+                     )
+                 )
+             )
+--- a/src/trader/sys/service/paper_funding.py
++++ b/src/trader/sys/service/paper_funding.py
+@@ -489,7 +489,7 @@
+         or snapshot.mark_received_mono_ns != current.mark_received_mono_ns
+     ):
+         raise PaperFundingUnavailableError("PAPER_FUNDING_NATIVE_STREAM_ESTIMATE_REQUIRED")
+-    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+     segment_size = 7
+     if type(segment_role) is not tuple or len(segment_role) != segment_size:
+         raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+@@ -598,7 +598,7 @@
+             or len(set(keys)) != len(keys)
+         ):
+             raise PaperFundingUnavailableError("PAPER_FUNDING_EXACT_SELECTED_KEY_REQUIRED")
+-        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+         segment_size = 7
+         if type(segment_role) is not tuple or len(segment_role) != segment_size:
+             raise PaperFundingUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+--- a/src/trader/sys/service/paper_profiles.py
++++ b/src/trader/sys/service/paper_profiles.py
+@@ -440,6 +440,18 @@
+     segment_kind = NativePaperProfileInputs
+     segment_fields = vars
+     segment_shape = segment_fields(segment_kind)["_segment_helper_shape"]
++    segment_function = segment_fields(segment_kind)["segment_operations"]
++    if not isinstance(segment_function, FunctionType):
++        raise PaperConfigurationUnavailable("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
++    (
++        segment_original,
++        segment_code,
++        segment_namespace,
++        segment_cells,
++        segment_values,
++        segment_defaults,
++        segment_keywords,
++    ) = segment_shape
+     segment_configuration = segment_fields(segment_kind)["_segment_configuration"]
+     segment_class = segment_fields(segment_kind).get("__class__")
+     segment_any = any
+@@ -449,20 +461,21 @@
+         if (
+             type(source) is not NativePaperProfileInputs
+             or (
+-                segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++                segment_function is not segment_original
++                or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+                 or segment_fields(segment_kind).get("_segment_configuration")
+                 is not segment_configuration
+                 or segment_fields(segment_kind).get("__class__") is not segment_class
+-                or segment_fields(segment_kind).get("segment_operations") is not segment_shape[0]
+-                or segment_shape[0].__code__ is not segment_shape[1]
+-                or segment_shape[0].__globals__ is not segment_shape[2]
+-                or segment_shape[0].__closure__ is not segment_shape[3]
+-                or segment_shape[0].__defaults__ is not segment_shape[5]
+-                or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++                or segment_fields(segment_kind).get("segment_operations") is not segment_original
++                or segment_function.__code__ is not segment_code
++                or segment_function.__globals__ is not segment_namespace
++                or segment_function.__closure__ is not segment_cells
++                or segment_function.__defaults__ is not segment_defaults
++                or segment_function.__kwdefaults__ is not segment_keywords
+                 or segment_any(
+                     cell.cell_contents is not value
+                     for cell, value in segment_paired(
+-                        segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                        segment_function.__closure__ or (), segment_values, strict=True
+                     )
+                 )
+             )
+@@ -481,20 +494,21 @@
+         settings: Settings, store: ExecutionStoreRuntime, *, deadline_ns: int
+     ) -> NativePaperProfileInputs:
+         if NativePaperProfileInputs.__init__ is not constructor or (
+-            segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
++            segment_function is not segment_original
++            or segment_fields(segment_kind).get("_segment_helper_shape") is not segment_shape
+             or segment_fields(segment_kind).get("_segment_configuration")
+             is not segment_configuration
+             or segment_fields(segment_kind).get("__class__") is not segment_class
+-            or segment_fields(segment_kind).get("segment_operations") is not segment_shape[0]
+-            or segment_shape[0].__code__ is not segment_shape[1]
+-            or segment_shape[0].__globals__ is not segment_shape[2]
+-            or segment_shape[0].__closure__ is not segment_shape[3]
+-            or segment_shape[0].__defaults__ is not segment_shape[5]
+-            or segment_shape[0].__kwdefaults__ is not segment_shape[6]
++            or segment_fields(segment_kind).get("segment_operations") is not segment_original
++            or segment_function.__code__ is not segment_code
++            or segment_function.__globals__ is not segment_namespace
++            or segment_function.__closure__ is not segment_cells
++            or segment_function.__defaults__ is not segment_defaults
++            or segment_function.__kwdefaults__ is not segment_keywords
+             or segment_any(
+                 cell.cell_contents is not value
+                 for cell, value in segment_paired(
+-                    segment_shape[0].__closure__ or (), segment_shape[4], strict=True
++                    segment_function.__closure__ or (), segment_values, strict=True
+                 )
+             )
+         ):
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -440,7 +440,7 @@
+             or len(set(keys)) != len(keys)
+         ):
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
+-        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+         segment_size = 7
+         if type(segment_role) is not tuple or len(segment_role) != segment_size:
+             raise NativePaperServiceUnavailableError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+--- a/src/trader_domain/paper_native_flat.py
++++ b/src/trader_domain/paper_native_flat.py
+@@ -65,7 +65,7 @@
+             or self.profile.capabilities.scope.venue_id is not VenueId.BINANCE
+         ):
+             raise ValueError("native flat initialization supports funded Binance USD-M/USDT only")
+-        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+         segment_size = 7
+         if type(segment_role) is not tuple or len(segment_role) != segment_size:
+             raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+--- a/src/trader_domain/recon_model.py
++++ b/src/trader_domain/recon_model.py
+@@ -3317,7 +3317,7 @@
+     """
+     if row.margin_type is not MarginType.UNKNOWN or row.scope.venue_id is not VenueId.BINANCE:
+         raise ValueError("RECON_POSITION_FACT_MISMATCH")
+-    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+     segment_size = 7
+     if type(segment_role) is not tuple or len(segment_role) != segment_size:
+         raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+@@ -3382,7 +3382,7 @@
+     original = supplement.position
+     margin, leverage = row.margin_type, row.leverage
+     if margin is MarginType.UNKNOWN and scope.venue_id is VenueId.BINANCE:
+-        segment_role = _NATIVE_SEGMENT_SUPPLIER
++        segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+         segment_size = 7
+         if type(segment_role) is not tuple or len(segment_role) != segment_size:
+             raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+--- a/src/trader_domain/usdm_funding_history.py
++++ b/src/trader_domain/usdm_funding_history.py
+@@ -21,7 +21,7 @@
+ def _instrument(venue: object, symbol: object) -> None:
+     if type(venue) is not ContractVenue:
+         raise ValueError("USD-M funding history requires its exact segment")
+-    segment_role = _NATIVE_SEGMENT_SUPPLIER
++    segment_role: object = _NATIVE_SEGMENT_SUPPLIER
+     segment_size = 7
+     if type(segment_role) is not tuple or len(segment_role) != segment_size:
+         raise ValueError("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+--- a/src/trader_domain/venues.py
++++ b/src/trader_domain/venues.py
+@@ -494,7 +494,7 @@
+ ) -> tuple[tuple[_NativeSegmentMemberShape, ...], object]:
+     own_field = object.__getattribute__
+     missing = object()
+-    members = tuple(
++    members: tuple[_NativeSegmentMemberShape, ...] = tuple(
+         (
+             member,
+             tuple(
+@@ -568,10 +568,10 @@
+                 for base, name, value in fields
+             ):
+                 raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+-        for member, fields in members:
++        for member, member_fields in members:
+             if not every(
+                 own_field(member, "__dict__").get(name, absent_member) is value
+-                for name, value in fields
++                for name, value in member_fields
+             ):
+                 raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+ 
+@@ -624,7 +624,7 @@
+             "ValueError",
+         )
+     )
+-    builtins_scope = require_binance_segment.__builtins__
++    builtins_scope = object.__getattribute__(require_binance_segment, "__builtins__")
+     builtin_operands = tuple(
+         (name, builtins_scope.get(name, missing))
+         for name in ("isinstance", "TypeError", "ValueError")
+--- a/tests/unit/paper/test_native_flat_pool.py
++++ b/tests/unit/paper/test_native_flat_pool.py
+@@ -1,6 +1,7 @@
+ """Pure financial DATA oracles for native flat boot; not native source authority."""
+ 
+ from decimal import Decimal
++from types import FunctionType
+ 
+ import pytest
+ from pydantic import ValidationError
+@@ -275,11 +276,13 @@
+     shell = NativeFlatInstrumentGenesis.model_construct(
+         kind="NATIVE_FLAT_POOL_V1", profile=hostile, initial_wallet=D(10000)
+     )
++    validator = vars(NativeFlatInstrumentGenesis)["paper_only"]
++    assert isinstance(validator, FunctionType)
+     with pytest.raises(
+         ValueError, match=r"^native flat initialization supports funded Binance USD-M/USDT only$"
+     ):
+-        shell.paper_only()
++        validator(shell)
+     healthy = NativeFlatInstrumentGenesis(
+         kind="NATIVE_FLAT_POOL_V1", profile=native, initial_wallet=D(10000)
+     )
+-    assert healthy.paper_only() is healthy
++    assert validator(healthy) is healthy

@@ -89,6 +89,7 @@ from trader_domain.market_models import (
     MarkPriceTick,
     SessionState,
     TradingSchedule,
+    UsdMQuoteStatistics24h,
     parse_session_type,
     safe_sample,
 )
@@ -714,3 +715,26 @@ def parse_usdm_funding_history(
         return UsdFundingHistoryPage(request=request, rows=rows)
     except ValueError:
         raise ParseFailure("usdm_funding_history", "rows differ from request") from None
+
+
+def parse_usdm_quote_statistics_24h(body: object, *, symbol: str) -> UsdMQuoteStatistics24h:
+    """One requested USD-M rolling-window object, with original exchange times only."""
+    where = "usdm_quote_statistics_24h"
+    if type(body) is not dict or any(type(key) is not str for key in body):
+        raise ParseFailure(where, "expected native object and text keys")
+    row = cast("dict[str, object]", body)
+    requested = _text(symbol, where + ".requested_symbol")
+    named = _field_text(row, "symbol", where)
+    if named != requested:
+        raise ParseFailure(where + ".symbol", "is_not_the_requested_symbol")
+    try:
+        return UsdMQuoteStatistics24h(
+            symbol=named,
+            venue=ContractVenue.USD_M,
+            quote_volume=_field_decimal(row, "quoteVolume", where),
+            last_price=_field_decimal(row, "lastPrice", where),
+            open_ms=_field_integer(row, "openTime", where),
+            close_ms=_field_integer(row, "closeTime", where),
+        )
+    except ValueError:
+        raise ParseFailure(where, "invalid_statistics") from None

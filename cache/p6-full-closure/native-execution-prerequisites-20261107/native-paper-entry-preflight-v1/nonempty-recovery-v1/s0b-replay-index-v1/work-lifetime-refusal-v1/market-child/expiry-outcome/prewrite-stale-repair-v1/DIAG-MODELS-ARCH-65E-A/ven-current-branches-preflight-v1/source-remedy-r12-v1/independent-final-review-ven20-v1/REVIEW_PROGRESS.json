@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-14T00:53:23.427431+00:00",
+  "status": "REVIEW_IN_PROGRESS_WAITING_FINAL_EXACT_TYPE_AND_CHECKED_BINDING_IMMUTABLE_PACKET",
+  "reviewer": "/root/postcommit_controls",
+  "prior_full19_review_sha256": "bda639b8bad70df3041156a5f8dc8df90011c73ab735fb331bf04ca8422ddf8d",
+  "historical_reviewed20_freeze": {
+    "sha256": "3250cb858e31ab9dc65cfe72108d2f79ee9c76c3a92f56316d0a277cf9e6fdb8",
+    "files": {
+      "src/trader/admin/ctl/virtual_account.py": "c246737f0282c91f36086c97ab19138dcb356f0f9f0c053c099c3fdd3552b148",
+      "src/trader/sys/service/binance_capabilities.py": "29789630872beab4da600163671c3bb5da081dd725a98136e88069ded340ebd5",
+      "src/trader/sys/service/execution_bootstrap.py": "be2a7ec8619252243c30d66ef4df94644981b44fa10f3fa82e488bbd5b34f1b8",
+      "src/trader/sys/service/paper_financial_source.py": "2cba84bfd6e6717138edfebd60f4346f36253818ed31f0cd0331089b619ac602",
+      "src/trader/sys/service/paper_funding.py": "469fd48790711bc1dcdc4b0ca11dee3e09045176055a6b908129afd0cc7774cb",
+      "src/trader/sys/service/paper_plans.py": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "src/trader/sys/service/paper_profiles.py": "756b942691c30c880351a8bdf8a380f3b5e651102dbffbf8f750ae1000fc381c",
+      "src/trader/sys/service/paper_recovery.py": "dacc8af91d306050424c99dd283086cf88f4fbc72b2f702f52138f2c2e4895d6",
+      "src/trader/sys/service/paper_service.py": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "src/trader_domain/paper_native_flat.py": "e7e406cbab3a0c2fe34dd5b12ba34aeda5b42fb84aaf33b9a0b228dd68e190c6",
+      "src/trader_domain/recon_model.py": "1397c4568b210ac8b432a49628fd856cb3a523238c67e03933d42488145e4ccd",
+      "src/trader_domain/usdm_funding_history.py": "f2ea7847e925406e6b70e20dd81b86a4461d286d48b9366e3117077695a41f81",
+      "src/trader_domain/venues.py": "9ba2efc33161de5732fb651474a8480389c762de087f2bf8a1572eb839fad55d",
+      "tests/architecture/test_venue_static.py": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+      "tests/unit/domain/test_usdm_funding_history.py": "66e59b2a8379d8c033629d2f9cba8c3a7392ac683d82b399049e9d320fdf53a3",
+      "tests/unit/domain/test_venues.py": "5ff75cbcd46cf31f9be4cb0ed0b14cc7ffca4a1bc45fcd6c4bddb8b58681e9fb",
+      "tests/unit/paper/test_native_flat_pool.py": "f52116159139d06e85d3aa9e949d33a2251529a92677ea74d37bb752b31fa6c4",
+      "tests/unit/recon/test_account_reader.py": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+      "tests/unit/service/test_binance_capabilities.py": "7a294ac1346369e4abccee67f4c8ebc5f0980757b379663f50bf5fc1f93d1607",
+      "tests/unit/service/test_paper_profiles.py": "29929e71421978c24661ffff8d331b98a796bb2de9335d5e1813a628b1ec956c"
+    }
+  },
+  "reviewed_finite_routes": {
+    "IR01": "VA existing NativeGlobals original guardrow held before later consumer import; EARLY full7 original guard/getter/checker/ordering; four existing PAPER classhelpers verify own Source/Surface completed metadata and earlier tables/root/operands, then original checker, retained defining getter, original guard identity. Generic Domain/LIVE/funding paths uncoupled to actor/DB. Source disposition ready to close on final exactbytes.",
+    "IR02": "PFS ordered tuple assignment and guarded-call/identity tuple[1] remove both boundMethod and enum result truthiness. Original lazy seal/type/keys/unique prefix, USD-M identity and rejection body unchanged. Real constructor-return donor observer+cleanup read. Source disposition ready to close on final exactbytes.",
+    "IR03": "Introduced runtime isinstance on mutable classhelper slot in original PFS/Profile defining factories may consume malformed __class__ before new exact guard phase. Same finite exacttype correction approved. Existing original PFS methods prelude also uses isinstance, so pre-entry PFS donor is not a valid isolation control; no old-prelude reorder/narrowing proposed. New causal control must arm after prelude/before actual new slot read; Source-only finding, not runtime measured."
+  },
+  "reviewed_artifacts": {
+    "early_route": "827a27237628d258e03dd504c7039830346864c618d4d2095bb32428c8e15120",
+    "preimport_control": "cf63590ce8fbc9e178e3874e7b47f108967b04888d4551c69d487a8959339ca2",
+    "typed_delta": "e9e9e210d11282c24efe6397aaeecc10a3983def9e4670f4ddd5a4049a43eefa",
+    "scope": "8045cbcd9e3e489ce3f75e56a57b76df4978333a6453804a60824a08ad691901",
+    "control_AST": "dd9191b63c3e92295fba535b163fc0f3db4ee72a099b650ac671b05c17c7dae4"
+  },
+  "preservation_read": [
+    "20 original scanner rows/algorithms and11 new disjoint sites retained",
+    "754 original function/raw scope proof; old19 full709 review reused",
+    "existing NativeGlobals tuple3/LocalFunctions tuple2 ABI, actual old table row identity, original errors and direct same operand guards",
+    "42 new metadata operational codeobjects zero global/name per saved proof, no independent rerun",
+    "full typed-only patch read; no cast/ignore/noqa or actor/financial authority expansion"
+  ],
+  "remaining": [
+    "Read final3 exact type/checkedtemp binding delta and exact final20/control hashes before final disposition.",
+    "Author/Root retain Mypy74,RED1,RED1 identities/failures; next qualification and all runtime through Root."
+  ],
+  "reviewer_actions": "READ_ONLY SOURCE/EVIDENCE + THIS CACHE RECORD ONLY; no checks, imports, runtime, source edits, Mypy, Git",
+  "phase5": "OPEN"
+}

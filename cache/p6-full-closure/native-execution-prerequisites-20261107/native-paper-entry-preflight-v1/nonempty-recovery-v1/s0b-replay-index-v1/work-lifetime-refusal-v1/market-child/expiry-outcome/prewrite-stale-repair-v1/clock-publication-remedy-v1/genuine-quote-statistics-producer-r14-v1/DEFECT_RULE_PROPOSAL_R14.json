@@ -1,0 +1,10 @@
+{
+  "status": "PROPOSED_NOT_PRODUCT_OR_POLICY_EDIT",
+  "defect": "AST unparse of an AsyncFunctionDef already includes decorators; manually prepending @asynccontextmanager produced a duplicate wrapper in newly authored control. Mypy12-1 caught before runtime.",
+  "rule_proposal": "Before first typing/native run, verify exact decorator cardinality on newly authored context managers and each test outer asyncio.run stays outside the nested scenario; whole original module AST projection alone cannot qualify new test execution scope.",
+  "evidence": [
+    "delivery-pretype-r1/tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+    "MYPY12_R14_1.stdout.log",
+    "NEW_TEST_SCOPE_AFTER_RED35.json"
+  ]
+}

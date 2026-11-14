@@ -270,6 +270,20 @@ USD_M_FUNDING_HISTORY: Final = _row(
 )
 
 
+USD_M_QUOTE_STATISTICS_24H: Final = _row(
+    "usdm_quote_statistics_24h",
+    "/fapi/v1/ticker/24hr",
+    host=HostKind.FUTURES,
+    weight=1,
+    weight_without_symbol=40,
+    source=(
+        "Binance USD-M 24hr Ticker Price Change Statistics, official DOC 2026-11-14: "
+        "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/"
+        "rest-api/24hr-Ticker-Price-Change-Statistics; single symbol1/all symbols40"
+    ),
+)
+
+
 MARKET_ENDPOINTS: Final = MappingProxyType(
     {
         endpoint.name: endpoint
@@ -287,6 +301,7 @@ MARKET_ENDPOINTS: Final = MappingProxyType(
             TRADING_SCHEDULE,
             COIN_M_FUNDING_HISTORY,
             USD_M_FUNDING_HISTORY,
+            USD_M_QUOTE_STATISTICS_24H,
         )
     }
 )
@@ -394,6 +409,7 @@ __all__ = [
     "SYMBOL_PARAM",
     "TRADING_SCHEDULE",
     "USD_M_FUNDING_HISTORY",
+    "USD_M_QUOTE_STATISTICS_24H",
     "book_ticker_endpoint",
     "depth_endpoint",
     "depth_weight",

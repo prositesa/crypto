@@ -1,0 +1,7 @@
+Connect the existing device-pairing route and one read-only provider GET to the original DeviceCustody, PortalSecurity and native Core client through an owned ASGI application. Keep mandatory `core_path` DATA, original current-cookie/CSRF checks, bounded errors/security headers and request/cleanup ownership. No listener, default TLS service, HTML/SSE or other management route is enabled.
+
+Source review is closed for the frozen product batch and finite framework import guards. The ordinary-UID ASGI fixture explicitly adapts one known role DATA expectation while preserving original functions/code/other bindings; it does not qualify production UID1001/1002/1003 or pristine source closure.
+
+Validation: current original preGate is GREEN on all2542 inputs/66 affected paths. Repaired first healthy case passed in one clean receipt; a second clean receipt passed the previously uncollected51 HTTP cases and22 architecture controls. Original failure is preserved. Both receipts use source `0e5f8f011fe9b928d407eece3c63c8229194c742`; they are not an authoritative whole-gate result.
+
+Draft: qualify current main/dependency changes before original affected-scope Linux gates, then native cohort and required integrated acceptance. Default/provision/TLS, official error-log traceback/cause redaction, early portal consumers/assets/SSE, verified integration/release/deployment and fullPhase6 acceptance remain open. Real account operations stay deferred by SIGNIN-AT-P7-P8-ACCEPTANCE.

@@ -1024,8 +1024,10 @@ def _capture_quote_statistics_callbacks(value: object, names: tuple[str, ...]) -
         for name, present, entry in entries
         if name in names and present and type(entry) is MemberDescriptorType
     )
-    callbacks = tuple(original for _name, present, original in own if present) + tuple(
-        original for _name, _slot, original in slots
+    callbacks = (
+        ((value,) if type(value) in (FunctionType, MethodType) else ())
+        + tuple(original for _name, present, original in own if present)
+        + tuple(original for _name, _slot, original in slots)
     )
     declarations = tuple(
         entry for _base, entries in roots for _name, present, entry in entries if present
@@ -1189,6 +1191,8 @@ def _quote_statistics_boundary(
     """One transient callback witness, never Clock/Source/financial authority."""
     capture = _capture_quote_statistics_callbacks
     venue = ContractVenue.USD_M
+    clock_snapshot = capture(clock, ("monotonic_ns",))
+    mono = clock.monotonic_ns
     snapshots = (
         capture(
             client,
@@ -1202,7 +1206,8 @@ def _quote_statistics_boundary(
                 "_note_sample",
             ),
         ),
-        capture(clock, ("monotonic_ns",)),
+        clock_snapshot,
+        capture(mono, ("__call__",)),
         capture(UsdMQuoteStatistics24h, ("__init__", "__post_init__")),
         capture(QuoteStatistics24hObservation, ("__init__", "__post_init__")),
         capture(ParseFailure, ("__init__", "__str__", "location", "reason")),
@@ -1217,7 +1222,7 @@ def _quote_statistics_boundary(
         "usdm_quote_statistics_24h: original callback metadata changed",
     )
     verify = _build_quote_statistics_verify(snapshots, refusal)
-    return verify, clock.monotonic_ns, whole, refusal
+    return verify, mono, whole, refusal
 
 
 # Defining-module originals for the concrete native funding owner. A later

@@ -1,0 +1,15 @@
+{
+  "status": "CLAIMED_SOURCE_ONLY_TYPING13",
+  "owner": "RootCodex01a1d35d / maintenance_recovery / win-naji",
+  "branch": "claude/p5-primary-receiver",
+  "pr": 181,
+  "parent_claim_sha256": "420ff23d82ec630e79aa155b8f31f629bf01c628e36d1d533241089d79b7d6e2",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "additional_file": "tests/unit/marketdata/hubrig.py",
+  "original_sha256": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+  "reason": "Mypy12-1 RED35 actual canonical complete-context check: original optional rest_pool **dict now ambiguously supplies new kw-only stats field. No source or runtime qualification credit.",
+  "scope": "Only import/declare a narrow test-only TypedDict using the existing rest_pool Callable annotation; local typed original absent-or-one-key dict and **same kwargs. Preserve absence, exact original default identity, custom callable identity, all other make_hub behavior and all assertions. No new private import, dataclass introspection, Any/cast waiver or stats fake.",
+  "old12": "Unchanged parent ownership; all physical product source remains in PR181; new13 helper stays cache until final source review/type pass.",
+  "typing": "VEN20 owns current next typing slot; Hub thirteen-file repeat only after meaningful changed scope/failure correction.",
+  "time": "2026-11-14T00:56:00.231030+00:00"
+}

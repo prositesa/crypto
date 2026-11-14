@@ -1,0 +1,313 @@
+"""Same-native-owner installation facts and permanent VERSION event consumption.
+
+Journal replay is historical DATA. Only this lifetime's held native commit may
+create an active acceptance, and only physical retirement may close that fact.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from inspect import getattr_static
+from hashlib import sha256
+from types import FunctionType, MethodType
+from typing import TYPE_CHECKING
+
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError
+from trader_domain.brain_catalog import ProviderId
+from trader.sys.service.brain_account_operation import AccountOperationOwner
+from trader_domain.brain_records import (
+    InstallationObservationRecordV1,
+    InstallationSourceData,
+    JournalEntry,
+    VersionStatusConsumptionRecordV1,
+    VersionTransitionData,
+    installation_source_data,
+)
+
+if TYPE_CHECKING:
+    from trader.sys.service.brain import _InstallationOwner
+    from trader.sys.service.brain_installation import InstallationSnapshot
+    from trader.sys.service.server import BrainServer
+
+
+class InstallationHistoryError(RuntimeError):
+    """Closed ownership/semantic refusal; no retained source contents in errors."""
+
+    def __init__(self) -> None:
+        super().__init__("INSTALLATION_HISTORY_UNCONFIRMED")
+
+
+@dataclass(slots=True, repr=False)
+class _Prefix:
+    accepted: dict[str, JournalEntry]
+    latest: dict[ProviderId, JournalEntry]
+    retired: dict[str, JournalEntry]
+    consumed: dict[str, JournalEntry]
+
+
+def _observation(entry: JournalEntry) -> InstallationObservationRecordV1:
+    if type(entry.record) is not InstallationObservationRecordV1:
+        raise InstallationHistoryError
+    return entry.record
+
+
+def _source(entry: JournalEntry) -> InstallationSourceData:
+    record = _observation(entry)
+    if record.stage != "ACCEPTED" or record.source_json is None:
+        raise InstallationHistoryError
+    return installation_source_data(record.source_json, record.provider_id)
+
+
+def _transition(prefix: _Prefix, provider: ProviderId) -> VersionTransitionData | None:
+    candidate = prefix.latest.get(provider)
+    if candidate is None:
+        return None
+    stable = _source(candidate)
+    while True:
+        previous_hash = _observation(candidate).previous_accepted_record_hash
+        previous = prefix.accepted.get(previous_hash) if previous_hash is not None else None
+        if previous is None:
+            return None
+        retired = prefix.retired.get(previous.record_hash)
+        if retired is None:
+            return None  # A later empty process cannot complete another lifetime's orphan.
+        old = _source(previous)
+        if old.stable_sha256 != stable.stable_sha256:
+            if old.cli_version == stable.cli_version:
+                return None  # Release metadata alone is not a real CLI version change.
+            return VersionTransitionData(
+                provider, old.stable_sha256, stable.stable_sha256,
+                previous.record_hash, retired.record_hash, candidate.record_hash,
+            )
+        candidate = previous  # Only the contiguous clean same-stable baseline chain.
+
+
+def _consume(prefix: _Prefix, entry: JournalEntry) -> None:
+    record = entry.record
+    if type(record) is not VersionStatusConsumptionRecordV1:
+        raise InstallationHistoryError
+    transition = _transition(prefix, record.provider_id)
+    latest = prefix.latest.get(record.provider_id)
+    if transition is None or latest is None:
+        raise InstallationHistoryError
+    source = _source(latest)
+    if (
+        record.source_event_id != transition.event_id()
+        or record.previous_installation_sha256 != transition.previous_installation_sha256
+        or record.stable_installation_sha256 != transition.stable_installation_sha256
+        or record.old_accepted_record_hash != transition.old_accepted_record_hash
+        or record.old_retired_record_hash != transition.old_retired_record_hash
+        or record.new_accepted_record_hash != transition.new_accepted_record_hash
+        or (record.boot_id, record.time_namespace) != (source.boot_id, source.time_namespace)
+        or record.source_event_id in prefix.consumed
+    ):
+        raise InstallationHistoryError
+    prefix.consumed[record.source_event_id] = entry
+
+
+def _replay(entries: tuple[JournalEntry, ...]) -> _Prefix:
+    prefix = _Prefix({}, {}, {}, {})
+    for entry in entries:
+        record = entry.record
+        if type(record) is InstallationObservationRecordV1:
+            if record.stage == "ACCEPTED":
+                previous = prefix.latest.get(record.provider_id)
+                if record.previous_accepted_record_hash != (
+                    previous.record_hash if previous is not None else None
+                ):
+                    raise InstallationHistoryError
+                prefix.accepted[entry.record_hash] = entry
+                prefix.latest[record.provider_id] = entry
+            else:
+                accepted = (
+                    prefix.accepted.get(record.accepted_record_hash)
+                    if record.accepted_record_hash is not None else None
+                )
+                if (
+                    accepted is None
+                    or _observation(accepted).provider_id is not record.provider_id
+                    or prefix.latest.get(record.provider_id) is not accepted
+                    or accepted.record_hash in prefix.retired
+                ):
+                    raise InstallationHistoryError
+                prefix.retired[accepted.record_hash] = entry
+        elif type(record) is VersionStatusConsumptionRecordV1:
+            _consume(prefix, entry)
+    return prefix
+
+
+class NativeHistory:
+    """Concrete original owner binding; replay never populates _active."""
+
+    def __init__(
+        self, runtime: BrainRuntime, server: BrainServer, owner: _InstallationOwner,
+    ) -> None:
+        from trader.sys.service.brain import _InstallationOwner
+        from trader.sys.service.server import BrainServer
+
+        if (
+            type(runtime) is not BrainRuntime or type(server) is not BrainServer
+            or type(owner) is not _InstallationOwner or server.runtime is not runtime
+            or runtime._installation_owner is not owner
+            or server._installation is not owner or owner._history is not None
+        ):
+            raise InstallationHistoryError
+        self.runtime, self.server, self.owner = runtime, server, owner
+        self.journal, self.clock = runtime.journal, runtime.clock
+        self._original = runtime, server, owner, runtime.journal, runtime.clock
+        self._active: dict[ProviderId, JournalEntry] = {}
+        self._failed = False
+        self._prefix = _replay(BrainJournal.replay(self.journal))
+        owner._history = self
+        self.check_binding()
+
+    def check_binding(self) -> None:
+        from trader.sys.service.brain import _INSTALLATION_DEFINITIONS, _InstallationOwner
+        from trader.sys.service.server import BrainServer
+
+        for defining, name, source, code in (*_DEFINITIONS, *_INSTALLATION_DEFINITIONS):
+            if getattr_static(defining, name, None) is not source or source.__code__ is not code:
+                raise InstallationHistoryError
+            actual = next((value for value in (self, *self._original) if type(value) is defining), None)
+            if actual is not None:
+                if name in vars(actual):
+                    raise InstallationHistoryError
+                bound = getattr(actual, name, None)
+                if type(bound) is not MethodType or bound.__self__ is not actual or bound.__func__ is not source:
+                    raise InstallationHistoryError
+        runtime, server, owner, journal, clock = self._original
+        if (
+            self._failed or type(self) is not NativeHistory
+            or type(runtime) is not BrainRuntime or type(server) is not BrainServer
+            or type(owner) is not _InstallationOwner or type(journal) is not BrainJournal
+            or (self.runtime, self.server, self.owner, self.journal, self.clock) != self._original
+            or runtime.journal is not journal or runtime.clock is not clock
+            or runtime._installation_owner is not owner or server._installation is not owner
+            or owner._history is not self or owner.runtime is not runtime
+            or owner._server is not server
+        ):
+            raise InstallationHistoryError
+
+    def _current_prefix(self) -> _Prefix:
+        NativeHistory.check_binding(self)
+        self._prefix = _replay(BrainJournal.replay(self.journal))
+        return self._prefix
+
+    def active_matches(self, provider: ProviderId, snapshot: InstallationSnapshot) -> bool:
+        prefix = NativeHistory._current_prefix(self)
+        active = self._active.get(provider)
+        if active is None or prefix.latest.get(provider) != active:
+            return False
+        source = installation_source_data(snapshot.data.decode("utf-8"), provider)
+        return _source(active) == source
+
+    def _idle(self, provider: ProviderId) -> None:
+        NativeHistory.check_binding(self)
+        targets = frozenset({provider})
+        operations = self.runtime._account_operation_retirement
+        if type(operations) is not AccountOperationOwner:
+            raise InstallationHeldError
+        AccountOperationOwner.check_provider_idle(operations, provider)
+        if (
+            not BrainRuntime._installation_quiescent(self.runtime, self.owner, targets)
+            or BrainRuntime._installation_sessions(self.runtime, self.owner, targets)
+            or not self.server.installation_retired(targets, owner=self.owner)
+        ):
+            raise InstallationHeldError
+        self.runtime.check_context_retirement()
+
+    def accept(self, provider: ProviderId, snapshot: InstallationSnapshot) -> JournalEntry:
+        prefix = NativeHistory._current_prefix(self)
+        if (
+            self.owner._closed or self.owner._candidate is not snapshot or provider not in snapshot.specs
+            or self.runtime._specs[provider] != snapshot.specs[provider]
+            or provider not in self.runtime._installation_holds or provider in self._active
+        ):
+            raise InstallationHistoryError
+        NativeHistory._idle(self, provider)
+        previous = prefix.latest.get(provider)
+        record = InstallationObservationRecordV1(
+            at_utc_ns=self.clock.now_utc_ns(), provider_id=provider, stage="ACCEPTED",
+            source_json=snapshot.data.decode("utf-8"),
+            source_sha256=sha256(snapshot.data).hexdigest(),
+            previous_accepted_record_hash=previous.record_hash if previous is not None else None,
+            accepted_record_hash=None,
+        )
+        try:
+            entry = BrainJournal.append(self.journal, record)
+            NativeHistory.check_binding(self)
+            NativeHistory._idle(self, provider)
+            self._active[provider] = entry
+            NativeHistory._current_prefix(self)
+            return entry
+        except BaseException:
+            self._failed = True
+            raise
+
+    def retire(self, provider: ProviderId) -> None:
+        NativeHistory._current_prefix(self)
+        active = self._active.get(provider)
+        if active is None:
+            return  # Never adopt/retires another lifetime's replayed orphan.
+        NativeHistory._idle(self, provider)
+        record = InstallationObservationRecordV1(
+            at_utc_ns=self.clock.now_utc_ns(), provider_id=provider, stage="RETIRED",
+            source_json=None, source_sha256=None, previous_accepted_record_hash=None,
+            accepted_record_hash=active.record_hash,
+        )
+        try:
+            BrainJournal.append(self.journal, record)
+            NativeHistory.check_binding(self)
+            NativeHistory._idle(self, provider)
+            del self._active[provider]
+            NativeHistory._current_prefix(self)
+        except BaseException:
+            self._failed = True
+            raise
+
+    def transition(self, provider: ProviderId) -> VersionTransitionData | None:
+        prefix = NativeHistory._current_prefix(self)
+        active = self._active.get(provider)
+        if self.owner._closed or active is None or prefix.latest.get(provider) != active:
+            raise InstallationHistoryError
+        transition = _transition(prefix, provider)
+        if transition is None or transition.event_id() in prefix.consumed:
+            return None
+        return transition
+
+    def consume(self, record: VersionStatusConsumptionRecordV1) -> JournalEntry:
+        prefix = NativeHistory._current_prefix(self)
+        transition = NativeHistory.transition(self, record.provider_id)
+        if transition is None or transition.event_id() != record.source_event_id:
+            raise InstallationHistoryError
+        # Semantic validation precedes the only actual append, which fsyncs before return.
+        candidate = JournalEntry.seal(BrainJournal.replay(self.journal)[-1].record_hash, record)
+        _consume(prefix, candidate)
+        try:
+            entry = BrainJournal.append(self.journal, record)
+            NativeHistory._current_prefix(self)
+            return entry
+        except BaseException:
+            self._failed = True  # Unknown append outcome is permanent HOLD, never a refund.
+            raise
+
+    def check_consumption(self, record: VersionStatusConsumptionRecordV1) -> None:
+        prefix = NativeHistory._current_prefix(self)
+        entry = prefix.consumed.get(record.source_event_id)
+        if entry is None or entry.record != record:
+            raise InstallationHistoryError
+
+
+_DEFINITIONS = tuple(
+    (owner, name, source, source.__code__)
+    for owner, names in (
+        (NativeHistory, (
+            "__init__", "check_binding", "_current_prefix", "active_matches", "_idle",
+            "accept", "retire", "transition", "consume", "check_consumption",
+        )),
+        (BrainJournal, ("append", "replay")),
+    )
+    for name in names
+    if isinstance(source := getattr_static(owner, name), FunctionType)
+)

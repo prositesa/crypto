@@ -303,7 +303,7 @@ class BinanceMarketWiring:
                     catalog=BinanceStreamCatalog(),
                     decoder=BinanceStreamDecoder(),
                     rest=bundle.metered_rest,
-                stats=bundle.market,
+                    stats=bundle.market,
                     clock_service=bundle.service,
                     source_writer=source.writer,
                     clock=clock,

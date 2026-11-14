@@ -1,0 +1,88 @@
+{
+  "Root_START_sha256": "00bcb0d15602c77f79a168b411c3aa3d787e90f64a6d4f19e01c4c7ba8e0fd34",
+  "Root2085_only_paths": [
+    "requirements-dev.lock",
+    "requirements.lock",
+    "tools/__init__.py"
+  ],
+  "VEN2090_only_paths": [
+    "src/trader/py.typed",
+    "src/trader_ctl/py.typed",
+    "src/trader_dash/py.typed",
+    "src/trader_domain/py.typed",
+    "src/trader_harness/py.typed",
+    "src/trader_lab/py.typed",
+    "src/trader_safebox/py.typed",
+    "src/trader_shim/py.typed"
+  ],
+  "common_hash_differences": {
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "Root": "a93b3de9a748cb2b090510aa19817a45def2ccb432264e9f9055d8c5acba8453",
+      "VEN": "737355d132d78856329ba642288365c744c10567476282e2fb98efe4f47a7019"
+    },
+    "src/trader/risk/native_paper.py": {
+      "Root": "94e4df722c1dcf74ce29a0d05968fe2361db98647a125fff0f1705689ce6ccd8",
+      "VEN": "a15e7a61648859b5d372f2540d37d792d126e99281ed7802c5dde1ec7916d9c0"
+    },
+    "src/trader/store/repos/paper.py": {
+      "Root": "e580b07ddaac73e28f6f88f356811a400363fe95a56d21237a7089c4fff504bd",
+      "VEN": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322"
+    }
+  },
+  "same_pyproject": true,
+  "Root_argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--no-incremental",
+    "--cache-dir",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\flat-source-declaration-family-preflight-v1\\source-r15-v1\\mypy-cache",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\flat-source-declaration-family-preflight-v1\\source-r15-v1\\candidate\\src\\trader\\store\\repos\\paper.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\native_paper.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\flat-source-declaration-family-preflight-v1\\source-r15-v1\\candidate\\src\\trader\\risk\\native_paper.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\flat-source-declaration-family-preflight-v1\\source-r15-v1\\candidate\\tests\\unit\\service\\test_native_paper_query_lifecycle.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\repos\\paper.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\native_paper.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_query_lifecycle.py"
+  ],
+  "VEN_argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--cache-dir",
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\mypy-cache",
+    "src/trader/admin/ctl/virtual_account.py",
+    "src/trader/sys/service/binance_capabilities.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_funding.py",
+    "src/trader/sys/service/paper_plans.py",
+    "src/trader/sys/service/paper_profiles.py",
+    "src/trader/sys/service/paper_recovery.py",
+    "src/trader/sys/service/paper_service.py",
+    "src/trader_domain/paper_native_flat.py",
+    "src/trader_domain/recon_model.py",
+    "src/trader_domain/usdm_funding_history.py",
+    "src/trader_domain/venues.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/domain/test_usdm_funding_history.py",
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/recon/test_account_reader.py",
+    "tests/unit/service/test_binance_capabilities.py",
+    "tests/unit/service/test_paper_profiles.py"
+  ],
+  "Root_cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+  "VEN_cwd": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\r6-query-producer-v1\\v2-query-full-v1\\MYPY20-R14-1_context",
+  "exact_scope_note": "Root uses actual W+shadow3 --no-incremental, VEN used privatefullsourceclone+relative20 normalincremental cache. Counts alone are not qualification; known three source product replacements in newbb201 compare against olderRootflat3START796. No actual library/runtime cause inferred.",
+  "next": "Reconcile missing tools/lock context and actual canonical --shadow-file semantics before nextSource20typing; preserve original RED74."
+}

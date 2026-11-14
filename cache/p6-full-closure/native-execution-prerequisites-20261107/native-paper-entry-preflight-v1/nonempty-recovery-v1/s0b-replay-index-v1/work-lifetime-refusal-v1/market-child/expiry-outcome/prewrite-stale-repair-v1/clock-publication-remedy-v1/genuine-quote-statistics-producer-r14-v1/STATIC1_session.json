@@ -1,0 +1,202 @@
+[
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 17,
+      "row": 556
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 556
+    },
+    "message": "Too many statements (52 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 556,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 39,
+      "row": 1824
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1824
+    },
+    "message": "`_complete_quote_statistics_origins` is too complex (34 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1824,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 39,
+      "row": 1824
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1824
+    },
+    "message": "Too many statements (105 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 1824,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 94,
+      "row": 1888
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "(owner, tuple(vars(owner).items()), owner.__mro__) for owner in classes",
+          "end_location": {
+            "column": 94,
+            "row": 1888
+          },
+          "location": {
+            "column": 21,
+            "row": 1888
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 21,
+      "row": 1888
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 1888,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 10,
+      "row": 1909
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\n            (\n                fn,\n                fn.__code__,\n                fn.__globals__,\n                fn.__closure__,\n                tuple((cell.cell_contents for cell in fn.__closure__ or ())),\n                fn.__defaults__,\n                fn.__kwdefaults__,\n            )\n            for fn in (\n                *helpers,\n                *(\n                    fn\n                    for owner in classes\n                    for fn in vars(owner).values()\n                    if type(fn) is FunctionType\n                ),\n            )\n        ",
+          "end_location": {
+            "column": 10,
+            "row": 1909
+          },
+          "location": {
+            "column": 9,
+            "row": 1890
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 9,
+      "row": 1890
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 1890,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 18,
+      "row": 1943
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\n                    name\n                    for name in fixed.get(\"__slots__\", ())\n                    if name not in (\"__dict__\", \"__weakref__\")\n                ",
+          "end_location": {
+            "column": 18,
+            "row": 1943
+          },
+          "location": {
+            "column": 17,
+            "row": 1939
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 17,
+      "row": 1939
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 1939,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 49,
+      "row": 2051
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 45,
+      "row": 2051
+    },
+    "message": "Missing type annotation for function argument `self`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 2051,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument"
+  },
+  {
+    "cell": null,
+    "code": "ANN001",
+    "end_location": {
+      "column": 44,
+      "row": 2077
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 40,
+      "row": 2077
+    },
+    "message": "Missing type annotation for function argument `self`",
+    "name": "missing-type-function-argument",
+    "noqa_row": 2077,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-type-function-argument"
+  }
+]

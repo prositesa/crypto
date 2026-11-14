@@ -588,6 +588,16 @@ class _HTTP:
             self._refuse(AdmissionReason.OWNER_HELD)
         return value
 
+    async def _execute(self, value: _Input, receive: Receive, send: Send) -> None:
+        if value.facts.kind is policy.RequestKind.STATIC:
+            reply = await cast(
+                "Awaitable[_Reply]", _HTTP_STATIC_REQUEST.original()(self, value, receive)
+            )
+            await cast("Awaitable[None]", _HTTP_STATIC_SEND.original()(self, value, reply, send))
+        else:
+            reply = await self._request(value, receive)
+            await self._send(value, reply, send)
+
     async def _failed(self, send: Send, primary: BaseException, *, started: bool) -> None:
         if started:
             return
@@ -618,16 +628,7 @@ class _HTTP:
             self._check()
             value = self._admit(scope)
             self._busy = acquired = True
-            if value.facts.kind is policy.RequestKind.STATIC:
-                reply = await cast(
-                    "Awaitable[_Reply]", _HTTP_STATIC_REQUEST.original()(self, value, receive)
-                )
-                await cast(
-                    "Awaitable[None]", _HTTP_STATIC_SEND.original()(self, value, reply, actual_send)
-                )
-            else:
-                reply = await self._request(value, receive)
-                await self._send(value, reply, actual_send)
+            await self._execute(value, receive, actual_send)
         except AdmissionRefusedError as error:
             if started:
                 raise
@@ -1212,6 +1213,7 @@ _SOURCES: Final = tuple(
                 "_static_metadata",
                 "_static_select",
                 "_static_send",
+                "_execute",
             ),
         ),
         (_Owned, ("__init__", "check")),

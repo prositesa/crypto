@@ -22,6 +22,7 @@ from starlette.routing import Mount
 from tests.unit.dash import test_http_reads as reads
 from tests.unit.dash.test_app import resource_runtime
 from trader_dash import app, assets, core, security
+from trader_dash.devices import CustodyHeldError
 from trader_domain import portal_security as policy
 
 if TYPE_CHECKING:
@@ -99,11 +100,11 @@ def owner(value: reads.HTTPData) -> app._HTTP:
 
 def descriptors() -> dict[int, tuple[int, int, int, str]]:
     rows: dict[int, tuple[int, int, int, str]] = {}
-    for name in os.listdir("/proc/self/fd"):
-        descriptor = int(name)
+    for path in list(Path("/proc/self/fd").iterdir()):
+        descriptor = int(path.name)
         try:
             info = os.fstat(descriptor)
-            target = os.readlink("/proc/self/fd/" + name)
+            target = str(path.readlink())
         except OSError:
             continue  # The original directory iterator's temporary descriptor.
         rows[descriptor] = info.st_dev, info.st_ino, info.st_mode, target
@@ -179,7 +180,8 @@ def test_real_six_assets_use_exact_static_headers_and_original_package_bytes_wit
                 reply = await probe(value.application, Probe(target=route, method=method))
             observed = value.observation(), descriptors(), tuple(value.security.events())
             exact_asset(reply, route, method)
-            assert calls and set(calls) == {"asset_select"}
+            assert calls
+            assert set(calls) == {"asset_select"}
             assert observed == (before, fds, ())
             assert not owner(value)._busy
 
@@ -256,7 +258,8 @@ def test_static_stays_local_after_original_core_client_is_closed(
             with calls_to_original_io() as calls:
                 reply = await probe(value.application)
             exact_asset(reply, "/", "GET")
-            assert calls and set(calls) == {"asset_select"}
+            assert calls
+            assert set(calls) == {"asset_select"}
             assert value.observation() == before
             assert descriptors() == fds
 
@@ -278,68 +281,67 @@ def test_actual_send_resumption_rejects_changed_selected_originals_without_secon
             before, fds = value.observation(), descriptors()
             attempted: list[str] = []
             foreign: list[str] = []
-            absent = object()
             namespace = vars(value.security)
-            prior = namespace.get("_static_current", absent)
+            prior = dict(namespace)
 
             def donor(*_arguments: object) -> None:
                 foreign.append("called")
 
-            def forbidden(self: object, path: str) -> None:
+            def forbidden(_self: object, _path: str) -> None:
                 raise AssertionError("foreign selected code must never execute")
 
-            saved_policy = value.security._policy.allowed_clients
-            saved_entries = original_bundle._entries
-            saved_body = original_entry.body
-            saved_guard = security._static_scope.__code__
-            saved_select = assets.PortalAssets.select.__code__
-            try:
+            saved_policy, saved_entries, saved_body, saved_guard, saved_select = (
+                value.security._policy.allowed_clients,
+                original_bundle._entries,
+                original_entry.body,
+                security._static_scope.__code__,
+                assets.PortalAssets.select.__code__,
+            )
+            with monkeypatch.context() as mutation:
+                try:
 
-                async def delivery(message: Message) -> None:
-                    attempted.append(message["type"])
-                    if message["type"] != "http.response.start":
-                        return
-                    if fault == "policy":
-                        object.__setattr__(
-                            value.security._policy, "allowed_clients", ("192.168.0.101",)
+                    async def delivery(message: Message) -> None:
+                        attempted.append(message["type"])
+                        if message["type"] != "http.response.start":
+                            return
+                        if fault == "policy":
+                            object.__setattr__(
+                                value.security._policy, "allowed_clients", ("192.168.0.101",)
+                            )
+                        elif fault == "bundle":
+                            original_bundle._entries = ()
+                        elif fault == "entry":
+                            object.__setattr__(original_entry, "body", b"changed DATA")
+                        elif fault == "instance-current":
+                            mutation.setitem(namespace, "_static_current", donor)
+                        elif fault == "guard-code":
+                            security._static_scope.__code__ = forbidden.__code__
+                        else:
+                            assets.PortalAssets.select.__code__ = forbidden.__code__
+
+                    with pytest.raises(
+                        (
+                            app.PortalHTTPHeldError,
+                            assets.PortalAssetsHeldError,
+                            CustodyHeldError,
                         )
-                    elif fault == "bundle":
-                        original_bundle._entries = ()
-                    elif fault == "entry":
-                        object.__setattr__(original_entry, "body", b"changed DATA")
-                    elif fault == "instance-current":
-                        namespace["_static_current"] = donor
-                    elif fault == "guard-code":
-                        security._static_scope.__code__ = forbidden.__code__
-                    else:
-                        assets.PortalAssets.select.__code__ = forbidden.__code__
-
-                with pytest.raises(
-                    (
-                        app.PortalHTTPHeldError,
-                        assets.PortalAssetsHeldError,
-                        security.CustodyHeldError,
+                    ):
+                        await probe(value.application, delivery=delivery)
+                    observed = (
+                        tuple(attempted),
+                        tuple(foreign),
+                        value.observation(),
+                        descriptors(),
+                        http._busy,
                     )
-                ):
-                    await probe(value.application, delivery=delivery)
-                observed = (
-                    tuple(attempted),
-                    tuple(foreign),
-                    value.observation(),
-                    descriptors(),
-                    http._busy,
-                )
-            finally:
-                object.__setattr__(value.security._policy, "allowed_clients", saved_policy)
-                original_bundle._entries = saved_entries
-                object.__setattr__(original_entry, "body", saved_body)
-                security._static_scope.__code__ = saved_guard
-                assets.PortalAssets.select.__code__ = saved_select
-                if prior is absent:
-                    namespace.pop("_static_current", None)
-                else:
-                    namespace["_static_current"] = prior
-            assert namespace.get("_static_current", absent) is prior
+                finally:
+                    object.__setattr__(value.security._policy, "allowed_clients", saved_policy)
+                    original_bundle._entries = saved_entries
+                    object.__setattr__(original_entry, "body", saved_body)
+                    security._static_scope.__code__ = saved_guard
+                    assets.PortalAssets.select.__code__ = saved_select
+            assert namespace.keys() == prior.keys()
+            assert all(namespace[key] is value for key, value in prior.items())
             assert observed == (("http.response.start",), (), before, fds, False)
             restored = await probe(value.application)
             exact_asset(restored, "/", "GET")
@@ -461,8 +463,40 @@ def test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custo
                 await asyncio.gather(task, return_exceptions=True)
                 await runtime.close()
             assert observations == [(True, False), (True, False)]
-            assert len(result) == 1 and isinstance(result[0], asyncio.CancelledError)
+            assert len(result) == 1
+            assert isinstance(result[0], asyncio.CancelledError)
             assert observed == (True, None, True, True, True, True, True)
         assert descriptors() == before
+
+    asyncio.run(run())
+
+
+def test_static_send_uses_the_original_five_second_deadline_and_retires_its_operation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            release = asyncio.Event()
+            attempted: list[str] = []
+            before, fds = value.observation(), descriptors()
+
+            async def delivery(message: Message) -> None:
+                attempted.append(message["type"])
+                await release.wait()
+
+            task = asyncio.create_task(probe(value.application, delivery=delivery))
+            try:
+                async with asyncio.timeout(8):
+                    result = await asyncio.gather(task, return_exceptions=True)
+                observed = value.observation(), descriptors(), owner(value)._busy, task.done()
+            finally:
+                release.set()
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+            assert len(result) == 1
+            assert isinstance(result[0], TimeoutError)
+            assert attempted == ["http.response.start"]
+            assert observed == (before, fds, False, True)
+            exact_asset(await probe(value.application), "/", "GET")
 
     asyncio.run(run())

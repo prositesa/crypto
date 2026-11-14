@@ -5170,7 +5170,8 @@ def _assert_portal_disable_origins(core_source: str, security_source: str) -> No
             (
                 "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
                 'for name in ("_check", "_metadata", "_read_body", '
-                '"_ordinary", "_cookie", "_call", "paired_write", "_health_current", "healthz", "_static_current", "static"))'
+                '"_ordinary", "_cookie", "_call", "paired_write", "_health_curr'
+                'ent", "healthz", "_static_current", "static"))'
             ),
         ),
     ):
@@ -5806,8 +5807,10 @@ def _portal_static_routes(app_tree: ast.Module, asset_tree: ast.Module) -> None:
     ]
     assert len(routes) == 1
     value = routes[0].value
-    assert isinstance(value, ast.Call) and ast.unparse(value.func) == "frozenset"
-    assert len(value.args) == 1 and not value.keywords
+    assert isinstance(value, ast.Call)
+    assert ast.unparse(value.func) == "frozenset"
+    assert len(value.args) == 1
+    assert not value.keywords
     actual = ast.literal_eval(value.args[0])
     specs = [
         node
@@ -5816,12 +5819,15 @@ def _portal_static_routes(app_tree: ast.Module, asset_tree: ast.Module) -> None:
         and isinstance(node.target, ast.Name)
         and node.target.id == "_SPECS"
     ]
-    assert len(specs) == 1 and isinstance(specs[0].value, ast.Tuple)
+    assert len(specs) == 1
+    assert isinstance(specs[0].value, ast.Tuple)
     expected: set[str] = set()
     for spec in specs[0].value.elts:
-        assert isinstance(spec, ast.Call) and ast.unparse(spec.func) == "_Spec"
+        assert isinstance(spec, ast.Call)
+        assert ast.unparse(spec.func) == "_Spec"
         route, digest = ast.literal_eval(spec.args[1]), ast.literal_eval(spec.args[2])
-        assert type(route) is str and type(digest) is str
+        assert type(route) is str
+        assert type(digest) is str
         if route == "/":
             assert ast.unparse(spec.args[5]) == "ResponseKind.SHELL"
         else:
@@ -5852,7 +5858,7 @@ def _assert_portal_static_app(source: str, asset_source: str) -> None:
     parser = _portal_core_function(_portal_core_class(tree, "_Input"), "of")
     _portal_core_statements(
         parser.body,
-        'if client is None or scope.get("scheme") != "https":\\n'
+        'if client is None or scope.get("scheme") != "https":\n'
         '    raise ValueError("PORTAL_NATIVE_HTTP_METADATA")',
     )
     kinds = [
@@ -5868,15 +5874,15 @@ def _assert_portal_static_app(source: str, asset_source: str) -> None:
             mode="eval",
         ).body
     )
-    dispatch = _portal_core_function(http, "__call__")
+    dispatch = _portal_core_function(http, "_execute")
     _portal_core_calls(dispatch, "_HTTP_STATIC_REQUEST.original()(self, value, receive)")
-    _portal_core_calls(dispatch, "_HTTP_STATIC_SEND.original()(self, value, reply, actual_send)")
+    _portal_core_calls(dispatch, "_HTTP_STATIC_SEND.original()(self, value, reply, send)")
     metadata = _portal_core_function(http, "_static_metadata")
     _portal_core_statements(
         metadata.body,
         "if (value.path not in _STATIC_ROUTES or value.query "
         'or value.headers.get("content-length", "0") != "0" '
-        'or "transfer-encoding" in value.headers):\\n'
+        'or "transfer-encoding" in value.headers):\n'
         "    self._refuse(policy.RequestRefusal.MALFORMED)",
     )
     current = _portal_core_function(http, "_static_check")
@@ -5884,7 +5890,7 @@ def _assert_portal_static_app(source: str, asset_source: str) -> None:
         current.body,
         "if (source is not _sources or source.__code__ is not code "
         "or source.__globals__ is not namespace "
-        "or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)):\\n"
+        "or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)):\n"
         "    raise PortalHTTPHeldError",
     )[0]
     source_call = _portal_core_statements(
@@ -5900,11 +5906,11 @@ def _assert_portal_static_app(source: str, asset_source: str) -> None:
     scopes = [node for node in selection.body if isinstance(node, ast.With)]
     assert len(scopes) == 1
     expected = ast.parse(
-        "_HTTP_STATIC_METADATA.original()(self, value)\\n"
-        "asset = _ASSET_SELECT.original()(bundle, value.path)\\n"
-        "_held(condition=type(asset) is PortalAsset)\\n"
-        'selected = cast("PortalAsset", asset)\\n'
-        "_HTTP_STATIC_CHECK.original()(self, selected, bundle)\\nreturn selected"
+        "_HTTP_STATIC_METADATA.original()(self, value)\n"
+        "asset = _ASSET_SELECT.original()(bundle, value.path)\n"
+        "_held(condition=type(asset) is PortalAsset)\n"
+        'selected = cast("PortalAsset", asset)\n'
+        "_HTTP_STATIC_CHECK.original()(self, selected, bundle)\nreturn selected"
     ).body
     assert [ast.dump(node) for node in scopes[0].body] == [ast.dump(node) for node in expected]
     request = _portal_core_function(http, "_static")
@@ -5912,14 +5918,19 @@ def _assert_portal_static_app(source: str, asset_source: str) -> None:
     request_scopes = [node for node in request.body if isinstance(node, ast.With)]
     assert len(request_scopes) == 1
     expected = ast.parse(
-        "_HTTP_STATIC_METADATA.original()(self, value)\\n"
-        "await _body(receive, 0)\\n"
-        "asset = _HTTP_STATIC_SELECT.original()(self, value, bundle)\\n"
+        "_HTTP_STATIC_METADATA.original()(self, value)\n"
+        "await _body(receive, 0)\n"
+        "asset = _HTTP_STATIC_SELECT.original()(self, value, bundle)\n"
         "return _Reply(asset.body)"
     ).body
     assert [ast.dump(node) for node in request_scopes[0].body] == [
         ast.dump(node) for node in expected
     ]
+    _portal_static_send(http)
+
+
+def _portal_static_send(http: ast.ClassDef) -> None:
+    request = _portal_core_function(http, "_static")
     send = _portal_core_function(http, "_static_send")
     deadlines = [node for node in send.body if isinstance(node, ast.AsyncWith)]
     assert len(deadlines) == 1
@@ -5927,11 +5938,11 @@ def _assert_portal_static_app(source: str, asset_source: str) -> None:
     loops = [node for node in deadlines[0].body if isinstance(node, ast.For)]
     assert len(loops) == 1
     expected = ast.parse(
-        "_HTTP_STATIC_CHECK.original()(self, asset, bundle)\\n"
-        "with self._security.static(value.facts):\\n"
-        "    _HTTP_STATIC_METADATA.original()(self, value)\\n"
-        '    await send(cast("Message", message))\\n'
-        "    _HTTP_STATIC_CHECK.original()(self, asset, bundle)\\n"
+        "_HTTP_STATIC_CHECK.original()(self, asset, bundle)\n"
+        "with self._security.static(value.facts):\n"
+        "    _HTTP_STATIC_METADATA.original()(self, value)\n"
+        '    await send(cast("Message", message))\n'
+        "    _HTTP_STATIC_CHECK.original()(self, asset, bundle)\n"
         "    _HTTP_STATIC_METADATA.original()(self, value)"
     ).body
     assert [ast.dump(node) for node in loops[0].body] == [ast.dump(node) for node in expected]
@@ -5957,7 +5968,7 @@ def _assert_portal_static_security(source: str) -> None:
     current = _portal_core_function(owner, "_static_current")
     _portal_core_statements(
         current.body,
-        "if type(facts) is not _FACTS or facts.kind is not retained.RequestKind.STATIC:\\n"
+        "if type(facts) is not _FACTS or facts.kind is not retained.RequestKind.STATIC:\n"
         "    self._refuse(retained.RequestRefusal.MALFORMED)",
     )
     _portal_core_calls(current, "retained.check_request(native, self._policy, None)")
@@ -5978,7 +5989,7 @@ def _assert_portal_static_security(source: str) -> None:
     guard_source = (
         "if (guard is not _static_scope or guard.__code__ is not code "
         "or guard.__globals__ is not namespace or guard.__closure__ is not closure "
-        "or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)):\\n"
+        "or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)):\n"
         "    raise held_error"
     )
     guards = _portal_core_statements(
@@ -6000,21 +6011,26 @@ def _assert_portal_static_security(source: str) -> None:
         "if (original is not function or function.__code__ is not definition.code "
         "or function.__globals__ is not namespace "
         "or any(namespace.get(key, _ABSENT) is not value for key, value in definition.bindings) "
-        "or (definition.owner is PortalSecurity and inspect.getattr_static(security, definition.name, _ABSENT) is not function) "
-        "or function.__closure__ is not closure):\\n"
+        "or (definition.owner is PortalSecurity and inspect.getattr_sta"
+        "tic(security, definition.name, _ABSENT) is not function) "
+        "or function.__closure__ is not closure):\n"
         '    raise CustodyHeldError("PORTAL_STATIC_SOURCE_HELD")',
     )
     _portal_core_calls(scope, "_HTTP_STATIC_CURRENT.function(security, facts)")
     path = _portal_core_statements(
         tree.body,
         "_HTTP_STATIC_PATH: Final = tuple("
-        "(definition, definition.function.__closure__, tuple(cell.cell_contents for cell in definition.function.__closure__ or ())) "
+        "(definition, definition.function.__closure__, tuple(cell.cell_"
+        "contents for cell in definition.function.__closure__ or ())) "
         "for definition in (_HTTP_STATIC_CURRENT, "
         '_Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), '
         '_Definition.of(_Definition, "check"), '
-        '_Definition(None, "_status", cast("FunctionType", _status), _status.__code__, _status.__globals__, '
-        "tuple((key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names)), "
-        '_Definition.of(SecurityEvent, "__init__"), _Definition.of(AdmissionRefusedError, "__init__"), '
+        '_Definition(None, "_status", cast("FunctionType", _status), _s'
+        "tatus.__code__, _status.__globals__, "
+        "tuple((key, _status.__globals__.get(key, _ABSENT)) for key in "
+        "_status.__code__.co_names)), "
+        '_Definition.of(SecurityEvent, "__init__"), _Definition.of(Admi'
+        'ssionRefusedError, "__init__"), '
         '_Definition.of(_SourceHeldError, "__init__"), _Definition.of(PortalSecurity, "static"), '
         '_Definition.of(PortalSecurity.static, "__wrapped__")))',
     )
@@ -6056,7 +6072,7 @@ def test_static_http_refuses_same_raw_context_mutants(fault: str) -> None:
         predicate = _portal_core_calls(
             current, "_held(condition=bundle is None or self._assets is bundle)"
         )[0]
-        predicate.keywords[0].value = ast.Constant(True)
+        predicate.keywords[0].value = ast.Constant(value=True)
     elif fault == "lookup-order":
         selection = _portal_core_function(http, "_static_select")
         scopes = [node for node in selection.body if isinstance(node, ast.With)]
@@ -6125,25 +6141,25 @@ def test_static_resumed_security_refuses_same_raw_delegate_mutants(fault: str) -
             )[0]
             call.args[0] = ast.Name("PortalSecurity", ast.Load())
         elif fault == "closure":
-            values = [
+            comparisons = [
                 node
                 for node in ast.walk(scope)
                 if isinstance(node, ast.Compare)
                 and ast.unparse(node) == "function.__closure__ is not closure"
             ]
-            assert len(values) == 1
-            values[0].comparators[0] = ast.Attribute(
+            assert len(comparisons) == 1
+            comparisons[0].comparators[0] = ast.Attribute(
                 ast.Name("function", ast.Load()), "__closure__", ast.Load()
             )
         else:
-            values = [
+            comparisons = [
                 node
                 for node in ast.walk(scope)
                 if isinstance(node, ast.Compare)
                 and ast.unparse(node) == "function.__code__ is not definition.code"
             ]
-            assert len(values) == 1
-            values[0].comparators[0] = ast.Attribute(
+            assert len(comparisons) == 1
+            comparisons[0].comparators[0] = ast.Attribute(
                 ast.Name("function", ast.Load()), "__code__", ast.Load()
             )
     changed = ast.unparse(ast.fix_missing_locations(tree))

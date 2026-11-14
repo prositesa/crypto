@@ -31,6 +31,7 @@ from trader_domain import portal_security as policy
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from types import FrameType
+    from typing import Literal
 
     from fastapi import FastAPI
     from starlette.types import Message, Receive, Scope, Send
@@ -676,6 +677,22 @@ class HeldErrors:
     created: list[CustodyHeldError] = field(default_factory=list)
     refused: list[CustodyHeldError] = field(default_factory=list)
 
+    def check_result(
+        self, outcome: reads.Result | BaseException, transport: HeldProbe, runtime: app._Runtime
+    ) -> None:
+        if transport.placement == "pre-entry":
+            assert type(outcome) is reads.Result
+            fixed_api_refusal(outcome.messages)
+            assert not transport.entered.is_set()
+            assert len(self.refused) == 1
+            assert any(error is self.refused[0] for error in self.created)
+            assert runtime._failure is None
+        elif transport.body_primary:
+            assert outcome is transport.primary
+        else:
+            assert type(outcome) is CustodyHeldError
+            assert any(error is outcome for error in self.created)
+
 
 @contextmanager
 def original_held_errors(
@@ -686,7 +703,11 @@ def original_held_errors(
     refused_code = app._Runtime._refused.__code__
     observed = HeldErrors()
 
-    def observe(frame: FrameType, event: str, argument: object) -> None:
+    def observe(
+        frame: FrameType,
+        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
+        argument: object,
+    ) -> None:
         if (
             event == "return"
             and frame.f_code is create_code
@@ -760,18 +781,7 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
                         observed = tuple(foreign), tuple(calls), value.observation(), descriptors()
                 assert observed == ((), (), before, fds)
                 assert len(result) == 1
-                if placement == "pre-entry":
-                    assert type(result[0]) is reads.Result
-                    fixed_api_refusal(result[0].messages)
-                    assert not transport.entered.is_set()
-                    assert len(held_observed.refused) == 1
-                    assert any(error is held_observed.refused[0] for error in held_observed.created)
-                    assert runtime._failure is None
-                elif body_primary:
-                    assert result[0] is primary
-                else:
-                    assert type(result[0]) is CustodyHeldError
-                    assert any(error is result[0] for error in held_observed.created)
+                held_observed.check_result(result[0], transport, runtime)
                 if placement == "send":
                     assert [row["type"] for row in transport.sent] == ["http.response.start"]
                 else:
@@ -957,6 +967,136 @@ class RequestLifetimeMarker:
     sent: int = 0
 
 
+@dataclass
+class ScalarRefusals:
+    rows: list[tuple[int, bool, int]] = field(default_factory=list)
+    wave_ids: set[int] = field(default_factory=set)
+
+
+@contextmanager
+def scalar_original_refusals(runtime: app._Runtime) -> Iterator[ScalarRefusals]:
+    """Never retain an exception, frame, traceback, request marker or caller closure."""
+    observed = ScalarRefusals()
+    previous = sys.getprofile()
+    refused_code = app._Runtime._refused.__code__
+
+    def observe(
+        frame: FrameType,
+        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
+        argument: object,
+    ) -> None:
+        if (
+            event == "call"
+            and frame.f_code is refused_code
+            and frame.f_locals.get("self") is runtime
+        ):
+            error = frame.f_locals.get("error")
+            if isinstance(error, BaseException) and id(error) not in observed.wave_ids:
+                observed.wave_ids.add(id(error))
+                depth = 0
+                trace = error.__traceback__
+                while trace is not None:
+                    depth += 1
+                    trace = trace.tb_next
+                observed.rows.append((id(error), type(error) is CustodyHeldError, depth))
+        if previous is not None:
+            previous(frame, event, argument)
+
+    sys.setprofile(observe)
+    try:
+        yield observed
+    finally:
+        sys.setprofile(previous)
+    assert sys.getprofile() is previous
+
+
+async def lifetime_request(
+    application: FastAPI,
+    entered: asyncio.Event,
+    release: asyncio.Event,
+    markers: list[weakref.ReferenceType[RequestLifetimeMarker]],
+) -> tuple[reads.Result, int, int]:
+    marker = RequestLifetimeMarker()
+    markers.append(weakref.ref(marker))
+
+    async def receive() -> Message:
+        marker.received += 1
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(_message: Message) -> None:
+        marker.sent += 1
+        entered.set()
+        await release.wait()
+
+    reply = await probe(application, receiver=receive, delivery=send)
+    return reply, marker.received, marker.sent
+
+
+@dataclass(frozen=True)
+class LifetimeWave:
+    results: list[tuple[reads.Result, int, int]]
+    completed: bool
+    identities: tuple[int, ...]
+    retired: tuple[bool, ...]
+    resources: tuple[object, ...]
+
+    def check(self, index: int, expected: tuple[object, ...]) -> None:
+        assert self.completed
+        assert len(self.identities) == len(set(self.identities)) == 2
+        assert self.retired == (True,) * (2 * index)
+        assert self.resources == expected
+        for reply, received, sent in self.results:
+            assert type(reply) is reads.Result
+            fixed_api_refusal(reply.messages)
+            assert (received, sent) == (0, 2)
+
+
+async def lifetime_wave(
+    value: reads.HTTPData,
+    application: FastAPI,
+    runtime: app._Runtime,
+    refusals: ScalarRefusals,
+    markers: list[weakref.ReferenceType[RequestLifetimeMarker]],
+    tasks_before: set[asyncio.Task[object]],
+) -> LifetimeWave:
+    refusals.wave_ids.clear()
+    entered = [asyncio.Event(), asyncio.Event()]
+    release = asyncio.Event()
+    pending = [
+        asyncio.create_task(lifetime_request(application, signal, release, markers))
+        for signal in entered
+    ]
+    try:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await asyncio.gather(*(signal.wait() for signal in entered))
+            # Both original typed refusals are still alive in actual sends.
+            identities = tuple(refusals.wave_ids)
+            release.set()
+            results = await asyncio.gather(*pending)
+        completed = all(task.done() for task in pending)
+    finally:
+        release.set()
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+    pending = []
+    gc.collect()
+    return LifetimeWave(
+        results,
+        completed,
+        identities,
+        tuple(reference() is None for reference in markers),
+        (
+            value.observation(),
+            descriptors(),
+            asyncio.all_tasks() == tasks_before,
+            runtime._operation,
+            runtime._failure,
+            runtime._http is not None and runtime._http._busy,
+        ),
+    )
+
+
 def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -969,125 +1109,108 @@ def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tr
             before, fds, tasks_before = value.observation(), descriptors(), asyncio.all_tasks()
             foreign: list[str] = []
             markers: list[weakref.ReferenceType[RequestLifetimeMarker]] = []
-            # Only scalar identity/depth data escapes this observer. No frame,
-            # traceback, exception or marker is saved in the profile or probe.
-            refusals: list[tuple[int, bool, int]] = []
-            wave_ids: set[int] = set()
-            previous = sys.getprofile()
-            refused_code = app._Runtime._refused.__code__
-
-            def observe(frame: FrameType, event: str, argument: object) -> None:
-                if (
-                    event == "call"
-                    and frame.f_code is refused_code
-                    and frame.f_locals.get("self") is runtime
-                ):
-                    error = frame.f_locals.get("error")
-                    assert isinstance(error, BaseException)
-                    if id(error) not in wave_ids:
-                        wave_ids.add(id(error))
-                        depth = 0
-                        trace = error.__traceback__
-                        while trace is not None:
-                            depth += 1
-                            trace = trace.tb_next
-                        refusals.append((id(error), type(error) is CustodyHeldError, depth))
-                if previous is not None:
-                    previous(frame, event, argument)
-
-            async def one_request(
-                entered: asyncio.Event, release: asyncio.Event
-            ) -> tuple[reads.Result, int, int]:
-                marker = RequestLifetimeMarker()
-                markers.append(weakref.ref(marker))
-
-                async def receive() -> Message:
-                    marker.received += 1
-                    return {"type": "http.request", "body": b"", "more_body": False}
-
-                async def send(_message: Message) -> None:
-                    marker.sent += 1
-                    entered.set()
-                    await release.wait()
-
-                reply = await probe(application, receiver=receive, delivery=send)
-                return reply, marker.received, marker.sent
-
-            waves: list[
-                tuple[
-                    list[tuple[reads.Result, int, int]],
-                    bool,
-                    tuple[int, ...],
-                    tuple[bool, ...],
-                    tuple[object, ...],
-                ]
-            ] = []
-            pending: list[asyncio.Task[tuple[reads.Result, int, int]]] = []
-            release = asyncio.Event()
+            waves: list[LifetimeWave] = []
             try:
-                with held_constructor_drift(monkeypatch, foreign), calls_to_original_io() as calls:
-                    previous = sys.getprofile()
-                    sys.setprofile(observe)
-                    try:
-                        for _wave in range(3):
-                            wave_ids.clear()
-                            entered = [asyncio.Event(), asyncio.Event()]
-                            release = asyncio.Event()
-                            pending = [
-                                asyncio.create_task(one_request(signal, release))
-                                for signal in entered
-                            ]
-                            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
-                                await asyncio.gather(*(signal.wait() for signal in entered))
-                                # Both actual original refusals are live simultaneously.
-                                live_ids = tuple(wave_ids)
-                                release.set()
-                                results = await asyncio.gather(*pending)
-                            completed = all(task.done() for task in pending)
-                            pending = []
-                            gc.collect()
-                            waves.append(
-                                (
-                                    results,
-                                    completed,
-                                    live_ids,
-                                    tuple(reference() is None for reference in markers),
-                                    (
-                                        value.observation(),
-                                        descriptors(),
-                                        asyncio.all_tasks() == tasks_before,
-                                        runtime._operation,
-                                        runtime._failure,
-                                        runtime._http is not None and runtime._http._busy,
-                                    ),
-                                )
+                with (
+                    held_constructor_drift(monkeypatch, foreign),
+                    calls_to_original_io() as calls,
+                    scalar_original_refusals(runtime) as refusals,
+                ):
+                    for _wave in range(3):
+                        waves.append(
+                            await lifetime_wave(
+                                value, application, runtime, refusals, markers, tasks_before
                             )
-                        observed = tuple(foreign), tuple(calls), tuple(refusals)
-                    finally:
-                        sys.setprofile(previous)
+                        )
+                    observed = tuple(foreign), tuple(calls), tuple(refusals.rows)
                 assert observed[:2] == ((), ())
                 assert len(observed[2]) == 6
                 assert all(typed for _identity, typed, _depth in observed[2])
                 depths = tuple(depth for _identity, _typed, depth in observed[2])
                 assert min(depths) > 0
                 assert max(depths) == min(depths)
-                for index, row in enumerate(waves, 1):
-                    results, completed, identities, retired, state = row
-                    assert completed is True
-                    assert len(identities) == len(set(identities)) == 2
-                    assert retired == (True,) * (2 * index)
-                    assert state == (before, fds, True, None, None, False)
-                    for reply, received, sent in results:
-                        assert type(reply) is reads.Result
-                        fixed_api_refusal(reply.messages)
-                        assert (received, sent) == (0, 2)
+                for index, wave in enumerate(waves, 1):
+                    wave.check(index, (before, fds, True, None, None, False))
                 exact_asset(await probe(application), "/", "GET")
             finally:
-                release.set()
-                for task in pending:
-                    task.cancel()
-                await asyncio.gather(*pending, return_exceptions=True)
                 await runtime.close()
         assert descriptors() == outer_fds
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("fault", ["guard-alias", "body-code", "wrapper-closure", "guard-code"])
+def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            runtime = resource_runtime(value)
+            application = app._framework(runtime)
+            exact_asset(await probe(application), "/", "GET")
+            before, fds = value.observation(), descriptors()
+            foreign: list[str] = []
+            transport = HeldProbe(
+                placement="pre-entry", body_primary=False, primary=LookupError("unused DATA")
+            )
+            wrapper = security.PortalSecurity.static
+            original_guard = security._HTTP_STATIC_GUARD
+            original_body = wrapper.__wrapped__
+            closure = wrapper.__closure__
+            assert closure is not None
+            assert len(closure) == 1
+            original_cell = closure[0].cell_contents
+            original_code, guard_code = original_body.__code__, security._static_scope.__code__
+
+            def donor(*_arguments: object) -> None:
+                foreign.append("foreign-static-source")
+
+            def generator_donor(*_arguments: object) -> Iterator[None]:
+                foreign.append("foreign-static-body")
+                yield None
+
+            try:
+                with monkeypatch.context() as mutation, calls_to_original_io() as calls:
+                    if fault == "guard-alias":
+                        mutation.setattr(
+                            security, "_HTTP_STATIC_GUARD", tuple(list(original_guard))
+                        )
+                    elif fault == "body-code":
+                        mutation.setattr(original_body, "__code__", donor.__code__)
+                    elif fault == "wrapper-closure":
+                        mutation.setattr(closure[0], "cell_contents", generator_donor)
+                    else:
+                        mutation.setattr(security._static_scope, "__code__", donor.__code__)
+                    task = asyncio.create_task(
+                        probe(application, receiver=transport.receive, delivery=transport.send)
+                    )
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        outcomes = await asyncio.gather(task, return_exceptions=True)
+                    observed = (
+                        tuple(foreign),
+                        tuple(calls),
+                        value.observation(),
+                        descriptors(),
+                        runtime._operation,
+                        runtime._failure,
+                        task.done(),
+                        runtime._http is not None and runtime._http._busy,
+                    )
+                assert observed == ((), (), before, fds, None, None, True, False)
+                assert not transport.entered.is_set()
+                fixed_api_refusal(transport.sent)
+                if fault == "guard-code":
+                    assert type(outcomes[0]) is CustodyHeldError
+                else:
+                    assert type(outcomes[0]) is reads.Result
+                    fixed_api_refusal(outcomes[0].messages)
+                assert security._HTTP_STATIC_GUARD is original_guard
+                assert wrapper.__closure__ is closure
+                assert closure[0].cell_contents is original_cell
+                assert original_body.__code__ is original_code
+                assert security._static_scope.__code__ is guard_code
+                exact_asset(await probe(application), "/", "GET")
+            finally:
+                await runtime.close()
 
     asyncio.run(run())

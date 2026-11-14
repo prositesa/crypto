@@ -433,7 +433,7 @@ class PortalSecurity:
         """A fresh operation-local error; no owner retains request traceback history."""
         if type(self) is not PortalSecurity:
             raise _SourceHeldError
-        error_class = _HTTP_STATIC_ERRORS[-1][0]
+        error_class: object = _HTTP_STATIC_ERRORS[-1][0]
         if (
             type(error_class) is not type
             or _NATIVE_ERROR_BASE is not RuntimeError
@@ -445,7 +445,9 @@ class PortalSecurity:
             raise _SourceHeldError
         # Native allocation never dispatches a mutable subclass constructor. Class
         # storage is inspected only after an independent typed error exists.
-        held_error = _NATIVE_ERROR_NEW(error_class, "PORTAL_STATIC_SOURCE_HELD")
+        held_error = _NATIVE_ERROR_NEW(
+            cast("type[CustodyHeldError]", error_class), "PORTAL_STATIC_SOURCE_HELD"
+        )
         _NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")
         if CustodyHeldError is not error_class or any(
             name in type.__getattribute__(error_class, "__dict__")
@@ -470,9 +472,9 @@ class PortalSecurity:
     @contextmanager
     def static(self, facts: retained.RequestFacts) -> Iterator[None]:
         """Original STATIC metadata on both sides of one actual consumption."""
-        guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD
         _HTTP_STATIC_ERROR_CURRENT.check()
         held_error = _HTTP_STATIC_ERROR_CURRENT.function(self)
+        guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD
         if (
             guard is not _static_scope
             or guard.__code__ is not code
@@ -896,7 +898,21 @@ _HTTP_STATIC_PATH: Final = tuple(
         _Definition.of(AdmissionRefusedError, "__init__"),
         _Definition.of(_SourceHeldError, "__init__"),
         _Definition.of(PortalSecurity, "static"),
-        _Definition.of(PortalSecurity.static, "__wrapped__"),
+        # Only the cyclic table name is excluded here. The complete original
+        # body/global binding is independently captured below and by app._SOURCES
+        # after module import; HTTP checks it before STATIC entry and after awaits.
+        _Definition(
+            PortalSecurity.static,
+            "__wrapped__",
+            cast("FunctionType", PortalSecurity.static.__wrapped__),
+            PortalSecurity.static.__wrapped__.__code__,
+            PortalSecurity.static.__wrapped__.__globals__,
+            tuple(
+                (key, PortalSecurity.static.__wrapped__.__globals__.get(key, _ABSENT))
+                for key in PortalSecurity.static.__wrapped__.__code__.co_names
+                if key != "_HTTP_STATIC_GUARD"
+            ),
+        ),
         _HTTP_STATIC_ERROR_CURRENT,
     )
 )

@@ -6019,19 +6019,21 @@ def _assert_portal_static_security(source: str) -> None:
     _portal_core_calls(scope, "_HTTP_STATIC_CURRENT.function(security, facts)")
     path = _portal_core_statements(
         tree.body,
-        "_HTTP_STATIC_PATH: Final = tuple((definition, definition.fun"
-        "ction.__closure__, tuple(cell.cell_contents for cell in defi"
-        "nition.function.__closure__ or ())) for definition in (_HTTP"
-        '_STATIC_CURRENT, _Definition.of(PortalSecurity, "_check"), _'
-        'Definition.of(PortalSecurity, "_refuse"), _Definition.of(_De'
-        'finition, "check"), _Definition(None, "_status", cast("Funct'
-        'ionType", _status), _status.__code__, _status.__globals__, t'
-        "uple((key, _status.__globals__.get(key, _ABSENT)) for key in"
-        " _status.__code__.co_names)), _Definition.of(SecurityEvent, "
-        '"__init__"), _Definition.of(AdmissionRefusedError, "__init__'
-        '"), _Definition.of(_SourceHeldError, "__init__"), _Definitio'
-        'n.of(PortalSecurity, "static"), _Definition.of(PortalSecurit'
-        'y.static, "__wrapped__"), _HTTP_STATIC_ERROR_CURRENT))',
+        "_HTTP_STATIC_PATH: Final = tuple(((definition, definition.function.__closure__"
+        ", tuple((cell.cell_contents for cell in definition.function.__closure__ or ())"
+        ")) for definition in (_HTTP_STATIC_CURRENT, _Definition.of(PortalSecurity, '_c"
+        "heck'), _Definition.of(PortalSecurity, '_refuse'), _Definition.of(_Definition,"
+        " 'check'), _Definition(None, '_status', cast('FunctionType', _status), _status"
+        ".__code__, _status.__globals__, tuple(((key, _status.__globals__.get(key, _ABS"
+        "ENT)) for key in _status.__code__.co_names))), _Definition.of(SecurityEvent, '"
+        "__init__'), _Definition.of(AdmissionRefusedError, '__init__'), _Definition.of("
+        "_SourceHeldError, '__init__'), _Definition.of(PortalSecurity, 'static'), _Defi"
+        "nition(PortalSecurity.static, '__wrapped__', cast('FunctionType', PortalSecuri"
+        "ty.static.__wrapped__), PortalSecurity.static.__wrapped__.__code__, PortalSecu"
+        "rity.static.__wrapped__.__globals__, tuple(((key, PortalSecurity.static.__wrap"
+        "ped__.__globals__.get(key, _ABSENT)) for key in PortalSecurity.static.__wrappe"
+        "d__.__code__.co_names if key != '_HTTP_STATIC_GUARD'))), _HTTP_STATIC_ERROR_CU"
+        "RRENT)))",
     )
     assert len(path) == 1
 
@@ -6253,10 +6255,10 @@ def _assert_static_native_held_error(source: str) -> None:
             for node in ast.walk(guards[0].test)
         )
     current = _portal_core_function(owner, "_static_error_current")
-    _portal_core_statements(current.body, "error_class = _HTTP_STATIC_ERRORS[-1][0]")
+    _portal_core_statements(current.body, "error_class: object = _HTTP_STATIC_ERRORS[-1][0]")
     fresh = _portal_core_statements(
         current.body,
-        'held_error = _NATIVE_ERROR_NEW(error_class, "PORTAL_STATIC_SOURCE_HELD")',
+        'held_error = _NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_STATIC_SOURCE_HELD")',
     )[0]
     initialize_fresh = _portal_core_statements(
         current.body, '_NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")'
@@ -6378,3 +6380,152 @@ def test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants(fa
     assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
     with pytest.raises(AssertionError):
         check(changed)
+
+
+def _assert_static_import_capture_order(app_source: str, security_source: str) -> None:
+    tree = ast.parse(security_source)
+    anchors = {
+        node.target.id: index
+        for index, node in enumerate(tree.body)
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
+    assert (
+        anchors["_HTTP_STATIC_ERRORS"]
+        < anchors["_HTTP_STATIC_ERROR_CURRENT"]
+        < anchors["_HTTP_STATIC_PATH"]
+        < anchors["_HTTP_STATIC_GUARD"]
+        < anchors["_HTTP_STATIC_BODY"]
+    )
+    # The path-local duplicate excludes exactly one cyclic name. The complete
+    # importer/body capsules retain it; generic matchers never exclude it.
+    _assert_portal_static_security(security_source)
+    owner = _portal_core_class(tree, "PortalSecurity")
+    context = _portal_core_function(owner, "static")
+    assert [ast.dump(node) for node in context.body[:3]] == [
+        ast.dump(node)
+        for node in ast.parse(
+            "_HTTP_STATIC_ERROR_CURRENT.check()\n"
+            "held_error = _HTTP_STATIC_ERROR_CURRENT.function(self)\n"
+            "guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD"
+        ).body
+    ]
+    checker = _portal_core_function(tree, "http_source_check")
+    _portal_core_calls(checker, "_HTTP_STATIC_BODY.check()")
+    _portal_core_statements(
+        tree.body, '_HTTP_STATIC_BODY: Final = _Definition.of(PortalSecurity.static, "__wrapped__")'
+    )
+    definition = _portal_core_class(tree, "_Definition")
+    capture = _portal_core_function(definition, "of")
+    _portal_core_calls(capture, "namespace.get(key, _ABSENT)")
+    assert not any(isinstance(node, ast.comprehension) and node.ifs for node in ast.walk(capture))
+    app_tree = ast.parse(app_source)
+    sources = _portal_core_function(app_tree, "_sources")
+    checked = _portal_core_calls(sources, "operation.check()")[0]
+    selected = _portal_core_calls(sources, "http_source_check(owner)")[0]
+    assert checked.lineno < selected.lineno
+    source_table = next(
+        node
+        for node in app_tree.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id == "_SOURCES"
+    )
+    for row in [
+        '(security_source, ("http_source_check", "http_source_declarations"))',
+        '(PortalSecurity.static, ("__wrapped__",))',
+    ]:
+        assert any(
+            ast.dump(node) == ast.dump(ast.parse(row, mode="eval").body)
+            for node in ast.walk(source_table)
+        )
+    operation = _portal_core_class(app_tree, "_Operation")
+    capture = _portal_core_function(operation, "of")
+    filters = [node for node in ast.walk(capture) if isinstance(node, ast.comprehension)]
+    assert len(filters) == 1
+    assert [ast.dump(node) for node in filters[0].ifs] == [
+        ast.dump(ast.parse('key != "_SOURCES"', mode="eval").body)
+    ]
+    http = _portal_core_class(app_tree, "_HTTP")
+    _portal_core_calls(
+        _portal_core_function(http, "_static_check"), "source(self, self._security, self._client)"
+    )
+    for name in ("_static", "_static_select", "_static_send"):
+        method = _portal_core_function(http, name)
+        check_calls = (
+            _portal_core_calls(method, "_HTTP_STATIC_CHECK.original()(self, bundle=bundle)")
+            if name != "_static_send"
+            else _portal_core_calls(method, "_HTTP_STATIC_SELECT.original()(self, value, bundle)")
+        )
+        contexts = [node for node in ast.walk(method) if isinstance(node, ast.With)]
+        assert check_calls[0].lineno < contexts[0].lineno
+    sender = _portal_core_function(http, "_static_send")
+    sends = _portal_core_calls(sender, 'send(cast("Message", message))')
+    checks = _portal_core_calls(sender, "_HTTP_STATIC_CHECK.original()(self, asset, bundle)", 2)
+    assert checks[0].lineno < sends[0].lineno < checks[1].lineno
+
+
+def test_static_import_capsules_capture_defined_inputs_before_actual_asgi_guard_use() -> None:
+    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    _assert_static_import_capture_order(app_source, security_source)
+    _assert_static_import_capture_order(
+        ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(security_source))
+    )
+
+
+@pytest.mark.parametrize(
+    "fault", ["factory-order", "body-anchor", "wrapper-exclusion", "importer-origin"]
+)
+def test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants(fault: str) -> None:
+    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    _assert_static_import_capture_order(app_source, security_source)
+    source = app_source if fault == "importer-origin" else security_source
+    relative = (
+        "src/trader_dash/app.py" if fault == "importer-origin" else "src/trader_dash/security.py"
+    )
+    tree = ast.parse(source)
+    original = scan_scope_law(tree, relative)
+    if fault == "factory-order":
+        anchors = {
+            node.target.id: node
+            for node in tree.body
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+        }
+        chosen = anchors["_HTTP_STATIC_ERROR_CURRENT"]
+        tree.body.remove(chosen)
+        tree.body.insert(tree.body.index(anchors["_HTTP_STATIC_ERRORS"]), chosen)
+    elif fault == "body-anchor":
+        checker = _portal_core_function(tree, "http_source_check")
+        call = _portal_core_calls(checker, "_HTTP_STATIC_BODY.check()")[0]
+        call.func = ast.Name("http_source_declarations", ast.Load())
+    elif fault == "wrapper-exclusion":
+        filters = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Compare) and ast.unparse(node) == "key != '_HTTP_STATIC_GUARD'"
+        ]
+        assert len(filters) == 1
+        filters[0].comparators[0] = ast.Constant("different_name_DATA")
+    else:
+        rows = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Tuple)
+            and ast.dump(node)
+            == ast.dump(ast.parse('(PortalSecurity.static, ("__wrapped__",))', mode="eval").body)
+        ]
+        assert len(rows) == 1
+        assert isinstance(rows[0].elts[0], ast.Attribute)
+        rows[0].elts[0].attr = "healthz"
+    changed = ast.unparse(ast.fix_missing_locations(tree))
+    findings = scan_scope_law(ast.parse(changed), relative)
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_static_import_capture_order(
+            changed if fault == "importer-origin" else app_source,
+            security_source if fault == "importer-origin" else changed,
+        )

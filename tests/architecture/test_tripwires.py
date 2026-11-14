@@ -4086,15 +4086,23 @@ def _assert_portal_core_bindings(tree: ast.Module) -> None:
     ]
     expected = {
         (0, "__future__", "annotations", None),
-        *((0, "", name, None) for name in ("asyncio", "inspect", "os", "socket", "stat", "struct")),
+        *(
+            (0, "", name, None)
+            for name in ("asyncio", "inspect", "os", "socket", "stat", "struct", "sys")
+        ),
+        (0, "collections.abc", "Awaitable", None),
+        (0, "collections.abc", "Callable", None),
         (0, "dataclasses", "dataclass", None),
         (0, "dataclasses", "field", None),
         (0, "pathlib", "Path", None),
         (0, "typing", "Final", None),
         (0, "typing", "TYPE_CHECKING", None),
         (0, "typing", "cast", None),
+        (0, "typing", "Self", None),
         (0, "types", "FunctionType", None),
+        (0, "types", "MethodType", None),
         (0, "types", "CodeType", None),
+        (0, "types", "TracebackType", None),
         (0, "trader_dash.security", "PortalSecurity", None),
         (0, "trader_dash.security", "http_source_check", None),
         (0, "trader_domain", "brain_adminwire", "aw"),
@@ -4350,9 +4358,15 @@ def _assert_portal_core_exchange(tree: ast.Module, read: ast.AsyncFunctionDef) -
     client = _portal_core_class(tree, "PortalCoreClient")
     disable = _portal_core_function(client, "disable")
     health = _portal_core_function(client, "health")
-    assert len(connections) == 3
+    market = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "_open")
+    assert len(connections) == 4
     assert connections == (
-        _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
+        _portal_core_calls(
+            market,
+            "asyncio.open_unix_connection(self._path, "
+            "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)",
+        )
+        + _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
         + _portal_core_calls(disable, "asyncio.open_unix_connection(self._path)")
         + _portal_core_calls(health, "asyncio.open_unix_connection(self._path)")
     )
@@ -4462,6 +4476,7 @@ def _assert_portal_core_network_context(source: str) -> None:
     _assert_portal_core_cleanup(tree, client, read)
     _assert_portal_disable_exchange(tree, client)
     _assert_portal_health_exchange(tree, client)
+    _assert_portal_market_context(tree)
 
 
 def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None:
@@ -4477,10 +4492,10 @@ def test_portal_core_network_grants_are_exact_live_and_context_bounded() -> None
         ("src/trader_dash/core.py", "SCOPE-NET", "imports socket"),
         ("src/trader_dash/core.py", "SCOPE-NET", "calls open_unix_connection"),
     ]
-    assert len(findings) == 4
+    assert len(findings) == 5
     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_CORE_GRANTS] == [
         1,
-        3,
+        4,
     ]
     assert apply_grants(findings, PORTAL_CORE_GRANTS) == []
     assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_CORE_GRANTS) == []
@@ -5794,3 +5809,489 @@ def test_health_resumed_delegate_guard_refuses_same_raw_origin_mutants(fault: st
     assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_health_delegates(ast.parse(changed))
+
+
+def _portal_market_method(tree: ast.Module, name: str) -> ast.AsyncFunctionDef:
+    method = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), name)
+    assert isinstance(method, ast.AsyncFunctionDef)
+    assert [arg.arg for arg in method.args.args] == ["self"]
+    assert not method.args.defaults
+    assert not method.args.kwonlyargs
+    assert method.args.vararg is None
+    assert method.args.kwarg is None
+    return method
+
+
+def _portal_market_sequence(body: list[ast.stmt], sources: tuple[str, ...]) -> None:
+    """The selected security steps stay adjacent in their actual owner block."""
+    expected = [ast.dump(ast.parse(source).body[0]) for source in sources]
+    actual = [ast.dump(node) for node in body]
+    positions = [
+        index
+        for index in range(len(actual) - len(expected) + 1)
+        if actual[index : index + len(expected)] == expected
+    ]
+    assert len(positions) == 1
+
+
+def _portal_market_deadline(method: ast.AsyncFunctionDef) -> ast.AsyncWith:
+    deadline = _portal_core_calls(method, "asyncio.timeout(_TIMEOUT_S)")[0]
+    scopes = [
+        node
+        for node in method.body
+        if isinstance(node, ast.AsyncWith)
+        and len(node.items) == 1
+        and node.items[0].context_expr is deadline
+    ]
+    assert len(scopes) == 1
+    return scopes[0]
+
+
+def _assert_portal_market_reservation(tree: ast.Module) -> None:
+    client = _portal_core_class(tree, "PortalCoreClient")
+    subscribe = _portal_core_function(client, "subscribe")
+    _portal_market_sequence(
+        subscribe.body,
+        (
+            "function()",
+            "_require(condition=not self._closed and self._market_channel is None)",
+            "channel = _MarketChannel(self, symbols)",
+            "self._market_channel = channel",
+            "return channel",
+        ),
+    )
+    channel = _portal_core_class(tree, "_MarketChannel")
+    constructor = _portal_core_function(channel, "__init__")
+    _portal_market_sequence(
+        constructor.body,
+        (
+            "_market_sources()",
+            "_require(condition=type(parent) is PortalCoreClient and not parent._closed)",
+            "self._parent = parent",
+            "self._path = parent._path",
+            "self._request_id = os.urandom(16).hex()",
+            "self._frame = _MARKET_WIRE_ORIGINALS[1][0](symbols, self._request_id)",
+            "self._endpoint = _Endpoint(self._path)",
+        ),
+    )
+    _portal_core_statements(constructor.body, "self._sequence = 0")
+    _portal_core_statements(constructor.body, "self._loss = (0, 0, 0)")
+    current = _portal_core_function(channel, "_current")
+    _portal_core_statements(
+        current.body,
+        "_require(condition=not self._closed and not self._parent._closed "
+        "and self._parent._market_channel is self and self._parent._path is self._path "
+        "and os.geteuid() == _PORTAL_UID)",
+    )
+
+
+def _assert_portal_market_open(tree: ast.Module) -> None:
+    opened = _portal_market_method(tree, "_open")
+    _portal_market_sequence(
+        opened.body,
+        (
+            "check, _close, sources = _market_scope(self)",
+            "check()",
+            'storage = object.__getattribute__(self, "__dict__")',
+        ),
+    )
+    scope = _portal_market_deadline(opened)
+    assert len(opened.body) == 5
+    assert len(scope.body) == 15
+    _portal_market_sequence(
+        scope.body,
+        (
+            "endpoint = _market_endpoint(self)",
+            "_MARKET_ENDPOINT_FUNCTIONS[0](endpoint)",
+            (
+                "reader, writer = await asyncio.open_unix_connection("
+                "self._path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)"
+            ),
+            'storage["_reader"], storage["_writer"] = reader, writer',
+            "sources()",
+            "_market_endpoint(self)",
+            "self._peer_identity = _peer(writer, self._endpoint)",
+            "check()",
+            "writer.write(self._frame)",
+            "await writer.drain()",
+            "check()",
+            "frame = await self._frame_read()",
+        ),
+    )
+    _portal_market_sequence(
+        scope.body,
+        (
+            "if frame is None:\n    raise PortalCoreRefusedError",
+            "_MARKET_WIRE_ORIGINALS[2][0](frame, self._request_id)",
+            "check()",
+        ),
+    )
+    _portal_core_calls(opened, "writer.write(self._frame)")
+    _portal_core_calls(opened, "writer.drain()")
+    _portal_core_calls(opened, "self._frame_read()")
+    finish = _portal_core_statements(opened.body, "return None")[0]
+    assert opened.body[-1] is finish
+
+
+def _assert_portal_market_frame(tree: ast.Module) -> None:
+    method = _portal_market_method(tree, "_frame_read")
+    scope = _portal_market_deadline(method)
+    assert len(method.body) == 9
+    assert len(scope.body) == 5
+    _portal_market_sequence(
+        method.body,
+        (
+            "check, _close, _sources = _market_scope(self)",
+            "check()",
+            "reader = self._reader",
+            "if reader is None:\n    raise PortalCoreRefusedError",
+            "first = await reader.read(1)",
+            "check()",
+            "if not first:\n    return None",
+        ),
+    )
+    first = _portal_core_statements(method.body, "first = await reader.read(1)")[0]
+    assert method.body.index(first) < method.body.index(scope)
+    _portal_market_sequence(
+        scope.body,
+        (
+            "header = first + await reader.readexactly(FRAME_HEADER_BYTES - 1)",
+            "check()",
+            "size = _MARKET_WIRE_ORIGINALS[4][0](header)",
+            "body = await reader.readexactly(size)",
+            "check()",
+        ),
+    )
+    _portal_core_calls(method, "reader.read(1)")
+    _portal_core_calls(method, "reader.readexactly(FRAME_HEADER_BYTES - 1)")
+    _portal_core_calls(method, "reader.readexactly(size)")
+    _portal_core_statements(method.body, "return header + body")
+
+
+def _portal_market_owned_try(method: ast.AsyncFunctionDef, awaited: str) -> ast.Try:
+    owned = [node for node in method.body if isinstance(node, ast.Try)]
+    assert len(owned) == 1
+    expected = ast.parse(
+        "try:\n    pass\n"
+        "except (OSError, TimeoutError, WireError, ValueError, asyncio.IncompleteReadError):\n"
+        "    try:\n        await close()\n"
+        "    except BaseException as secondary:\n        raise refused from secondary\n"
+        "    raise refused from None\n"
+        "except BaseException as primary:\n"
+        "    try:\n        await close()\n"
+        "    except BaseException as secondary:\n        raise primary from secondary\n"
+        "    raise\n"
+    ).body[0]
+    assert isinstance(expected, ast.Try)
+    assert [ast.dump(node) for node in owned[0].handlers] == [
+        ast.dump(node) for node in expected.handlers
+    ]
+    _portal_core_statements(owned[0].finalbody, 'if task.done():\n    storage["_operation"] = None')
+    _portal_market_sequence(owned[0].body, (awaited, "check()"))
+    return owned[0]
+
+
+def _assert_portal_market_updates(tree: ast.Module) -> None:
+    method = _portal_market_method(tree, "next")
+    assert len(method.body) == 8
+    _portal_market_sequence(
+        method.body,
+        (
+            "check, close, _sources = _market_scope(self)",
+            "check()",
+            'storage = object.__getattribute__(self, "__dict__")',
+            "refused = PortalCoreRefusedError()",
+        ),
+    )
+    _portal_market_sequence(
+        method.body,
+        (
+            "_require(condition=self._entered and self._operation is None)",
+            "task = self._operation = asyncio.create_task(self._frame_read())",
+            "update: hw.MarketUpdate | None = None",
+        ),
+    )
+    owned = _portal_market_owned_try(method, "frame = await task")
+    updates = [node for node in owned.body if isinstance(node, ast.If)]
+    assert len(updates) == 1
+    assert ast.dump(updates[0].test) == ast.dump(ast.parse("frame is not None", mode="eval").body)
+    _portal_market_sequence(
+        updates[0].body,
+        (
+            "update = _MARKET_WIRE_ORIGINALS[3][0](frame, self._request_id)",
+            "check()",
+            "counts = (update.dropped, update.conflated, update.rejected)",
+            (
+                "_require(condition=update.sequence == self._sequence + 1 and all("
+                "current >= old for current, old in zip(counts, self._loss, strict=True)))"
+            ),
+            "self._sequence, self._loss = update.sequence, counts",
+        ),
+    )
+    _portal_market_sequence(
+        owned.orelse,
+        ("if update is None:\n    await close()\n    raise StopAsyncIteration", "return update"),
+    )
+
+
+def _assert_portal_market_entry(tree: ast.Module) -> None:
+    method = _portal_market_method(tree, "__aenter__")
+    _portal_market_sequence(
+        method.body,
+        (
+            "_require(condition=not self._entered and self._operation is None)",
+            "self._entered = True",
+            "task = self._operation = asyncio.create_task(self._open())",
+        ),
+    )
+    _portal_market_owned_try(method, "await task")
+
+
+def _assert_portal_market_retirement(tree: ast.Module) -> None:
+    method = _portal_market_method(tree, "close")
+    _portal_market_sequence(
+        method.body,
+        (
+            "check = _market_cleanup_scope()",
+            "check()",
+            "endpoint = _market_endpoint_storage(self)",
+        ),
+    )
+    _portal_core_calls(method, "_market_scope(self)", 0)
+    active = [
+        node
+        for node in method.body
+        if isinstance(node, ast.If) and "task" in ast.unparse(node.test)
+    ]
+    assert len(active) == 1
+    assert ast.dump(active[0].test) == ast.dump(
+        ast.parse("task is not None and task is not asyncio.current_task()", mode="eval").body
+    )
+    _portal_market_sequence(
+        active[0].body,
+        (
+            "task.cancel()",
+            "result = await asyncio.gather(task, return_exceptions=True)",
+            "check()",
+        ),
+    )
+    _portal_core_statements(
+        method.body,
+        "if cleanup is None:\n    cleanup = self._cleanup = asyncio.create_task("
+        "_market_close_exchange(self._writer, endpoint))",
+    )
+    owned = [node for node in method.body if isinstance(node, ast.Try)]
+    assert len(owned) == 1
+    _portal_market_sequence(owned[0].body, ("await asyncio.shield(cleanup)", "check()"))
+    success = _portal_core_statements(
+        owned[0].orelse,
+        "if not cleanup.cancelled() and cleanup.exception() is None:\n"
+        "    self._cleanup = None\n    self._writer = self._reader = None\n"
+        "    self._operation = None\n    if self._parent._market_channel is self:\n"
+        "        self._parent._market_channel = None",
+    )
+    assert len(success) == 1
+    exchange = _portal_core_function(tree, "_market_close_exchange")
+    _portal_core_calls(exchange, "writer.close()")
+    _portal_core_calls(exchange, "writer.wait_closed()")
+    _portal_core_calls(exchange, "close(endpoint)", 2)
+    failures = [node for node in ast.walk(exchange) if isinstance(node, ast.ExceptHandler)]
+    _portal_core_statements(failures[1].body, "raise primary from secondary")
+
+
+def _assert_portal_market_exit(tree: ast.Module) -> None:
+    method = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "__aexit__")
+    owned = [node for node in method.body if isinstance(node, ast.Try)]
+    assert len(owned) == 2
+    _portal_market_sequence(
+        owned[0].body,
+        (
+            "check = _market_cleanup_scope()",
+            "check()",
+            "close, code, namespace, closure, contents = self._closer_origin",
+            (
+                "valid = (self._closer is close and close.__code__ is code "
+                "and close.__globals__ is namespace and close.__closure__ is closure "
+                "and all(cell.cell_contents is value "
+                "for cell, value in zip(closure or (), contents, strict=True)))"
+            ),
+        ),
+    )
+    _portal_market_sequence(owned[1].body, ("await close()",))
+    _portal_core_statements(
+        method.body,
+        'if not valid:\n    refused = _MARKET_ERROR("PORTAL_CORE_READ_REFUSED")\n'
+        "    if primary is not None:\n        raise primary from refused\n    raise refused",
+    )
+    handlers = owned[1].handlers
+    assert len(handlers) == 1
+    _portal_core_statements(
+        handlers[0].body, "if primary is not None:\n    raise primary from secondary"
+    )
+
+
+def _assert_portal_market_context(tree: ast.Module) -> None:
+    _assert_portal_market_reservation(tree)
+    _assert_portal_market_open(tree)
+    _assert_portal_market_frame(tree)
+    _assert_portal_market_entry(tree)
+    _assert_portal_market_updates(tree)
+    _assert_portal_market_retirement(tree)
+    _assert_portal_market_exit(tree)
+
+
+def test_portal_market_fourth_owned_channel_context_is_closed() -> None:
+    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+    _assert_portal_core_network_context(source)
+    _assert_portal_core_network_context(ast.unparse(ast.parse(source)))
+
+
+@pytest.mark.parametrize(
+    ("owner", "method", "before", "after"),
+    [
+        ("PortalCoreClient", "subscribe", "self._market_channel is None", "True"),
+        ("_MarketChannel", "__init__", "symbols, self._request_id", 'symbols, "foreign"'),
+        ("_MarketChannel", "_current", "os.geteuid() == _PORTAL_UID", "os.geteuid() == _CORE_UID"),
+        (
+            "_MarketChannel",
+            "_open",
+            "endpoint = _market_endpoint(self)",
+            "endpoint = self._endpoint",
+        ),
+        ("_MarketChannel", "_open", "_MARKET_ENDPOINT_FUNCTIONS[0](endpoint)", "pass"),
+        ("_MarketChannel", "_open", "self._path, limit=", 'Path("/run/foreign.sock"), limit='),
+        (
+            "_MarketChannel",
+            "_open",
+            "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES",
+            "limit=hw.MAX_FRAME_BYTES * 2",
+        ),
+        (
+            "_MarketChannel",
+            "_open",
+            "asyncio.timeout(_TIMEOUT_S)",
+            "asyncio.timeout(_TIMEOUT_S + 1)",
+        ),
+        (
+            "_MarketChannel",
+            "_open",
+            'storage["_reader"], storage["_writer"] = reader, writer\n            sources()',
+            'sources()\n            storage["_reader"], storage["_writer"] = reader, writer',
+        ),
+        (
+            "_MarketChannel",
+            "_open",
+            "self._peer_identity = _peer(writer, self._endpoint)",
+            "self._peer_identity = None",
+        ),
+        ("_MarketChannel", "_open", "writer.write(self._frame)", 'writer.write(b"FOREIGN")'),
+        ("_MarketChannel", "_open", "await writer.drain()", "writer.drain()"),
+        (
+            "_MarketChannel",
+            "_open",
+            "_MARKET_WIRE_ORIGINALS[2][0](frame, self._request_id)",
+            '_MARKET_WIRE_ORIGINALS[2][0](frame, "foreign")',
+        ),
+        ("_MarketChannel", "_open", "return None", "return await self._open()"),
+        (
+            "_MarketChannel",
+            "_frame_read",
+            "        first = await reader.read(1)",
+            (
+                "        async with asyncio.timeout(_TIMEOUT_S):\n"
+                "            first = await reader.read(1)"
+            ),
+        ),
+        (
+            "_MarketChannel",
+            "_frame_read",
+            "asyncio.timeout(_TIMEOUT_S)",
+            "asyncio.timeout(_TIMEOUT_S + 1)",
+        ),
+        ("_MarketChannel", "_frame_read", "FRAME_HEADER_BYTES - 1", "FRAME_HEADER_BYTES"),
+        (
+            "_MarketChannel",
+            "_frame_read",
+            "_MARKET_WIRE_ORIGINALS[4][0](header)",
+            "hw.MAX_FRAME_BYTES",
+        ),
+        (
+            "_MarketChannel",
+            "__aenter__",
+            "task = self._operation = asyncio.create_task(self._open())",
+            "task = asyncio.create_task(self._open())",
+        ),
+        ("_MarketChannel", "next", "self._sequence + 1", "self._sequence + 0"),
+        ("_MarketChannel", "next", "current >= old", "current >= 0"),
+        (
+            "_MarketChannel",
+            "next",
+            "_MARKET_WIRE_ORIGINALS[3][0](frame, self._request_id)",
+            '_MARKET_WIRE_ORIGINALS[3][0](frame, "foreign")',
+        ),
+        ("_MarketChannel", "next", "if task.done():", "if True:"),
+        ("_MarketChannel", "close", "task.cancel()", "pass"),
+        (
+            "_MarketChannel",
+            "close",
+            "await asyncio.gather(task, return_exceptions=True)",
+            "asyncio.gather(task, return_exceptions=True)",
+        ),
+        (
+            "_MarketChannel",
+            "close",
+            "_market_close_exchange(self._writer, endpoint)",
+            "_market_close_exchange(None, endpoint)",
+        ),
+        (
+            "_MarketChannel",
+            "close",
+            "        try:\n            await asyncio.shield(cleanup)\n            check()",
+            "        try:\n            asyncio.shield(cleanup)\n            check()",
+        ),
+        (
+            "_MarketChannel",
+            "close",
+            "if not cleanup.cancelled() and cleanup.exception() is None:",
+            "if True:",
+        ),
+        (
+            "_MarketChannel",
+            "close",
+            "check = _market_cleanup_scope()",
+            "check, _close, _sources = _market_scope(self)",
+        ),
+        ("_MarketChannel", "__aexit__", "and close.__code__ is code", "and code is code"),
+        (
+            "module",
+            "_market_close_exchange",
+            "raise primary from secondary",
+            "raise secondary from primary",
+        ),
+    ],
+)
+def test_portal_market_fourth_channel_refuses_same_raw_mutants(
+    owner: str, method: str, before: str, after: str
+) -> None:
+    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    _assert_portal_market_context(tree)
+    declaration = tree if owner == "module" else _portal_core_class(tree, owner)
+    selected = _portal_core_function(declaration, method)
+    assert selected.end_lineno is not None
+    lines = source.splitlines(keepends=True)
+    span = "".join(lines[selected.lineno - 1 : selected.end_lineno])
+    assert span.count(before) == 1
+    replaced = span.replace(before, after, 1)
+    assert replaced.replace(after, before, 1) == span
+    changed = (
+        "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+    )
+    original = scan_scope_law(tree, "src/trader_dash/core.py")
+    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_portal_market_context(ast.parse(changed))

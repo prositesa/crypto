@@ -1001,3 +1001,11 @@ PR prose newline custody (2026-11-14): normalize API-provided CRLF prose to LF b
 
 
 2026-11-14 package-resource ownership: retain original cleanup/native operations and actual field access before IO, and use those retained operations after source refusal. Protect every acquired FD through constructor/receipt allocation failures and seal the consumed internal __new__/__init__ hooks before invocation. Attempt all owned retirement, preserve the first failure and cleanup debt, and qualify these paths with actual open/read interposition plus healthy restoration; never dispatch a changed cleanup alias after detecting it.
+
+
+2026-11-14 static-portal architecture fixtures: A generic plain-function selector remains strict.
+Select the original _Input.of classmethod and PortalSecurity.static contextmanager only through
+their two finite exact decorator contexts. Match raw app findings against the existing APP and
+DISABLE rows, and security findings against its existing HTTP policy row; a similarly named
+grant table is not interchangeable. Check the actual original scanner/table path before claiming
+same-RAW causal proof. Correct the fixture without adding permissions or changing product bodies.

@@ -661,3 +661,16 @@ source-only checks are not a runtime cure: the original failed1 must run first u
 next window, then uncollected/new/concretely affected scope. Native/default/TLS/cohort/full
 phase acceptance remains open, and the actual failure and earlier static/source evidence
 are retained at arabic-http-actual1-operation-order-source2-author-v1 and the original receipt.
+
+
+### 2026-11-14 Root: static architecture callers selected the wrong decorator and grant table
+
+Original HTTP remaining108 on54165 was RED92PASS16FAIL/CLEAN7b789805. All16 failures were in
+architecture controls: seven selected a genuine classmethod with a plain-function helper, one
+did the same for a contextmanager, and eight used the browser-policy table for app imports/POST
+instead of the existing APP+DISABLE rows. The narrow repair keeps the generic selector, scanner,
+all original grants, all product bodies and actual HTTP test payloads unchanged. It selects only
+the two exact decorated contexts and existing identity-owned rows for the measured subject, with
+causal decorator drift and no-new-authority controls. Original failure receipts and passing92
+remain source-specific. Static/runtime acceptance of this correction is pending at source edit;
+evidence is under portal-http-runtime-next-v1/arabic-http-actual16-architecture1-author-v1.

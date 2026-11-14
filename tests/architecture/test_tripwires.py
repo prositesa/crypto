@@ -6300,7 +6300,9 @@ def _assert_static_native_held_error(source: str) -> None:
     )
     checker = _portal_core_function(tree, "http_source_check")
     entry = _portal_core_calls(checker, "_HTTP_STATIC_ERROR_CURRENT.check()")[0]
-    selected_allocation = _portal_core_calls(checker, "_HTTP_STATIC_ERROR_CURRENT.function(security)")[0]
+    selected_allocation = _portal_core_calls(
+        checker, "_HTTP_STATIC_ERROR_CURRENT.function(security)"
+    )[0]
     declarations = _portal_core_calls(checker, "http_source_declarations()")[0]
     assert entry.lineno < selected_allocation.lineno < declarations.lineno
 
@@ -6567,8 +6569,8 @@ def _assert_definition_verifier_first_call(app_source: str, security_source: str
     _portal_core_statements(
         checker.body,
         (
-            'owner, mro, class_bindings, verifier, code, namespace, bindings, closure ='
-            ' _HTTP_DEFINITION_ORIGIN'
+            "owner, mro, class_bindings, verifier, code, namespace, bindings, closure ="
+            " _HTTP_DEFINITION_ORIGIN"
         ),
     )
     guards = [
@@ -6596,7 +6598,7 @@ def _assert_definition_verifier_first_call(app_source: str, security_source: str
         'len(type.__getattribute__(owner, "__dict__")) != len(class_bindings)',
         (
             'any(type.__getattribute__(owner, "__dict__").get(key, _ABSENT) is not valu'
-            'e for key, value in class_bindings)'
+            "e for key, value in class_bindings)"
         ),
         'inspect.getattr_static(owner, "check", _ABSENT) is not verifier',
         "verifier.__code__ is not code",
@@ -6606,9 +6608,9 @@ def _assert_definition_verifier_first_call(app_source: str, security_source: str
         (
             'any(type(definition) is not owner or inspect.getattr_static(definition, "c'
             'heck", _ABSENT) is not verifier for definition in (_HTTP_STATIC_ERROR_CURR'
-            'ENT, *_HTTP_METHOD_SOURCES, _HTTP_WRITE_BODY, _HTTP_HEALTH_BODY, _HTTP_STA'
-            'TIC_BODY, _HTTP_JSON_LOADS, _HTTP_HEADERS, *_GRAMMAR, *_OPERATIONS.values('
-            ')))'
+            "ENT, *_HTTP_METHOD_SOURCES, _HTTP_WRITE_BODY, _HTTP_HEALTH_BODY, _HTTP_STA"
+            "TIC_BODY, _HTTP_JSON_LOADS, _HTTP_HEADERS, *_GRAMMAR, *_OPERATIONS.values("
+            ")))"
         ),
     ]:
         assert any(
@@ -6683,7 +6685,7 @@ def test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants(fa
             if (
                 fault == "receiver-origin"
                 and isinstance(node, ast.Call)
-                and ast.unparse(node).startswith("any(type(definition)")
+                and any(isinstance(item, ast.Name) and item.id == "definition" for item in ast.walk(node))
             )
             or (fault != "receiver-origin" and ast.unparse(node) == expected[fault])
         )

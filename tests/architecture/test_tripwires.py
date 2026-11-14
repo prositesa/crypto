@@ -4120,6 +4120,11 @@ def _assert_portal_core_bindings(tree: ast.Module) -> None:
     }
     assert len(bindings) == len(expected)
     assert set(bindings) == expected
+    _portal_core_statements(
+        tree.body,
+        "if TYPE_CHECKING:\n    from collections.abc import Awaitable, Callable\n"
+        "    from types import CodeType, TracebackType\n    from typing import Self",
+    )
     protected = {alias or name for _, _, name, alias in expected}
     assert not any(
         (
@@ -4361,14 +4366,14 @@ def _assert_portal_core_exchange(tree: ast.Module, read: ast.AsyncFunctionDef) -
     market = _portal_core_function(_portal_core_class(tree, "_MarketChannel"), "_open")
     assert len(connections) == 4
     assert connections == (
-        _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
-        + _portal_core_calls(disable, "asyncio.open_unix_connection(self._path)")
-        + _portal_core_calls(health, "asyncio.open_unix_connection(self._path)")
-        + _portal_core_calls(
+        _portal_core_calls(
             market,
             "asyncio.open_unix_connection(self._path, "
             "limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)",
         )
+        + _portal_core_calls(read, "asyncio.open_unix_connection(self._path)")
+        + _portal_core_calls(disable, "asyncio.open_unix_connection(self._path)")
+        + _portal_core_calls(health, "asyncio.open_unix_connection(self._path)")
     )
     deadline = _portal_core_calls(read, "asyncio.timeout(_TIMEOUT_S)")[0]
     protected = [
@@ -5903,8 +5908,10 @@ def _assert_portal_market_open(tree: ast.Module) -> None:
         (
             "endpoint = _market_endpoint(self)",
             "_MARKET_ENDPOINT_FUNCTIONS[0](endpoint)",
-            "reader, writer = await asyncio.open_unix_connection("
-            "self._path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)",
+            (
+                "reader, writer = await asyncio.open_unix_connection("
+                "self._path, limit=hw.MAX_FRAME_BYTES + FRAME_HEADER_BYTES)"
+            ),
             'storage["_reader"], storage["_writer"] = reader, writer',
             "sources()",
             "_market_endpoint(self)",
@@ -6019,8 +6026,10 @@ def _assert_portal_market_updates(tree: ast.Module) -> None:
             "update = _MARKET_WIRE_ORIGINALS[3][0](frame, self._request_id)",
             "check()",
             "counts = (update.dropped, update.conflated, update.rejected)",
-            "_require(condition=update.sequence == self._sequence + 1 and all("
-            "current >= old for current, old in zip(counts, self._loss, strict=True)))",
+            (
+                "_require(condition=update.sequence == self._sequence + 1 and all("
+                "current >= old for current, old in zip(counts, self._loss, strict=True)))"
+            ),
             "self._sequence, self._loss = update.sequence, counts",
         ),
     )
@@ -6105,10 +6114,12 @@ def _assert_portal_market_exit(tree: ast.Module) -> None:
             "check = _market_cleanup_scope()",
             "check()",
             "close, code, namespace, closure, contents = self._closer_origin",
-            "valid = (self._closer is close and close.__code__ is code "
-            "and close.__globals__ is namespace and close.__closure__ is closure "
-            "and all(cell.cell_contents is value "
-            "for cell, value in zip(closure or (), contents, strict=True)))",
+            (
+                "valid = (self._closer is close and close.__code__ is code "
+                "and close.__globals__ is namespace and close.__closure__ is closure "
+                "and all(cell.cell_contents is value "
+                "for cell, value in zip(closure or (), contents, strict=True)))"
+            ),
         ),
     )
     _portal_market_sequence(owned[1].body, ("await close()",))
@@ -6138,6 +6149,28 @@ def test_portal_market_fourth_owned_channel_context_is_closed() -> None:
     source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
     _assert_portal_core_network_context(source)
     _assert_portal_core_network_context(ast.unparse(ast.parse(source)))
+
+
+def test_portal_market_annotation_bindings_cannot_move_into_runtime() -> None:
+    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    _assert_portal_core_bindings(tree)
+    blocks = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.If)
+        and ast.dump(node.test) == ast.dump(ast.parse("TYPE_CHECKING", mode="eval").body)
+    ]
+    assert len(blocks) == 1
+    original = scan_scope_law(tree, "src/trader_dash/core.py")
+    blocks[0].test = ast.Constant(value=True)
+    findings = scan_scope_law(tree, "src/trader_dash/core.py")
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_portal_core_bindings(tree)
 
 
 @pytest.mark.parametrize(
@@ -6191,7 +6224,10 @@ def test_portal_market_fourth_owned_channel_context_is_closed() -> None:
             "_MarketChannel",
             "_frame_read",
             "        first = await reader.read(1)",
-            "        async with asyncio.timeout(_TIMEOUT_S):\n            first = await reader.read(1)",
+            (
+                "        async with asyncio.timeout(_TIMEOUT_S):\n"
+                "            first = await reader.read(1)"
+            ),
         ),
         (
             "_MarketChannel",

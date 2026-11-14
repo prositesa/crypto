@@ -767,7 +767,7 @@ def _declared_native_book(captured: dict[str, object]) -> _DeclaredNativeBook:
 
 
 def _declared_peer_quiet(active: read_cases._Active) -> bool:
-    return active.case.peer_quiet[0] or not active.case.emitting[0]
+    return active.case.peer_quiet[0] or not active.case.peer_emitting[0]
 
 
 @dataclass(slots=True)
